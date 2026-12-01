@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] – 2026-12-01
+
+### Fixed
+- Updating stopped at "Backing up the database" with `Syntax error: newline unexpected` when the settings file had a value such as `MAIL_FROM=Dyson Nestbox <no-reply@…>`. `deploy/update.sh` now reads the settings file line by line, like systemd, instead of running it as shell code.
+
 ## [1.2.0] – 2026-12-01
 
 ### Added

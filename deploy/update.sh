@@ -18,7 +18,19 @@ PORT=${PORT:-8080}
 cd "$APP_DIR"
 [ -d .git ] || { echo "$APP_DIR is not a git copy. See docs/install/updating.md (switching to git)."; exit 1; }
 
-cli() { ( set -a; . "$ENV_FILE"; set +a; runuser -u nestbox -- node --no-warnings=ExperimentalWarning server/cli.js "$@" ); }
+# Read the settings file the way systemd does (KEY=value per line), without running it as shell
+# code, so values such as MAIL_FROM=Dyson Nestbox <no-reply@school.lu> are safe.
+load_env() {
+  [ -f "$ENV_FILE" ] || return 0
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in ''|'#'*|';'*) continue ;; *=*) ;; *) continue ;; esac
+    key=${line%%=*}; val=${line#*=}
+    case "$key" in *[!A-Za-z0-9_]*|'') continue ;; esac
+    case "$val" in \"*\") val=${val#\"}; val=${val%\"} ;; \'*\') val=${val#\'}; val=${val%\'} ;; esac
+    export "$key=$val"
+  done < "$ENV_FILE"
+}
+cli() { ( load_env; runuser -u nestbox -- node --no-warnings=ExperimentalWarning server/cli.js "$@" ); }
 health() { curl -fsS "http://127.0.0.1:$PORT/api/health" 2>/dev/null; }
 
 echo "1/4  Backing up the database…"
