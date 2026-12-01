@@ -21,6 +21,7 @@ import * as reading from './views/reading.js';
 import * as live from './views/live.js';
 import * as showcase from './views/showcase.js';
 import * as consent from './views/consent.js';
+import * as guide from './views/guide.js';
 import { applyAccess, startBreakReminder, stopBreakReminder } from './access.js';
 import { stopSpeaking } from './speak.js';
 
@@ -38,6 +39,7 @@ route('/', byRole({ public: pub.landing, pupil: pupil.home, staff: teacher.dashb
 route('/login', pub.landing);
 route('/setup', pub.setup);
 route('/privacy', pub.privacy);
+route('/guide/:kind', guide.guidePage);
 route('/c/:token', pub.classCode);
 route('/h/:code', pub.homeCode);
 route('/magic/:token', pub.magic);
@@ -188,9 +190,13 @@ function frame() {
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;
   const footer = r === 'pupil' ? null : h('footer', { class: 'foot' }, '🐔 Dyson Nestbox', version ? ' ' + version : '', ' · ',
     h('a', { href: help, target: '_blank', rel: 'noopener' }, t('Help')), ' · ',
+    !r && /^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/guide/pupil' }, t('Pip’s guide for pupils')), ' · ']
+      : r === 'parent' || !r ? [h('a', { href: '#/guide/parent' }, t('Pip’s guide for parents')), ' · '] : null,
     h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox works')), ' · ',
     h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
-    source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2');
+    source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2',
+    // A quiet link to support the project, only on the public pages (never for pupils or inside the app).
+    !r && state.publicInfo?.donateUrl && !/^\/(c|h)\//.test(currentPath()) ? [' · ', h('a', { href: state.publicInfo.donateUrl, target: '_blank', rel: 'noopener noreferrer', class: 'donate-link' }, '♥ ', t('Support this project'))] : null);
   app.replaceChildren(skip, header, ...banners.filter(Boolean), main, footer || '');
   return main;
 }
@@ -203,7 +209,7 @@ setRenderer(async (handler, params) => {
   if (!handler) { main.append(h('div', { class: 'empty' }, t('Page not found.'), ' ', h('a', { href: '#/' }, t('Home')))); return; }
   // Parents answer the school's questions first (1.2.0); settings, help and the privacy page stay open.
   const todo = state.me?.user?.role === 'parent' ? state.me.consentNeeded || [] : [];
-  if (todo.length && !/^\/(consent|settings|privacy)/.test(currentPath())) return go(`/consent/${todo[0]}`);
+  if (todo.length && !/^\/(consent|settings|privacy|guide)/.test(currentPath())) return go(`/consent/${todo[0]}`);
   main.append(h('div', { class: 'loading', 'aria-live': 'polite' }, t('Loading…')));
   const holder = h('div', { class: 'page' });
   try {

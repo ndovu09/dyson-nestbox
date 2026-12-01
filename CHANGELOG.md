@@ -2,6 +2,16 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.4] – 2026-12-01
+
+### Added
+- **Pip’s guides:** walkthrough videos with Pip the quail, for pupils and for parents, in English, French, German and Luxembourgish (about 2½ minutes each). Open them from the sign-in page, the bottom of every page for families, the pupils’ home page (🐦 tile) and the parents’ choices page. The video opens in the reader’s language and can be switched; the words are written out below each video. Played from the school’s own server (no video website, nothing tracked); the offline cache leaves the videos out.
+
+## [1.2.3] – 2026-12-01
+
+### Added
+- A quiet **♥ Support this project** link at the bottom of the sign-in page, and a **Donate** card on the admin overview, linking to the project’s PayPal donation page. Plain links only: no PayPal code is loaded and nothing is sent unless someone clicks. Never shown to pupils (not on the class QR or home sign-in pages either). Hide it with `DONATE_URL=` or point it elsewhere.
+
 ## [1.2.2] – 2026-12-01
 
 ### Fixed

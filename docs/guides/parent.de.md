@@ -12,6 +12,10 @@ In Dyson Nestbox teilt die Klasse Ihres Kindes ihr Lernen: Fotos, Zeichnungen, A
 
 Passwort vergessen? Wählen Sie auf der Anmeldeseite **Stattdessen einen Anmeldelink per E-Mail senden**.
 
+## Pips Video-Rundgang
+
+Pip, die Wachtel, zeigt Ihnen Dyson Nestbox in einem Video von 2½ Minuten, auf Englisch, Französisch, Deutsch oder Luxemburgisch: Öffnen Sie **Pips Rundgang für Eltern** auf der Anmeldeseite oder unten auf jeder Seite. Es gibt auch einen Rundgang für Ihr Kind. Die Videos kommen vom Server der Schule und haben keinen Ton – die Texte stehen im Bild und darunter.
+
 ## Ihre Entscheidungen
 
 Bei der ersten Anmeldung fragt Dyson Nestbox für jedes Kind, **womit Sie einverstanden sind**: Nutzung von Dyson Nestbox für die Schularbeit, Fotos und Videos, auf denen Ihr Kind zu sehen ist, Aufnahmen der Stimme Ihres Kindes und ob andere Familien der Klasse Fotos Ihres Kindes sehen dürfen (z. B. Gruppenarbeit). Beantworten Sie jede Frage mit Ja oder Nein; **keine Antwort zählt als Nein**. Sie können Ihre Antworten jederzeit mit **🛡️ Entscheidungen für {Kind}** auf der Seite Ihres Kindes ändern – ein Nein ist so einfach wie ein Ja und hat keine Folgen für Ihr Kind in der Schule.

@@ -98,7 +98,7 @@ export function partnersOut(db, ids) {
 
 export async function meInfo(ctx) {
   const { db, user } = ctx;
-  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '' };
+  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '' };
   if (user.role === 'parent') {
     out.children = childIds(db, user.id).map((id) => {
       const p = db.get('SELECT * FROM users WHERE id = ?', id);
@@ -464,7 +464,7 @@ export function register(r, app) {
   r.get('/api/public/school', (ctx) => {
     const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
       : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
-    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool };
+    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool };
   });
 
   oidc.register(r, app);

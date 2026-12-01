@@ -22,6 +22,14 @@ Dyson Nestbox is meant to be fully open about what it does with children's data.
 - No data is sold or shared. Emails never contain pupils' work, only a link to sign in.
 - Pupils cannot message each other or see other pupils' work.
 
+## Pip’s video guides
+
+The walkthrough videos for pupils and parents (`/#/guide/pupil`, `/#/guide/parent`) are files in the program itself (`web/guides/`), played from the school’s server. No video website is used, nothing is tracked, and the words of each video are written out on the page.
+
+## Support link
+
+The sign-in page has a small **♥ Support this project** link and the admin overview has a **Donate** button. They are plain links to the project’s PayPal donation page: no PayPal code is loaded and nothing is sent to PayPal unless someone clicks. Pupils never see them. The server operator can hide them with `DONATE_URL=` in the settings file.
+
 ## Where the data lives
 
 All data stays on the school's own server: a database file and a folder of uploaded files. Nothing is copied to the developers or to any cloud service. The only exceptions are listed on the *What Dyson Nestbox stores* page (for example, the Luxembourgish practice app plays native-speaker recordings from lod.lu, a Luxembourg State website).

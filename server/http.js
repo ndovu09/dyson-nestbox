@@ -137,6 +137,8 @@ export function serveStatic(req, res, root, pathname) {
   try { stat = fs.statSync(file); } catch { return false; }
   if (!stat.isFile()) return false;
   const ext = path.extname(file);
+  // Videos (Pip's guides) can be large: serve them in parts, so they start quickly and can seek.
+  if (ext === '.mp4' || ext === '.webm') { sendFileRange(req, res, { filePath: file, mime: MIME[ext], name: path.basename(file), cache: 'public, max-age=86400' }); return true; }
   const etag = '"' + crypto.createHash('sha1').update(`${stat.size}-${stat.mtimeMs}`).digest('hex').slice(0, 16) + '"';
   const headers = {
     'Content-Type': MIME[ext] || 'application/octet-stream',
@@ -152,12 +154,12 @@ export function serveStatic(req, res, root, pathname) {
 }
 
 // Serve a stored file with HTTP Range support, so videos can seek.
-export function sendFileRange(req, res, { filePath, buffer, mime, name, download }) {
+export function sendFileRange(req, res, { filePath, buffer, mime, name, download, cache = 'private, no-store' }) {
   const size = buffer ? buffer.length : fs.statSync(filePath).size;
   const headers = {
     'Content-Type': mime,
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'private, no-store',
+    'Cache-Control': cache,
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
     'Content-Disposition': `${download ? 'attachment' : 'inline'}; filename="${String(name || 'file').replace(/[^\w.\-]/g, '_')}"`,
   };

@@ -652,3 +652,13 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .consent-state { font-size: 1.1rem; }
 .cs-no, .cs-disagree { color: var(--err); }
 .cs-yes { color: #2e7d32; }
+
+/* Support the project (1.2.3) */
+.donate-link { opacity: .8; }
+.donate-card { border-left: 4px solid var(--wood-light); align-items: center; gap: 16px; }
+
+/* Pip's guides (1.2.4) */
+.pip-icon { vertical-align: middle; width: 22px; height: auto; }
+.pip-icon.big { width: 44px; }
+.guide-video { width: 100%; max-height: 72vh; border-radius: 14px; background: #2b1d13; display: block; }
+.guide-script li { margin-bottom: 10px; line-height: 1.5; }

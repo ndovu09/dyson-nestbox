@@ -42,8 +42,14 @@ export function loadConfig(overrides = {}) {
   let updateRepo = overrides.updateRepo ?? env.UPDATE_REPO ?? pkg.homepage ?? '';
   if (!/^https:\/\/(codeberg\.org|github\.com|[\w.-]+)\/[\w.-]+\/[\w.-]+\/?$/.test(updateRepo) || /YOUR-ORG/.test(updateRepo)) updateRepo = '';
 
+  // DONATE_URL: the "Support this project" link (an https address); set DONATE_URL= (empty) to hide it.
+  // It is a plain link: no payment script is loaded and nothing is sent to anyone until someone clicks.
+  let donateUrl = overrides.donateUrl ?? env.DONATE_URL ?? 'https://www.paypal.com/donate/?hosted_button_id=8MMH3G6BM2NU8';
+  if (!/^https:\/\/[^\s"'<>]+$/.test(donateUrl)) donateUrl = '';
+
   const cfg = {
     appsDir,
+    donateUrl,
     webUpdates: bool(overrides.webUpdates ?? env.WEB_UPDATES, false),
     updateRepo: updateRepo.replace(/\/$/, ''),
     version: pkg.version || '0.0.0',

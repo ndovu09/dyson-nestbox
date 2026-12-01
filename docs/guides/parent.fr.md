@@ -12,6 +12,10 @@ Dyson Nestbox est l’endroit où la classe de votre enfant partage ses apprenti
 
 Mot de passe oublié ? Sur la page de connexion, choisissez **M’envoyer plutôt un lien de connexion par e-mail**.
 
+## Le guide vidéo de Pip
+
+Pip la caille vous fait visiter Dyson Nestbox dans une vidéo de 2 minutes et demie, en anglais, français, allemand ou luxembourgeois : ouvrez **Le guide de Pip pour les parents** sur la page de connexion ou en bas de chaque page. Il y a aussi un guide pour votre enfant. Les vidéos viennent du serveur de l’école et n’ont pas de son – les textes sont à l’écran et écrits en dessous.
+
 ## Vos choix
 
 À la première connexion, Dyson Nestbox vous demande **ce que vous acceptez** pour chaque enfant : l’utilisation de Dyson Nestbox pour le travail scolaire, les photos et vidéos où l’on voit votre enfant, les enregistrements de sa voix, et si d’autres familles de la classe peuvent voir des photos de votre enfant (par ex. un travail de groupe). Répondez à chaque question par Oui ou Non ; **sans réponse, c’est non**. Vous pouvez changer vos réponses à tout moment avec **🛡️ Choix pour {enfant}** sur la page de votre enfant – dire non est aussi simple que dire oui et n’a aucun effet sur votre enfant à l’école.

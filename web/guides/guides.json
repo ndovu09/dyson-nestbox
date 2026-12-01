@@ -1,0 +1,462 @@
+{
+ "pupil": {
+  "en": {
+   "title": "A guide for pupils",
+   "scenes": [
+    {
+     "title": "Dyson Nestbox",
+     "text": "Hello! I’m Pip the quail. Let me show you Dyson Nestbox – your class’s safe place for your work."
+    },
+    {
+     "title": "Sign in",
+     "text": "Scan your class QR code with the tablet. Then tap your name."
+    },
+    {
+     "title": "Your secret pictures",
+     "text": "Tap your 3 secret pictures. Keep them secret – don’t tell anyone, not even your best friend!"
+    },
+    {
+     "title": "Working together",
+     "text": "Working with a friend? Tap “Working together?”, tap both your names, and each of you taps your own pictures. Your work goes into both your nests."
+    },
+    {
+     "title": "Your home page",
+     "text": "This is your home page. The big egg adds work to your nest. The other buttons are your tasks, games and practice."
+    },
+    {
+     "title": "Add to my nest",
+     "text": "Take a photo, draw, record your voice, make a video or write. Take photos of your work – not of other people."
+    },
+    {
+     "title": "Your tasks",
+     "text": "Your teacher gives you tasks. Tap “Read it to me” to hear the instructions."
+    },
+    {
+     "title": "Practise",
+     "text": "Practise your spelling words and times tables with games. Only you and your teacher see your scores."
+    },
+    {
+     "title": "My nest",
+     "text": "Your teacher looks at your work first, then it goes into your nest. Tap the star on the work you are proudest of."
+    },
+    {
+     "title": "Show my nest",
+     "text": "“Show my nest” shows your starred work as a slideshow – great for showing your family!"
+    },
+    {
+     "title": "Keeping safe",
+     "text": "Only you, your teachers and your family can see your nest. When you have finished, always tap “I’m finished”, so the next person can’t see your work."
+    },
+    {
+     "title": "Well done!",
+     "text": "Now you know Dyson Nestbox. Have fun learning!"
+    }
+   ]
+  },
+  "fr": {
+   "title": "Le guide des élèves",
+   "scenes": [
+    {
+     "title": "Dyson Nestbox",
+     "text": "Bonjour ! Je suis Pip la caille. Je vais te montrer Dyson Nestbox – l’endroit sûr de ta classe pour ton travail."
+    },
+    {
+     "title": "Se connecter",
+     "text": "Scanne le code QR de ta classe avec la tablette. Ensuite, touche ton prénom."
+    },
+    {
+     "title": "Tes images secrètes",
+     "text": "Touche tes 3 images secrètes. Garde-les secrètes – ne les dis à personne, même pas à ton meilleur ami !"
+    },
+    {
+     "title": "Travailler ensemble",
+     "text": "Tu travailles avec un ami ? Touche « Vous travaillez ensemble ? », touchez vos deux prénoms, et chacun touche ses propres images. Votre travail va dans vos deux nids."
+    },
+    {
+     "title": "Ta page d’accueil",
+     "text": "Voici ta page d’accueil. Le grand œuf ajoute du travail dans ton nid. Les autres boutons sont tes tâches, tes jeux et tes exercices."
+    },
+    {
+     "title": "Mettre dans mon nid",
+     "text": "Prends une photo, dessine, enregistre ta voix, fais une vidéo ou écris. Prends en photo ton travail – pas d’autres personnes."
+    },
+    {
+     "title": "Tes tâches",
+     "text": "Ton enseignant te donne des tâches. Touche « Lis-le-moi » pour entendre la consigne."
+    },
+    {
+     "title": "S’entraîner",
+     "text": "Entraîne-toi à l’orthographe et aux tables de multiplication avec des jeux. Seuls toi et ton enseignant voient tes scores."
+    },
+    {
+     "title": "Mon nid",
+     "text": "Ton enseignant regarde d’abord ton travail, puis il va dans ton nid. Touche l’étoile sur le travail dont tu es le plus fier."
+    },
+    {
+     "title": "Montrer mon nid",
+     "text": "« Montrer mon nid » montre ton travail avec une étoile en diaporama – parfait pour le montrer à ta famille !"
+    },
+    {
+     "title": "En sécurité",
+     "text": "Seuls toi, tes enseignants et ta famille peuvent voir ton nid. Quand tu as fini, touche toujours « J’ai fini », pour que la personne suivante ne voie pas ton travail."
+    },
+    {
+     "title": "Bravo !",
+     "text": "Maintenant tu connais Dyson Nestbox. Amuse-toi bien en apprenant !"
+    }
+   ]
+  },
+  "de": {
+   "title": "Ein Rundgang für Kinder",
+   "scenes": [
+    {
+     "title": "Dyson Nestbox",
+     "text": "Hallo! Ich bin Pip, die Wachtel. Ich zeige dir Dyson Nestbox – den sicheren Ort deiner Klasse für deine Arbeiten."
+    },
+    {
+     "title": "Anmelden",
+     "text": "Scanne den QR-Code deiner Klasse mit dem Tablet. Dann tippe auf deinen Namen."
+    },
+    {
+     "title": "Deine geheimen Bilder",
+     "text": "Tippe auf deine 3 geheimen Bilder. Verrate sie niemandem – nicht einmal deinem besten Freund!"
+    },
+    {
+     "title": "Zusammen arbeiten",
+     "text": "Du arbeitest mit einem Freund? Tippe auf „Arbeitet ihr zusammen?“, tippt auf eure beiden Namen, und jeder tippt seine eigenen Bilder. Eure Arbeit kommt in beide Nester."
+    },
+    {
+     "title": "Deine Startseite",
+     "text": "Das ist deine Startseite. Das große Ei legt Arbeit in dein Nest. Die anderen Knöpfe sind deine Aufgaben, Spiele und Übungen."
+    },
+    {
+     "title": "In mein Nest legen",
+     "text": "Mach ein Foto, zeichne, nimm deine Stimme auf, dreh ein Video oder schreib. Fotografiere deine Arbeit – nicht andere Menschen."
+    },
+    {
+     "title": "Deine Aufgaben",
+     "text": "Deine Lehrerin oder dein Lehrer gibt dir Aufgaben. Tippe auf „Lies es mir vor“, um die Anleitung zu hören."
+    },
+    {
+     "title": "Üben",
+     "text": "Übe deine Rechtschreibwörter und das Einmaleins mit Spielen. Nur du und deine Lehrkraft sehen deine Punkte."
+    },
+    {
+     "title": "Mein Nest",
+     "text": "Deine Lehrkraft schaut sich deine Arbeit zuerst an, dann kommt sie in dein Nest. Tippe auf den Stern bei der Arbeit, auf die du am stolzesten bist."
+    },
+    {
+     "title": "Mein Nest zeigen",
+     "text": "„Mein Nest zeigen“ zeigt deine Arbeiten mit Stern als Diashow – super, um sie deiner Familie zu zeigen!"
+    },
+    {
+     "title": "Sicher bleiben",
+     "text": "Nur du, deine Lehrkräfte und deine Familie können dein Nest sehen. Wenn du fertig bist, tippe immer auf „Ich bin fertig“, damit die nächste Person deine Arbeit nicht sieht."
+    },
+    {
+     "title": "Super gemacht!",
+     "text": "Jetzt kennst du Dyson Nestbox. Viel Spaß beim Lernen!"
+    }
+   ]
+  },
+  "lb": {
+   "title": "E Guide fir d’Kanner",
+   "scenes": [
+    {
+     "title": "Dyson Nestbox",
+     "text": "Moien! Ech sinn de Pip, d’Wuechtel. Ech weisen dir Dyson Nestbox – déi sécher Plaz vun denger Klass fir deng Aarbechten."
+    },
+    {
+     "title": "Umellen",
+     "text": "Scann de QR-Code vun denger Klass mam Tablet. Dann tipp op däin Numm."
+    },
+    {
+     "title": "Deng geheim Biller",
+     "text": "Tipp op deng 3 geheim Biller. Behaal se fir dech – sot se kengem, och net dengem beschte Frënd!"
+    },
+    {
+     "title": "Zesumme schaffen",
+     "text": "Du schaffs mat engem Frënd? Tipp op „Schafft dir zesummen?“, tippt op är zwee Nimm, an all eenzelt tippt seng eege Biller. Är Aarbecht kënnt an är zwee Näschter."
+    },
+    {
+     "title": "Deng Startsäit",
+     "text": "Dat hei ass deng Startsäit. Dat grousst Ee leet Aarbecht an däi Nascht. Déi aner Knäppercher sinn deng Aufgaben, Spiller an Übungen."
+    },
+    {
+     "title": "A mäi Nascht leeën",
+     "text": "Maach eng Foto, zeechen, huel deng Stëmm op, maach e Video oder schreif. Maach Fotoe vun denger Aarbecht – net vun anere Leit."
+    },
+    {
+     "title": "Deng Aufgaben",
+     "text": "Däin Enseignant gëtt dir Aufgaben. Tipp op „Liest et mir vir“, fir d’Uweisung ze héieren."
+    },
+    {
+     "title": "Üben",
+     "text": "Üb deng Wierder an d’Eemol-Eens mat Spiller. Nëmmen du an däin Enseignant gesinn deng Punkten."
+    },
+    {
+     "title": "Mäi Nascht",
+     "text": "Däin Enseignant kuckt deng Aarbecht als éischt, dann kënnt se an däi Nascht. Tipp op de Stär bei der Aarbecht, op déi s du am meeschte stolz bass."
+    },
+    {
+     "title": "Mäi Nascht weisen",
+     "text": "„Mäi Nascht weisen“ weist deng Aarbechte mat Stär als Diashow – super, fir se denger Famill ze weisen!"
+    },
+    {
+     "title": "Sécher bleiwen",
+     "text": "Nëmmen du, deng Enseignanten an deng Famill kënnen däi Nascht gesinn. Wann s du fäerdeg bass, tipp ëmmer op „Ech si fäerdeg“, sou datt déi nächst Persoun deng Aarbecht net gesäit."
+    },
+    {
+     "title": "Gutt gemaach!",
+     "text": "Elo kenns du Dyson Nestbox. Vill Spaass beim Léieren!"
+    }
+   ]
+  }
+ },
+ "parent": {
+  "en": {
+   "title": "A guide for parents",
+   "scenes": [
+    {
+     "title": "Dyson Nestbox",
+     "text": "Hello! I’m Pip the quail. I’ll show you how Dyson Nestbox works for families – and how it keeps your child’s data safe."
+    },
+    {
+     "title": "Signing in",
+     "text": "The school emails you an invitation. Choose a password, then sign in on any phone, tablet or computer. You can install it like an app and choose your language."
+    },
+    {
+     "title": "Your choices",
+     "text": "First, you choose what you agree to: using Nestbox, photos, voice recordings, and whether other families may see photos of your child. No answer counts as no."
+    },
+    {
+     "title": "Two parents",
+     "text": "If you share parental authority, you each answer. If your answers differ, it counts as no. You can change your mind at any time – Nestbox applies it straight away."
+    },
+    {
+     "title": "Your child’s nest",
+     "text": "You see your child’s work after the teacher has looked at it, with the teacher’s feedback. You only ever see your own children."
+    },
+    {
+     "title": "Practise at home",
+     "text": "See this week’s spelling words, times tables and tasks, so you can practise together."
+    },
+    {
+     "title": "Learning from home",
+     "text": "Share something your child learned at home – a photo, a drawing or a recording. The teacher sees it first."
+    },
+    {
+     "title": "News",
+     "text": "Class and school announcements appear here. Emails only tell you that something is new – they never contain your child’s work."
+    },
+    {
+     "title": "Messages",
+     "text": "Write privately to your child’s teacher. Teachers usually reply during school hours."
+    },
+    {
+     "title": "Show my nest",
+     "text": "A slideshow of the work your child is proudest of – they choose it with a star."
+    },
+    {
+     "title": "Hatch pack",
+     "text": "At the end of the year, everything is packed into a file you can keep, which opens in any browser. Then it is deleted from the server."
+    },
+    {
+     "title": "What is stored",
+     "text": "This page lists everything Nestbox stores, why, and when it is deleted. No adverts, no tracking, no birthdays or addresses. Everything stays on the school’s own server."
+    },
+    {
+     "title": "Settings",
+     "text": "Choose your language and how often you get emails. Help is at the bottom of every page."
+    },
+    {
+     "title": "Thank you!",
+     "text": "Any questions? Please contact the school. Happy nesting!"
+    }
+   ]
+  },
+  "fr": {
+   "title": "Le guide des parents",
+   "scenes": [
+    {
+     "title": "Dyson Nestbox",
+     "text": "Bonjour ! Je suis Pip la caille. Je vais vous montrer comment Dyson Nestbox fonctionne pour les familles – et comment il protège les données de votre enfant."
+    },
+    {
+     "title": "Se connecter",
+     "text": "L’école vous envoie une invitation par e-mail. Choisissez un mot de passe, puis connectez-vous sur un téléphone, une tablette ou un ordinateur. Vous pouvez l’installer comme une application et choisir votre langue."
+    },
+    {
+     "title": "Vos choix",
+     "text": "D’abord, vous choisissez ce que vous acceptez : l’utilisation de Nestbox, les photos, les enregistrements de voix, et si d’autres familles peuvent voir des photos de votre enfant. Sans réponse, c’est non."
+    },
+    {
+     "title": "Deux parents",
+     "text": "Si vous exercez ensemble l’autorité parentale, chacun répond. Si vos réponses diffèrent, c’est non. Vous pouvez changer d’avis à tout moment – Nestbox l’applique tout de suite."
+    },
+    {
+     "title": "Le nid de votre enfant",
+     "text": "Vous voyez le travail de votre enfant après que l’enseignant l’a regardé, avec ses commentaires. Vous ne voyez jamais que vos propres enfants."
+    },
+    {
+     "title": "S’entraîner à la maison",
+     "text": "Voyez les mots d’orthographe de la semaine, les tables de multiplication et les tâches, pour vous entraîner ensemble."
+    },
+    {
+     "title": "Apprendre à la maison",
+     "text": "Partagez ce que votre enfant a appris à la maison – une photo, un dessin ou un enregistrement. L’enseignant le voit d’abord."
+    },
+    {
+     "title": "Nouvelles",
+     "text": "Les annonces de la classe et de l’école apparaissent ici. Les e-mails vous disent seulement qu’il y a du nouveau – ils ne contiennent jamais le travail de votre enfant."
+    },
+    {
+     "title": "Messages",
+     "text": "Écrivez en privé à l’enseignant de votre enfant. Les enseignants répondent en général pendant les heures d’école."
+    },
+    {
+     "title": "Montrer mon nid",
+     "text": "Un diaporama des travaux dont votre enfant est le plus fier – il les choisit avec une étoile."
+    },
+    {
+     "title": "Hatch pack",
+     "text": "À la fin de l’année, tout est rassemblé dans un fichier que vous gardez et qui s’ouvre dans n’importe quel navigateur. Ensuite, tout est supprimé du serveur."
+    },
+    {
+     "title": "Ce qui est enregistré",
+     "text": "Cette page liste tout ce que Nestbox enregistre, pourquoi et quand c’est supprimé. Pas de publicité, pas de suivi, ni date de naissance ni adresse. Tout reste sur le serveur de l’école."
+    },
+    {
+     "title": "Paramètres",
+     "text": "Choisissez votre langue et la fréquence des e-mails. L’aide se trouve en bas de chaque page."
+    },
+    {
+     "title": "Merci !",
+     "text": "Des questions ? Contactez l’école. Bonne découverte !"
+    }
+   ]
+  },
+  "de": {
+   "title": "Ein Rundgang für Eltern",
+   "scenes": [
+    {
+     "title": "Dyson Nestbox",
+     "text": "Hallo! Ich bin Pip, die Wachtel. Ich zeige Ihnen, wie Dyson Nestbox für Familien funktioniert – und wie es die Daten Ihres Kindes schützt."
+    },
+    {
+     "title": "Anmelden",
+     "text": "Die Schule schickt Ihnen eine Einladung per E-Mail. Wählen Sie ein Passwort und melden Sie sich auf Handy, Tablet oder Computer an. Sie können es wie eine App installieren und Ihre Sprache wählen."
+    },
+    {
+     "title": "Ihre Entscheidungen",
+     "text": "Zuerst entscheiden Sie, womit Sie einverstanden sind: Nutzung von Nestbox, Fotos, Sprachaufnahmen und ob andere Familien Fotos Ihres Kindes sehen dürfen. Keine Antwort zählt als Nein."
+    },
+    {
+     "title": "Zwei Elternteile",
+     "text": "Bei gemeinsamer elterlicher Sorge antwortet jeder von Ihnen. Sind die Antworten verschieden, gilt Nein. Sie können Ihre Meinung jederzeit ändern – Nestbox setzt das sofort um."
+    },
+    {
+     "title": "Das Nest Ihres Kindes",
+     "text": "Sie sehen die Arbeiten Ihres Kindes, nachdem die Lehrkraft sie angesehen hat, mit ihrer Rückmeldung. Sie sehen immer nur Ihre eigenen Kinder."
+    },
+    {
+     "title": "Zu Hause üben",
+     "text": "Sehen Sie die Rechtschreibwörter der Woche, das Einmaleins und die Aufgaben, um gemeinsam zu üben."
+    },
+    {
+     "title": "Lernen zu Hause",
+     "text": "Teilen Sie, was Ihr Kind zu Hause gelernt hat – ein Foto, eine Zeichnung oder eine Aufnahme. Die Lehrkraft sieht es zuerst."
+    },
+    {
+     "title": "Neuigkeiten",
+     "text": "Hier erscheinen Mitteilungen der Klasse und der Schule. E-Mails sagen nur, dass es etwas Neues gibt – sie enthalten nie die Arbeiten Ihres Kindes."
+    },
+    {
+     "title": "Nachrichten",
+     "text": "Schreiben Sie der Lehrkraft Ihres Kindes privat. Lehrkräfte antworten meist während der Schulzeit."
+    },
+    {
+     "title": "Mein Nest zeigen",
+     "text": "Eine Diashow der Arbeiten, auf die Ihr Kind am stolzesten ist – es wählt sie mit einem Stern aus."
+    },
+    {
+     "title": "Hatch-Paket",
+     "text": "Am Ende des Jahres kommt alles in eine Datei, die Sie behalten und in jedem Browser öffnen können. Danach wird alles vom Server gelöscht."
+    },
+    {
+     "title": "Was gespeichert wird",
+     "text": "Diese Seite zeigt alles, was Nestbox speichert, warum und wann es gelöscht wird. Keine Werbung, kein Tracking, keine Geburtsdaten oder Adressen. Alles bleibt auf dem Server der Schule."
+    },
+    {
+     "title": "Einstellungen",
+     "text": "Wählen Sie Ihre Sprache und wie oft Sie E-Mails bekommen. Hilfe finden Sie unten auf jeder Seite."
+    },
+    {
+     "title": "Danke!",
+     "text": "Fragen? Wenden Sie sich an die Schule. Viel Freude mit Nestbox!"
+    }
+   ]
+  },
+  "lb": {
+   "title": "E Guide fir d’Elteren",
+   "scenes": [
+    {
+     "title": "Dyson Nestbox",
+     "text": "Moien! Ech sinn de Pip, d’Wuechtel. Ech weisen Iech, wéi Dyson Nestbox fir Familljen funktionéiert – a wéi et d’Donnéeë vun Ärem Kand schützt."
+    },
+    {
+     "title": "Umellen",
+     "text": "D’Schoul schéckt Iech eng Invitatioun per E-Mail. Sicht e Passwuert eraus a meld Iech op Handy, Tablet oder Computer un. Dir kënnt et wéi eng App installéieren an Är Sprooch wielen."
+    },
+    {
+     "title": "Är Choixen",
+     "text": "Als éischt entscheet Dir, mat wat Dir d’Accord sidd: d’Notzung vun Nestbox, Fotoen, Stëmmopname, an ob aner Familljen Fotoe vun Ärem Kand gesinn däerfen. Keng Äntwert zielt als Nee."
+    },
+    {
+     "title": "Zwee Elteren",
+     "text": "Wann Dir d’elterlech Autoritéit zesummen hutt, äntwert all eenzelt. Sinn d’Äntwerten ënnerschiddlech, gëllt Nee. Dir kënnt Är Meenung all Moment änneren – Nestbox setzt et direkt ëm."
+    },
+    {
+     "title": "D’Nascht vun Ärem Kand",
+     "text": "Dir gesitt d’Aarbechte vun Ärem Kand, nodeems den Enseignant se gekuckt huet, mat sengem Feedback. Dir gesitt ëmmer nëmmen Är eege Kanner."
+    },
+    {
+     "title": "Doheem üben",
+     "text": "Gesitt d’Wierder vun der Woch, d’Eemol-Eens an d’Aufgaben, fir zesummen ze üben."
+    },
+    {
+     "title": "Doheem léieren",
+     "text": "Deelt, wat Äert Kand doheem geléiert huet – eng Foto, eng Zeechnung oder eng Opnam. Den Enseignant gesäit et als éischt."
+    },
+    {
+     "title": "Neiegkeeten",
+     "text": "Hei stinn d’Matdeelunge vun der Klass a vun der Schoul. E-Maile soen Iech nëmmen, datt et eppes Neies gëtt – si enthalen ni d’Aarbechte vun Ärem Kand."
+    },
+    {
+     "title": "Messagen",
+     "text": "Schreift dem Enseignant vun Ärem Kand privat. D’Enseignanten äntweren normalerweis während de Schoulstonnen."
+    },
+    {
+     "title": "Mäi Nascht weisen",
+     "text": "Eng Diashow vun den Aarbechten, op déi Äert Kand am meeschte stolz ass – et wielt se mat engem Stär."
+    },
+    {
+     "title": "Hatch-Pak",
+     "text": "Um Enn vum Joer kënnt alles an e Fichier, deen Dir behaalt an deen an all Browser opgeet. Duerno gëtt alles vum Server geläscht."
+    },
+    {
+     "title": "Wat gespäichert gëtt",
+     "text": "Dës Säit weist alles, wat Nestbox späichert, firwat a wéini et geläscht gëtt. Keng Reklamm, keen Tracking, keng Gebuertsdatumer oder Adressen. Alles bleift um Server vun der Schoul."
+    },
+    {
+     "title": "Astellungen",
+     "text": "Wielt Är Sprooch a wéi dacks Dir E-Maile kritt. Hëllef fannt Dir ënnen op all Säit."
+    },
+    {
+     "title": "Merci!",
+     "text": "Froen? Kontaktéiert w.e.g. d’Schoul. Vill Freed mat Nestbox!"
+    }
+   ]
+  }
+ }
+}

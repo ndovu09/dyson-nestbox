@@ -18,6 +18,7 @@ Four languages on one page. Print in colour, A4 landscape.
 | ⭐ | Show my nest | Montrer mon nid | Mein Nest zeigen | Mäi Nascht weisen |
 | ☆ | Proud of this | J’en suis fier | Darauf bin ich stolz | Do sinn ech stolz drop |
 | 🌳 | Put the tablet down | Pose la tablette | Leg das Tablet weg | Leet den Tablet ewech |
+| 🐦 | Pip’s guide (a short video) | Le guide de Pip (une courte vidéo) | Pips Rundgang (ein kurzes Video) | Dem Pip säi Guide (e kuerze Video) |
 | 👋 | I’m finished | J’ai fini | Ich bin fertig | Ech si fäerdeg |
 
 **Remember / N’oublie pas / Denk daran / Denk drun:**

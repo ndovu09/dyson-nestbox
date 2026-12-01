@@ -73,7 +73,7 @@ export async function parentChoices(main, { id }) {
   const privacy = d.privacyUrl || (state.lang === 'en' ? '/docs/legal/privacy-notice.md' : `/docs/legal/privacy-notice.${state.lang}.md`);
   main.append(h('h1', null, '🛡️ ', t('Choices for {name}', { name })),
     h('p', null, t('Dyson Nestbox is the school’s online portfolio. Please tell the school what you agree to. You can change your answers at any time on this page, and saying no has no effect on {name}’s place or treatment at school.', { name })),
-    h('p', null, h('a', { href: privacy, target: '_blank', rel: 'noopener' }, t('How the school uses Dyson Nestbox (privacy notice)')), ' · ', h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores'))));
+    h('p', null, h('a', { href: privacy, target: '_blank', rel: 'noopener' }, t('How the school uses Dyson Nestbox (privacy notice)')), ' · ', h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ', h('a', { href: '#/guide/parent' }, t('Pip’s guide for parents'))));
   if (!d.canAnswer) {
     main.append(h('p', { class: 'notice' }, t('The school has recorded that you do not hold parental responsibility for {name}, so your answers are not counted. Please contact the school if this is not right.', { name })));
   }

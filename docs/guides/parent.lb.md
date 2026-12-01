@@ -14,6 +14,10 @@ An Dyson Nestbox deelt d’Klass vun Ärem Kand hiert Léieren: Fotoen, Zeechnun
 
 Passwuert vergiess? Wielt op der Umeldesäit **Schéckt mer amplaz e Login-Link per E-Mail**.
 
+## Dem Pip säi Video-Guide
+
+De Pip, d’Wuechtel, weist Iech Dyson Nestbox an engem Video vun 2½ Minutten, op Englesch, Franséisch, Däitsch oder Lëtzebuergesch: maacht **Dem Pip säi Guide fir d’Elteren** op der Umeldsäit oder ënnen op all Säit op. Et gëtt och e Guide fir Äert Kand. D’Videoe kommen vum Server vun der Schoul an hu keen Toun – d’Texter stinn um Bild an drënner.
+
 ## Är Choixen
 
 Wann Dir Iech fir d’éischt umellt, freet Dyson Nestbox fir all Kand, **mat wat Dir d’Accord sidd**: d’Notzung vun Dyson Nestbox fir d’Schoularbecht, Fotoen a Videoen, op deenen ee Äert Kand gesäit, Opname vun der Stëmm vun Ärem Kand, an ob aner Familljen aus der Klass Fotoe vun Ärem Kand gesinn däerfen (z. B. Gruppenaarbecht). Äntwert op all Fro mat Jo oder Nee; **keng Äntwert zielt als Nee**. Dir kënnt Är Äntwerten all Moment mat **🛡️ Choix fir {Kand}** op der Säit vun Ärem Kand änneren – Nee soen ass esou einfach wéi Jo soen an huet keng Konsequenze fir Äert Kand an der Schoul.

@@ -12,6 +12,10 @@ Dyson Nestbox is where your child’s class shares their learning: photos, drawi
 
 Lost your password? On the sign-in page choose **Email me a sign-in link instead**.
 
+## Pip’s video guide
+
+Pip the quail shows you around Dyson Nestbox in a 2½-minute video, in English, French, German or Luxembourgish: open **Pip’s guide for parents** on the sign-in page or at the bottom of any page. There is a guide for your child too (**Pip’s guide for pupils**). The videos play from the school’s own server and have no sound – the words are on screen and written out below.
+
 ## Your choices
 
 The first time you sign in, Dyson Nestbox asks **what you agree to** for each child: using Dyson Nestbox for school work, photos and videos in which your child can be seen, recordings of your child’s voice, and whether other families in the class may see photos of your child (for example group work). Answer each question with Yes or No; **no answer counts as no**. Change your answers at any time with **🛡️ Choices for {child}** on your child’s page – saying no is as easy as saying yes, and has no effect on your child at school.
