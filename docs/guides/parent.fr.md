@@ -12,6 +12,12 @@ Dyson Nestbox est l’endroit où la classe de votre enfant partage ses apprenti
 
 Mot de passe oublié ? Sur la page de connexion, choisissez **M’envoyer plutôt un lien de connexion par e-mail**.
 
+## Vos choix
+
+À la première connexion, Dyson Nestbox vous demande **ce que vous acceptez** pour chaque enfant : l’utilisation de Dyson Nestbox pour le travail scolaire, les photos et vidéos où l’on voit votre enfant, les enregistrements de sa voix, et si d’autres familles de la classe peuvent voir des photos de votre enfant (par ex. un travail de groupe). Répondez à chaque question par Oui ou Non ; **sans réponse, c’est non**. Vous pouvez changer vos réponses à tout moment avec **🛡️ Choix pour {enfant}** sur la page de votre enfant – dire non est aussi simple que dire oui et n’a aucun effet sur votre enfant à l’école.
+
+Si votre enfant a deux parents qui exercent l’autorité parentale, chacun répond. Si vos réponses diffèrent, l’école considère que c’est **non** jusqu’à ce que vous soyez d’accord (Code civil luxembourgeois, art. 372-1). Pour les photos vues par d’autres familles, vous devez tous les deux dire oui. Vous voyez vos propres réponses et le résultat, mais pas les réponses de l’autre parent.
+
 ## Ce que vous voyez
 
 - Les travaux de votre enfant **après que l’enseignant les a regardés**, avec ses retours. Vous ne voyez jamais le nid des autres enfants.
@@ -26,6 +32,9 @@ Mot de passe oublié ? Sur la page de connexion, choisissez **M’envoyer plutô
 - **Écrire** aux enseignants de votre enfant. Ils répondent généralement pendant les heures de classe.
 - **Mises à jour par e-mail** : dans les paramètres, choisissez immédiatement, une fois par jour ou une fois par semaine. Les e-mails ne contiennent jamais les travaux de votre enfant, seulement un lien pour vous connecter.
 - **Signaler une inquiétude** : le signalement va directement au responsable de la protection de l’enfance de l’école. Si un enfant est en danger immédiat, appelez le 112.
+- **👫 Travail de groupe** : quand votre enfant a travaillé avec des camarades, le travail porte la mention *Travail de groupe*. Vous voyez la copie de votre enfant ; les prénoms des autres enfants ne sont pas montrés aux parents.
+- **⭐ Montrer mon nid** : un diaporama des travaux dont votre enfant est le plus fier (il les choisit avec une étoile). Ouvrez-le depuis la page de votre enfant.
+- **Lecture et affichage** : dans les Réglages, vous pouvez choisir un texte plus grand, une police plus lisible, un contraste plus fort ou moins d’animations.
 
 ## Se connecter à la maison avec votre enfant
 
@@ -34,6 +43,8 @@ La **carte de connexion** de votre enfant contient un code QR personnel pour la 
 ## La fin de l’année : le Hatch pack
 
 Le dernier jour de l’année scolaire (ou quand votre enfant quitte l’école), tout le contenu de son nid est rassemblé dans un **Hatch pack**. Vous recevez un e-mail avec un lien de téléchargement privé, valable un temps limité (en général 30 jours). Le fichier s’ouvre dans n’importe quel navigateur, même hors ligne, dans les quatre langues. Enregistrez-le sur votre ordinateur ou une clé USB.
+
+Le pack contient aussi un **livre de l’année** (`book.html`) : ouvrez-le puis imprimez-le, ou choisissez *Enregistrer en PDF*, pour garder un souvenir avec les travaux préférés de votre enfant en premier. Les enregistrements de lecture à voix haute, si la classe les a utilisés, y sont aussi.
 
 **Après l’expiration du lien, l’école supprime les travaux de votre enfant de Dyson Nestbox.** Vous recevez des rappels 7 jours et 1 jour avant.
 

@@ -31,29 +31,54 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 | GET/POST | `/api/invite/:token` | Accept an invitation, set password |
 | GET | `/api/class-code/:token` | Class name and pupils (first name + initial, avatar) |
 | POST | `/api/class-code/:token/login` | `{ pupilId, pictures: [i,j,k] }` or `{ pupilId, pin }` |
+| POST | `/api/class-code/:token/partner` | Signed-in pupil only. Adds a classmate working on the same tablet: `{ pupilId, pictures }` or `{ pupilId, pin }`. Up to 3 partners (`group_full`). Returns `{ partners }`. Work added afterwards is copied into each partner’s nest (`copies` in the `POST /api/posts` reply) and linked by a group key; `group` on a post is a list of names for staff and pupils and `true` for parents. |
 | GET/POST | `/api/home-code/:code`, `/login` | Personal home sign-in |
 | GET | `/auth/oidc/:provider/start` · `/callback` | `google` or `microsoft`, staff only |
 | POST | `/api/demo/start` · `/api/demo/switch` | `{ role, lang? }` |
 
 ## Me
 
-`GET /api/me` · `PUT /api/me` (language, digest, reading preferences) · `POST /api/me/password` · `POST /api/me/totp/setup|enable|disable`
+`GET /api/me` · `PUT /api/me` (language, digest, `access` = reading and seeing settings `{ font: 'easy', size: 'large'|'xl', contrast, motion: 'reduce', autoRead }`) · `POST /api/me/password` · `POST /api/me/totp/setup|enable|disable`
 
 ## Work
 
 | Method | Path | Who |
 |---|---|---|
-| POST | `/api/files?purpose=…&name=…` | Raw body upload. Purposes: `post_photo`, `post_drawing`, `post_audio`, `post_video`, `post_file`, `feedback_audio`, `instruction_audio`, `instruction_image`, `library_video`, `quiz_voice` (allowed set depends on role) |
+| POST | `/api/files?purpose=…&name=…` | Raw body upload. Purposes: `post_photo`, `post_drawing`, `post_audio`, `post_video`, `post_file`, `feedback_audio`, `instruction_audio`, `instruction_image`, `library_video`, `quiz_voice`, `spelling_audio`, `annotation_image`, `reading_audio` (allowed set depends on role) |
 | GET | `/files/:id` | Anyone allowed to see it; supports `Range` |
 | GET/POST | `/api/posts` | List (`classId`, `pupilId`, `status`) / create `{ kind, body, fileIds, assignmentId?, pupilId? }` |
-| POST | `/api/posts/:id/approve` · `/return` · `/feedback` | Staff |
+| POST | `/api/posts/:id/approve` · `/return` · `/feedback` | Staff; approve takes `{ consentConfirmed }` when a consent check is needed |
 | PATCH/DELETE | `/api/posts/:id` | Staff (`staffOnly`), owner while pending |
-| GET/POST/PUT/DELETE | `/api/assignments[/:id]` | Tasks; `instructions` is `{ en?, fr?, de?, lb? }` |
+| POST | `/api/posts/:id/star` | `{ on }` – pupil (own work) or staff; up to 30 stars per pupil |
+| GET | `/api/showcase?pupilId=` | *Show my nest*: starred approved work, or the newest work if nothing is starred |
+| POST | `/api/posts/:id/annotate` | Staff: `{ targetFileId, overlayFileId?, pins: [{ x, y, text?, audioFileId? }] }` (x, y from 0 to 1) |
+| DELETE | `/api/feedback/:id` | Staff (author or admin): removes feedback and its files |
+| GET/POST/PUT/DELETE | `/api/assignments[/:id]` | Tasks; `instructions` is `{ en?, fr?, de?, lb? }`; `offScreen`, `offMinutes` |
 | GET/POST/PUT/DELETE | `/api/quizzes[/:id]` | Answers are never sent to pupils |
 | POST | `/api/quizzes/:id/attempt` | `{ answers: [...] }` → `{ score, max, results }` |
 | GET | `/api/quizzes/:id/results` | Staff |
 | GET/POST/DELETE | `/api/videos[/:id]` | |
 | GET | `/api/pupil/home` · `/api/stickers` | |
+
+## Parents’ choices (1.2.0)
+
+Answers are `{ account?, photos, voice, share }` with `1` (yes) or `0` (no); `account` only when the school asks it (`consentRequired`). Each choice's result is `yes`, `no`, `waiting`, `disagree` or `partial`; anything but `yes` means not allowed. See [Parents’ choices](../admin/consent.md).
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/api/consent/:pupilId` | Parent of the child (result, own answers and history, `toDo`, `canAnswer`) or staff (result, each linked parent's answers, full history) |
+| PUT | `/api/consent/:pupilId` | Parent with parental responsibility: `{ answers }`. Errors: `consent_answer_missing`, `consent_share_needs_photos`, `not_responsible` |
+| POST | `/api/consent/:pupilId/paper` | Teacher or admin: `{ label, allParents, answers }` |
+| GET | `/api/consent/class/:classId` | Staff: every pupil's result, work to check (`check`) and reading recordings without voice agreement (`recordings`) |
+| GET | `/api/admin/consent` | Admin: counts per class; `?format=csv` for a spreadsheet |
+| POST | `/api/admin/consent/round` | Admin: ask every family again |
+| PUT | `/api/admin/parent-links/:pupilId/:parentId` | Admin: `{ responsible }` – whether this parent holds parental responsibility |
+
+Enforcement: while a pupil's `account` choice is not allowed, every change a pupil makes is refused with `403 consent_needed` (except sign-in, sign-out and `PUT /api/me`). Voice uploads without the voice choice: `403 consent_voice`. Creating or approving work with photos or videos of a child without the photo (or, in groups, sharing) choice: `409 consent_check` with `consent: [{ type, name, firstName }]` for staff, who send `consentConfirmed: true` to confirm the child cannot be seen; pupils' and parents' work waits for the teacher instead. Parents never see work with an unchecked consent question, and its files return 404. `GET /api/me` includes `consent` (pupils) and `consentNeeded` (parents: children with unanswered choices). Posts for staff include `consent` (the questions still to check).
+
+## Reading aloud
+
+`GET /api/reading` (pupil: own classes with own attempts; staff: `?classId=`) · `POST /api/reading` (staff; `{ classId, title, lang, body }`) · `PUT/DELETE /api/reading/:id` · `GET /api/reading/:id` · `POST /api/reading/:id/attempts` (pupil; `{ audioFileId, seconds }`) · `PUT /api/reading/attempts/:aid` (staff; `{ errors: [word positions], seconds, note }` → `{ wcpm }`) · `DELETE /api/reading/attempts/:aid` · `GET /api/reading/pupil/:pupilId` (staff; reviewed readings for the graph)
 
 ## Spelling
 
@@ -84,6 +109,9 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 `GET/POST /api/announcements` · `DELETE /api/announcements/:id` · `GET /api/messaging/contacts` · `GET/POST /api/threads` · `GET /api/threads/:id` · `POST /api/threads/:id/messages` · `POST /api/concerns` · `GET /api/parent/packs` · `GET /api/parent/packs/:id/download` · `GET /pack/:token`
 
 ## Admin (TOTP required)
+
+`GET /api/admin/competences?framework=` – counts per standard and class of pupils' latest level (no names). `PUT /api/admin/settings` also takes `breakMinutes` and `frontInfo: { enabled, title: { en… }, text: { en… } }`.
+
 
 `GET /api/admin/overview` · `GET/POST /api/admin/users` · `PATCH/DELETE /api/admin/users/:id` · `POST /api/admin/users/:id/invite|unlock|reset-2fa|leave` · `GET/POST /api/admin/classes` · `PATCH/DELETE /api/admin/classes/:id` · `GET/PUT /api/admin/settings` · `GET /api/admin/audit` · `GET /api/admin/concerns` · `PATCH /api/admin/concerns/:id` · `GET /api/admin/email-log` · `POST /api/admin/import/preview|apply` · `GET/PUT /api/admin/roster` · `GET /api/admin/data` · `POST /api/admin/year-end/run` · `GET /api/admin/packs/:id/download` · `GET /api/admin/export/:pupilId` · `POST /api/admin/backup`
 

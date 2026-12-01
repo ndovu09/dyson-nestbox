@@ -65,10 +65,21 @@ export function staffForPupil(db, pupilId) {
     WHERE cp.pupil_id = ? AND u.status = 'active' ORDER BY u.role = 'teacher' DESC, u.first_name`, pupilId);
 }
 
+// Reading and accessibility settings saved with the account (1.0.0), so they follow a pupil
+// from one shared tablet to the next. Only these keys and values are accepted.
+const ACCESS = { font: ['', 'easy'], size: ['', 'large', 'xl'], contrast: [false, true], motion: ['', 'reduce'], autoRead: [false, true] };
+export function cleanAccess(v) {
+  let o = v;
+  if (typeof v === 'string') { try { o = JSON.parse(v || '{}'); } catch { o = {}; } }
+  const out = {};
+  for (const [k, allowed] of Object.entries(ACCESS)) if (o && allowed.includes(o[k]) && o[k] !== allowed[0]) out[k] = o[k];
+  return out;
+}
+
 export const publicUser = (u) => u && ({
   id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
   schoolId: u.school_id, totpEnabled: !!u.totp_enabled, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
-  isSafeguarding: !!u.is_safeguarding, digest: u.digest, status: u.status, yearGroup: u.year_group,
+  isSafeguarding: !!u.is_safeguarding, digest: u.digest, status: u.status, yearGroup: u.year_group, access: cleanAccess(u.access),
 });
 
 // Pupils are shown by first name and surname initial only.

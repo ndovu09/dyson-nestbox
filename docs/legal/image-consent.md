@@ -1,59 +1,93 @@
-# Image consent form — template (4 languages)
+# Parents’ choices form — template (4 languages)
 
-Teachers and parents of the child always see the child’s own nest. This form is only about whether **other families** may see photos or videos in which the child appears — for example a group photo a teacher adds to several classmates’ nests. Record the answer on the pupil’s page in Dyson Nestbox; teachers then see 📷✕ next to pupils without consent.
+For families who do not answer in the app, or for the start of the school year. The questions are the same as on the **Choices for {child}** screen in Dyson Nestbox. A teacher or admin enters the answers with **🛡️ Parents’ choices → Record a paper form** and keeps the signed paper. See [Parents’ choices](../admin/consent.md) for how answers are combined.
+
+Fill in the square brackets before printing. If your school has switched off question 1 (see the admin page), remove it.
 
 ---
 
 ### English
-**Photos and videos of my child in Dyson Nestbox**
+**Dyson Nestbox at [school name] – your choices for your child**
+
+Dyson Nestbox is the school’s online portfolio. Only your child’s teachers and your family can see your child’s nest, unless you agree to question 4. Please answer every question. **No answer counts as no.** You can change your mind at any time in the app or by writing to the school, and saying no has no effect on your child’s place or treatment at school. How the school uses Dyson Nestbox: [link to privacy notice].
 
 Child’s name: ______________________ Class: ________
 
-☐ **I agree** that photos and videos in which my child appears may be shown to other families of the class in Dyson Nestbox (for example a group photo added to classmates’ nests).
-☐ **I do not agree.** Photos showing my child will only be visible to my family and the school staff.
+| | Yes | No |
+|---|---|---|
+| 1. My child may use Dyson Nestbox for school work (drawings, writing, answers, practice). | ☐ | ☐ |
+| 2. Photos and videos in which my child can be seen may be kept in my child’s own nest. | ☐ | ☐ |
+| 3. Recordings of my child’s voice (voice notes, reading aloud, spoken answers) may be kept in my child’s own nest. | ☐ | ☐ |
+| 4. Photos and videos of my child may be seen by other families of the class (for example group work in classmates’ nests). Only possible with Yes to question 2. | ☐ | ☐ |
 
-I can change my mind at any time by contacting the school. This choice does not affect my child’s participation in any activity.
+When parents share parental authority, the school treats a question as **no** if their answers differ. For question 4, every parent with parental responsibility must agree.
 
-Name of parent/guardian: ______________________ Date: __________ Signature: ______________
+Parent / guardian 1: ______________________ Signature: ______________ Date: __________
+Parent / guardian 2: ______________________ Signature: ______________ Date: __________
+☐ The people who signed above are everyone who holds parental responsibility for this child.
 
 ---
 
 ### Français
-**Photos et vidéos de mon enfant dans Dyson Nestbox**
+**Dyson Nestbox à [nom de l’école] – vos choix pour votre enfant**
+
+Dyson Nestbox est le portfolio en ligne de l’école. Seuls les enseignants de votre enfant et votre famille voient son nid, sauf si vous acceptez la question 4. Veuillez répondre à chaque question. **Sans réponse, c’est non.** Vous pouvez changer d’avis à tout moment dans l’application ou en écrivant à l’école, et dire non n’a aucun effet sur la place ou le traitement de votre enfant à l’école. Comment l’école utilise Dyson Nestbox : [lien vers la notice d’information].
 
 Nom de l’enfant : ______________________ Classe : ________
 
-☐ **J’accepte** que des photos et vidéos où mon enfant apparaît soient montrées aux autres familles de la classe dans Dyson Nestbox (par exemple une photo de groupe ajoutée au nid des camarades).
-☐ **Je n’accepte pas.** Les photos montrant mon enfant ne seront visibles que pour ma famille et le personnel de l’école.
+| | Oui | Non |
+|---|---|---|
+| 1. Mon enfant peut utiliser Dyson Nestbox pour le travail scolaire (dessins, textes, réponses, exercices). | ☐ | ☐ |
+| 2. Des photos et vidéos où l’on voit mon enfant peuvent être gardées dans le nid de mon enfant. | ☐ | ☐ |
+| 3. Des enregistrements de la voix de mon enfant (messages vocaux, lecture à voix haute, réponses orales) peuvent être gardés dans le nid de mon enfant. | ☐ | ☐ |
+| 4. Des photos et vidéos de mon enfant peuvent être vues par d’autres familles de la classe (par ex. un travail de groupe dans le nid des camarades). Possible seulement avec Oui à la question 2. | ☐ | ☐ |
 
-Je peux changer d’avis à tout moment en contactant l’école. Ce choix n’a aucune incidence sur la participation de mon enfant aux activités.
+Lorsque les parents exercent ensemble l’autorité parentale, l’école considère qu’une réponse est **non** si leurs réponses diffèrent. Pour la question 4, chaque parent qui exerce l’autorité parentale doit être d’accord.
 
-Nom du parent / tuteur : ______________________ Date : __________ Signature : ______________
+Parent / tuteur 1 : ______________________ Signature : ______________ Date : __________
+Parent / tuteur 2 : ______________________ Signature : ______________ Date : __________
+☐ Les personnes qui ont signé ci-dessus sont toutes celles qui exercent l’autorité parentale sur cet enfant.
 
 ---
 
 ### Deutsch
-**Fotos und Videos meines Kindes in Dyson Nestbox**
+**Dyson Nestbox an der [Name der Schule] – Ihre Entscheidungen für Ihr Kind**
+
+Dyson Nestbox ist das Online-Portfolio der Schule. Nur die Lehrkräfte Ihres Kindes und Ihre Familie sehen das Nest Ihres Kindes, außer Sie stimmen Frage 4 zu. Bitte beantworten Sie jede Frage. **Keine Antwort zählt als Nein.** Sie können Ihre Meinung jederzeit in der App oder schriftlich bei der Schule ändern, und ein Nein hat keine Folgen für den Platz oder die Behandlung Ihres Kindes in der Schule. Wie die Schule Dyson Nestbox nutzt: [Link zum Datenschutzhinweis].
 
 Name des Kindes: ______________________ Klasse: ________
 
-☐ **Ich bin einverstanden**, dass Fotos und Videos, auf denen mein Kind zu sehen ist, anderen Familien der Klasse in Dyson Nestbox gezeigt werden (zum Beispiel ein Gruppenfoto im Nest der Mitschülerinnen und Mitschüler).
-☐ **Ich bin nicht einverstanden.** Fotos, die mein Kind zeigen, sind nur für meine Familie und das Schulpersonal sichtbar.
+| | Ja | Nein |
+|---|---|---|
+| 1. Mein Kind darf Dyson Nestbox für die Schularbeit nutzen (Zeichnungen, Texte, Antworten, Übungen). | ☐ | ☐ |
+| 2. Fotos und Videos, auf denen mein Kind zu sehen ist, dürfen im eigenen Nest meines Kindes bleiben. | ☐ | ☐ |
+| 3. Aufnahmen der Stimme meines Kindes (Sprachnachrichten, Vorlesen, gesprochene Antworten) dürfen im eigenen Nest meines Kindes bleiben. | ☐ | ☐ |
+| 4. Fotos und Videos meines Kindes dürfen von anderen Familien der Klasse gesehen werden (z. B. Gruppenarbeit im Nest der Mitschüler). Nur möglich mit Ja bei Frage 2. | ☐ | ☐ |
 
-Ich kann meine Entscheidung jederzeit über die Schule ändern. Diese Wahl hat keinen Einfluss auf die Teilnahme meines Kindes an Aktivitäten.
+Wenn die Eltern die elterliche Sorge gemeinsam ausüben, gilt für die Schule **Nein**, wenn ihre Antworten verschieden sind. Bei Frage 4 müssen alle Sorgeberechtigten zustimmen.
 
-Name des Elternteils / Erziehungsberechtigten: ______________________ Datum: __________ Unterschrift: ______________
+Elternteil / Erziehungsberechtigte(r) 1: ______________________ Unterschrift: ______________ Datum: __________
+Elternteil / Erziehungsberechtigte(r) 2: ______________________ Unterschrift: ______________ Datum: __________
+☐ Die oben Unterschreibenden sind alle Personen, die für dieses Kind sorgeberechtigt sind.
 
 ---
 
 ### Lëtzebuergesch
-**Fotoen a Videoe vu mengem Kand an Dyson Nestbox**
+**Dyson Nestbox an der [Numm vun der Schoul] – Är Choixe fir Äert Kand**
+
+Dyson Nestbox ass den Online-Portfolio vun der Schoul. Nëmmen d’Enseignante vun Ärem Kand an Är Famill gesinn d’Nascht vun Ärem Kand, ausser Dir sidd mat der Fro 4 d’Accord. Äntwert w.e.g. op all Fro. **Keng Äntwert zielt als Nee.** Dir kënnt Är Meenung all Moment an der App oder schrëftlech bei der Schoul änneren, an e Nee huet keng Konsequenze fir d’Plaz oder d’Behandlung vun Ärem Kand an der Schoul. Wéi d’Schoul Dyson Nestbox notzt: [Link op d’Dateschutzinformatioun].
 
 Numm vum Kand: ______________________ Klass: ________
 
-☐ **Ech sinn d’accord**, datt Fotoen a Videoen, op deene mäi Kand ze gesinn ass, den anere Familljen aus der Klass an Dyson Nestbox gewise ginn (zum Beispill eng Gruppefoto am Nascht vun de Klassekomeroden).
-☐ **Ech sinn net d’accord.** Fotoen, op deene mäi Kand ze gesinn ass, gesinn nëmme meng Famill an d’Personal vun der Schoul.
+| | Jo | Nee |
+|---|---|---|
+| 1. Mäi Kand däerf Dyson Nestbox fir d’Schoularbecht notzen (Zeechnungen, Texter, Äntwerten, Übungen). | ☐ | ☐ |
+| 2. Fotoen a Videoen, op deenen ee mäi Kand gesäit, däerfen am eegene Nascht vu mengem Kand bleiwen. | ☐ | ☐ |
+| 3. Opname vun der Stëmm vu mengem Kand (Sproochmessagen, Virliesen, geschwate Äntwerten) däerfen am eegene Nascht vu mengem Kand bleiwen. | ☐ | ☐ |
+| 4. Fotoen a Videoe vu mengem Kand däerfen aner Familljen aus der Klass gesinn (z. B. Gruppenaarbecht am Nascht vun de Klassekomeroden). Nëmme méiglech mat Jo bei der Fro 2. | ☐ | ☐ |
 
-Ech kann zu all Moment meng Meenung änneren, andeems ech d’Schoul kontaktéieren. Dës Wiel huet keen Afloss drop, ob mäi Kand bei Aktivitéiten dobäi ass.
+Wann d’Elteren d’elterlech Autoritéit zesummen hunn, gëllt fir d’Schoul **Nee**, wann hir Äntwerten ënnerschiddlech sinn. Bei der Fro 4 mussen all d’Elteren mat elterlecher Autoritéit d’Accord sinn.
 
-Numm vum Elterendeel / Erzéiungsberechtegten: ______________________ Datum: __________ Ënnerschrëft: ______________
+Elterendeel / Tuteur 1: ______________________ Ënnerschrëft: ______________ Datum: __________
+Elterendeel / Tuteur 2: ______________________ Ënnerschrëft: ______________ Datum: __________
+☐ Déi Persounen, déi hei uewen ënnerschriwwen hunn, sinn all déi, déi d’elterlech Autoritéit iwwer dëst Kand hunn.

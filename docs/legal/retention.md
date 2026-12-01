@@ -6,6 +6,9 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 |---|---|---|---|
 | Pupil account, sign-in pictures/PIN (hashed), home code | The pupil’s Hatch pack link expires after year end or leaving | Year-end date + 30 days | *setting*: last day of school year, days parents have to download |
 | Pupil work, files, feedback, quiz answers and scores, spelling attempts, times tables results, marks against curriculum standards (kept when a task is deleted), practice-app progress | Same as above | | |
+| Reading-aloud recordings and the teacher's marking, stars, pen marks and pinned notes on work, reading and seeing settings | Same as pupil work | | |
+| Parents’ choices (each answer, its date, paper forms recorded by staff) | Same as the pupil account, so the school can show what was agreed while it keeps the data; included in the Hatch pack. Earlier rounds stay as history. Keep signed paper forms for the same time. | | automatic |
+| Texts set for reading aloud | Until the teacher deletes them or the class is deleted (deleting a text deletes its recordings) | | automatic |
 | Times tables sets (which tables a class practises) | Until the teacher deletes them or the class is deleted (pupils' results stay until the year end) | | automatic |
 | Spelling lists and teacher recordings of words | Until the teacher deletes the list or the class is deleted; unused recordings after 2 days | | automatic |
 | Hatch packs (ZIP files) and download links | Link expiry, or when the download limit is reached and the link expires | 30 days, 10 downloads | *setting* |
@@ -18,7 +21,7 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | Deletion log (counts only, no names) | Age | 24 months | fixed |
 | Sessions | Expiry: pupils at idle timeout or 8 hours; staff 7 days; parents 90 days (30 days idle) | | fixed |
 | Sign-in links and invitations | 15 minutes (sign-in link), 7 days (invitation) | | fixed |
-| Uploaded files never attached to work | 2 days | | fixed |
+| Uploaded files never attached to work (including unsaved pen layers, voice notes and reading recordings) | 2 days | | fixed |
 | Email queue records | 30 days after sending | | fixed |
 | Emails saved to disk when no mail server is set | 14 days | | fixed |
 | Encrypted database backups | Age | 30 days | *server*: `BACKUP_DAYS` |

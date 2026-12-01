@@ -27,6 +27,7 @@ You look after your school’s Dyson Nestbox: people, classes, settings and the 
 | Allowed websites for task links | Teachers can only link to these domains, e.g. `ndovu.org.uk, rtl.lu`. |
 | Class QR codes only work on these networks | Your school’s IP ranges, so class codes don’t work if shared outside school. |
 | Sign pupils out after inactivity | For shared tablets. 15–30 minutes is typical. |
+| Screen-break reminder for pupils | Minutes of use after which pupils are invited to take a short break (0 = off). See below. |
 | Google Workspace domain / Microsoft Entra tenant ID | Turns on staff sign-in with those accounts (the server operator must add app keys too — see [staff sign-in](../admin/staff-sign-in.md)). |
 
 ### Logo and colours
@@ -36,6 +37,16 @@ At the top of **School settings**, under **Logo and colours**:
 - **School logo** — upload a PNG, JPEG or WebP image. It is shown in the top bar and on the sign-in page. It is redrawn as a small PNG in your browser before uploading, which removes hidden data such as location. The logo is visible to anyone who opens the site, so never use a photo of children.
 - **Colour scheme** — pick a ready-made scheme (Nestbox, Ocean, Forest, Plum, Slate, Berry) or choose your own **main colour** (top bar and buttons), **background colour** (must be light) and **highlight colour** (notices and banners). The preview shows the result before you save. Text colours are adjusted automatically so everything stays readable (WCAG AA contrast); backgrounds too dark for readable text are refused.
 - **Reset to default** brings back the original Nestbox look.
+
+### Information on the front page
+
+Optional. Under **School settings → Information on the front page**, write a short text about this installation for families and staff, in as many of the four languages as you like: who runs it, where it is hosted (for example "a server in France run by our school"), who to contact about data, links to your own policies. Tick **Show this on the front page**. Each visitor sees their own language, or the first language you filled in.
+
+It is plain text: leave a blank line between paragraphs; web addresses (`https://…`) and email addresses become links. No other formatting is possible, so nothing can be hidden in it. The front page also always shows links to the built-in documentation, *What Dyson Nestbox stores*, the source code and the version number.
+
+### Screen-break reminder
+
+If you set a number of minutes (for example 20), pupils who have been using Dyson Nestbox for that long see a calm full-screen message inviting them to stand up, stretch and look out of the window. It lasts one minute, then they carry on where they were. Five minutes or more away from the screen counts as a break. Nothing is recorded. Set 0 to turn it off.
 
 ## 3. Add people
 
@@ -47,7 +58,7 @@ You can add people one by one, or import them.
   - *Specialist teacher* — like a class teacher, for subjects across several classes.
   - *Support staff* — sees and helps in their classes; cannot message parents unless you tick *Can message parents*.
   Tick **Can see all classes** or choose classes. Tick **Safeguarding lead** for the person who receives concern reports. They get an email invitation in their language, valid 7 days. If email is not set up yet, you are shown the invitation link to pass on yourself.
-- **Pupils → Add pupil.** First name, last name, class, year group. They automatically get three sign-in pictures and a PIN. Tick photo consent only if parents agreed.
+- **Pupils → Add pupil.** First name, last name, class, year group. They automatically get three sign-in pictures and a PIN. Parents answer the [parents’ choices](../admin/consent.md) in the app; you or the teacher can record a paper form. On the pupil’s page, untick **holds parental responsibility** for a linked parent who does not have it.
 - **Parents → Add parent.** Email, language, and the children they are linked to. Parents only ever see their own children.
 - **Import and iSAMS** — see [import](../admin/import.md) and [iSAMS](../admin/isams.md). You always see a preview before anything changes.
 
@@ -71,6 +82,10 @@ The typing game and *Moien, Hong!* (Luxembourgish) are included and appear for e
 ## 4a. Curriculum frameworks
 
 **School admin → Curriculum** lists the frameworks teachers can link to tasks: the Luxembourg *plan d'études* (Luxembourgish descriptors), the National Curriculum in England (computing, times tables, languages) and the CSTA computer science standards. Untick any your school does not use. To add the **ISTE Standards**, the full *plan d'études* or your own goals, import a CSV file — see the [curriculum guide](curriculum.md).
+
+### Competence overview
+
+**Admin → Competence overview** shows, for each curriculum standard and each class, the share of pupils whose latest mark is *Met* or *Exceeding*, and how many pupils have been marked. Hover over a cell for the full count at each level. Choose the framework and the cycle at the top. It shows numbers only – never pupil names – so school leaders can see where a cycle needs support without watching individual children or teachers.
 
 ## 5. Concerns (safeguarding)
 
@@ -104,4 +119,5 @@ Families can ask for a copy of their data (GDPR Art. 15). Open the pupil, choose
 - [ ] Safeguarding lead set
 - [ ] Email works (send yourself an invitation)
 - [ ] Backups tested
-- [ ] Parents informed (letter templates: privacy notice and image consent)
+- [ ] Parents informed (letter templates: privacy notice and the [parents’ choices form](../legal/image-consent.md)); privacy notice link set in School settings
+- [ ] **Admin → Parents’ choices** checked with your data protection officer (see [Parents’ choices](../admin/consent.md))

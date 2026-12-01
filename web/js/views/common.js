@@ -9,6 +9,13 @@ import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft, clearDrafts } from '../media.js';
 import { qrSvg } from '../qr.js';
 import { refreshMe } from './public.js';
+import { markedPicture, markUp, markFeedback } from '../annotate.js';
+import { speakButton } from '../speak.js';
+import { accessForm, applyAccess } from '../access.js';
+import { issueNotice, withConsentCheck } from './consent.js';
+
+/** "ⓘ How this works" link to the built-in documentation of this version. */
+export const howLink = (docPath, label) => h('a', { href: '/docs/' + docPath, target: '_blank', rel: 'noopener', class: 'how-link' }, 'ⓘ ', label || t('How this works'));
 
 export const isStaffRole = (r) => ['admin', 'teacher', 'support', 'specialist'].includes(r);
 
@@ -37,22 +44,47 @@ export function safeVideo(url, { onBack } = {}) {
 
 const STATUS = () => ({ pending: t('Waiting for teacher'), approved: t('In the nest'), returned: t('Sent back to improve') });
 
-export function postCard(p, { onChange, showPupil = true, staff = false, parent = false } = {}) {
-  const card = h('article', { class: `card post status-${p.status}` });
+export function postCard(p, { onChange, showPupil = true, staff = false, parent = false, canStar = false } = {}) {
+  const card = h('article', { class: `card post status-${p.status}` + (p.starred ? ' starred' : '') });
+  const marks = p.feedback.filter((f) => f.target);
+  // Number the pinned notes on each picture 1, 2, 3… across all marks, so no number repeats.
+  const counters = {};
+  for (const m of marks) for (const pin of m.pins) pin.n = (counters[m.target] = (counters[m.target] || 0) + 1);
+  const me = state.me?.user;
   const fb = h('div', { class: 'feedback-list' }, p.feedback.map((f) => h('div', { class: 'feedback' },
     f.sticker ? h('span', { class: 'sticker' }, f.sticker) : null,
     h('div', null, f.body ? h('p', null, f.body) : null, f.audio ? h('audio', { src: f.audio, controls: true, preload: 'none' }) : null,
+      f.target ? markFeedback(f, { canDelete: staff && (f.authorId === me?.id || me?.role === 'admin'), onChange }) : null,
       h('div', { class: 'small muted' }, f.from, ' · ', fmtTime(f.at))))));
+  let star = null;
+  if ((canStar || staff) && p.status !== 'returned') {
+    star = h('button', { class: 'star-btn' + (p.starred ? ' on' : ''), type: 'button', 'aria-pressed': String(!!p.starred), title: t('Proud of this'), 'aria-label': t('Proud of this') }, p.starred ? '⭐' : '☆');
+    star.addEventListener('click', async () => {
+      if (star.disabled) return;
+      star.disabled = true;
+      try {
+        const r = await post(`/api/posts/${p.id}/star`, { on: !p.starred });
+        p.starred = r.starred;
+        star.textContent = p.starred ? '⭐' : '☆';
+        star.classList.toggle('on', p.starred); star.setAttribute('aria-pressed', String(p.starred));
+        card.classList.toggle('starred', p.starred);
+        if (p.starred) toast(t('Starred! It will be shown first in “Show my nest”.'));
+      } catch (e) { toast(e.code === 'too_many_stars' ? t('You can star up to {n} pieces of work. Take a star off another one first.', { n: e.data?.max || 30 }) : errorText(e), 'error'); }
+      finally { star.disabled = false; }
+    });
+  } else if (p.starred) star = h('span', { class: 'star-btn on', title: t('Proud of this') }, '⭐');
   card.append(
-    h('div', { class: 'post-head' },
+    h('div', { class: 'post-head' }, star,
       showPupil ? h('span', { class: 'who' }, h('span', { class: 'avatar' }, p.pupil.avatar), ' ', p.pupil.name) : null,
       h('span', { class: 'small muted' }, fmtTime(p.createdAt)),
       p.kind === 'home' ? h('span', { class: 'tag' }, '🏠 ', t('From home')) : null,
+      p.group ? h('span', { class: 'tag' }, '👫 ', Array.isArray(p.group) ? t('With {names}', { names: p.group.map((g) => g.name).join(', ') }) : t('Group work')) : null,
       p.staffOnly ? h('span', { class: 'tag' }, '🔒 ', t('Staff only')) : null,
       !parent ? h('span', { class: `tag st-${p.status}` }, STATUS()[p.status]) : null),
+    staff ? issueNotice(p.consent) : null,
     p.assignment ? h('div', { class: 'small task-label' }, '📝 ', p.assignment) : null,
     p.body ? h('p', { class: 'post-body' }, p.body) : null,
-    h('div', { class: 'post-media' }, p.files.map(mediaEl)),
+    h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing ? markedPicture(f, marks) : mediaEl(f)))),
     fb);
   if (staff) card.append(staffActions(p, onChange));
   if (parent || staff) {
@@ -65,9 +97,13 @@ const STICKERS = ['⭐', '🌟', '👏', '💡', '❤️', '🐣', '🏆', '🎨
 function staffActions(p, onChange) {
   const wrap = h('div', { class: 'stack small-gap staff-actions' });
   const row = h('div', { class: 'row wrap' });
-  if (p.status !== 'approved') {
-    const a = h('button', { class: 'btn primary', type: 'button' }, '✓ ', t('Approve'));
-    a.addEventListener('click', busy(a, async () => { await post(`/api/posts/${p.id}/approve`); toast(t('Approved – families can now see it.')); onChange?.(); }));
+  if (p.status !== 'approved' || p.consent?.length) {
+    // Work showing a child whose family has not agreed needs the teacher's confirmation (1.2.0).
+    const a = h('button', { class: 'btn primary', type: 'button' }, '✓ ', p.status === 'approved' ? t('I have checked it') : t('Approve'));
+    a.addEventListener('click', busy(a, async () => {
+      const r = await withConsentCheck((extra) => post(`/api/posts/${p.id}/approve`, extra));
+      if (r) { toast(t('Approved – families can now see it.')); onChange?.(); }
+    }));
     row.append(a);
   }
   if (p.status === 'pending') {
@@ -83,6 +119,7 @@ function staffActions(p, onChange) {
   const fbBtn = h('button', { class: 'btn ghost', type: 'button' }, '💬 ', t('Feedback'));
   fbBtn.addEventListener('click', () => feedbackDialog(p, onChange));
   row.append(fbBtn);
+  if (p.files.some((f) => f.mime.startsWith('image/'))) row.append(h('button', { class: 'btn ghost', type: 'button', onclick: () => markUp(p, onChange) }, '✏️ ', t('Mark up')));
   const more = h('button', { class: 'btn ghost', type: 'button' }, p.staffOnly ? '🔓 ' + t('Show to family') : '🔒 ' + t('Staff only'));
   more.addEventListener('click', busy(more, async () => { await api('PATCH', `/api/posts/${p.id}`, { staffOnly: !p.staffOnly }); onChange?.(); }));
   const del = h('button', { class: 'btn ghost danger-text', type: 'button' }, '🗑 ', t('Delete'));
@@ -127,8 +164,16 @@ export function addWork(main, { assignmentId = null, pupilId = null, onDone, tit
   const chooser = () => {
     area.replaceChildren(
       h('h1', null, title || t('Add to my nest')),
-      h('div', { class: 'kind-grid' }, KIND_INFO().map((k) => h('button', { class: 'kind-btn', type: 'button', onclick: () => capture(k) }, h('span', { class: 'kind-icon' }, k.icon), h('span', null, k.label)))));
+      groupNote(),
+      consentNote(),
+      h('div', { class: 'kind-grid' }, KIND_INFO().filter((k) => voiceOk() || !['audio', 'video'].includes(k.kind)).map((k) => h('button', { class: 'kind-btn', type: 'button', onclick: () => capture(k) }, h('span', { class: 'kind-icon' }, k.icon), h('span', null, k.label)))));
   };
+  const partners = state.me?.user?.role === 'pupil' ? state.me.partners || [] : [];
+  // Parents' choices (1.2.0): no recordings without the voice choice; a gentle reminder about photos.
+  const pupilConsent = state.me?.user?.role === 'pupil' ? state.me.consent || {} : null;
+  const voiceOk = () => !pupilConsent || pupilConsent.voice;
+  const consentNote = () => (pupilConsent && !pupilConsent.photos ? h('p', { class: 'notice' }, '📷 ', t('Take photos of your work, not of people.')) : null);
+  const groupNote = () => (partners.length ? h('p', { class: 'notice' }, '👫 ', t('This goes into the nests of {names}.', { names: [state.me.user.firstName, ...partners.map((x) => x.firstName)].join(', ') })) : null);
   const capture = async (k) => {
     const caption = h('textarea', { rows: k.kind === 'text' ? 6 : 2, placeholder: k.kind === 'text' ? t('Write here…') : t('Say something about your work (optional)'), maxlength: 5000 });
     const prog = progressBar();
@@ -164,7 +209,7 @@ export function addWork(main, { assignmentId = null, pupilId = null, onDone, tit
     const send = h('button', { class: 'btn primary big', type: 'button' }, '🥚 ', t('Put it in my nest'));
     area.replaceChildren(
       h('button', { class: 'btn ghost', type: 'button', onclick: chooser }, '← ', t('Back')),
-      h('h1', null, k.icon, ' ', k.label), preview, field(k.kind === 'text' ? t('Your writing') : t('Caption'), caption), prog.el, send);
+      h('h1', null, k.icon, ' ', k.label), groupNote(), preview, field(k.kind === 'text' ? t('Your writing') : t('Caption'), caption), prog.el, send);
     send.addEventListener('click', busy(send, async () => {
       const warn = personalInfoWarning(caption.value);
       if (warn && !(await confirmBox(warn + ' ' + t('Post anyway?'), { ok: t('Post anyway'), cancel: t('Change it') }))) return;
@@ -175,8 +220,9 @@ export function addWork(main, { assignmentId = null, pupilId = null, onDone, tit
       try {
         const fileIds = [];
         if (blob) { prog.el.classList.remove('hidden'); fileIds.push((await upload(purpose, blob, name, prog.set)).id); }
-        const r = await post('/api/posts', { ...body, fileIds });
-        celebrate(r.post.status);
+        const r = await withConsentCheck((extra) => post('/api/posts', { ...body, fileIds, ...extra }));
+        if (!r) return;
+        celebrate(r.post.status, r.copies);
         onDone?.(r.post);
       } catch (e) {
         if (e.code === 'offline' && state.me?.user) {
@@ -192,8 +238,8 @@ export function addWork(main, { assignmentId = null, pupilId = null, onDone, tit
   chooser();
   main.append(area);
 }
-function celebrate(status) {
-  const msg = status === 'approved' ? t('Your work is in your nest!') : t('Sent! Your teacher will look at it soon.');
+function celebrate(status, copies = 0) {
+  const msg = copies ? t('Sent to everyone’s nest!') : status === 'approved' ? t('Your work is in your nest!') : t('Sent! Your teacher will look at it soon.');
   const box = h('div', { class: 'celebrate', role: 'status' }, h('div', { class: 'egg' }, '🥚'), h('p', null, msg));
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 2600);
@@ -253,7 +299,9 @@ export async function quizPlayer(main, id) {
         return h('div', { class: 'match-row' }, h('strong', null, l), ' → ', sel);
       })));
     }
-    if (q.type === 'voice') {
+    if (q.type === 'voice' && state.me?.consent && !state.me.consent.voice) {
+      body.append(h('p', { class: 'notice' }, '🎤 ', t('Recordings are not switched on for you. Ask your teacher.')));
+    } else if (q.type === 'voice') {
       const rec = audioRecorder({ maxSeconds: 120 });
       body.append(rec.el);
       voice[i] = rec;
@@ -278,7 +326,7 @@ export async function quizPlayer(main, id) {
     }));
     area.replaceChildren(
       h('div', { class: 'quiz-top' }, h('strong', null, quiz.title), h('span', { class: 'muted' }, `${i + 1} / ${quiz.questions.length}`)),
-      h('div', { class: 'card stack' }, h('h2', { class: 'quiz-prompt' }, q.prompt), body),
+      h('div', { class: 'card stack' }, h('h2', { class: 'quiz-prompt' }, q.prompt), speakButton([q.prompt, ...(q.options || [])].join('. ')), body),
       h('div', { class: 'row between' }, i > 0 ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { i--; show(); } }, '← ', t('Back')) : h('span'), next));
   };
   show();
@@ -392,13 +440,12 @@ export async function settings(main) {
   const me = state.me.user;
   const lang = h('select', null, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === me.lang }, n)));
   lang.addEventListener('change', async () => { await api('PUT', '/api/me', { lang: lang.value }); await setLang(lang.value); await refreshMe(); go('/settings?t=' + Date.now()); });
-  const pref = (key, label) => {
-    const box = h('input', { type: 'checkbox', checked: localStorage.getItem('nb_' + key) === '1' });
-    box.addEventListener('change', () => { localStorage.setItem('nb_' + key, box.checked ? '1' : '0'); document.body.classList.toggle(key, box.checked); });
-    return h('label', { class: 'check' }, box, ' ', label);
-  };
+  const reading = accessForm(me.access || {}, async (a) => {
+    me.access = a; applyAccess(a);
+    await api('PUT', '/api/me', { access: a }).catch(() => {});
+  }, { pupil: me.role === 'pupil' });
   main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
-    h('div', { class: 'card stack' }, h('h2', null, t('Reading')), pref('dys', t('Easier-to-read font')), pref('contrast', t('Higher contrast'))));
+    h('div', { class: 'card stack' }, h('h2', null, t('Reading and seeing')), h('p', { class: 'small muted' }, t('Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading));
   if (me.role !== 'pupil') {
     const digest = h('select', null, [['instant', t('Straight away')], ['daily', t('Once a day')], ['weekly', t('Once a week (Friday)')], ['none', t('Never')]].map(([v, l]) => h('option', { value: v, selected: v === me.digest }, l)));
     digest.addEventListener('change', async () => { await api('PUT', '/api/me', { digest: digest.value }); toast(t('Saved.')); });

@@ -1,0 +1,24 @@
+/* Built-in documentation pages (/docs). System fonts only.
+   SPDX-License-Identifier: EUPL-1.2 */
+:root { --ink: #2B1B10; --muted: #6E5644; --line: #E7D6B5; --wood: #7E4828; --cream: #FBF6EC; --code: #F3EBDD; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; font-size: 17px; line-height: 1.6; color: var(--ink); background: #fff; }
+a { color: #5C3219; }
+.docs-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--cream); position: sticky; top: 0; }
+.docs-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; text-decoration: none; color: var(--ink); }
+.docs-top nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: .92rem; }
+.docs-main { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; }
+.toc { float: right; width: 230px; margin: 0 0 16px 24px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: .88rem; background: var(--cream); }
+.toc ul { margin: 6px 0 0; padding-left: 1.1em; }
+@media (max-width: 900px) { .toc { float: none; width: auto; margin: 0 0 16px; } }
+h1 { font-size: 2rem; line-height: 1.2; margin: .2em 0 .6em; } h2 { margin-top: 1.8em; border-bottom: 1px solid var(--line); padding-bottom: 4px; } h3 { margin-top: 1.4em; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; } pre code { background: none; padding: 0; }
+pre.plain { white-space: pre-wrap; }
+blockquote { margin: 1em 0; padding: 4px 16px; border-left: 4px solid #F4A300; background: var(--cream); }
+.table-wrap { overflow-x: auto; } table { border-collapse: collapse; margin: 1em 0; min-width: 50%; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; } th { background: var(--cream); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.docs-foot { border-top: 1px solid var(--line); padding: 16px 20px 30px; text-align: center; font-size: .88rem; color: var(--muted); }
+:focus-visible { outline: 3px solid #1D5FD1; outline-offset: 2px; }
+@media print { .docs-top, .toc, .docs-foot { display: none; } }

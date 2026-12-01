@@ -5,6 +5,12 @@
 import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox, fmtDate, query, errorText } from '../core.js';
 import { rankInfo } from './times.js';
 import { appName } from './practice.js';
+import { readingChart } from './reading.js';
+
+// Small pictures (or a line of text) of the work behind a mark – starred work first (1.0.0).
+const evidenceThumbs = (work = []) => (work.length ? h('div', { class: 'evidence' }, work.map((w) => (w.thumb
+  ? h('img', { src: w.thumb, alt: '', loading: 'lazy', class: 'evidence-img' + (w.starred ? ' starred' : ''), title: w.starred ? t('Proud of this') : '' })
+  : h('span', { class: 'evidence-text' }, w.starred ? '⭐ ' : '', w.text || (w.kind === 'audio' ? '🎤' : w.kind === 'video' ? '🎬' : '📄'))))) : null);
 
 export const LEVELS = () => [
   { v: 0, label: t('Not yet'), short: t('NY'), mark: '○', cls: 'lv-ny' },
@@ -235,7 +241,12 @@ export async function reportPage(main, { pupilId }) {
     d.standards.length ? h('p', null, LEVELS().map((l, i) => counts[i] ? h('span', { class: 'report-count' }, levelChip(l.v), ' ', counts[i]) : null)) : h('p', { class: 'muted' }, t('No standards marked yet.')),
     [...groups].map(([fw, list]) => h('div', { class: 'stack small-gap' }, h('h3', null, fwName(fws, fw)),
       h('ul', { class: 'plain report-list' }, list.map((s) => h('li', null, levelChip(s.latest.level), ' ', h('strong', null, s.code), ' ', txt(s.text),
-        h('div', { class: 'small muted' }, s.evidence.map((e) => `${e.title || t('Task')} (${fmtDate(e.at)}): ${level(e.level).label}`).join(' · ')))))))),
+        h('div', { class: 'small muted' }, s.evidence.map((e) => `${e.title || t('Task')} (${fmtDate(e.at)}): ${level(e.level).label}`).join(' · ')),
+        evidenceThumbs(s.evidence.flatMap((e) => e.work || []).slice(0, 4)))))))),
+  d.proud?.length ? h('div', { class: 'card stack' }, h('h2', null, '⭐ ', t('Work the pupil is proudest of')),
+    h('div', { class: 'proud-grid' }, d.proud.map((w) => h('figure', { class: 'proud-item' }, w.thumb ? h('img', { src: w.thumb, alt: '', loading: 'lazy' }) : h('p', null, w.text || '🎤'),
+      h('figcaption', { class: 'small muted' }, w.task || '', w.task ? ' · ' : '', fmtDate(w.at)))))) : null,
+  d.reading?.length ? h('div', { class: 'card stack' }, h('h2', null, '📖 ', t('Reading aloud')), readingChart(d.reading)) : null,
   h('div', { class: 'card stack' }, h('h2', null, '📊 ', t('Practice and scores')),
     h('dl', { class: 'report-dl' },
       h('dt', null, '✖️ ', t('Times tables')), h('dd', null, d.times ? [
@@ -264,6 +275,8 @@ function reportText(d, groups, fws) {
   for (const s of d.spelling) L.push(`${t('Spelling')} – ${s.title}: ${s.best ? t('Best: {s} of {m}', { s: s.best.score, m: s.best.max }) : t('No test yet')}`);
   for (const q of d.quizzes) L.push(`${t('Quizzes')} – ${q.title}: ${q.best} %`);
   for (const a of d.practice) L.push(`${appName(a)}: ${Object.keys(a.summaryLabels).filter((k) => a.summary[k] !== undefined).map((k) => `${txt(a.summaryLabels[k])} ${a.summary[k]}`).join(', ')}`);
+  const read = (d.reading || []).filter((r) => r.wcpm !== null);
+  if (read.length) L.push(`${t('Reading aloud')}: ${read.map((r) => `${r.title} ${r.wcpm} (${fmtDate(r.at)})`).join('; ')} – ${t('words read correctly a minute')}`);
   L.push(`${t('Tasks')}: ${t('{n} of {m} tasks with work added', { n: d.tasks.filter((x) => x.work).length, m: d.tasks.length })}`);
   return L.join('\n');
 }

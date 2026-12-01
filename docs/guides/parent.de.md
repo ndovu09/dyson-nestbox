@@ -12,6 +12,12 @@ In Dyson Nestbox teilt die Klasse Ihres Kindes ihr Lernen: Fotos, Zeichnungen, A
 
 Passwort vergessen? Wählen Sie auf der Anmeldeseite **Stattdessen einen Anmeldelink per E-Mail senden**.
 
+## Ihre Entscheidungen
+
+Bei der ersten Anmeldung fragt Dyson Nestbox für jedes Kind, **womit Sie einverstanden sind**: Nutzung von Dyson Nestbox für die Schularbeit, Fotos und Videos, auf denen Ihr Kind zu sehen ist, Aufnahmen der Stimme Ihres Kindes und ob andere Familien der Klasse Fotos Ihres Kindes sehen dürfen (z. B. Gruppenarbeit). Beantworten Sie jede Frage mit Ja oder Nein; **keine Antwort zählt als Nein**. Sie können Ihre Antworten jederzeit mit **🛡️ Entscheidungen für {Kind}** auf der Seite Ihres Kindes ändern – ein Nein ist so einfach wie ein Ja und hat keine Folgen für Ihr Kind in der Schule.
+
+Hat Ihr Kind zwei Elternteile mit elterlicher Sorge, antwortet jeder von Ihnen. Wenn Ihre Antworten verschieden sind, gilt für die Schule **Nein**, bis Sie sich einig sind (luxemburgischer Code civil, Art. 372-1). Für Fotos, die andere Familien sehen, müssen Sie beide Ja sagen. Sie sehen Ihre eigenen Antworten und das Ergebnis, aber nicht die Antworten des anderen Elternteils.
+
 ## Was Sie sehen
 
 - Die Arbeiten Ihres Kindes, **nachdem die Lehrkraft sie angesehen hat**, mit ihrer Rückmeldung. Die Nester anderer Kinder sehen Sie nie.
@@ -26,6 +32,9 @@ Passwort vergessen? Wählen Sie auf der Anmeldeseite **Stattdessen einen Anmelde
 - Den Lehrkräften Ihres Kindes **schreiben**. Sie antworten meist während der Schulzeit.
 - **E-Mail-Benachrichtigungen**: Wählen Sie in den Einstellungen sofort, einmal täglich oder einmal pro Woche. E-Mails enthalten nie Arbeiten Ihres Kindes, nur einen Link zur Anmeldung.
 - **Eine Sorge melden**: Die Meldung geht direkt an die Kinderschutzbeauftragten der Schule. Wenn ein Kind in unmittelbarer Gefahr ist, rufen Sie 112 an.
+- **👫 Gruppenarbeit**: Wenn Ihr Kind mit anderen Kindern zusammengearbeitet hat, ist die Arbeit mit *Gruppenarbeit* markiert. Sie sehen die Kopie Ihres Kindes; die Namen der anderen Kinder werden Eltern nicht angezeigt.
+- **⭐ Mein Nest zeigen**: eine Diashow der Arbeiten, auf die Ihr Kind am stolzesten ist (es wählt sie mit einem Stern aus). Öffnen Sie sie auf der Seite Ihres Kindes.
+- **Lesen und Sehen**: In den Einstellungen können Sie größere Schrift, eine leichter lesbare Schrift, stärkeren Kontrast oder weniger Bewegung wählen.
 
 ## Zu Hause gemeinsam mit Ihrem Kind anmelden
 
@@ -34,6 +43,8 @@ Die **Anmeldekarte** Ihres Kindes hat einen persönlichen QR-Code für zu Hause.
 ## Das Schuljahresende: das Hatch-Paket
 
 Am letzten Schultag (oder wenn Ihr Kind die Schule verlässt) wird alles aus seinem Nest in ein **Hatch-Paket** gepackt. Sie erhalten eine E-Mail mit einem privaten Download-Link, der nur begrenzt gültig ist (meist 30 Tage). Die Datei öffnet sich in jedem Browser, auch offline, in allen vier Sprachen. Speichern Sie sie auf Ihrem Computer oder einem USB-Stick.
+
+Das Paket enthält auch ein **Jahresbuch** (`book.html`): öffnen und drucken oder *Als PDF speichern* – ein Andenken mit den Lieblingsarbeiten Ihres Kindes zuerst. Aufnahmen vom Vorlesen sind ebenfalls dabei, wenn die Klasse sie genutzt hat.
 
 **Nach Ablauf des Links löscht die Schule die Arbeiten Ihres Kindes aus Dyson Nestbox.** Sie erhalten 7 Tage und 1 Tag vorher eine Erinnerung.
 

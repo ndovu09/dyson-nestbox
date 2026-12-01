@@ -9,7 +9,7 @@
 // Licences: National Curriculum in England – Open Government Licence v3.0 (Crown copyright).
 // CSTA K–12 Computer Science Standards (2017) – CC BY-NC-SA 4.0; the CSTA summaries in this
 // file are adapted from them and are shared under the same licence (CC BY-NC-SA 4.0).
-// Luxembourg plan d'études (SCRIPT/MENJE) – summaries only; see the official publication.
+// Luxembourg plan d'études (SCRIPT/MENJE) – area names and levels only; see plandetudes.lu.
 // SPDX-License-Identifier: EUPL-1.2 AND CC-BY-NC-SA-4.0
 
 export const BANDS = {
@@ -20,8 +20,11 @@ export const BANDS = {
   y4: { en: 'Year 4', fr: 'Year 4 (8–9 ans)', de: 'Year 4 (8–9 Jahre)', lb: 'Year 4 (8–9 Joer)' },
   '1a': { en: 'Level 1A (ages 5–7)', fr: 'Niveau 1A (5–7 ans)', de: 'Stufe 1A (5–7 Jahre)', lb: 'Stuf 1A (5–7 Joer)' },
   '1b': { en: 'Level 1B (ages 8–11)', fr: 'Niveau 1B (8–11 ans)', de: 'Stufe 1B (8–11 Jahre)', lb: 'Stuf 1B (8–11 Joer)' },
-  c2: { en: 'Cycle 2', fr: 'Cycle 2', de: 'Zyklus 2', lb: 'Cycle 2' },
-  c3: { en: 'Cycle 3', fr: 'Cycle 3', de: 'Zyklus 3', lb: 'Cycle 3' },
+  c1: { en: 'Cycle 1 (ages 3–6)', fr: 'Cycle 1 (3–6 ans)', de: 'Zyklus 1 (3–6 Jahre)', lb: 'Cycle 1 (3–6 Joer)' },
+  c2: { en: 'Cycle 2 (ages 6–8)', fr: 'Cycle 2 (6–8 ans)', de: 'Zyklus 2 (6–8 Jahre)', lb: 'Cycle 2 (6–8 Joer)' },
+  c3: { en: 'Cycle 3 (ages 8–10)', fr: 'Cycle 3 (8–10 ans)', de: 'Zyklus 3 (8–10 Jahre)', lb: 'Cycle 3 (8–10 Joer)' },
+  c4: { en: 'Cycle 4 (ages 10–12)', fr: 'Cycle 4 (10–12 ans)', de: 'Zyklus 4 (10–12 Jahre)', lb: 'Cycle 4 (10–12 Joer)' },
+  c24: { en: 'Cycles 2–4', fr: 'Cycles 2 à 4', de: 'Zyklen 2–4', lb: 'Cyclen 2–4' },
 };
 
 export const STRANDS = {
@@ -35,6 +38,18 @@ export const STRANDS = {
   IC: { en: 'Impacts of computing', fr: 'Impacts de l’informatique', de: 'Auswirkungen der Informatik', lb: 'Auswierkunge vun der Informatik' },
   'lb-eo': { en: 'Luxembourgish – speaking', fr: 'Luxembourgeois – s’exprimer oralement', de: 'Luxemburgisch – Sprechen', lb: 'Lëtzebuergesch – Schwätzen' },
   'lb-co': { en: 'Luxembourgish – listening', fr: 'Luxembourgeois – comprendre l’oral', de: 'Luxemburgisch – Hörverstehen', lb: 'Lëtzebuergesch – Nolauschteren' },
+  // Plan d'études 2026
+  'pe-c1l': { en: 'Language and Luxembourgish (cycle 1)', fr: 'Langage, langue luxembourgeoise, éveil aux langues (cycle 1)', de: 'Sprache und Luxemburgisch (Zyklus 1)', lb: 'Sprooch a Lëtzebuergesch (Cycle 1)' },
+  'pe-c1': { en: 'Other cycle 1 areas', fr: 'Autres domaines du cycle 1', de: 'Weitere Bereiche in Zyklus 1', lb: 'Aner Beräicher am Cycle 1' },
+  'pe-lb': { en: 'Languages – Luxembourgish', fr: 'Langues – luxembourgeois', de: 'Sprachen – Luxemburgisch', lb: 'Sproochen – Lëtzebuergesch' },
+  'pe-de': { en: 'Languages – German', fr: 'Langues – allemand', de: 'Sprachen – Deutsch', lb: 'Sproochen – Däitsch' },
+  'pe-fr': { en: 'Languages – French', fr: 'Langues – français', de: 'Sprachen – Französisch', lb: 'Sproochen – Franséisch' },
+  'pe-ma': { en: 'Mathematics', fr: 'Mathématiques', de: 'Mathematik', lb: 'Mathematik' },
+  'pe-sc': { en: 'Science, people and nature', fr: 'Éveil aux sciences, sciences humaines et naturelles', de: 'Natur, Mensch und Technik (Sachunterricht)', lb: 'Wëssenschaften, Mënsch an Natur' },
+  'pe-ar': { en: 'Arts and music', fr: 'Éveil à l’esthétique, à la création et à la culture, arts et musique', de: 'Ästhetik, Gestalten, Kultur, Kunst und Musik', lb: 'Ästhetik, Gestalten, Kultur, Konscht a Musek' },
+  'pe-sp': { en: 'Movement, sport and health', fr: 'Expression corporelle, psychomotricité, sports et santé', de: 'Bewegung, Psychomotorik, Sport und Gesundheit', lb: 'Beweegung, Psychomotorik, Sport a Gesondheet' },
+  'pe-vs': { en: 'Living together – Life and society', fr: 'Vie en commun et valeurs – Vie et société', de: 'Zusammenleben und Werte – Leben und Gesellschaft', lb: 'Zesummeliewen a Wäerter – Liewen a Gesellschaft' },
+  'pe-tt': { en: 'Cross-curricular themes', fr: 'Thématiques transversales', de: 'Fächerübergreifende Themen', lb: 'Fächeriwwergräifend Themen' },
 };
 
 // [code, band, strand, en, fr, de, lb]
@@ -122,12 +137,91 @@ const LU = [
   ['LB-EO-C3-1', 'c3', 'lb-eo', 'Uses precise vocabulary on a range of topics.', 'Utilise un vocabulaire précis sur des thèmes variés.', 'Verwendet einen genauen Wortschatz zu verschiedenen Themen.', 'Benotzt e genaue Wuertschatz zu verschiddenen Themen.'],
 ];
 
+// Plan d'études 2026 (MENJE/SCRIPT): cycles 1–2 from 2026/27, cycles 3–4 from 2027/28.
+// Each item is a domain's sub-domain for one cycle. The plan describes a common core level
+// (niveau socle, SO) for the end of each cycle and an advanced level (niveau avancé, AV):
+// in Dyson Nestbox, "Met" means the core level is reached and "Exceeding" the advanced level.
+// Only the official area names are used here; the descriptors themselves are on plandetudes.lu.
+const PE_SUB = {
+  EO: ['Speaking', 'S’exprimer oralement', 'Sich mündlich ausdrücken', 'Sech mëndlech ausdrécken'],
+  CO: ['Understanding speech', 'Comprendre l’oral', 'Hörverstehen', 'Mëndlecht verstoen'],
+  EE: ['Writing', 'S’exprimer par écrit', 'Sich schriftlich ausdrücken', 'Sech schrëftlech ausdrécken'],
+  CE: ['Reading and understanding texts', 'Comprendre l’écrit', 'Leseverstehen', 'Liesen a verstoen'],
+  PH: ['Phonological awareness', 'Conscience phonologique', 'Phonologische Bewusstheit', 'Phonologescht Bewosstsinn'],
+  EL: ['Discovering languages', 'Éveil aux langues', 'Begegnung mit Sprachen', 'Sproochen entdecken'],
+  PA: ['Getting ready to learn to read and write', 'Préparation aux langues d’alphabétisation', 'Vorbereitung auf die Alphabetisierungssprache', 'Virbereedung op d’Alphabetiséierungssprooch'],
+  NO: ['Numbers and operations', 'Nombres et opérations', 'Zahlen und Operationen', 'Zuelen an Operatiounen'],
+  GM: ['Quantities and measures', 'Grandeurs et mesures', 'Größen und Messen', 'Gréissten a Moossen'],
+  EF: ['Space and shapes', 'Espaces et formes', 'Raum und Form', 'Raum a Formen'],
+  DF: ['Data, frequency and probability', 'Données, fréquences et probabilités', 'Daten, Häufigkeit und Wahrscheinlichkeit', 'Donnéeën, Heefegkeet a Wahrscheinlechkeet'],
+  RP: ['Problem solving and computational thinking', 'Résolution de problèmes et pensée computationnelle', 'Problemlösen und informatisches Denken', 'Problemer léisen an informatescht Denken'],
+  NH: ['Nature and people', 'Nature et homme', 'Natur und Mensch', 'Natur a Mënsch'],
+  TO: ['Technology and technical objects', 'Technologie et objets techniques', 'Technik und technische Gegenstände', 'Technik an technesch Géigestänn'],
+  TE: ['Earth and space', 'Terre et espace', 'Erde und Weltraum', 'Äerd a Weltall'],
+  TV: ['Time and change', 'Temps et évolution', 'Zeit und Entwicklung', 'Zäit an Entwécklung'],
+  VI: ['2D and 3D visual work', 'Visualisation bi- et tridimensionnelle', 'Zwei- und dreidimensionales Gestalten', 'Zwee- an dräidimensionaalt Gestalten'],
+  GX: ['Gesture, mime and movement', 'Geste, mimique, mouvement', 'Gestik, Mimik, Bewegung', 'Gesten, Mimik, Beweegung'],
+  PM: ['Speech, music and sound', 'Parole, musique, son', 'Sprache, Musik, Klang', 'Sprooch, Musek, Toun'],
+  AM: ['Basic movement skills', 'Activités motrices de base', 'Grundlegende Bewegungsformen', 'Basis-Beweegungen'],
+  AQ: ['Basic movement in water', 'Activités motrices de base dans l’eau', 'Grundlegende Bewegung im Wasser', 'Basis-Beweegungen am Waasser'],
+  CC: ['Cooperation, competition and contact games', 'Activités de coopération, de compétition et de confrontation', 'Kooperation, Wettkampf und Zweikampf', 'Kooperatioun, Concours a Confrontatioun'],
+  CX: ['Creative movement and expression', 'Activités de création et d’expression corporelle', 'Gestalten und Darstellen mit dem Körper', 'Kreativ Beweegung an Ausdrock'],
+  PS: ['Self-awareness', 'Perception de soi', 'Selbstwahrnehmung', 'Sech selwer wouerhuelen'],
+  MV: ['Healthy living and well-being', 'Mode de vie sain et bien-être', 'Gesunde Lebensweise und Wohlbefinden', 'Gesond liewen a Wuelbefannen'],
+  MO: ['Me', 'Moi', 'Ich', 'Ech'],
+  MA: ['Me and others', 'Moi et les autres', 'Ich und die anderen', 'Ech an déi aner'],
+  FV: ['Ways of life, world and society', 'Formes de vie, monde et société', 'Lebensformen, Welt und Gesellschaft', 'Liewensformen, Welt a Gesellschaft'],
+  HN: ['People, nature and technology', 'L’humain, la nature et la technologie', 'Mensch, Natur und Technik', 'Mënsch, Natur an Technik'],
+  CU: ['Cultures and communication', 'Cultures et communication', 'Kulturen und Kommunikation', 'Kulturen a Kommunikatioun'],
+  GQ: ['Big questions', 'Grandes questions', 'Große Fragen', 'Grouss Froen'],
+  RM: ['Logical and mathematical reasoning', 'Raisonnement logique et mathématique', 'Logisches und mathematisches Denken', 'Logescht a mathematescht Denken'],
+  DM: ['Discovering the world with all the senses', 'Découverte du monde par tous les sens', 'Die Welt mit allen Sinnen entdecken', 'D’Welt mat allen Sënner entdecken'],
+  PY: ['Movement, body expression and health', 'Psychomotricité, expression corporelle et santé', 'Psychomotorik, Körperausdruck und Gesundheit', 'Psychomotorik, Kierperausdrock a Gesondheet'],
+  EC: ['Creative expression, aesthetics and culture', 'Expression créatrice, éveil à l’esthétique et à la culture', 'Kreativer Ausdruck, Ästhetik und Kultur', 'Kreativen Ausdrock, Ästhetik a Kultur'],
+  VC: ['Living together and values', 'Vie en commun et valeurs', 'Zusammenleben und Werte', 'Zesummeliewen a Wäerter'],
+};
+const PE_THEMES = [
+  ['Physical, mental and social-emotional health (including safety and road safety)', 'Éducation à la santé physique, mentale et socio-émotionnelle', 'Gesundheit: körperlich, seelisch und sozial-emotional (mit Sicherheit und Verkehr)', 'Gesondheet: kierperlech, mental a sozial-emotional (mat Sécherheet a Verkéier)'],
+  ['Relationships and sex education', 'Éducation sexuelle et affective', 'Sexual- und Beziehungserziehung', 'Sexual- a Bezéiungserzéiung'],
+  ['Sustainable development, environment and responsible consumption', 'Éducation au développement durable, à l’environnement et à la consommation responsable', 'Nachhaltige Entwicklung, Umwelt und verantwortungsvoller Konsum', 'Nohalteg Entwécklung, Ëmwelt a verantwortleche Konsum'],
+  ['Media, digital technology and artificial intelligence', 'Éducation aux médias, au numérique et à l’intelligence artificielle', 'Medien, Digitales und künstliche Intelligenz', 'Medien, Digitales a kënschtlech Intelligenz'],
+  ['Economy, money and life choices', 'Éducation à l’économie, aux finances et aux choix de vie', 'Wirtschaft, Finanzen und Lebensentscheidungen', 'Wirtschaft, Finanzen a Liewensentscheedungen'],
+  ['Culture, arts and heritage', 'Éducation à la culture, aux arts et au patrimoine', 'Kultur, Kunst und Kulturerbe', 'Kultur, Konscht a Patrimoine'],
+  ['Democratic citizenship and human rights', 'Éducation à la citoyenneté démocratique et aux droits humains', 'Demokratische Bürgerschaft und Menschenrechte', 'Demokratesch Biergerschaft a Mënscherechter'],
+];
+const PE_DOMAINS = [
+  ['LB', 'pe-lb', ['EO', 'CO', 'EE', 'CE']], ['DE', 'pe-de', ['EO', 'CO', 'EE', 'CE']], ['FR', 'pe-fr', ['EO', 'CO', 'EE', 'CE']],
+  ['MA', 'pe-ma', ['NO', 'GM', 'EF', 'DF', 'RP']], ['SC', 'pe-sc', ['NH', 'TO', 'TE', 'TV']], ['AR', 'pe-ar', ['VI', 'GX', 'PM']],
+  ['SP', 'pe-sp', ['AM', 'AQ', 'CC', 'CX', 'PS', 'MV']], ['VS', 'pe-vs', ['MO', 'MA', 'FV', 'HN', 'CU', 'GQ']],
+];
+function planEtudes2026() {
+  const level = (n) => [`end of cycle ${n}, core level (socle)`, `niveau socle de fin de cycle ${n}`, `Sockelniveau am Ende von Zyklus ${n}`, `Socle-Niveau um Enn vum Cycle ${n}`];
+  const item = (code, band, strand, sub, n) => {
+    const l = level(n);
+    return { key: `lu-pe26:${code}`, framework: 'lu-pe26', code, band, strand, text: { en: `${sub[0]} – ${l[0]}`, fr: `${sub[1]} – ${l[1]}`, de: `${sub[2]} – ${l[2]}`, lb: `${sub[3]} – ${l[3]}` } };
+  };
+  const out = [];
+  for (const c of ['EO', 'CO', 'PH', 'EL', 'PA']) out.push(item(`C1-LG-${c}`, 'c1', 'pe-c1l', PE_SUB[c], 1));
+  for (const c of ['RM', 'DM', 'PY', 'EC', 'VC']) out.push(item(`C1-${c}`, 'c1', 'pe-c1', PE_SUB[c], 1));
+  for (const n of [2, 3, 4]) {
+    for (const [d, strand, subs] of PE_DOMAINS) for (const c of subs) out.push(item(`C${n}-${d}-${c}`, `c${n}`, strand, PE_SUB[c], n));
+  }
+  PE_THEMES.forEach(([en, fr, de, lb], i) => out.push({ key: `lu-pe26:T${i + 1}`, framework: 'lu-pe26', code: `T${i + 1}`, band: 'c24', strand: 'pe-tt', text: { en, fr, de, lb } }));
+  return out;
+}
+
 const make = (key, rows) => rows.map(([code, band, strand, en, fr, de, lb]) => ({ key: `${key}:${code}`, framework: key, code, band, strand, text: { en, fr, de, lb } }));
 
 export const BUILTIN_FRAMEWORKS = [
   {
+    key: 'lu-pe26', builtin: true,
+    name: { en: 'Luxembourg plan d’études 2026 (fundamental education)', fr: 'Plan d’études 2026 de l’enseignement fondamental (Luxembourg)', de: 'Luxemburger Lehrplan 2026 (plan d’études, Grundschule)', lb: 'Lëtzebuerger Plan d’études 2026 (Grondschoul)' },
+    source: 'https://plandetudes.lu/', licence: 'Domains, sub-domains, cycles and levels from the plan d’études (MENJE/SCRIPT 2026); labels translated by Dyson Nestbox. Met = core level (socle), Exceeding = advanced level.',
+    standards: planEtudes2026(),
+  },
+  {
     key: 'lu-pe', builtin: true,
-    name: { en: 'Luxembourg plan d’études (fundamental education)', fr: 'Plan d’études de l’enseignement fondamental (Luxembourg)', de: 'Luxemburger Lehrplan (plan d’études, Grundschule)', lb: 'Lëtzebuerger Plan d’études (Grondschoul)' },
+    name: { en: 'Luxembourg plan d’études – Luxembourgish (earlier version)', fr: 'Plan d’études – luxembourgeois (version antérieure)', de: 'Luxemburger Lehrplan – Luxemburgisch (frühere Fassung)', lb: 'Plan d’études – Lëtzebuergesch (fréier Versioun)' },
     source: 'https://www.script.lu/', licence: 'Summaries by Dyson Nestbox; official text by SCRIPT/MENJE',
     standards: make('lu-pe', LU),
   },

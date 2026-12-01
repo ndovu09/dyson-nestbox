@@ -7,11 +7,12 @@ import {
   encryptText, decryptText,
 } from '../security.js';
 import { now, addMinutes, addDays, STORES, NEVER_STORED } from '../db.js';
-import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds } from '../perms.js';
+import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess } from '../perms.js';
 import { compose, tr } from '../mail.js';
 import { ipInNetworks } from '../http.js';
 import * as oidc from '../oidc.js';
 import { parseTheme, logoUrl } from './branding.js';
+import { consentState, unanswered } from '../consent.js';
 
 const LANGS = ['en', 'fr', 'de', 'lb'];
 export const PICTURES = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
@@ -61,12 +62,23 @@ export async function sendPasswordReset(app, db, user, schoolName, { byAdmin = f
   return url;
 }
 
+/** The school's optional front-page text (1.0.0): { enabled, title: {en…}, text: {en…} }. */
+export function parseFrontInfo(json) {
+  let o = {};
+  try { o = JSON.parse(json || '{}') || {}; } catch {}
+  const pick = (x, max) => Object.fromEntries(LANGS.map((l) => [l, String(x?.[l] || '').slice(0, max)]).filter(([, v]) => v.trim()));
+  return { enabled: !!o.enabled, title: pick(o.title, 120), text: pick(o.text, 3000) };
+}
+
 function schoolPublic(s) {
-  return s && {
+  if (!s) return s;
+  const front = parseFrontInfo(s.front_info);
+  return {
     id: s.id, name: s.name, slug: s.slug, operator: s.operator, privacyUrl: s.privacy_url, defaultLang: s.default_lang,
     googleDomain: s.google_domain ? true : false, microsoft: s.microsoft_tenant ? true : false,
     yearEnd: s.year_end, downloadDays: s.download_days, yearState: s.year_state,
-    theme: parseTheme(s.theme), logoUrl: logoUrl(s),
+    theme: parseTheme(s.theme), logoUrl: logoUrl(s), breakMinutes: s.break_minutes || 0,
+    frontInfo: front.enabled && Object.keys(front.text).length ? { title: front.title, text: front.text } : null,
   };
 }
 
@@ -78,15 +90,23 @@ function recordFailure(db, user, max, minutes) {
   db.run('UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?', n >= max ? 0 : n, n >= max ? addMinutes(now(), minutes) : null, user.id);
 }
 
+/** Classmates working together with the signed-in pupil on this tablet. */
+export function partnersOut(db, ids) {
+  return ids.map((id) => db.get("SELECT id, first_name, last_name, avatar FROM users WHERE id = ? AND role = 'pupil' AND status = 'active'", id)).filter(Boolean)
+    .map((p) => ({ id: p.id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar }));
+}
+
 export async function meInfo(ctx) {
   const { db, user } = ctx;
-  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl };
+  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '' };
   if (user.role === 'parent') {
     out.children = childIds(db, user.id).map((id) => {
       const p = db.get('SELECT * FROM users WHERE id = ?', id);
       const classes = db.all('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ?', id);
-      return { id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, classes, status: p.status };
+      return { id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, classes, status: p.status, consentToDo: unanswered(db, ctx.school, user.id, id).length > 0 };
     });
+    // Parents' choices still to answer: the app shows the choices screen first (1.2.0).
+    out.consentNeeded = out.children.filter((c) => c.consentToDo && c.status === 'active').map((c) => c.id);
   }
   if (isStaff(user)) {
     const ids = staffClassIds(db, user);
@@ -95,6 +115,10 @@ export async function meInfo(ctx) {
   }
   if (user.role === 'pupil') {
     out.classes = db.all('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ?', user.id);
+    out.partners = partnersOut(db, (ctx.partnerIds || []).filter((id) => id !== user.id));
+    // What this pupil may do; voice recordings need every child in the group to be allowed.
+    out.consent = { ...consentState(db, ctx.school, user.id).allowed };
+    if ((ctx.partnerIds || []).some((id) => !consentState(db, ctx.school, id).allowed.voice)) out.consent.voice = false;
   }
   if (user.role === 'platform') out.mustSetupTotp = !user.totp_enabled;
   return out;
@@ -181,6 +205,7 @@ export function register(r, app) {
     if (b.lang && LANGS.includes(b.lang)) ctx.db.run('UPDATE users SET lang = ? WHERE id = ?', b.lang, u.id);
     if (b.digest && ['instant', 'daily', 'weekly', 'none'].includes(b.digest) && u.role !== 'pupil') ctx.db.run('UPDATE users SET digest = ? WHERE id = ?', b.digest, u.id);
     if (b.firstName && u.role !== 'pupil') ctx.db.run('UPDATE users SET first_name = ?, last_name = ? WHERE id = ?', String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), u.id);
+    if (b.access !== undefined) ctx.db.run('UPDATE users SET access = ? WHERE id = ?', JSON.stringify(cleanAccess(b.access)), u.id);
     return { ok: true };
   });
 
@@ -322,7 +347,7 @@ export function register(r, app) {
   // Picture passwords are small (3 of 9 pictures), so on top of the 5-minute lock-out
   // each pupil allows at most 20 wrong tries a day. Teachers can unlock or give new pictures.
   const PUPIL_DAILY_FAILURES = 20;
-  function pupilLogin(ctx, pupil, mode, b) {
+  function checkPupilSecret(ctx, pupil, mode, b) {
     checkLock(pupil);
     const dailyKey = `pupil-fail:${ctx.demo ? 'demo:' : ''}${pupil.id}`;
     if (app.limiter.blocked(dailyKey, PUPIL_DAILY_FAILURES)) fail(429, 'account_locked');
@@ -330,7 +355,10 @@ export function register(r, app) {
     if (mode === 'picture') { const k = pictureKey(b.pictures); ok = !!k && !!pupil.picture_hash && verifySecret(k, pupil.picture_hash); }
     if (mode === 'pin') ok = /^\d{4}$/.test(String(b.pin || '')) && !!pupil.pin_hash && verifySecret(String(b.pin), pupil.pin_hash);
     if (!ok) { app.limiter.hit(dailyKey, PUPIL_DAILY_FAILURES, 24 * 3600000); recordFailure(ctx.db, pupil, 5, 5); fail(401, 'try_again'); }
-    if (ctx.demo) return { ok: true };
+  }
+  function pupilLogin(ctx, pupil, mode, b) {
+    checkPupilSecret(ctx, pupil, mode, b);
+    if (ctx.demo) { ctx.demo.partners = []; return { ok: true }; }
     const token = app.createSession(ctx, pupil, { kind: 'pupil', returnToken: b.client === 'app' });
     return b.client === 'app' ? { ok: true, token } : { ok: true };
   }
@@ -343,6 +371,30 @@ export function register(r, app) {
     const out = pupilLogin(ctx, pupil, c.sign_in_mode, b);
     if (ctx.demo) { ctx.demo.userId = pupil.id; }
     return out;
+  });
+
+  // Working together (1.1.0): after the first pupil signs in with the class code, classmates
+  // add themselves with their own pictures (or PIN). Up to 4 pupils share the tablet; work they
+  // add goes into each of their nests. Only on the class code (at school), never with home codes.
+  const MAX_PARTNERS = 3;
+  r.post('/api/class-code/:token/partner', async (ctx) => {
+    if (!app.limiter.hit('pupil:' + ctx.ip, 60, 10 * 60000)) fail(429, 'too_many_attempts');
+    const me = requireUser(ctx, ['pupil']);
+    const c = classByToken(ctx);
+    if (!ctx.db.get('SELECT 1 AS x FROM class_pupils WHERE class_id = ? AND pupil_id = ?', c.id, me.id)) fail(403, 'forbidden');
+    const b = await readJson(ctx.req);
+    const pupil = ctx.db.get("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.id = ? AND u.status = 'active'", c.id, Number(b.pupilId));
+    if (!pupil || pupil.id === me.id) fail(404, 'pupil_not_found');
+    const partners = (ctx.partnerIds || []).filter((id) => id !== pupil.id);
+    if (partners.length >= MAX_PARTNERS) fail(400, 'group_full');
+    checkPupilSecret(ctx, pupil, c.sign_in_mode, b);
+    // A child whose parents have not agreed yet can't add work, so can't join a group either (1.2.0).
+    if (!consentState(ctx.db, ctx.school, pupil.id).allowed.account) fail(403, 'consent_needed_partner', { name: pupil.first_name });
+    partners.push(pupil.id);
+    if (ctx.demo) ctx.demo.partners = partners;
+    else ctx.db.run('UPDATE sessions SET partners = ? WHERE id = ?', JSON.stringify(partners), ctx.sessionId);
+    app.audit(ctx, 'pupil_joined_group', pupil.id);
+    return { partners: partnersOut(ctx.db, partners) };
   });
 
   r.get('/api/home-code/:code', (ctx) => {
@@ -395,7 +447,7 @@ export function register(r, app) {
   });
   r.get('/.well-known/security.txt', (ctx) => {
     const contact = process.env.SECURITY_CONTACT || 'mailto:security@' + new URL(cfg.baseUrl).hostname;
-    const body = `Contact: ${contact}\nExpires: ${new Date(Date.now() + 180 * 86400000).toISOString()}\nPreferred-Languages: en, fr, de, lb\nPolicy: ${cfg.baseUrl}/docs/security/disclosure-policy.md\n`;
+    const body = `Contact: ${contact}\nExpires: ${new Date(Date.now() + 180 * 86400000).toISOString()}\nPreferred-Languages: en, fr, de, lb\nPolicy: ${cfg.baseUrl}/docs/SECURITY.md\n`;
     ctx.res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     ctx.res.end(body);
   });
@@ -406,13 +458,13 @@ export function register(r, app) {
       // Practice apps whose sound comes straight from another site (the pupil's device contacts it).
       externalMedia: [...(app.practiceApps?.values() || [])].filter((a) => a.allowMedia.length).map((a) => ({ name: a.name, sites: a.allowMedia.map((o) => o.replace(/^https:\/\//, '')) })),
       school: s && { name: s.name, operator: s.operator, contact: s.contact_email, privacyUrl: s.privacy_url, downloadDays: s.download_days, messageDays: s.message_retention_days, staffGraceDays: s.staff_grace_days, yearEnd: s.year_end },
-      backupDays: cfg.backupDays,
+      backupDays: cfg.backupDays, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '',
     };
   });
   r.get('/api/public/school', (ctx) => {
     const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
       : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
-    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool };
+    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool };
   });
 
   oidc.register(r, app);

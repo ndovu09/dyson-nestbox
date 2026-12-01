@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, errorText, ApiError, render } from '../core.js';
 import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } from '../theme.js';
-import { refreshMe, publicInfo } from './public.js';
+import { refreshMe, publicInfo, linkifiedText } from './public.js';
+import { howLink } from './common.js';
 import { qrSvg } from '../qr.js';
+import { pupilConsentModal } from './consent.js';
 
 const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: t('Support staff'), specialist: t('Specialist teacher'), parent: t('Parent'), pupil: t('Pupil') });
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
-  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['updates', t('Updates')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
+  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ['updates', t('Updates')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
 }
 export function needs2fa(main, e) {
@@ -80,8 +82,7 @@ async function addUser(group, classes, users, reload) {
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isSafeguarding' }), ' ', t('Safeguarding lead (receives concerns)')),
       h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes)), field(t('Language'), langSel));
   } else if (group === 'pupil') {
-    f.append(field(t('Year group'), h('input', { name: 'yearGroup', maxlength: 20 })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes)),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'imageConsent' }), ' ', t('Parents agreed that photos may be shared with other families')));
+    f.append(field(t('Year group'), h('input', { name: 'yearGroup', maxlength: 20 })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes)));
   } else {
     const kids = (await get('/api/admin/users?role=pupil')).users;
     f.append(field(t('Email'), h('input', { name: 'email', type: 'email', required: true })), field(t('Language'), langSel),
@@ -152,8 +153,13 @@ function editUser(u, classes, reload) {
   }
   if (u.role === 'pupil') {
     f.append(field(t('Year group'), h('input', { name: 'yearGroup', value: u.yearGroup })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'imageConsent', checked: u.imageConsent }), ' ', t('Parents agreed that photos may be shared with other families')),
-      h('p', { class: 'small' }, t('Parents: {list}', { list: u.parents.map((p) => p.name).join(', ') || '–' })));
+      h('div', { class: 'field' }, h('label', null, t('Parents')), u.parents.length ? u.parents.map((p) => {
+        // Only parents with parental responsibility count for the parents' choices (1.2.0).
+        const box = h('input', { type: 'checkbox', checked: p.responsible });
+        box.addEventListener('change', async () => { await api('PUT', `/api/admin/parent-links/${u.id}/${p.id}`, { responsible: box.checked }); toast(t('Saved.')); });
+        return h('label', { class: 'check' }, box, ' ', p.name, ' – ', t('holds parental responsibility'));
+      }) : h('p', { class: 'small muted' }, '–')),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: () => pupilConsentModal(u.id) }, '🛡️ ', t('Parents’ choices')));
   }
   if (u.role === 'parent') f.append(h('p', { class: 'small' }, t('Children: {list}', { list: u.children.map((c) => c.name).join(', ') || '–' })));
   f.append(save);
@@ -330,6 +336,8 @@ export async function settingsPage(main) {
     h('div', { class: 'card stack' }, h('h2', null, t('Safety')),
       chk('approvalDefault', t('New classes: teachers approve work before families see it')),
       field(t('Sign pupils out after inactivity (minutes)'), inp('pupilIdleMinutes', { type: 'number', min: 5, max: 120 })),
+      field(t('Screen-break reminder for pupils after (minutes, 0 = off)'), inp('breakMinutes', { type: 'number', min: 0, max: 90 }),
+        h('span', null, t('Pupils see a calm “time for a screen break” message for one minute. Nothing is recorded.'), ' ', howLink('guides/admin.md#screen-break-reminder'))),
       field(t('Class QR codes only work on these networks (optional)'), inp('classCodeNetworks', { placeholder: '192.168.0.0/16, 10.0.0.0/8' }), t('Comma-separated IP ranges. Leave empty to allow anywhere.')),
       field(t('Allowed websites for task links (optional)'), inp('linkDomains', { placeholder: 'ndovu.org.uk, lod.lu' }))),
     h('div', { class: 'card stack' }, h('h2', null, t('Quiet hours for staff')),
@@ -343,7 +351,74 @@ export async function settingsPage(main) {
     await api('PUT', '/api/admin/settings', v);
     toast(t('Saved.'));
   }));
-  main.append(brandingCard(d), f, emailCard());
+  main.append(brandingCard(d), frontInfoCard(d.frontInfo), f, emailCard());
+}
+
+// ---- Optional text on the front page (1.0.0) -------------------------------------------
+// Plain text in up to four languages, shown on the sign-in page to everyone. Web addresses and
+// email addresses become links; no other formatting, so nothing can be hidden in it.
+function frontInfoCard(info = { enabled: false, title: {}, text: {} }) {
+  const on = h('input', { type: 'checkbox', checked: info.enabled });
+  let tab = state.lang;
+  const titles = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('input', { maxlength: 120, lang: l, value: info.title?.[l] || '', placeholder: t('About this installation') })]));
+  const texts = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 6, maxlength: 3000, lang: l, value: info.text?.[l] || '' })]));
+  const tabs = h('div', { class: 'row wrap' });
+  const holder = h('div', { class: 'stack small-gap' });
+  const preview = h('div', { class: 'front-info preview' });
+  const paint = () => {
+    tabs.replaceChildren(...Object.entries(LANGS).map(([l, n]) => h('button', { type: 'button', class: 'chip' + (l === tab ? ' on' : ''), onclick: () => { tab = l; paint(); } }, n, texts[l].value.trim() ? ' ✓' : '')));
+    holder.replaceChildren(field(t('Heading'), titles[tab]), field(t('Text'), texts[tab]));
+    preview.replaceChildren(h('h2', null, titles[tab].value || t('About this installation')), linkifiedText(texts[tab].value));
+  };
+  for (const l of Object.keys(LANGS)) { titles[l].addEventListener('input', paint); texts[l].addEventListener('input', () => { preview.replaceChildren(h('h2', null, titles[tab].value || t('About this installation')), linkifiedText(texts[tab].value)); }); }
+  paint();
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+  save.addEventListener('click', busy(save, async () => {
+    const pick = (o) => Object.fromEntries(Object.entries(o).map(([l, x]) => [l, x.value]));
+    await api('PUT', '/api/admin/settings', { frontInfo: { enabled: on.checked, title: pick(titles), text: pick(texts) } });
+    await publicInfo(true).catch(() => {});
+    toast(t('Saved.'));
+  }));
+  return h('div', { class: 'card stack' }, h('h2', null, t('Information on the front page')),
+    h('p', { class: 'small muted' }, t('Optional. Tell families and staff more about this Dyson Nestbox installation: who runs it, where it is hosted, who to contact, links to your own policies. Shown on the sign-in page in each person’s language (or the first language you filled in).'), ' ', howLink('guides/admin.md#information-on-the-front-page')),
+    h('label', { class: 'check' }, on, ' ', t('Show this on the front page')),
+    tabs, holder, h('p', { class: 'small muted' }, t('Plain text. Web and email addresses become links. Leave a blank line between paragraphs.')),
+    h('details', null, h('summary', null, t('Preview')), preview), save);
+}
+
+// ---- Competence overview for school leaders (1.0.0) ------------------------------------
+export async function competences(main) {
+  main.append(h('h1', null, t('School admin')), adminNav('competences'));
+  const q = new URLSearchParams(location.hash.split('?')[1] || '');
+  let d;
+  try { d = await get('/api/admin/competences' + (q.get('framework') ? `?framework=${encodeURIComponent(q.get('framework'))}` : '')); } catch (e) { return needs2fa(main, e); }
+  const txt = (v) => (v && typeof v === 'object' ? v[state.lang] || v.en : v || '');
+  const fw = h('select', { 'aria-label': t('Framework') }, d.frameworks.map((f) => h('option', { value: f.key, selected: f.key === d.framework }, txt(f.name))));
+  fw.addEventListener('change', () => go(`/admin/competences?framework=${encodeURIComponent(fw.value)}`));
+  const band = h('select', { 'aria-label': t('Cycle or level') }, h('option', { value: '' }, t('All')), [...new Set(d.rows.map((r) => r.band))].map((b) => h('option', { value: b }, txt(d.bands[b]) || b)));
+  const classIds = d.classes.filter((c) => d.rows.some((r) => r.byClass[c.id])).map((c) => c.id);
+  const table = h('div', { class: 'table-wrap' });
+  const cell = (counts, pupils) => {
+    if (!counts) return h('td', { class: 'muted center' }, '–');
+    const n = counts.reduce((a, b) => a + b, 0);
+    const pct = Math.round(((counts[2] + counts[3]) / n) * 100);
+    const td = h('td', { class: 'heat center', title: `${t('Not yet')} ${counts[0]} · ${t('Working towards')} ${counts[1]} · ${t('Met')} ${counts[2]} · ${t('Exceeding')} ${counts[3]}` },
+      h('strong', null, pct + ' %'), h('div', { class: 'small muted' }, t('{n} of {m} marked', { n, m: pupils })));
+    td.style.setProperty('--heat', String(pct / 100));
+    return td;
+  };
+  const paint = () => {
+    const rows = d.rows.filter((r) => !band.value || r.band === band.value);
+    table.replaceChildren(rows.length ? h('table', { class: 'table heat-table' },
+      h('thead', null, h('tr', null, h('th', null, t('Standard')), classIds.map((id) => h('th', null, d.classes.find((c) => c.id === id).name)))),
+      h('tbody', null, rows.map((r) => h('tr', null, h('td', null, h('strong', null, r.code), ' ', h('span', { class: 'small' }, txt(r.text)), h('div', { class: 'small muted' }, txt(d.strands[r.strand]) || '')),
+        classIds.map((id) => cell(r.byClass[id], d.classes.find((c) => c.id === id).pupils)))))) : h('div', { class: 'empty' }, t('No marks for this framework yet.')));
+  };
+  band.addEventListener('change', paint);
+  paint();
+  main.append(h('div', { class: 'card stack' },
+    h('p', { class: 'small muted' }, t('For each standard: the share of pupils whose latest mark is “Met” or “Exceeding”, per class. Counts only – no pupil names.'), ' ', howLink('guides/admin.md#competence-overview')),
+    h('div', { class: 'row wrap' }, fw, band)), table);
 }
 
 // ---- Logo and colours ---------------------------------------------------------------

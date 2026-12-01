@@ -12,6 +12,12 @@ Dyson Nestbox is where your child’s class shares their learning: photos, drawi
 
 Lost your password? On the sign-in page choose **Email me a sign-in link instead**.
 
+## Your choices
+
+The first time you sign in, Dyson Nestbox asks **what you agree to** for each child: using Dyson Nestbox for school work, photos and videos in which your child can be seen, recordings of your child’s voice, and whether other families in the class may see photos of your child (for example group work). Answer each question with Yes or No; **no answer counts as no**. Change your answers at any time with **🛡️ Choices for {child}** on your child’s page – saying no is as easy as saying yes, and has no effect on your child at school.
+
+If your child has two parents with parental authority, each of you answers. If your answers differ, the school treats it as **no** until you agree (Luxembourg Civil Code, art. 372-1). For photos seen by other families, both of you must say yes. You see your own answers and the result, but not the other parent’s answers.
+
 ## What you can see
 
 - Your own child’s work **after the teacher has looked at it**, with the teacher’s feedback. You never see other children’s nests.
@@ -26,6 +32,9 @@ Lost your password? On the sign-in page choose **Email me a sign-in link instead
 - **Message** your child’s teachers. They usually reply during school hours.
 - **Email updates**: in Settings choose straight away, once a day or once a week. Emails never contain your child’s work, only a link to sign in.
 - **Report a concern** if anything worries you. It goes straight to the school’s safeguarding lead. If a child is in immediate danger, call 112.
+- **👫 Group work**: when your child worked on something with classmates, it is marked *Group work*. You see your child’s own copy; the other children’s names are not shown to parents.
+- **⭐ Show my nest**: a slideshow of the work your child is proudest of (they choose it with a star). Open it from your child's page.
+- **Reading and seeing**: in Settings you can choose larger text, an easier-to-read font, higher contrast or less movement.
 
 ## Signing in at home with your child
 
@@ -34,6 +43,8 @@ Your child’s **sign-in card** has a personal QR code for home. Scan it, and yo
 ## The end of the school year: the Hatch pack
 
 On the last day of the school year (or when your child leaves the school), everything in your child’s nest is packed into a **Hatch pack**. You receive an email with a private download link, valid for a limited time (usually 30 days). The file opens in any web browser, even offline, in all four languages. Save it on your computer or a USB stick.
+
+The pack also holds a **book of the year** (`book.html`): open it and print it, or choose *Save as PDF*, for a keepsake with your child's proudest work first. Recordings of your child reading aloud, if the class used them, are included too.
 
 **After the link expires, the school deletes your child’s work from Dyson Nestbox.** You will get reminders 7 days and 1 day before.
 

@@ -17,6 +17,12 @@ import * as updates from './views/updates.js';
 import * as practice from './views/practice.js';
 import { sendDrafts } from './media.js';
 import { applyTheme, isDefault } from './theme.js';
+import * as reading from './views/reading.js';
+import * as live from './views/live.js';
+import * as showcase from './views/showcase.js';
+import * as consent from './views/consent.js';
+import { applyAccess, startBreakReminder, stopBreakReminder } from './access.js';
+import { stopSpeaking } from './speak.js';
 
 const isStaff = () => common.isStaffRole(state.me?.user?.role);
 const role = () => state.me?.user?.role;
@@ -55,6 +61,10 @@ route('/times-map', byRole({ pupil: times.pupilMap }));
 route('/times/:id', byRole({ pupil: times.pupilSet }));
 route('/times/:id/:game', byRole({ pupil: times.pupilGame }));
 route('/practice/:app', byRole({ pupil: practice.appPage }));
+route('/reading', byRole({ pupil: reading.pupilList }));
+route('/reading/:id', byRole({ pupil: reading.pupilRead }));
+route('/show', byRole({ pupil: showcase.showcase }));
+route('/show/:pupilId', byRole({ staff: showcase.showcase, parent: showcase.showcase }));
 // Staff
 route('/class/:id/cards', byRole({ staff: teacher.cards }));
 route('/class/:id/:tab', byRole({ staff: teacher.classPage }));
@@ -73,6 +83,8 @@ route('/library', byRole({ staff: library.libraryPage }));
 route('/export', byRole({ staff: exporter.exportPage }));
 route('/report/:pupilId', byRole({ staff: markbook.reportPage }));
 route('/concerns', byRole({ staff: teacher.concerns }));
+route('/reading-review/:id', byRole({ staff: reading.review }));
+route('/live/:classId', byRole({ staff: live.livePage }));
 // Parents and staff
 route('/messages', byRole({ staff: common.messagesList, parent: common.messagesList }));
 route('/messages/:id', byRole({ staff: common.messageThread, parent: common.messageThread }));
@@ -80,6 +92,7 @@ route('/news', byRole({ staff: common.announcements, parent: common.announcement
 route('/child/:id', byRole({ parent: parent.feed }));
 route('/home-learning/:id', byRole({ parent: parent.homeLearning }));
 route('/packs', byRole({ parent: parent.packs }));
+route('/consent/:id', byRole({ parent: consent.parentChoices }));
 // Admin
 route('/admin', byRole({ admin: admin.overview }));
 route('/admin/people/:role', byRole({ admin: admin.people }));
@@ -88,6 +101,8 @@ route('/admin/import', byRole({ admin: admin.importPage }));
 route('/admin/settings', byRole({ admin: admin.settingsPage }));
 route('/admin/updates', byRole({ admin: (m, p) => updates.updatesPage(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }), platform: (m, p) => updates.updatesPage(m, p) }));
 route('/admin/curriculum', byRole({ admin: (m, p) => markbook.adminCurriculum(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }) }));
+route('/admin/competences', byRole({ admin: admin.competences }));
+route('/admin/consent', byRole({ admin: (m, p) => consent.adminConsent(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }) }));
 route('/admin/data', byRole({ admin: admin.dataPage }));
 route('/admin/audit', byRole({ admin: admin.audit }));
 route('/platform', byRole({ platform: admin.platform }));
@@ -123,15 +138,13 @@ function demoBanner() {
 
 const school = () => state.me?.school || state.publicInfo?.school || null;
 
-// Link to the guide for this person's role, in the project's documentation (Codeberg or GitHub).
+// Link to the guide for this person's role, in the documentation built into this server
+// (always the version that is running here).
 function helpUrl(r) {
-  const base = state.me?.docsUrl || state.publicInfo?.docsUrl;
-  if (!base) return null;
-  const guide = { admin: 'admin', teacher: 'teacher', specialist: 'teacher', support: 'teacher', parent: 'parent' }[r];
-  if (!guide) return base;
+  const guide = { admin: 'admin', teacher: 'teacher', specialist: 'teacher', support: 'teacher', parent: 'parent', platform: 'admin' }[r];
+  if (!guide) return '/docs/';
   const file = guide === 'parent' && ['fr', 'de', 'lb'].includes(state.lang) ? `parent.${state.lang}` : guide;
-  const branch = /github\.com/.test(base) ? '/blob/main/' : '/src/branch/main/';
-  return `${base}${branch}docs/guides/${file}.md`;
+  return `/docs/guides/${file}.md`;
 }
 
 function brandLogo() {
@@ -153,7 +166,8 @@ function frame() {
   if (r === 'pupil') {
     header = h('header', { class: 'pupil-top' },
       h('a', { href: '#/', class: 'pupil-home', 'aria-label': t('Home') }, '🏠'),
-      h('span', { class: 'pupil-me' }, state.me.user.avatar, ' ', state.me.user.firstName),
+      h('span', { class: 'pupil-me' }, state.me.user.avatar, ' ', state.me.user.firstName,
+        (state.me.partners || []).map((x) => [' & ', x.avatar, ' ', x.firstName])),
       h('button', { class: 'btn finish', type: 'button', onclick: () => common.signOut() }, '👋 ', t('I’m finished')));
   } else {
     const langSel = h('select', { class: 'lang-select', 'aria-label': t('Language') }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
@@ -170,16 +184,26 @@ function frame() {
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
   const banners = [demoBanner(), state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
   const help = helpUrl(r);
-  const footer = r === 'pupil' ? null : h('footer', { class: 'foot' }, '🐔 Dyson Nestbox · ',
-    help ? [h('a', { href: help, target: '_blank', rel: 'noopener' }, t('Help')), ' · '] : null,
-    h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · EUPL-1.2');
+  const version = state.me?.version || state.publicInfo?.version;
+  const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;
+  const footer = r === 'pupil' ? null : h('footer', { class: 'foot' }, '🐔 Dyson Nestbox', version ? ' ' + version : '', ' · ',
+    h('a', { href: help, target: '_blank', rel: 'noopener' }, t('Help')), ' · ',
+    h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox works')), ' · ',
+    h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
+    source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2');
   app.replaceChildren(skip, header, ...banners.filter(Boolean), main, footer || '');
   return main;
 }
 
 setRenderer(async (handler, params) => {
+  stopSpeaking();
+  applyAccess();
+  if (state.me?.user?.role === 'pupil') startBreakReminder(state.me.school?.breakMinutes || 0); else stopBreakReminder();
   const main = frame();
   if (!handler) { main.append(h('div', { class: 'empty' }, t('Page not found.'), ' ', h('a', { href: '#/' }, t('Home')))); return; }
+  // Parents answer the school's questions first (1.2.0); settings, help and the privacy page stay open.
+  const todo = state.me?.user?.role === 'parent' ? state.me.consentNeeded || [] : [];
+  if (todo.length && !/^\/(consent|settings|privacy)/.test(currentPath())) return go(`/consent/${todo[0]}`);
   main.append(h('div', { class: 'loading', 'aria-live': 'polite' }, t('Loading…')));
   const holder = h('div', { class: 'page' });
   try {
@@ -194,7 +218,7 @@ setRenderer(async (handler, params) => {
 });
 
 async function boot() {
-  try { for (const k of ['dys', 'contrast']) if (localStorage.getItem('nb_' + k) === '1') document.body.classList.add(k); } catch {}
+  applyAccess();
   const browserLang = (navigator.language || 'en').slice(0, 2);
   await setLang(savedLang() || (LANGS[browserLang] ? browserLang : 'en'));
   try { await pub.refreshMe(); } catch {}

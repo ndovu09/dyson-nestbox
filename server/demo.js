@@ -8,6 +8,7 @@ import path from 'node:path';
 import { Db } from './db.js';
 import { randomToken, hashPicture, encryptText } from './security.js';
 import { runFfmpeg, hasFfmpeg } from './files.js';
+import { recordConsent } from './consent.js';
 
 const IDLE_MS = 30 * 60 * 1000;
 
@@ -31,12 +32,21 @@ function seed(db, files, video, secret) {
   const ids = kids.map(([f, l, a], i) => {
     const id = user('pupil', f, l, null, { avatar: a, picture: pic, home: 'demo' + randomToken(6) });
     db.run('INSERT INTO class_pupils(class_id, pupil_id) VALUES (?,?)', i < 6 ? c1 : c2, id);
-    db.run('UPDATE users SET year_group = ?, image_consent = 1 WHERE id = ?', i < 6 ? '2' : '3', id);
+    db.run('UPDATE users SET year_group = ? WHERE id = ?', i < 6 ? '2' : '3', id);
     return id;
   });
   const [mia, leo, zoe] = ids;
   const parent = user('parent', 'Pat', 'Parent', 'pat@demo.example');
   db.run('INSERT INTO parent_links(parent_id, pupil_id) VALUES (?,?), (?,?)', parent, mia, parent, leo);
+  // 1.2.0 parents' choices: Pat answered online for Mia and Leo; the others are paper forms. Lina's
+  // family has not answered yet, and Zoe's family does not want photos shown to other families.
+  const school = db.get('SELECT * FROM schools WHERE id = ?', sid);
+  const yes = { account: 1, photos: 1, voice: 1, share: 1 };
+  for (const id of [mia, leo]) recordConsent(db, school, id, { answers: yes, source: 'online', parentId: parent });
+  ids.forEach((id, i) => {
+    if ([mia, leo].includes(id) || kids[i][0] === 'Lina') return;
+    recordConsent(db, school, id, { answers: kids[i][0] === 'Zoe' ? { ...yes, share: 0 } : yes, source: 'paper', label: 'Enrolment form', allParents: true, recordedBy: teacher });
+  });
 
   const a1 = db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions, due_date) VALUES (?,?,?,?,?,?)', sid, c1, teacher, 'Draw your favourite animal',
     JSON.stringify({ en: 'Draw your favourite animal. Then record yourself saying its name in Luxembourgish!', fr: 'Dessine ton animal préféré. Ensuite, enregistre-toi en disant son nom en luxembourgeois !', de: 'Male dein Lieblingstier. Dann nimm auf, wie du seinen Namen auf Luxemburgisch sagst!', lb: 'Mol däi Léifsten Déier. Dann hol op, wéi s du säin Numm op Lëtzebuergesch sees!' }),
@@ -67,6 +77,15 @@ function seed(db, files, video, secret) {
   db.run("INSERT INTO feedback(post_id, author_id, body, sticker) VALUES (?,?,?,?)", p2, teacher, 'Yum! Great sentences.', '👏');
   post(leo, 'drawing', 'This is my cat', 'pending', a1, addSvg(SVG_CAT, leo), 3);
   post(leo, 'text', 'I played football and it rained.', 'pending', a2, null, 2);
+  // 1.1.0: Leo and Zoe worked together on one tablet; each has a copy in their nest. Zoe's parents
+  // have not agreed to photos being shared with other families, so Leo's copy waits for the teacher to check it.
+  const gk = randomToken(12);
+  for (const [who, ago] of [[leo, 4], [zoe, 4]]) {
+    const fid = addSvg(SVG_CAT, who);
+    db.run("UPDATE files SET purpose = 'post_photo' WHERE id = ?", fid); // stands in for a photo of the two of them
+    const gp = post(who, 'photo', 'Our cat Bella – we made her together', 'pending', a1, fid, ago);
+    db.run('UPDATE posts SET group_key = ? WHERE id = ?', gk, gp);
+  }
   const p5 = post(zoe, 'text', 'weekend', 'returned', a2, null, 20);
   db.run("INSERT INTO feedback(post_id, author_id, body) VALUES (?,?,?)", p5, teacher, 'Can you write two full sentences, Zoe?');
 
@@ -137,6 +156,40 @@ function seed(db, files, video, secret) {
   db.run('INSERT INTO messages(thread_id, author_id, body, created_at) VALUES (?,?,?,?)', th, parent, 'Hello Mr Teacher, Mia left her reading book at school. Could she bring it home tomorrow?', new Date(Date.now() - 20 * 3600000).toISOString());
   db.run('INSERT INTO messages(thread_id, author_id, body, created_at) VALUES (?,?,?,?)', th, teacher, 'Of course – I will put it in her bag.', new Date(Date.now() - 18 * 3600000).toISOString());
 
+  // 1.0.0: proud eggs, a teacher's note pinned on a drawing, an off-screen task, reading aloud,
+  // plan d'études 2026 marks and the school's own text on the front page.
+  db.run("UPDATE posts SET starred = 1, starred_at = created_at WHERE id IN (?, ?)", p1, p2);
+  const drawingId = db.get('SELECT file_id FROM post_files WHERE post_id = ?', p1).file_id;
+  db.run('INSERT INTO feedback(post_id, author_id, body, target_file, pins) VALUES (?,?,?,?,?)', p1, teacher, '', drawingId,
+    JSON.stringify([{ x: 0.75, y: 0.76, text: 'Your chicken has a lovely red comb!' }, { x: 0.3, y: 0.62, text: 'Try adding a door handle.' }]));
+  db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions, off_screen, off_minutes) VALUES (?,?,?,?,?,?,?)', sid, c1, teacher, 'Find three different leaves',
+    JSON.stringify({ en: 'Go outside with your group and find three different leaves. Put them side by side and take one photo.', fr: 'Sors avec ton groupe et trouve trois feuilles différentes. Pose-les côte à côte et prends une photo.', de: 'Geh mit deiner Gruppe nach draußen und finde drei verschiedene Blätter. Leg sie nebeneinander und mach ein Foto.', lb: 'Gitt mat ärem Grupp eraus a fannt dräi verschidde Blieder. Leet se niewentenee a maacht eng Foto.' }), 1, 15);
+  const story = 'D’Hong Bella wunnt an engem klenge Stall. All Moien leet si en Ee. D’Kanner kommen a soen: Moien Bella! Si kréien d’Ee a soen Merci. Dann leeft d’Bella an de Gaart a sicht no Wierm.';
+  const rp = db.insert('INSERT INTO reading_passages(school_id, class_id, author_id, title, body, lang) VALUES (?,?,?,?,?,?)', sid, c1, teacher, 'D’Hong Bella', story, 'lb');
+  const nWords = story.split(/\s+/).length;
+  const readAt = (days) => new Date(Date.now() - days * 86400000).toISOString();
+  for (const [days, secs, errs] of [[42, 62, [3, 9, 17, 25]], [21, 52, [9, 25]], [5, 44, [25]]]) {
+    db.run('INSERT INTO reading_attempts(passage_id, pupil_id, seconds, words, errors, wcpm, note, reviewed_by, reviewed_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      rp, mia, secs, nWords, JSON.stringify(errs), Math.round(((nWords - errs.length) / (secs / 60)) * 10) / 10, days === 5 ? 'Super gelies, Mia!' : '', teacher, readAt(days), readAt(days));
+  }
+  db.run('INSERT INTO reading_attempts(passage_id, pupil_id, seconds, words, created_at) VALUES (?,?,?,?,?)', rp, leo, 58, nWords, readAt(1));
+  link(a1, ['lu-pe26:C2-LB-EO', 'lu-pe26:C2-AR-VI']);
+  link(a2, ['lu-pe26:C2-DE-EE']);
+  const ids1 = db.all('SELECT pupil_id FROM class_pupils WHERE class_id = ?', c1).map((r) => r.pupil_id);
+  ids1.forEach((pid, i) => {
+    mark(pid, a1, 'Draw your favourite animal', 'lu-pe26:C2-LB-EO', [2, 1, 2, 3, 0, 2][i] ?? 1);
+    mark(pid, a1, 'Draw your favourite animal', 'lu-pe26:C2-AR-VI', [3, 2, 2, 2, 1, 2][i] ?? 2);
+    if (i < 4) mark(pid, a2, 'My weekend', 'lu-pe26:C2-DE-EE', [2, 1, 1, 2][i]);
+  });
+  db.run('UPDATE schools SET front_info = ? WHERE id = ?', JSON.stringify({ enabled: true,
+    title: { en: 'About this demo', fr: 'À propos de cette démo', de: 'Über diese Demo', lb: 'Iwwer dës Demo' },
+    text: {
+      en: 'This page shows the optional text a school can add about its own installation, for example who runs it, where it is hosted and who to contact.\n\nDocumentation: https://codeberg.org/ndovu09/dyson-nestbox',
+      fr: 'Cette page montre le texte facultatif qu’une école peut ajouter sur sa propre installation : qui la gère, où elle est hébergée, qui contacter.\n\nDocumentation : https://codeberg.org/ndovu09/dyson-nestbox',
+      de: 'Hier steht der freiwillige Text, den eine Schule über ihre Installation hinzufügen kann: wer sie betreibt, wo sie gehostet wird, wen man fragen kann.\n\nDokumentation: https://codeberg.org/ndovu09/dyson-nestbox',
+      lb: 'Hei steet de fräiwëllegen Text, deen eng Schoul iwwer hir Installatioun derbäisetze kann: wien se bedreift, wou se gehost gëtt, wien een ufroe kann.\n\nDokumentatioun: https://codeberg.org/ndovu09/dyson-nestbox',
+    } }), sid);
+
   const classToken = db.get('SELECT qr_token FROM classes WHERE id = ?', c1).qr_token;
   return { roles: { admin, teacher, support, parent, pupil: mia }, classToken };
 }
@@ -175,7 +228,7 @@ export class DemoManager {
     d.lastSeen = Date.now();
     return d;
   }
-  switchRole(d, role) { if (d.roles[role]) d.userId = d.roles[role]; }
+  switchRole(d, role) { if (d.roles[role]) { d.userId = d.roles[role]; d.partners = []; } }
   end(id) {
     const d = this.sessions.get(id);
     if (!d) return;

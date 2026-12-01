@@ -1,0 +1,48 @@
+# How to check what Dyson Nestbox does
+
+Dyson Nestbox is meant to be fully open about what it does with children's data. You do not have to take anyone's word for it: everything below can be checked.
+
+## What you can check without signing in
+
+| Where | What it shows |
+|---|---|
+| **What Dyson Nestbox stores** (link at the bottom of every page, `/#/privacy`) | Every kind of data the app keeps, why, and when it is deleted. The list is generated from the program itself, so it cannot drift from what the program does. It also lists data that is never collected and any outside website a pupil's device may contact. |
+| **This documentation** (`/docs/`) | The guides, the data-protection templates and the security documents for the exact version running on this server. |
+| **Version** (front page and footer) | The version number. [What changed in each version](CHANGELOG.md) is listed here too. |
+| `/.well-known/dyson-nestbox.json` | A machine-readable summary of the same information. |
+| `/.well-known/security.txt` | How to report a security problem. |
+| **Source code** (link on the front page) | The complete program, published under the EUPL-1.2 licence. Anyone can read it, run it or have it audited. |
+| **Information on the front page** | If the school turned it on: who runs this installation, where it is hosted and who to contact. |
+
+## What the app never does
+
+- No adverts, analytics, tracking pixels, third-party scripts, outside fonts or social-media buttons. The browser's security policy (Content Security Policy) only allows code from this server; you can check the response headers in any browser's developer tools.
+- No artificial intelligence. Nothing is marked or scored automatically from children's work or voices. Reading-aloud recordings are listened to by a teacher.
+- No speech recognition. "Read it to me" uses the voices built into the device, so the text never leaves the tablet.
+- No data is sold or shared. Emails never contain pupils' work, only a link to sign in.
+- Pupils cannot message each other or see other pupils' work.
+
+## Where the data lives
+
+All data stays on the school's own server: a database file and a folder of uploaded files. Nothing is copied to the developers or to any cloud service. The only exceptions are listed on the *What Dyson Nestbox stores* page (for example, the Luxembourgish practice app plays native-speaker recordings from lod.lu, a Luxembourg State website).
+
+## Who can see what
+
+| Person | Can see |
+|---|---|
+| Pupil | Their own work, feedback and practice. |
+| Parent or guardian | Their own children's work after a teacher has approved it, and only what every family's [choices](admin/consent.md) allow. Their own answers to the choices, not the other parent's. |
+| Teacher and support staff | The classes they are given. |
+| School admin | Everything in the school; reading other people's messages is recorded in the activity log. Admins must use two-step sign-in. |
+| School leaders' competence overview | Numbers only, never pupil names. |
+
+## At the end of the year
+
+Every family gets a **Hatch pack**: a file with all their child's work that opens in any web browser, a printable *book of the year*, and the same data in a machine-readable format. After the download period, everything is deleted automatically. The deletion log (counts only, no names) shows that it happened.
+
+## Checking a running server yourself
+
+1. Open `/#/privacy` and compare it with [the retention schedule](legal/retention.md).
+2. Open your browser's developer tools → Network, and use the app: every request goes to this server only.
+3. Compare the version in the footer with the [source code](../README.md) of the same version.
+4. Ask the school for an *access request export* (GDPR article 15): admins can download everything stored about a person.

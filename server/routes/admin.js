@@ -5,7 +5,7 @@ import { fail, readJson } from '../http.js';
 import { requireUser, requireAdmin, STAFF, pupilName, fullName } from '../perms.js';
 import { hashPicture, encryptText, decryptText, randomToken, hashSecret } from '../security.js';
 import { compose, tr } from '../mail.js';
-import { sendInvite, sendPasswordReset, randomPictures, pictureKey, PICTURES, AVATARS } from './auth.js';
+import { sendInvite, sendPasswordReset, randomPictures, pictureKey, PICTURES, AVATARS, parseFrontInfo } from './auth.js';
 import { startLeaving, erasePupil, eraseUser } from '../lifecycle.js';
 import { now, addDays } from '../db.js';
 import { fromCsv, fromIsamsBatch, fetchIsams, fetchOneRoster, fromOneRoster } from '../roster/sources.js';
@@ -45,13 +45,13 @@ function userRow(db, u) {
   const base = {
     id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
     status: u.status, yearGroup: u.year_group, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
-    isSafeguarding: !!u.is_safeguarding, imageConsent: !!u.image_consent, deleteAfter: u.delete_after, lastLogin: u.last_login,
+    isSafeguarding: !!u.is_safeguarding, deleteAfter: u.delete_after, lastLogin: u.last_login,
     totpEnabled: !!u.totp_enabled, fromRoster: !!u.ext_id, locked: !!(u.locked_until && Date.parse(u.locked_until) > Date.now()),
   };
   if (u.role === 'pupil') {
     base.classIds = db.all('SELECT class_id FROM class_pupils WHERE pupil_id = ?', u.id).map((r) => r.class_id);
-    base.parents = db.all('SELECT u.id, u.first_name, u.last_name, u.email FROM parent_links l JOIN users u ON u.id = l.parent_id WHERE l.pupil_id = ?', u.id)
-      .map((p) => ({ id: p.id, name: fullName(p), email: p.email }));
+    base.parents = db.all('SELECT u.id, u.first_name, u.last_name, u.email, l.responsible FROM parent_links l JOIN users u ON u.id = l.parent_id WHERE l.pupil_id = ?', u.id)
+      .map((p) => ({ id: p.id, name: fullName(p), email: p.email, responsible: !!p.responsible }));
   } else if (u.role === 'parent') {
     base.children = db.all('SELECT u.id, u.first_name, u.last_name FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ?', u.id)
       .map((p) => ({ id: p.id, name: pupilName(p) }));
@@ -130,7 +130,7 @@ export function register(r, app) {
         id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, year_group, avatar, picture_hash, picture_enc, home_code, lang, image_consent) VALUES (?,'pupil',?,?,?,?,?,?,?,?,?)",
           u.school_id, String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), String(b.yearGroup || '').slice(0, 20),
           AVATARS.includes(b.avatar) ? b.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)],
-          hashPicture(pics.join('-')), encryptText(cfg.secret, 'picture', pics.join('-')), randomToken(12), lang, !!b.imageConsent);
+          hashPicture(pics.join('-')), encryptText(cfg.secret, 'picture', pics.join('-')), randomToken(12), lang, 0); // parents' choices are recorded separately (1.2.0)
         setLinks(ctx.db, 'class_pupils', 'pupil_id', id, b.classIds, u.school_id);
         secrets = { pictures: pics };
       } else {
@@ -172,11 +172,12 @@ export function register(r, app) {
     if (t.role === 'pupil') {
       if (b.yearGroup !== undefined) set('year_group', String(b.yearGroup).slice(0, 20));
       if (b.avatar && AVATARS.includes(b.avatar)) set('avatar', b.avatar);
-      if (b.imageConsent !== undefined) set('image_consent', !!b.imageConsent);
       if (b.classIds) setLinks(ctx.db, 'class_pupils', 'pupil_id', t.id, b.classIds, u.school_id);
       if (b.parentIds) {
+        // Keep "holds parental responsibility" for parents who stay linked.
+        const kept = new Map(ctx.db.all('SELECT parent_id, responsible FROM parent_links WHERE pupil_id = ?', t.id).map((l) => [l.parent_id, l.responsible]));
         ctx.db.run('DELETE FROM parent_links WHERE pupil_id = ?', t.id);
-        for (const pid of b.parentIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'parent'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) VALUES (?,?)', Number(pid), t.id);
+        for (const pid of b.parentIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'parent'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible) VALUES (?,?,?)', Number(pid), t.id, kept.get(Number(pid)) ?? 1);
       }
     }
     if (STAFF.includes(t.role)) {
@@ -187,8 +188,9 @@ export function register(r, app) {
       if (b.classIds) setLinks(ctx.db, 'class_staff', 'user_id', t.id, b.classIds, u.school_id);
     }
     if (t.role === 'parent' && b.childIds) {
+      const kept = new Map(ctx.db.all('SELECT pupil_id, responsible FROM parent_links WHERE parent_id = ?', t.id).map((l) => [l.pupil_id, l.responsible]));
       ctx.db.run('DELETE FROM parent_links WHERE parent_id = ?', t.id);
-      for (const pid of b.childIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) VALUES (?,?)', t.id, Number(pid));
+      for (const pid of b.childIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible) VALUES (?,?,?)', t.id, Number(pid), kept.get(Number(pid)) ?? 1);
     }
     app.audit(ctx, 'user_updated', t.id);
     return { user: userRow(ctx.db, ctx.db.get('SELECT * FROM users WHERE id = ?', t.id)) };
@@ -327,12 +329,13 @@ export function register(r, app) {
     download_days: [7, 90], max_downloads: [1, 50], carry_over: 'bool', archive_copy: 'bool', approval_default: 'bool',
     quiet_start: 'time', quiet_end: 'time', quiet_weekends: 'bool', message_retention_days: [30, 730], staff_grace_days: [0, 90],
     google_domain: 'text', microsoft_tenant: 'text', class_code_networks: 'text', link_domains: 'text', pupil_idle_minutes: [5, 120],
+    break_minutes: [0, 90], consent_required: 'bool',
   };
   const camel = (s) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase());
   r.get('/api/admin/settings', (ctx) => {
     admin(ctx);
     const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id);
-    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), logoUrl: logoUrl(s) };
+    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info) };
   });
   r.put('/api/admin/settings', async (ctx) => {
     const u = admin(ctx);
@@ -350,6 +353,8 @@ export function register(r, app) {
       ctx.db.run(`UPDATE schools SET ${k} = ? WHERE id = ?`, val, u.school_id);
       if (k === 'year_end' && val && val > new Date().toISOString().slice(0, 10)) ctx.db.run("UPDATE schools SET year_state = 'open' WHERE id = ?", u.school_id);
     }
+    // Optional text about this installation on the front page (plain text, links are made clickable).
+    if (b.frontInfo !== undefined) ctx.db.run('UPDATE schools SET front_info = ? WHERE id = ?', JSON.stringify(parseFrontInfo(JSON.stringify(b.frontInfo || {}))), u.school_id);
     app.audit(ctx, 'settings_changed', '');
     return { ok: true };
   });

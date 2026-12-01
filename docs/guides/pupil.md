@@ -7,12 +7,17 @@ Four languages on one page. Print in colour, A4 landscape.
 | 📷 | Scan the class QR code | Scanne le code QR de la classe | Scanne den QR-Code der Klasse | Scann de QR-Code vun der Klass |
 | 👆 | Tap your name | Touche ton prénom | Tippe auf deinen Namen | Tipp op däin Numm |
 | 🐔🐮🐶 | Tap your 3 pictures | Touche tes 3 images | Tippe auf deine 3 Bilder | Tipp op deng 3 Biller |
+| 👫 | Working together? Tap all your names | Vous travaillez ensemble ? Touchez tous vos prénoms | Arbeitet ihr zusammen? Tippt auf alle eure Namen | Schafft dir zesummen? Tippt op all är Nimm |
 | 🥚 | Add to my nest | Mettre dans mon nid | In mein Nest legen | A mäi Nascht leeën |
 | 📝 | My tasks | Mes tâches | Meine Aufgaben | Meng Aufgaben |
 | 🐝 | Spelling | Orthographe | Rechtschreibung | Rechtschreiwung |
 | ✖️ | Times tables | Tables de multiplication | Einmaleins | Eemol-Eens |
 | ⌨️ | Typing | Dactylo | Tippen | Tippen |
 | 🔊 | Read it to me | Lis-le-moi | Lies es mir vor | Liest et mir vir |
+| 📖 | Reading aloud | Lecture à voix haute | Vorlesen | Virliesen |
+| ⭐ | Show my nest | Montrer mon nid | Mein Nest zeigen | Mäi Nascht weisen |
+| ☆ | Proud of this | J’en suis fier | Darauf bin ich stolz | Do sinn ech stolz drop |
+| 🌳 | Put the tablet down | Pose la tablette | Leg das Tablet weg | Leet den Tablet ewech |
 | 👋 | I’m finished | J’ai fini | Ich bin fertig | Ech si fäerdeg |
 
 **Remember / N’oublie pas / Denk daran / Denk drun:**

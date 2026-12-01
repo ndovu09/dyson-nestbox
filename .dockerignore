@@ -1,9 +1,6 @@
 data
 node_modules
 tests
-docs
 .git
 .github
-*.md
-!README.md
 .env

@@ -35,7 +35,8 @@ The built-in statements are **short summaries in English, French, German and Lux
 
 | Framework | What is included | Official source | Licence |
 |---|---|---|---|
-| **Luxembourg plan d'études** (enseignement fondamental) | 8 Luxembourgish descriptors, cycles 2–3: speaking (*s'exprimer oralement*) and listening (*comprendre l'oral*) | [script.lu](https://www.script.lu/) | Summaries only |
+| **Luxembourg plan d'études 2026** (enseignement fondamental) | 125 items: every sub-domain of every domain for cycles 1–4, and the seven cross-curricular themes (see below) | [plandetudes.lu](https://plandetudes.lu/) | Area names and levels only |
+| **Luxembourg plan d'études – Luxembourgish (earlier version)** | 8 Luxembourgish descriptors, cycles 2–3: speaking (*s'exprimer oralement*) and listening (*comprendre l'oral*). Kept so earlier marks stay readable; switch it off when you no longer need it. | [script.lu](https://www.script.lu/) | Summaries only |
 | **National Curriculum in England** | Computing key stages 1 and 2 (13), maths multiplication and division facts for Years 2, 3 and 4 (3), languages key stage 2 (12) | [gov.uk](https://www.gov.uk/government/collections/national-curriculum) | Open Government Licence v3.0 |
 | **CSTA K–12 Computer Science Standards** (2017) | Levels 1A (ages 5–7, 18 standards) and 1B (ages 8–11, 21 standards) | [csteachers.org](https://csteachers.org/k12standards/) | CC BY-NC-SA 4.0 |
 
@@ -44,6 +45,26 @@ Admins can switch any framework off in **School admin → Curriculum**.
 **Notes:**
 - **CSTA:** non-commercial use only. Tagging your tasks is not a CSTA-approved alignment.
 - **Times tables:** the maths standards (`MA-Y2-MD`, `MA-Y3-MD`, `MA-Y4-MD`) go well with the times tables games. The mark book's "Tables known well" column shows which tables a pupil answers securely, to help you decide.
+
+## The plan d'études 2026
+
+The new *plan d'études de l'enseignement fondamental* (MENJE/SCRIPT, published February 2026) applies to **cycles 1 and 2 from the 2026/27 school year** and to **cycles 3 and 4 from 2027/28**. For each cycle, domain and sub-domain it describes a common **core level** expected at the end of the cycle (*niveau socle*, SO) and an **advanced level** that goes beyond it (*niveau avancé*, AV). Until the core level is reached, the pupil is *en voie d'acquisition*.
+
+In Dyson Nestbox each item is one sub-domain for one cycle, for example `C2-MA-NO` *Numbers and operations – end of cycle 2, core level*. Mark it like this:
+
+| Dyson Nestbox | Plan d'études |
+|---|---|
+| Not yet · Working towards | *en voie d'acquisition* |
+| **Met** | core level reached (*niveau socle*) |
+| **Exceeding** | advanced level reached (*niveau avancé*) |
+
+What is included:
+
+- **Cycle 1**: language and Luxembourgish (speaking, understanding speech, phonological awareness, discovering languages, getting ready to learn to read and write), logical and mathematical reasoning, discovering the world, movement and health, creative expression, living together.
+- **Cycles 2, 3 and 4**: languages (Luxembourgish, German and French, each with speaking, understanding speech, writing and reading), mathematics (5 sub-domains), sciences (4), arts and music (3), movement, sport and health (6), *Vie et société* (6).
+- **Cycles 2–4**: the seven cross-curricular themes (health and well-being, relationships and sex education, sustainable development, media/digital/AI, economy and money, culture and heritage, democratic citizenship and human rights).
+
+Codes are made up for Dyson Nestbox: `C` + cycle, a domain (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) and a sub-domain. Only the official names of the areas are used. The descriptors themselves (*l'élève est capable de…*) are on [plandetudes.lu](https://plandetudes.lu/) – the platform the Ministry is building for teachers – and are not copied into Dyson Nestbox. If your school needs the detailed descriptors, import them as a framework of your own (below).
 
 ## Importing other frameworks (ISTE, the full plan d'études, your own goals)
 

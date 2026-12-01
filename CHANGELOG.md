@@ -2,6 +2,63 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] – 2026-12-01
+
+### Added
+- **Parents’ choices, enforced by the app.** Parents answer four separate questions for each child — using Dyson Nestbox for school work, photos and videos in which the child can be seen, recordings of the child’s voice, and photos seen by other families — on a screen shown before anything else when they sign in. Nothing is pre-ticked, no answer counts as no, and answers can be changed at any time. Every answer is kept with its date (GDPR Art. 7(1)).
+- **Two parents:** a no from any parent with parental responsibility wins; if parents disagree the answer is no (Luxembourg Civil Code art. 372-1). One parent’s yes is enough for everyday choices; photos seen by other families need every parent with parental responsibility. Admins mark linked parents who do not hold parental responsibility; their answers are not counted. Parents do not see each other’s answers.
+- **Enforcement on the server:** without agreement to use Nestbox, a pupil can look but nothing is saved; voice recordings are refused without the voice choice (for everyone in a group); photos and videos of a child without agreement wait for the teacher, who must confirm the child cannot be seen; group copies wait when a classmate’s family has not agreed to sharing; a pupil without agreement cannot join a group. When a parent withdraws agreement, work already shared is hidden from families at once (files too) and listed for the teacher to check.
+- **Teachers:** a 🛡️ Parents’ choices tab per class (✓ ✕ ⏳ ⚠️ ½), badges on pupils’ names, paper forms (letter or email) recorded with who signed and who entered them, a list of work and reading recordings to check. “Approve all” skips work that needs a check.
+- **Admins:** Admin → Parents’ choices with counts per class, CSV export, “Ask all families again” for a new school year, and the option to switch off the first question if the school relies on its public task.
+- Docs: [Parents’ choices](docs/admin/consent.md); new four-language paper form; privacy notices, DPIA, record of processing, retention, teacher, admin and parent guides updated. Hatch packs include the child’s consent history and leave out group work showing classmates whose families did not agree to sharing.
+
+### Changed
+- The old “Parents agreed that photos may be shared” tick box is replaced. Pupils who had it ticked keep their agreement for photos and sharing, recorded as “before 1.2.0”. **After updating, pupils cannot add work until a parent has agreed to the use of Dyson Nestbox** (or you record a paper form, or switch that question off in Admin → Parents’ choices).
+- Drawings made on the drawing pad are not treated as photos.
+
+## [1.1.0] – 2026-12-01
+
+### Added
+- **Working together**: after scanning the class QR, pupils tap **👫 Working together?**, choose up to four names and each taps their own pictures (or PIN). Work they add goes into every child’s nest as a separate copy marked *With …* (parents see *Group work*, without the other names). Approving, returning and feedback apply to the whole group at once. Quizzes, spelling, times tables, reading and practice apps still count for one child only. Tapping *I’m finished* signs the whole group out.
+- Teachers see 📷✕ next to a partner on a group post when that child’s parents have not agreed to photos being shared with other families.
+- New API route `POST /api/class-code/:token/partner`; `/api/me` lists `partners` for pupils.
+
+### Changed
+- The transparency page and record of processing list “classmates a piece of work was made with”.
+
+## [1.0.0] – 2026-12-01
+
+The first complete version, after comparing Dyson Nestbox with Seesaw, ClassDojo, Tapestry, Showbie, Book Creator, Toddle, Purple Mash, Spelling Shed and Microsoft Reading Progress, and the new Luxembourg *plan d'études*.
+
+### Added
+- **Plan d'études 2026** as a built-in curriculum framework: every sub-domain of every domain for cycles 1–4 (125 items) and the seven cross-curricular themes, in four languages. *Met* = core level (*niveau socle*), *Exceeding* = advanced level (*niveau avancé*). Cycles 1–2 apply from 2026/27, cycles 3–4 from 2027/28. The earlier Luxembourgish list stays so existing marks remain readable.
+- **Read it to me with word highlighting** on tasks and quiz questions, using the device's own voices (no text leaves the tablet). Says plainly when a device has no voice for a language (often Luxembourgish); the teacher's recording is always offered first.
+- **Reading and seeing settings saved with the account**: easier-to-read letters, large or very large text, higher contrast, less movement, and instructions read aloud automatically. Teachers set them for each pupil, so they follow the pupil to any shared tablet.
+- **Proud eggs**: pupils star the work they are proudest of (teachers can star for the youngest).
+- **Show my nest**: a full-screen slideshow of starred work for parents' evenings and presenting learning – for pupils, their teachers and their parents. Nothing is saved.
+- **Pen marks and pinned notes on work**: teachers draw on a picture of the work and pin written or voice notes to spots on it. Saved as a separate layer – the pupil's picture is never changed.
+- **Evidence in report notes**: the work behind each curriculum mark (starred work first), the pupil's proudest work, and their reading progress.
+- **Reading aloud log**: pupils record themselves reading a text; the teacher listens, taps the words read wrongly and checks the time; words read correctly per minute are shown as a graph on the pupil's page and in the report. No speech recognition, no automatic scoring.
+- **Live class practice** on the classroom board: times tables, spelling (words spoken aloud) or a quiz, with one class score, no names and nothing saved.
+- **Tasks away from the screen**: a calm "put the tablet down" page with a clock, then "add a photo of my work".
+- **Screen-break reminder** for pupils (School settings, off by default): a calm one-minute break message after the chosen number of minutes. Nothing is recorded.
+- **Competence overview** for school leaders: for each standard and class, the share of pupils at *Met* or above – counts only, no names.
+- **Book of the year** in every Hatch pack (`book.html`): printable, or save as PDF, proudest work first, with the teacher's marks. Reading-aloud recordings are included in the pack.
+- **Built-in documentation** at `/docs/` for the exact version running, with no sign-in and no outside requests: guides, data-protection templates, security documents, changelog. "Help" and new "ⓘ How this works" links open it; security.txt now points to it.
+- **Transparency on the front page**: links to the documentation, *What Dyson Nestbox stores*, the source code and the version number; the footer shows the version too.
+- **Information on the front page** (optional): the school's own plain-text note about its installation, in up to four languages.
+- New guides: [reading and seeing settings](docs/guides/accessibility.md), [how to check what Dyson Nestbox does](docs/transparency.md), and a documentation [index](docs/index.md). Teacher, admin, pupil, parent (4 languages) and curriculum guides updated.
+- Demo: starred work, notes pinned on a drawing, an off-screen task, a Luxembourgish reading text with three marked readings, plan d'études 2026 marks and a front-page note.
+
+### Changed
+- Reading preferences moved from the device to the account.
+- The Docker image includes the documentation.
+- Version 1.0.0: the database and API are now considered stable; updates keep adding columns automatically.
+
+### Data protection
+- New data, all kept and deleted like other pupil work: recordings of reading aloud with the teacher's marking (words read wrongly, time, words per minute, note); stars on work; teachers' pen layers and pinned notes. New account data: reading and seeing settings. The transparency page, privacy notice templates (4 languages), record of processing, retention schedule and DPIA are updated.
+- No AI and no speech recognition anywhere. Speech-to-text was deliberately left out because browsers send recordings to Google or Apple.
+
 ## [0.7.0] – 2026-12-01
 
 ### Added

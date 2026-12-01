@@ -16,7 +16,9 @@ export async function feed(main, params = {}) {
   main.append(
     kids.length > 1 ? h('nav', { class: 'tabs', 'aria-label': t('Children') }, kids.map((k) => h('a', { class: 'tab' + (k.id === child.id ? ' on' : ''), href: `#/child/${k.id}` }, k.avatar, ' ', k.firstName))) : null,
     h('div', { class: 'row between wrap' }, h('h1', null, child.avatar, ' ', t('{name}’s nest', { name: child.firstName })),
-      child.status === 'active' ? h('a', { class: 'btn ghost', href: `#/home-learning/${child.id}` }, '🏠 ', t('Add learning from home')) : null),
+      h('div', { class: 'row wrap' },
+        h('a', { class: 'btn ghost', href: `#/consent/${child.id}` }, '🛡️ ', t('Choices for {name}', { name: child.firstName })),
+        child.status === 'active' ? h('a', { class: 'btn ghost', href: `#/home-learning/${child.id}` }, '🏠 ', t('Add learning from home')) : null)),
     child.status === 'leaving' ? h('a', { class: 'notice link-notice', href: '#/packs' }, '🐣 ', t('The school year has ended. Download {name}’s Hatch pack before it is deleted.', { name: child.firstName })) : null,
     daysLeft !== null && daysLeft >= 0 && daysLeft <= 14 && child.status === 'active' ? h('p', { class: 'notice' }, t('The school year ends on {date}. You will then get a link to download everything.', { date: fmtDate(s.yearEnd) })) : null,
     assignments.filter((a) => !a.done).length ? h('details', { class: 'card' }, h('summary', null, '📝 ', t('Tasks to do: {n}', { n: assignments.filter((a) => !a.done).length })),

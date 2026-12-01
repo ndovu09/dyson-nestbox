@@ -18,7 +18,7 @@
 |---|---|---|
 | Pupils | First name, last name (others see only the initial), class, year group, a picture or animal avatar chosen from a list | So teachers and families know whose work is whose |
 | | Sign-in pictures or PIN (stored scrambled), a personal home code | So pupils can sign in without an email address |
-| | Work: photos, drawings, voice recordings, videos, writing, files; teacher feedback; quiz answers and scores; spelling practice and test answers; times tables practice (which facts were asked, right or wrong, time taken, scores — not the typed answers); teachers' marks against curriculum standards (not yet / working towards / met / exceeding) for each task; progress in practice apps (for example typing level, speed and accuracy) | This is the learning itself |
+| | Work: photos, drawings, voice recordings, videos, writing, files; teacher feedback; quiz answers and scores; spelling practice and test answers; times tables practice (which facts were asked, right or wrong, time taken, scores — not the typed answers); teachers' marks against curriculum standards (not yet / working towards / met / exceeding) for each task; progress in practice apps (for example typing level, speed and accuracy); recordings of the pupil reading aloud, with the words the teacher marked as read wrongly and words read correctly per minute; which pieces of work the pupil starred; reading and seeing settings (font, text size, contrast) | This is the learning itself |
 | Parents/guardians | First name, last name, email, language, which children they are linked to, email preferences | To show you your own child’s work and send you updates |
 | Staff | First name, last name, email, role, classes | To give staff access to their classes |
 | Everyone | Messages and announcements; an activity log (who did what, when) | Communication; security and accountability |
@@ -31,7 +31,7 @@ The live, complete list is always available on the page **“What Dyson Nestbox 
 
 - [Public schools:] To carry out our educational task in the public interest, under [Luxembourg education law reference] — GDPR Art. 6(1)(e).
 - [Private/international schools:] To deliver the education agreed in the enrolment contract — Art. 6(1)(b); and our legitimate interest in communicating with families — Art. 6(1)(f).
-- **Consent** — Art. 6(1)(a): only to let **other families** see photos in which your child appears (for example a group photo added to classmates’ nests). You can give or withdraw this at any time; it does not affect anything else.
+- **Consent** — Art. 6(1)(a): for **photos and videos** in which your child can be seen, **recordings of your child’s voice**, letting **other families** see photos of your child (for example group work in classmates’ nests), and [if the school asks it] your child’s **use of Dyson Nestbox** for school work. You answer each question separately in Dyson Nestbox (**Choices for {child}**) or on a paper form. No answer counts as no. If parents with joint parental authority answer differently, we treat it as no (Luxembourg Civil Code, art. 372-1); letting other families see photos needs the agreement of every parent with parental responsibility. You can withdraw at any time, as easily as you agreed; work already shared is then hidden from families until a teacher has checked it. We keep a record of each answer and its date to show what was agreed (Art. 7(1)).
 
 ## Who can see what
 

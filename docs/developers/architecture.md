@@ -27,7 +27,9 @@ browser (PWA, ES modules)            server (Node.js 22)                     dis
 | `security.js` | scrypt hashing, AES-256-GCM with HKDF sub-keys, TOTP (RFC 6238), random tokens, rate limiter. |
 | `files.js` | Content sniffing, EXIF/PNG stripping, ffmpeg re-encoding, optional ClamAV, `FileStore` (in-memory for the demo). |
 | `routes/auth.js` | Setup, password/TOTP sign-in, sign-in links, invitations, class-code and home-code sign-in for pupils, demo, transparency endpoints. |
-| `routes/work.js` | Uploads, posts (pupil work), approval, feedback, tasks, quizzes (server-side marking), videos. |
+| `routes/work.js` | Uploads, posts (pupil work), approval, feedback (including pen marks and pinned notes), stars and *Show my nest*, tasks, quizzes (server-side marking), videos. |
+| `routes/reading.js` | Reading-aloud log: texts, recordings, the teacher's marking, words correct per minute. |
+| `docs.js`, `markdown.js` | The built-in documentation at `/docs/`: Markdown from `docs/` and the project root, rendered on the server with everything escaped, for the version that is running. |
 | `routes/comms.js` | Announcements, message threads, concerns, parents’ Hatch packs. |
 | `routes/classes.js` | Class pages, QR codes, sign-in cards. |
 | `routes/admin.js` | People, classes, settings, audit, concerns, imports, roster connection, platform (multi-school). |

@@ -8,6 +8,7 @@ import { requireStaff, requireAdmin, requireClass, accessibleClass, pupilClassId
 import { parseCsv } from '../roster/sources.js';
 import { BUILTIN_FRAMEWORKS, BUILTIN_BY_KEY, BANDS, STRANDS } from '../standards/builtin.js';
 import { masteryLevels, rankFor } from './times.js';
+import { readingSeries } from './reading.js';
 
 const MAX_IMPORT = 1500;
 // Admin changes need two-step sign-in, like the rest of the admin area.
@@ -215,7 +216,16 @@ export function register(r, app) {
       if (!byStd.has(m.standard)) byStd.set(m.standard, { ...standardInfo(ctx.db, p.school_id, m.standard), evidence: [] });
       byStd.get(m.standard).evidence.push({ taskId: m.assignment_id, title: m.task_title, level: m.level, at: m.marked_at });
     }
+    // Evidence (1.0.0): the pupil's approved work for each marked task, starred work first.
+    const workFor = (taskId) => (taskId ? ctx.db.all("SELECT id, kind, body, starred FROM posts WHERE pupil_id = ? AND assignment_id = ? AND status = 'approved' ORDER BY starred DESC, id DESC LIMIT 3", p.id, taskId).map(workRef) : []);
+    const workRef = (w) => {
+      const img = ctx.db.get("SELECT f.id FROM post_files pf JOIN files f ON f.id = pf.file_id WHERE pf.post_id = ? AND f.mime LIKE 'image/%' ORDER BY pf.position LIMIT 1", w.id);
+      return { postId: w.id, kind: w.kind, starred: !!w.starred, thumb: img ? `/files/${img.id}` : null, text: img ? '' : String(w.body || '').slice(0, 140) };
+    };
+    for (const s of byStd.values()) for (const e of s.evidence) e.work = workFor(e.taskId);
     const standards = [...byStd.values()].map((s) => ({ ...s, latest: s.evidence[s.evidence.length - 1] }));
+    const proud = ctx.db.all("SELECT p.id, p.kind, p.body, p.starred, a.title AS task, p.created_at FROM posts p LEFT JOIN assignments a ON a.id = p.assignment_id WHERE p.pupil_id = ? AND p.status = 'approved' AND p.starred = 1 ORDER BY p.starred_at DESC LIMIT 30", p.id)
+      .map((w) => ({ ...workRef(w), task: w.task, at: w.created_at }));
     const tasks = ctx.db.all(`SELECT a.id, a.title, a.due_date, (SELECT status FROM posts WHERE assignment_id = a.id AND pupil_id = ? ORDER BY id DESC LIMIT 1) AS work
       FROM assignments a WHERE a.class_id IN ${inList(classIds)} ORDER BY COALESCE(a.due_date, substr(a.created_at, 1, 10))`, p.id, ...classIds);
     const practice = practiceOf(ctx.db, p.id);
@@ -224,6 +234,33 @@ export function register(r, app) {
       tasks: tasks.map((x) => ({ id: x.id, title: x.title, dueDate: x.due_date, work: x.work })),
       quizzes: quizSummary(ctx.db, p.id, classIds), spelling: spellingSummary(ctx.db, p.id, classIds), times: timesSummary(ctx.db, p.id),
       practice: appsOut().filter((a) => practice[a.id]).map((a) => ({ ...a, ...practice[a.id] })), bands: BANDS, strands: STRANDS,
+      proud, reading: readingSeries(ctx.db, p.id),
     };
+  });
+
+  // ---- Competence overview for school leaders (1.0.0) ----------------------------------------
+  // For each standard and class: how many pupils' latest mark is at each level. Counts only –
+  // no names – so leaders can see where a cycle needs support without watching individuals.
+  r.get('/api/admin/competences', (ctx) => {
+    const u = requireAdminTotp(ctx);
+    const fws = schoolFrameworks(ctx.db, ctx.school).filter((f) => f.enabled);
+    const fw = fws.find((f) => f.key === ctx.query.framework) || fws.find((f) => f.key === 'lu-pe26') || fws[0];
+    const classes = ctx.db.all('SELECT id, name, year_group FROM classes WHERE school_id = ? AND archived = 0 ORDER BY name', u.school_id);
+    if (!fw) return { frameworks: [], classes, rows: [] };
+    const keys = new Set(fw.standards.map((x) => x.key));
+    const latest = ctx.db.all(`SELECT m.pupil_id, m.standard, m.level, cp.class_id FROM standard_marks m
+      JOIN users u ON u.id = m.pupil_id AND u.status = 'active'
+      JOIN class_pupils cp ON cp.pupil_id = m.pupil_id
+      WHERE m.school_id = ? AND m.standard LIKE ? AND m.id = (SELECT m2.id FROM standard_marks m2 WHERE m2.pupil_id = m.pupil_id AND m2.standard = m.standard ORDER BY m2.marked_at DESC, m2.id DESC LIMIT 1)`,
+    u.school_id, fw.key + ':%').filter((x) => keys.has(x.standard));
+    const sizes = Object.fromEntries(classes.map((c) => [c.id, ctx.db.get("SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.status = 'active'", c.id).n]));
+    const table = new Map();
+    for (const m of latest) {
+      if (!table.has(m.standard)) table.set(m.standard, {});
+      const byClass = table.get(m.standard);
+      (byClass[m.class_id] ||= [0, 0, 0, 0])[m.level]++;
+    }
+    const rows = fw.standards.filter((x) => table.has(x.key)).map((x) => ({ key: x.key, code: x.code, band: x.band, strand: x.strand, text: x.text, byClass: table.get(x.key) }));
+    return { frameworks: fws.map((f) => ({ key: f.key, name: f.name })), framework: fw.key, classes: classes.map((c) => ({ id: c.id, name: c.name, yearGroup: c.year_group, pupils: sizes[c.id] })), rows, bands: BANDS, strands: STRANDS };
   });
 }

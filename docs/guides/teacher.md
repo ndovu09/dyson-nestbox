@@ -9,7 +9,36 @@
 3. Show the class how to sign in: open the camera or the app → scan the class QR → tap your name → tap your 3 pictures.
 4. When a pupil finishes, they tap **👋 I’m finished** so the next pupil can use the tablet.
 
+### Pupils working together
+
+When two or more children do a task together on one tablet, they tap **👫 Working together?** after scanning the class QR, tap all their names (up to four), then each child taps their own three pictures in turn. The header then shows all their names.
+
+Anything they add goes into **every child’s nest** as a separate copy, marked **👫 With …**. Each child keeps their copy even if a partner leaves the school, and each family sees it only in their own child’s nest. Parents see **👫 Group work** but not the other children’s names.
+
+- **Approving, returning and feedback** on one copy apply to the whole group, so you only do it once. Feedback recordings are copied too.
+- **Pen marks and pinned notes** go on the copy you mark only.
+- **Quizzes, spelling, times tables, reading aloud and practice apps** count for the first child who signed in only, because they measure one child’s own learning. Ask pupils to do these on their own.
+- If a child in the group has no agreement for other families to see their photos, the copies in the other children’s nests wait for you with a **🛡️ Check before families can see this** note (see [Parents’ choices](#parents-choices)).
+- Tapping **👋 I’m finished** signs out the whole group.
+
 If the class QR code is ever shared outside school, choose **Make a new class code** — the old one stops working straight away. If a pupil’s pictures are known by others, open the pupil and choose **New pictures**.
+
+## Parents’ choices
+
+Parents decide whether their child may use Dyson Nestbox, whether photos and videos of their child may be kept, whether their child’s voice may be recorded, and whether other families may see photos of their child. Dyson Nestbox enforces their answers. The **🛡️ Parents’ choices** tab on your class page shows them for every pupil:
+
+✓ allowed · ✕ not allowed · ⏳ no answer yet · ⚠️ parents gave different answers · ½ waiting for the other parent. **Anything other than ✓ counts as no.**
+
+- **⏳ on a pupil’s name:** no parent has agreed yet. The child can sign in and look, but nothing they do is saved. Chase the family, or record their paper form.
+- **📷✕:** photos and videos of this child wait for you, even if your class doesn’t need approval. Approve only if the child **cannot be seen** (a photo of a model, a page, a plant…). Dyson Nestbox asks you to confirm and keeps your confirmation.
+- **🎤✕:** the child cannot make voice notes, videos or reading recordings.
+- **👥✕:** in group work, the copies in classmates’ nests wait for you; approve only if this child cannot be seen.
+- **To check because of parents’ choices:** when a parent changes their mind, work already shared is hidden from families straight away and listed here. Open the pupil’s nest and either delete it or choose **I have checked it**. Reading recordings of a child without voice agreement are listed with a **Delete** button.
+- **Paper forms:** **Details → Record a paper form, letter or email**. Write who signed it and keep the paper.
+- **Approve all** skips work that needs a check.
+- **Listen to the child too.** Even with the parents’ yes, don’t take or share a photo of a child who doesn’t want it.
+
+More detail for admins: [Parents’ choices](../admin/consent.md).
 
 ## Your class page
 
@@ -19,6 +48,9 @@ If the class QR code is ever shared outside school, choose **Make a new class co
 | 🪺 **Class nest** | Everything approved in the class. |
 | 👧 **Pupils** | Each pupil’s nest. Add work for a pupil (e.g. a photo of their model). |
 | 📝 **Tasks** | Assignments. |
+| 🐝 **Spelling** · ✖️ **Times tables** | Weekly spelling lists and times tables practice. |
+| 📖 **Reading aloud** | Texts for pupils to read aloud and record; you listen and mark. |
+| 📒 **Mark book** | Curriculum marks, scores and report notes. |
 | ❓ **Quizzes** | Quizzes and results. |
 | 🎬 **Videos** | Safe videos for the class. |
 | ⚙️ **Class settings** | Sign-in method, approval, class code. |
@@ -27,11 +59,54 @@ If the class QR code is ever shared outside school, choose **Make a new class co
 
 **New task**: title, instructions (write them in as many of English, French, German and Luxembourgish as you like — each pupil sees their own language, or the first one you wrote), an optional **spoken instruction** (best for young pupils), a picture, a link to an allowed website, a due date, and the whole class or chosen pupils.
 
-Pupils see the task with a 🔊 *Read it to me* button and add their work straight to it.
+Pupils see the task with a 🔊 *Read it to me* button, which reads the instructions aloud and highlights each word as it goes. It uses the voices built into the tablet; many tablets have no Luxembourgish voice, so for Luxembourgish (and for the youngest pupils) record the spoken instructions. See [Reading and seeing settings](accessibility.md).
+
+### Tasks away from the screen
+
+Tick **This task is done away from the screen** for anything pupils do with their hands, outside or with a group: building, sorting, looking for leaves, an experiment. Add how many minutes it should take, if you like. Pupils then see **Start – put the tablet down**, which shows a calm green page with a clock while they work, and **I’m back – add a photo of my work** when they have finished. This supports the Ministry's aim of a healthy balance between screen time and real-world activity.
 
 ## Feedback
 
 On any piece of work: write a comment, record a voice note, and/or add a sticker. Feedback is shown to the pupil and, once approved, to the family. Use **Send back to improve** when you want the pupil to try again.
+
+### Pen marks and notes on work
+
+On work with a picture (a photo of a worksheet, a drawing, a page of writing), choose **✏️ Mark up**:
+
+- draw on the picture with a pen in red, blue, green, orange or black (three sizes, with undo);
+- tap **📍 Add a note**, then a spot on the picture, to pin a short written note and/or a voice note there.
+
+Pupils and families see the marks over the picture and numbered pins they can tap to read or hear each note. The pupil's own picture is never changed: the marks are saved as a separate transparent layer. To remove marks, choose **Remove marks** under them in the feedback.
+
+## Proud eggs and Show my nest
+
+Pupils tap **☆** on the work they are proudest of (up to 30 pieces). You can star work for pupils who are too young to do it themselves. Starred work:
+
+- comes first in **⭐ Show my nest**, a full-screen slideshow for parents' evenings or for pupils to present their learning (open it from the pupil's page, or pupils from their home screen; swipe or use the arrow keys);
+- is shown beside your curriculum marks in the **report notes**;
+- opens the printable **book of the year** in the Hatch pack.
+
+Nothing is saved while the slideshow runs.
+
+## Reading aloud log
+
+The **📖 Reading aloud** tab lets pupils record themselves reading a short text, so you can hear every child read without sitting with each one.
+
+1. **New text to read**: give it a title, choose the language and type or paste the text (only texts you are allowed to copy).
+2. Pupils open **📖 Reading aloud** on their home screen, press the red button, read the text out loud and send the recording. The length of the recording is measured automatically.
+3. Choose **🎧 Listen and mark**. Play the recording, tap every word the pupil read wrongly (it turns red), check the time and add a note for the pupil if you like, then **Save**.
+
+Dyson Nestbox then works out **words read correctly per minute**. The pupil's page and the report notes show a graph of this over the year. There is no speech recognition and no automatic scoring: a person always listens. Pupils see that you have listened and your note, but not the numbers. Recordings go into the Hatch pack and are deleted with the rest of the pupil's work.
+
+## Live class practice
+
+**📺 Live class practice** (top of the class page) turns the classroom board into a whole-class quiz:
+
+- **Times tables**: choose tables and the number of questions, with or without division;
+- **Spelling**: each word of a list is spoken (your own recording if you made one, otherwise the device's voice) and the class writes it on mini-whiteboards;
+- **Quiz**: the questions of one of your quizzes that work on a board (one right answer, true or false, type the answer, several answers).
+
+Show the question, let the class answer together, press **Show the answer**, then **We got it** or **Not this time**. There is one class score, no names, no pupil devices – and nothing is saved.
 
 ## Weekly spelling (🐝 Spelling tab)
 
@@ -123,3 +198,7 @@ Upload a short video (yours, or one you have permission to share). It plays insi
 - If something in a pupil’s work or a message worries you, use **Report a concern**. It goes straight to the safeguarding lead. If a child is in immediate danger, call 112.
 - Pupils see a gentle warning if they type something that looks like a phone number, email or address.
 - Photos have location data removed automatically.
+
+## Reading and seeing settings for a pupil
+
+On a pupil's page, open **👓 Reading and seeing settings** to choose an easier-to-read font, larger text, higher contrast, less movement, or instructions read aloud automatically. They are used whenever the pupil signs in, on any tablet. See [Reading and seeing settings](accessibility.md).

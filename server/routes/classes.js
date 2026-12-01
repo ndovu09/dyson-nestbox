@@ -1,10 +1,11 @@
 // Teacher routes for a class: pupils, sign-in cards, class QR code and settings.
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
-import { requireClass, pupilName } from '../perms.js';
+import { requireClass, pupilName, cleanAccess } from '../perms.js';
 import { randomToken } from '../security.js';
 import { pupilSecrets, resetPupilSecrets } from './admin.js';
 import { PICTURES } from './auth.js';
+import { consentState } from '../consent.js';
 
 export function register(r, app) {
   const cfg = app.cfg;
@@ -19,7 +20,7 @@ export function register(r, app) {
         qrUrl: `${cfg.baseUrl}/#/c/${c.qr_token}`, qrToken: c.qr_token,
       },
       pupils: pupils.map((p) => ({
-        id: p.id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, imageConsent: !!p.image_consent,
+        id: p.id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, consent: (({ state, allowed }) => ({ state, allowed }))(consentState(ctx.db, ctx.school, p.id)), access: cleanAccess(p.access),
         locked: !!(p.locked_until && Date.parse(p.locked_until) > Date.now()),
         pending: ctx.db.get("SELECT COUNT(*) AS n FROM posts WHERE pupil_id = ? AND status = 'pending'", p.id).n,
         posts: ctx.db.get('SELECT COUNT(*) AS n FROM posts WHERE pupil_id = ?', p.id).n,
@@ -42,6 +43,17 @@ export function register(r, app) {
     if (b.approvalRequired !== undefined) ctx.db.run('UPDATE classes SET approval_required = ? WHERE id = ?', !!b.approvalRequired, c.id);
     app.audit(ctx, 'class_settings', c.id);
     return { ok: true };
+  });
+
+  // Reading and accessibility settings for one pupil (1.0.0). Applied whenever the pupil signs in.
+  r.put('/api/classes/:id/pupils/:pid/access', async (ctx) => {
+    const c = requireClass(ctx, ctx.params.id);
+    const p = ctx.db.get("SELECT u.id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.id = ? AND u.role = 'pupil'", c.id, Number(ctx.params.pid));
+    if (!p) fail(404, 'pupil_not_found');
+    const b = await readJson(ctx.req);
+    const access = cleanAccess(b.access);
+    ctx.db.run('UPDATE users SET access = ? WHERE id = ?', JSON.stringify(access), p.id);
+    return { access };
   });
 
   r.post('/api/classes/:id/qr-reset', (ctx) => {

@@ -26,7 +26,7 @@ export function register(r, app) {
     return {
       id: it.id, kind: it.kind, title: it.title, subject: it.subject, yearGroup: it.year_group, shared: !!it.shared, mine: it.author_id === u.id, canEdit: canEdit(u, it),
       author: author ? `${author.first_name} ${author.last_name}`.trim() : null, uses: it.uses, createdAt: it.created_at, updatedAt: it.updated_at,
-      instructions: d.instructions || {}, linkUrl: d.linkUrl || '', standards: d.standards || [], questions: it.kind === 'quiz' ? d.questions || [] : undefined,
+      instructions: d.instructions || {}, linkUrl: d.linkUrl || '', standards: d.standards || [], offScreen: !!d.offScreen, questions: it.kind === 'quiz' ? d.questions || [] : undefined,
       maxAttempts: d.maxAttempts, audio: it.audio_file ? `/files/${it.audio_file}` : null, image: it.image_file ? `/files/${it.image_file}` : null,
     };
   };
@@ -52,7 +52,7 @@ export function register(r, app) {
       const a = ctx.db.get('SELECT * FROM assignments WHERE id = ? AND school_id = ?', Number(b.id), u.school_id);
       if (!a || !accessibleClass(ctx.db, u, a.class_id)) fail(404, 'not_found');
       kind = 'task'; title = a.title;
-      data = { instructions: JSON.parse(a.instructions || '{}'), linkUrl: a.link_url,
+      data = { instructions: JSON.parse(a.instructions || '{}'), linkUrl: a.link_url, offScreen: !!a.off_screen, offMinutes: a.off_minutes || 0,
         standards: ctx.db.all('SELECT standard FROM assignment_standards WHERE assignment_id = ? ORDER BY position', a.id).map((x) => x.standard) };
       audio = app.files.copy(ctx, a.audio_file, 'template_audio');
       image = app.files.copy(ctx, a.image_file, 'template_image');
@@ -100,8 +100,8 @@ export function register(r, app) {
         for (const l of LANGS) if (d.instructions?.[l]) ins[l] = String(d.instructions[l]).slice(0, 5000);
         const audio = app.files.copy(ctx, it.audio_file, 'instruction_audio', u.id);
         const image = app.files.copy(ctx, it.image_file, 'instruction_image', u.id);
-        const id = ctx.db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions, audio_file, image_file, link_url, due_date) VALUES (?,?,?,?,?,?,?,?,?)',
-          u.school_id, c.id, u.id, it.title, JSON.stringify(ins), audio, image, String(d.linkUrl || ''), due);
+        const id = ctx.db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions, audio_file, image_file, link_url, due_date, off_screen, off_minutes) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+          u.school_id, c.id, u.id, it.title, JSON.stringify(ins), audio, image, String(d.linkUrl || ''), due, !!d.offScreen, Math.max(0, Math.min(120, Number(d.offMinutes) || 0)));
         (d.standards || []).filter((k) => standardExists(ctx.db, u.school_id, k)).forEach((k, i) => ctx.db.run('INSERT INTO assignment_standards(assignment_id, standard, position) VALUES (?,?,?)', id, k, i));
         created.push({ classId: c.id, id });
       } else {

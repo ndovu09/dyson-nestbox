@@ -21,7 +21,7 @@
 | [Processor agreement](processor-agreement.md) | Contract between the school and whoever hosts it | Art. 28 |
 | [Retention schedule](retention.md) | How long each kind of data is kept, matching the software | Art. 5(1)(e) |
 | [Breach procedure](breach-procedure.md) | What to do if something goes wrong | Art. 33–34 |
-| [Image consent](image-consent.md) | Parents’ choice about photos being visible to other families | Art. 6(1)(a), 7, 8 |
+| [Parents’ choices form](image-consent.md) | Paper version of the four choices parents make in the app (use of Nestbox, photos, voice, sharing with other families); see [Parents’ choices](../admin/consent.md) | Art. 6(1)(a), 7; Civil Code art. 372-1 |
 
 ## Luxembourg specifics
 

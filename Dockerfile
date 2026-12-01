@@ -15,7 +15,8 @@ WORKDIR /app
 COPY --chown=root:root package.json ./
 COPY --chown=root:root server ./server
 COPY --chown=root:root web ./web
-COPY --chown=root:root LICENSE NOTICE ./
+COPY --chown=root:root LICENSE NOTICE *.md ./
+COPY --chown=root:root docs ./docs
 
 RUN mkdir -p /data && chown nestbox:nestbox /data
 USER nestbox

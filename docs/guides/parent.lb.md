@@ -14,6 +14,12 @@ An Dyson Nestbox deelt d’Klass vun Ärem Kand hiert Léieren: Fotoen, Zeechnun
 
 Passwuert vergiess? Wielt op der Umeldesäit **Schéckt mer amplaz e Login-Link per E-Mail**.
 
+## Är Choixen
+
+Wann Dir Iech fir d’éischt umellt, freet Dyson Nestbox fir all Kand, **mat wat Dir d’Accord sidd**: d’Notzung vun Dyson Nestbox fir d’Schoularbecht, Fotoen a Videoen, op deenen ee Äert Kand gesäit, Opname vun der Stëmm vun Ärem Kand, an ob aner Familljen aus der Klass Fotoe vun Ärem Kand gesinn däerfen (z. B. Gruppenaarbecht). Äntwert op all Fro mat Jo oder Nee; **keng Äntwert zielt als Nee**. Dir kënnt Är Äntwerten all Moment mat **🛡️ Choix fir {Kand}** op der Säit vun Ärem Kand änneren – Nee soen ass esou einfach wéi Jo soen an huet keng Konsequenze fir Äert Kand an der Schoul.
+
+Huet Äert Kand zwee Elteren mat elterlecher Autoritéit, äntwert all eenzelt. Wann Är Äntwerten ënnerschiddlech sinn, gëllt fir d’Schoul **Nee**, bis Dir Iech eens sidd (Lëtzebuerger Code civil, Art. 372-1). Fir Fotoen, déi aner Familljen gesinn, musst Dir allen zwee Jo soen. Dir gesitt Är eegen Äntwerten an d’Resultat, mee net d’Äntwerte vum aneren Elterendeel.
+
 ## Wat Dir gesitt
 
 - D’Aarbechte vun Ärem Kand, **nodeems den Enseignant se gekuckt huet**, mat sengem Feedback. D’Nascht vun anere Kanner gesitt Dir ni.
@@ -28,6 +34,9 @@ Passwuert vergiess? Wielt op der Umeldesäit **Schéckt mer amplaz e Login-Link 
 - Den Enseignante vun Ärem Kand **schreiwen**. Si äntweren normalerweis während de Schoulstonnen.
 - **Neiegkeete per E-Mail**: wielt an den Astellungen direkt, eemol den Dag oder eemol d’Woch. An den E-Maile sinn ni Aarbechte vun Ärem Kand, just e Link fir Iech unzemellen.
 - **Eng Suerg mellen**: d’Meldung geet direkt un de Responsabele fir de Kannerschutz vun der Schoul. Wann e Kand an direkter Gefor ass, rufft den 112 un.
+- **👫 Gruppenaarbecht**: Wann Äert Kand mat anere Kanner zesumme geschafft huet, ass d’Aarbecht mat *Gruppenaarbecht* markéiert. Dir gesitt d’Kopie vun Ärem Kand; d’Nimm vun deenen anere Kanner ginn den Elteren net gewisen.
+- **⭐ Mäi Nascht weisen**: eng Diashow vun den Aarbechten, op déi Äert Kand am meeschte stolz ass (et wielt se mat engem Stär aus). Maacht se op der Säit vun Ärem Kand op.
+- **Liesen a Gesinn**: an den Astellunge kënnt Dir méi grouss Schrëft, eng méi liesbar Schrëft, méi staarke Kontrast oder manner Beweegung wielen.
 
 ## Doheem mat Ärem Kand umellen
 
@@ -36,6 +45,8 @@ D’**Umeldekaart** vun Ärem Kand huet e perséinleche QR-Code fir doheem. Scan
 ## D’Enn vum Schouljoer: den Hatch-Pak
 
 Um leschten Dag vum Schouljoer (oder wann Äert Kand d’Schoul verléisst) gëtt alles aus sengem Nascht an en **Hatch-Pak** gepaakt. Dir kritt eng E-Mail mat engem private Link fir erofzelueden, deen nëmmen eng Zäit laang gëllt (meeschtens 30 Deeg). De Fichier geet an all Browser op, och offline, an alle véier Sproochen. Späichert en op Ärem Computer oder engem USB-Stick.
+
+De Pak huet och e **Joresbuch** (`book.html`): opmaachen an drécken, oder *Als PDF späicheren* – en Andenken mat de Léifsten Aarbechte vun Ärem Kand als éischt. Opname vum Virliesen sinn och dobäi, wann d’Klass se benotzt huet.
 
 **Wann de Link ofgelaf ass, läscht d’Schoul d’Aarbechte vun Ärem Kand aus Dyson Nestbox.** Dir kritt 7 Deeg an 1 Dag virdrun eng Erënnerung.
 

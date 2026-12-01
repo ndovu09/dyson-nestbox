@@ -15,6 +15,41 @@ export async function publicInfo(fresh = false) {
   return state.publicInfo;
 }
 
+/** Plain text with paragraphs, where web and email addresses become links (no other markup). */
+export function linkifiedText(text) {
+  const paras = String(text || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return h('div', { class: 'stack small-gap' }, paras.map((p) => {
+    const el = h('p', { class: 'pre' });
+    const re = /(https:\/\/[^\s<>"]+[^\s<>".,;:!?)]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+    let last = 0, m;
+    while ((m = re.exec(p))) {
+      el.append(p.slice(last, m.index));
+      const url = m[0].includes('@') && !m[0].startsWith('https://') ? 'mailto:' + m[0] : m[0];
+      el.append(h('a', { href: url, rel: 'noopener noreferrer', target: url.startsWith('mailto:') ? null : '_blank' }, m[0]));
+      last = m.index + m[0].length;
+    }
+    el.append(p.slice(last));
+    return el;
+  }));
+}
+
+/** The school's own text about this installation, in the reader's language if written. */
+function frontInfo(fi) {
+  if (!fi) return null;
+  const lang = fi.text[state.lang] ? state.lang : Object.keys(fi.text)[0];
+  return h('section', { class: 'card stack front-info', lang },
+    h('h2', null, fi.title?.[lang] || fi.title?.[Object.keys(fi.title || {})[0]] || t('About this installation')),
+    linkifiedText(fi.text[lang]));
+}
+
+function transparencyStrip(info) {
+  return h('nav', { class: 'transparency', 'aria-label': t('Transparency') },
+    h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, '📘 ', t('How Dyson Nestbox works')),
+    h('a', { href: '#/privacy' }, '🔍 ', t('What Dyson Nestbox stores')),
+    info.sourceUrl ? h('a', { href: info.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, '🧩 ', t('Source code')) : null,
+    h('a', { href: '/docs/CHANGELOG.md', target: '_blank', rel: 'noopener' }, '🏷 ', t('Version {v}', { v: info.version || '' })));
+}
+
 function langPicker() {
   return h('div', { class: 'lang-row', role: 'group', 'aria-label': t('Language') },
     Object.entries(LANGS).map(([code, name]) => h('button', {
@@ -84,6 +119,8 @@ export async function landing(main) {
           h('h2', null, t('Try the demo')),
           h('p', null, t('See Dyson Nestbox as a teacher, parent, pupil or admin. Nothing you do in the demo is saved.')),
           h('div', { class: 'row wrap' }, ['teacher', 'parent', 'pupil', 'admin'].map((role) => demoButton(role)))) : null)),
+    frontInfo(info.school?.frontInfo),
+    transparencyStrip(info),
     info.school?.privacyUrl ? h('p', { class: 'center muted small' }, h('a', { href: info.school.privacyUrl, rel: 'noopener', target: '_blank' }, t('Privacy notice'))) : null);
 }
 
@@ -246,19 +283,48 @@ export async function classCode(main, { token }) {
     return main.append(h('div', { class: 'card stack center' }, h('h2', null, '🐣 ', errorText(e))));
   }
   const area = h('div', { class: 'stack' });
+  const MAX = 4;
+  let together = false;
+  let picked = [];
+  // One child, or several working together (each taps their own name, then their own pictures).
   const showNames = () => {
+    const go2 = h('button', { class: 'btn primary big', type: 'button', disabled: picked.length < 2 }, t('Next'), ' →');
+    go2.addEventListener('click', () => signInEach(0));
     area.replaceChildren(
       h('h1', { class: 'center' }, info.className),
-      h('p', { class: 'center big-text' }, t('Tap your name')),
-      h('div', { class: 'name-grid' }, info.pupils.map((p) => h('button', { class: 'name-btn', type: 'button', onclick: () => showSecret(p) }, h('span', { class: 'avatar' }, p.avatar), h('span', null, p.name)))));
+      h('p', { class: 'center big-text' }, together ? t('Tap the names of everyone working together') : t('Tap your name')),
+      h('div', { class: 'name-grid' }, info.pupils.map((p) => {
+        const on = picked.some((x) => x.id === p.id);
+        const b = h('button', { class: 'name-btn' + (on ? ' picked' : ''), type: 'button', 'aria-pressed': together ? String(on) : null },
+          h('span', { class: 'avatar' }, p.avatar), h('span', null, p.name), on ? h('span', { class: 'badge' }, String(picked.findIndex((x) => x.id === p.id) + 1)) : null);
+        b.addEventListener('click', () => {
+          if (!together) { picked = [p]; signInEach(0); return; }
+          if (on) picked = picked.filter((x) => x.id !== p.id);
+          else if (picked.length < MAX) picked.push(p);
+          else toast(t('Up to {n} pupils can work together.', { n: MAX }), 'error');
+          showNames();
+        });
+        return b;
+      })),
+      together ? h('div', { class: 'row center wrap' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => { together = false; picked = []; showNames(); } }, t('Cancel')), go2)
+        : h('div', { class: 'center' }, h('button', { class: 'btn ghost big together-btn', type: 'button', onclick: () => { together = true; picked = []; showNames(); } }, '👫 ', t('Working together?'))));
   };
-  const showSecret = (p) => {
+  // Each child in turn taps their own pictures (or PIN). The first one signs in; the others join.
+  const signInEach = (i) => {
+    const p = picked[i];
+    if (!p) return finishPupilLogin();
     const tryLogin = async (body, reset) => {
-      try { await post(`/api/class-code/${token}/login`, { pupilId: p.id, ...body }); await finishPupilLogin(); } catch (e) { toast(errorText(e), 'error'); reset(); }
+      try {
+        if (i === 0) await post(`/api/class-code/${token}/login`, { pupilId: p.id, ...body });
+        else await post(`/api/class-code/${token}/partner`, { pupilId: p.id, ...body });
+        signInEach(i + 1);
+      } catch (e) { toast(errorText(e), 'error'); reset(); }
     };
     if (info.mode === 'none') return tryLogin({}, () => {});
     area.replaceChildren(
-      h('button', { class: 'btn ghost', type: 'button', onclick: showNames }, '← ', t('Not me')),
+      i === 0 ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { picked = together ? picked : []; showNames(); } }, '← ', t('Not me'))
+        : h('button', { class: 'btn ghost', type: 'button', onclick: () => signInEach(i + 1) }, t('Skip {name}', { name: p.name }), ' →'),
+      picked.length > 1 ? h('p', { class: 'center muted' }, t('{n} of {m}', { n: i + 1, m: picked.length }), ' · ', picked.map((x, k) => h('span', { class: k < i ? 'done-name' : '' }, x.avatar, ' ', x.name, k < i ? ' ✓' : '', k < picked.length - 1 ? ', ' : ''))) : null,
       h('h1', { class: 'center' }, h('span', { class: 'avatar big' }, p.avatar), ' ', p.name),
       h('p', { class: 'center big-text' }, info.mode === 'pin' ? t('Type your 4 numbers') : t('Tap your 3 pictures')),
       info.mode === 'pin' ? pinPad((pin, reset) => tryLogin({ pin }, reset)) : pictureGrid(info.pictures, (pictures, reset) => tryLogin({ pictures }, reset)),
@@ -293,6 +359,10 @@ const STORE_TEXT = () => ({
   learning_goals: t('Curriculum standards marked by teachers'), goals_why: t('So teachers can follow each pupil’s progress against the curriculum and write reports.'),
   times_results: t('Times tables practice'), times_why: t('So pupils can see which facts they know and beat their own best, and teachers can see which tables need more work.'),
   pupil_sign_in: t('Pupil sign-in'), sign_in_why: t('So pupils can sign in without an email address.'),
+  reading: t('Reading aloud recordings'), reading_why: t('So the teacher can listen to each pupil reading and follow their progress. A person listens; nothing is scored automatically.'),
+  consent: t('Parents’ choices'), consent_why: t('So the school can show which parent agreed to what, and when, and only does what families allowed.'),
+  reading_settings: t('Reading and seeing settings'), reading_settings_why: t('So text size, font, contrast and read-aloud work the same on every tablet.'),
+  kept_with_account: t('Deleted with the account'),
   parents: t('Parents and guardians'), parents_why: t('To show families their own child’s work and send updates.'),
   staff: t('Staff'), staff_why: t('To give staff access to their classes.'),
   messages: t('Messages and announcements'), messages_why: t('Communication between home and school.'),
@@ -327,6 +397,17 @@ export async function privacy(main) {
     h('p', null, t('No adverts, no analytics, no third-party scripts, fonts or trackers. Only one cookie is used, to keep you signed in.')),
     h('h2', null, t('Backups')),
     h('p', null, t('Encrypted backups are kept for {n} days, so deleted data is gone from backups after that time.', { n: d.backupDays })),
+    h('h2', null, t('How it works, in full')),
+    h('p', null, t('All documentation for the version running here is built in, including the documents the school uses for data protection.')),
+    h('ul', null,
+      h('li', null, h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('All documentation'))),
+      h('li', null, h('a', { href: `/docs/legal/privacy-notice${['fr', 'de', 'lb'].includes(state.lang) ? '.' + state.lang : ''}.md`, target: '_blank', rel: 'noopener' }, t('Privacy notice template'))),
+      h('li', null, h('a', { href: '/docs/legal/record-of-processing.md', target: '_blank', rel: 'noopener' }, t('Record of processing (GDPR article 30)'))),
+      h('li', null, h('a', { href: '/docs/legal/dpia.md', target: '_blank', rel: 'noopener' }, t('Data protection impact assessment'))),
+      h('li', null, h('a', { href: '/docs/legal/retention.md', target: '_blank', rel: 'noopener' }, t('How long data is kept'))),
+      h('li', null, h('a', { href: '/docs/security/threat-model.md', target: '_blank', rel: 'noopener' }, t('Security: threat model'))),
+      h('li', null, h('a', { href: '/docs/transparency.md', target: '_blank', rel: 'noopener' }, t('How to check all of this yourself'))),
+      d.sourceUrl ? h('li', null, h('a', { href: d.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, t('Source code (EUPL-1.2)')), d.version ? ' · ' + t('Version {v}', { v: d.version }) : '') : null),
     h('h2', null, t('Your rights')),
     h('p', null, t('You can ask the school for a copy of your data, to correct it or to delete it (GDPR articles 15 to 21). In Luxembourg, you can also contact the CNPD (cnpd.lu).')));
 }

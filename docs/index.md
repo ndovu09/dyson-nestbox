@@ -1,0 +1,35 @@
+# Dyson Nestbox documentation
+
+Everything about how Dyson Nestbox works, for the version running on this server. These pages are built into the app, so they always match what you are using, and reading them sends nothing to any other website.
+
+## Guides
+
+| For | Guide |
+|---|---|
+| Teachers | [Guide for teachers](guides/teacher.md) |
+| School admins | [Guide for school admins](guides/admin.md) |
+| Parents and guardians | [English](guides/parent.md) · [Français](guides/parent.fr.md) · [Deutsch](guides/parent.de.md) · [Lëtzebuergesch](guides/parent.lb.md) |
+| Pupils | [Pupil quick card (four languages)](guides/pupil.md) |
+| Everyone | [Reading and seeing settings](guides/accessibility.md) |
+| Teachers and admins | [Curriculum standards, mark book and report notes](guides/curriculum.md) |
+
+## Transparency and data protection
+
+- [How to check what Dyson Nestbox does](transparency.md): the source code, the data it keeps, and how to verify it yourself.
+- The page **What Dyson Nestbox stores** (link at the bottom of every page) is generated from the code and lists every kind of data, why it is kept and when it is deleted.
+- Templates for the school: [privacy notice](legal/privacy-notice.md) ([FR](legal/privacy-notice.fr.md), [DE](legal/privacy-notice.de.md), [LB](legal/privacy-notice.lb.md)), [record of processing](legal/record-of-processing.md), [impact assessment (DPIA)](legal/dpia.md), [retention schedule](legal/retention.md), [processor agreement](legal/processor-agreement.md), [breach procedure](legal/breach-procedure.md), [parents’ choices form](legal/image-consent.md); how [parents’ choices](admin/consent.md) work. See the [legal overview](legal/README.md).
+- Security: [threat model](security/threat-model.md), [hardening](security/hardening.md), [security policy and reporting](SECURITY.md).
+
+## Running a server
+
+- Install: [VPS](install/vps.md) · [systemd](install/systemd.md) · [Docker](install/docker.md) · [Raspberry Pi](install/raspberry-pi.md) · [Synology](install/synology.md) · [YunoHost](install/yunohost.md) · [HTTPS on a school network](install/https-on-a-school-network.md)
+- [Configuration (including email)](install/configuration.md) · [Updating](install/updating.md) · [Backups](install/backups.md)
+- School data: [importing people](admin/import.md) · [iSAMS](admin/isams.md) · [staff sign-in with Google or Microsoft](admin/staff-sign-in.md)
+
+## For developers
+
+- [Architecture](developers/architecture.md) · [HTTP API](developers/api.md) · [Practice apps](developers/practice-apps.md) · [Translating](developers/translating.md) · [Making a release](developers/releasing.md) · [Android app](developers/android-app.md)
+
+## About the project
+
+[What changed in each version](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [How the project is run](GOVERNANCE.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Licence (EUPL-1.2)](LICENSE) · [Third-party notices](NOTICE)

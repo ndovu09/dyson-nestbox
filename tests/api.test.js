@@ -12,7 +12,9 @@ import zlib from 'node:zlib';
 import { loadConfig } from '../server/config.js';
 import { createApp } from '../server/app.js';
 import { totpCode, decryptText, sha256 } from '../server/security.js';
-import { sweep, sendReminders, backup, decryptBackup } from '../server/lifecycle.js';
+import { sweep, sendReminders, backup, decryptBackup, buildPack } from '../server/lifecycle.js';
+import { renderMarkdown } from '../server/markdown.js';
+import { BUILTIN_FRAMEWORKS } from '../server/standards/builtin.js';
 import { stripJpeg } from '../server/files.js';
 import { fromIsamsBatch, fromOneRoster, parseCsv } from '../server/roster/sources.js';
 import { verifyIdToken } from '../server/oidc.js';
@@ -124,6 +126,8 @@ test('admin adds a class, a teacher, pupils and parents; invitations are emailed
   assert.equal(par.status, 200);
   const par2 = await admin.post('/api/admin/users', { role: 'parent', firstName: 'Olga', lastName: 'Other', email: 'olga@home.lu', childIds: [otherPupilId] });
   assert.equal(par2.status, 200);
+  // Parents' choices recorded from the paper form at enrolment (1.2.0), so the tests below can add work.
+  for (const id of [pupilId, otherPupilId]) assert.equal((await admin.post(`/api/consent/${id}/paper`, { label: 'Enrolment form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1 } })).status, 200);
   const dup = await admin.post('/api/admin/users', { role: 'parent', firstName: 'X', email: 'pat@home.lu' });
   assert.equal(dup.status, 409);
   const invites = app.mailer.sent.filter((m) => /Nestbox/.test(m.subject));
@@ -804,7 +808,7 @@ test('times tables: teacher sets tables, pupil plays, teacher sees a heat map; f
 // ---- Curriculum standards and mark book ---------------------------------------------------
 test('standards: tasks link standards, teachers mark on 4 steps, mark book and report bring it together', async () => {
   const fw = await teacher.get('/api/standards');
-  assert.deepEqual(fw.data.frameworks.map((f) => f.key), ['lu-pe', 'en-nc', 'csta']);
+  assert.deepEqual(fw.data.frameworks.map((f) => f.key), ['lu-pe26', 'lu-pe', 'en-nc', 'csta']);
   const nc = fw.data.frameworks.find((f) => f.key === 'en-nc');
   assert.ok(nc.standards.find((x) => x.key === 'en-nc:MA-Y4-MD').text.lb, 'built-in standards come in four languages');
   assert.equal((await teacher.post('/api/assignments', { classId, title: 'Bad', standards: ['nope:1'] })).data.error, 'bad_standard');
@@ -850,7 +854,7 @@ test('standards: tasks link standards, teachers mark on 4 steps, mark book and r
   assert.equal(list.data.frameworks.find((f) => f.key === imp.data.key).count, 2);
   assert.equal((await teacher.put(`/api/assignments/${task.id}`, { standards: ['csta:1A-AP-08', `${imp.data.key}:1.2.d`] })).status, 200);
   await admin.put('/api/admin/standards/enabled', { off: ['csta', 'unknown'] });
-  assert.deepEqual((await teacher.get('/api/standards')).data.frameworks.map((f) => f.key), ['lu-pe', 'en-nc', imp.data.key]);
+  assert.deepEqual((await teacher.get('/api/standards')).data.frameworks.map((f) => f.key), ['lu-pe26', 'lu-pe', 'en-nc', imp.data.key]);
   await admin.put('/api/admin/standards/enabled', { off: [] });
   await admin.del(`/api/admin/standards/import/${imp.data.key}`);
   const after = await teacher.get(`/api/assignments/${task.id}/marks`);
@@ -1032,4 +1036,317 @@ test('the bundled typing and Luxembourgish apps are found, and only the Luxembou
   const html = await lux.text();
   assert.ok(!/fonts\.googleapis|dyson-fereday\.ovh/.test(html), 'nothing loaded from other companies');
   assert.equal((await fetch(base + '/apps/type/video/how-to-use.mp4', { method: 'HEAD' })).headers.get('content-type'), 'video/mp4');
+});
+
+// ---- 1.0.0 -------------------------------------------------------------------------------
+function tinyPng() {
+  const crc = (buf) => { let c = ~0; for (const b of buf) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(1, 0); ihdr.writeUInt32BE(1, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('tEXt', Buffer.from('Comment\0secret')), chunk('IDAT', zlib.deflateSync(Buffer.from([0, 255, 0, 0, 128]))), chunk('IEND', Buffer.alloc(0))]);
+}
+const oggBytes = () => Buffer.concat([Buffer.from('OggS'), Buffer.alloc(60, 1)]);
+const raw = (c, purpose, buf) => c.req('POST', `/api/files?purpose=${purpose}&name=x`, undefined, { raw: buf, headers: { 'Content-Type': 'application/octet-stream' } });
+
+test('1.0.0: proud eggs, Show my nest, pen marks and pinned notes, off-screen tasks', async () => {
+  app.limiter.map.clear();
+  const made = await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Ava', lastName: 'Arendt', classIds: [classId] });
+  const avaId = made.data.user.id;
+  await teacher.post(`/api/consent/${avaId}/paper`, { label: 'Enrolment form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1 } });
+  const card = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards.find((c) => c.id === avaId);
+  const ava = new Client();
+  assert.equal((await ava.post(`/api/class-code/${classToken}/login`, { pupilId: avaId, pictures: card.pictures })).status, 200);
+  const up = await raw(ava, 'post_photo', tinyJpegWithExif());
+  const p = (await ava.post('/api/posts', { kind: 'photo', body: 'My tower', fileIds: [up.data.id] })).data.post;
+  await teacher.post(`/api/posts/${p.id}/approve`);
+
+  // Stars and the slideshow
+  assert.equal((await ava.post(`/api/posts/${p.id}/star`, { on: true })).data.starred, true);
+  const show = await ava.get('/api/showcase');
+  assert.equal(show.data.starred, true);
+  assert.deepEqual(show.data.posts.map((x) => x.id), [p.id]);
+  assert.equal((await parent.get(`/api/showcase?pupilId=${avaId}`)).status, 404, 'a parent cannot see another family’s child');
+  assert.equal((await teacher.get(`/api/showcase?pupilId=${avaId}`)).data.posts.length, 1);
+  const otherPupil = new Client();
+  app.limiter.map.clear();
+  const leoCard = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards.find((c) => c.id === otherPupilId);
+  await otherPupil.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leoCard.pictures });
+  assert.equal((await otherPupil.post(`/api/posts/${p.id}/star`, { on: false })).status, 404, 'pupils cannot star other pupils’ work');
+
+  // Pen marks: a separate layer; metadata removed; pins with a voice note
+  const layer = await raw(teacher, 'annotation_image', tinyPng());
+  assert.equal(layer.status, 200);
+  const stored = app.db.get('SELECT path FROM files WHERE id = ?', layer.data.id).path;
+  assert.ok(!fs.readFileSync(stored).includes(Buffer.from('secret')), 'PNG text chunks are removed');
+  const voice = await raw(teacher, 'feedback_audio', oggBytes());
+  assert.equal((await teacher.post(`/api/posts/${p.id}/annotate`, { targetFileId: 'nope', pins: [{ x: 0.5, y: 0.5, text: 'x' }] })).data.error, 'bad_file');
+  assert.equal((await ava.post(`/api/posts/${p.id}/annotate`, { targetFileId: up.data.id, pins: [{ x: 0.5, y: 0.5, text: 'x' }] })).status, 403);
+  const ann = await teacher.post(`/api/posts/${p.id}/annotate`, { targetFileId: up.data.id, overlayFileId: layer.data.id, pins: [{ x: 1.7, y: 0.25, text: 'Lovely tower', audioFileId: voice.data.id }, { x: 0.1, y: 0.1 }] });
+  assert.equal(ann.status, 200);
+  const fb = (await ava.get('/api/posts')).data.posts.find((x) => x.id === p.id).feedback.find((f) => f.target);
+  assert.equal(fb.target, up.data.id);
+  assert.equal(fb.pins.length, 1, 'empty pins are dropped');
+  assert.equal(fb.pins[0].x, 1, 'positions are kept inside the picture');
+  assert.equal((await ava.get(fb.overlay)).status, 200, 'the pupil sees the marks on their work');
+  assert.equal((await ava.get(fb.pins[0].audio)).status, 200);
+  assert.equal((await otherPupil.get(fb.overlay)).status, 404, 'other pupils do not');
+  assert.equal((await teacher.del(`/api/feedback/${ann.data.id}`)).status, 200);
+  assert.equal((await ava.get(fb.overlay)).status, 404, 'removing marks deletes their files');
+  assert.ok(!fs.existsSync(stored));
+
+  // Off-screen tasks
+  const task = await teacher.post('/api/assignments', { classId, title: 'Build a bridge', offScreen: true, offMinutes: 500 });
+  const seen = (await ava.get('/api/assignments')).data.assignments.find((a) => a.id === task.data.assignment.id);
+  assert.equal(seen.offScreen, true);
+  assert.equal(seen.offMinutes, 120, 'minutes are capped');
+
+  // The Hatch pack has the book of the year, and the star
+  const zip = fs.readFileSync(buildPack(app, app.db, app.db.get('SELECT * FROM users WHERE id = ?', avaId), 'en'));
+  const entry = (name) => { // read one file from the ZIP (local headers)
+    for (let i = 0; i < zip.length - 30; i++) {
+      if (zip.readUInt32LE(i) !== 0x04034b50) continue;
+      const method = zip.readUInt16LE(i + 8), size = zip.readUInt32LE(i + 18), n = zip.readUInt16LE(i + 26), x = zip.readUInt16LE(i + 28);
+      if (zip.subarray(i + 30, i + 30 + n).toString() !== name) continue;
+      const data = zip.subarray(i + 30 + n + x, i + 30 + n + x + size);
+      return (method === 8 ? zlib.inflateRawSync(data) : data).toString();
+    }
+    return null;
+  };
+  assert.match(entry('book.html'), /My tower/);
+  assert.equal(JSON.parse(entry('data.json')).posts.find((x) => x.body === 'My tower').starred, true);
+});
+
+test('1.0.0: reading aloud log – pupils record, teachers mark the words, words correct per minute', async () => {
+  app.limiter.map.clear();
+  const leoCard = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards.find((c) => c.id === otherPupilId);
+  const leo = new Client();
+  await leo.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leoCard.pictures });
+  assert.equal((await teacher.post('/api/reading', { classId, title: 'Empty', body: '   ' })).data.error, 'missing_fields');
+  const text = 'D’Hong Bella wunnt an engem klenge Stall mat zwou Kazen';
+  const made = await teacher.post('/api/reading', { classId, title: 'Bella', lang: 'lb', body: text });
+  const list = await leo.get('/api/reading');
+  const passage = list.data.passages.find((x) => x.id === made.data.id);
+  assert.equal(passage.words, 10);
+  assert.equal(passage.attempts.length, 0);
+  const rec = await raw(leo, 'reading_audio', oggBytes());
+  assert.equal(rec.status, 200);
+  assert.equal((await leo.post(`/api/reading/${made.data.id}/attempts`, { audioFileId: 'nope', seconds: 20 })).data.error, 'bad_file');
+  const at = await leo.post(`/api/reading/${made.data.id}/attempts`, { audioFileId: rec.data.id, seconds: 30 });
+  assert.equal(at.status, 200);
+  assert.equal((await leo.post(`/api/reading/${made.data.id}/attempts`, { audioFileId: rec.data.id, seconds: 30 })).data.error, 'bad_file', 'a recording is used once');
+  assert.equal((await leo.put(`/api/reading/attempts/${at.data.id}`, { errors: [0] })).status, 403, 'pupils cannot mark');
+  const review = await teacher.put(`/api/reading/attempts/${at.data.id}`, { errors: [1, 4, 4, 99, -1], seconds: 30, note: 'Gutt gemaach!' });
+  assert.equal(review.data.wcpm, 16, '(10 words − 2 wrong) in half a minute');
+  const forPupil = (await leo.get(`/api/reading/${made.data.id}`)).data.attempts[0];
+  assert.equal(forPupil.reviewed, true);
+  assert.equal(forPupil.note, 'Gutt gemaach!');
+  assert.equal(forPupil.wcpm, undefined, 'pupils see that the teacher listened, not the numbers');
+  assert.equal((await parent.get(forPupil.audio)).status, 404, 'parents of other children cannot hear it');
+  const series = await teacher.get(`/api/reading/pupil/${otherPupilId}`);
+  assert.equal(series.data.series.length, 1);
+  const report = await teacher.get(`/api/report/${otherPupilId}`);
+  assert.equal(report.data.reading[0].wcpm, 16);
+  assert.equal((await teacher.put(`/api/reading/${made.data.id}`, { body: 'changed text' })).data.error, 'passage_in_use', 'the text cannot change after pupils have read it');
+  const audioPath = app.db.get('SELECT path FROM files WHERE id = ?', rec.data.id).path;
+  assert.equal((await teacher.del(`/api/reading/${made.data.id}`)).status, 200);
+  assert.ok(!fs.existsSync(audioPath), 'deleting a text deletes its recordings');
+});
+
+test('1.0.0: reading and seeing settings, front-page text, break reminder, competence overview', async () => {
+  app.limiter.map.clear();
+  const leoCard = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards.find((c) => c.id === otherPupilId);
+  const leo = new Client();
+  await leo.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leoCard.pictures });
+  await leo.put('/api/me', { access: { font: 'easy', size: 'huge', evil: '<script>', autoRead: true } });
+  assert.deepEqual((await leo.get('/api/me')).data.user.access, { font: 'easy', autoRead: true }, 'only known settings and values are kept');
+  await teacher.put(`/api/classes/${classId}/pupils/${otherPupilId}/access`, { access: { contrast: true, size: 'xl' } });
+  assert.deepEqual((await leo.get('/api/me')).data.user.access, { size: 'xl', contrast: true });
+  assert.deepEqual((await teacher.get(`/api/classes/${classId}`)).data.pupils.find((p) => p.id === otherPupilId).access, { size: 'xl', contrast: true });
+
+  await admin.put('/api/admin/settings', { breakMinutes: 20, frontInfo: { enabled: true, title: { en: 'About us' }, text: { en: 'Run by the school.\n\nhttps://example.lu', xx: 'nope' } } });
+  const pub = await new Client().get('/api/public/school');
+  assert.equal(pub.data.school.breakMinutes, 20);
+  assert.deepEqual(pub.data.school.frontInfo, { title: { en: 'About us' }, text: { en: 'Run by the school.\n\nhttps://example.lu' } });
+  assert.equal(pub.data.version, app.cfg.version);
+  await admin.put('/api/admin/settings', { frontInfo: { enabled: false, text: { en: 'hidden' } } });
+  assert.equal((await new Client().get('/api/public/school')).data.school.frontInfo, null);
+  assert.equal((await admin.get('/api/admin/settings')).data.frontInfo.text.en, 'hidden', 'the text is kept while switched off');
+
+  const fw = BUILTIN_FRAMEWORKS.find((f) => f.key === 'lu-pe26');
+  assert.equal(fw.standards.length, 125);
+  assert.ok(fw.standards.every((s) => s.text.en && s.text.fr && s.text.de && s.text.lb));
+  const task = await teacher.post('/api/assignments', { classId, title: 'Numbers', standards: ['lu-pe26:C2-MA-NO'] });
+  await teacher.put(`/api/assignments/${task.data.assignment.id}/marks`, { marks: [{ pupilId: otherPupilId, standard: 'lu-pe26:C2-MA-NO', level: 2 }] });
+  assert.equal((await teacher.get('/api/admin/competences')).status, 403, 'admins only');
+  const comp = await admin.get('/api/admin/competences');
+  assert.equal(comp.data.framework, 'lu-pe26');
+  const row = comp.data.rows.find((r) => r.key === 'lu-pe26:C2-MA-NO');
+  assert.deepEqual(row.byClass[classId], [0, 0, 1, 0]);
+  assert.ok(!JSON.stringify(comp.data).includes('Leo'), 'no pupil names');
+});
+
+test('1.0.0: built-in documentation is served safely for this version', async () => {
+  const idx = await new Client().get('/docs/');
+  assert.equal(idx.status, 200);
+  assert.match(idx.data.toString(), /Dyson Nestbox documentation/);
+  assert.match(idx.data.toString(), new RegExp(`Dyson Nestbox ${app.cfg.version.replace(/\./g, '\\.')}`));
+  assert.equal((await new Client().get('/docs/CHANGELOG.md')).status, 200);
+  const teacherGuide = (await new Client().get('/docs/guides/teacher.md')).data.toString();
+  assert.match(teacherGuide, /href="\/docs\/guides\/accessibility\.md"/, 'links between documents stay inside /docs');
+  for (const bad of ['/docs/%2e%2e/package.json', '/docs/..%2fserver%2fapp.js', '/docs/guides/%2e%2e/%2e%2e/server/app.js', '/docs/secret.key', '/docs/%00']) {
+    const r = await new Client().get(bad);
+    assert.equal(r.status, 404, bad);
+  }
+  const html = renderMarkdown('# T\n\n<script>alert(1)</script> [x](javascript:alert(1)) [ok](https://example.lu)\n\n```\n<b>\n```', (u) => (/^javascript:/i.test(u) ? null : u)).html;
+  assert.ok(!html.includes('<script>'));
+  assert.ok(!/href="javascript/i.test(html));
+  assert.match(html, /<a href="https:\/\/example\.lu" rel="noopener noreferrer">ok<\/a>/);
+  assert.match((await new Client().get('/.well-known/security.txt')).data.toString(), /\/docs\/SECURITY\.md/);
+});
+
+test('1.1.0: pupils working together sign in on one tablet and each gets the work in their own nest', async () => {
+  app.limiter.map.clear();
+  const cards = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards;
+  const leoCard = cards.find((c) => c.id === otherPupilId);
+  const ava = cards.find((c) => c.name.startsWith('Ava'));
+  assert.equal((await new Client().post(`/api/class-code/${classToken}/partner`, { pupilId: ava.id, pictures: ava.pictures })).status, 401, 'needs a signed-in pupil first');
+  const tab = new Client();
+  await tab.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leoCard.pictures });
+  assert.equal((await tab.post(`/api/class-code/${classToken}/partner`, { pupilId: ava.id, pictures: ava.pictures.map((n) => (n + 1) % 9) })).status, 401, 'each child uses their own pictures');
+  assert.equal((await tab.post(`/api/class-code/${classToken}/partner`, { pupilId: otherPupilId, pictures: leoCard.pictures })).status, 404, 'not with yourself');
+  const join = await tab.post(`/api/class-code/${classToken}/partner`, { pupilId: ava.id, pictures: ava.pictures });
+  assert.equal(join.status, 200);
+  assert.deepEqual((await tab.get('/api/me')).data.partners.map((x) => x.id), [ava.id]);
+
+  const up = await raw(tab, 'post_photo', tinyJpegWithExif());
+  const made = await tab.post('/api/posts', { kind: 'photo', body: 'Our volcano', fileIds: [up.data.id] });
+  assert.equal(made.data.copies, 1);
+  const avaPost = (await teacher.get(`/api/posts?pupilId=${ava.id}`)).data.posts.find((x) => x.body === 'Our volcano');
+  assert.ok(avaPost, 'the partner has the work in their nest');
+  assert.notEqual(avaPost.files[0].id, up.data.id, 'with their own copy of the photo');
+  assert.deepEqual(avaPost.group.map((g) => g.name), ['Leo K.']);
+  assert.equal((await tab.get('/api/posts')).data.posts.find((x) => x.body === 'Our volcano').group[0].name, 'Ava A.');
+
+  await teacher.post(`/api/posts/${made.data.post.id}/feedback`, { body: 'Great teamwork!', sticker: '👏' });
+  await teacher.post(`/api/posts/${made.data.post.id}/approve`);
+  const after = (await teacher.get(`/api/posts?pupilId=${ava.id}`)).data.posts.find((x) => x.id === avaPost.id);
+  assert.equal(after.status, 'approved', 'approving one copy approves the group');
+  assert.equal(after.feedback[0].body, 'Great teamwork!', 'feedback goes to everyone in the group');
+  const forParent = (await otherParent.get(`/api/posts?pupilId=${otherPupilId}`)).data.posts.find((x) => x.body === 'Our volcano');
+  assert.equal(forParent.group, true, 'parents see that it was group work, not the other children’s names');
+
+  // Deleting one child's copy leaves the other's untouched.
+  await teacher.del(`/api/posts/${made.data.post.id}`);
+  assert.equal((await teacher.get(`/files/${avaPost.files[0].id}`)).status, 200);
+  // Signing out ends the group.
+  await tab.post('/api/logout');
+  const solo = new Client();
+  await solo.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leoCard.pictures });
+  assert.deepEqual((await solo.get('/api/me')).data.partners, []);
+});
+
+test('1.2.0: parents’ choices – nothing is added until a parent agrees, disagreements mean no, teachers check photos', async () => {
+  app.limiter.map.clear();
+  const nina = (await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Nina', lastName: 'Nilsson', classIds: [classId] })).data.user.id;
+  await admin.post('/api/admin/users', { role: 'parent', firstName: 'Pia', lastName: 'Nilsson', email: 'pia@home.lu', childIds: [nina] });
+  await admin.post('/api/admin/users', { role: 'parent', firstName: 'Paul', lastName: 'Nilsson', email: 'paul@home.lu', childIds: [nina] });
+  const pia = await acceptInvite('pia@home.lu');
+  const paul = await acceptInvite('paul@home.lu');
+  const card = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards.find((c) => c.id === nina);
+  const tab = new Client();
+  await tab.post(`/api/class-code/${classToken}/login`, { pupilId: nina, pictures: card.pictures });
+
+  // 1. Before any parent answers: Nina can look, but nothing is saved.
+  assert.equal((await tab.get('/api/me')).data.consent.account, false);
+  assert.equal((await tab.post('/api/posts', { kind: 'text', body: 'Hello' })).data.error, 'consent_needed');
+  assert.equal((await tab.put('/api/practice/type/progress', { state: { level: 1 } })).data.error, 'consent_needed', 'not even practice scores');
+  assert.equal((await tab.get('/api/posts')).status, 200, 'looking around still works');
+  const forTeacher = (await teacher.get(`/api/classes/${classId}`)).data.pupils.find((p) => p.id === nina);
+  assert.equal(forTeacher.consent.state.account, 'waiting');
+
+  // 2. The parent is asked first; every choice must be answered, nothing is pre-ticked.
+  assert.deepEqual((await pia.get('/api/me')).data.consentNeeded, [nina]);
+  const view = (await pia.get(`/api/consent/${nina}`)).data;
+  assert.deepEqual(view.toDo, ['account', 'photos', 'voice', 'share']);
+  assert.equal(view.canAnswer, true);
+  assert.equal((await pia.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 1 } })).data.error, 'consent_answer_missing');
+  assert.equal((await pia.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 0, voice: 0, share: 1 } })).data.error, 'consent_share_needs_photos');
+  const saved = (await pia.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 1, voice: 1, share: 1 } })).data;
+  assert.equal(saved.state.share, 'partial', 'showing photos to other families needs every parent with parental responsibility');
+  assert.equal(saved.allowed.share, false);
+  assert.equal(saved.allowed.photos, true, 'one parent is enough for photos in the child’s own nest');
+  assert.deepEqual((await pia.get('/api/me')).data.consentNeeded, []);
+  assert.deepEqual((await paul.get('/api/me')).data.consentNeeded, [nina], 'the other parent is asked too');
+
+  // 3. Now Nina can add work; a photo is approved as usual and her parents see it.
+  assert.equal((await tab.post('/api/posts', { kind: 'text', body: 'Hello' })).status, 200);
+  const up = await raw(tab, 'post_photo', tinyJpegWithExif());
+  const photo = (await tab.post('/api/posts', { kind: 'photo', body: 'Me and my kite', fileIds: [up.data.id] })).data.post;
+  assert.equal((await teacher.post(`/api/posts/${photo.id}/approve`)).status, 200);
+  const piaSees = async () => (await pia.get(`/api/posts?pupilId=${nina}`)).data.posts.some((x) => x.id === photo.id);
+  assert.equal(await piaSees(), true);
+
+  // 4. The other parent says no to photos: the parents disagree, so it is no – and the photo is
+  //    hidden from the family until the teacher has checked it.
+  await paul.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 0, voice: 0, share: 0 } });
+  const st = (await teacher.get(`/api/consent/${nina}`)).data;
+  assert.equal(st.state.photos, 'disagree');
+  assert.equal(st.allowed.photos, false);
+  assert.equal(st.parents.length, 2);
+  assert.equal(await piaSees(), false, 'hidden from families straight away');
+  assert.equal((await pia.get(`/files/${photo.files[0].id}`)).status, 404, 'the file itself too');
+  const review = (await teacher.get(`/api/consent/class/${classId}`)).data;
+  assert.ok(review.check.some((c) => c.id === photo.id && c.consent[0].type === 'photos'), 'listed for the teacher to check');
+  assert.equal((await teacher.post(`/api/posts/${photo.id}/approve`)).data.error, 'consent_check');
+  assert.equal((await teacher.post(`/api/posts/${photo.id}/approve`, { consentConfirmed: true })).status, 200, 'teacher confirms Nina cannot be seen (a photo of the kite only)');
+  assert.equal(await piaSees(), true);
+
+  // 5. New photos wait for the teacher; voice recordings are refused.
+  const up2 = await raw(tab, 'post_photo', tinyJpegWithExif());
+  const p2 = (await tab.post('/api/posts', { kind: 'photo', body: 'Painting', fileIds: [up2.data.id] })).data.post;
+  assert.equal(p2.status, 'pending');
+  assert.equal(p2.consent, undefined, 'pupils are not shown other people’s choices');
+  assert.equal((await teacher.get(`/api/posts?pupilId=${nina}`)).data.posts.find((x) => x.id === p2.id).consent[0].name, 'Nina N.');
+  assert.equal((await raw(tab, 'post_audio', oggBytes())).data.error, 'consent_voice');
+  const teacherPhoto = await raw(teacher, 'post_photo', tinyJpegWithExif());
+  assert.equal((await teacher.post('/api/posts', { kind: 'photo', pupilId: nina, fileIds: [teacherPhoto.data.id] })).data.error, 'consent_check', 'teachers confirm too');
+
+  // 6. A parent without parental responsibility is not counted and cannot answer.
+  assert.equal((await admin.put(`/api/admin/parent-links/${nina}/${(await paul.get('/api/me')).data.user.id}`, { responsible: false })).status, 200);
+  assert.equal((await teacher.get(`/api/consent/${nina}`)).data.allowed.share, true, 'only Pia counts now, and she said yes');
+  assert.equal((await paul.get(`/api/consent/${nina}`)).data.canAnswer, false);
+  assert.equal((await paul.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 1, voice: 1, share: 1 } })).data.error, 'not_responsible');
+  assert.deepEqual((await paul.get('/api/me')).data.consentNeeded, []);
+
+  // 7. Paper forms; staff see the full history, a parent sees only their own answers.
+  assert.equal((await teacher.post(`/api/consent/${nina}/paper`, { answers: { account: 1, photos: 1, voice: 1, share: 1 } })).data.error, 'consent_label_missing');
+  assert.equal((await teacher.post(`/api/consent/${nina}/paper`, { label: 'Grandmother (guardian)', answers: { account: 1, photos: 1, voice: 0, share: 0 } })).status, 200);
+  const hist = (await teacher.get(`/api/consent/${nina}`)).data.history;
+  assert.ok(hist.some((h) => h.source === 'paper' && h.recordedBy === 'Tom Teacher' && h.who === 'Grandmother (guardian)'));
+  assert.equal((await teacher.get(`/api/consent/${nina}`)).data.state.voice, 'disagree');
+  const own = (await pia.get(`/api/consent/${nina}`)).data.history;
+  assert.ok(own.length >= 1 && own.every((h) => h.who === undefined));
+
+  // 8. Overview for the admin, with a spreadsheet export.
+  const ov = (await admin.get('/api/admin/consent')).data;
+  assert.ok(ov.classes.find((c) => c.id === classId).total >= 3);
+  const csv = await admin.get('/api/admin/consent?format=csv');
+  assert.match(Buffer.from(csv.data).toString('utf8'), /Nina Nilsson/);
+
+  // 9. A new school year: everyone is asked again; until then nothing new is saved.
+  await admin.post('/api/admin/consent/round');
+  assert.equal((await tab.post('/api/posts', { kind: 'text', body: 'New year' })).data.error, 'consent_needed');
+  assert.deepEqual((await pia.get('/api/me')).data.consentNeeded, [nina]);
+  // …and a child whose family has not answered cannot join a group either.
+  const avaCard = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards.find((c) => c.name.startsWith('Ava'));
+  const shared = new Client();
+  await shared.post(`/api/class-code/${classToken}/login`, { pupilId: avaCard.id, pictures: avaCard.pictures });
+  app.db.run('UPDATE consent_records SET round = (SELECT consent_round FROM schools LIMIT 1) WHERE pupil_id = ?', avaCard.id); // Ava's family has answered
+  assert.equal((await shared.post(`/api/class-code/${classToken}/partner`, { pupilId: nina, pictures: card.pictures })).data.error, 'consent_needed_partner');
+
+  // 10. A school that does not ask about using Nestbox (e.g. relying on its public task) can switch that question off.
+  await admin.put('/api/admin/settings', { consentRequired: false });
+  assert.equal((await tab.post('/api/posts', { kind: 'text', body: 'New year' })).status, 200);
+  assert.deepEqual((await pia.get(`/api/consent/${nina}`)).data.items, ['photos', 'voice', 'share']);
+  await admin.put('/api/admin/settings', { consentRequired: true });
 });

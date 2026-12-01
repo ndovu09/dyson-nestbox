@@ -24,6 +24,10 @@ import * as standardsRoutes from './routes/standards.js';
 import * as libraryRoutes from './routes/library.js';
 import * as exportRoutes from './routes/export.js';
 import * as updateRoutes from './routes/updates.js';
+import * as readingRoutes from './routes/reading.js';
+import { serveDocs } from './docs.js';
+import * as consentRoutes from './routes/consent.js';
+import { consentState } from './consent.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const WEB_ROOT = path.resolve(here, '..', 'web');
@@ -74,6 +78,7 @@ export function createApp(cfg, deps = {}) {
         ctx.demo = d; ctx.db = d.db;
         ctx.user = d.db.get('SELECT * FROM users WHERE id = ?', d.userId);
         ctx.school = ctx.user ? d.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id) : null;
+        ctx.partnerIds = ctx.user?.role === 'pupil' ? partnerIds(d.db, ctx.user, d.partners) : [];
         return;
       }
     }
@@ -96,10 +101,21 @@ export function createApp(cfg, deps = {}) {
     ctx.sessionId = id;
     ctx.sessionKind = s.kind;
     ctx.school = user.school_id ? app.db.get('SELECT * FROM schools WHERE id = ?', user.school_id) : null;
+    if (user.role === 'pupil' && s.partners && s.partners !== '[]') {
+      let list = [];
+      try { list = JSON.parse(s.partners); } catch {}
+      ctx.partnerIds = partnerIds(app.db, user, list);
+    } else ctx.partnerIds = [];
+  }
+  // Classmates signed in together on one tablet: only active pupils who share a class.
+  function partnerIds(db, user, list) {
+    return (Array.isArray(list) ? list : []).map(Number).filter((id) => id !== user.id && db.get(
+      "SELECT 1 AS x FROM users u JOIN class_pupils a ON a.pupil_id = u.id JOIN class_pupils b ON b.class_id = a.class_id AND b.pupil_id = ? WHERE u.id = ? AND u.status = 'active' AND u.role = 'pupil'", user.id, id));
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes]) mod.register(app.router, app);
 
+  const PUPIL_ALWAYS = ['/api/logout', '/api/class-code', '/api/home-code', '/api/demo', '/api/me'];
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');
 
   app.handle = async (req, res) => {
@@ -116,6 +132,10 @@ export function createApp(cfg, deps = {}) {
         const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
         if (unsafe && !ctx.bearer && req.headers['x-nestbox'] !== '1') fail(403, 'csrf_check_failed');
         if (ctx.demo && route.opts.noDemo) fail(403, 'not_available_in_demo');
+        // Parents' choices (1.2.0): until a parent has agreed, a pupil can look around but nothing
+        // they do is saved – no work, answers, recordings or scores.
+        if (unsafe && ctx.user?.role === 'pupil' && !PUPIL_ALWAYS.some((x) => p === x || p.startsWith(x + '/'))
+          && !consentState(ctx.db, ctx.school, ctx.user.id).allowed.account) fail(403, 'consent_needed');
         ctx.params = route.params;
         const out = await route.handler(ctx);
         if (out !== undefined && !res.headersSent) sendJson(res, 200, out);
@@ -130,6 +150,8 @@ export function createApp(cfg, deps = {}) {
         res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src ${media}; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`);
         res.setHeader('X-Frame-Options', 'SAMEORIGIN');
         if (!serveStatic(req, res, cfg.appsDir, p.slice('/apps'.length))) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found'); }
+      } else if ((p === '/docs' || p.startsWith('/docs/')) && serveDocs(app, req, res, p)) {
+        // built-in documentation for this version (server/docs.js)
       } else if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(req, res, WEB_ROOT, p)) {
         // served
       } else if (req.method === 'GET' && !path.extname(p)) {

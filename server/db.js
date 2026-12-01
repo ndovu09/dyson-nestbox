@@ -440,6 +440,54 @@ CREATE TABLE IF NOT EXISTS roster_sources (
   last_result TEXT
 );
 
+-- Reading aloud log (1.0.0): the teacher writes or pastes a passage, pupils record themselves
+-- reading it, and the teacher listens and taps the words read wrongly. No automatic scoring.
+CREATE TABLE IF NOT EXISTS reading_passages (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'en',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS reading_passages_class ON reading_passages(class_id);
+CREATE TABLE IF NOT EXISTS reading_attempts (
+  id INTEGER PRIMARY KEY,
+  passage_id INTEGER NOT NULL REFERENCES reading_passages(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  audio_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  seconds REAL,
+  words INTEGER NOT NULL DEFAULT 0,
+  errors TEXT NOT NULL DEFAULT '[]',
+  wcpm REAL,
+  note TEXT NOT NULL DEFAULT '',
+  reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  reviewed_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS reading_attempts_pupil ON reading_attempts(pupil_id, created_at);
+
+-- Parents' choices (1.2.0). One row per answer form, never changed afterwards, so the school can
+-- show who agreed to what and when. The latest row from each person in the current round counts.
+CREATE TABLE IF NOT EXISTS consent_records (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  round INTEGER NOT NULL DEFAULT 1,
+  responder TEXT NOT NULL,
+  parent_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  label TEXT NOT NULL DEFAULT '',
+  all_parents INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL CHECK (source IN ('online','paper','import')),
+  answers TEXT NOT NULL DEFAULT '{}',
+  recorded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  wording TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS consent_pupil ON consent_records(pupil_id, round);
+
 CREATE TABLE IF NOT EXISTS outbox (
   id INTEGER PRIMARY KEY,
   school_id INTEGER REFERENCES schools(id) ON DELETE CASCADE,
@@ -455,14 +503,17 @@ CREATE TABLE IF NOT EXISTS outbox (
 // public "What Dyson Nestbox stores" page. Keep it in step with the schema above.
 export const STORES = [
   { item: 'pupil_name', fields: ['first_name', 'last_name (initial only)', 'avatar', 'year_group', 'class'], why: 'pupil_name_why', kept: 'kept_until_pack_expiry' },
-  { item: 'pupil_work', fields: ['photos', 'drawings', 'voice', 'video', 'writing', 'files'], why: 'pupil_work_why', kept: 'kept_until_pack_expiry' },
-  { item: 'feedback', fields: ['text', 'voice', 'stickers'], why: 'feedback_why', kept: 'kept_until_pack_expiry' },
+  { item: 'pupil_work', fields: ['photos', 'drawings', 'voice', 'video', 'writing', 'files', 'stars the pupil chose', 'classmates it was made with'], why: 'pupil_work_why', kept: 'kept_until_pack_expiry' },
+  { item: 'feedback', fields: ['text', 'voice', 'stickers', 'pen marks on work', 'pinned notes'], why: 'feedback_why', kept: 'kept_until_pack_expiry' },
+  { item: 'reading', fields: ['recording of reading aloud', 'words read wrongly', 'words a minute', 'teacher note'], why: 'reading_why', kept: 'kept_until_pack_expiry' },
   { item: 'quiz_results', fields: ['answers', 'score'], why: 'quiz_why', kept: 'kept_until_pack_expiry' },
   { item: 'spelling_results', fields: ['typed words', 'score', 'games played'], why: 'spelling_why', kept: 'kept_until_pack_expiry' },
   { item: 'learning_goals', fields: ['curriculum standard', 'level reached', 'task', 'date'], why: 'goals_why', kept: 'kept_until_pack_expiry' },
   { item: 'times_results', fields: ['facts practised', 'right or wrong', 'time taken', 'scores'], why: 'times_why', kept: 'kept_until_pack_expiry' },
   { item: 'practice_progress', fields: ['level', 'scores', 'badges'], why: 'practice_why', kept: 'kept_until_pack_expiry' },
   { item: 'pupil_sign_in', fields: ['picture_password (hashed)', 'pin (hashed)', 'home_code'], why: 'sign_in_why', kept: 'kept_with_pupil' },
+  { item: 'consent', fields: ['each parent’s answers', 'parent account or paper form', 'date', 'who recorded a paper form'], why: 'consent_why', kept: 'kept_with_pupil' },
+  { item: 'reading_settings', fields: ['easier font', 'larger text', 'higher contrast', 'less movement', 'read aloud automatically'], why: 'reading_settings_why', kept: 'kept_with_account' },
   { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children'], why: 'parents_why', kept: 'kept_with_last_child' },
   { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes'], why: 'staff_why', kept: 'kept_staff_grace' },
   { item: 'messages', fields: ['messages', 'announcements'], why: 'messages_why', kept: 'kept_message_retention' },
@@ -481,12 +532,36 @@ const ADDED_COLUMNS = [
   ['schools', 'theme', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: school colours (JSON)
   ['schools', 'logo', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: logo version stamp
   ['schools', 'standards_off', "TEXT NOT NULL DEFAULT '[]'"], // 0.5.0: curriculum frameworks switched off
+  ['users', 'access', "TEXT NOT NULL DEFAULT '{}'"], // 1.0.0: reading and accessibility settings (JSON)
+  ['posts', 'starred', 'INTEGER NOT NULL DEFAULT 0'], // 1.0.0: "proud egg" chosen by the pupil
+  ['posts', 'starred_at', 'TEXT'],
+  ['feedback', 'target_file', 'TEXT'], // 1.0.0: pen marks and pinned notes on a picture
+  ['feedback', 'overlay_file', 'TEXT'],
+  ['feedback', 'pins', "TEXT NOT NULL DEFAULT '[]'"],
+  ['assignments', 'off_screen', 'INTEGER NOT NULL DEFAULT 0'], // 1.0.0: tasks done away from the screen
+  ['assignments', 'off_minutes', 'INTEGER NOT NULL DEFAULT 0'],
+  ['schools', 'break_minutes', 'INTEGER NOT NULL DEFAULT 0'], // 1.0.0: screen-break reminder for pupils (0 = off)
+  ['schools', 'front_info', "TEXT NOT NULL DEFAULT ''"], // 1.0.0: optional text on the front page (JSON)
+  ['sessions', 'partners', "TEXT NOT NULL DEFAULT '[]'"], // 1.1.0: classmates working together on one tablet
+  ['posts', 'group_key', 'TEXT'], // 1.1.0: copies of the same group work in each pupil's nest
+  ['schools', 'consent_required', 'INTEGER NOT NULL DEFAULT 1'], // 1.2.0: pupils add work only after a parent agrees
+  ['schools', 'consent_round', 'INTEGER NOT NULL DEFAULT 1'], // 1.2.0: "ask all families again" starts a new round
+  ['parent_links', 'responsible', 'INTEGER NOT NULL DEFAULT 1'], // 1.2.0: holds parental responsibility (counts for consent)
+  ['posts', 'consent_ok', "TEXT NOT NULL DEFAULT '[]'"], // 1.2.0: consent questions a teacher checked (JSON keys)
 ];
 
 function migrate(raw) {
   for (const [table, column, type] of ADDED_COLUMNS) {
     const cols = raw.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
     if (!cols.includes(column)) raw.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
+  // 1.2.0: the old "photos may be shared" tick box becomes a recorded answer from the school, so
+  // nothing that was allowed before is lost. Whether the child may use Nestbox is asked afresh.
+  if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'consent_import_1_2'").get()) {
+    raw.exec(`INSERT INTO consent_records(school_id, pupil_id, round, responder, label, all_parents, source, answers, wording)
+      SELECT u.school_id, u.id, COALESCE(s.consent_round, 1), 'paper:before 1.2.0', 'before 1.2.0', 1, 'import', '{"photos":1,"share":1}', 'before-1.2.0'
+      FROM users u JOIN schools s ON s.id = u.school_id WHERE u.role = 'pupil' AND u.image_consent = 1`);
+    raw.exec("INSERT INTO meta(key, value) VALUES ('consent_import_1_2', '1')");
   }
 }
 
