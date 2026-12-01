@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] – 2026-12-01
+
+### Fixed
+- Spelling games (Listen and spell, the test) could show the "fill in the gap" sentence instead of speaking the word, because the browser had not finished loading its voices when the game opened. The games now wait for the voices.
+- When a device has no voice for the list's language and the teacher has not recorded the words, the game now says so, instead of silently showing the gap sentence.
+
 ## [1.2.1] – 2026-12-01
 
 ### Fixed

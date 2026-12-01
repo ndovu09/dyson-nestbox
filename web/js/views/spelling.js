@@ -4,13 +4,19 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText } from '../core.js';
 import { audioRecorder } from '../media.js';
+import { voiceFor as findVoice } from '../speak.js';
 
 const SPEECH = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', lb: 'lb-LU' };
 const MAX_WORDS = 30;
 
 // ---- Sound -----------------------------------------------------------------------
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); } catch {} }
+// Browsers load their voices a moment after the page opens, so the games wait for them first
+// (otherwise the first game opened would think there is no voice and show the gap sentence).
+const loadedVoice = {};
+async function loadVoice(lang) { if (!(lang in loadedVoice)) loadedVoice[lang] = await findVoice(lang); return loadedVoice[lang]; }
 function voiceFor(lang) {
+  if (loadedVoice[lang]) return loadedVoice[lang];
   if (!('speechSynthesis' in window)) return null;
   const vs = speechSynthesis.getVoices();
   return vs.find((v) => v.lang === SPEECH[lang]) || vs.find((v) => v.lang.toLowerCase().startsWith(lang + '-') || v.lang.toLowerCase() === lang) || null;
@@ -68,12 +74,17 @@ const GAME_INFO = () => [
 ];
 
 /** Shows how to find out the word when there is no sound: the sentence with a gap, or a quick look. */
+let noVoiceNoted = false;
 function prompt(stage, w, lang, { autoplay = true } = {}) {
   if (canHear(w, lang)) {
     if (autoplay) setTimeout(() => sayWord(w, lang), 150);
     stage.append(h('div', { class: 'spell-prompt' }, h('span', { class: 'spell-ear', 'aria-hidden': 'true' }, '👂'), hearBtn(w, lang, t('Hear the word'))));
     if (w.sentence) stage.append(h('p', { class: 'spell-sentence', lang }, blanked(w.sentence, w.word)));
     return;
+  }
+  if (!noVoiceNoted) {
+    noVoiceNoted = true;
+    stage.append(h('p', { class: 'notice small' }, '🔇 ', t('This tablet has no voice for this language, and the teacher has not recorded the words. Ask your teacher to record them.')));
   }
   if (w.sentence) {
     stage.append(h('p', { class: 'small muted' }, t('Fill in the gap:')), h('p', { class: 'spell-sentence big-text', lang }, blanked(w.sentence, w.word)));
@@ -362,6 +373,8 @@ function resultScreen(score, max, again, backHref, againLabel = t('Play again'))
 
 export async function pupilGame(main, { id, game }) {
   const { list } = await get(`/api/spelling/${id}`);
+  await loadVoice(list.lang);
+  noVoiceNoted = false;
   if (game === 'test') return runTest(main, list);
   if (!GAMES[game]) return go(`/spelling/${id}`);
   const info = GAME_INFO().find((g) => g[0] === game);
