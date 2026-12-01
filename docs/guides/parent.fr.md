@@ -1,0 +1,42 @@
+# Guide pour les parents et tuteurs
+
+[English](parent.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md)
+
+Dyson Nestbox est l’endroit où la classe de votre enfant partage ses apprentissages : photos, dessins, enregistrements, textes et quiz. Chaque enfant a son propre **nid**.
+
+## Pour commencer
+
+1. Vous recevez un e-mail de l’école : **« Votre compte Dyson Nestbox à … »**. Ouvrez le lien (valable 7 jours) et choisissez un mot de passe d’au moins 10 caractères.
+2. Connectez-vous sur un téléphone, une tablette ou un ordinateur. Vous pouvez **l’installer comme une application** : dans le menu du navigateur, choisissez *Ajouter à l’écran d’accueil* ou *Installer l’application*.
+3. Choisissez votre langue en haut de la page. Les e-mails arriveront aussi dans cette langue.
+
+Mot de passe oublié ? Sur la page de connexion, choisissez **M’envoyer plutôt un lien de connexion par e-mail**.
+
+## Ce que vous voyez
+
+- Les travaux de votre enfant **après que l’enseignant les a regardés**, avec ses retours. Vous ne voyez jamais le nid des autres enfants.
+- Les tâches données à votre enfant et les nouvelles de la classe.
+- Si vous avez plusieurs enfants à l’école, des onglets en haut permettent de passer de l’un à l’autre.
+
+## Ce que vous pouvez faire
+
+- **Ajouter un apprentissage fait à la maison** : une photo, un dessin ou un enregistrement. L’enseignant le voit en premier.
+- **Réviser l’orthographe** : les mots de la semaine apparaissent sur la page de votre enfant (avec les enregistrements de l’enseignant, s’il y en a) pour que vous puissiez les revoir ensemble.
+- **Tables de multiplication** : voyez quelles tables la classe travaille et le rang personnel de votre enfant (de 🥚 Œuf à 👑 Poule d’or, selon le nombre de bonnes réponses en une minute). Il n’y a pas de classement de la classe : chaque enfant ne court que contre son propre record.
+- **Écrire** aux enseignants de votre enfant. Ils répondent généralement pendant les heures de classe.
+- **Mises à jour par e-mail** : dans les paramètres, choisissez immédiatement, une fois par jour ou une fois par semaine. Les e-mails ne contiennent jamais les travaux de votre enfant, seulement un lien pour vous connecter.
+- **Signaler une inquiétude** : le signalement va directement au responsable de la protection de l’enfance de l’école. Si un enfant est en danger immédiat, appelez le 112.
+
+## Se connecter à la maison avec votre enfant
+
+La **carte de connexion** de votre enfant contient un code QR personnel pour la maison. Scannez-le, puis votre enfant touche ses trois images. Gardez la carte en lieu sûr : elle fonctionne comme une clé.
+
+## La fin de l’année : le Hatch pack
+
+Le dernier jour de l’année scolaire (ou quand votre enfant quitte l’école), tout le contenu de son nid est rassemblé dans un **Hatch pack**. Vous recevez un e-mail avec un lien de téléchargement privé, valable un temps limité (en général 30 jours). Le fichier s’ouvre dans n’importe quel navigateur, même hors ligne, dans les quatre langues. Enregistrez-le sur votre ordinateur ou une clé USB.
+
+**Après l’expiration du lien, l’école supprime les travaux de votre enfant de Dyson Nestbox.** Vous recevez des rappels 7 jours et 1 jour avant.
+
+## Votre vie privée
+
+Dyson Nestbox n’a ni publicité ni suivi, et garde le moins de données possible : pas de date de naissance, d’adresse, de numéro de téléphone ni de photo de profil. La page **Ce que Dyson Nestbox enregistre** (lien en bas de chaque page) liste tout ce qui est enregistré, pourquoi, et quand c’est supprimé. Vous pouvez demander à l’école une copie de vos données, leur correction ou leur suppression. Au Luxembourg, vous pouvez aussi contacter la CNPD (cnpd.lu).

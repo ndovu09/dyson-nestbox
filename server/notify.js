@@ -1,0 +1,61 @@
+// Notifications: queue events, then email them instantly or as a daily/weekly digest,
+// respecting the school's quiet hours for staff.
+// SPDX-License-Identifier: EUPL-1.2
+import { compose, tr } from './mail.js';
+import { childIds } from './perms.js';
+
+export function queue(db, schoolId, userId, kind, payload) {
+  db.run('INSERT INTO outbox(school_id, user_id, kind, payload) VALUES (?,?,?,?)', schoolId, userId, kind, JSON.stringify(payload));
+}
+
+export function notifyParentsOfPupil(db, pupil, kind, payload) {
+  const parents = db.all('SELECT parent_id FROM parent_links WHERE pupil_id = ?', pupil.id);
+  for (const p of parents) queue(db, pupil.school_id, p.parent_id, kind, payload);
+}
+
+function inQuietHours(school, date = new Date()) {
+  const day = date.getDay();
+  if (school.quiet_weekends && (day === 0 || day === 6)) return true;
+  const mins = date.getHours() * 60 + date.getMinutes();
+  const toMin = (s) => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+  const a = toMin(school.quiet_start), b = toMin(school.quiet_end);
+  return a > b ? mins >= a || mins < b : mins >= a && mins < b;
+}
+
+// Called every minute by the job runner. `mode` is 'instant', 'daily' or 'weekly'.
+export async function sendQueued(app, mode, date = new Date()) {
+  const { db, mailer, cfg } = app;
+  const users = db.all(`SELECT DISTINCT u.* FROM outbox o JOIN users u ON u.id = o.user_id
+    WHERE o.sent_at IS NULL AND u.digest = ? AND u.email IS NOT NULL AND u.status IN ('active','leaving')`, mode);
+  let sent = 0;
+  for (const u of users) {
+    const school = db.get('SELECT * FROM schools WHERE id = ?', u.school_id);
+    if (!school) continue;
+    if (u.role !== 'parent' && u.role !== 'pupil' && inQuietHours(school, date)) continue;
+    const items = db.all('SELECT * FROM outbox WHERE user_id = ? AND sent_at IS NULL ORDER BY id', u.id);
+    if (!items.length) continue;
+    const lines = items.map((i) => {
+      const p = JSON.parse(i.payload);
+      return tr(u.lang, 'n_' + i.kind, p);
+    });
+    const unique = [...new Set(lines)].slice(0, 30);
+    const mail = compose({
+      lang: u.lang, school: school.name, name: u.first_name,
+      subject: tr(u.lang, 'notify_subject', { school: school.name }),
+      lines: [tr(u.lang, 'notify_intro'), ...unique],
+      button: { label: tr(u.lang, 'notify_button'), url: cfg.baseUrl + '/' },
+    });
+    try {
+      await mailer.send({ to: u.email, ...mail });
+      db.run("UPDATE outbox SET sent_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE user_id = ? AND sent_at IS NULL", u.id);
+      sent++;
+    } catch (e) {
+      console.error('mail failed', e.message);
+    }
+  }
+  // Users who chose no emails: mark their items as handled so they do not pile up.
+  db.run("UPDATE outbox SET sent_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE sent_at IS NULL AND user_id IN (SELECT id FROM users WHERE digest = 'none' OR email IS NULL)");
+  return sent;
+}
+
+export { childIds };

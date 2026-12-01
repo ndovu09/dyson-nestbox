@@ -1,0 +1,20 @@
+{
+  "name": { "en": "Moien, Hong!", "fr": "Moien, Hong!", "de": "Moien, Hong!", "lb": "Moien, Hong!" },
+  "description": {
+    "en": "Learn Luxembourgish with the Black Chicken: games, culture cards and certificates.",
+    "fr": "Apprends le luxembourgeois avec la Poule noire : jeux, cartes culturelles et certificats.",
+    "de": "Lerne Luxemburgisch mit dem schwarzen Huhn: Spiele, Kulturkarten und Urkunden.",
+    "lb": "Léier Lëtzebuergesch mat der schwaarzer Hong: Spiller, Kulturkaarten an Zertifikater."
+  },
+  "icon": "🐔",
+  "iconImage": "icons/icon-192.png",
+  "entry": "index.html",
+  "allowMedia": ["https://lod.lu"],
+  "storageKeys": ["moienHong."],
+  "summaryLabels": {
+    "units": { "en": "Places completed", "fr": "Lieux terminés", "de": "Orte geschafft", "lb": "Plazen fäerdeg" },
+    "words": { "en": "Words learned", "fr": "Mots appris", "de": "Gelernte Wörter", "lb": "Geléiert Wierder" },
+    "feathers": { "en": "Feathers", "fr": "Plumes", "de": "Federn", "lb": "Fiederen" },
+    "cards": { "en": "Culture cards", "fr": "Cartes culturelles", "de": "Kulturkarten", "lb": "Kulturkaarten" }
+  }
+}

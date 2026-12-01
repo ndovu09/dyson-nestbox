@@ -1,0 +1,4 @@
+- [ ] `npm test` passes
+- [ ] New interface text uses `t('…')`, and `npm run i18n -- --write` has been run (translations can follow)
+- [ ] No new personal data is stored — or `STORES` in server/db.js and docs/legal/record-of-processing.md are updated
+- [ ] No new outside libraries, fonts, scripts or network calls

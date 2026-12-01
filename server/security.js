@@ -1,0 +1,111 @@
+// Passwords, tokens, encryption, TOTP two-factor codes and rate limiting.
+// Built only on Node's crypto module.
+// SPDX-License-Identifier: EUPL-1.2
+import crypto from 'node:crypto';
+
+export const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString('base64url');
+export const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+export const hmac = (key, s) => crypto.createHmac('sha256', key).update(String(s)).digest('hex');
+export const safeEqual = (a, b) => {
+  const x = Buffer.from(String(a)); const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};
+
+// scrypt with N = 2^15, r = 8, p = 1 (OWASP-recommended parameters for scrypt).
+const SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+export function hashSecret(secret, params = SCRYPT) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(String(secret).normalize('NFKC'), salt, 32, params);
+  return `scrypt$${params.N}$${params.r}$${params.p}$${salt.toString('base64')}$${hash.toString('base64')}`;
+}
+export function verifySecret(secret, stored) {
+  if (!stored || !stored.startsWith('scrypt$')) return false;
+  const [, N, r, p, salt, hash] = stored.split('$');
+  const expected = Buffer.from(hash, 'base64');
+  const got = crypto.scryptSync(String(secret).normalize('NFKC'), Buffer.from(salt, 'base64'), expected.length, {
+    N: Number(N), r: Number(r), p: Number(p), maxmem: SCRYPT.maxmem,
+  });
+  return crypto.timingSafeEqual(expected, got);
+}
+// Cheaper parameters for picture passwords and PINs (they are rate-limited instead).
+export const hashPicture = (s) => hashSecret(s, { N: 4096, r: 8, p: 1, maxmem: SCRYPT.maxmem });
+
+export function passwordProblem(pw) {
+  if (typeof pw !== 'string' || pw.length < 10) return 'password_too_short';
+  if (pw.length > 200) return 'password_too_long';
+  return null;
+}
+
+// AES-256-GCM for secrets at rest (roster API keys, TOTP secrets) and backups.
+function subKey(master, purpose) {
+  return Buffer.from(crypto.hkdfSync('sha256', master, Buffer.alloc(0), Buffer.from('nestbox:' + purpose), 32));
+}
+export function encrypt(master, purpose, plain) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', subKey(master, purpose), iv);
+  const data = Buffer.concat([c.update(Buffer.isBuffer(plain) ? plain : Buffer.from(String(plain))), c.final()]);
+  return Buffer.concat([Buffer.from('NB1'), iv, c.getAuthTag(), data]);
+}
+export function decrypt(master, purpose, blob) {
+  const b = Buffer.isBuffer(blob) ? blob : Buffer.from(blob, 'base64');
+  if (b.subarray(0, 3).toString() !== 'NB1') throw new Error('bad_ciphertext');
+  const d = crypto.createDecipheriv('aes-256-gcm', subKey(master, purpose), b.subarray(3, 15));
+  d.setAuthTag(b.subarray(15, 31));
+  return Buffer.concat([d.update(b.subarray(31)), d.final()]);
+}
+export const encryptText = (m, p, s) => encrypt(m, p, s).toString('base64');
+export const decryptText = (m, p, s) => decrypt(m, p, s).toString('utf8');
+
+// TOTP (RFC 6238), SHA-1, 30-second steps, 6 digits.
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+export function base32Encode(buf) {
+  let bits = 0, value = 0, out = '';
+  for (const byte of buf) {
+    value = (value << 8) | byte; bits += 8;
+    while (bits >= 5) { out += B32[(value >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
+  return out;
+}
+export function base32Decode(str) {
+  const clean = String(str).toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = 0, value = 0; const out = [];
+  for (const ch of clean) {
+    value = (value << 5) | B32.indexOf(ch); bits += 5;
+    if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; }
+  }
+  return Buffer.from(out);
+}
+export function totpCode(secretB32, time = Date.now(), step = 30) {
+  const counter = Math.floor(time / 1000 / step);
+  const msg = Buffer.alloc(8);
+  msg.writeBigUInt64BE(BigInt(counter));
+  const h = crypto.createHmac('sha1', base32Decode(secretB32)).update(msg).digest();
+  const o = h[h.length - 1] & 15;
+  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1_000_000).padStart(6, '0');
+}
+export function verifyTotp(secretB32, code, time = Date.now()) {
+  const c = String(code || '').replace(/\s/g, '');
+  if (!/^\d{6}$/.test(c)) return false;
+  return [-1, 0, 1].some((w) => safeEqual(totpCode(secretB32, time + w * 30000), c));
+}
+export const newTotpSecret = () => base32Encode(crypto.randomBytes(20));
+
+// Simple in-memory rate limiter (fixed window).
+export class RateLimiter {
+  constructor() { this.map = new Map(); setInterval(() => this.sweep(), 60000).unref(); }
+  hit(key, limit, windowMs) {
+    const t = Date.now();
+    let e = this.map.get(key);
+    if (!e || e.reset < t) { e = { count: 0, reset: t + windowMs }; this.map.set(key, e); }
+    e.count += 1;
+    return e.count <= limit;
+  }
+  // True while a key is over its limit, without counting a new hit.
+  blocked(key, limit) {
+    const e = this.map.get(key);
+    return !!e && e.reset >= Date.now() && e.count >= limit;
+  }
+  sweep() { const t = Date.now(); for (const [k, v] of this.map) if (v.reset < t) this.map.delete(k); }
+}

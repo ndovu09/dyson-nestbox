@@ -1,0 +1,32 @@
+# Retention schedule
+
+These periods are enforced automatically by Dyson Nestbox (hourly deletion job). Values marked *setting* can be changed by school admins in **School settings**; values marked *server* by the server operator.
+
+| Data | Kept until | Default | Where set |
+|---|---|---|---|
+| Pupil account, sign-in pictures/PIN (hashed), home code | The pupil’s Hatch pack link expires after year end or leaving | Year-end date + 30 days | *setting*: last day of school year, days parents have to download |
+| Pupil work, files, feedback, quiz answers and scores, spelling attempts, times tables results, practice-app progress | Same as above | | |
+| Times tables sets (which tables a class practises) | Until the teacher deletes them or the class is deleted (pupils' results stay until the year end) | | automatic |
+| Spelling lists and teacher recordings of words | Until the teacher deletes the list or the class is deleted; unused recordings after 2 days | | automatic |
+| Hatch packs (ZIP files) and download links | Link expiry, or when the download limit is reached and the link expires | 30 days, 10 downloads | *setting* |
+| School archive copy of packs | Link expiry (only if turned on) | Off | *setting* |
+| Parent account | Deleted with the last linked child; unlinked parents with no pack after 14 days | | automatic |
+| Staff account after leaving | Grace period after being marked as left | 30 days | *setting* |
+| Messages and announcements | Age | 365 days | *setting* |
+| Concern reports | 90 days after being closed | 90 days | fixed |
+| Activity (audit) log | Age | 12 months | fixed |
+| Deletion log (counts only, no names) | Age | 24 months | fixed |
+| Sessions | Expiry: pupils at idle timeout or 8 hours; staff 7 days; parents 90 days (30 days idle) | | fixed |
+| Sign-in links and invitations | 15 minutes (sign-in link), 7 days (invitation) | | fixed |
+| Uploaded files never attached to work | 2 days | | fixed |
+| Email queue records | 30 days after sending | | fixed |
+| Emails saved to disk when no mail server is set | 14 days | | fixed |
+| Encrypted database backups | Age | 30 days | *server*: `BACKUP_DAYS` |
+| Your own file backups (restic etc.) | Your choice — keep it close to `BACKUP_DAYS` | | operator |
+| Server/proxy logs (shortened IP, time, page) | Your system’s log rotation — recommended 14 days | | operator |
+
+With **carry-over** on, pupil data stays across school years and is only packed and deleted when the pupil leaves.
+
+An admin can delete a person immediately at any time (*Delete*), or start the leaving process early (*Leaving: send Hatch pack*).
+
+Data deleted from the live system remains in encrypted backups until those age out (`BACKUP_DAYS`). State this in your privacy notice. If a backup is ever restored, run `server/cli.js sweep` so expired data is deleted again.

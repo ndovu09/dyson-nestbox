@@ -1,0 +1,306 @@
+// Staff screens: classes, approvals, pupils and sign-in cards, tasks, quizzes,
+// videos and concerns.
+// SPDX-License-Identifier: EUPL-1.2
+import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query } from '../core.js';
+import { qrSvg } from '../qr.js';
+import { postCard, addWork, newAnnouncement, safeVideo } from './common.js';
+import { audioRecorder, pickFile, imageToJpeg, progressBar } from '../media.js';
+import { spellingTab } from './spelling.js';
+import { timesTab } from './times.js';
+import { practiceTab, practiceApps } from './practice.js';
+
+export async function dashboard(main) {
+  const me = state.me;
+  const classes = me.classes || [];
+  const pending = await get('/api/posts?status=pending&limit=100');
+  main.append(h('h1', null, t('Hello {name}', { name: me.user.firstName })));
+  if (pending.posts.length) main.append(h('a', { class: 'notice link-notice', href: classes[0] ? `#/class/${pending.posts[0].classId}/approvals` : '#/' }, '🥚 ', t('{n} pieces of work are waiting for you to look at.', { n: pending.posts.length })));
+  if (!classes.length) main.append(h('div', { class: 'empty' }, me.user.role === 'admin' ? [t('No classes yet.'), ' ', h('a', { href: '#/admin/classes' }, t('Create a class'))] : t('You are not in any classes yet. Ask your school admin.')));
+  main.append(h('div', { class: 'card-grid' }, classes.map((c) => {
+    const n = pending.posts.filter((p) => p.classId === c.id).length;
+    return h('a', { class: 'card class-card', href: `#/class/${c.id}` }, h('span', { class: 'class-icon' }, '🪺'), h('strong', null, c.name), c.yearGroup ? h('span', { class: 'small muted' }, t('Year {y}', { y: c.yearGroup })) : null, n ? h('span', { class: 'badge' }, n) : null);
+  })));
+}
+
+const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean);
+
+export async function classPage(main, { id, tab = 'approvals' }) {
+  const [d, apps] = await Promise.all([get(`/api/classes/${id}`), practiceApps()]);
+  const c = d.class;
+  const reload = () => go(`/class/${id}/${tab}?t=${Date.now()}`);
+  main.append(
+    h('div', { class: 'row between wrap' }, h('h1', null, '🪺 ', c.name),
+      h('div', { class: 'row wrap' },
+        h('a', { class: 'btn ghost', href: `#/class/${id}/cards` }, '🔳 ', t('Class QR and sign-in cards')),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')))),
+    h('nav', { class: 'tabs', 'aria-label': t('Class sections') }, TABS(apps.length > 0).map(([k, label]) => h('a', { href: `#/class/${id}/${k}`, class: 'tab' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null }, label, k === 'approvals' && d.pending ? h('span', { class: 'badge' }, d.pending) : null))));
+  const body = h('div', { class: 'stack' });
+  main.append(body);
+  if (tab === 'approvals' || tab === 'nest') {
+    const { posts } = await get(`/api/posts?classId=${id}${tab === 'approvals' ? '&status=pending' : ''}`);
+    if (!posts.length) body.append(h('div', { class: 'empty' }, tab === 'approvals' ? t('Nothing waiting. 🎉') : t('No work yet.')));
+    if (tab === 'approvals' && posts.length > 1) {
+      const all = h('button', { class: 'btn primary', type: 'button' }, '✓ ', t('Approve all {n}', { n: posts.length }));
+      all.addEventListener('click', busy(all, async () => { for (const p of posts) await post(`/api/posts/${p.id}/approve`); reload(); }));
+      body.append(h('div', { class: 'row end' }, all));
+    }
+    body.append(posts.map((p) => postCard(p, { staff: true, onChange: reload })));
+  }
+  if (tab === 'pupils') {
+    body.append(h('p', { class: 'small muted' }, t('Tap a pupil to see their nest or add work for them.')),
+      h('div', { class: 'name-grid' }, d.pupils.map((p) => h('a', { class: 'name-btn', href: `#/pupil/${p.id}?class=${id}` },
+        h('span', { class: 'avatar' }, p.avatar), h('span', null, p.name),
+        p.pending ? h('span', { class: 'badge' }, p.pending) : null, p.locked ? h('span', { class: 'tag' }, '🔒') : null,
+        !p.imageConsent ? h('span', { class: 'tag small', title: t('No consent for photos to be shared with other families') }, '📷✕') : null))));
+  }
+  if (tab === 'tasks') await tasksTab(body, id, d);
+  if (tab === 'spelling') await spellingTab(body, id);
+  if (tab === 'times') await timesTab(body, id);
+  if (tab === 'practice') await practiceTab(body, id);
+  if (tab === 'quizzes') await quizzesTab(body, id);
+  if (tab === 'videos') await videosTab(body, id);
+  if (tab === 'settings') {
+    const mode = h('select', null, [['picture', t('3 pictures')], ['pin', t('4-number PIN')], ['none', t('No password (youngest pupils, school devices only)')]].map(([v, l]) => h('option', { value: v, selected: c.signInMode === v }, l)));
+    const appr = h('input', { type: 'checkbox', checked: c.approvalRequired });
+    const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+    save.addEventListener('click', busy(save, async () => { await api('PATCH', `/api/classes/${id}`, { signInMode: mode.value, approvalRequired: appr.checked }); toast(t('Saved.')); reload(); }));
+    body.append(h('div', { class: 'card stack' },
+      field(t('How pupils sign in'), mode),
+      h('label', { class: 'check' }, appr, ' ', t('I approve work before families can see it')),
+      h('p', { class: 'small muted' }, t('Staff in this class: {names}', { names: d.staff.map((s) => s.name).join(', ') })), save));
+  }
+}
+
+async function tasksTab(body, classId, d) {
+  const { assignments } = await get(`/api/assignments?classId=${classId}`);
+  body.append(h('div', { class: 'row end' }, h('a', { class: 'btn primary', href: `#/task-edit/new?class=${classId}` }, '＋ ', t('New task'))));
+  if (!assignments.length) body.append(h('div', { class: 'empty' }, t('No tasks yet.')));
+  body.append(assignments.map((a) => h('div', { class: 'card row between' },
+    h('div', null, h('strong', null, a.title), h('div', { class: 'small muted' }, a.dueDate ? t('Due {date}', { date: fmtDate(a.dueDate) }) + ' · ' : '', t('{n} of {m} pupils have added work', { n: a.submissions, m: a.pupilIds.length || d.pupils.length }))),
+    h('div', { class: 'row' }, h('a', { class: 'btn ghost small', href: `#/task-edit/${a.id}?class=${classId}` }, t('Edit')),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this task? Pupils’ work stays in their nests.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/assignments/${a.id}`); go(`/class/${classId}/tasks?t=${Date.now()}`); } } }, '🗑')))));
+}
+
+export async function taskEdit(main, { id }) {
+  const classId = query().class;
+  const isNew = id === 'new';
+  let a = null;
+  if (!isNew) a = (await get(`/api/assignments?classId=${classId}`)).assignments.find((x) => String(x.id) === id);
+  const cls = await get(`/api/classes/${classId}`);
+  const title = h('input', { name: 'title', required: true, maxlength: 200, value: a?.title || '' });
+  let langTab = state.lang;
+  const ins = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 5, maxlength: 5000, lang: l, value: a?.instructions?.[l] || '' })]));
+  const insWrap = h('div');
+  const langBtns = h('div', { class: 'row wrap' });
+  const showLang = () => {
+    langBtns.replaceChildren(...Object.entries(LANGS).map(([l, n]) => h('button', { type: 'button', class: 'chip' + (l === langTab ? ' on' : ''), onclick: () => { langTab = l; showLang(); } }, n, ins[l].value ? ' ✓' : '')));
+    insWrap.replaceChildren(ins[langTab]);
+  };
+  Object.values(ins).forEach((x) => x.addEventListener('input', () => showLang()));
+  showLang();
+  const due = h('input', { type: 'date', value: a?.dueDate || '' });
+  const link = h('input', { type: 'url', placeholder: 'https://', value: a?.linkUrl || '' });
+  const rec = audioRecorder({ maxSeconds: 180 });
+  let imageBlob = null;
+  const imgPrev = h('div');
+  const imgBtn = h('button', { class: 'btn ghost', type: 'button' }, '🖼 ', t('Add a picture'));
+  imgBtn.addEventListener('click', async () => { const f = await pickFile('image/*'); if (!f) return; imageBlob = await imageToJpeg(f); imgPrev.replaceChildren(h('img', { src: URL.createObjectURL(imageBlob), class: 'post-img', alt: '' })); });
+  const everyone = h('input', { type: 'checkbox', checked: !a?.pupilIds?.length });
+  const pick = h('div', { class: 'row wrap' + (a?.pupilIds?.length ? '' : ' hidden') }, cls.pupils.map((p) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', value: p.id, checked: a?.pupilIds?.includes(p.id) }), ' ', p.avatar, ' ', p.name)));
+  everyone.addEventListener('change', () => pick.classList.toggle('hidden', everyone.checked));
+  const save = h('button', { class: 'btn primary big', type: 'button' }, isNew ? t('Create task') : t('Save task'));
+  save.addEventListener('click', busy(save, async () => {
+    if (!title.value.trim()) { toast(t('Please add a title.'), 'error'); return; }
+    rec.stop(); await new Promise((r) => setTimeout(r, 300));
+    const audio = rec.getBlob();
+    const body = {
+      classId: Number(classId), title: title.value, dueDate: due.value || null, linkUrl: link.value || '',
+      instructions: Object.fromEntries(Object.entries(ins).map(([l, x]) => [l, x.value])),
+      pupilIds: everyone.checked ? [] : [...pick.querySelectorAll('input:checked')].map((x) => Number(x.value)),
+    };
+    if (audio) body.audioFileId = (await upload('instruction_audio', audio, 'instructions')).id;
+    if (imageBlob) body.imageFileId = (await upload('instruction_image', imageBlob, 'image.jpg')).id;
+    if (isNew) await post('/api/assignments', body); else await api('PUT', `/api/assignments/${id}`, body);
+    toast(t('Task saved.'));
+    go(`/class/${classId}/tasks`);
+  }));
+  main.append(h('a', { class: 'btn ghost', href: `#/class/${classId}/tasks` }, '← ', cls.class.name),
+    h('h1', null, isNew ? t('New task') : t('Edit task')),
+    h('div', { class: 'card stack' },
+      field(t('Title'), title),
+      h('div', { class: 'field' }, h('label', null, t('Instructions')), h('p', { class: 'small muted' }, t('Write them in as many languages as you like. Pupils see their own language, or the first one you wrote.')), langBtns, insWrap),
+      h('div', { class: 'field' }, h('label', null, t('Spoken instructions (best for young pupils)')), rec.el, a?.audio ? h('p', { class: 'small muted' }, t('A recording is already saved. Record again to replace it.')) : null),
+      h('div', { class: 'field' }, imgBtn, imgPrev),
+      field(t('Due date (optional)'), due),
+      field(t('Link to an activity (optional)'), link, t('For example one of the school’s learning websites.')),
+      h('div', { class: 'field' }, h('label', { class: 'check' }, everyone, ' ', t('Whole class')), pick),
+      save));
+}
+
+async function quizzesTab(body, classId) {
+  const { quizzes } = await get(`/api/quizzes?classId=${classId}`);
+  body.append(h('div', { class: 'row end' }, h('a', { class: 'btn primary', href: `#/quiz-edit/new?class=${classId}` }, '＋ ', t('New quiz'))));
+  if (!quizzes.length) body.append(h('div', { class: 'empty' }, t('No quizzes yet.')));
+  body.append(quizzes.map((q) => h('div', { class: 'card row between' },
+    h('div', null, h('strong', null, q.title), h('div', { class: 'small muted' }, t('{n} questions', { n: q.questions }), ' · ', t('{n} tries so far', { n: q.attempts }))),
+    h('div', { class: 'row' }, h('a', { class: 'btn ghost small', href: `#/quiz-results/${q.id}?class=${classId}` }, t('Results')), h('a', { class: 'btn ghost small', href: `#/quiz-edit/${q.id}?class=${classId}` }, t('Edit')),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this quiz and all its results?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/quizzes/${q.id}`); go(`/class/${classId}/quizzes?t=${Date.now()}`); } } }, '🗑')))));
+}
+
+const QTYPES = () => ({ choice: t('One right answer'), multi: t('Several right answers'), truefalse: t('True or false'), short: t('Type the answer'), order: t('Put in order'), match: t('Match pairs'), voice: t('Spoken answer (you listen later)') });
+export async function quizEdit(main, { id }) {
+  const classId = query().class;
+  const isNew = id === 'new';
+  const existing = isNew ? null : (await get(`/api/quizzes/${id}`)).quiz;
+  const questions = existing ? existing.questions : [{ type: 'choice', prompt: '', options: ['', ''], answer: 0, points: 1 }];
+  const title = h('input', { required: true, maxlength: 200, value: existing?.title || '' });
+  const attempts = h('input', { type: 'number', min: 1, max: 10, value: existing?.maxAttempts || 3 });
+  const list = h('div', { class: 'stack' });
+  const paint = () => list.replaceChildren(...questions.map((q, i) => questionEditor(q, i, questions, paint)));
+  paint();
+  const addQ = h('button', { class: 'btn ghost', type: 'button', onclick: () => { questions.push({ type: 'choice', prompt: '', options: ['', ''], answer: 0, points: 1 }); paint(); } }, '＋ ', t('Add a question'));
+  const save = h('button', { class: 'btn primary big', type: 'button' }, t('Save quiz'));
+  save.addEventListener('click', busy(save, async () => {
+    const body = { classId: Number(classId), title: title.value, maxAttempts: Number(attempts.value), questions };
+    if (isNew) await post('/api/quizzes', body); else await api('PUT', `/api/quizzes/${id}`, body);
+    toast(t('Quiz saved.')); go(`/class/${classId}/quizzes`);
+  }));
+  main.append(h('a', { class: 'btn ghost', href: `#/class/${classId}/quizzes` }, '← ', t('Quizzes')), h('h1', null, isNew ? t('New quiz') : t('Edit quiz')),
+    h('div', { class: 'card stack' }, field(t('Title'), title), field(t('Tries allowed'), attempts)), list, addQ,
+    h('p', { class: 'small muted' }, t('Quizzes have no leaderboards. Pupils only see their own score.')), save);
+}
+function questionEditor(q, i, all, repaint) {
+  const card = h('div', { class: 'card stack small-gap' });
+  const type = h('select', null, Object.entries(QTYPES()).map(([k, l]) => h('option', { value: k, selected: q.type === k }, l)));
+  type.addEventListener('change', () => {
+    const nt = type.value;
+    Object.keys(q).forEach((k) => { if (!['prompt', 'points'].includes(k)) delete q[k]; });
+    q.type = nt;
+    if (nt === 'choice') Object.assign(q, { options: ['', ''], answer: 0 });
+    if (nt === 'multi') Object.assign(q, { options: ['', ''], answer: [] });
+    if (nt === 'truefalse') q.answer = true;
+    if (nt === 'short') q.answer = [''];
+    if (nt === 'order') q.options = ['', '', ''];
+    if (nt === 'match') q.pairs = [['', ''], ['', '']];
+    repaint();
+  });
+  const prompt = h('input', { value: q.prompt, maxlength: 500, placeholder: t('Question') });
+  prompt.addEventListener('input', () => { q.prompt = prompt.value; });
+  const inner = h('div', { class: 'stack small-gap' });
+  const optList = (key, withAnswer) => {
+    q[key].forEach((o, k) => {
+      const inp = h('input', { value: o, maxlength: 200, placeholder: t('Answer {n}', { n: k + 1 }) });
+      inp.addEventListener('input', () => { q[key][k] = inp.value; });
+      let mark = null;
+      if (withAnswer === 'one') { mark = h('input', { type: 'radio', name: 'q' + i, checked: q.answer === k, 'aria-label': t('Right answer') }); mark.addEventListener('change', () => { q.answer = k; }); }
+      if (withAnswer === 'many') { mark = h('input', { type: 'checkbox', checked: (q.answer || []).includes(k), 'aria-label': t('Right answer') }); mark.addEventListener('change', () => { const s = new Set(q.answer || []); mark.checked ? s.add(k) : s.delete(k); q.answer = [...s]; }); }
+      inner.append(h('div', { class: 'row' }, mark, inp, h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Remove'), onclick: () => { q[key].splice(k, 1); repaint(); } }, '✕')));
+    });
+    inner.append(h('button', { class: 'linklike small', type: 'button', onclick: () => { q[key].push(''); repaint(); } }, '＋ ', t('Add')));
+  };
+  if (q.type === 'choice') { inner.append(h('p', { class: 'small muted' }, t('Tick the right answer. Emoji work well for young pupils.'))); optList('options', 'one'); }
+  if (q.type === 'multi') { inner.append(h('p', { class: 'small muted' }, t('Tick all the right answers.'))); optList('options', 'many'); }
+  if (q.type === 'order') { inner.append(h('p', { class: 'small muted' }, t('Write them in the right order. Pupils see them shuffled.'))); optList('options'); }
+  if (q.type === 'short') { inner.append(h('p', { class: 'small muted' }, t('Accepted answers. Capitals and accents (ë, é) are not checked.'))); optList('answer'); }
+  if (q.type === 'truefalse') {
+    const s = h('select', null, h('option', { value: 'true', selected: q.answer === true }, t('True')), h('option', { value: 'false', selected: q.answer === false }, t('False')));
+    s.addEventListener('change', () => { q.answer = s.value === 'true'; });
+    inner.append(field(t('Right answer'), s));
+  }
+  if (q.type === 'match') {
+    q.pairs.forEach((p, k) => {
+      const a = h('input', { value: p[0], placeholder: t('Left') }); const b = h('input', { value: p[1], placeholder: t('Right') });
+      a.addEventListener('input', () => { q.pairs[k][0] = a.value; }); b.addEventListener('input', () => { q.pairs[k][1] = b.value; });
+      inner.append(h('div', { class: 'row' }, a, '↔', b, h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Remove'), onclick: () => { q.pairs.splice(k, 1); repaint(); } }, '✕')));
+    });
+    inner.append(h('button', { class: 'linklike small', type: 'button', onclick: () => { q.pairs.push(['', '']); repaint(); } }, '＋ ', t('Add a pair')));
+  }
+  card.append(h('div', { class: 'row between' }, h('strong', null, t('Question {n}', { n: i + 1 })),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Delete question'), onclick: () => { all.splice(i, 1); repaint(); } }, '🗑')), type, prompt, inner);
+  return card;
+}
+
+export async function quizResults(main, { id }) {
+  const classId = query().class;
+  const d = await get(`/api/quizzes/${id}/results`);
+  main.append(h('a', { class: 'btn ghost', href: `#/class/${classId}/quizzes` }, '← ', t('Quizzes')), h('h1', null, d.title),
+    d.attempts.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
+      h('thead', null, h('tr', null, h('th', null, t('Pupil')), h('th', null, t('Score')), h('th', null, t('When')), h('th', null, t('Spoken answers')))),
+      h('tbody', null, d.attempts.map((a) => h('tr', null, h('td', null, a.avatar, ' ', a.pupil), h('td', null, `${a.score} / ${a.max}`), h('td', null, fmtTime(a.at)),
+        h('td', null, a.voice.map((v) => h('audio', { src: v.url, controls: true, preload: 'none' })))))))) : h('div', { class: 'empty' }, t('No tries yet.')));
+}
+
+async function videosTab(body, classId) {
+  const { videos } = await get('/api/videos');
+  const mine = videos.filter((v) => !v.classId || String(v.classId) === String(classId));
+  const title = h('input', { placeholder: t('Video title'), maxlength: 200 });
+  const prog = progressBar(); prog.el.classList.add('hidden');
+  const addBtn = h('button', { class: 'btn primary', type: 'button' }, '⬆ ', t('Upload a video'));
+  addBtn.addEventListener('click', busy(addBtn, async () => {
+    if (!title.value.trim()) { toast(t('Please add a title.'), 'error'); return; }
+    const f = await pickFile('video/*');
+    if (!f) return;
+    prog.el.classList.remove('hidden');
+    const up = await upload('library_video', f, f.name, prog.set);
+    await post('/api/videos', { title: title.value, fileId: up.id, classId: Number(classId) });
+    toast(t('Video added. It may take a minute to be ready.'));
+    go(`/class/${classId}/videos?t=${Date.now()}`);
+  }));
+  body.append(h('div', { class: 'card stack' }, h('h2', null, t('Add a video')),
+    h('p', { class: 'small muted' }, t('Only use videos you are allowed to share. Videos play inside Dyson Nestbox with no suggestions or adverts, and stop at the end.')), title, prog.el, addBtn));
+  body.append(mine.length ? h('div', { class: 'video-grid' }, mine.map((v) => h('div', { class: 'card stack small-gap' }, h('strong', null, v.title, v.classId ? '' : ' (' + t('whole school') + ')'),
+    v.processing ? h('p', { class: 'small muted' }, '⏳ ', t('Being prepared…')) : safeVideo(v.url),
+    h('button', { class: 'linklike small danger-text', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this video?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/videos/${v.id}`); go(`/class/${classId}/videos?t=${Date.now()}`); } } }, '🗑 ', t('Delete'))))) : h('div', { class: 'empty' }, t('No videos yet.')));
+}
+
+export async function cards(main, { id }) {
+  const [cls, d] = await Promise.all([get(`/api/classes/${id}`), get(`/api/classes/${id}/cards`)]);
+  const reset = h('button', { class: 'btn ghost no-print', type: 'button' }, '↻ ', t('Make a new class code'));
+  reset.addEventListener('click', async () => {
+    if (await confirmBox(t('The old class QR code will stop working straight away. Continue?'), { ok: t('Make a new code') })) { await post(`/api/classes/${id}/qr-reset`); go(`/class/${id}/cards?t=${Date.now()}`); }
+  });
+  main.append(
+    h('div', { class: 'row between wrap no-print' }, h('a', { class: 'btn ghost', href: `#/class/${id}/pupils` }, '← ', cls.class.name),
+      h('div', { class: 'row' }, reset, h('button', { class: 'btn primary', type: 'button', onclick: () => window.print() }, '🖨 ', t('Print')))),
+    h('section', { class: 'print-page class-qr' },
+      h('h1', null, '🪺 ', cls.class.name),
+      h('div', { class: 'qr-box big' }, qrSvg(cls.class.qrUrl, { size: 320, label: t('Class QR code') })),
+      h('p', { class: 'big-text' }, t('Scan me, then tap your name!')),
+      h('p', { class: 'small muted' }, t('This code has no names in it. Make a new one if it gets shared outside school.'))),
+    h('h2', { class: 'no-print' }, t('Sign-in cards')),
+    h('p', { class: 'small muted no-print' }, t('Each card shows a pupil’s pictures (or PIN) and a personal QR code for signing in at home. Send the cards home in a sealed envelope.')),
+    h('div', { class: 'card-sheet' }, d.cards.map((c) => h('div', { class: 'signin-card' },
+      h('div', { class: 'row between' }, h('strong', null, c.avatar, ' ', c.name), h('span', { class: 'small' }, d.className)),
+      h('div', { class: 'row between' },
+        h('div', { class: 'secret' }, d.mode === 'pin' ? h('span', { class: 'pin-print' }, c.pin) : d.mode === 'picture' ? (c.pictures || []).map((p) => h('span', { class: 'pic-print' }, d.pictures[p])) : t('No password')),
+        h('div', { class: 'qr-box small' }, qrSvg(c.homeUrl, { size: 96, label: t('Home sign-in QR code') }))),
+      h('div', { class: 'row no-print' }, h('button', { class: 'linklike small', type: 'button', onclick: async () => {
+        if (await confirmBox(t('Give {name} new pictures and a new home code?', { name: c.name }))) { await post(`/api/classes/${id}/pupils/${c.id}/reset-secret`, { newHomeCode: true }); go(`/class/${id}/cards?t=${Date.now()}`); }
+      } }, '↻ ', t('New pictures')))))));
+}
+
+export async function pupilPage(main, { id }) {
+  const classId = query().class;
+  const { posts } = await get(`/api/posts?pupilId=${id}`);
+  const name = posts[0]?.pupil.name || '';
+  const reload = () => go(`/pupil/${id}?class=${classId}&t=${Date.now()}`);
+  const area = h('div');
+  main.append(h('a', { class: 'btn ghost', href: `#/class/${classId}/pupils` }, '← ', t('Pupils')),
+    h('div', { class: 'row between wrap' }, h('h1', null, name || t('Pupil')),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn primary', type: 'button', onclick: () => { area.replaceChildren(); addWork(area, { pupilId: Number(id), title: t('Add work for this pupil'), onDone: reload }); area.scrollIntoView(); } }, '📷 ', t('Add work for this pupil')),
+        h('button', { class: 'btn ghost', type: 'button', onclick: async () => { await post(`/api/classes/${classId}/pupils/${id}/unlock`); toast(t('Unlocked.')); } }, '🔓 ', t('Unlock sign-in')))),
+    area,
+    posts.length ? h('div', { class: 'stack' }, posts.map((p) => postCard(p, { staff: true, showPupil: false, onChange: reload }))) : h('div', { class: 'empty' }, t('No work yet.')));
+}
+
+export async function concerns(main) {
+  const { concerns: list } = await get('/api/admin/concerns');
+  main.append(h('h1', null, '⚑ ', t('Concerns')), h('p', { class: 'small muted' }, t('Closed concerns are deleted after 90 days. Record anything that needs keeping in the school’s safeguarding system.')));
+  if (!list.length) return main.append(h('div', { class: 'empty' }, t('No concerns reported.')));
+  main.append(list.map((c) => h('div', { class: 'card stack small-gap' + (c.status === 'open' ? ' open-concern' : '') },
+    h('div', { class: 'row between' }, h('strong', null, c.pupil || t('No pupil named')), h('span', { class: 'tag' }, c.status === 'open' ? t('Open') : t('Closed'))),
+    h('div', { class: 'small muted' }, t('From {who}', { who: c.reporter }), ' · ', fmtTime(c.at)),
+    h('p', { class: 'pre' }, c.body),
+    h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { await api('PATCH', `/api/admin/concerns/${c.id}`, { status: c.status === 'open' ? 'closed' : 'open' }); go('/concerns?t=' + Date.now()); } }, c.status === 'open' ? t('Mark as dealt with') : t('Reopen')))));
+}

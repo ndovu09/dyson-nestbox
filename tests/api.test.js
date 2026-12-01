@@ -1,0 +1,785 @@
+// End-to-end API tests. Run with: npm test
+// SPDX-License-Identifier: EUPL-1.2
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import net from 'node:net';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import { loadConfig } from '../server/config.js';
+import { createApp } from '../server/app.js';
+import { totpCode, decryptText, sha256 } from '../server/security.js';
+import { sweep, sendReminders, backup, decryptBackup } from '../server/lifecycle.js';
+import { stripJpeg } from '../server/files.js';
+import { fromIsamsBatch, fromOneRoster, parseCsv } from '../server/roster/sources.js';
+import { verifyIdToken } from '../server/oidc.js';
+import { buildMime, Mailer } from '../server/mail.js';
+import { sendQueued } from '../server/notify.js';
+import { DatabaseSync } from 'node:sqlite';
+import { Db } from '../server/db.js';
+import { PRESETS, checkTheme, themeVars, contrast } from '../web/js/theme.js';
+import { checkItem, masteryLevels, rankFor } from '../server/routes/times.js';
+
+let app, server, base, dataDir;
+const SETUP = 'setup-secret-123';
+
+class Client {
+  constructor() { this.cookies = {}; }
+  async req(method, url, body, { raw, headers = {} } = {}) {
+    const h = { 'X-Nestbox': '1', ...headers };
+    const c = Object.entries(this.cookies).map(([k, v]) => `${k}=${v}`).join('; ');
+    if (c) h.Cookie = c;
+    let payload;
+    if (raw) payload = raw;
+    else if (body !== undefined) { h['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+    const res = await fetch(base + url, { method, headers: h, body: payload, redirect: 'manual' });
+    for (const sc of res.headers.getSetCookie()) {
+      const [kv] = sc.split(';'); const i = kv.indexOf('=');
+      const k = kv.slice(0, i), v = kv.slice(i + 1);
+      if (/Max-Age=0/.test(sc)) delete this.cookies[k]; else this.cookies[k] = v;
+    }
+    const type = res.headers.get('content-type') || '';
+    const data = type.includes('json') ? await res.json() : Buffer.from(await res.arrayBuffer());
+    return { status: res.status, data, headers: res.headers };
+  }
+  get(u) { return this.req('GET', u); }
+  post(u, b = {}) { return this.req('POST', u, b); }
+  put(u, b) { return this.req('PUT', u, b); }
+  patch(u, b) { return this.req('PATCH', u, b); }
+  del(u, b) { return this.req('DELETE', u, b); }
+}
+
+before(async () => {
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-test-'));
+  const cfg = loadConfig({ dataDir, baseUrl: 'http://localhost', jobsEnabled: false, demoEnabled: true });
+  app = createApp(cfg);
+  app.db.meta('setup_token_hash', sha256(SETUP));
+  server = http.createServer(app.handle);
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => { server.close(); app.db.close(); fs.rmSync(dataDir, { recursive: true, force: true }); });
+
+const admin = new Client();
+let adminSecret, teacher, parent, otherParent, pupilId, otherPupilId, classId, classToken;
+
+function tinyJpegWithExif() {
+  // SOI, APP1 (Exif with fake GPS text), a minimal quantisation segment, SOS, data, EOI
+  const app1Payload = Buffer.from('Exif\0\0GPS 49.6116N 6.1319E secret-location');
+  const app1 = Buffer.concat([Buffer.from([0xff, 0xe1]), Buffer.from([0, app1Payload.length + 2]), app1Payload]);
+  const dqt = Buffer.concat([Buffer.from([0xff, 0xdb, 0x00, 0x43, 0x00]), Buffer.alloc(64, 1)]);
+  return Buffer.concat([Buffer.from([0xff, 0xd8]), app1, dqt, Buffer.from([0xff, 0xda, 0x00, 0x02]), Buffer.from([1, 2, 3, 4]), Buffer.from([0xff, 0xd9])]);
+}
+
+test('setup creates the school and first admin, only once', async () => {
+  const bad = await admin.post('/api/setup', { setupToken: 'wrong', schoolName: 'École Test', firstName: 'Ann', email: 'ann@school.lu', password: 'long enough password' });
+  assert.equal(bad.status, 403);
+  const r = await admin.post('/api/setup', { setupToken: SETUP, schoolName: 'École Test', firstName: 'Ann', lastName: 'Admin', email: 'ann@school.lu', password: 'long enough password', lang: 'fr' });
+  assert.equal(r.status, 200);
+  const again = await new Client().post('/api/setup', { setupToken: SETUP, schoolName: 'X', firstName: 'X', email: 'x@x.lu', password: 'long enough password' });
+  assert.equal(again.status, 409);
+  const me = await admin.get('/api/me');
+  assert.equal(me.data.user.role, 'admin');
+  assert.equal(me.data.mustSetupTotp, true);
+});
+
+test('CSRF header is required for changes', async () => {
+  const res = await fetch(base + '/api/logout', { method: 'POST' });
+  assert.equal(res.status, 403);
+});
+
+test('admin routes need two-step sign-in, which works with TOTP', async () => {
+  const blocked = await admin.get('/api/admin/overview');
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.data.error, 'two_factor_required');
+  const s = await admin.post('/api/me/totp/setup');
+  adminSecret = s.data.secret;
+  assert.equal((await admin.post('/api/me/totp/enable', { code: '000000' })).status, 400);
+  assert.equal((await admin.post('/api/me/totp/enable', { code: totpCode(adminSecret) })).status, 200);
+  assert.equal((await admin.get('/api/admin/overview')).status, 200);
+  // Sign in again needs the code
+  const c = new Client();
+  const noCode = await c.post('/api/login', { email: 'ann@school.lu', password: 'long enough password' });
+  assert.equal(noCode.data.error, 'totp_required');
+  const ok = await c.post('/api/login', { email: 'ann@school.lu', password: 'long enough password', totp: totpCode(adminSecret) });
+  assert.equal(ok.status, 200);
+});
+
+test('admin adds a class, a teacher, pupils and parents; invitations are emailed', async () => {
+  await admin.put('/api/admin/settings', { downloadDays: 14, linkDomains: 'ndovu.org.uk' });
+  const c = await admin.post('/api/admin/classes', { name: 'Quail Class 2', yearGroup: '2' });
+  classId = c.data.id;
+  const t = await admin.post('/api/admin/users', { role: 'teacher', firstName: 'Tom', lastName: 'Teacher', email: 'tom@school.lu', classIds: [classId], lang: 'en' });
+  assert.equal(t.status, 200);
+  const p1 = await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Mia', lastName: 'Muller', classIds: [classId], yearGroup: '2' });
+  pupilId = p1.data.user.id;
+  assert.equal(p1.data.secrets.pictures.length, 3);
+  const p2 = await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Leo', lastName: 'Klein', classIds: [classId] });
+  otherPupilId = p2.data.user.id;
+  const par = await admin.post('/api/admin/users', { role: 'parent', firstName: 'Pat', lastName: 'Parent', email: 'pat@home.lu', childIds: [pupilId], lang: 'lb' });
+  assert.equal(par.status, 200);
+  const par2 = await admin.post('/api/admin/users', { role: 'parent', firstName: 'Olga', lastName: 'Other', email: 'olga@home.lu', childIds: [otherPupilId] });
+  assert.equal(par2.status, 200);
+  const dup = await admin.post('/api/admin/users', { role: 'parent', firstName: 'X', email: 'pat@home.lu' });
+  assert.equal(dup.status, 409);
+  const invites = app.mailer.sent.filter((m) => /Nestbox/.test(m.subject));
+  assert.ok(invites.some((m) => m.to === 'pat@home.lu' && /Kont/.test(m.subject)), 'parent invite in Luxembourgish');
+});
+
+async function acceptInvite(email, password = 'family password 1') {
+  const u = app.db.get('SELECT * FROM users WHERE email = ?', email);
+  const token = 'test-' + u.id + '-' + crypto.randomBytes(4).toString('hex');
+  app.db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), u.id, 'invite', new Date(Date.now() + 86400000).toISOString());
+  const c = new Client();
+  const info = await c.get('/api/invite/' + token);
+  assert.equal(info.data.firstName, u.first_name);
+  const r = await c.post('/api/invite/' + token, { password });
+  assert.equal(r.status, 200);
+  const reuse = await new Client().post('/api/invite/' + token, { password });
+  assert.equal(reuse.status, 404);
+  return c;
+}
+
+test('invited users set a password and sign in', async () => {
+  teacher = await acceptInvite('tom@school.lu');
+  parent = await acceptInvite('pat@home.lu');
+  otherParent = await acceptInvite('olga@home.lu');
+  assert.equal((await teacher.get('/api/me')).data.user.role, 'teacher');
+  const wrong = await new Client().post('/api/login', { email: 'pat@home.lu', password: 'nope nope nope' });
+  assert.equal(wrong.status, 401);
+});
+
+test('pupils sign in with the class QR code and their 3 pictures', async () => {
+  const cls = await teacher.get(`/api/classes/${classId}`);
+  classToken = cls.data.class.qrToken;
+  const cards = await teacher.get(`/api/classes/${classId}/cards`);
+  const mia = cards.data.cards.find((c) => c.id === pupilId);
+  assert.equal(mia.pictures.length, 3);
+  const pupil = new Client();
+  const info = await pupil.get(`/api/class-code/${classToken}`);
+  assert.deepEqual(info.data.pupils.map((p) => p.name).sort(), ['Leo K.', 'Mia M.']);
+  const wrongPics = mia.pictures.map((n) => (n + 1) % 9);
+  assert.equal((await pupil.post(`/api/class-code/${classToken}/login`, { pupilId, pictures: wrongPics })).status, 401);
+  assert.equal((await pupil.post(`/api/class-code/${classToken}/login`, { pupilId, pictures: mia.pictures })).status, 200);
+  const me = await pupil.get('/api/me');
+  assert.equal(me.data.user.firstName, 'Mia');
+  // Home code works too
+  const code = mia.homeUrl.split('/h/')[1];
+  const home = new Client();
+  assert.equal((await home.get(`/api/home-code/${code}`)).data.name, 'Mia M.');
+  assert.equal((await home.post(`/api/home-code/${code}/login`, { pictures: mia.pictures })).status, 200);
+  test.pupil = pupil;
+});
+
+test('pupil picture guessing is capped per day, and a teacher can unlock', async () => {
+  const cards = await teacher.get(`/api/classes/${classId}/cards`);
+  const leo = cards.data.cards.find((c) => c.id === otherPupilId);
+  const wrong = leo.pictures.map((n) => (n + 1) % 9);
+  const c = new Client();
+  let status;
+  for (let i = 0; i < 25; i++) {
+    app.db.run('UPDATE users SET locked_until = NULL, failed_logins = 0 WHERE id = ?', otherPupilId); // skip the 5-minute lock
+    app.limiter.map.delete('pupil:127.0.0.1');
+    status = (await c.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: wrong })).status;
+  }
+  assert.equal(status, 429, 'blocked after 20 wrong tries');
+  const right = await c.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leo.pictures });
+  assert.equal(right.status, 429, 'even the right pictures are refused while blocked');
+  assert.equal((await teacher.post(`/api/classes/${classId}/pupils/${otherPupilId}/unlock`)).status, 200);
+  assert.equal((await c.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leo.pictures })).status, 200);
+});
+
+test('pupil work: upload strips location data, needs approval, then parents see it', async () => {
+  const pupil = test.pupil;
+  const jpeg = tinyJpegWithExif();
+  assert.ok(jpeg.includes(Buffer.from('secret-location')));
+  const up = await pupil.req('POST', '/api/files?purpose=post_photo&name=x.jpg', undefined, { raw: jpeg, headers: { 'Content-Type': 'application/octet-stream' } });
+  assert.equal(up.status, 200);
+  const stored = app.db.get('SELECT * FROM files WHERE id = ?', up.data.id);
+  assert.ok(!fs.readFileSync(stored.path).includes(Buffer.from('secret-location')), 'EXIF removed');
+  const badType = await pupil.req('POST', '/api/files?purpose=post_photo', undefined, { raw: Buffer.from('<script>alert(1)</script>') });
+  assert.equal(badType.status, 415);
+  const pr = await pupil.post('/api/posts', { kind: 'photo', body: 'My drawing', fileIds: [up.data.id] });
+  assert.equal(pr.data.post.status, 'pending');
+  const postId = pr.data.post.id;
+  // Parent cannot see it yet; other parent never
+  assert.equal((await parent.get(`/api/posts?pupilId=${pupilId}`)).data.posts.length, 0);
+  assert.equal((await parent.get(`/files/${up.data.id}`)).status, 404);
+  // Teacher approves and gives feedback
+  const pending = await teacher.get(`/api/posts?classId=${classId}&status=pending`);
+  assert.equal(pending.data.posts.length, 1);
+  assert.equal((await teacher.post(`/api/posts/${postId}/approve`)).status, 200);
+  assert.equal((await teacher.post(`/api/posts/${postId}/feedback`, { body: 'Lovely!', sticker: '🌟' })).status, 200);
+  const seen = await parent.get(`/api/posts?pupilId=${pupilId}`);
+  assert.equal(seen.data.posts.length, 1);
+  assert.equal(seen.data.posts[0].feedback[0].sticker, '🌟');
+  assert.equal((await parent.get(`/files/${up.data.id}`)).status, 200);
+  assert.equal((await otherParent.get(`/files/${up.data.id}`)).status, 404);
+  assert.equal((await otherParent.get(`/api/posts?pupilId=${pupilId}`)).data.posts.length, 0);
+  // A notification is queued for the parent and sent in their language
+  await sendQueued(app, 'instant', new Date('2026-12-01T10:00:00'));
+  assert.ok(app.mailer.sent.some((m) => m.to === 'pat@home.lu' && /Nei op Dyson Nestbox/.test(m.subject)));
+  // Range requests work for media
+  const part = await parent.req('GET', `/files/${up.data.id}`, undefined, { headers: { Range: 'bytes=0-3' } });
+  assert.equal(part.status, 206);
+});
+
+test('staff only see pupils in their classes', async () => {
+  const c2 = await admin.post('/api/admin/classes', { name: 'Robin Class' });
+  const p = await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Zoe', lastName: 'Santos', classIds: [c2.data.id] });
+  assert.equal((await teacher.get(`/api/posts?pupilId=${p.data.user.id}`)).status, 404);
+  assert.equal((await teacher.get(`/api/classes/${c2.data.id}`)).status, 404);
+  assert.equal((await parent.get('/api/admin/users')).status, 403);
+});
+
+test('assignments, links allow-list and quizzes with server-side marking', async () => {
+  const bad = await teacher.post('/api/assignments', { classId, title: 'X', linkUrl: 'https://youtube.com/watch?v=1' });
+  assert.equal(bad.data.error, 'link_not_allowed');
+  const a = await teacher.post('/api/assignments', { classId, title: 'Count to ten', instructions: { en: 'Count!', lb: 'Zielt!' }, linkUrl: 'https://ndovu.org.uk/luxembourgish/' });
+  assert.equal(a.status, 200);
+  const list = await test.pupil.get('/api/assignments');
+  assert.equal(list.data.assignments[0].instructions.lb, 'Zielt!');
+  const q = await teacher.post('/api/quizzes', { classId, title: 'Birds', maxAttempts: 2, questions: [
+    { type: 'choice', prompt: 'Which is a bird?', options: ['Cat', 'Quail'], answer: 1 },
+    { type: 'short', prompt: 'Chicken in Luxembourgish?', answer: ['Hong'] },
+    { type: 'order', prompt: 'Order', options: ['Egg', 'Chick', 'Hen'] },
+    { type: 'voice', prompt: 'Say Moien' },
+  ] });
+  const quiz = await test.pupil.get(`/api/quizzes/${q.data.id}`);
+  assert.equal(quiz.data.quiz.questions[0].answer, undefined, 'answers are not sent to pupils');
+  const order = quiz.data.quiz.questions[2].items;
+  const correctOrder = ['Egg', 'Chick', 'Hen'].map((txt) => order.find((i) => i.text === txt).id);
+  const res = await test.pupil.post(`/api/quizzes/${q.data.id}/attempt`, { answers: [1, 'hóng', correctOrder, null] });
+  assert.equal(res.data.score, 3);
+  assert.equal(res.data.max, 3);
+  await test.pupil.post(`/api/quizzes/${q.data.id}/attempt`, { answers: [0] });
+  assert.equal((await test.pupil.post(`/api/quizzes/${q.data.id}/attempt`, { answers: [0] })).data.error, 'no_attempts_left');
+  assert.equal((await teacher.get(`/api/quizzes/${q.data.id}/results`)).data.attempts.length, 2);
+});
+
+test('messages between parent and teacher, with notifications', async () => {
+  const contacts = await parent.get('/api/messaging/contacts');
+  const staffId = contacts.data.children[0].staff[0].id;
+  const t = await parent.post('/api/threads', { pupilId, staffId, subject: 'Book', body: 'Hello!' });
+  assert.equal(t.status, 200);
+  const mine = await teacher.get('/api/threads');
+  assert.equal(mine.data.threads[0].unread, 1);
+  await teacher.post(`/api/threads/${t.data.id}/messages`, { body: 'Hi Pat' });
+  const view = await parent.get(`/api/threads/${t.data.id}`);
+  assert.equal(view.data.messages.length, 2);
+  assert.equal((await otherParent.get(`/api/threads/${t.data.id}`)).status, 404);
+  // A parent cannot message staff who do not teach their child
+  assert.equal((await otherParent.post('/api/threads', { pupilId: otherPupilId, staffId: 99999, body: 'x' })).status, 400);
+});
+
+test('CSV import shows a preview, then applies, without removing anyone', async () => {
+  const pupilsCsv = 'first_name;last_name;class;year_group;pupil_id;parent1_name;parent1_email\nNoah;Weber;Quail Class 2;2;P100;Nina Weber;nina@home.lu\nLina;Ferreira;Owl Class;3;P101;;';
+  const staffCsv = 'first_name,last_name,email,role,classes\nSara,Support,sara@school.lu,support,Owl Class';
+  const prev = await admin.post('/api/admin/import/preview', { kind: 'csv', pupilsCsv, staffCsv });
+  assert.equal(prev.data.plan.counts.pupilsAdded, 2);
+  assert.equal(prev.data.plan.counts.pupilsLeaving, 0);
+  assert.equal(prev.data.plan.counts.classesAdded, 1);
+  const before = app.db.get("SELECT COUNT(*) AS n FROM users WHERE role = 'pupil'").n;
+  const appl = await admin.post('/api/admin/import/apply', { kind: 'csv', pupilsCsv, staffCsv });
+  assert.equal(appl.data.result.pupilsAdded, 2);
+  assert.equal(app.db.get("SELECT COUNT(*) AS n FROM users WHERE role = 'pupil'").n, before + 2);
+  const again = await admin.post('/api/admin/import/preview', { kind: 'csv', pupilsCsv, staffCsv });
+  assert.equal(again.data.plan.counts.pupilsAdded, 0, 'second import changes nothing');
+});
+
+test('iSAMS Batch API data maps to the small roster model and drops everything else', () => {
+  const json = { iSAMS: {
+    PupilManager: {
+      CurrentPupils: { Pupil: [
+        { '@Id': '1', SchoolId: 'S1', Forename: 'Amelia', Preferredname: 'Mia', Surname: 'Muller', NCYear: '2', Form: '2Q', DOB: '2019-01-01', HomeAddress: 'Rue 1' },
+        { '@Id': '2', SchoolId: 'S2', Forename: 'Leo', Surname: 'Klein', NCYear: '2', Form: '2Q' },
+      ] },
+      Contacts: { Contact: { '@Id': 'C1', Forename: 'Pat', Surname: 'Parent', EmailAddress: 'pat@home.lu', SchoolId: 'S1', Mobile: '+352 621 000 000' } },
+    },
+    HRManager: { CurrentStaff: { StaffMember: { '@Id': '10', Forename: 'Tom', Surname: 'Teacher', SchoolEmailAddress: 'tom@school.lu', UserCode: 'TT' } } },
+    SchoolManager: { Forms: { Form: { '@Id': 'F1', Form: '2Q', NationalCurriculumYear: '2', Tutor: 'TT' } } },
+  } };
+  const r = fromIsamsBatch(json, {});
+  assert.equal(r.pupils.length, 2);
+  assert.equal(r.pupils[0].firstName, 'Mia');
+  assert.deepEqual(Object.keys(r.pupils[0]).sort(), ['classKeys', 'firstName', 'key', 'lastName', 'yearGroup']);
+  assert.equal(r.contacts[0].email, 'pat@home.lu');
+  assert.ok(!JSON.stringify(r).includes('Rue 1') && !JSON.stringify(r).includes('621'), 'no address or phone kept');
+  assert.deepEqual(r.staff[0].classKeys, ['form:2Q']);
+  const filtered = fromIsamsBatch(json, { yearGroups: ['3'] });
+  assert.equal(filtered.pupils.length, 0);
+});
+
+test('OneRoster data maps pupils, teachers and guardians', () => {
+  const r = fromOneRoster({
+    classes: [{ sourcedId: 'c1', title: 'Class A', grades: ['02'] }],
+    enrollments: [{ user: { sourcedId: 's1' }, class: { sourcedId: 'c1' } }, { user: { sourcedId: 't1' }, class: { sourcedId: 'c1' } }],
+    users: [
+      { sourcedId: 's1', role: 'student', givenName: 'Mia', familyName: 'Muller', agents: [{ sourcedId: 'g1' }] },
+      { sourcedId: 't1', role: 'teacher', givenName: 'Tom', familyName: 'T', email: 'tom@s.lu' },
+      { sourcedId: 'g1', role: 'guardian', givenName: 'Pat', familyName: 'P', email: 'pat@h.lu' },
+    ],
+  });
+  assert.equal(r.pupils[0].classKeys[0], 'c1');
+  assert.equal(r.staff[0].email, 'tom@s.lu');
+  assert.deepEqual(r.contacts[0].pupilKeys, ['s1']);
+});
+
+test('CSV parser handles quotes, semicolons and BOM', () => {
+  const rows = parseCsv('﻿first_name;notes\n"Anne-Marie";"says ""hi""; ok"\n');
+  assert.equal(rows[0].first_name, 'Anne-Marie');
+  assert.equal(rows[0].notes, 'says "hi"; ok');
+});
+
+test('year end: Hatch pack is a valid ZIP, emailed, downloadable, then everything is deleted', async () => {
+  const leave = await admin.post(`/api/admin/users/${pupilId}/leave`);
+  assert.equal(leave.status, 200);
+  assert.equal(leave.data.parents, 1);
+  const mail = app.mailer.sent.reverse().find((m) => m.to === 'pat@home.lu' && /Hatch/.test(m.subject));
+  app.mailer.sent.reverse();
+  assert.ok(mail, 'pack email sent');
+  const token = /\/pack\/([\w-]+)/.exec(mail.text)[1];
+  const dl = await new Client().get('/pack/' + token);
+  assert.equal(dl.status, 200);
+  const zip = dl.data;
+  assert.equal(zip.readUInt32LE(0), 0x04034b50);
+  const names = [];
+  let off = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const count = zip.readUInt16LE(off + 10);
+  let cd = zip.readUInt32LE(off + 16);
+  for (let i = 0; i < count; i++) {
+    const n = zip.readUInt16LE(cd + 28), e = zip.readUInt16LE(cd + 30), c = zip.readUInt16LE(cd + 32);
+    const name = zip.subarray(cd + 46, cd + 46 + n).toString();
+    names.push(name);
+    if (name === 'data.json') {
+      const lo = zip.readUInt32LE(cd + 42);
+      const csize = zip.readUInt32LE(cd + 20);
+      const ln = zip.readUInt16LE(lo + 26), le = zip.readUInt16LE(lo + 28);
+      const data = JSON.parse(zlib.inflateRawSync(zip.subarray(lo + 30 + ln + le, lo + 30 + ln + le + csize)).toString());
+      assert.equal(data.pupil, 'Mia M.');
+      assert.equal(data.posts[0].feedback[0].body, 'Lovely!');
+    }
+    cd += 46 + n + e + c;
+  }
+  assert.ok(names.includes('index.html') && names.includes('data.json') && names.some((n) => n.startsWith('media/')));
+  // The pupil can no longer sign in
+  assert.equal((await test.pupil.get('/api/me')).data.user, null);
+  // Parent sees the pack in their account
+  const packs = await parent.get('/api/parent/packs');
+  assert.equal(packs.data.packs.length, 1);
+  // Reminder is sent before expiry
+  app.db.run("UPDATE packs SET downloads = 0 WHERE pupil_id = ?", pupilId);
+  app.db.run("UPDATE packs SET expires_at = ? WHERE pupil_id = ?", new Date(Date.now() + 3 * 86400000).toISOString(), pupilId);
+  const rem = await sendReminders(app);
+  assert.equal(rem, 1);
+  // Time passes: expire everything
+  const files = app.db.all('SELECT path FROM files WHERE owner_id = ?', pupilId).map((f) => f.path);
+  const packPath = app.db.get('SELECT path FROM packs WHERE pupil_id = ? LIMIT 1', pupilId).path;
+  const past = new Date(Date.now() - 1000).toISOString();
+  app.db.run('UPDATE users SET delete_after = ? WHERE id = ?', past, pupilId);
+  app.db.run('UPDATE packs SET expires_at = ? WHERE pupil_id = ?', past, pupilId);
+  const result = sweep(app);
+  assert.ok(Object.values(result).length);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM users WHERE id = ?', pupilId).n, 0);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM posts WHERE pupil_id = ?', pupilId).n, 0);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM packs WHERE pupil_id = ?', pupilId).n, 0);
+  for (const f of files) assert.ok(!fs.existsSync(f), 'file deleted from disk');
+  assert.ok(!fs.existsSync(packPath), 'pack deleted from disk');
+  assert.equal((await new Client().get('/pack/' + token)).status, 410);
+  const log = await admin.get('/api/admin/data');
+  assert.ok(log.data.deletions.some((d) => /pupil records/.test(d.summary)));
+  assert.ok(!JSON.stringify(log.data.deletions).includes('Mia'), 'deletion log has no names');
+});
+
+test('encrypted backups can only be read with the server key', () => {
+  const file = backup(app);
+  const raw = fs.readFileSync(file);
+  assert.ok(!raw.includes(Buffer.from('ann@school.lu')));
+  const out = path.join(dataDir, 'restored.sqlite');
+  decryptBackup(app.cfg, file, out);
+  const db = new DatabaseSync(out);
+  assert.equal(db.prepare("SELECT email FROM users WHERE role = 'admin'").get().email, 'ann@school.lu');
+  db.close();
+});
+
+test('demo sessions are separate and save nothing to the real database', async () => {
+  const before = app.db.get('SELECT COUNT(*) AS n FROM users').n;
+  const d = new Client();
+  await d.post('/api/demo/start', { role: 'teacher' });
+  const me = await d.get('/api/me');
+  assert.equal(me.data.demo, true);
+  const p = await d.post('/api/posts', { kind: 'text', body: 'demo', pupilId: 4 });
+  assert.equal(p.status, 200);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM users').n, before);
+  assert.equal((await d.post('/api/login', { email: 'x', password: 'y' })).data.error, 'not_available_in_demo');
+  await d.post('/api/demo/switch', { role: 'admin' });
+  const yr = await d.post('/api/admin/year-end/run', { confirm: 'YEAR END' });
+  assert.ok(yr.data.packs > 0);
+  await d.post('/api/logout');
+  assert.equal(app.demos.sessions.size, 0);
+});
+
+test('transparency endpoints and security headers', async () => {
+  const c = new Client();
+  const wk = await c.get('/.well-known/dyson-nestbox.json');
+  assert.equal(wk.data.app, 'Dyson Nestbox');
+  assert.ok(wk.data.schools[0].name);
+  const st = await c.get('/api/public/stores');
+  assert.ok(st.data.never.includes('date_of_birth'));
+  const res = await fetch(base + '/');
+  assert.match(res.headers.get('content-security-policy'), /default-src 'self'/);
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal((await c.get('/files/abc')).status, 401);
+});
+
+test('JPEG stripper keeps the image and drops EXIF', () => {
+  const out = stripJpeg(tinyJpegWithExif());
+  assert.ok(!out.includes(Buffer.from('Exif')));
+  assert.equal(out.readUInt16BE(0), 0xffd8);
+});
+
+test('OIDC ID tokens are checked for signature, issuer, audience, expiry and nonce', async () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256' };
+  const fakeApp = { fetch: async () => ({ ok: true, json: async () => ({ keys: [jwk] }) }) };
+  const sign = (claims, key = privateKey) => {
+    const h = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'k1' })).toString('base64url');
+    const p = Buffer.from(JSON.stringify(claims)).toString('base64url');
+    const s = crypto.sign('RSA-SHA256', Buffer.from(h + '.' + p), key).toString('base64url');
+    return `${h}.${p}.${s}`;
+  };
+  const opts = { jwksUri: 'https://example/jwks-' + Date.now(), issuer: 'https://accounts.google.com', audience: 'client-1', nonce: 'n1' };
+  const good = { iss: opts.issuer, aud: 'client-1', exp: Math.floor(Date.now() / 1000) + 300, nonce: 'n1', email: 'tom@school.lu', hd: 'school.lu', email_verified: true };
+  const claims = await verifyIdToken(fakeApp, sign(good), opts);
+  assert.equal(claims.email, 'tom@school.lu');
+  await assert.rejects(verifyIdToken(fakeApp, sign({ ...good, aud: 'other' }), opts), /bad_audience/);
+  await assert.rejects(verifyIdToken(fakeApp, sign({ ...good, nonce: 'x' }), opts), /bad_nonce/);
+  await assert.rejects(verifyIdToken(fakeApp, sign({ ...good, exp: 1 }), opts), /expired/);
+  const other = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+  await assert.rejects(verifyIdToken(fakeApp, sign(good, other), opts), /bad_signature/);
+});
+
+test('SMTP client talks to a mail server with AUTH and dot-stuffing', async () => {
+  const received = [];
+  const srv = net.createServer((sock) => {
+    let data = false, buf = '';
+    sock.write('220 test ESMTP\r\n');
+    sock.on('data', (d) => {
+      buf += d.toString();
+      let i;
+      while ((i = buf.indexOf('\r\n')) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (data) { if (line === '.') { data = false; sock.write('250 queued\r\n'); } else received.push(line); continue; }
+        if (/^EHLO/.test(line)) sock.write('250-test\r\n250 AUTH PLAIN\r\n');
+        else if (/^AUTH PLAIN/.test(line)) { received.push(Buffer.from(line.split(' ')[2], 'base64').toString()); sock.write('235 ok\r\n'); }
+        else if (/^(MAIL|RCPT)/.test(line)) sock.write('250 ok\r\n');
+        else if (line === 'DATA') { data = true; sock.write('354 go\r\n'); }
+        else if (line === 'QUIT') { sock.write('221 bye\r\n'); sock.end(); }
+      }
+    });
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const m = new Mailer({ dataDir, smtp: { host: '127.0.0.1', port: srv.address().port, secure: 'none', user: 'u', pass: 'p', from: 'Nestbox <n@x.lu>' }, mailFrom: 'n@x.lu' });
+  await m.send({ to: 'pat@home.lu', subject: 'Moien – Test', text: 'line\n.starts with dot', html: '<p>x</p>' });
+  srv.close();
+  assert.ok(received.includes('\0u\0p'), 'AUTH PLAIN credentials sent');
+  assert.ok(received.some((l) => /^Subject: =\?UTF-8\?B\?/.test(l)), 'subject encoded');
+  const mime = buildMime({ from: 'a@b.lu', to: 'c@d.lu', subject: 'x', text: 'y', html: 'z' });
+  assert.match(mime, /multipart\/alternative/);
+});
+
+test('platform owner can be created in multi-school mode', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-multi-'));
+  const a2 = createApp(loadConfig({ dataDir: dir, baseUrl: 'http://localhost', jobsEnabled: false, multiSchool: true, demoEnabled: false }));
+  a2.db.meta('setup_token_hash', sha256('m'));
+  const s2 = http.createServer(a2.handle);
+  await new Promise((r) => s2.listen(0, '127.0.0.1', r));
+  const b2 = `http://127.0.0.1:${s2.address().port}`;
+  const old = base; base = b2;
+  const c = new Client();
+  assert.equal((await c.post('/api/setup', { setupToken: 'm', firstName: 'Paula', email: 'paula@host.eu', password: 'platform password' })).status, 200);
+  const sec = (await c.post('/api/me/totp/setup')).data.secret;
+  await c.post('/api/me/totp/enable', { code: totpCode(sec) });
+  const sch = await c.post('/api/platform/schools', { name: 'School A', adminFirstName: 'Al', adminEmail: 'al@a.lu' });
+  assert.equal(sch.status, 200);
+  assert.equal((await c.get('/api/platform/schools')).data.schools.length, 1);
+  base = old;
+  s2.close(); a2.db.close(); fs.rmSync(dir, { recursive: true, force: true });
+});
+
+
+function pngWithText(text) {
+  const crcTable = [];
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; }
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcTable[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(1, 0); ihdr.writeUInt32BE(1, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr),
+    chunk('tEXt', Buffer.from('Comment\0' + text)), chunk('IDAT', zlib.deflateSync(Buffer.from([0, 255, 0, 0]))), chunk('IEND', Buffer.alloc(0))]);
+}
+
+test('a database from 0.1.0 gets the new columns when the server starts', () => {
+  const file = path.join(dataDir, 'old.sqlite');
+  const old = new DatabaseSync(file);
+  old.exec("CREATE TABLE schools (id INTEGER PRIMARY KEY, name TEXT NOT NULL, slug TEXT UNIQUE NOT NULL); INSERT INTO schools(name, slug) VALUES ('Old School', 'old');");
+  old.close();
+  const db = new Db(file);
+  const cols = db.all('PRAGMA table_info(schools)').map((c) => c.name);
+  assert.ok(cols.includes('theme') && cols.includes('logo'));
+  assert.equal(db.get('SELECT name, theme FROM schools').name, 'Old School');
+  db.close();
+  new Db(file).close(); // running again changes nothing
+});
+
+test('every colour preset is readable, and dark backgrounds are refused', () => {
+  for (const p of PRESETS) {
+    const { theme, error } = checkTheme(p);
+    assert.ok(theme, `${p.id}: ${error}`);
+    const v = themeVars(theme);
+    assert.ok(contrast(v['--on-wood'], v['--wood']) >= 4.5, `${p.id} button text`);
+    assert.ok(contrast(v['--on-wood'], v['--wood-hover']) >= 4.5, `${p.id} hover text`);
+    assert.ok(contrast(v['--wood-dark'], v['--cream']) >= 4.5, `${p.id} links`);
+    assert.ok(contrast('#3B2414', v['--straw']) >= 4.5, `${p.id} highlight`);
+  }
+  // A very light main colour gets dark text automatically
+  const light = themeVars(checkTheme({ primary: '#FFD54F', background: '#FFFFFF', accent: '#FFD54F' }).theme);
+  assert.equal(light['--on-wood'], '#1A1A1A');
+  assert.equal(checkTheme({ primary: '#123456', background: '#222222', accent: '#FFFFFF' }).error, 'background_too_dark');
+  assert.equal(checkTheme({ primary: 'red', background: '#FFFFFF', accent: '#FFFFFF' }).error, 'bad_colour');
+});
+
+test('admins can set school colours and a logo; everyone sees them; metadata is removed', async () => {
+  const bad = await admin.put('/api/admin/branding/theme', { theme: { primary: '#1F5F8B', background: '#101010', accent: '#F2B134' } });
+  assert.equal(bad.data.error, 'background_too_dark');
+  assert.equal((await teacher.put('/api/admin/branding/theme', { theme: PRESETS[1] })).status, 403);
+  const ok = await admin.put('/api/admin/branding/theme', { theme: { primary: '#1f5f8b', background: '#EEF6FB', accent: '#F2B134' } });
+  assert.equal(ok.data.theme.primary, '#1F5F8B');
+
+  const png = pngWithText('GPS 49.61N 6.13E');
+  const notPng = await admin.req('POST', '/api/admin/branding/logo', undefined, { raw: tinyJpegWithExif(), headers: { 'Content-Type': 'application/octet-stream' } });
+  assert.equal(notPng.data.error, 'logo_bad_type');
+  const up = await admin.req('POST', '/api/admin/branding/logo', undefined, { raw: png, headers: { 'Content-Type': 'application/octet-stream' } });
+  assert.equal(up.status, 200);
+
+  const pub = await new Client().get('/api/public/school');
+  assert.equal(pub.data.school.theme.primary, '#1F5F8B');
+  assert.equal(pub.data.school.logoUrl, up.data.logoUrl);
+  const img = await new Client().get(up.data.logoUrl);
+  assert.equal(img.status, 200);
+  assert.equal(img.headers.get('content-type'), 'image/png');
+  assert.ok(!img.data.includes(Buffer.from('GPS')), 'text chunk removed');
+  assert.equal((await parent.get('/api/me')).data.school.theme.background, '#EEF6FB');
+
+  await admin.del('/api/admin/branding/logo');
+  assert.equal((await new Client().get('/api/public/school')).data.school.logoUrl, null);
+  assert.equal((await new Client().get(up.data.logoUrl)).status, 404);
+  await admin.put('/api/admin/branding/theme', { theme: null });
+  assert.equal((await new Client().get('/api/public/school')).data.school.theme, null);
+});
+
+test('the Help link uses DOCS_URL and ignores placeholder addresses', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-cfg-'));
+  assert.equal(loadConfig({ dataDir: d, docsUrl: 'https://codeberg.org/jdyson/dyson-nestbox/' }).docsUrl, 'https://codeberg.org/jdyson/dyson-nestbox');
+  assert.equal(loadConfig({ dataDir: d, docsUrl: 'https://codeberg.org/YOUR-ORG/dyson-nestbox' }).docsUrl, '');
+  assert.equal(loadConfig({ dataDir: d, docsUrl: 'javascript:alert(1)' }).docsUrl, '');
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+// ---- Spelling ----------------------------------------------------------------------
+import { spellingMatch } from '../server/routes/spelling.js';
+
+test('spelling answers: accents count, capitals only when the teacher says so', () => {
+  assert.ok(spellingMatch(' Because ', 'because'));
+  assert.ok(!spellingMatch('Because', 'because', true));
+  assert.ok(!spellingMatch('Addi', 'Äddi'));
+  assert.ok(spellingMatch('d’Schoul', "d'Schoul"));
+  assert.ok(spellingMatch('Äddi', 'Äddi'), 'decomposed accents are the same letter');
+});
+
+test('weekly spelling: teacher sets words, pupil plays and takes the test, marked on the server', async () => {
+  const cards = await teacher.get(`/api/classes/${classId}/cards`);
+  const leo = cards.data.cards.find((c) => c.id === otherPupilId);
+  const pupil = new Client();
+  app.limiter.map.clear();
+  assert.equal((await pupil.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leo.pictures })).status, 200);
+
+  assert.equal((await teacher.post('/api/spelling', { classId, title: 'Week 1', words: [{ word: 'x', audioFileId: 'nope' }] })).data.error, 'bad_file');
+  assert.equal((await teacher.post('/api/spelling', { classId, title: 'Empty', words: [{ word: '  ' }] })).data.error, 'no_words');
+  const made = await teacher.post('/api/spelling', { classId, title: 'Week 1', lang: 'lb', weekOf: '2026-11-30', testDate: '2026-12-04',
+    words: [{ word: 'because', sentence: 'I stayed in because it rained.' }, { word: 'Äddi' }, { word: "d'Schoul" }] });
+  assert.equal(made.status, 200);
+  const list = made.data.list;
+  assert.equal(list.words.length, 3);
+
+  const mine = await pupil.get('/api/spelling');
+  assert.equal(mine.data.lists[0].title, 'Week 1');
+  assert.equal((await pupil.put(`/api/spelling/${list.id}`, { title: 'hacked' })).status, 403);
+  // Families: only the parent of a pupil in the class sees the words
+  const fam = await otherParent.get(`/api/spelling?pupilId=${otherPupilId}`);
+  assert.deepEqual(fam.data.lists[0].words.map((w) => w.word), ['because', 'Äddi', "d'Schoul"]);
+  assert.equal((await parent.get(`/api/spelling?pupilId=${otherPupilId}`)).status, 404);
+
+  assert.equal((await pupil.post(`/api/spelling/${list.id}/attempt`, { mode: 'unscramble', score: 2, max: 3 })).status, 200);
+  assert.equal((await pupil.post(`/api/spelling/${list.id}/attempt`, { mode: 'cheat', score: 3 })).data.error, 'bad_mode');
+  const [w1, w2, w3] = list.words;
+  const test1 = await pupil.post(`/api/spelling/${list.id}/attempt`, { mode: 'test', score: 99, answers: [
+    { wordId: w1.id, typed: 'BECAUSE' }, { wordId: w2.id, typed: 'Addi' }, { wordId: w3.id, typed: 'd’Schoul' }] });
+  assert.equal(test1.data.score, 2, 'score comes from the server, not the pupil');
+  assert.equal(test1.data.max, 3);
+  assert.equal(test1.data.results.find((r) => r.wordId === w2.id).word, 'Äddi');
+
+  const res = await teacher.get(`/api/spelling/${list.id}/results`);
+  const row = res.data.pupils.find((p) => p.id === otherPupilId);
+  assert.deepEqual(row.best, { score: 2, max: 3 });
+  assert.equal(row.games, 1);
+  assert.deepEqual(res.data.hardest, [{ word: 'Äddi', missed: 1 }]);
+  assert.equal((await pupil.get(`/api/spelling/${list.id}/results`)).status, 403);
+
+  // Spelling results go into the Hatch pack data, then are deleted with the list
+  await teacher.del(`/api/spelling/${list.id}`);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM spelling_attempts WHERE list_id = ?', list.id).n, 0);
+});
+
+// ---- Times tables --------------------------------------------------------------------
+test('times tables: answers are checked on the server and only the fact, right/wrong and time are kept', () => {
+  assert.deepEqual(checkItem({ t: 7, f: 8, op: 'x', given: 56, ms: 2100 }, [7], 12), [7, 8, 0, 1, 2100]);
+  assert.deepEqual(checkItem({ t: 7, f: 8, op: 'd', given: 7, ms: 900 }, [7], 12)[3], 0, '56 ÷ 7 is 8, not 7');
+  assert.deepEqual(checkItem({ t: 3, f: 4, op: 'tf', shown: 12, given: true }, [3], 10)[3], 1);
+  assert.deepEqual(checkItem({ t: 3, f: 4, op: 'tf', shown: 13, given: true }, [3], 10)[3], 0);
+  assert.equal(checkItem({ t: 9, f: 2, op: 'x', given: 18 }, [3], 10), null, 'tables outside the set are refused');
+  assert.equal(checkItem({ t: 3, f: 12, op: 'x', given: 36 }, [3], 10), null, 'factors above the set limit are refused');
+  assert.equal(checkItem({ t: 3, f: 2, op: 'x', given: 6, ms: 0 }, [3], 10)[4], 200, 'times are kept within sensible limits');
+  const lv = masteryLevels([[3, 4, 0, 1, 1500], [4, 3, 0, 1, 1800], [3, 4, 0, 1, 2000], [6, 7, 0, 0, 5000], [7, 6, 0, 0, 5000], [2, 2, 0, 1, 8000]]);
+  assert.equal(lv['3x4'], 3, '3 × 4 and 4 × 3 are the same fact');
+  assert.equal(lv['6x7'], -1);
+  assert.equal(lv['2x2'], 1);
+  assert.equal(rankFor(0), 'egg'); assert.equal(rankFor(30), 'hen'); assert.equal(rankFor(55), 'golden');
+});
+
+test('times tables: teacher sets tables, pupil plays, teacher sees a heat map; families see only their child', async () => {
+  const cards = await teacher.get(`/api/classes/${classId}/cards`);
+  const leo = cards.data.cards.find((c) => c.id === otherPupilId);
+  const pupil = new Client();
+  app.limiter.map.clear();
+  assert.equal((await pupil.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leo.pictures })).status, 200);
+
+  assert.equal((await teacher.post('/api/times', { classId, title: 'None', tables: [0, 13] })).data.error, 'no_tables');
+  const made = await teacher.post('/api/times', { classId, title: '3 and 4', tables: [4, 3, 3], division: true, maxFactor: 10, weekOf: '2026-11-30' });
+  assert.equal(made.status, 200);
+  const set = made.data.set;
+  assert.deepEqual(set.tables, [3, 4]);
+  assert.equal(set.division, true);
+
+  const mine = await pupil.get('/api/times');
+  assert.equal(mine.data.sets[0].title, '3 and 4');
+  assert.equal(mine.data.me.rank, 'egg');
+  assert.equal((await pupil.put(`/api/times/${set.id}`, { title: 'hacked' })).status, 403);
+  assert.equal((await pupil.get(`/api/times/${set.id}/results`)).status, 403);
+  assert.equal((await otherParent.get(`/api/times?pupilId=${otherPupilId}`)).data.sets[0].title, '3 and 4');
+  assert.equal((await parent.get(`/api/times?pupilId=${otherPupilId}`)).status, 404);
+
+  assert.equal((await pupil.post('/api/times/attempt', { setId: set.id, game: 'cheat', items: [] })).data.error, 'bad_game');
+  assert.equal((await pupil.post('/api/times/attempt', { setId: set.id, game: 'sprint', items: [{ t: 9, f: 9, op: 'x', given: 81 }] })).data.error, 'no_answers');
+  const items = [];
+  for (let i = 0; i < 24; i++) items.push({ t: 3, f: (i % 10) + 1, op: 'x', given: 3 * ((i % 10) + 1), ms: 1500 });
+  items.push({ t: 4, f: 7, op: 'x', given: 27, ms: 4000 }, { t: 4, f: 7, op: 'd', given: 6, ms: 4000 });
+  const r1 = await pupil.post('/api/times/attempt', { setId: set.id, game: 'sprint', correct: 999, items });
+  assert.equal(r1.data.correct, 24, 'the score comes from the server');
+  assert.equal(r1.data.total, 26);
+  assert.equal(r1.data.bestStreak, 24);
+  assert.equal(r1.data.rate, 24);
+  assert.equal(r1.data.personalBest, true);
+  assert.equal(r1.data.rank, 'chicken');
+  const stored = JSON.parse(app.db.get('SELECT items FROM times_attempts WHERE pupil_id = ? ORDER BY id DESC', otherPupilId).items);
+  assert.deepEqual(stored.at(-1), [4, 7, 1, 0, 4000], 'typed answers are not kept');
+  // Free practice may use any table
+  assert.equal((await pupil.post('/api/times/attempt', { game: 'nest', tables: [12], items: [{ t: 12, f: 12, op: 'x', given: 144, ms: 3000 }] })).status, 200);
+
+  const me = await pupil.get('/api/times/me');
+  assert.equal(me.data.levels['3x3'], 3);
+  assert.equal(me.data.levels['4x7'], -1);
+  assert.equal(me.data.bestRate, 24);
+
+  const res = await teacher.get(`/api/times/${set.id}/results`);
+  const row = res.data.pupils.find((p) => p.id === otherPupilId);
+  assert.equal(row.games, 1);
+  assert.equal(row.accuracy, 92);
+  assert.deepEqual(res.data.cells['4x7'], { r: 0, w: 2 });
+  const ov = await teacher.get(`/api/times/class/${classId}`);
+  assert.equal(ov.data.pupils.find((p) => p.id === otherPupilId).games, 2);
+  assert.equal((await pupil.get(`/api/times/class/${classId}`)).status, 403);
+
+  await teacher.del(`/api/times/${set.id}`);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM times_attempts WHERE pupil_id = ? AND set_id IS NULL', otherPupilId).n, 2, 'results stay for the pupil until year end');
+});
+
+// ---- Practice apps -------------------------------------------------------------------
+test('bundled practice apps: served from this server, progress saved to the pupil, teachers see summaries', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-apps-'));
+  const appsDir = path.join(dir, 'apps');
+  fs.mkdirSync(path.join(appsDir, 'type'), { recursive: true });
+  fs.writeFileSync(path.join(appsDir, 'type', 'app.json'), JSON.stringify({ name: { en: 'Typing', lb: 'Tippen' }, icon: '⌨️', storageKeys: ['dft-'], summaryLabels: { wpm: 'Speed (WPM)' } }));
+  fs.writeFileSync(path.join(appsDir, 'type', 'index.html'), '<!doctype html><script>window.x=1</script><p>Typing</p>');
+  fs.mkdirSync(path.join(appsDir, 'broken'));
+  fs.mkdirSync(path.join(dir, 'apps-secret'));
+  fs.writeFileSync(path.join(dir, 'apps-secret', 'x.txt'), 'secret');
+  const a3 = createApp(loadConfig({ dataDir: path.join(dir, 'data'), appsDir, baseUrl: 'http://localhost', jobsEnabled: false, demoEnabled: true }));
+  const s3 = http.createServer(a3.handle);
+  await new Promise((r) => s3.listen(0, '127.0.0.1', r));
+  const old = base; base = `http://127.0.0.1:${s3.address().port}`;
+  try {
+    assert.deepEqual([...a3.practiceApps.keys()], ['type'], 'folders without app.json are ignored');
+    const page = await fetch(base + '/apps/type/index.html');
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get('content-security-policy'), /script-src 'self' 'unsafe-inline'.*frame-ancestors 'self'/);
+    assert.equal(page.headers.get('x-frame-options'), 'SAMEORIGIN');
+    assert.equal((await fetch(base + '/apps/%2e%2e/apps-secret/x.txt')).status, 404, 'cannot leave the apps folder');
+    assert.equal((await fetch(base + '/js/nestbox-bridge.js')).status, 200);
+
+    const d = new Client();
+    await d.post('/api/demo/start', { role: 'pupil' });
+    assert.equal((await d.get('/api/practice/apps')).data.apps[0].url, '/apps/type/index.html');
+    assert.equal((await d.get('/api/practice/type/progress')).data.state, null);
+    const big = 'x'.repeat(70 * 1024);
+    assert.equal((await d.put('/api/practice/type/progress', { state: big })).status, 413);
+    assert.equal((await d.put('/api/practice/type/progress', { state: { level: 4, keys: 'asdf' }, summary: { wpm: 21.456, level: 4, note: '<b>x</b>', nested: { no: 1 } } })).status, 200);
+    assert.deepEqual((await d.get('/api/practice/type/progress')).data.state, { level: 4, keys: 'asdf' });
+    assert.equal((await d.get('/api/practice/nope/progress')).status, 404);
+
+    await d.post('/api/demo/switch', { role: 'teacher' });
+    const cls = (await d.get('/api/classes/1')).data;
+    const view = await d.get(`/api/practice/type/class/${cls.class.id}`);
+    const mia = view.data.pupils.find((p) => p.name === 'Mia M.');
+    assert.deepEqual(mia.summary, { wpm: 21.46, level: 4, note: '<b>x</b>' }, 'only simple values are kept');
+    assert.equal((await d.put('/api/practice/type/progress', { state: {} })).status, 403, 'only pupils save progress');
+
+    await d.post('/api/demo/switch', { role: 'admin' });
+    const yr = await d.post('/api/admin/year-end/run', { confirm: 'YEAR END' });
+    assert.ok(yr.data.packs > 0);
+  } finally {
+    base = old;
+    s3.close(); a3.db.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the bundled typing and Luxembourgish apps are found, and only the Luxembourgish one may play lod.lu audio', async () => {
+  assert.ok(app.practiceApps.has('type') && app.practiceApps.has('luxembourgish'));
+  const lux = await fetch(base + '/apps/luxembourgish/index.html');
+  assert.equal(lux.status, 200);
+  assert.match(lux.headers.get('content-security-policy'), /media-src 'self' data: blob: https:\/\/lod\.lu;/);
+  const type = await fetch(base + '/apps/type/index.html');
+  assert.equal(type.status, 200);
+  assert.doesNotMatch(type.headers.get('content-security-policy'), /lod\.lu/);
+  const html = await lux.text();
+  assert.ok(!/fonts\.googleapis|dyson-fereday\.ovh/.test(html), 'nothing loaded from other companies');
+  assert.equal((await fetch(base + '/apps/type/video/how-to-use.mp4', { method: 'HEAD' })).headers.get('content-type'), 'video/mp4');
+});

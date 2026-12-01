@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dyson Nestbox logo: a black hen sitting in a wooden nest box beside an egg">
+  <title>Dyson Nestbox</title>
+  <!-- background tile -->
+  <rect width="512" height="512" rx="112" fill="#FFF4DE"/>
+  <!-- ground shadow -->
+  <ellipse cx="256" cy="444" rx="178" ry="16" fill="#EAD9B8"/>
+  <!-- nest box: back wall and roof -->
+  <rect x="104" y="196" width="304" height="240" rx="18" fill="#7E4828"/>
+  <polygon points="78,214 256,104 434,214" fill="#5C3219" stroke="#5C3219" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="122" y="214" width="268" height="120" rx="10" fill="#5A2F17"/>
+  <!-- hen: tail -->
+  <path d="M330 292 C 352 236, 380 214, 404 206 C 398 236, 392 262, 372 300 Z" fill="#1C1C1C"/>
+  <path d="M338 296 C 360 252, 384 240, 396 236" fill="none" stroke="#3A3A3A" stroke-width="6" stroke-linecap="round"/>
+  <!-- hen: body -->
+  <ellipse cx="254" cy="306" rx="112" ry="70" fill="#1C1C1C"/>
+  <!-- hen: wing -->
+  <path d="M232 292 C 262 266, 318 270, 336 300 C 306 296, 270 304, 240 318 Z" fill="#333333"/>
+  <!-- hen: comb -->
+  <circle cx="150" cy="190" r="15" fill="#D7263D"/>
+  <circle cx="172" cy="182" r="17" fill="#D7263D"/>
+  <circle cx="195" cy="192" r="14" fill="#D7263D"/>
+  <!-- hen: head -->
+  <circle cx="170" cy="234" r="46" fill="#1C1C1C"/>
+  <!-- hen: beak and wattle -->
+  <polygon points="126,226 94,240 126,254" fill="#F4A300" stroke="#F4A300" stroke-width="6" stroke-linejoin="round"/>
+  <ellipse cx="132" cy="268" rx="10" ry="15" fill="#D7263D"/>
+  <!-- hen: eye -->
+  <circle cx="160" cy="226" r="10" fill="#FFFFFF"/>
+  <circle cx="157" cy="227" r="5" fill="#1C1C1C"/>
+  <!-- straw along the lip -->
+  <path d="M110 336 q 18 -22 36 0 q 18 -22 36 0 q 18 -22 36 0 q 18 -22 36 0 q 18 -22 36 0 q 18 -22 36 0 q 18 -22 36 0 q 18 -22 36 0 v 12 h -288 z" fill="#E9BE4F"/>
+  <!-- nest box front panel with planks -->
+  <rect x="104" y="340" width="304" height="96" rx="14" fill="#B8743F"/>
+  <path d="M112 372 H400 M112 404 H400" stroke="#9A5E31" stroke-width="5" stroke-linecap="round"/>
+  <!-- egg -->
+  <ellipse cx="404" cy="404" rx="32" ry="40" fill="#FFFDF6" stroke="#E2CFA8" stroke-width="5"/>
+  <ellipse cx="394" cy="390" rx="7" ry="11" fill="#FFFFFF"/>
+</svg>

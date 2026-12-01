@@ -1,0 +1,449 @@
+// Shared screens and components: post cards, adding work, quiz player, video player,
+// messages, settings and reporting a concern.
+// SPDX-License-Identifier: EUPL-1.2
+import {
+  h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
+  upload, LANGS, setLang, personalInfoWarning, query,
+} from '../core.js';
+import { practiceApps, clearPracticeStorage } from './practice.js';
+import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft, clearDrafts } from '../media.js';
+import { qrSvg } from '../qr.js';
+import { refreshMe } from './public.js';
+
+export const isStaffRole = (r) => ['admin', 'teacher', 'support', 'specialist'].includes(r);
+
+// ---- Media --------------------------------------------------------------------
+export function mediaEl(f) {
+  if (f.processing) return h('div', { class: 'notice small' }, '⏳ ', t('Getting this ready… refresh in a minute.'));
+  if (f.mime.startsWith('image/')) return h('img', { src: f.url, alt: '', loading: 'lazy', class: 'post-img' });
+  if (f.mime.startsWith('audio/') || (f.mime === 'video/webm' && f.kind === 'audio')) return h('audio', { src: f.url, controls: true, preload: 'none' });
+  if (f.mime.startsWith('video/')) return safeVideo(f.url);
+  return h('a', { href: f.url + '?download=1', class: 'btn ghost small' }, '📄 ', f.name || t('Open file'));
+}
+
+// A video player with no autoplay, no suggestions and no picture-in-picture.
+// When the video ends it offers a way back, never another video.
+export function safeVideo(url, { onBack } = {}) {
+  const v = h('video', { src: url, controls: true, preload: 'metadata', playsinline: true, disablepictureinpicture: true, disableremoteplayback: true, controlslist: 'nodownload noplaybackrate noremoteplayback', class: 'safe-video' });
+  const end = h('div', { class: 'video-end hidden' },
+    h('p', null, '🐣 ', t('Well done! That is the end of the video.')),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => { end.classList.add('hidden'); v.currentTime = 0; v.play(); } }, '↺ ', t('Watch again')),
+      onBack ? h('button', { class: 'btn primary', type: 'button', onclick: onBack }, t('Back to my tasks')) : null));
+  v.addEventListener('ended', () => end.classList.remove('hidden'));
+  v.addEventListener('contextmenu', (e) => e.preventDefault());
+  return h('div', { class: 'video-wrap' }, v, end);
+}
+
+const STATUS = () => ({ pending: t('Waiting for teacher'), approved: t('In the nest'), returned: t('Sent back to improve') });
+
+export function postCard(p, { onChange, showPupil = true, staff = false, parent = false } = {}) {
+  const card = h('article', { class: `card post status-${p.status}` });
+  const fb = h('div', { class: 'feedback-list' }, p.feedback.map((f) => h('div', { class: 'feedback' },
+    f.sticker ? h('span', { class: 'sticker' }, f.sticker) : null,
+    h('div', null, f.body ? h('p', null, f.body) : null, f.audio ? h('audio', { src: f.audio, controls: true, preload: 'none' }) : null,
+      h('div', { class: 'small muted' }, f.from, ' · ', fmtTime(f.at))))));
+  card.append(
+    h('div', { class: 'post-head' },
+      showPupil ? h('span', { class: 'who' }, h('span', { class: 'avatar' }, p.pupil.avatar), ' ', p.pupil.name) : null,
+      h('span', { class: 'small muted' }, fmtTime(p.createdAt)),
+      p.kind === 'home' ? h('span', { class: 'tag' }, '🏠 ', t('From home')) : null,
+      p.staffOnly ? h('span', { class: 'tag' }, '🔒 ', t('Staff only')) : null,
+      !parent ? h('span', { class: `tag st-${p.status}` }, STATUS()[p.status]) : null),
+    p.assignment ? h('div', { class: 'small task-label' }, '📝 ', p.assignment) : null,
+    p.body ? h('p', { class: 'post-body' }, p.body) : null,
+    h('div', { class: 'post-media' }, p.files.map(mediaEl)),
+    fb);
+  if (staff) card.append(staffActions(p, onChange));
+  if (parent || staff) {
+    card.append(h('div', { class: 'row end small-gap' }, h('button', { class: 'linklike small', type: 'button', onclick: () => reportConcern({ pupilId: p.pupil.id, postId: p.id }) }, '⚑ ', t('Report a concern'))));
+  }
+  return card;
+}
+
+const STICKERS = ['⭐', '🌟', '👏', '💡', '❤️', '🐣', '🏆', '🎨', '📚', '👍'];
+function staffActions(p, onChange) {
+  const wrap = h('div', { class: 'stack small-gap staff-actions' });
+  const row = h('div', { class: 'row wrap' });
+  if (p.status !== 'approved') {
+    const a = h('button', { class: 'btn primary', type: 'button' }, '✓ ', t('Approve'));
+    a.addEventListener('click', busy(a, async () => { await post(`/api/posts/${p.id}/approve`); toast(t('Approved – families can now see it.')); onChange?.(); }));
+    row.append(a);
+  }
+  if (p.status === 'pending') {
+    const r = h('button', { class: 'btn ghost', type: 'button' }, '↩ ', t('Send back'));
+    r.addEventListener('click', () => {
+      const note = h('textarea', { rows: 3, placeholder: t('What should they improve?') });
+      const b = h('button', { class: 'btn primary', type: 'button' }, t('Send back'));
+      const close = modal(t('Send back to improve'), [field(t('Note for the pupil (optional)'), note), b]);
+      b.addEventListener('click', busy(b, async () => { await post(`/api/posts/${p.id}/return`, { note: note.value }); close(); onChange?.(); }));
+    });
+    row.append(r);
+  }
+  const fbBtn = h('button', { class: 'btn ghost', type: 'button' }, '💬 ', t('Feedback'));
+  fbBtn.addEventListener('click', () => feedbackDialog(p, onChange));
+  row.append(fbBtn);
+  const more = h('button', { class: 'btn ghost', type: 'button' }, p.staffOnly ? '🔓 ' + t('Show to family') : '🔒 ' + t('Staff only'));
+  more.addEventListener('click', busy(more, async () => { await api('PATCH', `/api/posts/${p.id}`, { staffOnly: !p.staffOnly }); onChange?.(); }));
+  const del = h('button', { class: 'btn ghost danger-text', type: 'button' }, '🗑 ', t('Delete'));
+  del.addEventListener('click', async () => { if (await confirmBox(t('Delete this work for good?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/posts/${p.id}`); onChange?.(); } });
+  row.append(more, del);
+  wrap.append(row);
+  return wrap;
+}
+
+function feedbackDialog(p, onChange) {
+  let sticker = '';
+  const text = h('textarea', { rows: 3, placeholder: t('Write a comment') });
+  const stickers = h('div', { class: 'row wrap' }, STICKERS.map((s) => {
+    const b = h('button', { class: 'sticker-btn', type: 'button' }, s);
+    b.addEventListener('click', () => { sticker = sticker === s ? '' : s; [...stickers.children].forEach((x) => x.classList.toggle('on', x.textContent === sticker)); });
+    return b;
+  }));
+  const rec = audioRecorder({ maxSeconds: 120 });
+  const send = h('button', { class: 'btn primary', type: 'button' }, t('Send feedback'));
+  const close = modal(t('Feedback'), [h('p', { class: 'small muted' }, t('Sticker')), stickers, field(t('Comment'), text), h('p', { class: 'small muted' }, t('Or record your voice')), rec.el, send]);
+  send.addEventListener('click', busy(send, async () => {
+    rec.stop();
+    let audioFileId;
+    const blob = rec.getBlob();
+    if (blob) audioFileId = (await upload('feedback_audio', blob, 'feedback')).id;
+    await post(`/api/posts/${p.id}/feedback`, { body: text.value, sticker, audioFileId });
+    close(); toast(t('Feedback sent.')); onChange?.();
+  }));
+}
+
+// ---- Adding work (pupils, staff on behalf of a pupil, parents from home) -----------
+const KIND_INFO = () => [
+  { kind: 'photo', icon: '📷', label: t('Photo') },
+  { kind: 'drawing', icon: '🎨', label: t('Drawing') },
+  { kind: 'audio', icon: '🎤', label: t('Voice') },
+  { kind: 'video', icon: '🎬', label: t('Video') },
+  { kind: 'text', icon: '✏️', label: t('Writing') },
+  { kind: 'file', icon: '📄', label: t('File') },
+];
+export function addWork(main, { assignmentId = null, pupilId = null, onDone, title } = {}) {
+  const area = h('div', { class: 'stack' });
+  const chooser = () => {
+    area.replaceChildren(
+      h('h1', null, title || t('Add to my nest')),
+      h('div', { class: 'kind-grid' }, KIND_INFO().map((k) => h('button', { class: 'kind-btn', type: 'button', onclick: () => capture(k) }, h('span', { class: 'kind-icon' }, k.icon), h('span', null, k.label)))));
+  };
+  const capture = async (k) => {
+    const caption = h('textarea', { rows: k.kind === 'text' ? 6 : 2, placeholder: k.kind === 'text' ? t('Write here…') : t('Say something about your work (optional)'), maxlength: 5000 });
+    const prog = progressBar();
+    prog.el.classList.add('hidden');
+    let getBlob = null, preview = null, purpose = null, name = '';
+    if (k.kind === 'photo') {
+      const f = await pickFile('image/*', 'environment');
+      if (!f) return;
+      const blob = await imageToJpeg(f);
+      getBlob = async () => blob; purpose = 'post_photo'; name = 'photo.jpg';
+      preview = h('img', { src: URL.createObjectURL(blob), class: 'post-img', alt: '' });
+    } else if (k.kind === 'video') {
+      const f = await pickFile('video/*', 'environment');
+      if (!f) return;
+      if (f.size > 300 * 1024 * 1024) { toast(errorText({ code: 'too_large' }), 'error'); return; }
+      getBlob = async () => f; purpose = 'post_video'; name = 'video';
+      preview = h('video', { src: URL.createObjectURL(f), controls: true, playsinline: true, class: 'safe-video' });
+    } else if (k.kind === 'file') {
+      const f = await pickFile('application/pdf,image/*');
+      if (!f) return;
+      if (f.type.startsWith('image/')) { const blob = await imageToJpeg(f); getBlob = async () => blob; name = 'image.jpg'; } else { getBlob = async () => f; name = f.name; }
+      purpose = 'post_file';
+      preview = h('p', null, '📄 ', f.name);
+    } else if (k.kind === 'drawing') {
+      const pad = drawingPad();
+      getBlob = () => pad.toBlob(); purpose = 'post_drawing'; name = 'drawing.png';
+      preview = pad.el;
+    } else if (k.kind === 'audio') {
+      const rec = audioRecorder();
+      getBlob = async () => { rec.stop(); await new Promise((r) => setTimeout(r, 300)); return rec.getBlob(); }; purpose = 'post_audio'; name = 'voice';
+      preview = rec.el;
+    }
+    const send = h('button', { class: 'btn primary big', type: 'button' }, '🥚 ', t('Put it in my nest'));
+    area.replaceChildren(
+      h('button', { class: 'btn ghost', type: 'button', onclick: chooser }, '← ', t('Back')),
+      h('h1', null, k.icon, ' ', k.label), preview, field(k.kind === 'text' ? t('Your writing') : t('Caption'), caption), prog.el, send);
+    send.addEventListener('click', busy(send, async () => {
+      const warn = personalInfoWarning(caption.value);
+      if (warn && !(await confirmBox(warn + ' ' + t('Post anyway?'), { ok: t('Post anyway'), cancel: t('Change it') }))) return;
+      const blob = getBlob ? await getBlob() : null;
+      if (getBlob && !blob) { toast(t('Nothing recorded yet.'), 'error'); return; }
+      if (!blob && !caption.value.trim()) { toast(t('Please write something first.'), 'error'); return; }
+      const body = { kind: k.kind, body: caption.value, assignmentId, pupilId };
+      try {
+        const fileIds = [];
+        if (blob) { prog.el.classList.remove('hidden'); fileIds.push((await upload(purpose, blob, name, prog.set)).id); }
+        const r = await post('/api/posts', { ...body, fileIds });
+        celebrate(r.post.status);
+        onDone?.(r.post);
+      } catch (e) {
+        if (e.code === 'offline' && state.me?.user) {
+          await saveDraft({ userId: state.me.user.id, post: body, files: blob ? [{ purpose, blob, name }] : [] });
+          toast(t('You are offline. Your work is saved on this device and will be sent when you are back online.'));
+          onDone?.(null);
+          return;
+        }
+        throw e;
+      }
+    }));
+  };
+  chooser();
+  main.append(area);
+}
+function celebrate(status) {
+  const msg = status === 'approved' ? t('Your work is in your nest!') : t('Sent! Your teacher will look at it soon.');
+  const box = h('div', { class: 'celebrate', role: 'status' }, h('div', { class: 'egg' }, '🥚'), h('p', null, msg));
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 2600);
+}
+
+// ---- Quiz player (pupils) -------------------------------------------------------
+export async function quizPlayer(main, id) {
+  const { quiz } = await get(`/api/quizzes/${id}`);
+  if (!quiz.attemptsLeft) {
+    main.append(h('div', { class: 'card stack center' }, h('h1', null, quiz.title), h('p', null, t('No tries left for this quiz.')), h('a', { class: 'btn primary', href: '#/quizzes' }, t('Back'))));
+    return;
+  }
+  const answers = quiz.questions.map(() => null);
+  const voice = {};
+  let i = 0;
+  const area = h('div', { class: 'stack quiz' });
+  const show = () => {
+    const q = quiz.questions[i];
+    const body = h('div', { class: 'stack' });
+    const setA = (v) => { answers[i] = v; };
+    if (q.type === 'choice') body.append(h('div', { class: 'choice-grid' }, q.options.map((o, oi) => {
+      const b = h('button', { class: 'choice' + (answers[i] === oi ? ' on' : ''), type: 'button' }, o);
+      b.addEventListener('click', () => { setA(oi); [...b.parentNode.children].forEach((x) => x.classList.remove('on')); b.classList.add('on'); });
+      return b;
+    })));
+    if (q.type === 'multi') body.append(h('p', { class: 'small muted' }, t('Choose all the right answers.')), h('div', { class: 'choice-grid' }, q.options.map((o, oi) => {
+      const b = h('button', { class: 'choice' + ((answers[i] || []).includes(oi) ? ' on' : ''), type: 'button' }, o);
+      b.addEventListener('click', () => { const cur = new Set(answers[i] || []); cur.has(oi) ? cur.delete(oi) : cur.add(oi); setA([...cur]); b.classList.toggle('on'); });
+      return b;
+    })));
+    if (q.type === 'truefalse') body.append(h('div', { class: 'choice-grid' }, [[true, '👍 ' + t('True')], [false, '👎 ' + t('False')]].map(([v, label]) => {
+      const b = h('button', { class: 'choice' + (answers[i] === v ? ' on' : ''), type: 'button' }, label);
+      b.addEventListener('click', () => { setA(v); [...b.parentNode.children].forEach((x) => x.classList.remove('on')); b.classList.add('on'); });
+      return b;
+    })));
+    if (q.type === 'short') {
+      const inp = h('input', { class: 'big-input', value: answers[i] || '', autocomplete: 'off', autocapitalize: 'off' });
+      inp.addEventListener('input', () => setA(inp.value));
+      body.append(inp, h('div', { class: 'row wrap' }, ['ë', 'é', 'ä', 'è', 'ü', 'ö', 'ç'].map((c) => h('button', { class: 'chip', type: 'button', onclick: () => { inp.value += c; setA(inp.value); inp.focus(); } }, c))));
+    }
+    if (q.type === 'order') {
+      const items = answers[i] ? answers[i].map((idv) => q.items.find((x) => x.id === idv)) : [...q.items];
+      setA(items.map((x) => x.id));
+      const list = h('ol', { class: 'order-list' });
+      const paint = () => list.replaceChildren(...items.map((it, k) => h('li', null, h('span', null, it.text),
+        h('span', null, h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Move up'), disabled: k === 0, onclick: () => { [items[k - 1], items[k]] = [items[k], items[k - 1]]; setA(items.map((x) => x.id)); paint(); } }, '▲'),
+          h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Move down'), disabled: k === items.length - 1, onclick: () => { [items[k + 1], items[k]] = [items[k], items[k + 1]]; setA(items.map((x) => x.id)); paint(); } }, '▼')))));
+      paint();
+      body.append(list);
+    }
+    if (q.type === 'match') {
+      const chosen = answers[i] ? [...answers[i]] : q.left.map(() => '');
+      setA(chosen);
+      body.append(h('div', { class: 'stack small-gap' }, q.left.map((l, li) => {
+        const sel = h('select', { class: 'big-select' }, h('option', { value: '' }, '…'), q.right.map((r) => h('option', { value: r.id, selected: chosen[li] === r.id }, r.text)));
+        sel.addEventListener('change', () => { chosen[li] = sel.value; setA([...chosen]); });
+        return h('div', { class: 'match-row' }, h('strong', null, l), ' → ', sel);
+      })));
+    }
+    if (q.type === 'voice') {
+      const rec = audioRecorder({ maxSeconds: 120 });
+      body.append(rec.el);
+      voice[i] = rec;
+    }
+    const last = i === quiz.questions.length - 1;
+    const next = h('button', { class: 'btn primary big', type: 'button' }, last ? t('Finish') : t('Next') + ' →');
+    next.addEventListener('click', busy(next, async () => {
+      if (!last) { i++; show(); return; }
+      const voiceFiles = {};
+      for (const [qi, rec] of Object.entries(voice)) {
+        rec.stop(); await new Promise((r) => setTimeout(r, 300));
+        const b = rec.getBlob();
+        if (b) voiceFiles[qi] = (await upload('quiz_voice', b, 'answer')).id;
+      }
+      const res = await post(`/api/quizzes/${id}/attempt`, { answers, voiceFiles });
+      area.replaceChildren(h('div', { class: 'card stack center' },
+        h('div', { class: 'big-emoji' }, res.max && res.score === res.max ? '🏆' : res.score >= res.max / 2 ? '🌟' : '🐣'),
+        h('h1', null, t('You got {s} out of {m}!', { s: res.score, m: res.max })),
+        h('div', { class: 'row wrap center' }, res.results.map((r, k) => h('span', { class: 'chip' }, `${k + 1}: ${r === null ? '🎤' : r ? '✅' : '❌'}`))),
+        res.attemptsLeft ? h('button', { class: 'btn ghost', type: 'button', onclick: () => go(`/quiz/${id}?again=${Date.now()}`) }, '↺ ', t('Try again')) : null,
+        h('a', { class: 'btn primary', href: '#/quizzes' }, t('Back to quizzes'))));
+    }));
+    area.replaceChildren(
+      h('div', { class: 'quiz-top' }, h('strong', null, quiz.title), h('span', { class: 'muted' }, `${i + 1} / ${quiz.questions.length}`)),
+      h('div', { class: 'card stack' }, h('h2', { class: 'quiz-prompt' }, q.prompt), body),
+      h('div', { class: 'row between' }, i > 0 ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { i--; show(); } }, '← ', t('Back')) : h('span'), next));
+  };
+  show();
+  main.append(area);
+}
+
+// ---- Messages (parents and staff) ----------------------------------------------
+export async function messagesList(main) {
+  const me = state.me.user;
+  const { threads } = await get('/api/threads' + (me.role === 'admin' && query().all ? '?all=1' : ''));
+  const newBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => newMessage() }, '✉️ ', t('New message'));
+  main.append(
+    h('div', { class: 'row between' }, h('h1', null, t('Messages')), newBtn),
+    isStaffRole(me.role) ? h('p', { class: 'small muted' }, t('Parents are asked to expect replies during school hours. You are not notified during quiet hours.')) : h('p', { class: 'small muted' }, t('Teachers usually reply during school hours.')),
+    me.role === 'admin' ? h('p', { class: 'small' }, query().all ? h('a', { href: '#/messages' }, t('Show only my messages')) : h('a', { href: '#/messages?all=1' }, t('Show all school messages (read-only, logged)'))) : null,
+    threads.length ? h('div', { class: 'list' }, threads.map((th) => h('a', { class: 'list-item' + (th.unread ? ' unread' : ''), href: `#/messages/${th.id}` },
+      h('span', { class: 'avatar' }, th.pupilAvatar),
+      h('div', { class: 'grow' }, h('strong', null, me.role === 'parent' ? th.staff : th.parent), h('div', { class: 'small muted' }, t('About {name}', { name: th.pupil }), th.subject ? ' · ' + th.subject : ''),
+        th.last ? h('div', { class: 'small' }, (th.last.mine ? t('You') + ': ' : '') + th.last.body) : null),
+      h('div', { class: 'small muted' }, th.last ? fmtTime(th.last.at) : '', th.unread ? h('span', { class: 'badge' }, th.unread) : null))))
+      : h('div', { class: 'empty' }, t('No messages yet.')));
+}
+
+async function newMessage() {
+  const me = state.me.user;
+  const c = await get('/api/messaging/contacts');
+  const form = h('form', { class: 'stack' });
+  const send = h('button', { class: 'btn primary', type: 'submit' }, t('Send'));
+  const body = h('textarea', { name: 'body', rows: 5, required: true, maxlength: 5000 });
+  const subject = h('input', { name: 'subject', maxlength: 200 });
+  if (me.role === 'parent') {
+    const child = h('select', { name: 'pupilId' }, c.children.map((k) => h('option', { value: k.id }, k.name)));
+    const staffSel = h('select', { name: 'staffId' });
+    const fill = () => { const k = c.children.find((x) => String(x.id) === child.value); staffSel.replaceChildren(...(k?.staff || []).map((s) => h('option', { value: s.id }, s.name))); };
+    child.addEventListener('change', fill); fill();
+    form.append(field(t('Child'), child), field(t('To'), staffSel));
+  } else {
+    const pupil = h('select', { name: 'pupilId' }, c.pupils.map((p) => h('option', { value: p.id }, p.name)));
+    const parentSel = h('select', { name: 'parentId' });
+    const fill = () => { const p = c.pupils.find((x) => String(x.id) === pupil.value); parentSel.replaceChildren(...(p?.parents || []).map((s) => h('option', { value: s.id }, s.name))); };
+    pupil.addEventListener('change', fill); fill();
+    form.append(field(t('About'), pupil), field(t('To'), parentSel));
+  }
+  form.append(field(t('Subject'), subject), field(t('Message'), body), send);
+  const close = modal(t('New message'), form);
+  form.addEventListener('submit', busy(send, async () => {
+    const r = await post('/api/threads', formData(form));
+    close(); go(`/messages/${r.id}`);
+  }));
+}
+
+export async function messageThread(main, { id }) {
+  const d = await get(`/api/threads/${id}`);
+  const list = h('div', { class: 'chat' }, d.messages.map((m) => h('div', { class: 'bubble' + (m.mine ? ' mine' : '') }, h('div', { class: 'small muted' }, m.from, ' · ', fmtTime(m.at)), h('p', null, m.body))));
+  const input = h('textarea', { rows: 3, maxlength: 5000, placeholder: t('Write a reply…'), 'aria-label': t('Reply') });
+  const send = h('button', { class: 'btn primary', type: 'button' }, t('Send'));
+  send.addEventListener('click', busy(send, async () => {
+    if (!input.value.trim()) return;
+    await post(`/api/threads/${id}/messages`, { body: input.value });
+    go(`/messages/${id}?t=${Date.now()}`);
+  }));
+  main.append(
+    h('a', { href: '#/messages', class: 'btn ghost' }, '← ', t('Messages')),
+    h('h1', null, state.me.user.role === 'parent' ? d.thread.staff : d.thread.parent),
+    h('p', { class: 'muted' }, t('About {name}', { name: d.thread.pupil }), d.thread.subject ? ' · ' + d.thread.subject : ''),
+    list,
+    d.readOnly ? h('p', { class: 'notice' }, t('You are viewing this conversation as an admin. Your view is logged.')) : h('div', { class: 'stack small-gap' }, input, h('div', { class: 'row end' }, send)));
+  list.lastChild?.scrollIntoView?.({ block: 'end' });
+}
+
+export async function announcements(main) {
+  const me = state.me.user;
+  const { announcements: list } = await get('/api/announcements');
+  main.append(h('div', { class: 'row between' }, h('h1', null, t('News')),
+    isStaffRole(me.role) ? h('button', { class: 'btn primary', type: 'button', onclick: () => newAnnouncement() }, '📣 ', t('New announcement')) : null));
+  main.append(list.length ? h('div', { class: 'stack' }, list.map((a) => h('article', { class: 'card stack small-gap' },
+    h('div', { class: 'row between' }, h('h2', null, a.title), a.canDelete ? h('button', { class: 'icon-btn', 'aria-label': t('Delete'), type: 'button', onclick: async () => { if (await confirmBox(t('Delete this announcement?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/announcements/${a.id}`); go('/news?t=' + Date.now()); } } }, '🗑') : null),
+    h('div', { class: 'small muted' }, a.className || t('Whole school'), ' · ', a.author, ' · ', fmtTime(a.at)),
+    h('p', { class: 'pre' }, a.body)))) : h('div', { class: 'empty' }, t('No news yet.')));
+}
+export function newAnnouncement(classId) {
+  const me = state.me;
+  const sel = h('select', { name: 'classId' }, me.user.role === 'admin' ? h('option', { value: '' }, t('Whole school')) : null, (me.classes || []).map((c) => h('option', { value: c.id, selected: String(c.id) === String(classId) }, c.name)));
+  const form = h('form', { class: 'stack' }, field(t('For'), sel), field(t('Title'), h('input', { name: 'title', required: true, maxlength: 200 })), field(t('Message'), h('textarea', { name: 'body', rows: 5, maxlength: 5000 })));
+  const send = h('button', { class: 'btn primary', type: 'submit' }, t('Post announcement'));
+  form.append(h('p', { class: 'small muted' }, t('Families get an email in their own language saying there is news. The text itself stays in Dyson Nestbox.')), send);
+  const close = modal(t('New announcement'), form);
+  form.addEventListener('submit', busy(send, async () => {
+    const d = formData(form);
+    await post('/api/announcements', { ...d, classId: d.classId || null });
+    close(); toast(t('Announcement posted.')); go('/news?t=' + Date.now());
+  }));
+}
+
+// ---- Report a concern ------------------------------------------------------------
+export function reportConcern({ pupilId, postId } = {}) {
+  const body = h('textarea', { rows: 5, required: true, maxlength: 5000 });
+  const send = h('button', { class: 'btn primary', type: 'button' }, t('Send to the safeguarding lead'));
+  const close = modal(t('Report a concern'), [
+    h('p', null, t('Your report goes straight to the school’s safeguarding lead. If a child is in immediate danger, call 112.')),
+    field(t('What happened?'), body), send]);
+  send.addEventListener('click', busy(send, async () => {
+    if (!body.value.trim()) return;
+    await post('/api/concerns', { body: body.value, pupilId, postId });
+    close(); toast(t('Thank you. Your concern has been sent.'));
+  }));
+}
+
+// ---- Settings -----------------------------------------------------------------
+export async function settings(main) {
+  const me = state.me.user;
+  const lang = h('select', null, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === me.lang }, n)));
+  lang.addEventListener('change', async () => { await api('PUT', '/api/me', { lang: lang.value }); await setLang(lang.value); await refreshMe(); go('/settings?t=' + Date.now()); });
+  const pref = (key, label) => {
+    const box = h('input', { type: 'checkbox', checked: localStorage.getItem('nb_' + key) === '1' });
+    box.addEventListener('change', () => { localStorage.setItem('nb_' + key, box.checked ? '1' : '0'); document.body.classList.toggle(key, box.checked); });
+    return h('label', { class: 'check' }, box, ' ', label);
+  };
+  main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
+    h('div', { class: 'card stack' }, h('h2', null, t('Reading')), pref('dys', t('Easier-to-read font')), pref('contrast', t('Higher contrast'))));
+  if (me.role !== 'pupil') {
+    const digest = h('select', null, [['instant', t('Straight away')], ['daily', t('Once a day')], ['weekly', t('Once a week (Friday)')], ['none', t('Never')]].map(([v, l]) => h('option', { value: v, selected: v === me.digest }, l)));
+    digest.addEventListener('change', async () => { await api('PUT', '/api/me', { digest: digest.value }); toast(t('Saved.')); });
+    main.append(h('div', { class: 'card stack' }, h('h2', null, t('Email updates')), h('p', { class: 'small muted' }, t('Emails never contain pupil work, only a link to sign in.')), digest));
+  }
+  if (me.role !== 'pupil' && !state.me.demo) {
+    const cur = h('input', { type: 'password', autocomplete: 'current-password' });
+    const nw = h('input', { type: 'password', autocomplete: 'new-password', minlength: 10 });
+    const b = h('button', { class: 'btn primary', type: 'button' }, t('Change password'));
+    b.addEventListener('click', busy(b, async () => { await post('/api/me/password', { current: cur.value, next: nw.value }); cur.value = nw.value = ''; toast(t('Password changed. Other devices have been signed out.')); }));
+    main.append(h('div', { class: 'card stack' }, h('h2', null, t('Password')), field(t('Current password'), cur), field(t('New password'), nw, t('At least 10 characters.')), b));
+    main.append(twoFactorCard(me));
+  }
+  const out = h('button', { class: 'btn ghost', type: 'button' }, t('Sign out'));
+  out.addEventListener('click', busy(out, signOut));
+  main.append(h('div', { class: 'card stack' }, h('h2', null, t('Privacy')), h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), out));
+}
+function twoFactorCard(me) {
+  const card = h('div', { class: 'card stack' }, h('h2', null, t('Two-step sign-in')));
+  if (me.totpEnabled) {
+    const code = h('input', { inputmode: 'numeric', maxlength: 6, autocomplete: 'one-time-code' });
+    const b = h('button', { class: 'btn ghost', type: 'button' }, t('Turn off'));
+    b.addEventListener('click', busy(b, async () => { await post('/api/me/totp/disable', { code: code.value }); await refreshMe(); go('/settings?t=' + Date.now()); }));
+    card.append(h('p', null, '✅ ', t('Two-step sign-in is on.')), me.role === 'admin' ? h('p', { class: 'small muted' }, t('Admins must keep two-step sign-in on.')) : h('div', { class: 'stack small-gap' }, field(t('Current code'), code), b));
+    return card;
+  }
+  const start = h('button', { class: 'btn primary', type: 'button' }, t('Turn on two-step sign-in'));
+  card.append(h('p', null, t('Use an authenticator app (for example Aegis, FreeOTP, Google or Microsoft Authenticator) to make your account much safer.')), start);
+  start.addEventListener('click', busy(start, async () => {
+    const s = await post('/api/me/totp/setup');
+    const code = h('input', { inputmode: 'numeric', maxlength: 6, autocomplete: 'one-time-code' });
+    const ok = h('button', { class: 'btn primary', type: 'button' }, t('Confirm'));
+    card.replaceChildren(h('h2', null, t('Two-step sign-in')), h('p', null, t('1. Scan this code with your authenticator app.')), h('div', { class: 'qr-box' }, qrSvg(s.uri, { size: 200, label: t('Authenticator QR code') })),
+      h('p', { class: 'small' }, t('Or type this key:'), ' ', h('code', null, s.secret)), h('p', null, t('2. Enter the 6-digit code it shows.')), code, ok);
+    ok.addEventListener('click', busy(ok, async () => { await post('/api/me/totp/enable', { code: code.value }); await refreshMe(); toast(t('Two-step sign-in is on.')); go('/'); }));
+  }));
+  return card;
+}
+
+export async function signOut() {
+  if (state.me?.user?.role === 'pupil') { await practiceApps().catch(() => {}); clearPracticeStorage(); }
+  state.practiceApps = null;
+  await post('/api/logout').catch(() => {});
+  await clearDrafts();
+  state.me = null;
+  try { sessionStorage.clear(); } catch {}
+  go('/');
+}

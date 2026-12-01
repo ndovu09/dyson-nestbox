@@ -1,0 +1,149 @@
+// The Dyson Nestbox application: request pipeline, sessions and route registration.
+// SPDX-License-Identifier: EUPL-1.2
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  Router, HttpError, fail, sendJson, serveStatic, securityHeaders, parseCookies, setCookie, clientIp, shortIp,
+} from './http.js';
+import { openDb, now, addMinutes } from './db.js';
+import { sha256, randomToken, RateLimiter } from './security.js';
+import { Mailer } from './mail.js';
+import { FileStore } from './files.js';
+import { DemoManager } from './demo.js';
+import * as authRoutes from './routes/auth.js';
+import * as adminRoutes from './routes/admin.js';
+import * as classRoutes from './routes/classes.js';
+import * as workRoutes from './routes/work.js';
+import * as commsRoutes from './routes/comms.js';
+import * as dataRoutes from './routes/data.js';
+import * as brandingRoutes from './routes/branding.js';
+import * as spellingRoutes from './routes/spelling.js';
+import * as practiceRoutes from './routes/practice.js';
+import * as timesRoutes from './routes/times.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const WEB_ROOT = path.resolve(here, '..', 'web');
+
+// Session lengths: [minutes idle before sign-out, absolute minutes]
+const SESSION_RULES = {
+  pupil: (school) => [school?.pupil_idle_minutes ?? 20, 8 * 60],
+  parent: () => [30 * 24 * 60, 90 * 24 * 60],
+  platform: () => [120, 12 * 60],
+  staff: () => [12 * 60, 7 * 24 * 60],
+};
+
+export function createApp(cfg, deps = {}) {
+  const app = { cfg };
+  app.db = deps.db ?? openDb(cfg);
+  app.mailer = deps.mailer ?? new Mailer(cfg);
+  app.limiter = new RateLimiter();
+  app.files = new FileStore(app);
+  app.demos = cfg.demoEnabled ? new DemoManager(app) : null;
+  app.router = new Router();
+
+  app.audit = (ctx, action, target = '') => {
+    ctx.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', ctx.user?.school_id ?? null, ctx.user?.id ?? null, action, String(target));
+  };
+
+  app.createSession = (ctx, user, { kind = 'full', returnToken = false } = {}) => {
+    const school = user.school_id ? ctx.db.get('SELECT * FROM schools WHERE id = ?', user.school_id) : null;
+    const ruleKey = user.role === 'pupil' ? 'pupil' : user.role === 'parent' ? 'parent' : user.role === 'platform' ? 'platform' : 'staff';
+    const [idle, absolute] = SESSION_RULES[ruleKey](school);
+    const token = randomToken(32);
+    ctx.db.run('INSERT INTO sessions(id, user_id, kind, expires_at, idle_minutes) VALUES (?,?,?,?,?)', sha256(token), user.id, kind, addMinutes(now(), absolute), idle);
+    ctx.db.run('UPDATE users SET last_login = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', now(), user.id);
+    if (!returnToken) setCookie(ctx.res, 'nb_session', token, { secure: cfg.secureCookies, maxAge: absolute * 60 });
+    return token;
+  };
+
+  app.endSession = (ctx) => {
+    if (ctx.sessionId) ctx.db.run('DELETE FROM sessions WHERE id = ?', ctx.sessionId);
+    setCookie(ctx.res, 'nb_session', '', { secure: cfg.secureCookies, maxAge: 0 });
+    setCookie(ctx.res, 'nb_demo', '', { secure: cfg.secureCookies, maxAge: 0 });
+  };
+
+  function loadSession(req, ctx) {
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.nb_demo && app.demos) {
+      const d = app.demos.get(cookies.nb_demo);
+      if (d) {
+        ctx.demo = d; ctx.db = d.db;
+        ctx.user = d.db.get('SELECT * FROM users WHERE id = ?', d.userId);
+        ctx.school = ctx.user ? d.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id) : null;
+        return;
+      }
+    }
+    let token = cookies.nb_session;
+    const auth = req.headers.authorization;
+    if (auth && auth.startsWith('Bearer ')) { token = auth.slice(7).trim(); ctx.bearer = true; }
+    if (!token) return;
+    const id = sha256(token);
+    const s = app.db.get('SELECT * FROM sessions WHERE id = ?', id);
+    if (!s) return;
+    const t = Date.now();
+    if (Date.parse(s.expires_at) < t || Date.parse(s.last_seen) + s.idle_minutes * 60000 < t) {
+      app.db.run('DELETE FROM sessions WHERE id = ?', id);
+      return;
+    }
+    const user = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving')", s.user_id);
+    if (!user || (user.role === 'pupil' && user.status !== 'active')) return;
+    if (t - Date.parse(s.last_seen) > 30000) app.db.run('UPDATE sessions SET last_seen = ? WHERE id = ?', now(), id);
+    ctx.user = user;
+    ctx.sessionId = id;
+    ctx.sessionKind = s.kind;
+    ctx.school = user.school_id ? app.db.get('SELECT * FROM schools WHERE id = ?', user.school_id) : null;
+  }
+
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes]) mod.register(app.router, app);
+
+  const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');
+
+  app.handle = async (req, res) => {
+    securityHeaders(res, cfg);
+    let url;
+    try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end(); }
+    const p = url.pathname;
+    const ctx = { app, cfg, db: app.db, req, res, query: Object.fromEntries(url.searchParams), ip: clientIp(req, cfg), params: {} };
+    const started = Date.now();
+    try {
+      const route = app.router.match(req.method, p);
+      if (route) {
+        loadSession(req, ctx);
+        const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+        if (unsafe && !ctx.bearer && req.headers['x-nestbox'] !== '1') fail(403, 'csrf_check_failed');
+        if (ctx.demo && route.opts.noDemo) fail(403, 'not_available_in_demo');
+        ctx.params = route.params;
+        const out = await route.handler(ctx);
+        if (out !== undefined && !res.headersSent) sendJson(res, 200, out);
+      } else if (p.startsWith('/api/')) {
+        fail(404, 'not_found');
+      } else if (p.startsWith('/apps/') && (req.method === 'GET' || req.method === 'HEAD')) {
+        // Bundled practice apps: their own files from this server only. Inline scripts and
+        // styles are allowed (many small apps use them), but they can still only talk to
+        // this server, and only Nestbox itself may show them in a frame.
+        const appInfo = app.practiceApps?.get(p.split('/')[2]);
+        const media = ["'self'", 'data:', 'blob:', ...(appInfo?.allowMedia || [])].join(' ');
+        res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src ${media}; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`);
+        res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+        if (!serveStatic(req, res, cfg.appsDir, p.slice('/apps'.length))) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found'); }
+      } else if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(req, res, WEB_ROOT, p)) {
+        // served
+      } else if (req.method === 'GET' && !path.extname(p)) {
+        serveStatic(req, res, WEB_ROOT, '/index.html');
+      } else {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('Not found');
+      }
+    } catch (e) {
+      if (e instanceof HttpError) {
+        if (!res.headersSent) sendJson(res, e.status, { error: e.code, ...e.extra });
+      } else {
+        console.error(new Date().toISOString(), 'error', req.method, p, e);
+        if (!res.headersSent) sendJson(res, 500, { error: 'server_error' });
+      }
+    }
+    if (logRequests) console.log(`${new Date().toISOString()} ${shortIp(ctx.ip)} ${req.method} ${p.replace(/\/(pack|c|h)\/[^/]+/, '/$1/…')} ${res.statusCode} ${Date.now() - started}ms`);
+  };
+
+  return app;
+}

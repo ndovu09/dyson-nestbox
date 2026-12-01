@@ -1,0 +1,64 @@
+# Modèle d’avis de confidentialité — Dyson Nestbox
+
+> Modèle. Remplacez tout ce qui est entre [crochets], supprimez ce qui ne s’applique pas et faites-le vérifier par votre DPD. Versions : [English](privacy-notice.md) · [Deutsch](privacy-notice.de.md) · [Lëtzebuergesch](privacy-notice.lb.md)
+
+---
+
+## Comment [nom de l’école] utilise Dyson Nestbox
+
+[Nom de l’école] utilise **Dyson Nestbox** pour que les élèves rassemblent leurs apprentissages dans un « nid » en ligne privé, que les enseignants donnent des tâches et des retours, et que les familles voient le travail de leur propre enfant et communiquent avec l’école.
+
+**Responsable du traitement :** [école / pouvoir organisateur], [adresse], [e-mail]. Délégué à la protection des données : [nom, e-mail].
+
+**Qui gère le service :** [l’école elle-même, sur son propre serveur] / [organisme hébergeur], pour notre compte et selon un contrat de sous-traitance. Les données sont stockées à/en [ville/pays], dans l’Union européenne.
+
+## Ce que nous enregistrons
+
+| Concernant | Quoi | Pourquoi |
+|---|---|---|
+| Élèves | Prénom, nom (les autres ne voient que l’initiale), classe, année, un avatar animal choisi dans une liste | Pour que les enseignants et les familles sachent à qui appartient chaque travail |
+| | Images ou code de connexion (enregistrés sous forme brouillée), un code personnel pour la maison | Pour que les élèves se connectent sans adresse e-mail |
+| | Travaux : photos, dessins, enregistrements vocaux, vidéos, textes, fichiers ; retours des enseignants ; réponses et scores des quiz ; entraînement et tests d’orthographe ; entraînement aux tables de multiplication (calculs posés, juste ou faux, temps, scores — pas les réponses tapées) ; progrès dans les applications d’entraînement (par ex. niveau, vitesse et précision de frappe) | C’est l’apprentissage lui-même |
+| Parents / tuteurs | Prénom, nom, e-mail, langue, enfants liés, préférences d’e-mail | Pour vous montrer le travail de votre enfant et vous envoyer des nouvelles |
+| Personnel | Prénom, nom, e-mail, rôle, classes | Pour donner au personnel l’accès à ses classes |
+| Tous | Messages et annonces ; un journal d’activité (qui a fait quoi, quand) | Communication ; sécurité et responsabilité |
+
+**Nous ne collectons jamais** de date de naissance, d’adresse, de numéro de téléphone, de genre, de nationalité, de photo de profil, de localisation ni d’empreinte d’appareil, et il n’y a **ni publicité, ni statistiques, ni suivi**. La localisation est retirée automatiquement des photos. Un seul cookie est utilisé, pour rester connecté.
+
+La liste complète et à jour se trouve sur la page **« Ce que Dyson Nestbox enregistre »** (lien en bas de chaque page).
+
+## Base juridique
+
+- [Écoles publiques :] Mission d’intérêt public d’enseignement, selon [référence de la loi luxembourgeoise sur l’enseignement] — RGPD art. 6(1)(e).
+- [Écoles privées / internationales :] Exécution du contrat d’inscription — art. 6(1)(b) ; intérêt légitime à communiquer avec les familles — art. 6(1)(f).
+- **Consentement** — art. 6(1)(a) : uniquement pour que **d’autres familles** puissent voir des photos où votre enfant apparaît (par ex. une photo de groupe ajoutée au nid des camarades). Vous pouvez le donner ou le retirer à tout moment, sans effet sur le reste.
+
+## Qui voit quoi
+
+- Les **élèves** voient leur propre nid, les tâches, quiz et vidéos de leur classe.
+- Les **parents** ne voient que les travaux de leurs propres enfants, après approbation par un enseignant.
+- Les **enseignants et le personnel d’encadrement** voient les classes avec lesquelles ils travaillent.
+- Les **administrateurs de l’école** peuvent voir toutes les données de l’école pour gérer le service. Lorsqu’un administrateur lit une conversation, c’est consigné.
+- [Organisme hébergeur] peut techniquement accéder au serveur, uniquement pour le faire fonctionner, selon contrat.
+- Les e-mails sont envoyés via [fournisseur]. Ils ne contiennent jamais de travaux d’élèves, seulement un avis et un lien.
+- [Si activé :] Le personnel peut se connecter avec [Google / Microsoft] ; ces entreprises apprennent alors qu’un membre du personnel s’est connecté. Aucune donnée d’élève ou de parent ne leur est envoyée.
+
+- [Si l’application de luxembourgeois est utilisée :] *Moien, Hong!* lit des enregistrements de locuteurs natifs directement depuis lod.lu, le dictionnaire de l’État luxembourgeois. Pendant la lecture, lod.lu peut voir l’adresse internet de l’appareil ; aucun nom ni autre détail n’est envoyé.
+
+Nous ne vendons ni ne partageons les données avec qui que ce soit d’autre, et rien n’est transféré hors de l’UE [sauf : préciser].
+
+## Durée de conservation
+
+À la fin de chaque année scolaire [ou : au départ de votre enfant], tout le contenu de son nid est rassemblé dans un **Hatch pack** téléchargeable pendant [30] jours. Ensuite, le compte de votre enfant et tous ses travaux sont **supprimés automatiquement**. Les messages sont supprimés après [365] jours, les comptes du personnel [30] jours après leur départ, le journal d’activité après 12 mois. Les sauvegardes chiffrées sont gardées [30] jours : passé ce délai, les données supprimées en ont aussi disparu. Détails : [lien vers le calendrier de conservation].
+
+## Vos droits
+
+Vous pouvez demander une **copie** de vos données ou de celles de votre enfant, leur **rectification**, leur **effacement**, la **limitation** de leur traitement ou vous y **opposer** (articles 15 à 21 du RGPD), et **retirer votre consentement** à tout moment. Contact : [e-mail]. Nous répondons dans un délai d’un mois.
+
+Vous pouvez aussi introduire une réclamation auprès de la **Commission nationale pour la protection des données (CNPD)**, 15, Boulevard du Jazz, L-4370 Belvaux, <https://cnpd.public.lu>.
+
+## Sécurité
+
+Les mots de passe sont enregistrés sous forme brouillée ; le personnel ayant accès à toutes les données doit utiliser la connexion en deux étapes ; les connexions sont chiffrées (HTTPS) ; le serveur se trouve [dans un local fermé à clé / dans un centre de données certifié ISO 27001] avec des sauvegardes chiffrées. Dyson Nestbox est un logiciel libre : chacun peut vérifier son fonctionnement.
+
+*Dernière mise à jour : [date]*

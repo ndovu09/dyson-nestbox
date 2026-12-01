@@ -1,0 +1,26 @@
+Dyson Nestbox
+Copyright (c) 2026 the Dyson Nestbox contributors
+
+Licensed under the EUPL, Version 1.2 only (the "Licence").
+You may not use this work except in compliance with the Licence.
+
+You may obtain a copy of the Licence, in any of the 23 official EU languages, at:
+
+    https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+    https://eur-lex.europa.eu/eli/dec_impl/2017/863/oj
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the Licence is distributed on an "AS IS" basis, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the Licence for the
+specific language governing permissions and limitations under the Licence.
+
+SPDX-License-Identifier: EUPL-1.2
+
+-----------------------------------------------------------------------------
+NOTE FOR MAINTAINERS – BEFORE THE FIRST PUBLIC RELEASE
+Replace the block below with the complete official English text of the EUPL v1.2
+(file "EUPL v1_2 EN.txt" from the Joinup page above), and keep the notice above.
+Adding French and German copies as LICENSE.fr and LICENSE.de is recommended.
+-----------------------------------------------------------------------------
+
+[Full text of the European Union Public Licence v. 1.2 goes here.]

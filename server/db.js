@@ -1,0 +1,483 @@
+// Database: SQLite through Node's built-in node:sqlite module. No outside libraries.
+// SPDX-License-Identifier: EUPL-1.2
+import { DatabaseSync } from 'node:sqlite';
+import path from 'node:path';
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+
+CREATE TABLE IF NOT EXISTS schools (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  operator TEXT NOT NULL DEFAULT '',
+  privacy_url TEXT NOT NULL DEFAULT '',
+  contact_email TEXT NOT NULL DEFAULT '',
+  default_lang TEXT NOT NULL DEFAULT 'en',
+  year_end TEXT,
+  download_days INTEGER NOT NULL DEFAULT 30,
+  max_downloads INTEGER NOT NULL DEFAULT 10,
+  carry_over INTEGER NOT NULL DEFAULT 0,
+  archive_copy INTEGER NOT NULL DEFAULT 0,
+  approval_default INTEGER NOT NULL DEFAULT 1,
+  quiet_start TEXT NOT NULL DEFAULT '18:00',
+  quiet_end TEXT NOT NULL DEFAULT '07:30',
+  quiet_weekends INTEGER NOT NULL DEFAULT 1,
+  message_retention_days INTEGER NOT NULL DEFAULT 365,
+  staff_grace_days INTEGER NOT NULL DEFAULT 30,
+  google_domain TEXT NOT NULL DEFAULT '',
+  microsoft_tenant TEXT NOT NULL DEFAULT '',
+  class_code_networks TEXT NOT NULL DEFAULT '',
+  link_domains TEXT NOT NULL DEFAULT '',
+  pupil_idle_minutes INTEGER NOT NULL DEFAULT 20,
+  year_state TEXT NOT NULL DEFAULT 'open',
+  theme TEXT NOT NULL DEFAULT '',
+  logo TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER REFERENCES schools(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('platform','admin','teacher','support','specialist','parent','pupil')),
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL DEFAULT '',
+  email TEXT,
+  password_hash TEXT,
+  totp_secret TEXT,
+  totp_enabled INTEGER NOT NULL DEFAULT 0,
+  lang TEXT NOT NULL DEFAULT 'en',
+  avatar TEXT NOT NULL DEFAULT '🐣',
+  picture_hash TEXT,
+  picture_enc TEXT,
+  pin_hash TEXT,
+  pin_enc TEXT,
+  home_code TEXT UNIQUE,
+  ext_id TEXT,
+  year_group TEXT NOT NULL DEFAULT '',
+  all_classes INTEGER NOT NULL DEFAULT 0,
+  can_message_parents INTEGER NOT NULL DEFAULT 1,
+  is_safeguarding INTEGER NOT NULL DEFAULT 0,
+  image_consent INTEGER NOT NULL DEFAULT 0,
+  digest TEXT NOT NULL DEFAULT 'instant',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','invited','leaving','left')),
+  delete_after TEXT,
+  failed_logins INTEGER NOT NULL DEFAULT 0,
+  locked_until TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_login TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(school_id, email) WHERE email IS NOT NULL;
+CREATE INDEX IF NOT EXISTS users_school_role ON users(school_id, role);
+CREATE INDEX IF NOT EXISTS users_ext ON users(school_id, ext_id);
+
+CREATE TABLE IF NOT EXISTS classes (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  year_group TEXT NOT NULL DEFAULT '',
+  qr_token TEXT UNIQUE NOT NULL,
+  sign_in_mode TEXT NOT NULL DEFAULT 'picture' CHECK (sign_in_mode IN ('picture','pin','none')),
+  approval_required INTEGER NOT NULL DEFAULT 1,
+  ext_id TEXT,
+  archived INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS class_staff (
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (class_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS class_pupils (
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (class_id, pupil_id)
+);
+CREATE TABLE IF NOT EXISTS parent_links (
+  parent_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (parent_id, pupil_id)
+);
+
+CREATE TABLE IF NOT EXISTS files (
+  id TEXT PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  owner_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  purpose TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  name TEXT NOT NULL DEFAULT '',
+  path TEXT NOT NULL,
+  processing INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS assignments (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  instructions TEXT NOT NULL DEFAULT '{}',
+  audio_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  image_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  link_url TEXT NOT NULL DEFAULT '',
+  due_date TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS assignment_pupils (
+  assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (assignment_id, pupil_id)
+);
+
+CREATE TABLE IF NOT EXISTS spelling_lists (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'en',
+  week_of TEXT,
+  test_date TEXT,
+  case_sensitive INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS spelling_lists_class ON spelling_lists(class_id);
+CREATE TABLE IF NOT EXISTS spelling_words (
+  id INTEGER PRIMARY KEY,
+  list_id INTEGER NOT NULL REFERENCES spelling_lists(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  word TEXT NOT NULL,
+  sentence TEXT NOT NULL DEFAULT '',
+  audio_file TEXT REFERENCES files(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS spelling_words_list ON spelling_words(list_id);
+CREATE TABLE IF NOT EXISTS spelling_pupils (
+  list_id INTEGER NOT NULL REFERENCES spelling_lists(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (list_id, pupil_id)
+);
+CREATE TABLE IF NOT EXISTS spelling_attempts (
+  id INTEGER PRIMARY KEY,
+  list_id INTEGER NOT NULL REFERENCES spelling_lists(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mode TEXT NOT NULL,
+  score INTEGER NOT NULL DEFAULT 0,
+  max INTEGER NOT NULL DEFAULT 0,
+  answers TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS spelling_attempts_pupil ON spelling_attempts(pupil_id, list_id);
+
+-- Times tables: teacher assignments and pupils' practice. Only the facts asked, whether they
+-- were right and how long they took are kept (not what was typed).
+CREATE TABLE IF NOT EXISTS times_sets (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  tables TEXT NOT NULL DEFAULT '[]',
+  division INTEGER NOT NULL DEFAULT 0,
+  max_factor INTEGER NOT NULL DEFAULT 10,
+  week_of TEXT,
+  due_date TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS times_sets_class ON times_sets(class_id);
+CREATE TABLE IF NOT EXISTS times_pupils (
+  set_id INTEGER NOT NULL REFERENCES times_sets(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (set_id, pupil_id)
+);
+CREATE TABLE IF NOT EXISTS times_attempts (
+  id INTEGER PRIMARY KEY,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  set_id INTEGER REFERENCES times_sets(id) ON DELETE SET NULL,
+  game TEXT NOT NULL,
+  correct INTEGER NOT NULL DEFAULT 0,
+  total INTEGER NOT NULL DEFAULT 0,
+  best_streak INTEGER NOT NULL DEFAULT 0,
+  rate REAL,
+  items TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS times_attempts_pupil ON times_attempts(pupil_id, created_at);
+
+-- Progress in bundled practice apps (typing, Luxembourgish…): one row per pupil and app.
+CREATE TABLE IF NOT EXISTS practice_progress (
+  id INTEGER PRIMARY KEY,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  app TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT '{}',
+  summary TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (pupil_id, app)
+);
+
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  class_id INTEGER REFERENCES classes(id) ON DELETE SET NULL,
+  assignment_id INTEGER REFERENCES assignments(id) ON DELETE SET NULL,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  kind TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','returned')),
+  staff_only INTEGER NOT NULL DEFAULT 0,
+  approved_by INTEGER,
+  approved_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS posts_pupil ON posts(pupil_id, created_at);
+CREATE INDEX IF NOT EXISTS posts_class_status ON posts(class_id, status);
+CREATE TABLE IF NOT EXISTS post_files (
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  file_id TEXT NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (post_id, file_id)
+);
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY,
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  body TEXT NOT NULL DEFAULT '',
+  sticker TEXT NOT NULL DEFAULT '',
+  audio_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS quizzes (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  questions TEXT NOT NULL DEFAULT '[]',
+  max_attempts INTEGER NOT NULL DEFAULT 3,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+  id INTEGER PRIMARY KEY,
+  quiz_id INTEGER NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  answers TEXT NOT NULL DEFAULT '[]',
+  score REAL NOT NULL DEFAULT 0,
+  max REAL NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS attempt_files (
+  attempt_id INTEGER NOT NULL REFERENCES quiz_attempts(id) ON DELETE CASCADE,
+  file_id TEXT NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  question INTEGER NOT NULL,
+  PRIMARY KEY (attempt_id, file_id)
+);
+
+CREATE TABLE IF NOT EXISTS videos (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER REFERENCES classes(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  file_id TEXT NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS announcements (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER REFERENCES classes(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS threads (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  parent_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  staff_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  subject TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY,
+  thread_id INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  body TEXT NOT NULL,
+  read_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS concerns (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  reporter_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  pupil_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  post_id INTEGER REFERENCES posts(id) ON DELETE SET NULL,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'full',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT NOT NULL,
+  idle_minutes INTEGER NOT NULL DEFAULT 720,
+  last_seen TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS tokens (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  data TEXT NOT NULL DEFAULT '{}',
+  expires_at TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS packs (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER,
+  parent_id INTEGER,
+  label TEXT NOT NULL DEFAULT '',
+  token_hash TEXT UNIQUE NOT NULL,
+  path TEXT NOT NULL,
+  password_hash TEXT,
+  expires_at TEXT NOT NULL,
+  downloads INTEGER NOT NULL DEFAULT 0,
+  max_downloads INTEGER NOT NULL DEFAULT 10,
+  reminded INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS audit (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER,
+  actor_id INTEGER,
+  action TEXT NOT NULL,
+  target TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS audit_school ON audit(school_id, created_at);
+CREATE TABLE IF NOT EXISTS deletion_log (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER,
+  summary TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS roster_sources (
+  school_id INTEGER PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  config TEXT NOT NULL DEFAULT '',
+  mapping TEXT NOT NULL DEFAULT '{}',
+  auto_sync INTEGER NOT NULL DEFAULT 0,
+  last_run TEXT,
+  last_result TEXT
+);
+
+CREATE TABLE IF NOT EXISTS outbox (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER REFERENCES schools(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  payload TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  sent_at TEXT
+);
+`;
+
+// A plain-language description of everything Dyson Nestbox stores, used by the
+// public "What Dyson Nestbox stores" page. Keep it in step with the schema above.
+export const STORES = [
+  { item: 'pupil_name', fields: ['first_name', 'last_name (initial only)', 'avatar', 'year_group', 'class'], why: 'pupil_name_why', kept: 'kept_until_pack_expiry' },
+  { item: 'pupil_work', fields: ['photos', 'drawings', 'voice', 'video', 'writing', 'files'], why: 'pupil_work_why', kept: 'kept_until_pack_expiry' },
+  { item: 'feedback', fields: ['text', 'voice', 'stickers'], why: 'feedback_why', kept: 'kept_until_pack_expiry' },
+  { item: 'quiz_results', fields: ['answers', 'score'], why: 'quiz_why', kept: 'kept_until_pack_expiry' },
+  { item: 'spelling_results', fields: ['typed words', 'score', 'games played'], why: 'spelling_why', kept: 'kept_until_pack_expiry' },
+  { item: 'times_results', fields: ['facts practised', 'right or wrong', 'time taken', 'scores'], why: 'times_why', kept: 'kept_until_pack_expiry' },
+  { item: 'practice_progress', fields: ['level', 'scores', 'badges'], why: 'practice_why', kept: 'kept_until_pack_expiry' },
+  { item: 'pupil_sign_in', fields: ['picture_password (hashed)', 'pin (hashed)', 'home_code'], why: 'sign_in_why', kept: 'kept_with_pupil' },
+  { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children'], why: 'parents_why', kept: 'kept_with_last_child' },
+  { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes'], why: 'staff_why', kept: 'kept_staff_grace' },
+  { item: 'messages', fields: ['messages', 'announcements'], why: 'messages_why', kept: 'kept_message_retention' },
+  { item: 'audit', fields: ['user number', 'action', 'time'], why: 'audit_why', kept: 'kept_12_months' },
+  { item: 'server_logs', fields: ['shortened IP address', 'time', 'page'], why: 'logs_why', kept: 'kept_14_days' },
+];
+export const NEVER_STORED = ['date_of_birth', 'home_address', 'phone_number', 'gender', 'nationality', 'profile_photo', 'location', 'device_fingerprint', 'analytics'];
+
+function clean(params) {
+  return params.map((p) => (p === undefined ? null : typeof p === 'boolean' ? (p ? 1 : 0) : p));
+}
+
+// Columns added after 0.1.0. On start, any that an existing database lacks are added,
+// so updating never needs manual SQL. Only ever append to this list.
+const ADDED_COLUMNS = [
+  ['schools', 'theme', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: school colours (JSON)
+  ['schools', 'logo', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: logo version stamp
+];
+
+function migrate(raw) {
+  for (const [table, column, type] of ADDED_COLUMNS) {
+    const cols = raw.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+    if (!cols.includes(column)) raw.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
+}
+
+export class Db {
+  constructor(file) {
+    this.file = file;
+    this.raw = new DatabaseSync(file);
+    this.raw.exec('PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;');
+    if (file !== ':memory:') this.raw.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+    this.raw.exec(SCHEMA);
+    migrate(this.raw);
+    this.cache = new Map();
+  }
+  stmt(sql) {
+    let s = this.cache.get(sql);
+    if (!s) {
+      s = this.raw.prepare(sql);
+      this.cache.set(sql, s);
+    }
+    return s;
+  }
+  get(sql, ...p) { return this.stmt(sql).get(...clean(p)); }
+  all(sql, ...p) { return this.stmt(sql).all(...clean(p)); }
+  run(sql, ...p) { return this.stmt(sql).run(...clean(p)); }
+  insert(sql, ...p) { return Number(this.run(sql, ...p).lastInsertRowid); }
+  exec(sql) { this.raw.exec(sql); }
+  tx(fn) {
+    this.raw.exec('BEGIN');
+    try {
+      const r = fn();
+      this.raw.exec('COMMIT');
+      return r;
+    } catch (e) {
+      this.raw.exec('ROLLBACK');
+      throw e;
+    }
+  }
+  meta(key, value) {
+    if (value === undefined) return this.get('SELECT value FROM meta WHERE key = ?', key)?.value ?? null;
+    this.run('INSERT INTO meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, String(value));
+  }
+  close() { this.raw.close(); }
+}
+
+export function openDb(cfg) {
+  return new Db(path.join(cfg.dataDir, 'nestbox.sqlite'));
+}
+
+export const now = () => new Date().toISOString();
+export const addDays = (d, n) => new Date(new Date(d).getTime() + n * 86400000).toISOString();
+export const addMinutes = (d, n) => new Date(new Date(d).getTime() + n * 60000).toISOString();

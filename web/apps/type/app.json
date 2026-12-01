@@ -1,0 +1,20 @@
+{
+  "name": { "en": "Typing", "fr": "Dactylo", "de": "Tippen", "lb": "Tippen" },
+  "description": {
+    "en": "Dyson-Fereday Typing: touch-typing levels, boss battles and trophies.",
+    "fr": "Dyson-Fereday Typing : niveaux de dactylographie, combats de boss et trophées.",
+    "de": "Dyson-Fereday Typing: Tipp-Level, Bosskämpfe und Trophäen.",
+    "lb": "Dyson-Fereday Typing: Tipp-Level, Bosskämpf an Trophäen."
+  },
+  "icon": "⌨️",
+  "iconImage": "cemani.svg",
+  "entry": "index.html",
+  "storageKeys": ["df_stars", "df_achievements", "df_best_times", "df_history", "df_key_stats", "df_placement", "df_student_name"],
+  "summaryLabels": {
+    "level": { "en": "Highest level", "fr": "Niveau le plus haut", "de": "Höchstes Level", "lb": "Héichste Level" },
+    "stars": { "en": "Stars", "fr": "Étoiles", "de": "Sterne", "lb": "Stären" },
+    "wpm": { "en": "Best speed (WPM)", "fr": "Meilleure vitesse (mots/min)", "de": "Bestes Tempo (WPM)", "lb": "Bescht Vitess (WPM)" },
+    "accuracy": { "en": "Latest accuracy (%)", "fr": "Dernière précision (%)", "de": "Letzte Genauigkeit (%)", "lb": "Lescht Genauegkeet (%)" },
+    "trophies": { "en": "Trophies", "fr": "Trophées", "de": "Trophäen", "lb": "Trophäen" }
+  }
+}

@@ -1,0 +1,191 @@
+// Dyson Nestbox web app: start-up, page frame and routes.
+// SPDX-License-Identifier: EUPL-1.2
+import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, LANGS, api, currentPath } from './core.js';
+import * as pub from './views/public.js';
+import * as common from './views/common.js';
+import * as pupil from './views/pupil.js';
+import * as teacher from './views/teacher.js';
+import * as parent from './views/parent.js';
+import * as admin from './views/admin.js';
+import * as spelling from './views/spelling.js';
+import * as times from './views/times.js';
+import * as practice from './views/practice.js';
+import { sendDrafts } from './media.js';
+import { applyTheme } from './theme.js';
+
+const isStaff = () => common.isStaffRole(state.me?.user?.role);
+const role = () => state.me?.user?.role;
+
+// Routes. Each handler gets (main, params).
+const byRole = (map) => (main, p) => {
+  const r = role() || 'public';
+  const fn = map[r] || (isStaff() ? map.staff : null) || map.public;
+  if (!fn) return go('/');
+  return fn(main, p);
+};
+route('/', byRole({ public: pub.landing, pupil: pupil.home, staff: teacher.dashboard, parent: parent.feed, platform: admin.platform }));
+route('/login', pub.landing);
+route('/setup', pub.setup);
+route('/privacy', pub.privacy);
+route('/c/:token', pub.classCode);
+route('/h/:code', pub.homeCode);
+route('/magic/:token', pub.magic);
+route('/invite/:token', pub.invite);
+route('/settings', (m) => (state.me ? common.settings(m) : go('/')));
+// Pupils
+route('/tasks', byRole({ pupil: pupil.tasks }));
+route('/task/:id', byRole({ pupil: pupil.task }));
+route('/add', byRole({ pupil: pupil.add }));
+route('/nest', byRole({ pupil: pupil.nest }));
+route('/quizzes', byRole({ pupil: pupil.quizzes }));
+route('/quiz/:id', byRole({ pupil: pupil.quiz }));
+route('/videos', byRole({ pupil: pupil.videos }));
+route('/video/:id', byRole({ pupil: pupil.video }));
+route('/spelling', byRole({ pupil: spelling.pupilLists }));
+route('/spelling/:id', byRole({ pupil: spelling.pupilList }));
+route('/spelling/:id/:game', byRole({ pupil: spelling.pupilGame }));
+route('/times', byRole({ pupil: times.pupilHome }));
+route('/times-map', byRole({ pupil: times.pupilMap }));
+route('/times/:id', byRole({ pupil: times.pupilSet }));
+route('/times/:id/:game', byRole({ pupil: times.pupilGame }));
+route('/practice/:app', byRole({ pupil: practice.appPage }));
+// Staff
+route('/class/:id/cards', byRole({ staff: teacher.cards }));
+route('/class/:id/:tab', byRole({ staff: teacher.classPage }));
+route('/class/:id', byRole({ staff: teacher.classPage }));
+route('/pupil/:id', byRole({ staff: teacher.pupilPage }));
+route('/task-edit/:id', byRole({ staff: teacher.taskEdit }));
+route('/quiz-edit/:id', byRole({ staff: teacher.quizEdit }));
+route('/quiz-results/:id', byRole({ staff: teacher.quizResults }));
+route('/spelling-edit/:id', byRole({ staff: spelling.spellingEdit }));
+route('/spelling-results/:id', byRole({ staff: spelling.spellingResults }));
+route('/times-edit/:id', byRole({ staff: times.timesEdit }));
+route('/times-results/:id', byRole({ staff: times.timesResults }));
+route('/times-class/:classId', byRole({ staff: times.timesClass }));
+route('/concerns', byRole({ staff: teacher.concerns }));
+// Parents and staff
+route('/messages', byRole({ staff: common.messagesList, parent: common.messagesList }));
+route('/messages/:id', byRole({ staff: common.messageThread, parent: common.messageThread }));
+route('/news', byRole({ staff: common.announcements, parent: common.announcements, pupil: common.announcements }));
+route('/child/:id', byRole({ parent: parent.feed }));
+route('/home-learning/:id', byRole({ parent: parent.homeLearning }));
+route('/packs', byRole({ parent: parent.packs }));
+// Admin
+route('/admin', byRole({ admin: admin.overview }));
+route('/admin/people/:role', byRole({ admin: admin.people }));
+route('/admin/classes', byRole({ admin: admin.classes }));
+route('/admin/import', byRole({ admin: admin.importPage }));
+route('/admin/settings', byRole({ admin: admin.settingsPage }));
+route('/admin/data', byRole({ admin: admin.dataPage }));
+route('/admin/audit', byRole({ admin: admin.audit }));
+route('/platform', byRole({ platform: admin.platform }));
+
+function navLinks() {
+  const r = role();
+  const L = (href, icon, label) => h('a', { href, class: 'nav-link' + (('#' + currentPath()).split('?')[0] === href ? ' on' : '') }, h('span', { 'aria-hidden': 'true' }, icon), ' ', label);
+  if (!r) return [];
+  if (r === 'platform') return [L('#/platform', '🏫', t('Schools')), L('#/settings', '⚙️', t('Settings'))];
+  if (r === 'parent') return [L('#/', '🪺', t('Nest')), L('#/news', '📣', t('News')), L('#/messages', '✉️', t('Messages')), L('#/packs', '🐣', t('Hatch packs')), L('#/settings', '⚙️', t('Settings'))];
+  const out = [L('#/', '🪺', t('Classes')), L('#/news', '📣', t('News'))];
+  if (state.me.user.canMessageParents || r === 'admin') out.push(L('#/messages', '✉️', t('Messages')));
+  if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', '⚑', t('Concerns')));
+  if (r === 'admin') out.push(L('#/admin', '🛠', t('Admin')));
+  out.push(L('#/settings', '⚙️', t('Settings')));
+  return out;
+}
+
+function demoBanner() {
+  if (!state.me?.demo) return null;
+  const sw = (r, label) => {
+    const b = h('button', { class: 'chip' + (role() === r ? ' on' : ''), type: 'button' }, label);
+    b.addEventListener('click', async () => { await post('/api/demo/switch', { role: r }); await pub.refreshMe(); go('/'); });
+    return b;
+  };
+  return h('div', { class: 'demo-banner', role: 'note' }, h('strong', null, t('Demo – nothing you do here is saved.')), ' ', t('Try it as:'), ' ',
+    sw('teacher', t('Teacher')), sw('pupil', t('Pupil')), sw('parent', t('Parent')), sw('admin', t('Admin')), sw('support', t('Support staff')));
+}
+
+const school = () => state.me?.school || state.publicInfo?.school || null;
+
+// Link to the guide for this person's role, in the project's documentation (Codeberg or GitHub).
+function helpUrl(r) {
+  const base = state.me?.docsUrl || state.publicInfo?.docsUrl;
+  if (!base) return null;
+  const guide = { admin: 'admin', teacher: 'teacher', specialist: 'teacher', support: 'teacher', parent: 'parent' }[r];
+  if (!guide) return base;
+  const file = guide === 'parent' && ['fr', 'de', 'lb'].includes(state.lang) ? `parent.${state.lang}` : guide;
+  const branch = /github\.com/.test(base) ? '/blob/main/' : '/src/branch/main/';
+  return `${base}${branch}docs/guides/${file}.md`;
+}
+
+function brandLogo() {
+  const s = school();
+  return s?.logoUrl
+    ? h('img', { src: s.logoUrl, alt: s.name, class: 'school-logo', height: 36 })
+    : h('img', { src: '/icons/logo.svg', alt: '', width: 36, height: 36 });
+}
+
+function frame() {
+  const app = document.getElementById('app');
+  const r = role();
+  applyTheme(school()?.theme || null);
+  const main = h('main', { id: 'main', tabindex: '-1', class: r === 'pupil' ? 'pupil-main' : '' });
+  let header;
+  if (r === 'pupil') {
+    header = h('header', { class: 'pupil-top' },
+      h('a', { href: '#/', class: 'pupil-home', 'aria-label': t('Home') }, '🏠'),
+      h('span', { class: 'pupil-me' }, state.me.user.avatar, ' ', state.me.user.firstName),
+      h('button', { class: 'btn finish', type: 'button', onclick: () => common.signOut() }, '👋 ', t('I’m finished')));
+  } else {
+    const langSel = h('select', { class: 'lang-select', 'aria-label': t('Language') }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
+    langSel.addEventListener('change', async () => { await setLang(langSel.value); if (state.me) await api('PUT', '/api/me', { lang: langSel.value }).catch(() => {}); render(); });
+    const links = navLinks();
+    const menuBtn = links.length ? h('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-label': t('Menu'), 'aria-expanded': 'false' }, '☰') : null;
+    const nav = h('nav', { class: 'main-nav', 'aria-label': t('Main') }, links);
+    menuBtn?.addEventListener('click', () => { const o = nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(o)); });
+    header = h('header', { class: 'top' },
+      h('a', { href: '#/', class: 'brand' }, brandLogo(), h('span', null, 'Dyson Nestbox')),
+      state.me?.school ? h('span', { class: 'school-name' }, state.me.school.name) : null,
+      h('div', { class: 'top-right' }, langSel, menuBtn), nav);
+  }
+  const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
+  const banners = [demoBanner(), state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
+  const help = helpUrl(r);
+  const footer = r === 'pupil' ? null : h('footer', { class: 'foot' }, '🐔 Dyson Nestbox · ',
+    help ? [h('a', { href: help, target: '_blank', rel: 'noopener' }, t('Help')), ' · '] : null,
+    h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · EUPL-1.2');
+  app.replaceChildren(skip, header, ...banners.filter(Boolean), main, footer || '');
+  return main;
+}
+
+setRenderer(async (handler, params) => {
+  const main = frame();
+  if (!handler) { main.append(h('div', { class: 'empty' }, t('Page not found.'), ' ', h('a', { href: '#/' }, t('Home')))); return; }
+  main.append(h('div', { class: 'loading', 'aria-live': 'polite' }, t('Loading…')));
+  const holder = h('div', { class: 'page' });
+  try {
+    await handler(holder, params);
+    main.replaceChildren(holder);
+  } catch (e) {
+    console.error(e);
+    main.replaceChildren(h('div', { class: 'card stack center' }, h('h2', null, '🐣 ', errorText(e)), h('a', { class: 'btn primary', href: '#/' }, t('Home'))));
+  }
+  document.title = (holder.querySelector('h1')?.textContent || 'Dyson Nestbox') + ' · Dyson Nestbox';
+  window.scrollTo(0, 0);
+});
+
+async function boot() {
+  try { for (const k of ['dys', 'contrast']) if (localStorage.getItem('nb_' + k) === '1') document.body.classList.add(k); } catch {}
+  const browserLang = (navigator.language || 'en').slice(0, 2);
+  await setLang(savedLang() || (LANGS[browserLang] ? browserLang : 'en'));
+  try { await pub.refreshMe(); } catch {}
+  if (!state.me) { try { state.publicInfo = await pub.publicInfo(); } catch {} }
+  window.addEventListener('hashchange', () => render());
+  window.addEventListener('online', () => state.me && sendDrafts(state.me.user.id));
+  await render();
+  if (state.me) sendDrafts(state.me.user.id).catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') {
+    navigator.serviceWorker?.register('/sw.js').catch(() => {});
+  }
+}
+boot();

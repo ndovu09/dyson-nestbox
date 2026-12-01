@@ -1,0 +1,64 @@
+# Privacy notice template — Dyson Nestbox
+
+> Template. Replace everything in [square brackets], delete what does not apply, and have it checked by your DPO. Versions: [Français](privacy-notice.fr.md) · [Deutsch](privacy-notice.de.md) · [Lëtzebuergesch](privacy-notice.lb.md)
+
+---
+
+## How [School name] uses Dyson Nestbox
+
+[School name] uses **Dyson Nestbox** so that pupils can collect their learning in a private online “nest”, teachers can set tasks and give feedback, and families can see their own child’s work and talk to the school.
+
+**Who is responsible:** [School name / organising body], [address], [email]. Data protection officer: [name, email].
+
+**Who runs the service:** [the school itself, on its own server] / [Hosting organisation], on our behalf and under a data processing agreement. The data is stored in [country/city], in the European Union.
+
+## What we store
+
+| About | What | Why |
+|---|---|---|
+| Pupils | First name, last name (others see only the initial), class, year group, a picture or animal avatar chosen from a list | So teachers and families know whose work is whose |
+| | Sign-in pictures or PIN (stored scrambled), a personal home code | So pupils can sign in without an email address |
+| | Work: photos, drawings, voice recordings, videos, writing, files; teacher feedback; quiz answers and scores; spelling practice and test answers; times tables practice (which facts were asked, right or wrong, time taken, scores — not the typed answers); progress in practice apps (for example typing level, speed and accuracy) | This is the learning itself |
+| Parents/guardians | First name, last name, email, language, which children they are linked to, email preferences | To show you your own child’s work and send you updates |
+| Staff | First name, last name, email, role, classes | To give staff access to their classes |
+| Everyone | Messages and announcements; an activity log (who did what, when) | Communication; security and accountability |
+
+**We never collect** dates of birth, home addresses, phone numbers, gender, nationality, profile photos, location or device fingerprints, and there are **no adverts, analytics or tracking**. Photos have their location data removed automatically. Only one cookie is used, to keep you signed in.
+
+The live, complete list is always available on the page **“What Dyson Nestbox stores”** (link at the bottom of every page).
+
+## Why we are allowed to use this data (legal basis)
+
+- [Public schools:] To carry out our educational task in the public interest, under [Luxembourg education law reference] — GDPR Art. 6(1)(e).
+- [Private/international schools:] To deliver the education agreed in the enrolment contract — Art. 6(1)(b); and our legitimate interest in communicating with families — Art. 6(1)(f).
+- **Consent** — Art. 6(1)(a): only to let **other families** see photos in which your child appears (for example a group photo added to classmates’ nests). You can give or withdraw this at any time; it does not affect anything else.
+
+## Who can see what
+
+- **Pupils** see their own nest, their class’s tasks, quizzes and videos.
+- **Parents** see only their own children’s work, after a teacher has approved it.
+- **Teachers and support staff** see the classes they work with.
+- **School admins** can see all of the school’s data, to manage the service. When an admin reads a message conversation, this is logged.
+- [Hosting organisation] can technically access the server, only to run it, under contract.
+- Emails are sent through [email provider]. Emails never contain pupil work, only a notice and a link.
+- [If enabled:] Staff may sign in with [Google / Microsoft]; those companies then learn that a staff member signed in. No pupil or parent data is sent to them.
+
+- [If the Luxembourgish app is used:] *Moien, Hong!* plays native-speaker recordings straight from lod.lu, the Luxembourg State's dictionary. When a recording plays, lod.lu can see the device's internet address; no names or other details are sent.
+
+We do not sell or share data with anyone else, and nothing is transferred outside the EU [unless: describe].
+
+## How long we keep it
+
+At the end of each school year [or: when your child leaves the school], everything in your child’s nest is packed into a **Hatch pack** that you can download for [30] days. After that, your child’s account and all their work are **deleted automatically**. Messages are deleted after [365] days; staff accounts [30] days after they leave; the activity log after 12 months. Encrypted backups are kept for [30] days, so deleted data disappears from them after that time. Full details: [link to retention schedule].
+
+## Your rights
+
+You can ask us for a **copy** of your or your child’s data, to **correct** it, to **delete** it, to **restrict** its use, or to **object** (GDPR Articles 15 to 21), and to **withdraw consent** at any time. Contact [email]. We reply within one month.
+
+You can also complain to the **Commission nationale pour la protection des données (CNPD)**, 15, Boulevard du Jazz, L-4370 Belvaux, <https://cnpd.public.lu>.
+
+## Security
+
+Passwords are stored scrambled; staff with access to all data must use two-step sign-in; connections are encrypted (HTTPS); the server is [in a locked room / in an ISO 27001 data centre] with encrypted backups. Dyson Nestbox is open-source software, so anyone can check how it works.
+
+*Last updated: [date]*

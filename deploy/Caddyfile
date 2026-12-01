@@ -1,0 +1,18 @@
+# Caddy gets and renews a free Let's Encrypt certificate automatically.
+{$NESTBOX_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 320MB
+	}
+	reverse_proxy nestbox:8080
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	log {
+		output stderr
+		format console
+		# No IP addresses or URLs with tokens in long-lived logs.
+		level ERROR
+	}
+}

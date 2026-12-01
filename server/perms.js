@@ -1,0 +1,76 @@
+// Who may see and change what. Every route goes through these checks.
+// SPDX-License-Identifier: EUPL-1.2
+import { fail } from './http.js';
+
+export const STAFF = ['admin', 'teacher', 'support', 'specialist'];
+export const isStaff = (u) => !!u && STAFF.includes(u.role);
+
+export function requireUser(ctx, roles) {
+  if (!ctx.user) fail(401, 'sign_in_required');
+  if (roles && !roles.includes(ctx.user.role)) fail(403, 'forbidden');
+  return ctx.user;
+}
+export const requireStaff = (ctx) => requireUser(ctx, STAFF);
+export const requireAdmin = (ctx) => requireUser(ctx, ['admin']);
+
+export function staffClassIds(db, user) {
+  if (user.role === 'admin' || user.all_classes) {
+    return db.all('SELECT id FROM classes WHERE school_id = ? AND archived = 0', user.school_id).map((r) => r.id);
+  }
+  return db.all('SELECT c.id FROM classes c JOIN class_staff s ON s.class_id = c.id WHERE s.user_id = ? AND c.archived = 0', user.id).map((r) => r.id);
+}
+
+export function accessibleClass(db, user, classId) {
+  const c = db.get('SELECT * FROM classes WHERE id = ? AND school_id = ?', Number(classId), user.school_id);
+  if (!c) return null;
+  if (user.role === 'admin' || user.all_classes) return c;
+  if (isStaff(user) && db.get('SELECT 1 AS ok FROM class_staff WHERE class_id = ? AND user_id = ?', c.id, user.id)) return c;
+  return null;
+}
+export function requireClass(ctx, classId) {
+  requireStaff(ctx);
+  const c = accessibleClass(ctx.db, ctx.user, classId);
+  if (!c) fail(404, 'class_not_found');
+  return c;
+}
+
+export const pupilClassIds = (db, pupilId) => db.all('SELECT class_id FROM class_pupils WHERE pupil_id = ?', pupilId).map((r) => r.class_id);
+export const childIds = (db, parentId) => db.all(
+  "SELECT l.pupil_id FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ? AND u.status IN ('active','leaving')", parentId,
+).map((r) => r.pupil_id);
+
+// Can this user see this pupil's work?
+export function canSeePupil(db, user, pupilId) {
+  const p = db.get("SELECT * FROM users WHERE id = ? AND role = 'pupil' AND school_id = ?", Number(pupilId), user.school_id);
+  if (!p) return null;
+  if (user.id === p.id) return p;
+  if (user.role === 'parent') return db.get('SELECT 1 AS ok FROM parent_links WHERE parent_id = ? AND pupil_id = ?', user.id, p.id) ? p : null;
+  if (user.role === 'admin' || user.all_classes) return p;
+  if (isStaff(user)) {
+    const ok = db.get('SELECT 1 AS ok FROM class_pupils cp JOIN class_staff cs ON cs.class_id = cp.class_id WHERE cp.pupil_id = ? AND cs.user_id = ?', p.id, user.id);
+    return ok ? p : null;
+  }
+  return null;
+}
+export function requirePupilAccess(ctx, pupilId) {
+  const p = canSeePupil(ctx.db, ctx.user, pupilId);
+  if (!p) fail(404, 'pupil_not_found');
+  return p;
+}
+
+// Staff who teach a pupil (used to route parent messages).
+export function staffForPupil(db, pupilId) {
+  return db.all(`SELECT DISTINCT u.id, u.first_name, u.last_name, u.role, u.can_message_parents FROM users u
+    JOIN class_staff cs ON cs.user_id = u.id JOIN class_pupils cp ON cp.class_id = cs.class_id
+    WHERE cp.pupil_id = ? AND u.status = 'active' ORDER BY u.role = 'teacher' DESC, u.first_name`, pupilId);
+}
+
+export const publicUser = (u) => u && ({
+  id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
+  schoolId: u.school_id, totpEnabled: !!u.totp_enabled, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
+  isSafeguarding: !!u.is_safeguarding, digest: u.digest, status: u.status, yearGroup: u.year_group,
+});
+
+// Pupils are shown by first name and surname initial only.
+export const pupilName = (u) => (u ? `${u.first_name}${u.last_name ? ' ' + u.last_name.slice(0, 1) + '.' : ''}` : '');
+export const fullName = (u) => (u ? `${u.first_name} ${u.last_name}`.trim() : '');

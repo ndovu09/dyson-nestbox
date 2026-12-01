@@ -1,0 +1,243 @@
+// Core helpers for the Dyson Nestbox web app: DOM building, API calls, translations,
+// routing, dialogs and small formatting helpers. No outside libraries.
+// SPDX-License-Identifier: EUPL-1.2
+
+// Let element.append()/replaceChildren() take arrays and skip null/false children.
+for (const m of ['append', 'prepend', 'replaceChildren']) {
+  const orig = Element.prototype[m];
+  Element.prototype[m] = function (...xs) { return orig.apply(this, xs.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false)); };
+}
+
+export const LANGS = { en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtzebuergesch' };
+export const state = { me: null, lang: 'en', strings: {}, publicInfo: null };
+
+// ---- Translations: English text is the key; other languages map from it ----------
+export function t(s, vars) {
+  let out = (state.lang !== 'en' && state.strings[s]) || s;
+  if (vars) out = out.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+  return out;
+}
+export async function setLang(lang) {
+  if (!LANGS[lang]) lang = 'en';
+  state.lang = lang;
+  document.documentElement.lang = lang;
+  try { localStorage.setItem('nb_lang', lang); } catch {}
+  if (lang === 'en') { state.strings = {}; return; }
+  try {
+    const r = await fetch(`/i18n/${lang}.json`, { cache: 'no-cache' });
+    state.strings = r.ok ? await r.json() : {};
+  } catch { state.strings = {}; }
+}
+export function savedLang() {
+  try { return localStorage.getItem('nb_lang'); } catch { return null; }
+}
+
+// ---- DOM -------------------------------------------------------------------
+export function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'html') el.innerHTML = v; // only used with trusted, static markup
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else if (k === 'dataset') Object.assign(el.dataset, v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  append(el, children);
+  return el;
+}
+function append(el, children) {
+  for (const c of children.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue;
+    el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+}
+export const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
+export const $ = (sel, root = document) => root.querySelector(sel);
+
+// ---- API -------------------------------------------------------------------
+export class ApiError extends Error {
+  constructor(status, code, data) { super(code); this.status = status; this.code = code; this.data = data; }
+}
+export async function api(method, url, body) {
+  const opts = { method, headers: { 'X-Nestbox': '1', Accept: 'application/json' }, credentials: 'same-origin' };
+  if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  let res;
+  try { res = await fetch(url, opts); } catch { throw new ApiError(0, 'offline'); }
+  let data = {};
+  try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    if (res.status === 401 && data.error === 'sign_in_required' && state.me) { state.me = null; location.hash = '#/'; }
+    throw new ApiError(res.status, data.error || 'error', data);
+  }
+  return data;
+}
+export const get = (u) => api('GET', u);
+export const post = (u, b = {}) => api('POST', u, b);
+
+// Upload a Blob as the raw request body, with progress.
+export function upload(purpose, blob, name = '', onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `/api/files?purpose=${encodeURIComponent(purpose)}&name=${encodeURIComponent(name)}`);
+    x.setRequestHeader('X-Nestbox', '1');
+    x.setRequestHeader('Content-Type', 'application/octet-stream');
+    if (onProgress) x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => {
+      let d = {}; try { d = JSON.parse(x.responseText); } catch {}
+      if (x.status >= 200 && x.status < 300) resolve(d); else reject(new ApiError(x.status, d.error || 'upload_failed'));
+    };
+    x.onerror = () => reject(new ApiError(0, 'offline'));
+    x.send(blob);
+  });
+}
+
+// ---- Friendly error messages ------------------------------------------------
+export function errorText(e) {
+  const code = e?.code || e?.message || 'error';
+  const map = {
+    offline: t('You seem to be offline. Please try again when you are connected.'),
+    video_unavailable: t('Videos cannot be added on this server yet. Ask the administrator to install ffmpeg.'),
+    logo_bad_type: t('Please use a PNG, JPEG or WebP image.'),
+    bad_colour: t('Please choose a valid colour.'),
+    background_too_dark: t('The background colour must be light so that text stays easy to read.'),
+    wrong_email_or_password: t('That email or password is not right.'),
+    totp_required: t('Enter the 6-digit code from your authenticator app.'),
+    wrong_totp: t('That code is not right. Try the newest code.'),
+    too_many_attempts: t('Too many tries. Please wait a few minutes.'),
+    account_locked: t('This account is paused for a few minutes after several wrong tries.'),
+    try_again: t('Not quite! Try again.'),
+    link_expired: t('This link has expired. Please ask for a new one.'),
+    invite_expired: t('This invitation has expired. Please ask the school for a new one.'),
+    password_too_short: t('Use at least 10 characters for your password.'),
+    two_factor_required: t('Please turn on two-step sign-in in Settings first.'),
+    file_type_not_allowed: t('This type of file cannot be added.'),
+    too_large: t('This file is too big.'),
+    school_network_only: t('This class code only works on the school network.'),
+    class_code_not_found: t('This class code is not valid any more. Ask your teacher for the new one.'),
+    not_available_in_demo: t('This is not available in the demo.'),
+    email_in_use: t('Someone at this school already uses that email address.'),
+    link_not_allowed: t('Links must use https and be on the school’s list of allowed websites.'),
+    sign_in_required: t('Please sign in.'),
+    forbidden: t('You do not have permission to do that.'),
+    demo_storage_full: t('The demo is full. Start a new demo to keep trying.'),
+    confirm_required: t('Please type the confirmation text exactly.'),
+    no_attempts_left: t('No tries left for this quiz.'),
+    no_staff_account: t('There is no staff account for that email. Ask your school admin.'),
+    wrong_domain: t('Please use your school account.'),
+  };
+  return map[code] || t('Something went wrong ({code}).', { code });
+}
+
+// ---- Routing ----------------------------------------------------------------
+const routes = [];
+export function route(pattern, handler) {
+  const keys = [];
+  const re = new RegExp('^' + pattern.replace(/:(\w+)/g, (_, k) => { keys.push(k); return '([^/?]+)'; }) + '(?:\\?.*)?$');
+  routes.push({ re, keys, handler });
+}
+export function currentPath() { return (location.hash || '#/').slice(1) || '/'; }
+export function query() { const q = currentPath().split('?')[1] || ''; return Object.fromEntries(new URLSearchParams(q)); }
+export function go(path) { if (currentPath() === path) render(); else location.hash = '#' + path; }
+let renderer = null;
+export function setRenderer(fn) { renderer = fn; }
+export async function render() {
+  const path = currentPath();
+  for (const r of routes) {
+    const m = r.re.exec(path);
+    if (m) {
+      const params = {};
+      r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+      return renderer(r.handler, params);
+    }
+  }
+  return renderer(null, {});
+}
+
+// ---- Dialogs and toasts -----------------------------------------------------
+export function toast(msg, kind = 'ok') {
+  let box = $('#toasts');
+  if (!box) { box = h('div', { id: 'toasts', 'aria-live': 'polite' }); document.body.appendChild(box); }
+  const el = h('div', { class: `toast ${kind}`, role: kind === 'error' ? 'alert' : 'status' }, msg);
+  box.appendChild(el);
+  setTimeout(() => el.remove(), kind === 'error' ? 6000 : 3500);
+}
+export function modal(title, content, { wide = false } = {}) {
+  const dlg = h('dialog', { class: 'modal' + (wide ? ' wide' : ''), 'aria-label': title });
+  const close = () => { dlg.close(); dlg.remove(); };
+  dlg.append(
+    h('div', { class: 'modal-head' }, h('h2', null, title), h('button', { class: 'icon-btn', onclick: close, 'aria-label': t('Close') }, '✕')),
+    h('div', { class: 'modal-body' }, content),
+  );
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  document.body.appendChild(dlg);
+  dlg.showModal();
+  return close;
+}
+export function confirmBox(text, { ok = t('Yes'), cancel = t('Cancel'), danger = false } = {}) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; close(); resolve(v); } };
+    const close = modal(t('Please confirm'), [
+      h('p', null, text),
+      h('div', { class: 'row end' },
+        h('button', { class: 'btn ghost', onclick: () => finish(false) }, cancel),
+        h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => finish(true) }, ok)),
+    ]);
+  });
+}
+
+// ---- Formatting -------------------------------------------------------------
+const locale = () => ({ en: 'en-GB', fr: 'fr-LU', de: 'de-LU', lb: 'lb-LU' }[state.lang] || 'en-GB');
+export function fmtDate(iso, opts = { day: 'numeric', month: 'short', year: 'numeric' }) {
+  if (!iso) return '';
+  try { return new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString(locale(), opts); } catch { return iso; }
+}
+export function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const same = new Date().toDateString() === d.toDateString();
+  try { return same ? d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return iso; }
+}
+export const fmtBytes = (n) => (n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' kB');
+
+// Find personal details that children should not post (phone numbers, emails, addresses).
+export function personalInfoWarning(text) {
+  const s = String(text || '');
+  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(s)) return t('It looks like you wrote an email address. Please do not share email addresses.');
+  if (/(\+?\d[\d\s/.-]{7,}\d)/.test(s)) return t('It looks like you wrote a phone number. Please do not share phone numbers.');
+  if (/\b\d{1,4}[,]?\s+(rue|route|avenue|op|an|um|strooss|straße|strasse|street|road)\b/i.test(s)) return t('It looks like you wrote an address. Please do not share where you live.');
+  return null;
+}
+
+// Form helpers
+export function field(label, input, hint) {
+  const id = input.id || 'f' + Math.random().toString(36).slice(2, 9);
+  input.id = id;
+  return h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('div', { class: 'hint' }, hint) : null);
+}
+export function formData(form) {
+  const out = {};
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    if (el.type === 'checkbox') out[el.name] = el.checked;
+    else if (el.type === 'radio') { if (el.checked) out[el.name] = el.value; }
+    else if (el.multiple) out[el.name] = [...el.selectedOptions].map((o) => o.value);
+    else out[el.name] = el.value;
+  }
+  return out;
+}
+export function busy(btn, fn) {
+  return async (e) => {
+    e?.preventDefault?.();
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const old = btn.textContent;
+    btn.classList.add('busy');
+    try { await fn(e); } catch (err) { toast(errorText(err), 'error'); } finally { btn.disabled = false; btn.classList.remove('busy'); btn.textContent = old; }
+  };
+}

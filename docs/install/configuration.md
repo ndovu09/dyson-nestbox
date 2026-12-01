@@ -1,0 +1,49 @@
+# All server settings
+
+Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nestbox.env` for systemd). School-level settings — year-end date, languages, quiet hours, approval, retention, Google/Microsoft domain, allowed websites — are changed by school admins in **School settings**, not here.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `BASE_URL` | `http://localhost:8080` | Public address, used in emails, QR codes and sign-in redirects. Use `https://`. |
+| `PORT` | `8080` | Port the app listens on. |
+| `HOST` | `0.0.0.0` | Address the app listens on. Use `127.0.0.1` behind a reverse proxy on the same machine. |
+| `DATA_DIR` | `./data` | Database, files, packs, backups and secret key. Must be private (`chmod 700`). |
+| `SECRET_KEY` | generated into `DATA_DIR/secret.key` | Encrypts backups and stored integration secrets; hashes roster IDs. Keep a copy. Changing it makes old backups unreadable. |
+| `SECURE_COOKIES` | on if `BASE_URL` is https | Sets the `Secure` flag on cookies. |
+| `TRUST_PROXY` | `false` | Trust `X-Forwarded-For` from a reverse proxy. Needed for correct rate limiting and network-restricted class codes. Never enable without a proxy. |
+| `MULTI_SCHOOL` | `false` | Several schools on one server, with a platform owner account. |
+| `DEMO_ENABLED` | `true` | Show the in-memory demo on the sign-in page. |
+| `DEMO_MAX_SESSIONS` | `200` | Maximum simultaneous demo visitors. |
+| `MAX_UPLOAD_MB` | `50` | Largest photo/audio/document upload. |
+| `MAX_VIDEO_MB` | `300` | Largest video upload. |
+| `VIDEO_MAX_SECONDS` | `120` | Pupil and feedback videos are cut to this length when re-encoded (voice recordings to 5×, teacher library videos to 1 hour). |
+| `FFMPEG_PATH` | `ffmpeg` | Path to ffmpeg. Without ffmpeg, video uploads are refused (their metadata could not be removed) and audio is stored as recorded. |
+| `CLAMAV_HOST`, `CLAMAV_PORT` | – , `3310` | Scan uploads with a ClamAV daemon. Infected files are refused. |
+| `BACKUP_DIR` | `DATA_DIR/backups` | Where nightly encrypted database backups go. |
+| `BACKUP_DAYS` | `30` | How long backups are kept. |
+| `JOBS_ENABLED` | `true` | Background jobs: emails, digests, deletion, reminders, backups, year end, roster sync. Only turn off for tests. |
+| `DIGEST_TIME` | `16:30` | When daily and weekly (Friday) email digests are sent. |
+| `TZ` | system | Time zone for jobs, e.g. `Europe/Luxembourg`. |
+| `SMTP_HOST` | – | Mail server. Without it, emails are saved to `DATA_DIR/outbox`. |
+| `SMTP_PORT` | `587` | |
+| `SMTP_SECURE` | `starttls` (or `tls` on port 465) | `starttls`, `tls` or `none` (local relay only). |
+| `SMTP_USER`, `SMTP_PASS` | – | AUTH PLAIN credentials. |
+| `MAIL_FROM` | `Dyson Nestbox <no-reply@host>` | Sender address. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Enables “Sign in with Google” for staff. See [staff sign-in](../admin/staff-sign-in.md). |
+| `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | – | Enables “Sign in with Microsoft” for staff. |
+| `SECURITY_CONTACT` | – | Contact shown in `/.well-known/security.txt`. |
+| `APPS_DIR` | `web/apps` | Folder with practice apps (one folder each, with an `app.json`). Keep your own apps outside the code folder by pointing this elsewhere. See [practice apps](../developers/practice-apps.md). |
+| `DOCS_URL` | `homepage` in package.json | Address of the project’s documentation (Codeberg or GitHub repository). Adds a **Help** link in the footer that opens the guide for the person’s role. Must start with `https://`. |
+| `SETUP_TOKEN` | random | Choose the first-run setup code yourself (useful for automated installs). |
+| `LOG_REQUESTS` | `false` | Log each request (method, path, status, time). Tokens in paths are hidden and IP addresses are shortened (last part removed). |
+
+## Time-based jobs
+
+| When | Job |
+|---|---|
+| Every minute | Send instant email notifications (staff notifications wait for the end of quiet hours) |
+| `DIGEST_TIME` daily / Fridays | Daily and weekly digests |
+| Hourly | Delete expired data (packs, leavers, old messages, audit, sessions); send Hatch pack reminders |
+| After 01:00 | Encrypted database backup |
+| After 02:00 | Year end for schools whose year-end date has arrived |
+| After 03:00 | Roster sync for schools with automatic sync (stops if more than 25% of pupils would be marked as leaving) |

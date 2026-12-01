@@ -1,0 +1,293 @@
+// Public screens: sign in, pupil class code and picture password, home code,
+// email links, invitations, first-run setup, demo and "What Dyson Nestbox stores".
+// SPDX-License-Identifier: EUPL-1.2
+import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, LANGS, setLang, query } from '../core.js';
+
+export async function refreshMe() {
+  const r = await get('/api/me');
+  state.me = r.user ? r : null;
+  if (state.me && state.me.user.lang !== state.lang) await setLang(state.me.user.lang);
+  return state.me;
+}
+
+export async function publicInfo(fresh = false) {
+  if (!state.publicInfo || fresh) state.publicInfo = await get('/api/public/school').catch(() => ({}));
+  return state.publicInfo;
+}
+
+function langPicker() {
+  return h('div', { class: 'lang-row', role: 'group', 'aria-label': t('Language') },
+    Object.entries(LANGS).map(([code, name]) => h('button', {
+      class: 'chip' + (state.lang === code ? ' on' : ''), lang: code, type: 'button',
+      onclick: async () => { await setLang(code); if (state.me) await api('PUT', '/api/me', { lang: code }).catch(() => {}); go(location.hash.slice(1) || '/'); },
+    }, name)));
+}
+
+export async function landing(main) {
+  const info = await publicInfo();
+  const setup = await get('/api/setup').catch(() => ({}));
+  if (setup.needsSetup) return go('/setup');
+  const err = query().error;
+  const form = h('form', { class: 'card stack', autocomplete: 'on' });
+  const email = h('input', { name: 'email', type: 'email', required: true, autocomplete: 'username', inputmode: 'email' });
+  const pw = h('input', { name: 'password', type: 'password', required: true, autocomplete: 'current-password' });
+  const totp = h('input', { name: 'totp', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7 });
+  const totpField = field(t('6-digit code'), totp);
+  totpField.classList.add('hidden');
+  const schoolSel = h('select', { name: 'school' });
+  const schoolField = field(t('School'), schoolSel);
+  schoolField.classList.add('hidden');
+  const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Sign in'));
+  form.append(h('h2', null, t('Staff and parents')), field(t('Email'), email), field(t('Password'), pw), totpField, schoolField, btn,
+    h('button', { class: 'linklike', type: 'button', onclick: () => magicLinkDialog(email.value) }, t('Email me a sign-in link instead')));
+  if (info.oidc?.google || info.oidc?.microsoft) {
+    const slug = info.school?.slug ? `?school=${encodeURIComponent(info.school.slug)}` : '';
+    form.append(h('div', { class: 'or' }, t('or, for staff')),
+      info.oidc.google ? h('a', { class: 'btn ghost big', href: `/auth/oidc/google/start${slug}` }, t('Sign in with Google')) : null,
+      info.oidc.microsoft ? h('a', { class: 'btn ghost big', href: `/auth/oidc/microsoft/start${slug}` }, t('Sign in with Microsoft')) : null);
+  }
+  form.addEventListener('submit', busy(btn, async () => {
+    const d = formData(form);
+    try {
+      await post('/api/login', { email: d.email, password: d.password, totp: d.totp || undefined, school: d.school || undefined });
+      await refreshMe();
+      go('/');
+    } catch (e) {
+      if (e.code === 'totp_required') { totpField.classList.remove('hidden'); totp.focus(); toast(errorText(e)); return; }
+      if (e.code === 'choose_school') {
+        schoolSel.replaceChildren(...e.data.schools.map((s) => h('option', { value: s.slug }, s.name)));
+        schoolField.classList.remove('hidden'); toast(t('Choose your school.')); return;
+      }
+      throw e;
+    }
+  }));
+
+  main.append(
+    h('section', { class: 'hero' },
+      info.school?.logoUrl
+        ? h('img', { src: info.school.logoUrl, alt: info.school.name, class: 'hero-logo school-logo' })
+        : h('img', { src: '/icons/logo.svg', alt: '', class: 'hero-logo', width: 120, height: 120 }),
+      h('div', null, h('h1', null, info.school?.name || 'Dyson Nestbox'),
+        h('p', { class: 'lead' }, t('A safe, private place for pupils to share their learning with their teachers and families.')))),
+    langPicker(),
+    err ? h('div', { class: 'notice error' }, errorText({ code: err })) : null,
+    h('div', { class: 'grid two' },
+      form,
+      h('div', { class: 'stack' },
+        h('div', { class: 'card stack pupil-card' },
+          h('h2', null, '🐣 ', t('Pupils')),
+          h('p', null, t('Scan your class QR code with the camera, then tap your name and your pictures.')),
+          h('p', { class: 'muted' }, t('Your teacher has the class QR code.'))),
+        info.demo ? h('div', { class: 'card stack' },
+          h('h2', null, t('Try the demo')),
+          h('p', null, t('See Dyson Nestbox as a teacher, parent, pupil or admin. Nothing you do in the demo is saved.')),
+          h('div', { class: 'row wrap' }, ['teacher', 'parent', 'pupil', 'admin'].map((role) => demoButton(role)))) : null)),
+    h('p', { class: 'center muted small' }, h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
+      info.school?.privacyUrl ? h('a', { href: info.school.privacyUrl, rel: 'noopener', target: '_blank' }, t('Privacy notice')) : null));
+}
+
+const ROLE_LABEL = () => ({ teacher: t('Teacher'), parent: t('Parent'), pupil: t('Pupil'), admin: t('Admin'), support: t('Support staff') });
+function demoButton(role) {
+  const b = h('button', { class: 'btn ghost', type: 'button' }, ROLE_LABEL()[role]);
+  b.addEventListener('click', busy(b, async () => {
+    await post('/api/demo/start', { role, lang: state.lang });
+    await refreshMe();
+    go('/');
+  }));
+  return b;
+}
+
+function magicLinkDialog(prefill) {
+  import('../core.js').then(({ modal }) => {
+    const email = h('input', { type: 'email', required: true, value: prefill || '', autocomplete: 'email' });
+    const btn = h('button', { class: 'btn primary', type: 'submit' }, t('Send link'));
+    const f = h('form', { class: 'stack' }, h('p', null, t('We will email you a link that signs you in. It works once, for 15 minutes.')), field(t('Email'), email), btn);
+    const close = modal(t('Sign in by email'), f);
+    f.addEventListener('submit', busy(btn, async () => {
+      await post('/api/magic-link', { email: email.value });
+      close();
+      toast(t('If that address has an account, a sign-in link is on its way.'));
+    }));
+  });
+}
+
+export async function magic(main, { token }) {
+  main.append(h('div', { class: 'card center' }, h('p', null, t('Signing you in…'))));
+  try {
+    await post('/api/magic-link/redeem', { token });
+    await refreshMe();
+    go('/');
+  } catch (e) {
+    main.replaceChildren(h('div', { class: 'card stack center' }, h('h2', null, errorText(e)), h('a', { class: 'btn primary', href: '#/' }, t('Back to sign in'))));
+  }
+}
+
+export async function invite(main, { token }) {
+  let info;
+  try { info = await get(`/api/invite/${token}`); } catch (e) {
+    return main.append(h('div', { class: 'card stack center' }, h('h2', null, errorText(e)), h('a', { class: 'btn primary', href: '#/' }, t('Back to sign in'))));
+  }
+  if (info.lang && info.lang !== state.lang) await setLang(info.lang);
+  const pw = h('input', { type: 'password', name: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
+  const pw2 = h('input', { type: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
+  const lang = h('select', { name: 'lang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
+  const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Create my account'));
+  const f = h('form', { class: 'card stack narrow' },
+    h('h1', null, t('Welcome, {name}!', { name: info.firstName })),
+    h('p', null, t('You have been invited to Dyson Nestbox at {school}.', { school: info.school })),
+    h('p', { class: 'muted' }, info.email),
+    field(t('Language'), lang), field(t('Choose a password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), field(t('Type it again'), pw2), btn,
+    h('p', { class: 'small muted' }, h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores'))));
+  f.addEventListener('submit', busy(btn, async () => {
+    if (pw.value !== pw2.value) { toast(t('The two passwords are different.'), 'error'); return; }
+    await post(`/api/invite/${token}`, { password: pw.value, lang: lang.value });
+    await setLang(lang.value);
+    await refreshMe();
+    go('/');
+  }));
+  main.append(f);
+}
+
+export async function setup(main) {
+  const s = await get('/api/setup');
+  if (!s.needsSetup) return go('/');
+  const f = h('form', { class: 'card stack narrow' });
+  const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Set up Dyson Nestbox'));
+  f.append(
+    h('h1', null, '🐔 ', t('Welcome to Dyson Nestbox')),
+    h('p', null, t('Enter the setup code shown in the server log, then create the first account.')),
+    field(t('Setup code'), h('input', { name: 'setupToken', required: true, autocomplete: 'off' })),
+    s.multiSchool ? h('p', { class: 'notice' }, t('This server hosts several schools. You are creating the platform owner account.'))
+      : field(t('School name'), h('input', { name: 'schoolName', required: true })),
+    field(t('First name'), h('input', { name: 'firstName', required: true, autocomplete: 'given-name' })),
+    field(t('Last name'), h('input', { name: 'lastName', autocomplete: 'family-name' })),
+    field(t('Email'), h('input', { name: 'email', type: 'email', required: true, autocomplete: 'email' })),
+    field(t('Password'), h('input', { name: 'password', type: 'password', minlength: 10, required: true, autocomplete: 'new-password' }), t('At least 10 characters.')),
+    field(t('Language'), h('select', { name: 'lang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)))),
+    btn);
+  f.addEventListener('submit', busy(btn, async () => {
+    await post('/api/setup', formData(f));
+    await refreshMe();
+    toast(t('All set! Next, turn on two-step sign-in.'));
+    go('/settings');
+  }));
+  main.append(f);
+}
+
+// ---- Pupil sign-in -----------------------------------------------------------
+export function pictureGrid(pictures, onDone, { count = 3 } = {}) {
+  const chosen = [];
+  const dots = h('div', { class: 'pic-dots', 'aria-live': 'polite' });
+  const paint = () => { dots.replaceChildren(...Array.from({ length: count }, (_, i) => h('span', { class: 'pic-dot' + (i < chosen.length ? ' on' : '') }, i < chosen.length ? pictures[chosen[i]] : ''))); };
+  const grid = h('div', { class: 'pic-grid' }, pictures.map((p, i) => h('button', {
+    class: 'pic', type: 'button', 'aria-label': p,
+    onclick: () => { if (chosen.length >= count) return; chosen.push(i); paint(); if (chosen.length === count) onDone([...chosen], () => { chosen.length = 0; paint(); }); },
+  }, p)));
+  paint();
+  return h('div', { class: 'pic-wrap' }, dots, grid,
+    h('button', { class: 'btn ghost', type: 'button', onclick: () => { chosen.pop(); paint(); } }, '⌫ ' + t('Back')));
+}
+export function pinPad(onDone) {
+  let pin = '';
+  const show = h('div', { class: 'pin-show', 'aria-live': 'polite' });
+  const paint = () => { show.textContent = '●'.repeat(pin.length) + '○'.repeat(4 - pin.length); };
+  const press = (d) => { if (pin.length < 4) { pin += d; paint(); if (pin.length === 4) onDone(pin, () => { pin = ''; paint(); }); } };
+  paint();
+  return h('div', { class: 'pin-wrap' }, show, h('div', { class: 'pin-grid' },
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((d) => d ? h('button', { class: 'pin-key', type: 'button', onclick: () => (d === '⌫' ? (pin = pin.slice(0, -1), paint()) : press(d)) }, d) : h('span'))));
+}
+
+async function finishPupilLogin() {
+  await refreshMe();
+  go('/');
+}
+
+export async function classCode(main, { token }) {
+  let info;
+  try { info = await get(`/api/class-code/${token}`); } catch (e) {
+    return main.append(h('div', { class: 'card stack center' }, h('h2', null, '🐣 ', errorText(e))));
+  }
+  const area = h('div', { class: 'stack' });
+  const showNames = () => {
+    area.replaceChildren(
+      h('h1', { class: 'center' }, info.className),
+      h('p', { class: 'center big-text' }, t('Tap your name')),
+      h('div', { class: 'name-grid' }, info.pupils.map((p) => h('button', { class: 'name-btn', type: 'button', onclick: () => showSecret(p) }, h('span', { class: 'avatar' }, p.avatar), h('span', null, p.name)))));
+  };
+  const showSecret = (p) => {
+    const tryLogin = async (body, reset) => {
+      try { await post(`/api/class-code/${token}/login`, { pupilId: p.id, ...body }); await finishPupilLogin(); } catch (e) { toast(errorText(e), 'error'); reset(); }
+    };
+    if (info.mode === 'none') return tryLogin({}, () => {});
+    area.replaceChildren(
+      h('button', { class: 'btn ghost', type: 'button', onclick: showNames }, '← ', t('Not me')),
+      h('h1', { class: 'center' }, h('span', { class: 'avatar big' }, p.avatar), ' ', p.name),
+      h('p', { class: 'center big-text' }, info.mode === 'pin' ? t('Type your 4 numbers') : t('Tap your 3 pictures')),
+      info.mode === 'pin' ? pinPad((pin, reset) => tryLogin({ pin }, reset)) : pictureGrid(info.pictures, (pictures, reset) => tryLogin({ pictures }, reset)),
+      state.me?.demo ? h('p', { class: 'notice center' }, t('Demo: the pictures are {a} {b} {c}', { a: info.pictures[0], b: info.pictures[1], c: info.pictures[2] })) : null);
+  };
+  showNames();
+  main.append(area);
+}
+
+export async function homeCode(main, { code }) {
+  let info;
+  try { info = await get(`/api/home-code/${code}`); } catch (e) {
+    return main.append(h('div', { class: 'card stack center' }, h('h2', null, '🐣 ', errorText(e))));
+  }
+  const tryLogin = async (body, reset) => {
+    try { await post(`/api/home-code/${code}/login`, body); await finishPupilLogin(); } catch (e) { toast(errorText(e), 'error'); reset(); }
+  };
+  main.append(h('div', { class: 'stack' },
+    h('h1', { class: 'center' }, h('span', { class: 'avatar big' }, info.avatar), ' ', t('Hello {name}!', { name: info.name })),
+    h('p', { class: 'center big-text' }, info.mode === 'pin' ? t('Type your 4 numbers') : t('Tap your 3 pictures')),
+    info.mode === 'pin' ? pinPad((pin, reset) => tryLogin({ pin }, reset)) : pictureGrid(info.pictures, (pictures, reset) => tryLogin({ pictures }, reset))));
+}
+
+// ---- Transparency page -------------------------------------------------------
+const STORE_TEXT = () => ({
+  pupil_name: t('Pupil name and class'), pupil_name_why: t('So teachers and families know whose work is whose.'),
+  pupil_work: t('Pupil work'), pupil_work_why: t('This is the learning itself.'),
+  feedback: t('Teacher feedback'), feedback_why: t('So pupils and families can see comments on the work.'),
+  quiz_results: t('Quiz answers and scores'), quiz_why: t('So teachers can see what pupils have learned.'),
+  spelling_results: t('Spelling practice and tests'), spelling_why: t('So pupils can practise their weekly words and teachers can see who needs help.'),
+  practice_progress: t('Progress in practice apps'), practice_why: t('So pupils keep their levels and badges on any device, and teachers can follow progress.'),
+  times_results: t('Times tables practice'), times_why: t('So pupils can see which facts they know and beat their own best, and teachers can see which tables need more work.'),
+  pupil_sign_in: t('Pupil sign-in'), sign_in_why: t('So pupils can sign in without an email address.'),
+  parents: t('Parents and guardians'), parents_why: t('To show families their own child’s work and send updates.'),
+  staff: t('Staff'), staff_why: t('To give staff access to their classes.'),
+  messages: t('Messages and announcements'), messages_why: t('Communication between home and school.'),
+  audit: t('Activity log'), audit_why: t('So the school can check who changed what (GDPR accountability).'),
+  server_logs: t('Server logs'), logs_why: t('To keep the service secure.'),
+  kept_until_pack_expiry: t('Until the end-of-year download link expires, then deleted'),
+  kept_with_pupil: t('Deleted with the pupil’s record'),
+  kept_with_last_child: t('Deleted when the last linked child’s record is deleted'),
+  kept_staff_grace: t('Deleted {n} days after leaving', { n: '{staff}' }),
+  kept_message_retention: t('Deleted after {n} days', { n: '{msg}' }),
+  kept_12_months: t('Deleted after 12 months'), kept_14_days: t('Deleted after 14 days'),
+  date_of_birth: t('date of birth'), home_address: t('home address'), phone_number: t('phone numbers'), gender: t('gender'), nationality: t('nationality'),
+  profile_photo: t('profile photos'), location: t('location'), device_fingerprint: t('device fingerprints'), analytics: t('usage analytics or tracking'),
+});
+export async function privacy(main) {
+  const d = await get('/api/public/stores');
+  const T = STORE_TEXT();
+  const fill = (s) => s.replace('{staff}', d.school?.staffGraceDays ?? 30).replace('{msg}', d.school?.messageDays ?? 365);
+  main.append(
+    h('h1', null, t('What Dyson Nestbox stores')),
+    h('p', { class: 'lead' }, t('Dyson Nestbox keeps as little as possible, and every item has a deletion date.')),
+    d.school ? h('p', null, t('This service is run by {op} for {school}.', { op: d.school.operator || d.school.name, school: d.school.name }), ' ',
+      d.school.contact ? [t('Questions:'), ' ', h('a', { href: 'mailto:' + d.school.contact }, d.school.contact)] : null) : null,
+    h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
+      h('thead', null, h('tr', null, h('th', null, t('What')), h('th', null, t('Why')), h('th', null, t('How long')))),
+      h('tbody', null, d.stores.map((s) => h('tr', null, h('td', null, h('strong', null, T[s.item]), h('div', { class: 'small muted' }, s.fields.join(', '))), h('td', null, T[s.why]), h('td', null, fill(T[s.kept]))))))),
+    d.externalMedia?.length ? [h('h2', null, t('Sound from other sites')),
+      h('ul', null, d.externalMedia.map((x) => h('li', null, t('{app} plays native-speaker recordings straight from {sites}. When a recording plays, that site can see the device’s internet address, but no names or other details are sent.', { app: x.name[state.lang] || x.name.en, sites: x.sites.join(', ') }))))] : null,
+    h('h2', null, t('Never collected')),
+    h('p', null, d.never.map((k) => T[k]).join(', ') + '.'),
+    h('h2', null, t('No tracking')),
+    h('p', null, t('No adverts, no analytics, no third-party scripts, fonts or trackers. Only one cookie is used, to keep you signed in.')),
+    h('h2', null, t('Backups')),
+    h('p', null, t('Encrypted backups are kept for {n} days, so deleted data is gone from backups after that time.', { n: d.backupDays })),
+    h('h2', null, t('Your rights')),
+    h('p', null, t('You can ask the school for a copy of your data, to correct it or to delete it (GDPR articles 15 to 21). In Luxembourg, you can also contact the CNPD (cnpd.lu).')));
+}

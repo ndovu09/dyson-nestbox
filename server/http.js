@@ -1,0 +1,210 @@
+// Small HTTP toolkit: router, body reading, cookies, security headers, static files.
+// SPDX-License-Identifier: EUPL-1.2
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+export class HttpError extends Error {
+  constructor(status, code, extra = {}) {
+    super(code);
+    this.status = status;
+    this.code = code;
+    this.extra = extra;
+  }
+}
+export const fail = (status, code, extra) => { throw new HttpError(status, code, extra); };
+
+export class Router {
+  constructor() { this.routes = []; }
+  add(method, pattern, handler, opts = {}) {
+    const keys = [];
+    const re = new RegExp('^' + pattern.replace(/\/:([a-zA-Z]+)/g, (_, k) => { keys.push(k); return '/([^/]+)'; }) + '/?$');
+    this.routes.push({ method, re, keys, handler, opts });
+  }
+  get(p, h, o) { this.add('GET', p, h, o); }
+  post(p, h, o) { this.add('POST', p, h, o); }
+  put(p, h, o) { this.add('PUT', p, h, o); }
+  patch(p, h, o) { this.add('PATCH', p, h, o); }
+  del(p, h, o) { this.add('DELETE', p, h, o); }
+  match(method, pathname) {
+    for (const r of this.routes) {
+      if (r.method !== method && !(method === 'HEAD' && r.method === 'GET')) continue;
+      const m = r.re.exec(pathname);
+      if (m) {
+        const params = {};
+        r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+        return { ...r, params };
+      }
+    }
+    return null;
+  }
+}
+
+export function readBody(req, limitBytes) {
+  return new Promise((resolve, reject) => {
+    const declared = Number(req.headers['content-length'] || 0);
+    if (declared > limitBytes) { reject(new HttpError(413, 'too_large')); req.resume(); return; }
+    const chunks = [];
+    let size = 0;
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > limitBytes) { reject(new HttpError(413, 'too_large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+export async function readJson(req, limit = 1_000_000) {
+  const buf = await readBody(req, limit);
+  if (!buf.length) return {};
+  try { return JSON.parse(buf.toString('utf8')); } catch { throw new HttpError(400, 'bad_json'); }
+}
+
+export function parseCookies(header = '') {
+  const out = {};
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+export function setCookie(res, name, value, { maxAge, secure, httpOnly = true, sameSite = 'Lax', path: p = '/' } = {}) {
+  let c = `${name}=${encodeURIComponent(value)}; Path=${p}; SameSite=${sameSite}`;
+  if (httpOnly) c += '; HttpOnly';
+  if (secure) c += '; Secure';
+  if (maxAge !== undefined) c += `; Max-Age=${Math.floor(maxAge)}`;
+  const prev = res.getHeader('Set-Cookie');
+  res.setHeader('Set-Cookie', prev ? [].concat(prev, c) : c);
+}
+
+export function securityHeaders(res, cfg) {
+  res.setHeader('Content-Security-Policy', [
+    "default-src 'self'",
+    "img-src 'self' blob: data:",
+    "media-src 'self' blob:",
+    "connect-src 'self'",
+    "style-src 'self'",
+    "script-src 'self'",
+    "font-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+  ].join('; '));
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), interest-cohort=(), browsing-topics=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  if (cfg.secureCookies) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+}
+
+export function sendJson(res, status, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) });
+  res.end(body);
+}
+
+export function redirect(res, location) {
+  res.writeHead(302, { Location: location, 'Cache-Control': 'no-store' });
+  res.end();
+}
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
+  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2',
+  '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mjs': 'text/javascript; charset=utf-8', '.map': 'application/json; charset=utf-8',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif',
+  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.webm': 'video/webm',
+  '.vtt': 'text/vtt; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.pdf': 'application/pdf',
+};
+
+export function serveStatic(req, res, root, pathname) {
+  let rel;
+  try { rel = decodeURIComponent(pathname); } catch { return false; }
+  if (rel.endsWith('/')) rel += 'index.html';
+  const file = path.normalize(path.join(root, rel));
+  // Must stay inside root (and not in a sibling folder whose name starts the same way).
+  if (!file.startsWith(path.resolve(root) + path.sep)) return false;
+  let stat;
+  try { stat = fs.statSync(file); } catch { return false; }
+  if (!stat.isFile()) return false;
+  const ext = path.extname(file);
+  const etag = '"' + crypto.createHash('sha1').update(`${stat.size}-${stat.mtimeMs}`).digest('hex').slice(0, 16) + '"';
+  const headers = {
+    'Content-Type': MIME[ext] || 'application/octet-stream',
+    ETag: etag,
+    'Cache-Control': ext === '.html' || file.endsWith('sw.js') ? 'no-cache' : 'public, max-age=3600',
+  };
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); res.end(); return true; }
+  headers['Content-Length'] = stat.size;
+  res.writeHead(200, headers);
+  if (req.method === 'HEAD') res.end();
+  else fs.createReadStream(file).pipe(res);
+  return true;
+}
+
+// Serve a stored file with HTTP Range support, so videos can seek.
+export function sendFileRange(req, res, { filePath, buffer, mime, name, download }) {
+  const size = buffer ? buffer.length : fs.statSync(filePath).size;
+  const headers = {
+    'Content-Type': mime,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'private, no-store',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    'Content-Disposition': `${download ? 'attachment' : 'inline'}; filename="${String(name || 'file').replace(/[^\w.\-]/g, '_')}"`,
+  };
+  const range = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+  if (range) {
+    let start = range[1] === '' ? size - Number(range[2]) : Number(range[1]);
+    let end = range[1] !== '' && range[2] !== '' ? Number(range[2]) : size - 1;
+    if (start < 0) start = 0;
+    if (start >= size || end >= size || start > end) {
+      res.writeHead(416, { 'Content-Range': `bytes */${size}` });
+      return res.end();
+    }
+    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+    if (req.method === 'HEAD') return res.end();
+    if (buffer) return res.end(buffer.subarray(start, end + 1));
+    return fs.createReadStream(filePath, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': size });
+  if (req.method === 'HEAD') return res.end();
+  if (buffer) return res.end(buffer);
+  fs.createReadStream(filePath).pipe(res);
+}
+
+export function clientIp(req, cfg) {
+  if (cfg.trustProxy && req.headers['x-forwarded-for']) return String(req.headers['x-forwarded-for']).split(',')[0].trim();
+  return req.socket.remoteAddress || '';
+}
+
+// Shorten an IP address before it is ever written to a log (privacy by default).
+export function shortIp(ip) {
+  if (!ip) return '';
+  const v4 = ip.replace(/^::ffff:/, '');
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(v4)) return v4.split('.').slice(0, 3).join('.') + '.0';
+  return ip.split(':').slice(0, 3).join(':') + '::';
+}
+
+// Is an IP address inside one of the comma-separated CIDR ranges?
+export function ipInNetworks(ip, networks) {
+  const list = String(networks || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!list.length) return true;
+  const v4 = (ip || '').replace(/^::ffff:/, '');
+  const toInt = (a) => a.split('.').reduce((n, o) => (n << 8) + Number(o), 0) >>> 0;
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(v4)) return list.some((n) => n === ip);
+  return list.some((n) => {
+    const [base, bits = '32'] = n.split('/');
+    if (!/^\d+\.\d+\.\d+\.\d+$/.test(base)) return false;
+    const mask = Number(bits) === 0 ? 0 : (~0 << (32 - Number(bits))) >>> 0;
+    return (toInt(v4) & mask) === (toInt(base) & mask);
+  });
+}

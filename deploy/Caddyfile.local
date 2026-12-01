@@ -1,0 +1,11 @@
+# For a server inside the school network with no public domain.
+# Caddy makes its own certificate authority; install its root certificate on school devices
+# (see docs/install/https-on-a-school-network.md).
+nestbox.school.lan {
+	tls internal
+	encode zstd gzip
+	request_body {
+		max_size 320MB
+	}
+	reverse_proxy 127.0.0.1:8080
+}

@@ -1,0 +1,38 @@
+# Dyson Nestbox with automatic HTTPS (Caddy).
+# 1. Copy .env.example to .env and fill it in.
+# 2. Point your domain at this server, then run:  docker compose up -d
+# 3. Read the setup code:                         docker compose logs nestbox
+# SPDX-License-Identifier: EUPL-1.2
+services:
+  nestbox:
+    build: .
+    image: dyson-nestbox:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TRUST_PROXY: "true"
+    volumes:
+      - nestbox-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    expose: ["8080"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [nestbox]
+    ports: ["80:80", "443:443"]
+    environment:
+      NESTBOX_DOMAIN: ${NESTBOX_DOMAIN:?Set NESTBOX_DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  nestbox-data:
+  caddy-data:
+  caddy-config:

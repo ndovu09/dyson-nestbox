@@ -1,0 +1,30 @@
+Dyson Nestbox
+Copyright (c) 2026 the Dyson Nestbox contributors
+Licensed under the EUPL-1.2.
+
+Name
+"Dyson Nestbox" is the project's name. "Dyson" is the surname of the project's
+founder. The project is not affiliated with, endorsed by or connected to Dyson
+Limited or any of its group companies. People who publish changed versions or
+run their own service are asked to give it a different name (for example
+"Nestbox for <your organisation>") so that families are not confused about who
+runs the service. The EUPL does not grant rights to names or logos (Article 5).
+
+Third-party material
+None. Dyson Nestbox has no runtime or build dependencies. The interface uses
+the system font stack and the device's own emoji; no fonts, icons or images are
+copied from other projects. The logo was drawn for this project.
+
+Bundled practice apps
+- web/apps/type: Dyson-Fereday Typing v6.1 by James Dyson / Dyson-Fereday Education,
+  included by its author. Level texts are excerpts from public-domain books
+  (Project Gutenberg). Cemi the Cemani chicken drawing by the same author.
+- web/apps/luxembourgish: "Moien, Hong!" v1 by James Dyson / Dyson-Fereday Education,
+  included by its author. Words and native-speaker audio: LOD – Lëtzebuerger Online
+  Dictionnaire, Zenter fir d'Lëtzebuerger Sprooch (CC0); audio is streamed from lod.lu.
+  Each folder contains a small connector (nestbox.js) added for Dyson Nestbox.
+
+Tools used at runtime (installed separately by the operator, not distributed here)
+- Node.js (MIT licence)
+- FFmpeg (LGPL/GPL), optional, called as an external program for video and audio
+- ClamAV (GPL-2.0), optional, contacted over its network protocol

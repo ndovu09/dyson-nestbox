@@ -1,0 +1,57 @@
+# Threat model
+
+This describes what Dyson Nestbox protects, from whom, and how. It helps operators make good decisions and reviewers know where to look.
+
+## Assets
+
+1. **Pupils’ work and images** — the most sensitive; could reveal identity, appearance, home life.
+2. **Links between children and adults** — who is whose parent.
+3. **Contact details** — staff and parent emails.
+4. **Credentials** — passwords, pupil picture passwords/PINs, TOTP secrets, sessions, integration keys (iSAMS, OneRoster), the server secret key.
+5. **Safeguarding concerns and messages.**
+6. **Availability** — teachers relying on it during lessons.
+
+## Actors
+
+| Actor | Can | Threats |
+|---|---|---|
+| Anonymous internet user | Reach public pages and the API | Credential stuffing, guessing class codes/pack links, exploiting bugs, uploading malicious files via a stolen session |
+| Pupil | Own nest, class tasks | Signing in as a classmate (observed pictures), posting inappropriate content, trying other pupils’ IDs in URLs |
+| Parent | Own children | Seeing other children (ID guessing), harassment through messages |
+| Staff | Their classes | Over-reach into other classes; a compromised staff account |
+| School admin | Whole school | Compromised admin = whole-school breach |
+| Platform owner (multi-school) | Create/delete schools | Should not read schools’ data |
+| Server operator / hosting provider | Disk, memory, logs | Insider access; lost or stolen disks/backups |
+| Third parties | Email provider, Google/Microsoft | Metadata about notifications and staff sign-ins |
+
+## Main threats and controls
+
+| Threat | Controls |
+|---|---|
+| **Broken access control** (IDOR) | Every route checks role and relation (`server/perms.js`): staff → class membership; parents → `parent_links`; pupils → self. File downloads check the owning post’s visibility. Tests cover cross-parent and cross-class access. |
+| **Account takeover** | scrypt password hashes; minimum 10 characters; rate limiting per IP and per account with temporary lock-out; TOTP required for admins; admins with TOTP cannot bypass it with Google/Microsoft sign-in; password change signs out other sessions. |
+| **Weak pupil secrets** (3 of 9 pictures ≈ 729 combinations, 4-digit PIN = 10,000) | Only usable together with a valid class code or personal home code; per-pupil lock-out (5 minutes after 5 wrong tries) and at most 20 wrong tries per pupil per day, after which a teacher unlocks or gives new pictures; class codes can be limited to school IP ranges and renewed instantly; pupil sessions short and idle-limited. |
+| **Session theft** | Random 256-bit session IDs stored hashed; `HttpOnly`, `SameSite=Lax`, `Secure` cookies; idle and absolute timeouts per role. |
+| **CSRF** | All state-changing requests require the custom `X-Nestbox: 1` header (cannot be sent cross-site without CORS, which is not enabled) or a Bearer token. |
+| **XSS** | No `innerHTML` with user data — DOM built with `textContent`; strict CSP (`script-src 'self'`, no inline scripts, `object-src 'none'`, `frame-ancestors 'none'`); uploaded files served with `Content-Disposition` and a sandbox CSP; SVG uploads not accepted. |
+| **Malicious uploads** | Type detected from content (magic bytes), allow-list per purpose; size limits; images re-written without metadata; audio/video re-encoded by ffmpeg; optional ClamAV. |
+| **Location leaks** | EXIF/XMP/PNG text chunks removed; video/audio metadata dropped; browser camera captures re-encoded in the browser too. |
+| **Guessing links** | Pack, invitation, sign-in and class tokens are 128–256-bit random values, stored hashed, expiring, limited use. |
+| **Data left behind** | Automatic deletion; `PRAGMA secure_delete`; files unlinked; backups rotate. |
+| **Lost disk or backup** | Backups encrypted (AES-256-GCM, key derived from the server secret); integration secrets encrypted; operators told to use disk encryption (files are not encrypted by the app — known gap). |
+| **Supply-chain attack** | No npm dependencies, no CDNs, no third-party scripts or fonts. |
+| **Dangerous content for children** | No open web: no embeds, no recommendations, links only to allow-listed domains, teacher approval, concern reporting, no pupil-to-pupil messaging. |
+| **Insider (admin) misuse** | Activity log of exports, deletions, admin reading of messages (and a banner telling the admin it is logged); safeguarding concerns visible only to admins and designated leads. |
+| **Denial of service** | Request size limits, timeouts, rate limits; demo sessions capped and in memory only. Large-scale DoS must be handled at the network level. |
+
+## Out of scope / residual risks
+
+- A fully compromised server or operator can read everything. Mitigate with trustworthy hosting, disk encryption and access control.
+- A compromised parent’s email account can be used to reset that parent’s access through sign-in links.
+- Someone physically watching a pupil enter their pictures. Teach pupils to keep them secret; renew when needed.
+- Google/Microsoft availability and metadata when those sign-ins are enabled.
+- Browser and device security (shared tablets should use device management and the idle sign-out).
+
+## Reviewing the code
+
+Start with `server/app.js` (request pipeline, sessions, CSRF), `server/perms.js`, `server/routes/work.js` (`canReadFile`, posts), `server/routes/auth.js` (all sign-in paths), `server/files.js` and `server/lifecycle.js` (deletion). Report findings per [SECURITY.md](../../SECURITY.md).

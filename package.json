@@ -1,0 +1,25 @@
+{
+  "name": "dyson-nestbox",
+  "version": "0.4.0",
+  "description": "Privacy-first class portfolio app for schools: assignments, pupil work, quizzes, safe videos and parent communication. Self-hosted, no outside libraries.",
+  "license": "EUPL-1.2",
+  "homepage": "https://codeberg.org/ndovu09/dyson-nestbox",
+  "repository": {
+    "type": "git",
+    "url": "https://codeberg.org/ndovu09/dyson-nestbox.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning server/index.js",
+    "dev": "node --no-warnings=ExperimentalWarning --watch server/index.js",
+    "test": "node --no-warnings=ExperimentalWarning --test tests/*.test.js",
+    "cli": "node --no-warnings=ExperimentalWarning server/cli.js",
+    "i18n": "node scripts/check-i18n.mjs"
+  },
+  "private": true,
+  "dependencies": {},
+  "devDependencies": {}
+}

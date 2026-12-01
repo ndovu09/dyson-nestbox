@@ -1,0 +1,38 @@
+# systemd unit for running Dyson Nestbox without Docker.
+# Install: sudo cp deploy/nestbox.service /etc/systemd/system/ && sudo systemctl enable --now nestbox
+[Unit]
+Description=Dyson Nestbox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nestbox
+Group=nestbox
+WorkingDirectory=/opt/dyson-nestbox
+EnvironmentFile=/etc/dyson-nestbox.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --no-warnings=ExperimentalWarning server/index.js
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictNamespaces=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/dyson-nestbox
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

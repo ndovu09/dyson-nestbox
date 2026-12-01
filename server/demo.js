@@ -1,0 +1,171 @@
+// Demo mode: each visitor gets a private, in-memory copy of a made-up school.
+// Nothing is written to the real database; everything disappears after 30 minutes
+// of inactivity or when the visitor signs out.
+// SPDX-License-Identifier: EUPL-1.2
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { Db } from './db.js';
+import { randomToken, hashPicture, encryptText } from './security.js';
+import { runFfmpeg, hasFfmpeg } from './files.js';
+
+const IDLE_MS = 30 * 60 * 1000;
+
+const SVG_SUN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#bfe6ff"/><rect y="220" width="400" height="80" fill="#8fd16a"/><circle cx="320" cy="70" r="40" fill="#ffd34d"/><g stroke="#ffd34d" stroke-width="6" stroke-linecap="round"><path d="M320 10v12M320 118v12M260 70h12M368 70h12M278 28l9 9M353 103l9 9M278 112l9-9M353 37l9-9"/></g><rect x="90" y="140" width="120" height="90" fill="#e8734a"/><path d="M80 145l70-60 70 60z" fill="#7e4828"/><rect x="135" y="185" width="30" height="45" fill="#5c3219"/><rect x="105" y="160" width="22" height="22" fill="#fff"/><rect x="175" y="160" width="22" height="22" fill="#fff"/><ellipse cx="300" cy="235" rx="26" ry="18" fill="#1c1c1c"/><circle cx="278" cy="220" r="12" fill="#1c1c1c"/><path d="M266 220l-10 4 10 4z" fill="#f4a300"/><circle cx="276" cy="207" r="5" fill="#d7263d"/></svg>`;
+const SVG_CAT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#fff8ec"/><circle cx="200" cy="160" r="80" fill="#f4a300"/><path d="M135 110l10-60 40 40zM265 110l-10-60-40 40z" fill="#f4a300"/><circle cx="170" cy="150" r="10" fill="#1c1c1c"/><circle cx="230" cy="150" r="10" fill="#1c1c1c"/><path d="M190 180q10 10 20 0" stroke="#1c1c1c" stroke-width="5" fill="none"/><g stroke="#1c1c1c" stroke-width="3"><path d="M120 175h50M120 190l50-5M230 175h50M230 185l50 5"/></g><text x="200" y="285" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#7e4828">My cat Bella</text></svg>`;
+
+function seed(db, files, video, secret) {
+  const yearEnd = new Date(Date.now() + 200 * 86400000).toISOString().slice(0, 10);
+  const sid = db.insert("INSERT INTO schools(name, slug, operator, year_end, contact_email) VALUES ('Quail Valley School (demo)', 'demo', 'Dyson Nestbox demo', ?, 'demo@example.org')", yearEnd);
+  const user = (role, first, last, email, extra = {}) => db.insert(
+    'INSERT INTO users(school_id, role, first_name, last_name, email, avatar, picture_hash, picture_enc, home_code, totp_enabled, can_message_parents, is_safeguarding, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    sid, role, first, last, email, extra.avatar || '🐣', extra.picture || null, extra.picture ? encryptText(secret, 'picture', '0-1-2') : null, extra.home || null, role === 'admin' ? 1 : 0, 1, role === 'admin' ? 1 : 0, 'en');
+  const pic = hashPicture('0-1-2');
+  const admin = user('admin', 'Ada', 'Admin', 'ada@demo.example');
+  const teacher = user('teacher', 'Tom', 'Teacher', 'tom@demo.example');
+  const support = user('support', 'Sara', 'Support', 'sara@demo.example');
+  const c1 = db.insert("INSERT INTO classes(school_id, name, year_group, qr_token) VALUES (?, 'Quail Class 2', '2', ?)", sid, randomToken(16));
+  const c2 = db.insert("INSERT INTO classes(school_id, name, year_group, qr_token) VALUES (?, 'Robin Class 3', '3', ?)", sid, randomToken(16));
+  for (const [c, s] of [[c1, teacher], [c1, support], [c2, teacher]]) db.run('INSERT INTO class_staff(class_id, user_id) VALUES (?,?)', c, s);
+  const kids = [['Mia', 'Muller', '🦉'], ['Leo', 'Klein', '🐢'], ['Zoe', 'Santos', '🦋'], ['Sam', 'Becker', '🐳'], ['Noah', 'Weber', '🦊'], ['Lina', 'Ferreira', '🐰'], ['Ben', 'Thill', '🦁'], ['Emma', 'Reuter', '🐧']];
+  const ids = kids.map(([f, l, a], i) => {
+    const id = user('pupil', f, l, null, { avatar: a, picture: pic, home: 'demo' + randomToken(6) });
+    db.run('INSERT INTO class_pupils(class_id, pupil_id) VALUES (?,?)', i < 6 ? c1 : c2, id);
+    db.run('UPDATE users SET year_group = ?, image_consent = 1 WHERE id = ?', i < 6 ? '2' : '3', id);
+    return id;
+  });
+  const [mia, leo, zoe] = ids;
+  const parent = user('parent', 'Pat', 'Parent', 'pat@demo.example');
+  db.run('INSERT INTO parent_links(parent_id, pupil_id) VALUES (?,?), (?,?)', parent, mia, parent, leo);
+
+  const a1 = db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions, due_date) VALUES (?,?,?,?,?,?)', sid, c1, teacher, 'Draw your favourite animal',
+    JSON.stringify({ en: 'Draw your favourite animal. Then record yourself saying its name in Luxembourgish!', fr: 'Dessine ton animal préféré. Ensuite, enregistre-toi en disant son nom en luxembourgeois !', de: 'Male dein Lieblingstier. Dann nimm auf, wie du seinen Namen auf Luxemburgisch sagst!', lb: 'Mol däi Léifsten Déier. Dann hol op, wéi s du säin Numm op Lëtzebuergesch sees!' }),
+    new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10));
+  const a2 = db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions, due_date) VALUES (?,?,?,?,?,?)', sid, c1, teacher, 'My weekend',
+    JSON.stringify({ en: 'Write two sentences about your weekend.', fr: 'Écris deux phrases sur ton week-end.', de: 'Schreibe zwei Sätze über dein Wochenende.', lb: 'Schreif zwee Sätz iwwer däi Weekend.' }),
+    new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10));
+  db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions) VALUES (?,?,?,?,?)', sid, c1, teacher, 'Photo of something green',
+    JSON.stringify({ en: 'Find something green in the classroom and take a photo of it.', fr: 'Trouve quelque chose de vert dans la classe et prends-le en photo.', de: 'Finde etwas Grünes im Klassenzimmer und mach ein Foto davon.', lb: 'Fann eppes Gréngs am Klassesall a maach eng Foto dovun.' }));
+
+  const addSvg = (svg, owner) => {
+    const id = randomToken(18);
+    const buf = Buffer.from(svg);
+    files.set(id, buf);
+    db.run("INSERT INTO files(id, school_id, owner_id, purpose, mime, size, name, path) VALUES (?,?,?,?,?,?,?,?)", id, sid, owner, 'post_drawing', 'image/svg+xml', buf.length, 'drawing.svg', 'mem:' + id);
+    return id;
+  };
+  const post = (pupil, kind, body, status, assignment, fileId, ago) => {
+    const at = new Date(Date.now() - ago * 3600000).toISOString();
+    const id = db.insert('INSERT INTO posts(school_id, pupil_id, class_id, assignment_id, author_id, kind, body, status, approved_by, approved_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+      sid, pupil, c1, assignment, pupil, kind, body, status, status === 'approved' ? teacher : null, status === 'approved' ? at : null, at);
+    if (fileId) db.run('INSERT INTO post_files(post_id, file_id) VALUES (?,?)', id, fileId);
+    return id;
+  };
+  const p1 = post(mia, 'drawing', 'My house and our chicken', 'approved', a1, addSvg(SVG_SUN, mia), 50);
+  db.run("INSERT INTO feedback(post_id, author_id, body, sticker) VALUES (?,?,?,?)", p1, teacher, 'What a lovely chicken, Mia! Can you tell me its name next time?', '🌟');
+  const p2 = post(mia, 'text', 'On Saturday I went to the Schueberfouer with my grandma. I ate Gromperekichelcher!', 'approved', a2, null, 30);
+  db.run("INSERT INTO feedback(post_id, author_id, body, sticker) VALUES (?,?,?,?)", p2, teacher, 'Yum! Great sentences.', '👏');
+  post(leo, 'drawing', 'This is my cat', 'pending', a1, addSvg(SVG_CAT, leo), 3);
+  post(leo, 'text', 'I played football and it rained.', 'pending', a2, null, 2);
+  const p5 = post(zoe, 'text', 'weekend', 'returned', a2, null, 20);
+  db.run("INSERT INTO feedback(post_id, author_id, body) VALUES (?,?,?)", p5, teacher, 'Can you write two full sentences, Zoe?');
+
+  db.run('INSERT INTO quizzes(school_id, class_id, author_id, title, questions, max_attempts) VALUES (?,?,?,?,?,?)', sid, c1, teacher, 'Animals and colours', JSON.stringify([
+    { type: 'choice', prompt: 'Which animal says "cock-a-doodle-doo"?', options: ['🐮 Cow', '🐔 Chicken', '🐟 Fish'], answer: 1, points: 1 },
+    { type: 'truefalse', prompt: 'A quail is a kind of bird.', answer: true, points: 1 },
+    { type: 'short', prompt: 'What is "chicken" in Luxembourgish?', answer: ['Hong', 'Hénchen'], points: 1 },
+    { type: 'order', prompt: 'Put these in order, smallest first.', options: ['🥚 Egg', '🐣 Chick', '🐔 Hen'], points: 1 },
+    { type: 'match', prompt: 'Match the colour to the thing.', pairs: [['Yellow', '🌞 Sun'], ['Green', '🐸 Frog'], ['Red', '🍎 Apple']], points: 1 },
+    { type: 'voice', prompt: 'Say "Moien" to your teacher!', points: 1 },
+  ]), 3);
+
+  // Spelling: an English list (Mia has already taken the test) and a Luxembourgish one.
+  const monday = (() => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
+  const friday = new Date(Date.parse(monday) + 4 * 86400000).toISOString().slice(0, 10);
+  const spellList = (title, lang, words) => {
+    const id = db.insert('INSERT INTO spelling_lists(school_id, class_id, author_id, title, lang, week_of, test_date) VALUES (?,?,?,?,?,?,?)', sid, c1, teacher, title, lang, monday, friday);
+    const wordIds = words.map(([w, sentence], i) => db.insert('INSERT INTO spelling_words(list_id, position, word, sentence) VALUES (?,?,?,?)', id, i, w, sentence));
+    return { id, wordIds };
+  };
+  const en = spellList('Tricky words', 'en', [
+    ['because', 'I stayed inside because it was raining.'], ['friend', 'My friend sits next to me.'], ['school', 'We walk to school.'], ['people', 'Lots of people came to the fair.'],
+    ['could', 'Could you help me, please?'], ['would', 'I would like an apple.'], ['laugh', 'The joke made us laugh.'], ['eggs', 'The hens laid six eggs.'],
+  ]);
+  spellList('Lëtzebuergesch: Déieren a Wierder', 'lb', [
+    ['Moien', 'Moien, wéi geet et?'], ['Äddi', 'Äddi, bis muer!'], ['Merci', 'Merci fir d’Hëllef!'], ['Hong', 'D’Hong leet en Ee.'],
+    ['Kaz', 'D’Kaz schléift.'], ['Hond', 'Den Hond bellt.'], ['Schoul', 'Ech ginn an d’Schoul.'], ['Frënd', 'Mäi Frënd heescht Leo.'],
+  ]);
+  const typed = ['because', 'frend', 'school', 'peeple', 'could', 'would', 'laugh', 'eggs'];
+  db.run("INSERT INTO spelling_attempts(list_id, pupil_id, mode, score, max, answers) VALUES (?,?,'test',6,8,?)", en.id, mia,
+    JSON.stringify(en.wordIds.map((wordId, i) => ({ wordId, typed: typed[i], correct: ![1, 3].includes(i) }))));
+  db.run("INSERT INTO spelling_attempts(list_id, pupil_id, mode, score, max) VALUES (?,?,'unscramble',7,8), (?,?,'listen',5,8)", en.id, mia, en.id, leo);
+
+  // Times tables: the 2, 5 and 10 times tables this week; Mia has played a few games.
+  const tt = db.insert('INSERT INTO times_sets(school_id, class_id, author_id, title, tables, division, max_factor, week_of, due_date) VALUES (?,?,?,?,?,?,?,?,?)',
+    sid, c1, teacher, '2, 5 and 10 times tables', '[2,5,10]', 0, 10, monday, new Date(Date.parse(monday) + 11 * 86400000).toISOString().slice(0, 10));
+  const ttItems = (n, wrong) => Array.from({ length: n }, (_, i) => { const tb = [2, 5, 10][i % 3], f = (i * 7) % 10 + 1; return [tb, f, 0, wrong.includes(`${tb}x${f}`) ? 0 : 1, 1400 + (i % 5) * 300]; });
+  db.run("INSERT INTO times_attempts(pupil_id, set_id, game, correct, total, best_streak, rate, items) VALUES (?,?,'sprint',?,?,?,?,?)", mia, tt, 16, 18, 9, 16, JSON.stringify(ttItems(18, ['5x7', '2x8'])));
+  db.run("INSERT INTO times_attempts(pupil_id, set_id, game, correct, total, best_streak, rate, items) VALUES (?,?,'nest',?,?,?,NULL,?)", mia, tt, 14, 16, 8, JSON.stringify(ttItems(16, ['5x7'])));
+  db.run("INSERT INTO times_attempts(pupil_id, set_id, game, correct, total, best_streak, rate, items) VALUES (?,?,'sprint',?,?,?,?,?)", leo, tt, 9, 12, 5, 9, JSON.stringify(ttItems(12, ['5x7', '5x9', '2x7'])));
+
+  if (video) {
+    const id = randomToken(18);
+    files.set(id, video);
+    db.run("INSERT INTO files(id, school_id, owner_id, purpose, mime, size, name, path) VALUES (?,?,?,?,?,?,?,?)", id, sid, teacher, 'library_video', 'video/mp4', video.length, 'colours.mp4', 'mem:' + id);
+    db.run('INSERT INTO videos(school_id, class_id, title, file_id, created_by) VALUES (?,?,?,?,?)', sid, c1, 'Colours and shapes (5 seconds)', id, teacher);
+  }
+
+  db.run('INSERT INTO announcements(school_id, class_id, author_id, title, body) VALUES (?,?,?,?,?)', sid, c1, teacher, 'Class trip on Friday', 'We are visiting the Natur Musée. Please bring a packed lunch and a raincoat.');
+  db.run('INSERT INTO announcements(school_id, class_id, author_id, title, body) VALUES (?,NULL,?,?,?)', sid, admin, 'Welcome to Dyson Nestbox', 'This is a demo school. Nothing you do here is saved.');
+  const th = db.insert('INSERT INTO threads(school_id, parent_id, staff_id, pupil_id, subject) VALUES (?,?,?,?,?)', sid, parent, teacher, mia, 'Reading book');
+  db.run('INSERT INTO messages(thread_id, author_id, body, created_at) VALUES (?,?,?,?)', th, parent, 'Hello Mr Teacher, Mia left her reading book at school. Could she bring it home tomorrow?', new Date(Date.now() - 20 * 3600000).toISOString());
+  db.run('INSERT INTO messages(thread_id, author_id, body, created_at) VALUES (?,?,?,?)', th, teacher, 'Of course – I will put it in her bag.', new Date(Date.now() - 18 * 3600000).toISOString());
+
+  const classToken = db.get('SELECT qr_token FROM classes WHERE id = ?', c1).qr_token;
+  return { roles: { admin, teacher, support, parent, pupil: mia }, classToken };
+}
+
+export class DemoManager {
+  constructor(app) {
+    this.app = app;
+    this.sessions = new Map();
+    this.video = null;
+    setInterval(() => this.sweep(), 60000).unref();
+    this.prepareVideo().catch(() => {});
+  }
+  async prepareVideo() {
+    if (!(await hasFfmpeg(this.app.cfg))) return;
+    const out = path.join(os.tmpdir(), `nestbox-demo-${process.pid}.mp4`);
+    const ok = await runFfmpeg(this.app.cfg, ['-y', '-f', 'lavfi', '-i', 'testsrc2=duration=5:size=480x270:rate=20', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-movflags', '+faststart', out], 60000);
+    if (ok) { this.video = fs.readFileSync(out); fs.unlinkSync(out); }
+  }
+  start(role) {
+    if (this.sessions.size >= this.app.cfg.demoMaxSessions) {
+      const oldest = [...this.sessions.values()].sort((a, b) => a.lastSeen - b.lastSeen)[0];
+      if (oldest) this.end(oldest.id);
+    }
+    const db = new Db(':memory:');
+    const d = { id: randomToken(24), db, files: new Map(), bytes: 0, lastSeen: Date.now(), tmpDir: fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-demo-')) };
+    const s = seed(db, d.files, this.video, this.app.cfg.secret);
+    d.roles = s.roles; d.classToken = s.classToken;
+    d.userId = s.roles[role] ?? s.roles.teacher;
+    this.sessions.set(d.id, d);
+    return d;
+  }
+  get(id) {
+    const d = this.sessions.get(id);
+    if (!d) return null;
+    if (Date.now() - d.lastSeen > IDLE_MS) { this.end(id); return null; }
+    d.lastSeen = Date.now();
+    return d;
+  }
+  switchRole(d, role) { if (d.roles[role]) d.userId = d.roles[role]; }
+  end(id) {
+    const d = this.sessions.get(id);
+    if (!d) return;
+    this.sessions.delete(id);
+    try { d.db.close(); } catch {}
+    try { fs.rmSync(d.tmpDir, { recursive: true, force: true }); } catch {}
+  }
+  sweep() { for (const [id, d] of this.sessions) if (Date.now() - d.lastSeen > IDLE_MS) this.end(id); }
+}

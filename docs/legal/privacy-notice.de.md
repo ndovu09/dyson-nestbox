@@ -1,0 +1,64 @@
+# Vorlage Datenschutzhinweis — Dyson Nestbox
+
+> Vorlage. Ersetzen Sie alles in [eckigen Klammern], streichen Sie, was nicht zutrifft, und lassen Sie den Text von Ihrer/Ihrem Datenschutzbeauftragten prüfen. Fassungen: [English](privacy-notice.md) · [Français](privacy-notice.fr.md) · [Lëtzebuergesch](privacy-notice.lb.md)
+
+---
+
+## Wie [Name der Schule] Dyson Nestbox nutzt
+
+[Name der Schule] nutzt **Dyson Nestbox**, damit Kinder ihr Lernen in einem privaten Online-„Nest“ sammeln, Lehrkräfte Aufgaben stellen und Rückmeldung geben und Familien die Arbeiten ihres eigenen Kindes sehen und mit der Schule kommunizieren können.
+
+**Verantwortlich:** [Schule / Schulträger], [Adresse], [E-Mail]. Datenschutzbeauftragte(r): [Name, E-Mail].
+
+**Betrieb des Dienstes:** [die Schule selbst, auf eigenem Server] / [Hosting-Organisation], in unserem Auftrag und auf Grundlage eines Auftragsverarbeitungsvertrags. Die Daten werden in [Ort/Land] in der Europäischen Union gespeichert.
+
+## Was wir speichern
+
+| Über | Was | Warum |
+|---|---|---|
+| Kinder | Vorname, Nachname (andere sehen nur den Anfangsbuchstaben), Klasse, Jahrgang, ein aus einer Liste gewählter Tier-Avatar | Damit Lehrkräfte und Familien wissen, wem welche Arbeit gehört |
+| | Anmeldebilder oder PIN (verschlüsselt gespeichert), ein persönlicher Code für zu Hause | Damit Kinder sich ohne E-Mail-Adresse anmelden können |
+| | Arbeiten: Fotos, Zeichnungen, Sprachaufnahmen, Videos, Texte, Dateien; Rückmeldungen; Quiz-Antworten und Ergebnisse; Rechtschreibübungen und -tests; Einmaleins-Übungen (gestellte Aufgaben, richtig oder falsch, benötigte Zeit, Punkte – nicht die eingetippten Antworten); Fortschritt in Übungs-Apps (z. B. Tipp-Level, Tempo und Genauigkeit) | Das ist das Lernen selbst |
+| Eltern / Erziehungsberechtigte | Vorname, Nachname, E-Mail, Sprache, verknüpfte Kinder, E-Mail-Einstellungen | Um Ihnen die Arbeiten Ihres Kindes zu zeigen und Neuigkeiten zu senden |
+| Personal | Vorname, Nachname, E-Mail, Rolle, Klassen | Damit das Personal Zugang zu seinen Klassen hat |
+| Alle | Nachrichten und Mitteilungen; ein Aktivitätsprotokoll (wer hat was wann getan) | Kommunikation; Sicherheit und Rechenschaftspflicht |
+
+**Wir erheben niemals** Geburtsdatum, Wohnadresse, Telefonnummer, Geschlecht, Staatsangehörigkeit, Profilfotos, Standort oder Geräte-Fingerabdrücke, und es gibt **keine Werbung, keine Statistiken und kein Tracking**. Standortdaten werden automatisch aus Fotos entfernt. Es wird nur ein Cookie verwendet, damit Sie angemeldet bleiben.
+
+Die vollständige, aktuelle Liste finden Sie jederzeit auf der Seite **„Was Dyson Nestbox speichert“** (Link unten auf jeder Seite).
+
+## Rechtsgrundlage
+
+- [Öffentliche Schulen:] Erfüllung unserer Bildungsaufgabe im öffentlichen Interesse nach [Verweis auf das luxemburgische Schulgesetz] — Art. 6 Abs. 1 lit. e DSGVO.
+- [Private / internationale Schulen:] Erfüllung des Schulvertrags — Art. 6 Abs. 1 lit. b; berechtigtes Interesse an der Kommunikation mit Familien — Art. 6 Abs. 1 lit. f.
+- **Einwilligung** — Art. 6 Abs. 1 lit. a: nur dafür, dass **andere Familien** Fotos sehen dürfen, auf denen Ihr Kind zu sehen ist (z. B. ein Gruppenfoto im Nest der Mitschülerinnen und Mitschüler). Sie können sie jederzeit erteilen oder widerrufen, ohne Auswirkung auf alles andere.
+
+## Wer was sieht
+
+- **Kinder** sehen ihr eigenes Nest sowie Aufgaben, Quiz und Videos ihrer Klasse.
+- **Eltern** sehen nur die Arbeiten ihrer eigenen Kinder, nachdem eine Lehrkraft sie freigegeben hat.
+- **Lehrkräfte und Betreuungspersonal** sehen die Klassen, mit denen sie arbeiten.
+- **Schuladmins** können alle Daten der Schule sehen, um den Dienst zu verwalten. Wenn ein Admin ein Gespräch liest, wird dies protokolliert.
+- [Hosting-Organisation] hat technischen Zugriff auf den Server, nur für den Betrieb, vertraglich geregelt.
+- E-Mails werden über [Anbieter] versendet. Sie enthalten nie Arbeiten von Kindern, nur einen Hinweis und einen Link.
+- [Falls aktiviert:] Das Personal kann sich mit [Google / Microsoft] anmelden; diese Unternehmen erfahren dadurch, dass sich ein Mitglied des Personals angemeldet hat. Es werden keine Daten von Kindern oder Eltern an sie gesendet.
+
+- [Falls die Luxemburgisch-App genutzt wird:] *Moien, Hong!* spielt Aufnahmen von Muttersprachlern direkt von lod.lu ab, dem Wörterbuch des luxemburgischen Staates. Beim Abspielen kann lod.lu die Internetadresse des Geräts sehen; Namen oder andere Angaben werden nicht gesendet.
+
+Wir verkaufen keine Daten und geben sie an niemanden sonst weiter; nichts wird außerhalb der EU übermittelt [außer: angeben].
+
+## Speicherdauer
+
+Am Ende jedes Schuljahres [oder: wenn Ihr Kind die Schule verlässt] wird alles aus dem Nest Ihres Kindes in ein **Hatch-Paket** gepackt, das Sie [30] Tage lang herunterladen können. Danach werden das Konto Ihres Kindes und alle Arbeiten **automatisch gelöscht**. Nachrichten werden nach [365] Tagen gelöscht, Personalkonten [30] Tage nach dem Ausscheiden, das Aktivitätsprotokoll nach 12 Monaten. Verschlüsselte Sicherungen werden [30] Tage aufbewahrt; danach sind gelöschte Daten auch dort verschwunden. Einzelheiten: [Link zum Aufbewahrungsplan].
+
+## Ihre Rechte
+
+Sie können eine **Kopie** Ihrer Daten oder der Ihres Kindes, deren **Berichtigung**, **Löschung** oder **Einschränkung** verlangen oder **Widerspruch** einlegen (Art. 15 bis 21 DSGVO) und eine **Einwilligung** jederzeit **widerrufen**. Kontakt: [E-Mail]. Wir antworten innerhalb eines Monats.
+
+Sie können sich auch bei der **Commission nationale pour la protection des données (CNPD)** beschweren, 15, Boulevard du Jazz, L-4370 Belvaux, <https://cnpd.public.lu>.
+
+## Sicherheit
+
+Passwörter werden verschlüsselt (gehasht) gespeichert; Personal mit Zugriff auf alle Daten muss die Zwei-Schritt-Anmeldung nutzen; Verbindungen sind verschlüsselt (HTTPS); der Server steht [in einem abgeschlossenen Raum / in einem ISO-27001-zertifizierten Rechenzentrum] mit verschlüsselten Sicherungen. Dyson Nestbox ist Open-Source-Software – jede und jeder kann prüfen, wie sie funktioniert.
+
+*Stand: [Datum]*

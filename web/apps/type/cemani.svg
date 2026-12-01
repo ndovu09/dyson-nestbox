@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Cemi the black Cemani chicken">
+  <defs>
+    <radialGradient id="cbody" cx="0.62" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#3a3a4d"/><stop offset="0.45" stop-color="#16161f"/><stop offset="1" stop-color="#050507"/>
+    </radialGradient>
+    <linearGradient id="csheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f8f6b"/><stop offset="0.5" stop-color="#5b3c8f"/><stop offset="1" stop-color="#1f5d7a"/>
+    </linearGradient>
+  </defs>
+  <!-- tail -->
+  <path d="M34 62 C14 52 10 26 22 12 C24 30 30 42 40 50 Z" fill="#0d0d14"/>
+  <path d="M36 60 C20 46 22 22 34 10 C34 28 38 40 46 50 Z" fill="#14141d"/>
+  <path d="M24 16 C18 30 22 46 34 58" stroke="url(#csheen)" stroke-width="2.5" fill="none" opacity="0.9"/>
+  <path d="M34 14 C30 28 34 42 42 52" stroke="url(#csheen)" stroke-width="2" fill="none" opacity="0.8"/>
+  <!-- legs (behind body) -->
+  
+    <g transform="rotate(0.0 52 84)">
+      <line x1="52" y1="84" x2="52" y2="104" stroke="#0b0b10" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M52 104 l9 3 M52 104 l5 6 M52 104 l-6 3" stroke="#0b0b10" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    </g>
+    <g transform="rotate(-0.0 64 84)">
+      <line x1="64" y1="84" x2="64" y2="104" stroke="#0b0b10" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M64 104 l9 3 M64 104 l5 6 M64 104 l-6 3" stroke="#0b0b10" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    </g>
+  <!-- body -->
+  <ellipse cx="58" cy="66" rx="30" ry="23" fill="url(#cbody)"/>
+  <!-- neck and head -->
+  <path d="M70 52 C72 40 76 30 84 27 C94 25 100 33 98 42 C96 50 88 56 82 62 Z" fill="url(#cbody)"/>
+  <!-- comb -->
+  <path d="M78 26 C77 18 82 16 84 22 C85 15 91 14 91 21 C94 16 99 19 96 26 Z" fill="#2a1534"/>
+  <!-- beak -->
+  <path d="M97 36 L108 39 L97 43 Z" fill="#26262e"/>
+  <!-- wattle -->
+  <path d="M95 44 C99 46 99 53 95 54 C92 52 92 47 95 44 Z" fill="#2a1534"/>
+  <!-- eye -->
+  <circle cx="90" cy="35" r="4.3" fill="#f4f4fa"/><circle cx="91.2" cy="35.2" r="2.3" fill="#050507"/><circle cx="92" cy="34.2" r="0.8" fill="#fff"/>
+  <!-- wing -->
+  <g transform="rotate(0.0 50 58)">
+    <path d="M44 56 C56 48 74 52 78 64 C70 74 54 76 44 68 Z" fill="#101018"/>
+    <path d="M50 60 C60 56 70 58 74 64" stroke="url(#csheen)" stroke-width="2" fill="none" opacity="0.85"/>
+    <path d="M50 66 C58 64 66 66 70 70" stroke="url(#csheen)" stroke-width="1.6" fill="none" opacity="0.6"/>
+  </g>
+  <!-- body sheen -->
+  <path d="M40 50 C52 44 66 44 74 50" stroke="url(#csheen)" stroke-width="2" fill="none" opacity="0.55"/>
+</svg>

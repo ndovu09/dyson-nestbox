@@ -1,0 +1,44 @@
+# Uleedung fir Elteren an Erzéiungsberechtegt
+
+[English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md)
+
+> ⚠️ Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.
+
+An Dyson Nestbox deelt d’Klass vun Ärem Kand hiert Léieren: Fotoen, Zeechnungen, Opnamen, Texter a Quizzer. All Kand huet säin eegent **Nascht**.
+
+## Fir unzefänken
+
+1. Dir kritt eng E-Mail vun der Schoul: **„Äre Dyson-Nestbox-Kont bei …“**. Maacht de Link op (e gëllt 7 Deeg) a wielt e Passwuert mat mindestens 10 Zeechen.
+2. Mellt Iech op engem Handy, Tablet oder Computer un. Dir kënnt et **als App installéieren**: wielt am Menü vum Browser *Op de Startbildschierm* oder *App installéieren*.
+3. Wielt uewen op der Säit Är Sprooch. D’E-Maile kommen dann och an där Sprooch.
+
+Passwuert vergiess? Wielt op der Umeldesäit **Schéckt mer amplaz e Login-Link per E-Mail**.
+
+## Wat Dir gesitt
+
+- D’Aarbechte vun Ärem Kand, **nodeems den Enseignant se gekuckt huet**, mat sengem Feedback. D’Nascht vun anere Kanner gesitt Dir ni.
+- D’Aufgabe vun Ärem Kand an d’Neiegkeete vun der Klass.
+- Wann Dir e puer Kanner an der Schoul hutt, wiesselt Dir uewe mat Reider tëscht hinnen.
+
+## Wat Dir maache kënnt
+
+- **Léieren doheem derbäisetzen**: eng Foto, eng Zeechnung oder eng Opnam. Den Enseignant gesäit et als éischt.
+- **Rechtschreiwung üben**: D’Wierder vun der Woch stinn op der Säit vun Ärem Kand (mat den Opname vum Enseignant, wann et der gëtt), fir datt Dir zesummen übe kënnt.
+- **Eemol-Eens**: Dir gesitt, wéi eng Tabellen d’Klass übt, an de perséinleche Rang vun Ärem Kand (vun 🥚 Ee bis 👑 Gëlle Hong, jee nodeem wéi vill richteg Äntwerten et an enger Minutt gëtt). Et gëtt keng Ranglëschten an der Klass – all Kand trëtt nëmme géint säin eegene Rekord un.
+- Den Enseignante vun Ärem Kand **schreiwen**. Si äntweren normalerweis während de Schoulstonnen.
+- **Neiegkeete per E-Mail**: wielt an den Astellungen direkt, eemol den Dag oder eemol d’Woch. An den E-Maile sinn ni Aarbechte vun Ärem Kand, just e Link fir Iech unzemellen.
+- **Eng Suerg mellen**: d’Meldung geet direkt un de Responsabele fir de Kannerschutz vun der Schoul. Wann e Kand an direkter Gefor ass, rufft den 112 un.
+
+## Doheem mat Ärem Kand umellen
+
+D’**Umeldekaart** vun Ärem Kand huet e perséinleche QR-Code fir doheem. Scannt en, an Äert Kand tippt op seng dräi Biller. Haalt d’Kaart sécher op – si funktionéiert wéi e Schlëssel.
+
+## D’Enn vum Schouljoer: den Hatch-Pak
+
+Um leschten Dag vum Schouljoer (oder wann Äert Kand d’Schoul verléisst) gëtt alles aus sengem Nascht an en **Hatch-Pak** gepaakt. Dir kritt eng E-Mail mat engem private Link fir erofzelueden, deen nëmmen eng Zäit laang gëllt (meeschtens 30 Deeg). De Fichier geet an all Browser op, och offline, an alle véier Sproochen. Späichert en op Ärem Computer oder engem USB-Stick.
+
+**Wann de Link ofgelaf ass, läscht d’Schoul d’Aarbechte vun Ärem Kand aus Dyson Nestbox.** Dir kritt 7 Deeg an 1 Dag virdrun eng Erënnerung.
+
+## Är Privatsphär
+
+Dyson Nestbox huet keng Reklammen a keen Tracking, a späichert sou wéineg wéi méiglech: keen Gebuertsdatum, keng Adress, keng Telefonsnummer, keng Profilfotoen. D’Säit **Wat Dyson Nestbox späichert** (Link ënnen op all Säit) weist alles, wat gespäichert gëtt, firwat, a wéini et geläscht gëtt. Dir kënnt d’Schoul ëm eng Kopie vun Ären Donnéeë froen, se korrigéiere loossen oder läsche loossen. Zu Lëtzebuerg kënnt Dir Iech och un d’CNPD (cnpd.lu) wenden.

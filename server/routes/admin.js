@@ -1,0 +1,456 @@
+// School admin and platform owner routes: people, classes, settings, imports,
+// roster sync, audit log, concerns, and schools (online multi-school version).
+// SPDX-License-Identifier: EUPL-1.2
+import { fail, readJson } from '../http.js';
+import { requireUser, requireAdmin, STAFF, pupilName, fullName } from '../perms.js';
+import { hashPicture, encryptText, decryptText, randomToken, hashSecret } from '../security.js';
+import { sendInvite, randomPictures, pictureKey, PICTURES, AVATARS } from './auth.js';
+import { startLeaving, erasePupil, eraseUser } from '../lifecycle.js';
+import { now, addDays } from '../db.js';
+import { fromCsv, fromIsamsBatch, fetchIsams, fetchOneRoster, fromOneRoster } from '../roster/sources.js';
+import { computePlan, applyPlan } from '../roster/sync.js';
+import { parseTheme, logoUrl, removeLogo } from './branding.js';
+
+const LANGS = ['en', 'fr', 'de', 'lb'];
+const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || ''));
+
+function admin(ctx) {
+  const u = requireAdmin(ctx);
+  if (!ctx.demo && !u.totp_enabled) fail(403, 'two_factor_required');
+  return u;
+}
+
+export function pupilSecrets(cfg, user) {
+  const out = { homeCode: user.home_code };
+  if (user.picture_enc) {
+    try { out.pictures = decryptText(cfg.secret, 'picture', user.picture_enc).split('-').map(Number); } catch {}
+  }
+  if (user.pin_enc) { try { out.pin = decryptText(cfg.secret, 'pin', user.pin_enc); } catch {} }
+  return out;
+}
+
+export function resetPupilSecrets(cfg, db, pupilId, mode = 'picture') {
+  if (mode === 'pin') {
+    const pin = String(Math.floor(1000 + Math.random() * 9000));
+    db.run('UPDATE users SET pin_hash = ?, pin_enc = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', hashPicture(pin), encryptText(cfg.secret, 'pin', pin), pupilId);
+    return { pin };
+  }
+  const pics = randomPictures();
+  db.run('UPDATE users SET picture_hash = ?, picture_enc = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', hashPicture(pics.join('-')), encryptText(cfg.secret, 'picture', pics.join('-')), pupilId);
+  return { pictures: pics };
+}
+
+function userRow(db, u) {
+  const base = {
+    id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
+    status: u.status, yearGroup: u.year_group, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
+    isSafeguarding: !!u.is_safeguarding, imageConsent: !!u.image_consent, deleteAfter: u.delete_after, lastLogin: u.last_login,
+    totpEnabled: !!u.totp_enabled, fromRoster: !!u.ext_id, locked: !!(u.locked_until && Date.parse(u.locked_until) > Date.now()),
+  };
+  if (u.role === 'pupil') {
+    base.classIds = db.all('SELECT class_id FROM class_pupils WHERE pupil_id = ?', u.id).map((r) => r.class_id);
+    base.parents = db.all('SELECT u.id, u.first_name, u.last_name, u.email FROM parent_links l JOIN users u ON u.id = l.parent_id WHERE l.pupil_id = ?', u.id)
+      .map((p) => ({ id: p.id, name: fullName(p), email: p.email }));
+  } else if (u.role === 'parent') {
+    base.children = db.all('SELECT u.id, u.first_name, u.last_name FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ?', u.id)
+      .map((p) => ({ id: p.id, name: pupilName(p) }));
+  } else {
+    base.classIds = db.all('SELECT class_id FROM class_staff WHERE user_id = ?', u.id).map((r) => r.class_id);
+  }
+  return base;
+}
+
+function setLinks(db, table, col, id, classIds, schoolId) {
+  db.run(`DELETE FROM ${table} WHERE ${col} = ?`, id);
+  for (const cid of [...new Set((classIds || []).map(Number))]) {
+    if (db.get('SELECT 1 AS ok FROM classes WHERE id = ? AND school_id = ?', cid, schoolId)) db.run(`INSERT OR IGNORE INTO ${table}(class_id, ${col}) VALUES (?,?)`, cid, id);
+  }
+}
+
+function rosterConfig(app, db, schoolId) {
+  const r = db.get('SELECT * FROM roster_sources WHERE school_id = ?', schoolId);
+  if (!r) return null;
+  let config = {};
+  try { config = r.config ? JSON.parse(decryptText(app.cfg.secret, 'roster', r.config)) : {}; } catch {}
+  return { ...r, config, mapping: JSON.parse(r.mapping || '{}') };
+}
+
+export async function loadRoster(app, db, schoolId, body = {}) {
+  if (body.kind === 'csv') return { roster: fromCsv({ pupilsCsv: body.pupilsCsv, staffCsv: body.staffCsv }), source: 'csv' };
+  const r = rosterConfig(app, db, schoolId);
+  if (!r) fail(400, 'roster_not_configured');
+  if (r.kind === 'isams') return { roster: fromIsamsBatch(await fetchIsams(app, r.config), r.mapping), source: 'isams' };
+  if (r.kind === 'oneroster') return { roster: fromOneRoster(await fetchOneRoster(app, r.config), r.mapping), source: 'oneroster' };
+  fail(400, 'roster_not_configured');
+}
+
+export function register(r, app) {
+  const cfg = app.cfg;
+
+  r.get('/api/admin/overview', (ctx) => {
+    const u = admin(ctx);
+    const c = (sql, ...p) => ctx.db.get(sql, ...p).n;
+    return {
+      pupils: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active'", u.school_id),
+      staff: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist') AND status != 'left'", u.school_id),
+      parents: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'parent'", u.school_id),
+      classes: c('SELECT COUNT(*) AS n FROM classes WHERE school_id = ? AND archived = 0', u.school_id),
+      pending: c("SELECT COUNT(*) AS n FROM posts WHERE school_id = ? AND status = 'pending'", u.school_id),
+      leaving: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'leaving'", u.school_id),
+      openConcerns: c("SELECT COUNT(*) AS n FROM concerns WHERE school_id = ? AND status = 'open'", u.school_id),
+      storageBytes: ctx.db.get('SELECT COALESCE(SUM(size),0) AS n FROM files WHERE school_id = ?', u.school_id).n,
+      school: ctx.school,
+    };
+  });
+
+  // ---- People ------------------------------------------------------------------
+  r.get('/api/admin/users', (ctx) => {
+    const u = admin(ctx);
+    const role = ctx.query.role;
+    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist')" : role === 'pupil' ? "role = 'pupil'" : role === 'parent' ? "role = 'parent'" : '1=1';
+    const rows = ctx.db.all(`SELECT * FROM users WHERE school_id = ? AND ${where} ORDER BY first_name, last_name`, u.school_id);
+    return { users: rows.map((x) => userRow(ctx.db, x)) };
+  });
+
+  r.post('/api/admin/users', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req);
+    const role = b.role;
+    if (![...STAFF, 'parent', 'pupil'].includes(role)) fail(400, 'bad_role');
+    if (!b.firstName) fail(400, 'missing_fields');
+    const email = b.email ? String(b.email).trim().toLowerCase() : null;
+    if (role !== 'pupil' && !emailOk(email)) fail(400, 'email_required');
+    if (email && ctx.db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND email = ?', u.school_id, email)) fail(409, 'email_in_use');
+    const lang = LANGS.includes(b.lang) ? b.lang : ctx.school.default_lang;
+    let id; let secrets = null;
+    ctx.db.tx(() => {
+      if (role === 'pupil') {
+        const pics = randomPictures();
+        id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, year_group, avatar, picture_hash, picture_enc, home_code, lang, image_consent) VALUES (?,'pupil',?,?,?,?,?,?,?,?,?)",
+          u.school_id, String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), String(b.yearGroup || '').slice(0, 20),
+          AVATARS.includes(b.avatar) ? b.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)],
+          hashPicture(pics.join('-')), encryptText(cfg.secret, 'picture', pics.join('-')), randomToken(12), lang, !!b.imageConsent);
+        setLinks(ctx.db, 'class_pupils', 'pupil_id', id, b.classIds, u.school_id);
+        secrets = { pictures: pics };
+      } else {
+        id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, lang, status, all_classes, can_message_parents, is_safeguarding) VALUES (?,?,?,?,?,?,'invited',?,?,?)",
+          u.school_id, role, String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), email, lang,
+          !!b.allClasses, b.canMessageParents !== false, !!b.isSafeguarding);
+        if (STAFF.includes(role)) setLinks(ctx.db, 'class_staff', 'user_id', id, b.classIds, u.school_id);
+        if (role === 'parent') for (const pid of b.childIds || []) {
+          if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) VALUES (?,?)', id, Number(pid));
+        }
+      }
+    });
+    const created = ctx.db.get('SELECT * FROM users WHERE id = ?', id);
+    if (role !== 'pupil' && b.invite !== false && !ctx.demo) await sendInvite(app, ctx.db, created, ctx.school);
+    app.audit(ctx, 'user_created', `${role}:${id}`);
+    return { user: userRow(ctx.db, created), secrets };
+  });
+
+  r.patch('/api/admin/users/:id', async (ctx) => {
+    const u = admin(ctx);
+    const t = ctx.db.get('SELECT * FROM users WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!t) fail(404, 'not_found');
+    const b = await readJson(ctx.req);
+    const set = (col, v) => ctx.db.run(`UPDATE users SET ${col} = ? WHERE id = ?`, v, t.id);
+    if (b.firstName !== undefined) set('first_name', String(b.firstName).slice(0, 60));
+    if (b.lastName !== undefined) set('last_name', String(b.lastName).slice(0, 60));
+    if (b.lang && LANGS.includes(b.lang)) set('lang', b.lang);
+    if (b.email !== undefined && t.role !== 'pupil') {
+      const e = String(b.email).trim().toLowerCase();
+      if (!emailOk(e)) fail(400, 'email_required');
+      if (ctx.db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND email = ? AND id != ?', u.school_id, e, t.id)) fail(409, 'email_in_use');
+      set('email', e);
+    }
+    if (t.role === 'pupil') {
+      if (b.yearGroup !== undefined) set('year_group', String(b.yearGroup).slice(0, 20));
+      if (b.avatar && AVATARS.includes(b.avatar)) set('avatar', b.avatar);
+      if (b.imageConsent !== undefined) set('image_consent', !!b.imageConsent);
+      if (b.classIds) setLinks(ctx.db, 'class_pupils', 'pupil_id', t.id, b.classIds, u.school_id);
+      if (b.parentIds) {
+        ctx.db.run('DELETE FROM parent_links WHERE pupil_id = ?', t.id);
+        for (const pid of b.parentIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'parent'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) VALUES (?,?)', Number(pid), t.id);
+      }
+    }
+    if (STAFF.includes(t.role)) {
+      if (b.role && STAFF.includes(b.role) && t.id !== u.id) set('role', b.role);
+      if (b.allClasses !== undefined) set('all_classes', !!b.allClasses);
+      if (b.canMessageParents !== undefined) set('can_message_parents', !!b.canMessageParents);
+      if (b.isSafeguarding !== undefined) set('is_safeguarding', !!b.isSafeguarding);
+      if (b.classIds) setLinks(ctx.db, 'class_staff', 'user_id', t.id, b.classIds, u.school_id);
+    }
+    if (t.role === 'parent' && b.childIds) {
+      ctx.db.run('DELETE FROM parent_links WHERE parent_id = ?', t.id);
+      for (const pid of b.childIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) VALUES (?,?)', t.id, Number(pid));
+    }
+    app.audit(ctx, 'user_updated', t.id);
+    return { user: userRow(ctx.db, ctx.db.get('SELECT * FROM users WHERE id = ?', t.id)) };
+  });
+
+  r.del('/api/admin/users/:id', (ctx) => {
+    const u = admin(ctx);
+    const t = ctx.db.get('SELECT * FROM users WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!t) fail(404, 'not_found');
+    if (t.id === u.id) fail(400, 'cannot_delete_self');
+    if (t.role === 'admin' && ctx.db.get("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'admin' AND status = 'active'", u.school_id).n <= 1) fail(400, 'last_admin');
+    if (t.role === 'pupil') erasePupil(app, ctx.db, t.id); else eraseUser(app, ctx.db, t.id);
+    app.audit(ctx, 'user_deleted', `${t.role}:${t.id}`);
+    ctx.db.run('INSERT INTO deletion_log(school_id, summary) VALUES (?,?)', u.school_id, `Deleted now by an admin: 1 ${t.role} account`);
+    return { ok: true };
+  });
+
+  r.post('/api/admin/users/:id/invite', async (ctx) => {
+    const u = admin(ctx);
+    const t = ctx.db.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND role != 'pupil'", Number(ctx.params.id), u.school_id);
+    if (!t) fail(404, 'not_found');
+    const token = await sendInvite(app, ctx.db, t, ctx.school);
+    app.audit(ctx, 'invite_sent', t.id);
+    return { ok: true, link: ctx.demo ? null : `${cfg.baseUrl}/#/invite/${token}` };
+  }, { noDemo: true });
+
+  r.post('/api/admin/users/:id/unlock', (ctx) => {
+    const u = admin(ctx);
+    ctx.db.run('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    return { ok: true };
+  });
+
+  r.post('/api/admin/users/:id/reset-2fa', (ctx) => {
+    const u = admin(ctx);
+    const t = ctx.db.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND role != 'pupil'", Number(ctx.params.id), u.school_id);
+    if (!t || t.id === u.id) fail(404, 'not_found');
+    ctx.db.run('UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE id = ?', t.id);
+    ctx.db.run('DELETE FROM sessions WHERE user_id = ?', t.id);
+    app.audit(ctx, 'totp_reset', t.id);
+    return { ok: true };
+  }, { noDemo: true });
+
+  r.post('/api/admin/users/:id/leave', async (ctx) => {
+    const u = admin(ctx);
+    const t = ctx.db.get('SELECT * FROM users WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!t) fail(404, 'not_found');
+    if (t.role === 'pupil') {
+      if (t.status !== 'active') fail(400, 'already_leaving');
+      const out = await startLeaving(app, ctx.db, t, { demoFiles: ctx.demo?.files, packDir: ctx.demo?.tmpDir, sendEmail: !ctx.demo });
+      app.audit(ctx, 'pupil_leaving', t.id);
+      return { ok: true, expires: out.expires, parents: out.parents };
+    }
+    if (t.id === u.id) fail(400, 'cannot_delete_self');
+    ctx.db.run("UPDATE users SET status = 'left', delete_after = ? WHERE id = ?", addDays(now(), ctx.school.staff_grace_days), t.id);
+    ctx.db.run('DELETE FROM sessions WHERE user_id = ?', t.id);
+    app.audit(ctx, 'user_left', t.id);
+    return { ok: true };
+  });
+
+  // ---- Classes -----------------------------------------------------------------
+  r.get('/api/admin/classes', (ctx) => {
+    const u = admin(ctx);
+    const rows = ctx.db.all('SELECT * FROM classes WHERE school_id = ? ORDER BY archived, name', u.school_id);
+    return {
+      classes: rows.map((c) => ({
+        id: c.id, name: c.name, yearGroup: c.year_group, archived: !!c.archived, signInMode: c.sign_in_mode, approvalRequired: !!c.approval_required, fromRoster: !!c.ext_id,
+        pupils: ctx.db.get('SELECT COUNT(*) AS n FROM class_pupils WHERE class_id = ?', c.id).n,
+        staff: ctx.db.all('SELECT u.id, u.first_name, u.last_name, u.role FROM class_staff s JOIN users u ON u.id = s.user_id WHERE s.class_id = ?', c.id).map((s) => ({ id: s.id, name: fullName(s), role: s.role })),
+      })),
+    };
+  });
+  r.post('/api/admin/classes', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req);
+    if (!b.name) fail(400, 'missing_fields');
+    const id = ctx.db.insert('INSERT INTO classes(school_id, name, year_group, qr_token, sign_in_mode, approval_required) VALUES (?,?,?,?,?,?)',
+      u.school_id, String(b.name).slice(0, 80), String(b.yearGroup || '').slice(0, 20), randomToken(16),
+      ['picture', 'pin', 'none'].includes(b.signInMode) ? b.signInMode : 'picture', b.approvalRequired ?? ctx.school.approval_default);
+    for (const sid of b.staffIds || []) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role IN ('admin','teacher','support','specialist')", Number(sid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO class_staff(class_id, user_id) VALUES (?,?)', id, Number(sid));
+    app.audit(ctx, 'class_created', id);
+    return { id };
+  });
+  r.patch('/api/admin/classes/:id', async (ctx) => {
+    const u = admin(ctx);
+    const c = ctx.db.get('SELECT * FROM classes WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!c) fail(404, 'not_found');
+    const b = await readJson(ctx.req);
+    if (b.name) ctx.db.run('UPDATE classes SET name = ? WHERE id = ?', String(b.name).slice(0, 80), c.id);
+    if (b.yearGroup !== undefined) ctx.db.run('UPDATE classes SET year_group = ? WHERE id = ?', String(b.yearGroup).slice(0, 20), c.id);
+    if (b.archived !== undefined) ctx.db.run('UPDATE classes SET archived = ? WHERE id = ?', !!b.archived, c.id);
+    if (b.staffIds) {
+      ctx.db.run('DELETE FROM class_staff WHERE class_id = ?', c.id);
+      for (const sid of b.staffIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role IN ('admin','teacher','support','specialist')", Number(sid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO class_staff(class_id, user_id) VALUES (?,?)', c.id, Number(sid));
+    }
+    if (b.pupilIds) {
+      ctx.db.run('DELETE FROM class_pupils WHERE class_id = ?', c.id);
+      for (const pid of b.pupilIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO class_pupils(class_id, pupil_id) VALUES (?,?)', c.id, Number(pid));
+    }
+    app.audit(ctx, 'class_updated', c.id);
+    return { ok: true };
+  });
+  r.del('/api/admin/classes/:id', (ctx) => {
+    const u = admin(ctx);
+    const c = ctx.db.get('SELECT * FROM classes WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!c) fail(404, 'not_found');
+    if (ctx.db.get('SELECT COUNT(*) AS n FROM class_pupils WHERE class_id = ?', c.id).n) fail(400, 'class_not_empty');
+    ctx.db.run('DELETE FROM classes WHERE id = ?', c.id);
+    app.audit(ctx, 'class_deleted', c.id);
+    return { ok: true };
+  });
+
+  // ---- Settings ----------------------------------------------------------------
+  const SETTINGS = {
+    name: 'text', operator: 'text', privacy_url: 'text', contact_email: 'text', default_lang: 'lang', year_end: 'date',
+    download_days: [7, 90], max_downloads: [1, 50], carry_over: 'bool', archive_copy: 'bool', approval_default: 'bool',
+    quiet_start: 'time', quiet_end: 'time', quiet_weekends: 'bool', message_retention_days: [30, 730], staff_grace_days: [0, 90],
+    google_domain: 'text', microsoft_tenant: 'text', class_code_networks: 'text', link_domains: 'text', pupil_idle_minutes: [5, 120],
+  };
+  const camel = (s) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase());
+  r.get('/api/admin/settings', (ctx) => {
+    admin(ctx);
+    const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id);
+    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), logoUrl: logoUrl(s) };
+  });
+  r.put('/api/admin/settings', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req);
+    for (const [k, type] of Object.entries(SETTINGS)) {
+      const v = b[camel(k)];
+      if (v === undefined) continue;
+      let val;
+      if (type === 'text') val = String(v).trim().slice(0, 300);
+      else if (type === 'lang') { if (!LANGS.includes(v)) continue; val = v; }
+      else if (type === 'bool') val = v ? 1 : 0;
+      else if (type === 'time') { if (!/^\d{2}:\d{2}$/.test(v)) continue; val = v; }
+      else if (type === 'date') { if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) continue; val = v || null; }
+      else { const n = Number(v); if (!Number.isFinite(n)) continue; val = Math.min(type[1], Math.max(type[0], Math.round(n))); }
+      ctx.db.run(`UPDATE schools SET ${k} = ? WHERE id = ?`, val, u.school_id);
+      if (k === 'year_end' && val && val > new Date().toISOString().slice(0, 10)) ctx.db.run("UPDATE schools SET year_state = 'open' WHERE id = ?", u.school_id);
+    }
+    app.audit(ctx, 'settings_changed', '');
+    return { ok: true };
+  });
+
+  // ---- Audit log, concerns, email log ------------------------------------------
+  r.get('/api/admin/audit', (ctx) => {
+    const u = admin(ctx);
+    const rows = ctx.db.all('SELECT a.*, x.first_name, x.last_name, x.role FROM audit a LEFT JOIN users x ON x.id = a.actor_id WHERE a.school_id = ? ORDER BY a.id DESC LIMIT 300', u.school_id);
+    return { entries: rows.map((a) => ({ at: a.created_at, action: a.action, target: a.target, actor: a.first_name ? `${fullName(a)} (${a.role})` : a.actor_id ? `#${a.actor_id}` : 'system' })) };
+  });
+  r.get('/api/admin/concerns', (ctx) => {
+    const u = requireUser(ctx, STAFF);
+    if (u.role !== 'admin' && !u.is_safeguarding) fail(403, 'forbidden');
+    const rows = ctx.db.all('SELECT c.*, r.first_name AS rf, r.last_name AS rl, r.role AS rr, p.first_name AS pf, p.last_name AS pl FROM concerns c LEFT JOIN users r ON r.id = c.reporter_id LEFT JOIN users p ON p.id = c.pupil_id WHERE c.school_id = ? ORDER BY c.status = \'open\' DESC, c.id DESC', u.school_id);
+    return { concerns: rows.map((c) => ({ id: c.id, body: c.body, status: c.status, at: c.created_at, postId: c.post_id, reporter: c.rf ? `${c.rf} ${c.rl} (${c.rr})` : '', pupil: c.pf ? `${c.pf} ${c.pl.slice(0, 1)}.` : '' })) };
+  });
+  r.patch('/api/admin/concerns/:id', async (ctx) => {
+    const u = requireUser(ctx, STAFF);
+    if (u.role !== 'admin' && !u.is_safeguarding) fail(403, 'forbidden');
+    const b = await readJson(ctx.req);
+    ctx.db.run('UPDATE concerns SET status = ? WHERE id = ? AND school_id = ?', b.status === 'closed' ? 'closed' : 'open', Number(ctx.params.id), u.school_id);
+    app.audit(ctx, 'concern_' + (b.status === 'closed' ? 'closed' : 'reopened'), ctx.params.id);
+    return { ok: true };
+  });
+  r.get('/api/admin/email-log', (ctx) => {
+    admin(ctx);
+    return { smtp: !!cfg.smtp, recent: ctx.demo ? [] : app.mailer.sent.slice(-20).reverse().map((m) => ({ to: m.to.replace(/^(.).*(@.*)$/, '$1…$2'), subject: m.subject, at: m.at })) };
+  });
+
+  // ---- Imports and roster sync ------------------------------------------------
+  r.post('/api/admin/import/preview', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req, 5_000_000);
+    const { roster, source } = await loadRoster(app, ctx.db, u.school_id, b);
+    const plan = computePlan(app, ctx.db, ctx.school, roster, source);
+    return { plan: summarizePlan(plan) };
+  });
+  r.post('/api/admin/import/apply', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req, 5_000_000);
+    const { roster, source } = await loadRoster(app, ctx.db, u.school_id, b);
+    const plan = computePlan(app, ctx.db, ctx.school, roster, source);
+    const result = await applyPlan(app, ctx.db, ctx.school, plan, { sendInvites: b.sendInvites !== false && !ctx.demo, demoFiles: ctx.demo?.files, packDir: ctx.demo?.tmpDir });
+    if (source !== 'csv') ctx.db.run('UPDATE roster_sources SET last_run = ?, last_result = ? WHERE school_id = ?', now(), JSON.stringify(result), u.school_id);
+    return { result };
+  });
+  r.get('/api/admin/roster', (ctx) => {
+    const u = admin(ctx);
+    const rc = rosterConfig(app, ctx.db, u.school_id);
+    if (!rc) return { source: null };
+    const safe = { ...rc.config };
+    for (const k of ['apiKey', 'clientSecret']) if (safe[k]) safe[k] = '••••' + String(safe[k]).slice(-4);
+    return { source: { kind: rc.kind, config: safe, mapping: rc.mapping, autoSync: !!rc.auto_sync, lastRun: rc.last_run, lastResult: rc.last_result && JSON.parse(rc.last_result) } };
+  });
+  r.put('/api/admin/roster', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req);
+    if (!['isams', 'oneroster', 'none'].includes(b.kind)) fail(400, 'bad_kind');
+    if (b.kind === 'none') { ctx.db.run('DELETE FROM roster_sources WHERE school_id = ?', u.school_id); app.audit(ctx, 'roster_removed'); return { ok: true }; }
+    const prev = rosterConfig(app, ctx.db, u.school_id);
+    const config = { ...(prev?.kind === b.kind ? prev.config : {}) };
+    for (const k of ['url', 'apiKey', 'tokenUrl', 'clientId', 'clientSecret']) {
+      if (b.config?.[k] !== undefined && !String(b.config[k]).startsWith('••••')) config[k] = String(b.config[k]).trim();
+    }
+    if (config.url && !/^https:\/\//.test(config.url)) fail(400, 'https_required');
+    const mapping = {
+      classSource: ['forms', 'sets', 'both'].includes(b.mapping?.classSource) ? b.mapping.classSource : 'forms',
+      yearGroups: String(b.mapping?.yearGroups || '').split(',').map((s) => s.trim()).filter(Boolean),
+      staffRole: ['teacher', 'support', 'specialist'].includes(b.mapping?.staffRole) ? b.mapping.staffRole : 'teacher',
+      correspondenceOnly: b.mapping?.correspondenceOnly !== false,
+    };
+    ctx.db.run(`INSERT INTO roster_sources(school_id, kind, config, mapping, auto_sync) VALUES (?,?,?,?,?)
+      ON CONFLICT(school_id) DO UPDATE SET kind = excluded.kind, config = excluded.config, mapping = excluded.mapping, auto_sync = excluded.auto_sync`,
+    u.school_id, b.kind, encryptText(cfg.secret, 'roster', JSON.stringify(config)), JSON.stringify(mapping), !!b.autoSync);
+    app.audit(ctx, 'roster_configured', b.kind);
+    return { ok: true };
+  }, { noDemo: true });
+
+  // ---- Platform owner: schools ------------------------------------------------
+  r.get('/api/platform/schools', (ctx) => {
+    requireUser(ctx, ['platform']);
+    if (!ctx.user.totp_enabled) fail(403, 'two_factor_required');
+    const rows = ctx.db.all('SELECT * FROM schools ORDER BY name');
+    return {
+      schools: rows.map((s) => ({
+        id: s.id, name: s.name, slug: s.slug, operator: s.operator, createdAt: s.created_at,
+        pupils: ctx.db.get("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil'", s.id).n,
+        staff: ctx.db.get("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist')", s.id).n,
+        storageBytes: ctx.db.get('SELECT COALESCE(SUM(size),0) AS n FROM files WHERE school_id = ?', s.id).n,
+      })),
+    };
+  });
+  r.post('/api/platform/schools', async (ctx) => {
+    requireUser(ctx, ['platform']);
+    if (!ctx.user.totp_enabled) fail(403, 'two_factor_required');
+    const b = await readJson(ctx.req);
+    if (!b.name || !emailOk(b.adminEmail) || !b.adminFirstName) fail(400, 'missing_fields');
+    const slug = (b.slug || b.name).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    if (ctx.db.get('SELECT 1 AS x FROM schools WHERE slug = ?', slug)) fail(409, 'slug_in_use');
+    const lang = LANGS.includes(b.lang) ? b.lang : 'en';
+    const sid = ctx.db.insert('INSERT INTO schools(name, slug, default_lang, operator) VALUES (?,?,?,?)', String(b.name).slice(0, 120), slug, lang, String(b.operator || b.name).slice(0, 120));
+    const aid = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, status, lang) VALUES (?,'admin',?,?,?,'invited',?)", sid, b.adminFirstName, b.adminLastName || '', String(b.adminEmail).toLowerCase(), lang);
+    await sendInvite(app, ctx.db, ctx.db.get('SELECT * FROM users WHERE id = ?', aid), ctx.db.get('SELECT * FROM schools WHERE id = ?', sid));
+    ctx.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', null, ctx.user.id, 'school_created', sid);
+    return { id: sid, slug };
+  }, { noDemo: true });
+  r.del('/api/platform/schools/:id', async (ctx) => {
+    requireUser(ctx, ['platform']);
+    if (!ctx.user.totp_enabled) fail(403, 'two_factor_required');
+    const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', Number(ctx.params.id));
+    if (!s) fail(404, 'not_found');
+    const b = await readJson(ctx.req);
+    if (b.confirmName !== s.name) fail(400, 'confirm_name');
+    const paths = ctx.db.all('SELECT path FROM files WHERE school_id = ?', s.id).map((x) => x.path).concat(ctx.db.all('SELECT path FROM packs WHERE school_id = ?', s.id).map((x) => x.path));
+    ctx.db.run('DELETE FROM schools WHERE id = ?', s.id);
+    app.files.removePaths(paths);
+    removeLogo(app.cfg, s.id);
+    ctx.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', null, ctx.user.id, 'school_deleted', s.id);
+    return { ok: true };
+  }, { noDemo: true });
+}
+
+function summarizePlan(plan) {
+  return {
+    counts: plan.counts,
+    classes: { add: plan.classes.add.map((c) => c.name), update: plan.classes.update.map((c) => `${c.from} → ${c.name}`) },
+    pupils: { add: plan.pupils.add.map((p) => `${p.firstName} ${String(p.lastName).slice(0, 1)}.`), update: plan.pupils.update.map((p) => `${p.firstName} ${String(p.lastName).slice(0, 1)}.`), leave: plan.pupils.leave.map((p) => p.name) },
+    staff: { add: plan.staff.add.map((s) => `${s.firstName} ${s.lastName}`), leave: plan.staff.leave.map((s) => s.name) },
+    parents: { add: plan.parents.add.map((p) => `${p.firstName} ${p.lastName}`.trim()) },
+  };
+}

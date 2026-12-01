@@ -1,0 +1,96 @@
+# Guide for school admins
+
+You look after your school’s Dyson Nestbox: people, classes, settings and the end of the year. Admins can see all of the school’s data, so your account must use **two-step sign-in**.
+
+## 1. Protect your account
+
+1. Sign in, open **⚙️ Settings**, and choose **Turn on two-step sign-in**.
+2. Scan the QR code with an authenticator app (Aegis, FreeOTP, Google Authenticator or Microsoft Authenticator), then type the 6-digit code.
+3. Admin pages unlock. If you lose your phone, another admin can **Reset two-step sign-in** for you in *Staff*; the server operator can also run `server/cli.js reset-admin-2fa you@school.lu`.
+
+## 2. School settings
+
+**Admin → School settings**
+
+| Setting | Advice |
+|---|---|
+| School name, Run by, Contact email | “Run by” is shown to families before they sign in, so they know who is responsible for their data. |
+| Default language | Used for new accounts without a language. Everyone can change their own language. |
+| Privacy notice link | Link to your published privacy notice (template in `docs/legal/`). |
+| Last day of the school year | On this day Hatch packs are made and sent to parents. |
+| Days parents have to download / Downloads allowed per link | Default 30 days and 10 downloads. After the deadline everything is deleted. |
+| Keep each pupil’s nest into the next school year | On: nests carry over and are only packed when a pupil leaves. Off: every pupil gets a pack each year and starts empty. |
+| Keep a school archive copy of each pack | Only if your school has a legal reason to keep one. It is still deleted when the link expires. |
+| New classes: teachers approve work | Recommended on. Nothing a pupil adds is seen by families until a teacher approves it. |
+| Quiet hours for staff | Staff are not emailed during these hours; parents are told teachers reply during school hours. |
+| Delete messages and announcements after / Delete accounts of staff who left after | Retention periods. Shorter is better. |
+| Allowed websites for task links | Teachers can only link to these domains, e.g. `ndovu.org.uk, rtl.lu`. |
+| Class QR codes only work on these networks | Your school’s IP ranges, so class codes don’t work if shared outside school. |
+| Sign pupils out after inactivity | For shared tablets. 15–30 minutes is typical. |
+| Google Workspace domain / Microsoft Entra tenant ID | Turns on staff sign-in with those accounts (the server operator must add app keys too — see [staff sign-in](../admin/staff-sign-in.md)). |
+
+### Logo and colours
+
+At the top of **School settings**, under **Logo and colours**:
+
+- **School logo** — upload a PNG, JPEG or WebP image. It is shown in the top bar and on the sign-in page. It is redrawn as a small PNG in your browser before uploading, which removes hidden data such as location. The logo is visible to anyone who opens the site, so never use a photo of children.
+- **Colour scheme** — pick a ready-made scheme (Nestbox, Ocean, Forest, Plum, Slate, Berry) or choose your own **main colour** (top bar and buttons), **background colour** (must be light) and **highlight colour** (notices and banners). The preview shows the result before you save. Text colours are adjusted automatically so everything stays readable (WCAG AA contrast); backgrounds too dark for readable text are refused.
+- **Reset to default** brings back the original Nestbox look.
+
+## 3. Add people
+
+You can add people one by one, or import them.
+
+- **Staff → Add staff.** Choose the role:
+  - *Admin* — everything, including settings and all data.
+  - *Class teacher* — their classes; approves work, sets tasks, messages parents.
+  - *Specialist teacher* — like a class teacher, for subjects across several classes.
+  - *Support staff* — sees and helps in their classes; cannot message parents unless you tick *Can message parents*.
+  Tick **Can see all classes** or choose classes. Tick **Safeguarding lead** for the person who receives concern reports. They get an email invitation in their language, valid 7 days.
+- **Pupils → Add pupil.** First name, last name, class, year group. They automatically get three sign-in pictures and a PIN. Tick photo consent only if parents agreed.
+- **Parents → Add parent.** Email, language, and the children they are linked to. Parents only ever see their own children.
+- **Import and iSAMS** — see [import](../admin/import.md) and [iSAMS](../admin/isams.md). You always see a preview before anything changes.
+
+Pupils are shown to other people as first name and initial (e.g. “Mia M.”).
+
+### Practice apps
+
+The typing game and *Moien, Hong!* (Luxembourgish) are included and appear for every pupil. *Moien, Hong!* plays native-speaker recordings straight from **lod.lu**, the State's Luxembourgish dictionary; this is listed on the public “What Dyson Nestbox stores” page. If your school does not want pupils' devices to contact lod.lu, ask the server operator to remove `"https://lod.lu"` from `web/apps/luxembourgish/app.json` (the games then work without sound). Mention it in your privacy notice if you keep it. See [practice apps](../developers/practice-apps.md).
+
+## 4. Classes
+
+**Admin → Classes** to create classes, add staff and choose how pupils sign in: 3 pictures (default), 4-number PIN, or no password (only for the youngest pupils on school-owned devices). Teachers can then print sign-in cards from their class page.
+
+## 5. Concerns (safeguarding)
+
+When a pupil’s work or a message worries someone, they use **Report a concern**. The report goes to the safeguarding leads by email and appears under **Concerns**. Mark it dealt with when done. Closed concerns are deleted after 90 days — record anything that must be kept in the school’s own safeguarding system. In an emergency, call 112.
+
+## 6. Data requests
+
+Families can ask for a copy of their data (GDPR Art. 15). Open the pupil, choose **Download a copy (access request)** and give the ZIP to the family securely. Corrections: edit the person. Deletion: **Delete** on the person (this is immediate and cannot be undone) or **Leaving: send Hatch pack** to give the family their copy first.
+
+## 7. The end of the school year
+
+**Admin → Data and year end**
+
+- On the date you set, the server runs year end automatically at night. You can also choose **Run year end now** and type `YEAR END`.
+- Each pupil’s work is packed into a **Hatch pack**, a ZIP that opens in any browser, even offline, in all four languages.
+- Each linked parent gets a private link by email in their language, and reminders 7 days and 1 day before it expires.
+- When the link expires, the pupil’s account, work, files, quiz results and pack are deleted. The **deletion log** keeps counts only, never names.
+- With carry-over on, only leavers are packed. Mark a pupil as leaving during the year with **Leaving: send Hatch pack**.
+- Then set next year’s date to start again.
+
+## 8. Activity log and backups
+
+**Activity log** shows who did what (sign-ins, changes, exports, admin views of messages) for 12 months. Backups are encrypted and kept for the number of days the server operator chose; see [backups](../install/backups.md).
+
+## 9. Before you start with pupils — checklist
+
+- [ ] Two-step sign-in on for every admin
+- [ ] School settings complete, privacy notice published and linked
+- [ ] Record of processing and DPIA filled in (templates in `docs/legal/`)
+- [ ] Article 28 agreement signed if someone else hosts the server
+- [ ] Safeguarding lead set
+- [ ] Email works (send yourself an invitation)
+- [ ] Backups tested
+- [ ] Parents informed (letter templates: privacy notice and image consent)

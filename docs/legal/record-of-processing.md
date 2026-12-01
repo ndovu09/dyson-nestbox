@@ -1,0 +1,68 @@
+# Record of processing activities (GDPR Art. 30) — template
+
+> Fill in the [brackets]. Keep this record up to date and available to the CNPD on request.
+
+| | |
+|---|---|
+| **Controller** | [School / organising body], [address], [contact] |
+| **Data protection officer** | [Name, contact] |
+| **Processing activity** | Online learning portfolio and home–school communication (“Dyson Nestbox”) |
+| **Date of this record** | [date] — reviewed [annually] |
+
+## 1. Purposes
+
+1. Pupils record and share their learning (work, recordings, quizzes) with their teachers.
+2. Teachers set tasks, give feedback and assess learning.
+3. Parents/guardians see their own child’s learning and communicate with the school.
+4. The school manages accounts, safeguarding concerns, security and accountability.
+5. At the end of the year or on leaving, families receive a copy of the child’s portfolio, after which it is deleted.
+
+## 2. Legal basis
+
+| Purpose | Basis |
+|---|---|
+| 1–4 | [Art. 6(1)(e) public task under [education law]] / [Art. 6(1)(b) enrolment contract and Art. 6(1)(f) legitimate interest] |
+| Security and audit log | Art. 6(1)(c)/(e)/(f) and Art. 32 |
+| Photos visible to other families | Art. 6(1)(a) consent of the parents |
+| Safeguarding concerns | Art. 6(1)(e)/(c) and, where relevant, Art. 9(2)(g) with national child-protection law |
+
+## 3. Categories of data subjects and data
+
+| Data subjects | Data | Source |
+|---|---|---|
+| Pupils (children, typically aged [4–12]) | First and last name, class, year group, avatar, hashed sign-in pictures/PIN, home code, work content (images, audio, video, text, files), feedback, quiz answers and scores, spelling practice and test answers, times tables practice (facts asked, right/wrong, time taken, scores), practice-app progress (levels, scores, badges), photo-consent flag | School information system ([iSAMS / CSV / manual]), pupils, teachers |
+| Parents/guardians | First and last name, email, language, links to children, notification preferences, messages | School information system, parents |
+| Staff | First and last name, email, role, classes, hashed password, two-step sign-in secret (encrypted), messages | School, staff |
+| All users | Activity log (user number, action, time), sessions (random ID, times; no IP address stored), concern reports | System |
+
+No special categories of data are collected by design. Pupil work or messages may incidentally reveal such data (e.g. health, religion); teachers approve work before others see it, and pupils are warned when typing personal details.
+
+## 4. Recipients
+
+- School staff according to role (see privacy notice).
+- Parents: only their own children’s approved work.
+- Processor: [hosting organisation] — Art. 28 agreement dated [date].
+- Sub-processors: [data centre provider], [email provider], [Google/Microsoft for staff sign-in, if enabled].
+- lod.lu (Lëtzebuerger Online Dictionnaire, Luxembourg State), if the *Moien, Hong!* practice app is kept: pupils' devices fetch native-speaker recordings from it and it sees their IP address. No other data is sent.
+- No other recipients. No data is sold.
+
+## 5. Transfers outside the EU/EEA
+
+[None.] / [Describe, with safeguards — e.g. Google/Microsoft sign-in metadata, EU–US Data Privacy Framework / SCCs.]
+
+## 6. Retention
+
+See [retention schedule](retention.md). In short: pupil data until [30] days after year end or leaving; messages [365] days; audit 12 months; backups [30] days.
+
+## 7. Security measures (Art. 32)
+
+- Hosted [on school premises in a locked room] / [in an ISO 27001-certified EU data centre]; full-disk encryption [yes/no].
+- HTTPS only; HSTS; strict Content Security Policy; no third-party scripts.
+- Passwords and pupil sign-in secrets hashed with scrypt; two-step sign-in mandatory for admins.
+- Role-based access; parents limited to their own children; work approval before sharing.
+- Rate limiting and lock-outs; class codes limited to the school network [yes/no].
+- Photo/video metadata (incl. location) removed; uploads checked by content; [ClamAV scanning].
+- Encrypted nightly database backups kept [30] days; file backups [method].
+- Activity log of sign-ins, changes, exports and admin access to messages.
+- Software updates applied within [7] days of a security release.
+- Staff training: [describe].

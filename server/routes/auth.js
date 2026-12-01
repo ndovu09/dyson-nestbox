@@ -1,0 +1,367 @@
+// Sign-in routes: first-run setup, passwords + 2FA, email links, invitations,
+// pupil class QR codes with picture passwords, home codes, demo sessions, public info.
+// SPDX-License-Identifier: EUPL-1.2
+import { fail, readJson, sendJson, setCookie } from '../http.js';
+import {
+  hashSecret, verifySecret, hashPicture, passwordProblem, sha256, randomToken, newTotpSecret, verifyTotp,
+  encryptText, decryptText,
+} from '../security.js';
+import { now, addMinutes, addDays, STORES, NEVER_STORED } from '../db.js';
+import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds } from '../perms.js';
+import { compose, tr } from '../mail.js';
+import { ipInNetworks } from '../http.js';
+import * as oidc from '../oidc.js';
+import { parseTheme, logoUrl } from './branding.js';
+
+const LANGS = ['en', 'fr', 'de', 'lb'];
+export const PICTURES = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
+export const AVATARS = ['🐣', '🐥', '🦉', '🐢', '🐰', '🦔', '🦋', '🐞', '🐙', '🐳', '🦄', '🐧', '🐨', '🦁', '🐯', '🐸', '🦊', '🐼', '🐬', '🦕'];
+
+export function pictureKey(pics) {
+  if (!Array.isArray(pics) || pics.length !== 3 || pics.some((n) => !Number.isInteger(n) || n < 0 || n > 8)) return null;
+  return pics.join('-');
+}
+export function randomPictures() {
+  const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const out = [];
+  while (out.length < 3) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
+
+export async function sendInvite(app, db, user, school) {
+  const token = randomToken(24);
+  db.run('DELETE FROM tokens WHERE user_id = ? AND kind = ?', user.id, 'invite');
+  db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), user.id, 'invite', addDays(now(), 7));
+  if (user.email) {
+    const mail = compose({
+      lang: user.lang, school: school.name, name: user.first_name,
+      subject: tr(user.lang, 'invite_subject', { school: school.name }),
+      lines: [tr(user.lang, 'invite_body', { school: school.name }), tr(user.lang, 'ignore')],
+      button: { label: tr(user.lang, 'invite_button'), url: `${app.cfg.baseUrl}/#/invite/${token}` },
+    });
+    await app.mailer.send({ to: user.email, ...mail }).catch((e) => console.error('invite mail failed', e.message));
+  }
+  return token;
+}
+
+function schoolPublic(s) {
+  return s && {
+    id: s.id, name: s.name, slug: s.slug, operator: s.operator, privacyUrl: s.privacy_url, defaultLang: s.default_lang,
+    googleDomain: s.google_domain ? true : false, microsoft: s.microsoft_tenant ? true : false,
+    yearEnd: s.year_end, downloadDays: s.download_days, yearState: s.year_state,
+    theme: parseTheme(s.theme), logoUrl: logoUrl(s),
+  };
+}
+
+function checkLock(user) {
+  if (user.locked_until && Date.parse(user.locked_until) > Date.now()) fail(429, 'account_locked', { until: user.locked_until });
+}
+function recordFailure(db, user, max, minutes) {
+  const n = user.failed_logins + 1;
+  db.run('UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?', n >= max ? 0 : n, n >= max ? addMinutes(now(), minutes) : null, user.id);
+}
+
+export async function meInfo(ctx) {
+  const { db, user } = ctx;
+  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl };
+  if (user.role === 'parent') {
+    out.children = childIds(db, user.id).map((id) => {
+      const p = db.get('SELECT * FROM users WHERE id = ?', id);
+      const classes = db.all('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ?', id);
+      return { id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, classes, status: p.status };
+    });
+  }
+  if (isStaff(user)) {
+    const ids = staffClassIds(db, user);
+    out.classes = ids.length ? db.all(`SELECT id, name, year_group AS yearGroup FROM classes WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY name`, ...ids) : [];
+    out.mustSetupTotp = user.role === 'admin' && !user.totp_enabled && !ctx.demo;
+  }
+  if (user.role === 'pupil') {
+    out.classes = db.all('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ?', user.id);
+  }
+  if (user.role === 'platform') out.mustSetupTotp = !user.totp_enabled;
+  return out;
+}
+
+export function register(r, app) {
+  const { cfg } = app;
+
+  r.get('/api/health', () => ({ ok: true, version: cfg.version }));
+
+  // ---- First-run setup -------------------------------------------------------
+  r.get('/api/setup', (ctx) => ({
+    needsSetup: !app.db.get('SELECT 1 AS x FROM users LIMIT 1'),
+    multiSchool: cfg.multiSchool,
+  }));
+  r.post('/api/setup', async (ctx) => {
+    if (app.db.get('SELECT 1 AS x FROM users LIMIT 1')) fail(409, 'already_set_up');
+    const b = await readJson(ctx.req);
+    const expected = app.db.meta('setup_token_hash');
+    if (!expected || sha256(b.setupToken || '') !== expected) fail(403, 'bad_setup_token');
+    const prob = passwordProblem(b.password); if (prob) fail(400, prob);
+    if (!b.firstName || !b.email) fail(400, 'missing_fields');
+    const lang = LANGS.includes(b.lang) ? b.lang : 'en';
+    const email = String(b.email).trim().toLowerCase();
+    let user;
+    app.db.tx(() => {
+      if (cfg.multiSchool) {
+        const id = app.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, password_hash, lang) VALUES (NULL,'platform',?,?,?,?,?)",
+          b.firstName, b.lastName || '', email, hashSecret(b.password), lang);
+        user = app.db.get('SELECT * FROM users WHERE id = ?', id);
+      } else {
+        if (!b.schoolName) fail(400, 'missing_fields');
+        const slug = String(b.schoolName).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'school';
+        const sid = app.db.insert('INSERT INTO schools(name, slug, default_lang, operator) VALUES (?,?,?,?)', b.schoolName, slug, lang, b.operator || b.schoolName);
+        const id = app.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, password_hash, lang) VALUES (?,'admin',?,?,?,?,?)",
+          sid, b.firstName, b.lastName || '', email, hashSecret(b.password), lang);
+        user = app.db.get('SELECT * FROM users WHERE id = ?', id);
+      }
+    });
+    app.db.meta('setup_token_hash', '');
+    app.createSession(ctx, user);
+    return { ok: true };
+  }, { noDemo: true });
+
+  // ---- Email + password ------------------------------------------------------
+  r.post('/api/login', async (ctx) => {
+    const b = await readJson(ctx.req);
+    if (!app.limiter.hit('login:' + ctx.ip, 20, 10 * 60000)) fail(429, 'too_many_attempts');
+    const email = String(b.email || '').trim().toLowerCase();
+    if (!email || !b.password) fail(400, 'missing_fields');
+    let candidates = app.db.all("SELECT u.*, s.slug, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.role != 'pupil'", email);
+    if (b.school) candidates = candidates.filter((c) => c.slug === b.school);
+    const ok = [];
+    for (const c of candidates) {
+      checkLock(c);
+      if (c.password_hash && verifySecret(b.password, c.password_hash)) ok.push(c);
+      else recordFailure(app.db, c, 5, 15);
+    }
+    if (!ok.length) fail(401, 'wrong_email_or_password');
+    if (ok.length > 1) fail(409, 'choose_school', { schools: ok.map((c) => ({ slug: c.slug, name: c.school_name })) });
+    const user = ok[0];
+    if (user.totp_enabled) {
+      if (!b.totp) fail(401, 'totp_required');
+      if (!verifyTotp(decryptText(cfg.secret, 'totp', user.totp_secret), b.totp)) { recordFailure(app.db, user, 5, 15); fail(401, 'wrong_totp'); }
+    }
+    const token = app.createSession(ctx, user, { returnToken: b.client === 'app' });
+    return b.client === 'app' ? { ok: true, token } : { ok: true };
+  }, { noDemo: true });
+
+  r.post('/api/logout', (ctx) => {
+    if (ctx.demo) app.demos.end(ctx.demo.id);
+    app.endSession(ctx);
+    return { ok: true };
+  });
+
+  r.get('/api/me', async (ctx) => {
+    if (!ctx.user) return { user: null };
+    return meInfo(ctx);
+  });
+
+  r.put('/api/me', async (ctx) => {
+    const u = requireUser(ctx);
+    const b = await readJson(ctx.req);
+    if (b.lang && LANGS.includes(b.lang)) ctx.db.run('UPDATE users SET lang = ? WHERE id = ?', b.lang, u.id);
+    if (b.digest && ['instant', 'daily', 'weekly', 'none'].includes(b.digest) && u.role !== 'pupil') ctx.db.run('UPDATE users SET digest = ? WHERE id = ?', b.digest, u.id);
+    if (b.firstName && u.role !== 'pupil') ctx.db.run('UPDATE users SET first_name = ?, last_name = ? WHERE id = ?', String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), u.id);
+    return { ok: true };
+  });
+
+  r.post('/api/me/password', async (ctx) => {
+    const u = requireUser(ctx);
+    if (u.role === 'pupil') fail(403, 'forbidden');
+    const b = await readJson(ctx.req);
+    if (u.password_hash && !verifySecret(b.current || '', u.password_hash)) fail(401, 'wrong_password');
+    const prob = passwordProblem(b.next); if (prob) fail(400, prob);
+    ctx.db.run('UPDATE users SET password_hash = ? WHERE id = ?', hashSecret(b.next), u.id);
+    ctx.db.run('DELETE FROM sessions WHERE user_id = ? AND id != ?', u.id, ctx.sessionId || '');
+    app.audit(ctx, 'password_changed', u.id);
+    return { ok: true };
+  }, { noDemo: true });
+
+  r.post('/api/me/totp/setup', (ctx) => {
+    const u = requireUser(ctx);
+    if (u.role === 'pupil') fail(403, 'forbidden');
+    const secret = newTotpSecret();
+    ctx.db.run('UPDATE users SET totp_secret = ?, totp_enabled = 0 WHERE id = ?', encryptText(cfg.secret, 'totp', secret), u.id);
+    const label = encodeURIComponent(`Dyson Nestbox:${u.email}`);
+    return { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Dyson%20Nestbox&algorithm=SHA1&digits=6&period=30` };
+  }, { noDemo: true });
+  r.post('/api/me/totp/enable', async (ctx) => {
+    const u = requireUser(ctx);
+    const b = await readJson(ctx.req);
+    if (!u.totp_secret || !verifyTotp(decryptText(cfg.secret, 'totp', u.totp_secret), b.code)) fail(400, 'wrong_totp');
+    ctx.db.run('UPDATE users SET totp_enabled = 1 WHERE id = ?', u.id);
+    app.audit(ctx, 'totp_enabled', u.id);
+    return { ok: true };
+  }, { noDemo: true });
+  r.post('/api/me/totp/disable', async (ctx) => {
+    const u = requireUser(ctx);
+    const b = await readJson(ctx.req);
+    if (!u.totp_enabled || !verifyTotp(decryptText(cfg.secret, 'totp', u.totp_secret), b.code)) fail(400, 'wrong_totp');
+    ctx.db.run('UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE id = ?', u.id);
+    app.audit(ctx, 'totp_disabled', u.id);
+    return { ok: true };
+  }, { noDemo: true });
+
+  // ---- Email sign-in links (mainly for parents) ------------------------------
+  r.post('/api/magic-link', async (ctx) => {
+    const b = await readJson(ctx.req);
+    const email = String(b.email || '').trim().toLowerCase();
+    if (!app.limiter.hit('magic:' + ctx.ip, 10, 15 * 60000) || !app.limiter.hit('magic:' + email, 3, 15 * 60000)) fail(429, 'too_many_attempts');
+    const users = app.db.all("SELECT u.*, s.name AS school_name FROM users u JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.role IN ('parent','teacher','support','specialist') AND u.totp_enabled = 0", email);
+    for (const u of users) {
+      const token = randomToken(24);
+      app.db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), u.id, 'magic', addMinutes(now(), 15));
+      const mail = compose({
+        lang: u.lang, school: u.school_name, name: u.first_name, subject: tr(u.lang, 'magic_subject'),
+        lines: [tr(u.lang, 'magic_body'), tr(u.lang, 'ignore')],
+        button: { label: tr(u.lang, 'magic_button'), url: `${cfg.baseUrl}/#/magic/${token}` },
+      });
+      await app.mailer.send({ to: u.email, ...mail }).catch((e) => console.error('magic mail failed', e.message));
+    }
+    return { ok: true }; // same answer whether or not the address exists
+  }, { noDemo: true });
+  r.post('/api/magic-link/redeem', async (ctx) => {
+    const b = await readJson(ctx.req);
+    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'magic' AND used = 0", sha256(b.token || ''));
+    if (!t || Date.parse(t.expires_at) < Date.now()) fail(400, 'link_expired');
+    app.db.run('UPDATE tokens SET used = 1 WHERE id = ?', t.id);
+    const user = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving')", t.user_id);
+    if (!user) fail(400, 'link_expired');
+    const token = app.createSession(ctx, user, { returnToken: b.client === 'app' });
+    return b.client === 'app' ? { ok: true, token } : { ok: true };
+  }, { noDemo: true });
+
+  // ---- Invitations -----------------------------------------------------------
+  r.get('/api/invite/:token', (ctx) => {
+    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'invite' AND used = 0", sha256(ctx.params.token));
+    if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'invite_expired');
+    const u = app.db.get('SELECT u.*, s.name AS school_name FROM users u JOIN schools s ON s.id = u.school_id WHERE u.id = ?', t.user_id);
+    return { firstName: u.first_name, email: u.email, role: u.role, school: u.school_name, lang: u.lang };
+  }, { noDemo: true });
+  r.post('/api/invite/:token', async (ctx) => {
+    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'invite' AND used = 0", sha256(ctx.params.token));
+    if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'invite_expired');
+    const b = await readJson(ctx.req);
+    const prob = passwordProblem(b.password); if (prob) fail(400, prob);
+    const lang = LANGS.includes(b.lang) ? b.lang : null;
+    app.db.run("UPDATE users SET password_hash = ?, status = 'active', lang = COALESCE(?, lang) WHERE id = ?", hashSecret(b.password), lang, t.user_id);
+    app.db.run('UPDATE tokens SET used = 1 WHERE id = ?', t.id);
+    const user = app.db.get('SELECT * FROM users WHERE id = ?', t.user_id);
+    app.createSession(ctx, user);
+    return { ok: true };
+  }, { noDemo: true });
+
+  // ---- Pupils: class QR code + picture password ------------------------------
+  function classByToken(ctx) {
+    const c = ctx.db.get('SELECT c.*, s.class_code_networks FROM classes c JOIN schools s ON s.id = c.school_id WHERE c.qr_token = ? AND c.archived = 0', ctx.params.token);
+    if (!c) fail(404, 'class_code_not_found');
+    if (!ctx.demo && !ipInNetworks(ctx.ip, c.class_code_networks)) fail(403, 'school_network_only');
+    return c;
+  }
+  r.get('/api/class-code/:token', (ctx) => {
+    if (!app.limiter.hit('code:' + ctx.ip, 60, 60000)) fail(429, 'too_many_attempts');
+    const c = classByToken(ctx);
+    const pupils = ctx.db.all("SELECT u.id, u.first_name, u.last_name, u.avatar FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name", c.id);
+    return { className: c.name, mode: c.sign_in_mode, pictures: PICTURES, pupils: pupils.map((p) => ({ id: p.id, name: pupilName(p), avatar: p.avatar })) };
+  });
+
+  // Picture passwords are small (3 of 9 pictures), so on top of the 5-minute lock-out
+  // each pupil allows at most 20 wrong tries a day. Teachers can unlock or give new pictures.
+  const PUPIL_DAILY_FAILURES = 20;
+  function pupilLogin(ctx, pupil, mode, b) {
+    checkLock(pupil);
+    const dailyKey = `pupil-fail:${ctx.demo ? 'demo:' : ''}${pupil.id}`;
+    if (app.limiter.blocked(dailyKey, PUPIL_DAILY_FAILURES)) fail(429, 'account_locked');
+    let ok = mode === 'none';
+    if (mode === 'picture') { const k = pictureKey(b.pictures); ok = !!k && !!pupil.picture_hash && verifySecret(k, pupil.picture_hash); }
+    if (mode === 'pin') ok = /^\d{4}$/.test(String(b.pin || '')) && !!pupil.pin_hash && verifySecret(String(b.pin), pupil.pin_hash);
+    if (!ok) { app.limiter.hit(dailyKey, PUPIL_DAILY_FAILURES, 24 * 3600000); recordFailure(ctx.db, pupil, 5, 5); fail(401, 'try_again'); }
+    if (ctx.demo) return { ok: true };
+    const token = app.createSession(ctx, pupil, { kind: 'pupil', returnToken: b.client === 'app' });
+    return b.client === 'app' ? { ok: true, token } : { ok: true };
+  }
+  r.post('/api/class-code/:token/login', async (ctx) => {
+    if (!app.limiter.hit('pupil:' + ctx.ip, 60, 10 * 60000)) fail(429, 'too_many_attempts');
+    const c = classByToken(ctx);
+    const b = await readJson(ctx.req);
+    const pupil = ctx.db.get("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.id = ? AND u.status = 'active'", c.id, Number(b.pupilId));
+    if (!pupil) fail(404, 'pupil_not_found');
+    const out = pupilLogin(ctx, pupil, c.sign_in_mode, b);
+    if (ctx.demo) { ctx.demo.userId = pupil.id; }
+    return out;
+  });
+
+  r.get('/api/home-code/:code', (ctx) => {
+    if (!app.limiter.hit('code:' + ctx.ip, 60, 60000)) fail(429, 'too_many_attempts');
+    const p = ctx.db.get("SELECT * FROM users WHERE home_code = ? AND role = 'pupil' AND status = 'active'", ctx.params.code);
+    if (!p) fail(404, 'home_code_not_found');
+    const mode = p.pin_hash && !p.picture_hash ? 'pin' : 'picture';
+    return { name: pupilName(p), avatar: p.avatar, mode, pictures: PICTURES };
+  });
+  r.post('/api/home-code/:code/login', async (ctx) => {
+    if (!app.limiter.hit('pupil:' + ctx.ip, 60, 10 * 60000)) fail(429, 'too_many_attempts');
+    const p = ctx.db.get("SELECT * FROM users WHERE home_code = ? AND role = 'pupil' AND status = 'active'", ctx.params.code);
+    if (!p) fail(404, 'home_code_not_found');
+    const b = await readJson(ctx.req);
+    const mode = p.pin_hash && !p.picture_hash ? 'pin' : 'picture';
+    const out = pupilLogin(ctx, p, mode, b);
+    if (ctx.demo) ctx.demo.userId = p.id;
+    return out;
+  });
+
+  // ---- Demo ------------------------------------------------------------------
+  r.post('/api/demo/start', async (ctx) => {
+    if (!app.demos) fail(404, 'demo_disabled');
+    const b = await readJson(ctx.req);
+    const d = app.demos.start(b.role);
+    // Show the demo in the language the visitor chose on the sign-in page.
+    if (LANGS.includes(b.lang)) d.db.run("UPDATE users SET lang = ?", b.lang);
+    setCookie(ctx.res, 'nb_demo', d.id, { secure: cfg.secureCookies, maxAge: 2 * 3600 });
+    setCookie(ctx.res, 'nb_session', '', { secure: cfg.secureCookies, maxAge: 0 });
+    return { ok: true, classToken: d.classToken };
+  });
+  r.post('/api/demo/switch', async (ctx) => {
+    if (!ctx.demo) fail(400, 'not_in_demo');
+    const b = await readJson(ctx.req);
+    app.demos.switchRole(ctx.demo, b.role);
+    return { ok: true };
+  });
+
+  // ---- Public information (transparency) -------------------------------------
+  r.get('/.well-known/dyson-nestbox.json', (ctx) => {
+    const schools = app.db.all('SELECT * FROM schools ORDER BY id LIMIT 50');
+    const body = {
+      app: 'Dyson Nestbox', version: cfg.version, api: 1, baseUrl: cfg.baseUrl, languages: LANGS,
+      multiSchool: cfg.multiSchool, demo: !!app.demos,
+      signIn: { password: true, emailLink: true, google: !!cfg.oidc.google, microsoft: !!cfg.oidc.microsoft },
+      schools: schools.map((s) => ({ name: s.name, slug: s.slug, operator: s.operator, privacyUrl: s.privacy_url || `${cfg.baseUrl}/#/privacy` })),
+      source: 'https://github.com/dyson-nestbox/nestbox',
+    };
+    sendJson(ctx.res, 200, body);
+  });
+  r.get('/.well-known/security.txt', (ctx) => {
+    const contact = process.env.SECURITY_CONTACT || 'mailto:security@' + new URL(cfg.baseUrl).hostname;
+    const body = `Contact: ${contact}\nExpires: ${new Date(Date.now() + 180 * 86400000).toISOString()}\nPreferred-Languages: en, fr, de, lb\nPolicy: ${cfg.baseUrl}/docs/security/disclosure-policy.md\n`;
+    ctx.res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    ctx.res.end(body);
+  });
+  r.get('/api/public/stores', (ctx) => {
+    const s = ctx.query.school ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.school) : app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1');
+    return {
+      stores: STORES, never: NEVER_STORED,
+      // Practice apps whose sound comes straight from another site (the pupil's device contacts it).
+      externalMedia: [...(app.practiceApps?.values() || [])].filter((a) => a.allowMedia.length).map((a) => ({ name: a.name, sites: a.allowMedia.map((o) => o.replace(/^https:\/\//, '')) })),
+      school: s && { name: s.name, operator: s.operator, contact: s.contact_email, privacyUrl: s.privacy_url, downloadDays: s.download_days, messageDays: s.message_retention_days, staffGraceDays: s.staff_grace_days, yearEnd: s.year_end },
+      backupDays: cfg.backupDays,
+    };
+  });
+  r.get('/api/public/school', (ctx) => {
+    const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
+      : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
+    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool };
+  });
+
+  oidc.register(r, app);
+}

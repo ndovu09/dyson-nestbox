@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard - Dyson-Fereday Typing</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="icon" href="cemani.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=6.1">
+  <style>
+    .dash { width: 92%; max-width: 900px; margin: 20px auto; padding: clamp(16px, 3vw, 30px); text-align: left; box-sizing: border-box; }
+    #history-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    #history-table th, #history-table td { padding: 8px; border-bottom: 1px solid rgba(0,0,0,0.1); text-align: left; }
+    #chart svg { width: 100%; height: auto; display: block; }
+    #chart text { fill: currentColor; font-size: 12px; }
+    .settings label { display: block; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <header class="glass-panel">
+    <h1 class="glow-text" data-i18n="dashTitle">📊 Student Progress Dashboard</h1>
+    <div id="settings-bar">
+      <select id="lang-selector" class="btn-3d" data-i18n-aria="langLabel" aria-label="Language">
+        <option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option><option value="lb">🇱🇺 Lëtzebuergesch</option>
+      </select>
+      <button class="btn-3d btn-green" id="csv-btn" data-i18n="csvBtn">⬇️ Download CSV for Excel</button>
+      <a class="btn-3d btn-blue" href="index.html" data-i18n="backBtn">⬅️ Back to Game</a>
+    </div>
+  </header>
+
+  <main id="main-stage">
+    <section class="dash glass-panel">
+      <h2 data-i18n="guideTitle">👨‍🏫 Teacher Guide</h2>
+      <p><b data-i18n="guide1t"></b> <span data-i18n="guide1"></span></p>
+      <p><b data-i18n="guide2t"></b> <span data-i18n="guide2"></span></p>
+      <p><b data-i18n="guide3t"></b> <span data-i18n="guide3"></span></p>
+    </section>
+
+    <section class="dash glass-panel settings">
+      <h2 data-i18n="teacherSettings">Teacher settings (this computer only)</h2>
+      <label><input type="checkbox" id="unlock-all"> <span data-i18n="unlockAll">Unlock all levels</span></label>
+      <label><input type="checkbox" id="assistive"> <span data-i18n="assistive">Allow assistive input</span></label>
+    </section>
+
+    <section class="dash glass-panel">
+      <h2 id="chart-title" data-i18n="chartTitle">Typing speed over time (WPM)</h2>
+      <div id="chart" role="img" aria-labelledby="chart-title"></div>
+    </section>
+
+    <section class="dash glass-panel">
+      <h2 data-i18n="historyTitle">Detailed history</h2>
+      <p id="no-history" class="small-note hidden" data-i18n="noHistory"></p>
+      <table id="history-table">
+        <thead><tr><th data-i18n="colDate">Date</th><th data-i18n="colLevel">Level</th><th data-i18n="colWpm">Speed (WPM)</th><th data-i18n="colAcc">Accuracy</th><th data-i18n="colNote">Note</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="glass-panel">
+    <a class="footer-link" href="privacy.html" data-i18n="privLink">Privacy notice</a>
+    <a class="footer-link" href="accessibility.html" data-i18n="a11yLink">Accessibility statement</a>
+    <p class="small-note"><time id="last-updated"></time></p>
+  </footer>
+
+  <script src="i18n.js?v=6.1"></script>
+  <script>
+    "use strict";
+    function loadHistory() {
+      let h = [];
+      try { h = JSON.parse(localStorage.getItem("df_history")) || []; } catch (e) {}
+      return Array.isArray(h) ? h.filter((r) => r && typeof r === "object") : [];
+    }
+    function rowLevel(r) {
+      if (r.mode === "placement") return t("placementNote");
+      if (r.mode === "weak") return t("weakNote");
+      if (Number.isInteger(r.level) && r.level >= 0) return `${t("level")} ${r.level + 1}${r.title ? " - " + r.title : ""}`;
+      return String(r.title || r.level || ""); // results saved by version 5
+    }
+    function rowWpm(r) { const v = Number(r.wpm ?? r.speed); return Number.isFinite(v) ? v : ""; }
+    function rowAcc(r) { const v = Number(r.acc ?? r.accuracy); return Number.isFinite(v) ? v : ""; }
+    function rowNote(r) { return r.assistive ? t("assistiveTag") : ""; }
+
+    function renderTable(h) {
+      const body = document.getElementById("history-body"); body.innerHTML = "";
+      document.getElementById("no-history").classList.toggle("hidden", h.length > 0);
+      h.slice().reverse().forEach((r) => {
+        const tr = document.createElement("tr");
+        [r.date || "", rowLevel(r), rowWpm(r), rowAcc(r) === "" ? "" : rowAcc(r) + "%", rowNote(r)].forEach((v) => {
+          const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+    }
+
+    function renderChart(h) {
+      const pts = h.map((r) => rowWpm(r)).filter((v) => v !== "");
+      const box = document.getElementById("chart");
+      if (!pts.length) { box.innerHTML = ""; box.setAttribute("aria-label", t("noHistory")); return; }
+      const W = 800, H = 260, L = 40, R = 10, T = 10, B = 30;
+      const max = Math.max(10, Math.ceil(Math.max(...pts) / 10) * 10);
+      const x = (i) => L + (pts.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (pts.length - 1));
+      const y = (v) => T + (H - T - B) * (1 - v / max);
+      let grid = "";
+      for (let v = 0; v <= max; v += max / 5) grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="0.12"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`;
+      const path = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+      const dots = pts.length <= 60 ? pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#1c7ed6"><title>${v} WPM</title></circle>`).join("") : "";
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${grid}<path d="${path}" fill="none" stroke="#1c7ed6" stroke-width="2.5"/>${dots}<text x="${W - R}" y="${H - 8}" text-anchor="end">${pts.length}</text></svg>`;
+      box.setAttribute("aria-label", `${t("chartTitle")}: ${pts.length}, ${pts[0]} → ${pts[pts.length - 1]} WPM`);
+    }
+
+    function downloadCSV() {
+      const h = loadHistory();
+      const sep = getLang() === "en" ? "," : ";";
+      const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      const lines = [[t("colDate"), t("colLevel"), t("colWpm"), t("colAcc"), t("colNote")].map(q).join(sep)];
+      h.forEach((r) => lines.push([r.date || "", rowLevel(r), rowWpm(r), rowAcc(r), rowNote(r)].map(q).join(sep)));
+      const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `typing-progress-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function setting(id, key) {
+      const el = document.getElementById(id);
+      try { el.checked = localStorage.getItem(key) === "1"; } catch (e) {}
+      el.addEventListener("change", () => { try { el.checked ? localStorage.setItem(key, "1") : localStorage.removeItem(key); } catch (e) {} });
+    }
+
+    function render() { applyI18n(); const h = loadHistory(); renderTable(h); renderChart(h); }
+    document.getElementById("lang-selector").value = getLang();
+    document.getElementById("lang-selector").addEventListener("change", (e) => { try { localStorage.setItem("df_lang", e.target.value); } catch (er) {} render(); });
+    document.getElementById("csv-btn").addEventListener("click", downloadCSV);
+    if (localStorage.getItem("df_dark") === "1") document.body.classList.add("dark-mode");
+    setting("unlock-all", "df_unlock_all");
+    setting("assistive", "df_assistive");
+    render();
+  </script>
+</body>
+</html>
