@@ -36,7 +36,7 @@ const ALLOWED = {
   video: ['video/mp4', 'video/webm', 'video/quicktime'],
   file: ['application/pdf', 'image/jpeg', 'image/png'],
 };
-export const kindForPurpose = (p) => ({ post_photo: 'photo', post_drawing: 'drawing', post_audio: 'audio', post_video: 'video', post_file: 'file', feedback_audio: 'audio', instruction_audio: 'audio', instruction_image: 'photo', library_video: 'video', quiz_voice: 'audio', spelling_audio: 'audio' }[p]);
+export const kindForPurpose = (p) => ({ post_photo: 'photo', post_drawing: 'drawing', post_audio: 'audio', post_video: 'video', post_file: 'file', feedback_audio: 'audio', instruction_audio: 'audio', instruction_image: 'photo', template_audio: 'audio', template_image: 'photo', library_video: 'video', quiz_voice: 'audio', spelling_audio: 'audio' }[p]);
 
 // Remove EXIF/XMP/comments from JPEG (APP1, APP12-15, COM segments). Keeps the picture itself.
 export function stripJpeg(buf) {
@@ -178,6 +178,29 @@ export class FileStore {
       return buf ? { buffer: buf } : null;
     }
     return fs.existsSync(file.path) ? { filePath: file.path } : null;
+  }
+
+  /** Copies a stored file under a new id and purpose (used by the task library). */
+  copy(ctx, fileId, purpose, ownerId = null) {
+    const f = fileId && ctx.db.get('SELECT * FROM files WHERE id = ? AND school_id = ?', fileId, ctx.user.school_id);
+    if (!f) return null;
+    const id = randomToken(18);
+    let filePath;
+    if (f.path.startsWith('mem:')) {
+      const buf = ctx.demo?.files.get(f.id) ?? ctx.demo?.seedFiles?.get(f.id);
+      if (!buf || !ctx.demo) return null;
+      ctx.demo.files.set(id, buf);
+      filePath = 'mem:' + id;
+    } else {
+      if (!fs.existsSync(f.path)) return null;
+      const dir = path.join(this.root, String(f.school_id));
+      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+      filePath = path.join(dir, id);
+      fs.copyFileSync(f.path, filePath);
+      fs.chmodSync(filePath, 0o600);
+    }
+    ctx.db.run('INSERT INTO files(id, school_id, owner_id, purpose, mime, size, name, path) VALUES (?,?,?,?,?,?,?,?)', id, f.school_id, ownerId, purpose, f.mime, f.size, f.name, filePath);
+    return id;
   }
 
   // Delete files from disk. Call before deleting the database rows.

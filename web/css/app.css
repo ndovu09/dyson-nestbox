@@ -413,3 +413,123 @@ main:has(.app-page) { max-width: none; padding: 0; }
   .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
   main { max-width: none; padding: 0; }
 }
+
+/* Task library */
+.lib-filters { gap: 10px; }
+.lib-filters input[type=search] { flex: 1; min-width: 200px; }
+.lib-img { max-width: 240px; border-radius: 10px; }
+
+/* Assessment export */
+.exp-list { max-height: 320px; overflow: auto; }
+.exp-check { margin-right: 10px; }
+.exp-indent { padding-left: 28px; }
+.exp-preview th, .exp-preview td { white-space: nowrap; font-size: .85rem; }
+.warn-text { color: #8A5A00; font-weight: 700; }
+
+/* Updates */
+.update-log, .changelog { white-space: pre-wrap; background: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .85rem; max-height: 50vh; overflow: auto; margin: 0; }
+
+/* ==========================================================================
+   Formal look for staff, parents and the sign-in page (body.ui-pro).
+   Pupils keep the playful look above. School themes still set the main colour;
+   with the default theme the page uses a calmer neutral background.
+   ========================================================================== */
+.ui-pro:not(.theme-custom) {
+  --cream: #F6F4F1; --cream-2: #EEE9E2; --line: #E3DCD2; --paper: #FFFFFF;
+  --ink: #2A211A; --muted: #6A5E54; --wood-light: #A9744F;
+}
+.ui-pro {
+  --radius: 10px; --shadow: 0 1px 2px rgba(42,33,26,.05);
+  --line-strong: color-mix(in srgb, var(--line) 70%, #8C7A6B);
+  font-size: 16px; line-height: 1.55; letter-spacing: -0.003em;
+}
+.ui-pro h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin: .15em 0 .6em; }
+.ui-pro h2 { font-size: 1.12rem; font-weight: 650; letter-spacing: -0.01em; }
+.ui-pro h3 { font-size: 1rem; font-weight: 650; margin: 0 0 .3em; }
+.ui-pro main { max-width: 1120px; padding: 28px 24px 64px; }
+.ui-pro a { color: var(--wood-dark); text-underline-offset: 2px; }
+
+/* Header: white bar, school colour as a thin top line and for the active item. */
+.ui-pro header.top { background: var(--paper); color: var(--ink); border-top: 3px solid var(--wood); border-bottom: 1px solid var(--line); padding: 10px 24px 0; gap: 4px 18px; box-shadow: 0 1px 0 rgba(0,0,0,.02); }
+.ui-pro .brand { color: var(--ink); font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+.ui-pro .brand img { background: transparent; border-radius: 8px; }
+.ui-pro .school-name { color: var(--muted); opacity: 1; font-size: .88rem; padding-left: 14px; border-left: 1px solid var(--line); }
+.ui-pro .lang-select { color: var(--ink); border: 1px solid var(--line); background: var(--paper); min-height: 34px; padding: 4px 8px; font-size: .85rem; width: auto; }
+.ui-pro .main-nav { gap: 2px; margin-top: 6px; }
+.ui-pro .nav-link { color: var(--muted); border-radius: 0; padding: 10px 12px 11px; font-size: .92rem; font-weight: 550; display: inline-flex; align-items: center; gap: 7px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ui-pro .nav-link:hover { background: transparent; color: var(--ink); }
+.ui-pro .nav-link.on { background: transparent; color: var(--ink); border-bottom-color: var(--wood); }
+.ui-pro .nav-link.on .ico { color: var(--wood); }
+.ico { display: inline-flex; line-height: 0; }
+.ui-pro .menu-btn { color: var(--ink); }
+@media (max-width: 760px) {
+  .ui-pro header.top { padding: 8px 14px; }
+  .ui-pro .main-nav { margin: 4px 0 6px; }
+  .ui-pro .nav-link { border-bottom: 0; border-left: 3px solid transparent; padding: 10px 12px; }
+  .ui-pro .nav-link.on { border-left-color: var(--wood); background: var(--cream); }
+  .ui-pro main { padding: 18px 14px 48px; }
+}
+.ui-pro .demo-banner { background: color-mix(in srgb, var(--straw) 35%, #fff); border-bottom: 1px solid color-mix(in srgb, var(--straw) 70%, #fff); font-size: .88rem; padding: 6px 16px; }
+.ui-pro .demo-banner .chip { padding: 3px 10px; font-size: .85rem; border-width: 1px; }
+.ui-pro footer.foot { font-size: .8rem; padding: 28px 16px; border-top: 1px solid var(--line); max-width: 1120px; margin: 0 auto; }
+
+/* Surfaces */
+.ui-pro .card, .ui-pro .list-item, .ui-pro .table-wrap, .ui-pro details.card { border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--radius); }
+.ui-pro .card { padding: 20px 22px; }
+.ui-pro .card > h2:first-child, .ui-pro .card > .row:first-child h2 { margin-bottom: .55em; }
+.ui-pro .list { gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); overflow: hidden; }
+.ui-pro .list .list-item { border: 0; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); }
+.ui-pro .list .list-item:last-child { border-bottom: 0; }
+.ui-pro .list-item:hover { background: color-mix(in srgb, var(--cream) 60%, #fff); }
+.ui-pro .empty { background: var(--paper); border: 1px dashed var(--line-strong); color: var(--muted); }
+.ui-pro .notice { border: 1px solid color-mix(in srgb, #E8B931 45%, #fff); background: #FFF8E1; border-radius: 8px; }
+.ui-pro .notice.error { border-color: color-mix(in srgb, var(--err) 30%, #fff); }
+.ui-pro .card-grid { gap: 16px; }
+.ui-pro a.card:hover { border-color: var(--line-strong); box-shadow: 0 2px 8px rgba(42,33,26,.07); }
+.ui-pro .tag { border-radius: 6px; font-weight: 550; }
+.ui-pro .badge { font-size: .72rem; min-width: 20px; height: 20px; }
+
+/* Tables */
+.ui-pro .table thead th { background: color-mix(in srgb, var(--cream) 55%, #fff); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 650; color: var(--muted); padding: 9px 12px; }
+.ui-pro .table thead th a { color: inherit; }
+.ui-pro .table tbody th { font-weight: 600; font-size: .93rem; color: var(--ink); background: var(--paper); }
+.ui-pro .table td { padding: 10px 12px; font-size: .93rem; }
+.ui-pro .table tbody tr:hover td, .ui-pro .table tbody tr:hover th { background: color-mix(in srgb, var(--cream) 45%, #fff); }
+.ui-pro .table tbody tr:last-child td, .ui-pro .table tbody tr:last-child th { border-bottom: 0; }
+
+/* Buttons and forms */
+.ui-pro .btn { border-radius: 8px; border-width: 1px; min-height: 40px; padding: 8px 16px; font-size: .93rem; font-weight: 600; transition: background-color .12s, border-color .12s, box-shadow .12s; }
+.ui-pro .btn.primary { box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.ui-pro .btn.ghost { border-color: var(--line-strong); color: var(--ink); }
+.ui-pro .btn.ghost:hover { background: var(--cream); border-color: var(--line-strong); }
+.ui-pro .btn.big { min-height: 46px; font-size: 1rem; padding: 11px 20px; }
+.ui-pro .btn.small { min-height: 32px; padding: 4px 10px; font-size: .85rem; }
+.ui-pro .chip { border-width: 1px; padding: 5px 12px; font-size: .9rem; }
+.ui-pro .chip.on { border-color: var(--wood); background: color-mix(in srgb, var(--wood) 9%, #fff); }
+.ui-pro input, .ui-pro select, .ui-pro textarea { border: 1px solid var(--line-strong); border-radius: 8px; min-height: 40px; padding: 8px 11px; font-size: .95rem; }
+.ui-pro input:hover, .ui-pro select:hover, .ui-pro textarea:hover { border-color: color-mix(in srgb, var(--line-strong) 60%, #000); }
+.ui-pro input:focus, .ui-pro select:focus, .ui-pro textarea:focus { outline: none; border-color: var(--wood); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wood) 18%, transparent); }
+.ui-pro input[type=checkbox], .ui-pro input[type=radio] { width: 18px; height: 18px; min-height: 0; box-shadow: none; }
+.ui-pro .field label { font-size: .86rem; font-weight: 600; color: var(--ink); }
+.ui-pro .hint { font-size: .82rem; }
+
+/* Tabs: underlined, without the playful emoji */
+.ui-pro .tabs { gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 20px; padding-bottom: 0; }
+.ui-pro .tab { background: transparent; border-radius: 0; color: var(--muted); padding: 9px 14px 10px; font-size: .92rem; font-weight: 550; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ui-pro .tab:hover { color: var(--ink); }
+.ui-pro .tab.on { background: transparent; color: var(--ink); border-bottom-color: var(--wood); }
+.ui-pro .tab-ico { display: none; }
+.ui-pro .tab .badge { margin-left: 6px; }
+
+/* Dialogs */
+.ui-pro dialog { border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 40px rgba(30,20,10,.18); }
+
+/* Sign-in page */
+.ui-pro .hero { margin: 8px 0 18px; }
+.ui-pro .hero-logo { width: 72px; height: 72px; }
+.ui-pro .lead { font-size: 1.02rem; }
+.ui-pro .pupil-card { background: var(--paper); }
+.login-links { margin-top: 2px; }
+.ui-pro .linklike { color: var(--wood-dark); font-size: .9rem; text-underline-offset: 2px; }
+.ui-pro .card.center > .btn { align-self: center; }
+@media (max-width: 760px) { .ui-pro .lang-select { max-width: 128px; } .ui-pro .top-right { flex-wrap: nowrap; } .ui-pro header.top { flex-wrap: wrap; } .ui-pro .brand { flex: 1; } }

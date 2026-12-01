@@ -32,6 +32,13 @@ const T = {
     reminder_subject: "Reminder: download {pupil}'s Hatch pack",
     concern_subject: 'A concern has been reported in Dyson Nestbox',
     concern_body: 'A member of the school community has reported a concern. Please sign in to read it.',
+    reset_subject: 'Reset your Dyson Nestbox password',
+    reset_body: 'Someone asked to reset the password for your Dyson Nestbox account at {school}. Use this link to choose a new password. It works once and expires in 60 minutes.',
+    reset_button: 'Choose a new password',
+    reset_admin_body: 'An administrator at {school} has sent you a link to choose a new password for Dyson Nestbox. It works once and expires in 60 minutes.',
+    test_subject: 'Test email from Dyson Nestbox',
+    test_body: 'This is a test email from Dyson Nestbox at {school}. If you can read it, email is working.',
+    link_fallback: 'If the button does not work, copy this address into your browser:',
     footer: 'Sent by Dyson Nestbox for {school}. Change your email settings in the app.',
   },
   fr: {
@@ -57,6 +64,13 @@ const T = {
     reminder_subject: 'Rappel : téléchargez le Hatch pack de {pupil}',
     concern_subject: 'Une préoccupation a été signalée sur Dyson Nestbox',
     concern_body: 'Un membre de la communauté scolaire a signalé une préoccupation. Veuillez vous connecter pour la lire.',
+    reset_subject: 'Réinitialiser votre mot de passe Dyson Nestbox',
+    reset_body: 'Une réinitialisation du mot de passe de votre compte Dyson Nestbox à {school} a été demandée. Utilisez ce lien pour choisir un nouveau mot de passe. Il ne fonctionne qu’une fois et expire dans 60 minutes.',
+    reset_button: 'Choisir un nouveau mot de passe',
+    reset_admin_body: 'Un administrateur de {school} vous a envoyé un lien pour choisir un nouveau mot de passe Dyson Nestbox. Il ne fonctionne qu’une fois et expire dans 60 minutes.',
+    test_subject: 'E-mail de test de Dyson Nestbox',
+    test_body: 'Ceci est un e-mail de test de Dyson Nestbox à {school}. Si vous pouvez le lire, l’envoi d’e-mails fonctionne.',
+    link_fallback: 'Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :',
     footer: 'Envoyé par Dyson Nestbox pour {school}. Modifiez vos préférences e-mail dans l’application.',
   },
   de: {
@@ -82,6 +96,13 @@ const T = {
     reminder_subject: 'Erinnerung: Hatch-Paket von {pupil} herunterladen',
     concern_subject: 'In Dyson Nestbox wurde eine Sorge gemeldet',
     concern_body: 'Ein Mitglied der Schulgemeinschaft hat eine Sorge gemeldet. Bitte melden Sie sich an, um sie zu lesen.',
+    reset_subject: 'Dyson-Nestbox-Passwort zurücksetzen',
+    reset_body: 'Für Ihr Dyson-Nestbox-Konto bei {school} wurde das Zurücksetzen des Passworts angefordert. Wählen Sie über diesen Link ein neues Passwort. Er funktioniert einmal und läuft nach 60 Minuten ab.',
+    reset_button: 'Neues Passwort wählen',
+    reset_admin_body: 'Eine Admin-Person von {school} hat Ihnen einen Link geschickt, um ein neues Dyson-Nestbox-Passwort zu wählen. Er funktioniert einmal und läuft nach 60 Minuten ab.',
+    test_subject: 'Test-E-Mail von Dyson Nestbox',
+    test_body: 'Dies ist eine Test-E-Mail von Dyson Nestbox bei {school}. Wenn Sie sie lesen können, funktioniert der E-Mail-Versand.',
+    link_fallback: 'Falls die Schaltfläche nicht funktioniert, kopieren Sie diese Adresse in Ihren Browser:',
     footer: 'Gesendet von Dyson Nestbox für {school}. E-Mail-Einstellungen ändern Sie in der App.',
   },
   lb: {
@@ -107,6 +128,13 @@ const T = {
     reminder_subject: 'Erënnerung: Hatch-Pak fir {pupil} eroflueden',
     concern_subject: 'Op Dyson Nestbox gouf eng Suerg gemellt',
     concern_body: 'E Member vun der Schoulgemeinschaft huet eng Suerg gemellt. Mellt Iech w.e.g. un, fir se ze liesen.',
+    reset_subject: 'Äert Dyson-Nestbox-Passwuert zrécksetzen',
+    reset_body: 'Fir Äre Dyson-Nestbox-Kont bei {school} gouf gefrot, d’Passwuert zréckzesetzen. Wielt iwwer dëse Link en neit Passwuert. E funktionéiert eemol a leeft no 60 Minutten of.',
+    reset_button: 'Neit Passwuert wielen',
+    reset_admin_body: 'En Administrateur vun {school} huet Iech e Link geschéckt, fir en neit Dyson-Nestbox-Passwuert ze wielen. E funktionéiert eemol a leeft no 60 Minutten of.',
+    test_subject: 'Test-E-Mail vun Dyson Nestbox',
+    test_body: 'Dëst ass eng Test-E-Mail vun Dyson Nestbox bei {school}. Wann Dir se liese kënnt, funktionéiert den E-Mail-Versand.',
+    link_fallback: 'Wann de Knäppchen net funktionéiert, kopéiert dës Adress an Äre Browser:',
     footer: "Geschéckt vun Dyson Nestbox fir {school}. D'E-Mail-Astellunge kënnt Dir an der App änneren.",
   },
 };
@@ -118,18 +146,27 @@ export function tr(lang, key, vars = {}) {
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// Build a simple, accessible email. lines = paragraphs; button = {label, url}
+// Build a simple, accessible email that also looks right in Outlook and Gmail:
+// table layout, inline styles, a real link under the button, and a plain-text part.
+// lines = paragraphs; button = {label, url}
 export function compose({ lang, school, name, subject, lines, button }) {
   const hello = name ? tr(lang, 'hello', { name }) : '';
   const footer = tr(lang, 'footer', { school });
-  const text = [hello, '', ...lines.flatMap((l) => [l, '']), button ? `${button.label}: ${button.url}` : '', '', '—', footer].join('\n');
-  const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:#FFF4DE;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#3B2414">
-<div style="max-width:560px;margin:0 auto;padding:24px">
-<p style="font-size:20px;font-weight:700;margin:0 0 16px">🐔 Dyson Nestbox</p>
-<div style="background:#fff;border-radius:12px;padding:24px;font-size:16px;line-height:1.5">
-${hello ? `<p>${esc(hello)}</p>` : ''}${lines.map((l) => `<p>${esc(l)}</p>`).join('')}
-${button ? `<p style="margin:24px 0"><a href="${esc(button.url)}" style="background:#7E4828;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">${esc(button.label)}</a></p>` : ''}
-</div><p style="font-size:13px;color:#7a6250;margin-top:16px">${esc(footer)}</p></div></body></html>`;
+  const text = [hello, '', ...lines.flatMap((l) => [l, '']), button ? `${button.label}:\n${button.url}` : '', '', '—', footer].join('\n');
+  const p = (x, style = '') => `<p style="margin:0 0 14px;${style}">${esc(x)}</p>`;
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#F4F1EC;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2B2118">
+<div style="display:none;max-height:0;overflow:hidden">${esc(lines[0] || subject)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F1EC"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td style="padding:0 4px 14px;font-size:15px;color:#6B5B4E"><strong style="color:#5C3219;font-size:17px">Dyson Nestbox</strong>&nbsp;·&nbsp;${esc(school || '')}</td></tr>
+<tr><td style="background:#FFFFFF;border:1px solid #E6DED3;border-top:4px solid #7E4828;border-radius:8px;padding:28px 28px 16px;font-size:16px;line-height:1.55">
+${hello ? p(hello) : ''}${lines.map((l) => p(l)).join('')}
+${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 18px"><tr><td style="background:#7E4828;border-radius:6px"><a href="${esc(button.url)}" style="display:inline-block;padding:12px 22px;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px">${esc(button.label)}</a></td></tr></table>
+${p(tr(lang, 'link_fallback'), 'font-size:13px;color:#6B5B4E')}<p style="margin:0 0 14px;font-size:13px;word-break:break-all"><a href="${esc(button.url)}" style="color:#5C3219">${esc(button.url)}</a></p>` : ''}
+</td></tr>
+<tr><td style="padding:14px 4px;font-size:12px;line-height:1.5;color:#7A6A5D">${esc(footer)}</td></tr>
+</table></td></tr></table></body></html>`;
   return { subject, text, html };
 }
 
@@ -185,19 +222,27 @@ function smtpSession(smtp, from, to, mime) {
     sock.on('error', (e) => { clearTimeout(timer); reject(e); });
     (async () => {
       await cmd(null, /^220/);
-      const helo = 'nestbox.local';
+      const helo = smtp.helo || 'localhost';
       let ehlo = await cmd(`EHLO ${helo}`, /^250/);
       if (smtp.secure === 'starttls') {
         await cmd('STARTTLS', /^220/);
         sock.removeListener('data', onData);
         sock = tls.connect({ socket: sock, servername: smtp.host });
         sock.on('data', onData);
+        sock.on('error', (e) => { clearTimeout(timer); reject(e); });
         await new Promise((r, j) => { sock.once('secureConnect', r); sock.once('error', j); });
         ehlo = await cmd(`EHLO ${helo}`, /^250/);
       }
       if (smtp.user) {
-        const plain = Buffer.from(`\0${smtp.user}\0${smtp.pass}`).toString('base64');
-        await cmd(`AUTH PLAIN ${plain}`, /^235/);
+        // Use AUTH PLAIN where offered, otherwise AUTH LOGIN (for example Microsoft 365).
+        const auth = (/^250[ -]AUTH[ =](.*)$/im.exec(ehlo)?.[1] || '').toUpperCase().split(/\s+/);
+        if (auth.includes('PLAIN') || !auth.includes('LOGIN')) {
+          await cmd(`AUTH PLAIN ${Buffer.from(`\0${smtp.user}\0${smtp.pass}`).toString('base64')}`, /^235/);
+        } else {
+          await cmd('AUTH LOGIN', /^334/);
+          await cmd(Buffer.from(smtp.user).toString('base64'), /^334/);
+          await cmd(Buffer.from(smtp.pass).toString('base64'), /^235/);
+        }
       }
       await cmd(`MAIL FROM:<${addressOnly(from)}>`, /^250/);
       await cmd(`RCPT TO:<${addressOnly(to)}>`, /^25[01]/);
@@ -221,14 +266,25 @@ export class Mailer {
   async send({ to, subject, text, html }) {
     const from = this.cfg.smtp?.from || this.cfg.mailFrom;
     const mime = buildMime({ from, to, subject, text, html });
-    this.sent.push({ to, subject, text, at: new Date().toISOString() });
+    const entry = { to, subject, text, at: new Date().toISOString(), status: 'sending' };
+    this.sent.push(entry);
     if (this.sent.length > 50) this.sent.shift();
     if (!this.cfg.smtp) {
       fs.mkdirSync(this.outbox, { recursive: true, mode: 0o700 });
       fs.writeFileSync(path.join(this.outbox, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.eml`), mime, { mode: 0o600 });
+      entry.status = 'outbox';
       return 'written_to_outbox';
     }
-    await smtpSession(this.cfg.smtp, from, to, mime);
-    return 'sent';
+    try {
+      let helo = 'localhost';
+      try { helo = new URL(this.cfg.baseUrl).hostname || helo; } catch {}
+      await smtpSession({ ...this.cfg.smtp, helo }, from, to, mime);
+      entry.status = 'sent';
+      return 'sent';
+    } catch (e) {
+      entry.status = 'failed';
+      entry.error = String(e.message || e).replace(/AUTH \S+ \S+/g, 'AUTH …').slice(0, 300);
+      throw e;
+    }
   }
 }

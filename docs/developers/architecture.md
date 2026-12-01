@@ -33,6 +33,9 @@ browser (PWA, ES modules)            server (Node.js 22)                     dis
 | `routes/admin.js` | People, classes, settings, audit, concerns, imports, roster connection, platform (multi-school). |
 | `routes/data.js` | File and pack downloads, year end, access-request export, backups. |
 | `routes/spelling.js` | Weekly spelling lists, word recordings, games, server-marked tests, results. |
+| `routes/library.js` | School task and quiz library (copies, sharing, reuse in many classes). |
+| `routes/export.js`, `xlsx.js` | Assessment export: iSAMS layout (one row per pupil, School ID), filters, preview, Excel/CSV without libraries. |
+| `routes/updates.js` | Release check and update requests; the root side is `deploy/web-update.sh` with `nestbox-update.path/.service`. |
 | `routes/standards.js` | Curriculum frameworks (built-in in `standards/builtin.js`, imported per school), task links, 4-step marks, class mark book, report notes. |
 | `routes/times.js` | Times tables sets, server-checked game answers, personal bests and ranks, heat maps. No leaderboards. |
 | `routes/practice.js` | Bundled practice apps in `APPS_DIR`: discovery from `app.json`, progress saving, teacher summaries. |

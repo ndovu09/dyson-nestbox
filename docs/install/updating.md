@@ -28,6 +28,26 @@ curl -s http://127.0.0.1:8080/api/health       # shows the version now running (
 sudo rm -rf /opt/dyson-nestbox-old
 ```
 
+## Updating from the admin page (no SSH)
+
+On a systemd install from git, run this **once** on the server as root (`sudo` in front if you are not root):
+
+```sh
+/opt/dyson-nestbox/deploy/enable-web-updates.sh
+```
+
+After that, **Admin → Updates** shows the installed version, any newer release on Codeberg and what's new in it. Press **Install** to update.
+
+**How it stays safe:**
+- The website itself never runs as root and cannot change its own code. It only writes the chosen release name (for example `v0.6.0`) to `DATA_DIR/update-request`.
+- A small systemd unit running as root (`nestbox-update.path` → `nestbox-update.service` → `deploy/web-update.sh`) notices the request. It accepts only a release tag newer than the installed version that exists in the project's repository.
+- It then runs `deploy/update.sh` as usual: backup, install, restart, health check, and automatic rollback if the new version does not start.
+- Progress and the log appear on the Updates page. Only admins with two-step sign-in can start an update; with `MULTI_SCHOOL=true`, only the platform owner can.
+
+Settings:
+- `UPDATE_REPO` (default: `homepage` in package.json) is the project checked for releases.
+- `WEB_UPDATES=true` is set by the script. To turn the feature off, run `systemctl disable --now nestbox-update.path` and set `WEB_UPDATES=false`.
+
 ## Docker
 
 ```bash

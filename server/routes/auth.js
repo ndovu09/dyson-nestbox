@@ -44,6 +44,23 @@ export async function sendInvite(app, db, user, school) {
   return token;
 }
 
+/** Emails a one-time link (60 minutes) to choose a new password. byAdmin changes the wording. */
+export async function sendPasswordReset(app, db, user, schoolName, { byAdmin = false } = {}) {
+  const token = randomToken(24);
+  db.run("DELETE FROM tokens WHERE user_id = ? AND kind = 'reset'", user.id);
+  db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), user.id, 'reset', addMinutes(now(), 60));
+  const url = `${app.cfg.baseUrl}/#/reset/${token}`;
+  if (user.email) {
+    const mail = compose({
+      lang: user.lang, school: schoolName, name: user.first_name, subject: tr(user.lang, 'reset_subject'),
+      lines: [tr(user.lang, byAdmin ? 'reset_admin_body' : 'reset_body', { school: schoolName }), tr(user.lang, 'ignore')],
+      button: { label: tr(user.lang, 'reset_button'), url },
+    });
+    await app.mailer.send({ to: user.email, ...mail }).catch((e) => console.error('reset mail failed', e.message));
+  }
+  return url;
+}
+
 function schoolPublic(s) {
   return s && {
     id: s.id, name: s.name, slug: s.slug, operator: s.operator, privacyUrl: s.privacy_url, defaultLang: s.default_lang,
@@ -231,6 +248,41 @@ export function register(r, app) {
     if (!user) fail(400, 'link_expired');
     const token = app.createSession(ctx, user, { returnToken: b.client === 'app' });
     return b.client === 'app' ? { ok: true, token } : { ok: true };
+  }, { noDemo: true });
+
+  // ---- Forgotten passwords ---------------------------------------------------------
+  // Same answer whether or not the address exists. Two-step sign-in still applies afterwards.
+  r.post('/api/password-reset', async (ctx) => {
+    const b = await readJson(ctx.req);
+    const email = String(b.email || '').trim().toLowerCase();
+    if (!app.limiter.hit('reset:' + ctx.ip, 10, 15 * 60000) || !app.limiter.hit('reset:' + email, 3, 60 * 60000)) fail(429, 'too_many_attempts');
+    const users = app.db.all("SELECT u.*, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.role != 'pupil'", email);
+    for (const u of users) await sendPasswordReset(app, app.db, u, u.school_name || 'Dyson Nestbox');
+    return { ok: true };
+  }, { noDemo: true });
+  const resetToken = (token) => {
+    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'reset' AND used = 0", sha256(token || ''));
+    if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'link_expired');
+    const u = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving')", t.user_id);
+    if (!u) fail(404, 'link_expired');
+    return { t, u };
+  };
+  r.get('/api/password-reset/:token', (ctx) => {
+    const { u } = resetToken(ctx.params.token);
+    return { firstName: u.first_name, email: u.email, lang: u.lang };
+  }, { noDemo: true });
+  r.post('/api/password-reset/:token', async (ctx) => {
+    if (!app.limiter.hit('reset-use:' + ctx.ip, 20, 15 * 60000)) fail(429, 'too_many_attempts');
+    const { t, u } = resetToken(ctx.params.token);
+    const b = await readJson(ctx.req);
+    const prob = passwordProblem(b.password); if (prob) fail(400, prob);
+    app.db.run('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', hashSecret(b.password), u.id);
+    app.db.run('UPDATE tokens SET used = 1 WHERE id = ?', t.id);
+    app.db.run('DELETE FROM sessions WHERE user_id = ?', u.id); // sign out everywhere else
+    app.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', u.school_id, u.id, 'password_reset', String(u.id));
+    if (u.totp_enabled) return { ok: true, signIn: true }; // still needs the two-step code
+    app.createSession(ctx, u);
+    return { ok: true };
   }, { noDemo: true });
 
   // ---- Invitations -----------------------------------------------------------

@@ -4,7 +4,8 @@
 import { fail, readJson } from '../http.js';
 import { requireUser, requireAdmin, STAFF, pupilName, fullName } from '../perms.js';
 import { hashPicture, encryptText, decryptText, randomToken, hashSecret } from '../security.js';
-import { sendInvite, randomPictures, pictureKey, PICTURES, AVATARS } from './auth.js';
+import { compose, tr } from '../mail.js';
+import { sendInvite, sendPasswordReset, randomPictures, pictureKey, PICTURES, AVATARS } from './auth.js';
 import { startLeaving, erasePupil, eraseUser } from '../lifecycle.js';
 import { now, addDays } from '../db.js';
 import { fromCsv, fromIsamsBatch, fetchIsams, fetchOneRoster, fromOneRoster } from '../roster/sources.js';
@@ -143,9 +144,14 @@ export function register(r, app) {
       }
     });
     const created = ctx.db.get('SELECT * FROM users WHERE id = ?', id);
-    if (role !== 'pupil' && b.invite !== false && !ctx.demo) await sendInvite(app, ctx.db, created, ctx.school);
+    let inviteLink = null;
+    if (role !== 'pupil' && b.invite !== false && !ctx.demo) {
+      const token = await sendInvite(app, ctx.db, created, ctx.school);
+      // Without email set up (or without an address), the admin passes the link on by hand.
+      if (!cfg.smtp || !created.email) inviteLink = `${cfg.baseUrl}/#/invite/${token}`;
+    }
     app.audit(ctx, 'user_created', `${role}:${id}`);
-    return { user: userRow(ctx.db, created), secrets };
+    return { user: userRow(ctx.db, created), secrets, inviteLink, emailed: !!(cfg.smtp && created.email && inviteLink === null && role !== 'pupil' && b.invite !== false && !ctx.demo) };
   });
 
   r.patch('/api/admin/users/:id', async (ctx) => {
@@ -204,9 +210,30 @@ export function register(r, app) {
     const u = admin(ctx);
     const t = ctx.db.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND role != 'pupil'", Number(ctx.params.id), u.school_id);
     if (!t) fail(404, 'not_found');
-    const token = await sendInvite(app, ctx.db, t, ctx.school);
-    app.audit(ctx, 'invite_sent', t.id);
-    return { ok: true, link: ctx.demo ? null : `${cfg.baseUrl}/#/invite/${token}` };
+    // Not set up yet: a new invitation. Already active: a password reset link.
+    if (t.status === 'invited' || !t.password_hash) {
+      const token = await sendInvite(app, ctx.db, t, ctx.school);
+      app.audit(ctx, 'invite_sent', t.id);
+      return { ok: true, kind: 'invite', emailed: !!(cfg.smtp && t.email), link: `${cfg.baseUrl}/#/invite/${token}` };
+    }
+    if (!['active', 'leaving'].includes(t.status)) fail(400, 'account_closed');
+    const link = await sendPasswordReset(app, ctx.db, t, ctx.school.name, { byAdmin: true });
+    app.audit(ctx, 'password_reset_sent', t.id);
+    return { ok: true, kind: 'reset', emailed: !!(cfg.smtp && t.email), link };
+  }, { noDemo: true });
+
+  // Sends a test email to the signed-in admin and reports exactly what happened.
+  r.post('/api/admin/email-test', async (ctx) => {
+    const u = admin(ctx);
+    if (!u.email) fail(400, 'no_email');
+    if (!app.limiter.hit('mailtest:' + u.id, 5, 10 * 60000)) fail(429, 'too_many_attempts');
+    const mail = compose({ lang: u.lang, school: ctx.school.name, name: u.first_name, subject: tr(u.lang, 'test_subject'), lines: [tr(u.lang, 'test_body', { school: ctx.school.name })] });
+    try {
+      const r2 = await app.mailer.send({ to: u.email, ...mail });
+      return { ok: true, result: r2, to: u.email };
+    } catch (e) {
+      return { ok: false, error: String(e.message || e).replace(/AUTH \S+ \S+/g, 'AUTH …').slice(0, 300), to: u.email };
+    }
   }, { noDemo: true });
 
   r.post('/api/admin/users/:id/unlock', (ctx) => {
@@ -349,7 +376,8 @@ export function register(r, app) {
   });
   r.get('/api/admin/email-log', (ctx) => {
     admin(ctx);
-    return { smtp: !!cfg.smtp, recent: ctx.demo ? [] : app.mailer.sent.slice(-20).reverse().map((m) => ({ to: m.to.replace(/^(.).*(@.*)$/, '$1…$2'), subject: m.subject, at: m.at })) };
+    return { smtp: cfg.smtp ? { host: cfg.smtp.host, port: cfg.smtp.port, secure: cfg.smtp.secure, from: cfg.smtp.from } : null,
+      recent: ctx.demo ? [] : app.mailer.sent.slice(-20).reverse().map((m) => ({ to: m.to.replace(/^(.).*(@.*)$/, '$1…$2'), subject: m.subject, at: m.at, status: m.status, error: m.error || null })) };
   });
 
   // ---- Imports and roster sync ------------------------------------------------

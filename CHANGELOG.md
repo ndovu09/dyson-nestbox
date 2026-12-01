@@ -2,6 +2,31 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] – 2026-12-01
+
+### Added
+- **Forgotten passwords**: "Forgot your password?" on the sign-in page emails a one-time link (60 minutes, in the person's language). Admins can send a reset link to active staff and parents; invited people get a fresh invitation instead. A reset signs the person out everywhere else and keeps two-step sign-in.
+- **Email check** in Admin → School settings: shows the mail server in use, sends a test email with the exact result, and lists recent emails as sent, failed (with the server's reply) or saved to the outbox.
+- When email is not set up, adding someone or sending a reset shows the link to pass on, with a copy button.
+
+### Fixed
+- SMTP: AUTH LOGIN is used when the server does not offer AUTH PLAIN (Microsoft 365 failed before). EHLO now uses the site's host name. Connection errors after STARTTLS no longer crash the server.
+- Mail failures were only logged on the server; they are now visible to admins.
+
+### Changed
+- **More formal look for staff, parents and the sign-in page**: white header with line icons, underlined tabs, calmer neutral background with the default theme, lighter borders, tidier tables, buttons and form fields. Pupils keep the playful look. School colour themes still apply.
+- Emails have a cleaner layout that also works in Outlook, with the link written out under the button.
+
+## [0.6.0] – 2026-12-01
+
+### Added
+- **Updates from the admin page.** Admin → Updates checks the project's releases on Codeberg (or GitHub), shows what's new and installs a newer release with one button: backup, restart, health check, automatic rollback. The web app never runs as root; it only requests a release, and a root systemd unit (`deploy/enable-web-updates.sh`, run once) accepts newer tags from the project's repository only. Admins need two-step sign-in; with several schools, only the platform owner.
+- **Assessment export for iSAMS and spreadsheets.** Excel (.xlsx, built without libraries) or CSV, one row per pupil with the iSAMS School ID first (for Tracking → Import External Data), or one row per mark. Choose classes (one sheet per class if wanted), subjects and areas, tasks, pupils, dates, and whether to include standards, quizzes, spelling, times tables and practice apps. Levels as words, short codes or numbers, in four languages; a key sheet lists the standards. Preview before download; exports are logged.
+- **Task and quiz library.** Save any task or quiz, privately or for all staff, with subject and year group. Recordings and pictures are copied, so items survive the end of the year and staff leaving. Use an item in one or many classes at once.
+
+### Changed
+- `deploy/update.sh` no longer assumes `sudo`.
+
 ## [0.5.0] – 2026-12-01
 
 ### Added

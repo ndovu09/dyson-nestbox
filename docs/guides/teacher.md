@@ -42,6 +42,37 @@ On any piece of work: write a comment, record a voice note, and/or add a sticker
 
 Pupils practise with four games — **Look, cover, write, check**, **Listen and spell**, **Unscramble** and **Missing letters** — then take **the test**, which is marked on the server. Spell-check and autocorrect are switched off in the answer boxes. **Results** shows how many games each pupil played, their best and latest test (with their exact answers) and the **hardest words** for the class. Families see the words under “Spelling words to practise at home”.
 
+## Task library (📚 Library)
+
+Any task or quiz can be kept for next year. Press **📚** next to it in the Tasks or Quizzes tab, add a subject and year group, and choose whether to **share it with all staff**. The library keeps a copy of everything except pupils' work: instructions in all languages, recording, picture, link, curriculum standards, quiz questions. It stays when classes are deleted at the end of the year or when the teacher who saved it leaves.
+
+In **📚 Library** (top menu, or **From the library** on the Tasks and Quizzes tabs), search or filter by subject and year, preview an item, and press **Use in my classes** to add a copy to one or several classes at once. Each class gets its own copy, which you can change freely.
+
+## Exporting assessment (for iSAMS or a spreadsheet)
+
+**📤 Export for iSAMS…** in the mark book (admins: **Admin → Data → Export assessment**) opens the export page. Everything is included unless you narrow it down:
+
+1. **Classes:** one or many. Tick *One sheet per class* for a separate Excel sheet each.
+2. **What to include:** curriculum standards, quizzes, spelling tests, times tables, practice apps, and an optional date range.
+3. **Subjects and areas:** for example only *Computing*, or only *Luxembourgish – speaking*.
+4. **Tasks** and 5. **Pupils:** all, or just some.
+6. **File:** three ready-made choices.
+   - **For iSAMS:** Excel, one row per pupil, iSAMS *School ID* first, one column per standard with the latest level.
+   - **Mark book by task.**
+   - **One row per mark:** for filtering and pivot tables.
+
+   You can change the levels (words, short codes, 0–3 or 1–4), column names and language.
+
+**Preview** shows the first rows and warns about pupils without an iSAMS School ID. Pupils imported from iSAMS have it; others can be matched by hand in iSAMS.
+
+**To import into iSAMS:**
+1. Open **Tracking → External data → Import External Data**.
+2. Choose *Microsoft Excel Spreadsheet* and the downloaded file.
+3. Map the columns to your tracking fields.
+4. Give the import a name and code, check the preview and import.
+
+Every export is recorded in the admin activity log. The file contains pupils' names and marks, so store it like any other pupil record.
+
 ## Curriculum standards and the mark book (📒 Mark book tab)
 
 When you create or edit a task, press **＋ Add curriculum standards** to link standards from the Luxembourg *plan d'études*, the National Curriculum in England or the CSTA computer science standards (or any framework your admin imported, such as ISTE). On the **Tasks** tab, **📏 Mark standards** opens a grid: choose **Not yet**, **Working towards**, **Met** or **Exceeding** for each pupil; it saves straight away, and **Empty → Met** fills a whole column.

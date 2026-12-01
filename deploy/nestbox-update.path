@@ -1,0 +1,10 @@
+# Watches for update requests from the admin page. Installed by deploy/enable-web-updates.sh.
+[Unit]
+Description=Dyson Nestbox: watch for updates requested on the admin page
+
+[Path]
+PathExists=/var/lib/dyson-nestbox/update-request
+Unit=nestbox-update.service
+
+[Install]
+WantedBy=multi-user.target

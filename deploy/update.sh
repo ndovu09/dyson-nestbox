@@ -2,7 +2,7 @@
 # Updates Dyson Nestbox to the newest release and restarts it.
 # If the new version does not start, it goes back to the previous one automatically.
 #
-#   sudo /opt/dyson-nestbox/deploy/update.sh          # newest release (tag)
+#   sudo /opt/dyson-nestbox/deploy/update.sh          # newest release (tag); leave out sudo if you are root
 #   sudo /opt/dyson-nestbox/deploy/update.sh v0.2.0   # a specific release
 #
 # SPDX-License-Identifier: EUPL-1.2
@@ -14,7 +14,7 @@ SERVICE=${SERVICE:-nestbox}
 PORT=$(grep -E '^PORT=' "$ENV_FILE" 2>/dev/null | cut -d= -f2 || true)
 PORT=${PORT:-8080}
 
-[ "$(id -u)" -eq 0 ] || { echo "Please run with sudo."; exit 1; }
+[ "$(id -u)" -eq 0 ] || { echo "Please run as root (with sudo if your server has it)."; exit 1; }
 cd "$APP_DIR"
 [ -d .git ] || { echo "$APP_DIR is not a git copy. See docs/install/updating.md (switching to git)."; exit 1; }
 

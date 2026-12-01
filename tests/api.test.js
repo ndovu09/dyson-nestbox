@@ -16,12 +16,13 @@ import { sweep, sendReminders, backup, decryptBackup } from '../server/lifecycle
 import { stripJpeg } from '../server/files.js';
 import { fromIsamsBatch, fromOneRoster, parseCsv } from '../server/roster/sources.js';
 import { verifyIdToken } from '../server/oidc.js';
-import { buildMime, Mailer } from '../server/mail.js';
+import { buildMime, Mailer, compose } from '../server/mail.js';
 import { sendQueued } from '../server/notify.js';
 import { DatabaseSync } from 'node:sqlite';
 import { Db } from '../server/db.js';
 import { PRESETS, checkTheme, themeVars, contrast } from '../web/js/theme.js';
 import { checkItem, masteryLevels, rankFor } from '../server/routes/times.js';
+import { cmpVersion, changesSince } from '../server/routes/updates.js';
 
 let app, server, base, dataDir;
 const SETUP = 'setup-secret-123';
@@ -127,6 +128,46 @@ test('admin adds a class, a teacher, pupils and parents; invitations are emailed
   assert.equal(dup.status, 409);
   const invites = app.mailer.sent.filter((m) => /Nestbox/.test(m.subject));
   assert.ok(invites.some((m) => m.to === 'pat@home.lu' && /Kont/.test(m.subject)), 'parent invite in Luxembourgish');
+  // The link in the email really works.
+  const tomMail = app.mailer.sent.findLast((m) => m.to === 'tom@school.lu');
+  assert.equal(tomMail.status, 'outbox', 'without SMTP, emails go to the outbox folder');
+  const link = /(http\S+\/#\/invite\/(\S+))/.exec(tomMail.text);
+  assert.ok(link, 'invite email has a link');
+  assert.equal((await new Client().get('/api/invite/' + link[2])).data.firstName, 'Tom');
+  assert.ok(t.data.inviteLink.endsWith(link[2]), 'without SMTP the admin is given the link to pass on');
+});
+
+test('forgotten passwords: reset by email link, and admins can send a reset link', async () => {
+  const r0 = await admin.post('/api/admin/users', { role: 'parent', firstName: 'Rita', lastName: 'Reset', email: 'rita@home.lu', lang: 'de' });
+  const inv = /#\/invite\/(\S+)/.exec(app.mailer.sent.findLast((m) => m.to === 'rita@home.lu').text)[1];
+  const rita = new Client();
+  await rita.post('/api/invite/' + inv, { password: 'first password 1' });
+  assert.equal((await rita.get('/api/me')).data.user.firstName, 'Rita');
+
+  assert.equal((await new Client().post('/api/password-reset', { email: 'nobody@nowhere.lu' })).data.ok, true, 'same answer for unknown addresses');
+  assert.equal((await new Client().post('/api/password-reset', { email: 'Rita@Home.lu ' })).data.ok, true);
+  const mail = app.mailer.sent.findLast((m) => m.to === 'rita@home.lu');
+  assert.match(mail.subject, /Passwort zurücksetzen/, 'in her language');
+  const token = /#\/reset\/(\S+)/.exec(mail.text)[1];
+  assert.equal((await new Client().get('/api/password-reset/' + token)).data.firstName, 'Rita');
+  const c = new Client();
+  assert.equal((await c.post('/api/password-reset/' + token, { password: 'short' })).status, 400);
+  assert.equal((await c.post('/api/password-reset/' + token, { password: 'brand new password 2' })).status, 200);
+  assert.equal((await c.get('/api/me')).data.user.firstName, 'Rita');
+  assert.ok(!(await rita.get('/api/me')).data.user, 'other sessions are signed out');
+  assert.equal((await new Client().post('/api/password-reset/' + token, { password: 'another password 3' })).status, 404, 'links work once');
+  assert.equal((await new Client().post('/api/login', { email: 'rita@home.lu', password: 'brand new password 2' })).status, 200);
+
+  const byAdmin = await admin.post(`/api/admin/users/${r0.data.user.id}/invite`);
+  assert.equal(byAdmin.data.kind, 'reset', 'active accounts get a reset link, not a new invitation');
+  assert.match(app.mailer.sent.findLast((m) => m.to === 'rita@home.lu').text, /Admin/);
+  assert.equal((await new Client().get('/api/password-reset/' + byAdmin.data.link.split('/').pop())).status, 200);
+  const test = await admin.post('/api/admin/email-test');
+  assert.equal(test.data.ok, true);
+  assert.equal(test.data.result, 'written_to_outbox');
+  const log = await admin.get('/api/admin/email-log');
+  assert.equal(log.data.recent[0].status, 'outbox');
+  await admin.del(`/api/admin/users/${r0.data.user.id}`);
 });
 
 async function acceptInvite(email, password = 'family password 1') {
@@ -489,6 +530,45 @@ test('SMTP client talks to a mail server with AUTH and dot-stuffing', async () =
   assert.ok(received.some((l) => /^Subject: =\?UTF-8\?B\?/.test(l)), 'subject encoded');
   const mime = buildMime({ from: 'a@b.lu', to: 'c@d.lu', subject: 'x', text: 'y', html: 'z' });
   assert.match(mime, /multipart\/alternative/);
+  assert.equal(m.sent.at(-1).status, 'sent');
+});
+
+test('SMTP client uses AUTH LOGIN when that is all the server offers (Microsoft 365), and reports failures', async () => {
+  const got = [];
+  let mode = 'ok';
+  const srv = net.createServer((sock) => {
+    let data = false, buf = '', step = 0;
+    sock.write('220 smtp.example ESMTP\r\n');
+    sock.on('data', (d) => {
+      buf += d.toString();
+      let i;
+      while ((i = buf.indexOf('\r\n')) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (data) { if (line === '.') { data = false; sock.write('250 2.6.0 queued\r\n'); } else got.push(line); continue; }
+        if (step === 1) { got.push('user:' + Buffer.from(line, 'base64')); step = 2; sock.write('334 UGFzc3dvcmQ6\r\n'); continue; }
+        if (step === 2) { got.push('pass:' + Buffer.from(line, 'base64')); step = 0; sock.write(mode === 'ok' ? '235 2.7.0 Authentication successful\r\n' : '535 5.7.3 Authentication unsuccessful\r\n'); continue; }
+        if (/^EHLO/.test(line)) { got.push(line); sock.write('250-smtp.example Hello\r\n250-SIZE 157286400\r\n250-AUTH LOGIN XOAUTH2\r\n250 SMTPUTF8\r\n'); }
+        else if (line === 'AUTH LOGIN') { step = 1; sock.write('334 VXNlcm5hbWU6\r\n'); }
+        else if (/^AUTH PLAIN/.test(line)) sock.write('504 5.7.4 Unrecognized authentication type\r\n');
+        else if (/^(MAIL|RCPT)/.test(line)) sock.write('250 2.1.0 ok\r\n');
+        else if (line === 'DATA') { data = true; sock.write('354 go\r\n'); }
+        else if (line === 'QUIT') { sock.write('221 bye\r\n'); sock.end(); }
+      }
+    });
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const m = new Mailer({ dataDir, baseUrl: 'https://nestbox.school.lu', smtp: { host: '127.0.0.1', port: srv.address().port, secure: 'none', user: 'office@school.lu', pass: 's3cret', from: 'School <office@school.lu>' }, mailFrom: 'office@school.lu' });
+  const mail = compose({ lang: 'fr', school: 'École Test', name: 'Anne', subject: 'Réinitialiser', lines: ['x'], button: { label: 'Go', url: 'https://nestbox.school.lu/#/reset/abc' } });
+  assert.equal(await m.send({ to: 'anne@school.lu', ...mail }), 'sent');
+  assert.ok(got.includes('EHLO nestbox.school.lu'), 'introduces itself with the site name');
+  assert.ok(got.includes('user:office@school.lu') && got.includes('pass:s3cret'));
+  const text = Buffer.from(got.slice(got.indexOf('Content-Type: text/plain; charset=utf-8') + 3, got.findIndex((l, k) => k > got.indexOf('Content-Type: text/plain; charset=utf-8') && l.startsWith('--nb'))).join(''), 'base64').toString();
+  assert.match(text, /https:\/\/nestbox\.school\.lu\/#\/reset\/abc/);
+  mode = 'bad';
+  await assert.rejects(m.send({ to: 'anne@school.lu', subject: 'x', text: 'y', html: 'z' }), /535/);
+  assert.equal(m.sent.at(-1).status, 'failed');
+  assert.match(m.sent.at(-1).error, /Authentication unsuccessful/);
+  srv.close();
 });
 
 test('platform owner can be created in multi-school mode', async () => {
@@ -780,6 +860,115 @@ test('standards: tasks link standards, teachers mark on 4 steps, mark book and r
   await teacher.del(`/api/assignments/${task.id}`);
   const rep2 = await teacher.get(`/api/report/${pA}`);
   assert.equal(rep2.data.standards.find((x) => x.key === 'csta:1A-AP-08').latest.title, 'Algorithm dance');
+});
+
+// ---- Library, export, updates ------------------------------------------------------------
+test('task library: save a task or quiz once, share it, and use it in classes next year', async () => {
+  const made = await teacher.post('/api/assignments', { classId, title: 'Paint a hen', instructions: { en: 'Paint a hen.', lb: 'Mol eng Hong.' }, standards: ['en-nc:COMP-KS1-4'] });
+  const saved = await teacher.post('/api/library', { from: 'task', id: made.data.assignment.id, subject: 'Art', yearGroup: '2', shared: true });
+  assert.equal(saved.status, 200);
+  const item = saved.data.item;
+  assert.deepEqual(item.standards, ['en-nc:COMP-KS1-4']);
+  assert.equal(item.instructions.lb, 'Mol eng Hong.');
+  const quiz = await teacher.post('/api/quizzes', { classId, title: 'Hens', questions: [{ type: 'truefalse', prompt: 'Hens lay eggs.', answer: true, points: 1 }] });
+  const qItem = (await teacher.post('/api/library', { from: 'quiz', id: quiz.data.id, shared: false })).data.item;
+  assert.equal(qItem.questions.length, 1);
+
+  // The original can be deleted (for example at the end of the year); the library copy stays.
+  await teacher.del(`/api/assignments/${made.data.assignment.id}`);
+  const lib = await teacher.get('/api/library?q=hen');
+  assert.deepEqual(lib.data.items.map((x) => x.title).sort(), ['Hens', 'Paint a hen']);
+  assert.deepEqual(lib.data.subjects, ['Art']);
+  assert.ok((await admin.get('/api/library')).data.items.some((x) => x.id === qItem.id), 'admins also see private items');
+  assert.equal((await parent.get('/api/library')).status, 403);
+
+  const used = await teacher.post(`/api/library/${item.id}/use`, { classIds: [classId], dueDate: '2027-01-15' });
+  assert.equal(used.data.created.length, 1);
+  const task = (await teacher.get(`/api/assignments?classId=${classId}`)).data.assignments.find((a) => a.id === used.data.created[0].id);
+  assert.equal(task.title, 'Paint a hen');
+  assert.equal(task.dueDate, '2027-01-15');
+  assert.deepEqual(task.standards, ['en-nc:COMP-KS1-4']);
+  assert.equal((await teacher.post(`/api/library/${qItem.id}/use`, { classIds: [classId] })).data.kind, 'quiz');
+  assert.equal((await teacher.get('/api/library')).data.items.find((x) => x.id === item.id).uses, 1);
+  assert.equal((await teacher.post(`/api/library/${item.id}/use`, { classIds: [999999] })).status, 404);
+  await teacher.put(`/api/library/${item.id}`, { subject: 'Art and design', shared: false });
+  assert.equal((await teacher.get('/api/library')).data.items.find((x) => x.id === item.id).subject, 'Art and design');
+  assert.equal((await teacher.del(`/api/library/${item.id}`)).status, 200);
+  await teacher.del(`/api/assignments/${task.id}`);
+});
+
+test('assessment export: iSAMS layout with SchoolID, filters, preview, Excel and CSV files, logged', async () => {
+  const made = (await teacher.post('/api/assignments', { classId, title: 'Loops', standards: ['csta:1A-AP-10', 'en-nc:COMP-KS1-2'] })).data.assignment;
+  const grid = await teacher.get(`/api/assignments/${made.id}/marks`);
+  const [pA, pB] = grid.data.pupils.map((p) => p.id);
+  app.db.run("UPDATE users SET ext_id = '20260001' WHERE id = ?", pA);
+  app.db.run('UPDATE users SET ext_id = NULL WHERE id = ?', pB);
+  await teacher.put(`/api/assignments/${made.id}/marks`, { marks: [{ pupilId: pA, standard: 'csta:1A-AP-10', level: 3 }, { pupilId: pB, standard: 'en-nc:COMP-KS1-2', level: 1 }] });
+
+  const opts = await teacher.get(`/api/export/options?classIds=${classId}`);
+  assert.ok(opts.data.tasks.some((x) => x.id === made.id));
+  assert.ok(opts.data.frameworks.find((f) => f.key === 'csta').strands.some((x) => x.key === 'csta|AP'));
+
+  const pv = await teacher.post('/api/export/marks', { classIds: [classId], format: 'preview', taskIds: [made.id], lang: 'en', include: { standards: true, times: true } });
+  const head = pv.data.sheets[0].sample[0];
+  assert.deepEqual(head.slice(0, 5), ['School ID', 'Surname', 'Forename', 'Class', 'Year']);
+  assert.ok(head.includes('1A-AP-10') && head.includes('COMP-KS1-2') && head.includes('Times tables rank'));
+  const rowA = pv.data.sheets[0].sample.find((r) => r[0] === '20260001');
+  assert.equal(rowA[head.indexOf('1A-AP-10')], 'Exceeding');
+  assert.ok(pv.data.missingSchoolIds >= 1);
+
+  const nums = await teacher.post('/api/export/marks', { classIds: [classId], format: 'preview', taskIds: [made.id], values: 'number1', strands: ['csta|AP'] });
+  const h2 = nums.data.sheets[0].sample[0];
+  assert.ok(h2.includes('1A-AP-10') && !h2.includes('COMP-KS1-2'), 'subjects and areas narrow the columns');
+  assert.equal(nums.data.sheets[0].sample.find((r) => r[0] === '20260001')[h2.indexOf('1A-AP-10')], 4);
+  assert.equal((await teacher.post('/api/export/marks', { classIds: [classId], format: 'preview', pupilIds: [-1] })).data.pupils, 0);
+  const long = await teacher.post('/api/export/marks', { classIds: [classId], format: 'preview', layout: 'long', taskIds: [made.id], values: 'short' });
+  assert.equal(long.data.sheets[0].sample[0][7], 'Standard');
+  assert.equal(long.data.marks, 2);
+
+  const before = app.db.get("SELECT COUNT(*) AS n FROM audit WHERE action = 'export_marks'").n;
+  const x = await teacher.req('POST', '/api/export/marks', { classIds: [classId], format: 'xlsx', sheets: 'perClass' });
+  assert.match(x.headers.get('content-type'), /spreadsheetml/);
+  assert.equal(x.data.subarray(0, 2).toString(), 'PK');
+  const csv = await teacher.req('POST', '/api/export/marks', { classIds: [classId], format: 'csv' });
+  assert.equal(csv.data.subarray(0, 3).toString('hex'), 'efbbbf', 'CSV starts with a BOM for Excel');
+  assert.equal(app.db.get("SELECT COUNT(*) AS n FROM audit WHERE action = 'export_marks'").n, before + 2);
+  assert.equal((await teacher.post('/api/export/marks', { classIds: [999999], format: 'preview' })).status, 404);
+  assert.equal((await parent.post('/api/export/marks', { classIds: [classId], format: 'preview' })).status, 403);
+  await teacher.del(`/api/assignments/${made.id}`);
+});
+
+test('updates: admins see new releases and can ask the server to install one', async () => {
+  assert.equal(cmpVersion('v0.10.0', '0.9.9') > 0, true);
+  assert.match(changesSince('# Changelog\n\n## [9.0.0] – x\n- new\n\n## [0.1.0] – y\n- old\n', '0.6.0'), /9\.0\.0[\s\S]*new/);
+  assert.doesNotMatch(changesSince('## [9.0.0]\n- new\n## [0.1.0]\n- old', '0.6.0'), /old/);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, o) => {
+    if (String(url).startsWith('https://forge.example/api/v1/repos/school/nestbox/tags')) return new Response(JSON.stringify([{ name: 'v0.1.0' }, { name: 'v99.0.0' }, { name: 'not-a-release' }]), { status: 200 });
+    if (String(url).includes('/raw/tag/v99.0.0/CHANGELOG.md')) return new Response('## [99.0.0] – 2027\n- Everything new\n', { status: 200 });
+    return realFetch(url, o);
+  };
+  const old = { repo: app.cfg.updateRepo, web: app.cfg.webUpdates };
+  try {
+    app.cfg.updateRepo = 'https://forge.example/school/nestbox';
+    assert.equal((await teacher.get('/api/admin/updates')).status, 403);
+    const d = await admin.get('/api/admin/updates?refresh=1');
+    assert.deepEqual(d.data.newer, ['v99.0.0']);
+    assert.match(d.data.changes, /Everything new/);
+    assert.equal(d.data.mode, 'manual');
+    assert.equal((await admin.post('/api/admin/updates/install', { tag: 'v99.0.0' })).data.error, 'web_updates_off');
+    app.cfg.webUpdates = true;
+    assert.equal((await admin.post('/api/admin/updates/install', { tag: 'v0.1.0' })).data.error, 'bad_release', 'no going back');
+    assert.equal((await admin.post('/api/admin/updates/install', { tag: 'v99.0.0; rm -rf /' })).data.error, 'bad_release');
+    const ok = await admin.post('/api/admin/updates/install', { tag: 'v99.0.0' });
+    assert.equal(ok.data.status.state, 'queued');
+    assert.equal(fs.readFileSync(path.join(dataDir, 'update-request'), 'utf8'), 'v99.0.0\n');
+    assert.equal((await admin.post('/api/admin/updates/install', { tag: 'v99.0.0' })).data.error, 'update_running');
+  } finally {
+    globalThis.fetch = realFetch;
+    Object.assign(app.cfg, { updateRepo: old.repo, webUpdates: old.web });
+    fs.rmSync(path.join(dataDir, 'update-request'), { force: true });
+  }
 });
 
 // ---- Practice apps -------------------------------------------------------------------

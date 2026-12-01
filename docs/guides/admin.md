@@ -46,12 +46,19 @@ You can add people one by one, or import them.
   - *Class teacher* — their classes; approves work, sets tasks, messages parents.
   - *Specialist teacher* — like a class teacher, for subjects across several classes.
   - *Support staff* — sees and helps in their classes; cannot message parents unless you tick *Can message parents*.
-  Tick **Can see all classes** or choose classes. Tick **Safeguarding lead** for the person who receives concern reports. They get an email invitation in their language, valid 7 days.
+  Tick **Can see all classes** or choose classes. Tick **Safeguarding lead** for the person who receives concern reports. They get an email invitation in their language, valid 7 days. If email is not set up yet, you are shown the invitation link to pass on yourself.
 - **Pupils → Add pupil.** First name, last name, class, year group. They automatically get three sign-in pictures and a PIN. Tick photo consent only if parents agreed.
 - **Parents → Add parent.** Email, language, and the children they are linked to. Parents only ever see their own children.
 - **Import and iSAMS** — see [import](../admin/import.md) and [iSAMS](../admin/isams.md). You always see a preview before anything changes.
 
 Pupils are shown to other people as first name and initial (e.g. “Mia M.”).
+
+**Forgotten passwords.**
+- Staff and parents can use **Forgot your password?** on the sign-in page. They get a link that works once, for 60 minutes.
+- You can also open the person under Staff or Parents and press **🔑 Send password reset link**. For someone who has not set up their account yet, use **Send invitation again** instead.
+- After a reset, the person is signed out on all other devices. Two-step sign-in stays on.
+
+**Checking email.** **School settings → Email** shows whether email is set up and lets you send yourself a test email. It also lists recent emails and whether each one was sent, failed (with the reason) or was saved on the server instead.
 
 ### Practice apps
 

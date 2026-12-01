@@ -157,7 +157,8 @@ export async function markbookTab(body, classId) {
   const area = h('div', { class: 'stack' });
   const viewBtn = (v, label) => h('button', { class: 'chip' + (view === v ? ' on' : ''), type: 'button', 'aria-pressed': String(view === v), onclick: () => { view = v; draw(); } }, label);
   const nav = h('div', { class: 'row wrap' });
-  const csv = h('button', { class: 'btn ghost', type: 'button', onclick: () => downloadCsv(d, withStd, cols) }, '⬇️ ', t('Download as spreadsheet (CSV)'));
+  const csv = h('div', { class: 'row wrap' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => downloadCsv(d, withStd, cols) }, '⬇️ ', t('Download as spreadsheet (CSV)')),
+    h('a', { class: 'btn ghost', href: `#/export?class=${classId}` }, '📤 ', t('Export for iSAMS…')));
   const draw = () => {
     nav.replaceChildren(viewBtn('standards', '📏 ' + t('Curriculum standards')), viewBtn('scores', '📊 ' + t('Practice and scores')));
     if (view === 'standards') area.replaceChildren(standardsTable(d, withStd, classId));

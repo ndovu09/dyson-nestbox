@@ -1,0 +1,8 @@
+# Installs an update requested on the admin page (runs deploy/web-update.sh as root).
+[Unit]
+Description=Dyson Nestbox: install an update requested on the admin page
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/dyson-nestbox/deploy/web-update.sh
+TimeoutStartSec=15min

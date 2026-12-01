@@ -8,6 +8,7 @@ import { audioRecorder, pickFile, imageToJpeg, progressBar } from '../media.js';
 import { spellingTab } from './spelling.js';
 import { timesTab } from './times.js';
 import { standardsPicker, markbookTab } from './markbook.js';
+import { saveToLibrary } from './library.js';
 import { practiceTab, practiceApps } from './practice.js';
 
 export async function dashboard(main) {
@@ -23,6 +24,8 @@ export async function dashboard(main) {
   })));
 }
 
+// Tab labels start with an emoji; it is shown to pupils' playful look only (hidden in the formal look).
+const tabLabel = (label) => { const m = /^(\S+)\s(.*)$/u.exec(label); return m && /\p{Extended_Pictographic}/u.test(m[1]) ? [h('span', { class: 'tab-ico', 'aria-hidden': 'true' }, m[1]), ' ', m[2]] : [label]; };
 const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['markbook', '📒 ' + t('Mark book')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean);
 
 export async function classPage(main, { id, tab = 'approvals' }) {
@@ -34,7 +37,7 @@ export async function classPage(main, { id, tab = 'approvals' }) {
       h('div', { class: 'row wrap' },
         h('a', { class: 'btn ghost', href: `#/class/${id}/cards` }, '🔳 ', t('Class QR and sign-in cards')),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')))),
-    h('nav', { class: 'tabs', 'aria-label': t('Class sections') }, TABS(apps.length > 0).map(([k, label]) => h('a', { href: `#/class/${id}/${k}`, class: 'tab' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null }, label, k === 'approvals' && d.pending ? h('span', { class: 'badge' }, d.pending) : null))));
+    h('nav', { class: 'tabs', 'aria-label': t('Class sections') }, TABS(apps.length > 0).map(([k, label]) => h('a', { href: `#/class/${id}/${k}`, class: 'tab' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null }, ...tabLabel(label), k === 'approvals' && d.pending ? h('span', { class: 'badge' }, d.pending) : null))));
   const body = h('div', { class: 'stack' });
   main.append(body);
   if (tab === 'approvals' || tab === 'nest') {
@@ -75,12 +78,13 @@ export async function classPage(main, { id, tab = 'approvals' }) {
 
 async function tasksTab(body, classId, d) {
   const { assignments } = await get(`/api/assignments?classId=${classId}`);
-  body.append(h('div', { class: 'row end' }, h('a', { class: 'btn primary', href: `#/task-edit/new?class=${classId}` }, '＋ ', t('New task'))));
+  body.append(h('div', { class: 'row end wrap' }, h('a', { class: 'btn ghost', href: `#/library?kind=task&class=${classId}` }, '📚 ', t('From the library')), h('a', { class: 'btn primary', href: `#/task-edit/new?class=${classId}` }, '＋ ', t('New task'))));
   if (!assignments.length) body.append(h('div', { class: 'empty' }, t('No tasks yet.')));
   body.append(assignments.map((a) => h('div', { class: 'card row between' },
     h('div', null, h('strong', null, a.title), h('div', { class: 'small muted' }, a.dueDate ? t('Due {date}', { date: fmtDate(a.dueDate) }) + ' · ' : '', t('{n} of {m} pupils have added work', { n: a.submissions, m: a.pupilIds.length || d.pupils.length }))),
     h('div', { class: 'row' }, a.standards?.length ? h('a', { class: 'btn ghost small', href: `#/task-marks/${a.id}?class=${classId}` }, '📏 ', t('Mark standards ({n})', { n: a.standards.length })) : null,
       h('a', { class: 'btn ghost small', href: `#/task-edit/${a.id}?class=${classId}` }, t('Edit')),
+      h('button', { class: 'btn ghost small', type: 'button', title: t('Save to library'), 'aria-label': t('Save to library'), onclick: () => saveToLibrary('task', a.id, a.title) }, '📚'),
       h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this task? Pupils’ work stays in their nests.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/assignments/${a.id}`); go(`/class/${classId}/tasks?t=${Date.now()}`); } } }, '🗑')))));
 }
 
@@ -145,11 +149,12 @@ export async function taskEdit(main, { id }) {
 
 async function quizzesTab(body, classId) {
   const { quizzes } = await get(`/api/quizzes?classId=${classId}`);
-  body.append(h('div', { class: 'row end' }, h('a', { class: 'btn primary', href: `#/quiz-edit/new?class=${classId}` }, '＋ ', t('New quiz'))));
+  body.append(h('div', { class: 'row end wrap' }, h('a', { class: 'btn ghost', href: `#/library?kind=quiz&class=${classId}` }, '📚 ', t('From the library')), h('a', { class: 'btn primary', href: `#/quiz-edit/new?class=${classId}` }, '＋ ', t('New quiz'))));
   if (!quizzes.length) body.append(h('div', { class: 'empty' }, t('No quizzes yet.')));
   body.append(quizzes.map((q) => h('div', { class: 'card row between' },
     h('div', null, h('strong', null, q.title), h('div', { class: 'small muted' }, t('{n} questions', { n: q.questions }), ' · ', t('{n} tries so far', { n: q.attempts }))),
     h('div', { class: 'row' }, h('a', { class: 'btn ghost small', href: `#/quiz-results/${q.id}?class=${classId}` }, t('Results')), h('a', { class: 'btn ghost small', href: `#/quiz-edit/${q.id}?class=${classId}` }, t('Edit')),
+      h('button', { class: 'btn ghost small', type: 'button', title: t('Save to library'), 'aria-label': t('Save to library'), onclick: () => saveToLibrary('quiz', q.id, q.title) }, '📚'),
       h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this quiz and all its results?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/quizzes/${q.id}`); go(`/class/${classId}/quizzes?t=${Date.now()}`); } } }, '🗑')))));
 }
 

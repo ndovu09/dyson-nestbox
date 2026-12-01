@@ -241,7 +241,9 @@ export function sweep(app, db = app.db) {
   // Teacher recordings and pictures no longer used by any task or spelling list.
   const unused = db.all(`SELECT id, path FROM files f WHERE created_at <= ? AND purpose IN ('spelling_audio', 'instruction_audio', 'instruction_image')
       AND NOT EXISTS (SELECT 1 FROM spelling_words w WHERE w.audio_file = f.id)
-      AND NOT EXISTS (SELECT 1 FROM assignments a WHERE a.audio_file = f.id OR a.image_file = f.id)`, addDays(t, -2));
+      AND NOT EXISTS (SELECT 1 FROM assignments a WHERE a.audio_file = f.id OR a.image_file = f.id)`, addDays(t, -2))
+    .concat(db.all(`SELECT id, path FROM files f WHERE created_at <= ? AND purpose IN ('template_audio', 'template_image')
+      AND NOT EXISTS (SELECT 1 FROM library_items l WHERE l.audio_file = f.id OR l.image_file = f.id)`, addDays(t, -2)));
   if (unused.length) {
     app.files.removePaths(unused.map((o) => o.path));
     for (const o of unused) db.run('DELETE FROM files WHERE id = ?', o.id);

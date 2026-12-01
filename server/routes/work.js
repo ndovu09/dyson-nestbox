@@ -54,6 +54,7 @@ export function canReadFile(db, user, f) {
   if (!f || f.school_id !== user.school_id) return false;
   if (f.owner_id === user.id) return true;
   if (user.role === 'admin') return true;
+  if (f.purpose === 'template_audio' || f.purpose === 'template_image') return isStaff(user); // shared task library
   const post = db.get('SELECT p.* FROM post_files pf JOIN posts p ON p.id = pf.post_id WHERE pf.file_id = ?', f.id);
   if (post) return postVisible(db, user, post);
   const fb = db.get('SELECT p.* FROM feedback fb JOIN posts p ON p.id = fb.post_id WHERE fb.audio_file = ?', f.id);

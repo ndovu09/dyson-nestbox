@@ -10,9 +10,13 @@ import * as admin from './views/admin.js';
 import * as spelling from './views/spelling.js';
 import * as times from './views/times.js';
 import * as markbook from './views/markbook.js';
+import * as library from './views/library.js';
+import * as exporter from './views/export.js';
+import { icon } from './icons.js';
+import * as updates from './views/updates.js';
 import * as practice from './views/practice.js';
 import { sendDrafts } from './media.js';
-import { applyTheme } from './theme.js';
+import { applyTheme, isDefault } from './theme.js';
 
 const isStaff = () => common.isStaffRole(state.me?.user?.role);
 const role = () => state.me?.user?.role;
@@ -32,6 +36,7 @@ route('/c/:token', pub.classCode);
 route('/h/:code', pub.homeCode);
 route('/magic/:token', pub.magic);
 route('/invite/:token', pub.invite);
+route('/reset/:token', pub.resetPassword);
 route('/settings', (m) => (state.me ? common.settings(m) : go('/')));
 // Pupils
 route('/tasks', byRole({ pupil: pupil.tasks }));
@@ -64,6 +69,8 @@ route('/times-edit/:id', byRole({ staff: times.timesEdit }));
 route('/times-results/:id', byRole({ staff: times.timesResults }));
 route('/times-class/:classId', byRole({ staff: times.timesClass }));
 route('/task-marks/:id', byRole({ staff: markbook.taskMarks }));
+route('/library', byRole({ staff: library.libraryPage }));
+route('/export', byRole({ staff: exporter.exportPage }));
 route('/report/:pupilId', byRole({ staff: markbook.reportPage }));
 route('/concerns', byRole({ staff: teacher.concerns }));
 // Parents and staff
@@ -79,6 +86,7 @@ route('/admin/people/:role', byRole({ admin: admin.people }));
 route('/admin/classes', byRole({ admin: admin.classes }));
 route('/admin/import', byRole({ admin: admin.importPage }));
 route('/admin/settings', byRole({ admin: admin.settingsPage }));
+route('/admin/updates', byRole({ admin: (m, p) => updates.updatesPage(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }), platform: (m, p) => updates.updatesPage(m, p) }));
 route('/admin/curriculum', byRole({ admin: (m, p) => markbook.adminCurriculum(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }) }));
 route('/admin/data', byRole({ admin: admin.dataPage }));
 route('/admin/audit', byRole({ admin: admin.audit }));
@@ -86,15 +94,19 @@ route('/platform', byRole({ platform: admin.platform }));
 
 function navLinks() {
   const r = role();
-  const L = (href, icon, label) => h('a', { href, class: 'nav-link' + (('#' + currentPath()).split('?')[0] === href ? ' on' : '') }, h('span', { 'aria-hidden': 'true' }, icon), ' ', label);
+  const here = ('#' + currentPath()).split('?')[0];
+  const L = (href, ico, label) => {
+    const on = href === '#/' ? here === '#/' || here.startsWith('#/class') : here === href || here.startsWith(href + '/');
+    return h('a', { href, class: 'nav-link' + (on ? ' on' : ''), 'aria-current': on ? 'page' : null }, icon(ico), h('span', null, label));
+  };
   if (!r) return [];
-  if (r === 'platform') return [L('#/platform', '🏫', t('Schools')), L('#/settings', '⚙️', t('Settings'))];
-  if (r === 'parent') return [L('#/', '🪺', t('Nest')), L('#/news', '📣', t('News')), L('#/messages', '✉️', t('Messages')), L('#/packs', '🐣', t('Hatch packs')), L('#/settings', '⚙️', t('Settings'))];
-  const out = [L('#/', '🪺', t('Classes')), L('#/news', '📣', t('News'))];
-  if (state.me.user.canMessageParents || r === 'admin') out.push(L('#/messages', '✉️', t('Messages')));
-  if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', '⚑', t('Concerns')));
-  if (r === 'admin') out.push(L('#/admin', '🛠', t('Admin')));
-  out.push(L('#/settings', '⚙️', t('Settings')));
+  if (r === 'platform') return [L('#/platform', 'schools', t('Schools')), L('#/admin/updates', 'updates', t('Updates')), L('#/settings', 'settings', t('Settings'))];
+  if (r === 'parent') return [L('#/', 'home', t('Nest')), L('#/news', 'news', t('News')), L('#/messages', 'messages', t('Messages')), L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))];
+  const out = [L('#/', 'classes', t('Classes')), L('#/library', 'library', t('Library')), L('#/news', 'news', t('News'))];
+  if (state.me.user.canMessageParents || r === 'admin') out.push(L('#/messages', 'messages', t('Messages')));
+  if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', 'concerns', t('Concerns')));
+  if (r === 'admin') out.push(L('#/admin', 'admin', t('Admin')));
+  out.push(L('#/settings', 'settings', t('Settings')));
   return out;
 }
 
@@ -134,6 +146,9 @@ function frame() {
   const r = role();
   applyTheme(school()?.theme || null);
   const main = h('main', { id: 'main', tabindex: '-1', class: r === 'pupil' ? 'pupil-main' : '' });
+  // The calmer, more formal look is for staff, parents and the sign-in page; pupils keep the playful one.
+  document.body.classList.toggle('ui-pro', r !== 'pupil' && !currentPath().startsWith('/c/'));
+  document.body.classList.toggle('theme-custom', !!school()?.theme && !isDefault(school().theme));
   let header;
   if (r === 'pupil') {
     header = h('header', { class: 'pupil-top' },

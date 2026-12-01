@@ -27,7 +27,7 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `SMTP_HOST` | – | Mail server. Without it, emails are saved to `DATA_DIR/outbox`. |
 | `SMTP_PORT` | `587` | |
 | `SMTP_SECURE` | `starttls` (or `tls` on port 465) | `starttls`, `tls` or `none` (local relay only). |
-| `SMTP_USER`, `SMTP_PASS` | – | AUTH PLAIN credentials. |
+| `SMTP_USER`, `SMTP_PASS` | – | Sign-in for the mail server. AUTH PLAIN is used when offered, otherwise AUTH LOGIN (Microsoft 365). |
 | `MAIL_FROM` | `Dyson Nestbox <no-reply@host>` | Sender address. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Enables “Sign in with Google” for staff. See [staff sign-in](../admin/staff-sign-in.md). |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | – | Enables “Sign in with Microsoft” for staff. |
@@ -36,6 +36,20 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `DOCS_URL` | `homepage` in package.json | Address of the project’s documentation (Codeberg or GitHub repository). Adds a **Help** link in the footer that opens the guide for the person’s role. Must start with `https://`. |
 | `SETUP_TOKEN` | random | Choose the first-run setup code yourself (useful for automated installs). |
 | `LOG_REQUESTS` | `false` | Log each request (method, path, status, time). Tokens in paths are hidden and IP addresses are shortened (last part removed). |
+
+### Email checklist
+
+1. Put the mail settings in `/etc/dyson-nestbox.env` and restart (`systemctl restart nestbox`). Common examples:
+
+   | Provider | `SMTP_HOST` | `SMTP_PORT` | `SMTP_SECURE` | Notes |
+   |---|---|---|---|---|
+   | Microsoft 365 | `smtp.office365.com` | `587` | `starttls` | The mailbox needs *Authenticated SMTP* turned on in the Microsoft 365 admin centre. |
+   | Google Workspace | `smtp.gmail.com` | `587` | `starttls` | Use an app password (two-step verification must be on). |
+
+2. Set `MAIL_FROM` to an address on your own domain, for example `Dyson Nestbox <nestbox@school.lu>`. Add that domain's SPF and DKIM records (your mail provider explains how), or emails may land in spam.
+3. In **Admin → School settings → Email**, press **Send a test email to me**. It reports exactly what happened, and the table below it shows the result of recent emails (sent, failed with the server's reply, or saved to the outbox).
+
+Without SMTP settings, emails are saved as `.eml` files in `DATA_DIR/outbox`. When an admin adds someone or sends a reset, they are shown the link to pass on.
 
 ## Time-based jobs
 

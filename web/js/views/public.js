@@ -39,7 +39,9 @@ export async function landing(main) {
   schoolField.classList.add('hidden');
   const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Sign in'));
   form.append(h('h2', null, t('Staff and parents')), field(t('Email'), email), field(t('Password'), pw), totpField, schoolField, btn,
-    h('button', { class: 'linklike', type: 'button', onclick: () => magicLinkDialog(email.value) }, t('Email me a sign-in link instead')));
+    h('div', { class: 'row wrap between login-links' },
+      h('button', { class: 'linklike', type: 'button', onclick: () => resetDialog(email.value) }, t('Forgot your password?')),
+      h('button', { class: 'linklike', type: 'button', onclick: () => magicLinkDialog(email.value) }, t('Email me a sign-in link instead'))));
   if (info.oidc?.google || info.oidc?.microsoft) {
     const slug = info.school?.slug ? `?school=${encodeURIComponent(info.school.slug)}` : '';
     form.append(h('div', { class: 'or' }, t('or, for staff')),
@@ -82,8 +84,7 @@ export async function landing(main) {
           h('h2', null, t('Try the demo')),
           h('p', null, t('See Dyson Nestbox as a teacher, parent, pupil or admin. Nothing you do in the demo is saved.')),
           h('div', { class: 'row wrap' }, ['teacher', 'parent', 'pupil', 'admin'].map((role) => demoButton(role)))) : null)),
-    h('p', { class: 'center muted small' }, h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
-      info.school?.privacyUrl ? h('a', { href: info.school.privacyUrl, rel: 'noopener', target: '_blank' }, t('Privacy notice')) : null));
+    info.school?.privacyUrl ? h('p', { class: 'center muted small' }, h('a', { href: info.school.privacyUrl, rel: 'noopener', target: '_blank' }, t('Privacy notice'))) : null);
 }
 
 const ROLE_LABEL = () => ({ teacher: t('Teacher'), parent: t('Parent'), pupil: t('Pupil'), admin: t('Admin'), support: t('Support staff') });
@@ -109,6 +110,43 @@ function magicLinkDialog(prefill) {
       toast(t('If that address has an account, a sign-in link is on its way.'));
     }));
   });
+}
+
+function resetDialog(prefill) {
+  import('../core.js').then(({ modal }) => {
+    const email = h('input', { type: 'email', required: true, value: prefill || '', autocomplete: 'email' });
+    const btn = h('button', { class: 'btn primary', type: 'submit' }, t('Send reset link'));
+    const f = h('form', { class: 'stack' }, h('p', null, t('We will email you a link to choose a new password. It works once, for 60 minutes.')), field(t('Email'), email), btn);
+    const close = modal(t('Reset your password'), f);
+    f.addEventListener('submit', busy(btn, async () => {
+      await post('/api/password-reset', { email: email.value });
+      close();
+      toast(t('If that address has an account, a reset link is on its way. Check your spam folder too.'));
+    }));
+  });
+}
+
+export async function resetPassword(main, { token }) {
+  let info;
+  try { info = await get(`/api/password-reset/${token}`); } catch (e) {
+    return main.append(h('div', { class: 'card stack center narrow' }, h('h2', null, t('This link has expired or was already used.')), h('p', null, t('You can ask for a new one on the sign-in page.')), h('a', { class: 'btn primary', href: '#/' }, t('Back to sign in'))));
+  }
+  if (info.lang && info.lang !== state.lang) await setLang(info.lang);
+  const pw = h('input', { type: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
+  const pw2 = h('input', { type: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
+  const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Save new password'));
+  const f = h('form', { class: 'card stack narrow' },
+    h('h1', null, t('Choose a new password')), h('p', { class: 'muted' }, info.email),
+    field(t('New password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), field(t('Type it again'), pw2), btn);
+  f.addEventListener('submit', busy(btn, async () => {
+    if (pw.value !== pw2.value) { toast(t('The two passwords are different.'), 'error'); return; }
+    const r = await post(`/api/password-reset/${token}`, { password: pw.value });
+    toast(t('Your password has been changed.'));
+    if (r.signIn) return go('/');
+    await refreshMe();
+    go('/');
+  }));
+  main.append(f);
 }
 
 export async function magic(main, { token }) {

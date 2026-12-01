@@ -9,7 +9,7 @@ const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: 
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
-  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
+  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['updates', t('Updates')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
 }
 export function needs2fa(main, e) {
@@ -95,9 +95,47 @@ async function addUser(group, classes, users, reload) {
     const r = await post('/api/admin/users', body);
     close();
     if (r.secrets?.pictures) toast(t('Pupil added. Their pictures are {p}', { p: r.secrets.pictures.map((i) => PICS[i]).join(' ') }));
-    else toast(t('Added.'));
+    else if (r.inviteLink) showLink(t('Account created'), t('Email is not set up, so no invitation was sent. Give this link to {name} (it works for 7 days):', { name: body.firstName }), r.inviteLink);
+    else toast(r.emailed ? t('Added. An invitation email has been sent.') : t('Added.'));
     reload();
   }));
+}
+
+// Email: whether SMTP is set up, a test button, and what happened to recent emails.
+function emailCard() {
+  const box = h('div', { class: 'card stack' }, h('h2', null, '✉️ ', t('Email')), h('p', { class: 'muted' }, t('Loading…')));
+  const STATUS = () => ({ sent: ['✅', t('Sent')], outbox: ['📁', t('Saved to the outbox folder (email not set up)')], failed: ['⚠️', t('Failed')], sending: ['⏳', t('Sending')] });
+  const draw = async () => {
+    const d = await get('/api/admin/email-log').catch(() => null);
+    if (!d) return box.remove();
+    const test = h('button', { class: 'btn ghost', type: 'button' }, '📨 ', t('Send a test email to me'));
+    const result = h('div');
+    test.addEventListener('click', busy(test, async () => {
+      const r = await post('/api/admin/email-test');
+      result.replaceChildren(r.ok
+        ? h('p', { class: 'notice' }, r.result === 'sent' ? t('Sent to {to}. Check that it arrives (and is not in spam).', { to: r.to }) : t('Email is not set up, so the test email was saved in the outbox folder on the server instead.'))
+        : h('p', { class: 'notice error' }, t('Sending failed: {error}', { error: r.error })));
+      draw();
+    }));
+    const S = STATUS();
+    box.replaceChildren(h('h2', null, '✉️ ', t('Email')),
+      d.smtp ? h('p', null, '✅ ', t('Sending through {host}:{port} ({secure}) as {from}.', { host: d.smtp.host, port: d.smtp.port, secure: d.smtp.secure, from: d.smtp.from }))
+        : h('p', { class: 'notice' }, t('Email is not set up yet. Invitations and password links are saved on the server instead, and you are shown the link to pass on. Add the SMTP settings to the server’s settings file to send real emails (see the configuration guide).')),
+      h('div', null, test), result,
+      d.recent.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, [t('When'), t('To'), t('Subject'), t('Result')].map((x) => h('th', null, x)))),
+        h('tbody', null, d.recent.map((m) => h('tr', null, h('td', null, fmtTime(m.at)), h('td', null, m.to), h('td', null, m.subject),
+          h('td', null, (S[m.status] || ['', m.status])[0], ' ', (S[m.status] || ['', m.status])[1], m.error ? h('div', { class: 'small danger-text' }, m.error) : null))))))
+        : h('p', { class: 'small muted' }, t('No emails since the server last started.')));
+  };
+  draw();
+  return box;
+}
+
+function showLink(title, text, link) {
+  const input = h('input', { readonly: true, value: link, onfocus: (e) => e.target.select() });
+  const copy = h('button', { class: 'btn primary', type: 'button' }, '📋 ', t('Copy link'));
+  copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast(t('Copied.')); } catch { input.select(); } });
+  modal(title, [h('p', null, text), input, h('div', { class: 'row end' }, copy), h('p', { class: 'small muted' }, t('Send it privately, for example by your school email. Anyone with the link can use it.'))]);
 }
 
 function editUser(u, classes, reload) {
@@ -121,7 +159,16 @@ function editUser(u, classes, reload) {
   f.append(save);
   const actions = h('div', { class: 'row wrap' });
   const act = (label, fn, cls = 'ghost') => { const b = h('button', { class: 'btn small ' + cls, type: 'button' }, label); b.addEventListener('click', busy(b, fn)); actions.append(b); };
-  if (u.role !== 'pupil' && u.status === 'invited') act('✉️ ' + t('Send invitation again'), async () => { await post(`/api/admin/users/${u.id}/invite`); toast(t('Invitation sent.')); });
+  const linkResult = (r) => {
+    if (r.emailed) toast(r.kind === 'reset' ? t('Password reset email sent.') : t('Invitation sent.'));
+    else showLink(r.kind === 'reset' ? t('Password reset link') : t('Invitation link'), r.kind === 'reset'
+      ? t('Email is not set up or this account has no address, so nothing was sent. Give this link to {name} (it works once, for 60 minutes):', { name: u.firstName })
+      : t('Email is not set up or this account has no address, so nothing was sent. Give this link to {name} (it works for 7 days):', { name: u.firstName }), r.link);
+  };
+  if (u.role !== 'pupil' && u.status === 'invited') act('✉️ ' + t('Send invitation again'), async () => linkResult(await post(`/api/admin/users/${u.id}/invite`)));
+  if (u.role !== 'pupil' && ['active', 'leaving'].includes(u.status)) act('🔑 ' + t('Send password reset link'), async () => {
+    if (await confirmBox(t('Send {name} an email with a link to choose a new password? Their current password keeps working until they change it.', { name: u.firstName }), { ok: t('Send') })) linkResult(await post(`/api/admin/users/${u.id}/invite`));
+  });
   if (u.role !== 'pupil' && u.totpEnabled) act('🔐 ' + t('Reset two-step sign-in'), async () => { if (await confirmBox(t('They will need to set up two-step sign-in again.'))) { await post(`/api/admin/users/${u.id}/reset-2fa`); toast(t('Done.')); } });
   if (u.locked) act('🔓 ' + t('Unlock'), async () => { await post(`/api/admin/users/${u.id}/unlock`); toast(t('Unlocked.')); reload(); });
   if (u.role === 'pupil' && u.status === 'active') {
@@ -296,7 +343,7 @@ export async function settingsPage(main) {
     await api('PUT', '/api/admin/settings', v);
     toast(t('Saved.'));
   }));
-  main.append(brandingCard(d), f);
+  main.append(brandingCard(d), f, emailCard());
 }
 
 // ---- Logo and colours ---------------------------------------------------------------
@@ -471,6 +518,7 @@ export async function dataPage(main) {
   const bk = h('button', { class: 'btn ghost', type: 'button' }, t('Back up now'));
   bk.addEventListener('click', busy(bk, async () => { const r = await post('/api/admin/backup'); toast(t('Backup saved: {f}', { f: r.file })); }));
   main.append(
+    h('div', { class: 'card stack' }, h('h2', null, '📤 ', t('Export assessment')), h('p', { class: 'small muted' }, t('Teachers’ marks against curriculum standards and practice results, for iSAMS or a spreadsheet. Choose classes, subjects, tasks and pupils.')), h('div', null, h('a', { class: 'btn', href: '#/export' }, t('Open the export')))),
     h('div', { class: 'card stack' }, h('h2', null, '🐣 ', t('Year end')),
       h('p', null, d.yearEnd ? t('The school year ends on {date}.', { date: fmtDate(d.yearEnd) }) : t('No year-end date set.'), ' ', h('a', { href: '#/admin/settings' }, t('Change'))),
       h('p', { class: 'small muted' }, t('On that day each pupil’s work is packed into a Hatch pack. Parents get a private link for {n} days. Then everything is deleted automatically.', { n: d.downloadDays })),

@@ -172,6 +172,26 @@ CREATE INDEX IF NOT EXISTS spelling_attempts_pupil ON spelling_attempts(pupil_id
 
 -- Times tables: teacher assignments and pupils' practice. Only the facts asked, whether they
 -- were right and how long they took are kept (not what was typed).
+-- Shared library of tasks and quizzes, kept from year to year. Files are copies owned by
+-- the school (not by a teacher), so they stay when the author leaves.
+CREATE TABLE IF NOT EXISTS library_items (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('task','quiz')),
+  title TEXT NOT NULL,
+  data TEXT NOT NULL DEFAULT '{}',
+  audio_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  image_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  subject TEXT NOT NULL DEFAULT '',
+  year_group TEXT NOT NULL DEFAULT '',
+  shared INTEGER NOT NULL DEFAULT 1,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  uses INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS library_school ON library_items(school_id, kind);
+
 -- Curriculum standards: links from tasks, and the teacher's mark for each pupil (0 not yet,
 -- 1 working towards, 2 met, 3 exceeding). Built-in frameworks live in server/standards/;
 -- frameworks a school imports (for example the ISTE Standards) are stored here.

@@ -37,8 +37,15 @@ export function loadConfig(overrides = {}) {
   // Bundled practice apps: one folder per app with an app.json (see docs/developers/practice-apps.md).
   const appsDir = path.resolve(overrides.appsDir ?? env.APPS_DIR ?? new URL('../web/apps', import.meta.url).pathname);
 
+  // Updates from the admin page (systemd installs only; see docs/install/updating.md).
+  // UPDATE_REPO: the Codeberg (Forgejo/Gitea) or GitHub project to check for new releases.
+  let updateRepo = overrides.updateRepo ?? env.UPDATE_REPO ?? pkg.homepage ?? '';
+  if (!/^https:\/\/(codeberg\.org|github\.com|[\w.-]+)\/[\w.-]+\/[\w.-]+\/?$/.test(updateRepo) || /YOUR-ORG/.test(updateRepo)) updateRepo = '';
+
   const cfg = {
     appsDir,
+    webUpdates: bool(overrides.webUpdates ?? env.WEB_UPDATES, false),
+    updateRepo: updateRepo.replace(/\/$/, ''),
     version: pkg.version || '0.0.0',
     docsUrl,
     port: int(overrides.port ?? env.PORT, 8080),
