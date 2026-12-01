@@ -721,6 +721,67 @@ test('times tables: teacher sets tables, pupil plays, teacher sees a heat map; f
   assert.equal(app.db.get('SELECT COUNT(*) AS n FROM times_attempts WHERE pupil_id = ? AND set_id IS NULL', otherPupilId).n, 2, 'results stay for the pupil until year end');
 });
 
+// ---- Curriculum standards and mark book ---------------------------------------------------
+test('standards: tasks link standards, teachers mark on 4 steps, mark book and report bring it together', async () => {
+  const fw = await teacher.get('/api/standards');
+  assert.deepEqual(fw.data.frameworks.map((f) => f.key), ['lu-pe', 'en-nc', 'csta']);
+  const nc = fw.data.frameworks.find((f) => f.key === 'en-nc');
+  assert.ok(nc.standards.find((x) => x.key === 'en-nc:MA-Y4-MD').text.lb, 'built-in standards come in four languages');
+  assert.equal((await teacher.post('/api/assignments', { classId, title: 'Bad', standards: ['nope:1'] })).data.error, 'bad_standard');
+  const made = await teacher.post('/api/assignments', { classId, title: 'Algorithm dance', standards: ['csta:1A-AP-08', 'en-nc:COMP-KS1-1', 'csta:1A-AP-08'] });
+  assert.equal(made.status, 200);
+  const task = made.data.assignment;
+  assert.deepEqual(task.standards, ['csta:1A-AP-08', 'en-nc:COMP-KS1-1']);
+
+  const grid = await teacher.get(`/api/assignments/${task.id}/marks`);
+  assert.equal(grid.data.standards[0].code, '1A-AP-08');
+  const [pA, pB] = grid.data.pupils.map((p) => p.id);
+  assert.ok(pA && pB);
+  assert.equal((await teacher.put(`/api/assignments/${task.id}/marks`, { marks: [{ pupilId: pA, standard: 'csta:1A-AP-08', level: 5 }] })).data.error, 'bad_mark');
+  assert.equal((await teacher.put(`/api/assignments/${task.id}/marks`, { marks: [{ pupilId: pA, standard: 'csta:1B-AP-10', level: 2 }] })).data.error, 'bad_mark', 'only standards linked to the task');
+  assert.equal((await teacher.put(`/api/assignments/${task.id}/marks`, { marks: [
+    { pupilId: pA, standard: 'csta:1A-AP-08', level: 1 }, { pupilId: pA, standard: 'en-nc:COMP-KS1-1', level: 2 }, { pupilId: pB, standard: 'csta:1A-AP-08', level: 3 }] })).data.saved, 3);
+  await teacher.put(`/api/assignments/${task.id}/marks`, { pupilId: pA, standard: 'csta:1A-AP-08', level: 2 });
+  await teacher.put(`/api/assignments/${task.id}/marks`, { pupilId: pB, standard: 'csta:1A-AP-08', level: null });
+  const again = await teacher.get(`/api/assignments/${task.id}/marks`);
+  assert.deepEqual(again.data.pupils.find((p) => p.id === pA).marks, { 'csta:1A-AP-08': 2, 'en-nc:COMP-KS1-1': 2 });
+  assert.deepEqual(again.data.pupils.find((p) => p.id === pB).marks, {});
+  assert.equal((await parent.get(`/api/assignments/${task.id}/marks`)).status, 403);
+
+  const mb = await teacher.get(`/api/markbook/${classId}`);
+  assert.equal(mb.status, 200);
+  const row = mb.data.pupils.find((p) => p.id === pA);
+  assert.deepEqual(row.marks[task.id], { 'csta:1A-AP-08': 2, 'en-nc:COMP-KS1-1': 2 });
+  assert.equal(mb.data.standards['csta:1A-AP-08'].band, '1a');
+  assert.ok('times' in row && 'quizzes' in row && 'spelling' in row && 'practice' in row);
+  assert.equal((await parent.get(`/api/markbook/${classId}`)).status, 403);
+
+  const rep = await teacher.get(`/api/report/${pA}`);
+  const s1 = rep.data.standards.find((x) => x.key === 'csta:1A-AP-08');
+  assert.equal(s1.latest.level, 2);
+  assert.equal(s1.evidence.length, 1);
+  assert.equal((await parent.get(`/api/report/${pA}`)).status, 403);
+
+  // Schools import other frameworks (for example ISTE under their own licence) and switch frameworks off.
+  assert.equal((await teacher.post('/api/admin/standards/import', { name: 'X', csv: 'code,text\n1,a' })).status, 403);
+  const imp = await admin.post('/api/admin/standards/import', { name: 'ISTE Standards for Students', key: 'ISTE', csv: 'code;text;strand\n1.1.a;Sets learning goals (school’s licensed text);Empowered Learner\n1.1.a;duplicate\n1.2.d;Digital privacy;Digital Citizen\n' });
+  assert.deepEqual(imp.data, { key: 'x-iste', count: 2 });
+  const list = await admin.get('/api/admin/standards');
+  assert.equal(list.data.frameworks.find((f) => f.key === imp.data.key).count, 2);
+  assert.equal((await teacher.put(`/api/assignments/${task.id}`, { standards: ['csta:1A-AP-08', `${imp.data.key}:1.2.d`] })).status, 200);
+  await admin.put('/api/admin/standards/enabled', { off: ['csta', 'unknown'] });
+  assert.deepEqual((await teacher.get('/api/standards')).data.frameworks.map((f) => f.key), ['lu-pe', 'en-nc', imp.data.key]);
+  await admin.put('/api/admin/standards/enabled', { off: [] });
+  await admin.del(`/api/admin/standards/import/${imp.data.key}`);
+  const after = await teacher.get(`/api/assignments/${task.id}/marks`);
+  assert.equal(after.data.standards[1].missing, true, 'a removed framework leaves the code, not an error');
+
+  // Marks stay as report evidence when the task is deleted, and go into the Hatch pack data.
+  await teacher.del(`/api/assignments/${task.id}`);
+  const rep2 = await teacher.get(`/api/report/${pA}`);
+  assert.equal(rep2.data.standards.find((x) => x.key === 'csta:1A-AP-08').latest.title, 'Algorithm dance');
+});
+
 // ---- Practice apps -------------------------------------------------------------------
 test('bundled practice apps: served from this server, progress saved to the pupil, teachers see summaries', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-apps-'));

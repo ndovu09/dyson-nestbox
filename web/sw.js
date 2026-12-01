@@ -2,9 +2,9 @@
 // Caches only the app itself (HTML, CSS, JS, icons, translations) so it opens offline.
 // It never caches pupil data: /api, /files and /pack requests always go to the server.
 // SPDX-License-Identifier: EUPL-1.2
-const VERSION = 'nestbox-v0.4.0';
+const VERSION = 'nestbox-v0.5.0';
 const SHELL = ['/', '/index.html', '/css/app.css', '/js/app.js', '/js/core.js', '/js/qr.js', '/js/media.js', '/js/theme.js',
-  '/js/views/public.js', '/js/views/common.js', '/js/views/pupil.js', '/js/views/teacher.js', '/js/views/parent.js', '/js/views/admin.js', '/js/views/spelling.js', '/js/views/times.js', '/js/views/practice.js', '/js/nestbox-bridge.js',
+  '/js/views/public.js', '/js/views/common.js', '/js/views/pupil.js', '/js/views/teacher.js', '/js/views/parent.js', '/js/views/admin.js', '/js/views/spelling.js', '/js/views/times.js', '/js/views/markbook.js', '/js/views/practice.js', '/js/nestbox-bridge.js',
   '/i18n/fr.json', '/i18n/de.json', '/i18n/lb.json', '/icons/logo.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

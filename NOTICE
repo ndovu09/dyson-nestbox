@@ -15,6 +15,23 @@ None. Dyson Nestbox has no runtime or build dependencies. The interface uses
 the system font stack and the device's own emoji; no fonts, icons or images are
 copied from other projects. The logo was drawn for this project.
 
+Curriculum frameworks (server/standards/builtin.js)
+The built-in statements are short summaries written for Dyson Nestbox in four
+languages; they are not the official text.
+- National Curriculum in England: summaries of programmes of study published by the
+  Department for Education, © Crown copyright, under the Open Government Licence v3.0
+  (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- CSTA K–12 Computer Science Standards, Revised 2017, © Computer Science Teachers
+  Association, CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  The CSTA summaries are adapted from them and are shared under CC BY-NC-SA 4.0.
+  Non-commercial use only: anyone offering Dyson Nestbox commercially must remove
+  the "csta" framework or obtain permission from CSTA (licensing@csteachers.org).
+  Tagging a task with a CSTA standard is not a CSTA-approved alignment.
+- Plan d'études de l'enseignement fondamental (Luxembourg, SCRIPT/MENJE): short
+  summaries of a few Luxembourgish descriptors; codes were made up for Dyson Nestbox.
+- ISTE Standards are NOT included. Schools may import them under ISTE's own
+  permitted educational use agreement.
+
 Bundled practice apps
 - web/apps/type: Dyson-Fereday Typing v6.1 by James Dyson / Dyson-Fereday Education,
   included by its author. Level texts are excerpts from public-domain books

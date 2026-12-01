@@ -252,6 +252,7 @@ const STORE_TEXT = () => ({
   quiz_results: t('Quiz answers and scores'), quiz_why: t('So teachers can see what pupils have learned.'),
   spelling_results: t('Spelling practice and tests'), spelling_why: t('So pupils can practise their weekly words and teachers can see who needs help.'),
   practice_progress: t('Progress in practice apps'), practice_why: t('So pupils keep their levels and badges on any device, and teachers can follow progress.'),
+  learning_goals: t('Curriculum standards marked by teachers'), goals_why: t('So teachers can follow each pupil’s progress against the curriculum and write reports.'),
   times_results: t('Times tables practice'), times_why: t('So pupils can see which facts they know and beat their own best, and teachers can see which tables need more work.'),
   pupil_sign_in: t('Pupil sign-in'), sign_in_why: t('So pupils can sign in without an email address.'),
   parents: t('Parents and guardians'), parents_why: t('To show families their own child’s work and send updates.'),

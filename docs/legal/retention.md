@@ -5,7 +5,7 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | Data | Kept until | Default | Where set |
 |---|---|---|---|
 | Pupil account, sign-in pictures/PIN (hashed), home code | The pupil’s Hatch pack link expires after year end or leaving | Year-end date + 30 days | *setting*: last day of school year, days parents have to download |
-| Pupil work, files, feedback, quiz answers and scores, spelling attempts, times tables results, practice-app progress | Same as above | | |
+| Pupil work, files, feedback, quiz answers and scores, spelling attempts, times tables results, marks against curriculum standards (kept when a task is deleted), practice-app progress | Same as above | | |
 | Times tables sets (which tables a class practises) | Until the teacher deletes them or the class is deleted (pupils' results stay until the year end) | | automatic |
 | Spelling lists and teacher recordings of words | Until the teacher deletes the list or the class is deleted; unused recordings after 2 days | | automatic |
 | Hatch packs (ZIP files) and download links | Link expiry, or when the download limit is reached and the link expires | 30 days, 10 downloads | *setting* |

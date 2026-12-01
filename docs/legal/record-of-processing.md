@@ -30,7 +30,7 @@
 
 | Data subjects | Data | Source |
 |---|---|---|
-| Pupils (children, typically aged [4–12]) | First and last name, class, year group, avatar, hashed sign-in pictures/PIN, home code, work content (images, audio, video, text, files), feedback, quiz answers and scores, spelling practice and test answers, times tables practice (facts asked, right/wrong, time taken, scores), practice-app progress (levels, scores, badges), photo-consent flag | School information system ([iSAMS / CSV / manual]), pupils, teachers |
+| Pupils (children, typically aged [4–12]) | First and last name, class, year group, avatar, hashed sign-in pictures/PIN, home code, work content (images, audio, video, text, files), feedback, quiz answers and scores, spelling practice and test answers, times tables practice (facts asked, right/wrong, time taken, scores), teachers' marks against curriculum standards per task, practice-app progress (levels, scores, badges), photo-consent flag | School information system ([iSAMS / CSV / manual]), pupils, teachers |
 | Parents/guardians | First and last name, email, language, links to children, notification preferences, messages | School information system, parents |
 | Staff | First and last name, email, role, classes, hashed password, two-step sign-in secret (encrypted), messages | School, staff |
 | All users | Activity log (user number, action, time), sessions (random ID, times; no IP address stored), concern reports | System |

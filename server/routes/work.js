@@ -8,6 +8,7 @@ import {
 } from '../perms.js';
 import { notifyParentsOfPupil } from '../notify.js';
 import { hmac } from '../security.js';
+import { standardExists } from './standards.js';
 
 const LANGS = ['en', 'fr', 'de', 'lb'];
 const KINDS = ['text', 'photo', 'drawing', 'audio', 'video', 'file', 'home'];
@@ -303,6 +304,7 @@ export function register(r, app) {
     pupilIds: db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id),
     done: pupilId ? !!db.get('SELECT 1 AS x FROM posts WHERE assignment_id = ? AND pupil_id = ?', a.id, pupilId) : undefined,
     submissions: pupilId ? undefined : db.get('SELECT COUNT(DISTINCT pupil_id) AS n FROM posts WHERE assignment_id = ?', a.id).n,
+    standards: pupilId ? undefined : db.all('SELECT standard FROM assignment_standards WHERE assignment_id = ? ORDER BY position', a.id).map((x) => x.standard),
   });
   function visibleAssignments(db, classIds, pupilId) {
     const rows = db.all(`SELECT * FROM assignments WHERE class_id IN ${inList(classIds)} ORDER BY COALESCE(due_date, created_at) DESC LIMIT 200`, ...classIds);
@@ -344,6 +346,12 @@ export function register(r, app) {
     ctx.db.tx(() => {
       if (existing) ctx.db.run('UPDATE assignments SET class_id = ?, title = ?, instructions = ?, audio_file = ?, image_file = ?, link_url = ?, due_date = ? WHERE id = ?', ...vals, existing.id);
       else id = ctx.db.insert('INSERT INTO assignments(class_id, title, instructions, audio_file, image_file, link_url, due_date, school_id, author_id) VALUES (?,?,?,?,?,?,?,?,?)', ...vals, u.school_id, u.id);
+      if (Array.isArray(b.standards)) {
+        const keys = [...new Set(b.standards.map(String))].slice(0, 30);
+        for (const k of keys) if (!standardExists(ctx.db, u.school_id, k)) fail(400, 'bad_standard');
+        ctx.db.run('DELETE FROM assignment_standards WHERE assignment_id = ?', id);
+        keys.forEach((k, i) => ctx.db.run('INSERT INTO assignment_standards(assignment_id, standard, position) VALUES (?,?,?)', id, k, i));
+      }
       if (Array.isArray(b.pupilIds)) {
         ctx.db.run('DELETE FROM assignment_pupils WHERE assignment_id = ?', id);
         for (const pid of b.pupilIds) if (ctx.db.get('SELECT 1 AS x FROM class_pupils WHERE class_id = ? AND pupil_id = ?', c.id, Number(pid))) ctx.db.run('INSERT INTO assignment_pupils(assignment_id, pupil_id) VALUES (?,?)', id, Number(pid));

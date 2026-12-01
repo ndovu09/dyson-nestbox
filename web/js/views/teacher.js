@@ -7,6 +7,7 @@ import { postCard, addWork, newAnnouncement, safeVideo } from './common.js';
 import { audioRecorder, pickFile, imageToJpeg, progressBar } from '../media.js';
 import { spellingTab } from './spelling.js';
 import { timesTab } from './times.js';
+import { standardsPicker, markbookTab } from './markbook.js';
 import { practiceTab, practiceApps } from './practice.js';
 
 export async function dashboard(main) {
@@ -22,7 +23,7 @@ export async function dashboard(main) {
   })));
 }
 
-const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean);
+const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['markbook', '📒 ' + t('Mark book')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean);
 
 export async function classPage(main, { id, tab = 'approvals' }) {
   const [d, apps] = await Promise.all([get(`/api/classes/${id}`), practiceApps()]);
@@ -56,6 +57,7 @@ export async function classPage(main, { id, tab = 'approvals' }) {
   if (tab === 'tasks') await tasksTab(body, id, d);
   if (tab === 'spelling') await spellingTab(body, id);
   if (tab === 'times') await timesTab(body, id);
+  if (tab === 'markbook') await markbookTab(body, id);
   if (tab === 'practice') await practiceTab(body, id);
   if (tab === 'quizzes') await quizzesTab(body, id);
   if (tab === 'videos') await videosTab(body, id);
@@ -77,7 +79,8 @@ async function tasksTab(body, classId, d) {
   if (!assignments.length) body.append(h('div', { class: 'empty' }, t('No tasks yet.')));
   body.append(assignments.map((a) => h('div', { class: 'card row between' },
     h('div', null, h('strong', null, a.title), h('div', { class: 'small muted' }, a.dueDate ? t('Due {date}', { date: fmtDate(a.dueDate) }) + ' · ' : '', t('{n} of {m} pupils have added work', { n: a.submissions, m: a.pupilIds.length || d.pupils.length }))),
-    h('div', { class: 'row' }, h('a', { class: 'btn ghost small', href: `#/task-edit/${a.id}?class=${classId}` }, t('Edit')),
+    h('div', { class: 'row' }, a.standards?.length ? h('a', { class: 'btn ghost small', href: `#/task-marks/${a.id}?class=${classId}` }, '📏 ', t('Mark standards ({n})', { n: a.standards.length })) : null,
+      h('a', { class: 'btn ghost small', href: `#/task-edit/${a.id}?class=${classId}` }, t('Edit')),
       h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this task? Pupils’ work stays in their nests.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/assignments/${a.id}`); go(`/class/${classId}/tasks?t=${Date.now()}`); } } }, '🗑')))));
 }
 
@@ -108,6 +111,7 @@ export async function taskEdit(main, { id }) {
   const everyone = h('input', { type: 'checkbox', checked: !a?.pupilIds?.length });
   const pick = h('div', { class: 'row wrap' + (a?.pupilIds?.length ? '' : ' hidden') }, cls.pupils.map((p) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', value: p.id, checked: a?.pupilIds?.includes(p.id) }), ' ', p.avatar, ' ', p.name)));
   everyone.addEventListener('change', () => pick.classList.toggle('hidden', everyone.checked));
+  const stdPick = standardsPicker(a?.standards || []);
   const save = h('button', { class: 'btn primary big', type: 'button' }, isNew ? t('Create task') : t('Save task'));
   save.addEventListener('click', busy(save, async () => {
     if (!title.value.trim()) { toast(t('Please add a title.'), 'error'); return; }
@@ -117,6 +121,7 @@ export async function taskEdit(main, { id }) {
       classId: Number(classId), title: title.value, dueDate: due.value || null, linkUrl: link.value || '',
       instructions: Object.fromEntries(Object.entries(ins).map(([l, x]) => [l, x.value])),
       pupilIds: everyone.checked ? [] : [...pick.querySelectorAll('input:checked')].map((x) => Number(x.value)),
+      standards: stdPick.value(),
     };
     if (audio) body.audioFileId = (await upload('instruction_audio', audio, 'instructions')).id;
     if (imageBlob) body.imageFileId = (await upload('instruction_image', imageBlob, 'image.jpg')).id;
@@ -133,6 +138,7 @@ export async function taskEdit(main, { id }) {
       h('div', { class: 'field' }, imgBtn, imgPrev),
       field(t('Due date (optional)'), due),
       field(t('Link to an activity (optional)'), link, t('For example one of the school’s learning websites.')),
+      h('div', { class: 'field' }, h('label', null, '📏 ', t('Curriculum standards (optional)')), h('p', { class: 'small muted' }, t('You can then mark each pupil against them in the mark book.')), stdPick.el),
       h('div', { class: 'field' }, h('label', { class: 'check' }, everyone, ' ', t('Whole class')), pick),
       save));
 }
@@ -289,6 +295,7 @@ export async function pupilPage(main, { id }) {
     h('div', { class: 'row between wrap' }, h('h1', null, name || t('Pupil')),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', type: 'button', onclick: () => { area.replaceChildren(); addWork(area, { pupilId: Number(id), title: t('Add work for this pupil'), onDone: reload }); area.scrollIntoView(); } }, '📷 ', t('Add work for this pupil')),
+        h('a', { class: 'btn ghost', href: `#/report/${id}?class=${classId}` }, '📒 ', t('Report notes')),
         h('button', { class: 'btn ghost', type: 'button', onclick: async () => { await post(`/api/classes/${classId}/pupils/${id}/unlock`); toast(t('Unlocked.')); } }, '🔓 ', t('Unlock sign-in')))),
     area,
     posts.length ? h('div', { class: 'stack' }, posts.map((p) => postCard(p, { staff: true, showPupil: false, onChange: reload }))) : h('div', { class: 'empty' }, t('No work yet.')));

@@ -18,7 +18,7 @@
 |---|---|---|
 | Élèves | Prénom, nom (les autres ne voient que l’initiale), classe, année, un avatar animal choisi dans une liste | Pour que les enseignants et les familles sachent à qui appartient chaque travail |
 | | Images ou code de connexion (enregistrés sous forme brouillée), un code personnel pour la maison | Pour que les élèves se connectent sans adresse e-mail |
-| | Travaux : photos, dessins, enregistrements vocaux, vidéos, textes, fichiers ; retours des enseignants ; réponses et scores des quiz ; entraînement et tests d’orthographe ; entraînement aux tables de multiplication (calculs posés, juste ou faux, temps, scores — pas les réponses tapées) ; progrès dans les applications d’entraînement (par ex. niveau, vitesse et précision de frappe) | C’est l’apprentissage lui-même |
+| | Travaux : photos, dessins, enregistrements vocaux, vidéos, textes, fichiers ; retours des enseignants ; réponses et scores des quiz ; entraînement et tests d’orthographe ; entraînement aux tables de multiplication (calculs posés, juste ou faux, temps, scores — pas les réponses tapées) ; évaluations des enseignants par rapport aux objectifs du programme (pas encore / en progrès / atteint / dépassé) pour chaque tâche ; progrès dans les applications d’entraînement (par ex. niveau, vitesse et précision de frappe) | C’est l’apprentissage lui-même |
 | Parents / tuteurs | Prénom, nom, e-mail, langue, enfants liés, préférences d’e-mail | Pour vous montrer le travail de votre enfant et vous envoyer des nouvelles |
 | Personnel | Prénom, nom, e-mail, rôle, classes | Pour donner au personnel l’accès à ses classes |
 | Tous | Messages et annonces ; un journal d’activité (qui a fait quoi, quand) | Communication ; sécurité et responsabilité |

@@ -100,6 +100,22 @@ function seed(db, files, video, secret) {
     JSON.stringify(en.wordIds.map((wordId, i) => ({ wordId, typed: typed[i], correct: ![1, 3].includes(i) }))));
   db.run("INSERT INTO spelling_attempts(list_id, pupil_id, mode, score, max) VALUES (?,?,'unscramble',7,8), (?,?,'listen',5,8)", en.id, mia, en.id, leo);
 
+  // Curriculum standards on two tasks, with some marks already given.
+  const link = (task, keys) => keys.forEach((k, i) => db.run('INSERT INTO assignment_standards(assignment_id, standard, position) VALUES (?,?,?)', task, k, i));
+  link(a1, ['lu-pe:LB-EO-C2-1', 'lu-pe:LB-EO-C2-2', 'en-nc:COMP-KS1-4']);
+  link(a2, ['en-nc:LANG-KS2-10', 'csta:1A-DA-05']);
+  const mark = (pupil, task, title, key, level) => db.run('INSERT INTO standard_marks(school_id, pupil_id, assignment_id, task_title, standard, level, marked_by) VALUES (?,?,?,?,?,?,?)', sid, pupil, task, title, key, level, teacher);
+  mark(mia, a1, 'Draw your favourite animal', 'lu-pe:LB-EO-C2-1', 2); mark(mia, a1, 'Draw your favourite animal', 'lu-pe:LB-EO-C2-2', 3); mark(mia, a1, 'Draw your favourite animal', 'en-nc:COMP-KS1-4', 2);
+  mark(leo, a1, 'Draw your favourite animal', 'lu-pe:LB-EO-C2-1', 1); mark(leo, a1, 'Draw your favourite animal', 'en-nc:COMP-KS1-4', 2);
+  mark(mia, a2, 'My weekend', 'en-nc:LANG-KS2-10', 2);
+
+  // Progress in the bundled practice apps (summaries only; the apps fill in the rest when used).
+  const prog = (pupil, appId, summary) => db.run('INSERT INTO practice_progress(pupil_id, app, state, summary) VALUES (?,?,?,?)', pupil, appId, 'null', JSON.stringify(summary));
+  prog(mia, 'type', { level: 4, stars: 9, wpm: 14, accuracy: 93, trophies: 3 }); prog(leo, 'type', { level: 2, stars: 4, wpm: 8, accuracy: 85, trophies: 1 });
+  const qz = db.get('SELECT id FROM quizzes WHERE school_id = ? ORDER BY id LIMIT 1', sid);
+  if (qz) db.run("INSERT INTO quiz_attempts(quiz_id, pupil_id, answers, score, max) VALUES (?,?,'[]',5,6), (?,?,'[]',4,6)", qz.id, mia, qz.id, leo);
+  prog(mia, 'luxembourgish', { units: 3, words: 21, feathers: 40, cards: 3 }); prog(zoe, 'luxembourgish', { units: 1, words: 7, feathers: 12, cards: 1 });
+
   // Times tables: the 2, 5 and 10 times tables this week; Mia has played a few games.
   const tt = db.insert('INSERT INTO times_sets(school_id, class_id, author_id, title, tables, division, max_factor, week_of, due_date) VALUES (?,?,?,?,?,?,?,?,?)',
     sid, c1, teacher, '2, 5 and 10 times tables', '[2,5,10]', 0, 10, monday, new Date(Date.parse(monday) + 11 * 86400000).toISOString().slice(0, 10));

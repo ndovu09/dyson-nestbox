@@ -376,3 +376,40 @@ main:has(.app-page) { max-width: none; padding: 0; }
 .tt-swatch { display: inline-flex; width: 22px; height: 22px; border-radius: 5px; align-items: center; justify-content: center; background: var(--cream-2); font-weight: 700; font-size: .8rem; vertical-align: middle; }
 @media (max-width: 600px), (max-height: 800px) { .tt-key { min-height: 52px; font-size: 1.45rem; } .tt-pad { gap: 8px; } .tt-q { font-size: clamp(1.8rem, 8vw, 2.6rem); } .tt-box { gap: 8px; padding: 4px 0; } .tt-stage { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .tt-good, .tt-bad, .tt-rankup { animation: none; } .tt-runner, .tt-timer-fill { transition: none; } }
+
+/* Curriculum standards, mark book and report notes */
+.lv-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 10px; font-size: .82rem; font-weight: 700; white-space: nowrap; background: var(--cream-2); }
+.lv-ny, .lv-select.lv-ny { background: #F6C6C1; color: #7A1A12; }
+.lv-wt, .lv-select.lv-wt { background: #FBE3A6; color: #5E4100; }
+.lv-met, .lv-select.lv-met { background: #BFE3C1; color: #1A5220; }
+.lv-ex, .lv-select.lv-ex { background: #6FBF73; color: #0B3010; }
+.lv-legend { display: flex; flex-wrap: wrap; gap: 14px; }
+.lv-select { font: inherit; font-size: .9rem; padding: 4px 6px; border-radius: 8px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); min-width: 9.5em; }
+.mark-grid th, .mark-grid td { vertical-align: middle; }
+.mark-grid thead th { font-size: .85rem; white-space: nowrap; }
+.btn.tiny { font-size: .75rem; padding: 2px 8px; min-height: 0; margin-top: 4px; }
+.std-legend { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; }
+.std-chip { max-width: 100%; display: inline-flex; gap: 6px; align-items: center; }
+.std-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 32ch; }
+.std-results { max-height: 50vh; overflow: auto; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
+.std-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px; border-radius: 8px; cursor: pointer; }
+.std-row:hover { background: var(--cream); }
+.std-row input { margin-top: 4px; }
+.markbook th, .markbook td { white-space: nowrap; }
+.markbook .mb-task { text-align: center; border-left: 2px solid var(--line); white-space: normal; min-width: 8em; }
+.markbook .mb-std { font-size: .75rem; color: var(--muted); text-align: center; }
+.markbook .mb-cell { text-align: center; }
+.markbook tbody th { position: sticky; left: 0; background: var(--paper); z-index: 1; }
+.report-count { margin-right: 12px; }
+.report-list li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.report-dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; }
+.report-dl dt { font-weight: 700; }
+.report-dl dd { margin: 0; }
+.report-text { width: 100%; font: inherit; font-size: .9rem; }
+@media (max-width: 600px) { .report-dl { grid-template-columns: 1fr; } .report-dl dd { margin-bottom: 8px; } }
+@media print {
+  header.top, .demo-banner, footer, .no-print, nav.tabs { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+  main { max-width: none; padding: 0; }
+}

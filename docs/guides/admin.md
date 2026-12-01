@@ -61,6 +61,10 @@ The typing game and *Moien, Hong!* (Luxembourgish) are included and appear for e
 
 **Admin → Classes** to create classes, add staff and choose how pupils sign in: 3 pictures (default), 4-number PIN, or no password (only for the youngest pupils on school-owned devices). Teachers can then print sign-in cards from their class page.
 
+## 4a. Curriculum frameworks
+
+**School admin → Curriculum** lists the frameworks teachers can link to tasks: the Luxembourg *plan d'études* (Luxembourgish descriptors), the National Curriculum in England (computing, times tables, languages) and the CSTA computer science standards. Untick any your school does not use. To add the **ISTE Standards**, the full *plan d'études* or your own goals, import a CSV file — see the [curriculum guide](curriculum.md).
+
 ## 5. Concerns (safeguarding)
 
 When a pupil’s work or a message worries someone, they use **Report a concern**. The report goes to the safeguarding leads by email and appears under **Concerns**. Mark it dealt with when done. Closed concerns are deleted after 90 days — record anything that must be kept in the school’s own safeguarding system. In an emergency, call 112.

@@ -8,11 +8,11 @@ import { qrSvg } from '../qr.js';
 const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: t('Support staff'), specialist: t('Specialist teacher'), parent: t('Parent'), pupil: t('Pupil') });
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
-function adminNav(active) {
-  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
+export function adminNav(active) {
+  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
 }
-function needs2fa(main, e) {
+export function needs2fa(main, e) {
   if (e.code !== 'two_factor_required') throw e;
   main.append(h('div', { class: 'card stack' }, h('h2', null, '🔐 ', t('Turn on two-step sign-in first')),
     h('p', null, t('Admins can see everyone’s data, so their accounts must be protected with a code from an authenticator app.')),

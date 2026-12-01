@@ -2,6 +2,19 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] – 2026-12-01
+
+### Added
+- **Curriculum standards**: link standards to tasks from three built-in frameworks — Luxembourg *plan d'études* (Luxembourgish descriptors), National Curriculum in England (computing KS1–2, times-table facts Y2–4, languages KS2) and CSTA K–12 CS Standards levels 1A–1B — written as short summaries in EN/FR/DE/LB. Admins switch frameworks on or off and import others as CSV (for example ISTE under the school's own licence, the full plan d'études, or the school's own goals).
+- **Marking grid** per task with a 4-step scale (Not yet, Working towards, Met, Exceeding), saved instantly, with "Empty → Met" for a whole column.
+- **Mark book** tab: marks by task and standard, plus quizzes, spelling, times tables (rank, speed, tables known well), typing and Luxembourgish progress; download as CSV.
+- **Report notes** per pupil: standards with latest level and evidence, all practice results, copy as text or print.
+- Hatch pack includes the pupil's learning goals; transparency page lists the new data.
+- Docs: [curriculum guide](docs/guides/curriculum.md). Demo: standards on two tasks, with marks and practice progress.
+
+### Data protection
+- New data: teachers' marks against curriculum standards (level, task, date). Not shown to pupils or parents in the app; included in the Hatch pack; kept and deleted like other pupil work.
+
 ## [0.4.0] – 2026-12-01
 
 ### Added

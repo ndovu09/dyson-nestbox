@@ -172,6 +172,41 @@ CREATE INDEX IF NOT EXISTS spelling_attempts_pupil ON spelling_attempts(pupil_id
 
 -- Times tables: teacher assignments and pupils' practice. Only the facts asked, whether they
 -- were right and how long they took are kept (not what was typed).
+-- Curriculum standards: links from tasks, and the teacher's mark for each pupil (0 not yet,
+-- 1 working towards, 2 met, 3 exceeding). Built-in frameworks live in server/standards/;
+-- frameworks a school imports (for example the ISTE Standards) are stored here.
+CREATE TABLE IF NOT EXISTS custom_standards (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  framework TEXT NOT NULL,
+  framework_name TEXT NOT NULL,
+  code TEXT NOT NULL,
+  strand TEXT NOT NULL DEFAULT '',
+  band TEXT NOT NULL DEFAULT '',
+  text TEXT NOT NULL,
+  position INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (school_id, framework, code)
+);
+CREATE TABLE IF NOT EXISTS assignment_standards (
+  assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
+  standard TEXT NOT NULL,
+  position INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (assignment_id, standard)
+);
+CREATE TABLE IF NOT EXISTS standard_marks (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  assignment_id INTEGER REFERENCES assignments(id) ON DELETE SET NULL,
+  task_title TEXT NOT NULL DEFAULT '',
+  standard TEXT NOT NULL,
+  level INTEGER NOT NULL CHECK (level BETWEEN 0 AND 3),
+  marked_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  marked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS standard_marks_one ON standard_marks(pupil_id, assignment_id, standard);
+CREATE INDEX IF NOT EXISTS standard_marks_pupil ON standard_marks(pupil_id, marked_at);
+
 CREATE TABLE IF NOT EXISTS times_sets (
   id INTEGER PRIMARY KEY,
   school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
@@ -404,6 +439,7 @@ export const STORES = [
   { item: 'feedback', fields: ['text', 'voice', 'stickers'], why: 'feedback_why', kept: 'kept_until_pack_expiry' },
   { item: 'quiz_results', fields: ['answers', 'score'], why: 'quiz_why', kept: 'kept_until_pack_expiry' },
   { item: 'spelling_results', fields: ['typed words', 'score', 'games played'], why: 'spelling_why', kept: 'kept_until_pack_expiry' },
+  { item: 'learning_goals', fields: ['curriculum standard', 'level reached', 'task', 'date'], why: 'goals_why', kept: 'kept_until_pack_expiry' },
   { item: 'times_results', fields: ['facts practised', 'right or wrong', 'time taken', 'scores'], why: 'times_why', kept: 'kept_until_pack_expiry' },
   { item: 'practice_progress', fields: ['level', 'scores', 'badges'], why: 'practice_why', kept: 'kept_until_pack_expiry' },
   { item: 'pupil_sign_in', fields: ['picture_password (hashed)', 'pin (hashed)', 'home_code'], why: 'sign_in_why', kept: 'kept_with_pupil' },
@@ -424,6 +460,7 @@ function clean(params) {
 const ADDED_COLUMNS = [
   ['schools', 'theme', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: school colours (JSON)
   ['schools', 'logo', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: logo version stamp
+  ['schools', 'standards_off', "TEXT NOT NULL DEFAULT '[]'"], // 0.5.0: curriculum frameworks switched off
 ];
 
 function migrate(raw) {

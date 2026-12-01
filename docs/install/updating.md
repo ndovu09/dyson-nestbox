@@ -21,8 +21,9 @@ sudo apt install -y git
 cd /opt
 sudo mv dyson-nestbox dyson-nestbox-old
 sudo git clone https://codeberg.org/ndovu09/dyson-nestbox.git
-sudo /opt/dyson-nestbox/deploy/update.sh      # moves to the newest release and restarts
 sudo cp /opt/dyson-nestbox/deploy/nestbox.service /etc/systemd/system/ && sudo systemctl daemon-reload
+sudo systemctl restart nestbox                 # the old version keeps running until you restart
+curl -s http://127.0.0.1:8080/api/health       # shows the version now running (use your PORT)
 # when everything works:
 sudo rm -rf /opt/dyson-nestbox-old
 ```

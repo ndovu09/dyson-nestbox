@@ -20,6 +20,7 @@ import * as brandingRoutes from './routes/branding.js';
 import * as spellingRoutes from './routes/spelling.js';
 import * as practiceRoutes from './routes/practice.js';
 import * as timesRoutes from './routes/times.js';
+import * as standardsRoutes from './routes/standards.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const WEB_ROOT = path.resolve(here, '..', 'web');
@@ -94,7 +95,7 @@ export function createApp(cfg, deps = {}) {
     ctx.school = user.school_id ? app.db.get('SELECT * FROM schools WHERE id = ?', user.school_id) : null;
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes]) mod.register(app.router, app);
 
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');
 

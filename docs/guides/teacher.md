@@ -42,6 +42,12 @@ On any piece of work: write a comment, record a voice note, and/or add a sticker
 
 Pupils practise with four games — **Look, cover, write, check**, **Listen and spell**, **Unscramble** and **Missing letters** — then take **the test**, which is marked on the server. Spell-check and autocorrect are switched off in the answer boxes. **Results** shows how many games each pupil played, their best and latest test (with their exact answers) and the **hardest words** for the class. Families see the words under “Spelling words to practise at home”.
 
+## Curriculum standards and the mark book (📒 Mark book tab)
+
+When you create or edit a task, press **＋ Add curriculum standards** to link standards from the Luxembourg *plan d'études*, the National Curriculum in England or the CSTA computer science standards (or any framework your admin imported, such as ISTE). On the **Tasks** tab, **📏 Mark standards** opens a grid: choose **Not yet**, **Working towards**, **Met** or **Exceeding** for each pupil; it saves straight away, and **Empty → Met** fills a whole column.
+
+The **📒 Mark book** tab shows every pupil's marks by task, and a second view with quizzes, spelling, times tables, typing and Luxembourgish progress. Download it as a spreadsheet, or tap a name for **report notes** you can copy into a report or print. Details: [curriculum guide](curriculum.md).
+
 ## Times tables (✖️ Times tables tab)
 
 1. **Set times tables**: tap the tables to practise (1 to 12, as many as you like), tick **Include division facts** if you want questions like 56 ÷ 7, and choose whether to go up to × 10 or × 12. The title fills itself in; change it if you like.
