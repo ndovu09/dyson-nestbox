@@ -9,6 +9,7 @@ import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
 import { refreshOutbox, outboxBeforeSignOut } from '../outbox.js';
 import { notificationsCard } from '../appnotify.js';
+import { androidCard } from './android.js';
 import { qrSvg } from '../qr.js';
 import { refreshMe } from './public.js';
 import { markedPicture, markUp, markFeedback } from '../annotate.js';
@@ -449,7 +450,7 @@ export async function settings(main) {
   }, { pupil: me.role === 'pupil' });
   main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
     h('div', { class: 'card stack' }, h('h2', null, t('Reading and seeing')), h('p', { class: 'small muted' }, t('Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
-    notificationsCard() || '');
+    notificationsCard() || '', androidCard() || '');
   if (me.role !== 'pupil') {
     const digest = h('select', null, [['instant', t('Straight away')], ['daily', t('Once a day')], ['weekly', t('Once a week (Friday)')], ['none', t('Never')]].map(([v, l]) => h('option', { value: v, selected: v === me.digest }, l)));
     digest.addEventListener('change', async () => { await api('PUT', '/api/me', { digest: digest.value }); toast(t('Saved.')); });

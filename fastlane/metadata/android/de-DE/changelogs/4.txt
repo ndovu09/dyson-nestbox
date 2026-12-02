@@ -1,0 +1,1 @@
+Zielt auf Android 16 (nötig für Google Play). Gleiche Funktionen wie 1.1.1: Benachrichtigungen ohne Google, Video im Vollbild, offline gespeicherte Arbeiten werden automatisch gesendet.

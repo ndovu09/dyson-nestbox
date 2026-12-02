@@ -25,6 +25,7 @@ import { installAppSpeech } from './app-speech.js';
 
 if (inApp) installAppSpeech(); // device voices for read-aloud inside the Android app
 import * as guide from './views/guide.js';
+import * as android from './views/android.js';
 import { applyAccess, startBreakReminder, stopBreakReminder } from './access.js';
 import { stopSpeaking } from './speak.js';
 
@@ -43,6 +44,7 @@ route('/login', pub.landing);
 route('/setup', pub.setup);
 route('/privacy', pub.privacy);
 route('/guide/:kind', guide.guidePage);
+route('/android', android.androidPage);
 route('/c/:token', pub.classCode);
 route('/h/:code', pub.homeCode);
 route('/magic/:token', pub.magic);
@@ -196,6 +198,7 @@ function frame() {
     !r && /^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/guide/pupil' }, t('Pip’s guide for pupils')), ' · ']
       : r === 'parent' || !r ? [h('a', { href: '#/guide/parent' }, t('Pip’s guide for parents')), ' · '] : null,
     h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox works')), ' · ',
+    android.androidLinks() && !/^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/android' }, '📱 ', t('Android app')), ' · '] : null,
     h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
     source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2',
     // A quiet link to support the project, only on the public pages (never for pupils or inside the app).
@@ -218,7 +221,7 @@ setRenderer(async (handler, params) => {
   if (!handler) { main.append(h('div', { class: 'empty' }, t('Page not found.'), ' ', h('a', { href: '#/' }, t('Home')))); return; }
   // Parents answer the school's questions first (1.2.0); settings, help and the privacy page stay open.
   const todo = state.me?.user?.role === 'parent' ? state.me.consentNeeded || [] : [];
-  if (todo.length && !/^\/(consent|settings|privacy|guide)/.test(currentPath())) return go(`/consent/${todo[0]}`);
+  if (todo.length && !/^\/(consent|settings|privacy|guide|android)/.test(currentPath())) return go(`/consent/${todo[0]}`);
   // In the Android app, pages built for a big screen and a keyboard (building tasks and quizzes, the library,
   // exports, report notes, sign-in cards to print, school admin) offer to open in the browser instead (1.3.0).
   if (inApp && WEB_FIRST.some((re) => re.test(currentPath())) && !appStayHere.has(currentPath().split('?')[0])) {

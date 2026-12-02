@@ -2,9 +2,15 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.5.0] – 2026-12-02
+
+### Added
+- **“Android app” page** (`#/android`) for families and staff, in all four languages: install the official app with automatic updates through **Obtainium** (one tap: the link includes the release filters and the signing-key check) or download the APK from Codeberg, then connect it to the school. Linked from the sign-in page, Settings and the page footer; not shown to pupils or inside the app. New settings `ANDROID_APP_OBTAINIUM_URL` and `ANDROID_APP_DOWNLOAD_URL` (empty hides the page). Parent guides and READMEs explain it.
+- **Ready for Google Play:** Android app **1.1.2** (versionCode 4) targets Android 16 (API 36), as Play requires for new apps; `release.sh` also builds the `.aab` for Play; a 1024 × 500 feature graphic; a privacy policy for the app in four languages (`docs/legal/android-app-privacy.md`); and a step-by-step Play guide with every form answer (`docs/developers/google-play.md`).
 
 ### Changed
+- The app no longer lists the foreground-service permission (WorkManager added it; the half-hourly check never needs it).
+- `android/release.sh` ignores an old Java (before 17) in `JAVA_HOME` and looks for Android Studio's own.
 - **Android app build tools updated by Android Studio:** Android Gradle Plugin 9.5.3, Kotlin 2.2.10, Gradle 9.6.0, Java 21. No change to the app's code or behaviour. The Codeberg workflow now uses Java 21, and `.gitignore` keeps release bundles, mapping files and Kotlin caches out of git.
 - **Ready for F-Droid:** Android app 1.1.1 (versionCode 3) builds reproducibly (no git details or baseline profiles in the APK, no downloaded Java), `android/release.sh` builds and checks a signed release, F-Droid store texts and change notes in all four languages are in `fastlane/metadata/android/`, and the F-Droid recipe is in `android/fdroid/`.
 - The developer docs list the app's official signing certificate fingerprint and every permission the built app asks for.

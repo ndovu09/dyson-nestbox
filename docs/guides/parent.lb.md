@@ -18,6 +18,15 @@ Passwuert vergiess? Wielt op der Umeldesäit **Schéckt mer amplaz e Login-Link 
 
 De Pip, d’Wuechtel, weist Iech Dyson Nestbox an engem Video vun 2½ Minutten, op Englesch, Franséisch, Däitsch oder Lëtzebuergesch: maacht **Dem Pip säi Guide fir d’Elteren** op der Umeldsäit oder ënnen op all Säit op. Et gëtt och e Guide fir Äert Kand. D’Videoe kommen vum Server vun der Schoul an hu keen Toun – d’Texter stinn um Bild an drënner.
 
+## D’Android-App
+
+Op engem Android-Telefon oder -Tablet kënnt Dir amplaz vum Browser d’**Dyson-Nestbox-App** benotzen. Si weist den Numm an de Logo vun der Schoul, kann Iech Bescheed soen, wann et eppes Neies gëtt (ouni Google), a schéckt offline gespäichert Aarbechten, soubal d’Verbindung erëm do ass. Wielt **📱 Android-App** ënnen op all Säit, oder **Android-App kréien** op der Umeldesäit oder an den Astellungen.
+
+- **Mat automateschen Updates (recommandéiert):** tippt op **Dyson Nestbox mat Obtainium kréien**. Obtainium ass eng fräi, gratis App, déi d’App aktuell hält an just Updates unhëlt, déi vun Dyson Nestbox ënnerschriwwe sinn.
+- **Oder lued de Fichier** vun der Codeberg-Säit vum Projet erof (ouni automatesch Updates).
+
+Beim éischten Opmaache scannt Dir de QR-Code aus dem Bréif vun der Schoul oder gitt d’Webadress vun der Schoul an, an da mellt Dir Iech wéi gewinnt un. Op engem iPhone oder iPad maacht d’Websäit a Safari op a wielt **Deelen → Zum Home-Bildschierm**.
+
 ## Är Choixen
 
 Wann Dir Iech fir d’éischt umellt, freet Dyson Nestbox fir all Kand, **mat wat Dir d’Accord sidd**: d’Notzung vun Dyson Nestbox fir d’Schoularbecht, Fotoen a Videoen, op deenen ee Äert Kand gesäit, Opname vun der Stëmm vun Ärem Kand, an ob aner Familljen aus der Klass Fotoe vun Ärem Kand gesinn däerfen (z. B. Gruppenaarbecht). Äntwert op all Fro mat Jo oder Nee; **keng Äntwert zielt als Nee**. Dir kënnt Är Äntwerten all Moment mat **🛡️ Choix fir {Kand}** op der Säit vun Ärem Kand änneren – Nee soen ass esou einfach wéi Jo soen an huet keng Konsequenze fir Äert Kand an der Schoul.

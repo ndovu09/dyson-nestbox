@@ -16,6 +16,15 @@ Mot de passe oublié ? Sur la page de connexion, choisissez **M’envoyer plutô
 
 Pip la caille vous fait visiter Dyson Nestbox dans une vidéo de 2 minutes et demie, en anglais, français, allemand ou luxembourgeois : ouvrez **Le guide de Pip pour les parents** sur la page de connexion ou en bas de chaque page. Il y a aussi un guide pour votre enfant. Les vidéos viennent du serveur de l’école et n’ont pas de son – les textes sont à l’écran et écrits en dessous.
 
+## L’application Android
+
+Sur un téléphone ou une tablette Android, vous pouvez utiliser l’**application Dyson Nestbox** au lieu du navigateur. Elle affiche le nom et le logo de l’école, peut vous prévenir quand il y a du nouveau (sans Google) et envoie les travaux enregistrés hors ligne dès que la connexion revient. Choisissez **📱 Application Android** en bas de chaque page, ou **Obtenir l’application Android** sur la page de connexion ou dans les Paramètres.
+
+- **Avec mises à jour automatiques (recommandé) :** touchez **Obtenir Dyson Nestbox avec Obtainium**. Obtainium est une application libre et gratuite qui tient l’application à jour et n’accepte que des mises à jour signées par Dyson Nestbox.
+- **Ou téléchargez le fichier** depuis la page Codeberg du projet (sans mises à jour automatiques).
+
+À la première ouverture, scannez le code QR de la lettre de l’école ou saisissez l’adresse web de l’école, puis connectez-vous comme d’habitude. Sur iPhone ou iPad, ouvrez le site dans Safari et choisissez **Partager → Sur l’écran d’accueil**.
+
 ## Vos choix
 
 À la première connexion, Dyson Nestbox vous demande **ce que vous acceptez** pour chaque enfant : l’utilisation de Dyson Nestbox pour le travail scolaire, les photos et vidéos où l’on voit votre enfant, les enregistrements de sa voix, et si d’autres familles de la classe peuvent voir des photos de votre enfant (par ex. un travail de groupe). Répondez à chaque question par Oui ou Non ; **sans réponse, c’est non**. Vous pouvez changer vos réponses à tout moment avec **🛡️ Choix pour {enfant}** sur la page de votre enfant – dire non est aussi simple que dire oui et n’a aucun effet sur votre enfant à l’école.

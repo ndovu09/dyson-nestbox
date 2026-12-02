@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace = "fr.dysonnestbox.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "fr.dysonnestbox.app"
         minSdk = 26          // Android 8.0 – most school and family tablets still in use
-        targetSdk = 35
-        versionCode = 3
-        versionName = "1.1.1"
+        targetSdk = 36          // Android 16: required by Google Play for new apps from 31 August 2026
+        versionCode = 4
+        versionName = "1.1.2"
         // The server the app connects to until the user picks another one.
         buildConfigField("String", "DEFAULT_SERVER", "\"https://dyson-nestbox.fr\"")
         // The app understands servers that publish apiVersion 1 in /.well-known/dyson-nestbox.json.

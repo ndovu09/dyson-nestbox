@@ -30,6 +30,7 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `SMTP_USER`, `SMTP_PASS` | – | Sign-in for the mail server. AUTH PLAIN is used when offered, otherwise AUTH LOGIN (Microsoft 365). |
 | `ANDROID_CERT_SHA256` | (empty) | Fingerprint(s) of the Android app's signing key, comma separated. When set, `/.well-known/assetlinks.json` lets links to this server open in the Dyson Nestbox app. `ANDROID_PACKAGE` changes the package name (default `fr.dysonnestbox.app`). |
 | `DONATE_URL` | the project’s PayPal page | The “Support this project” link: a quiet link at the bottom of the sign-in page and a card on the admin overview. Never shown to pupils. It is a plain link – no PayPal code is loaded. Set `DONATE_URL=` (empty) to hide it, or your own https address. |
+| `ANDROID_APP_OBTAINIUM_URL`, `ANDROID_APP_DOWNLOAD_URL` | the official app (Obtainium link and Codeberg releases) | The **📱 Android app** page (`#/android`), linked from the sign-in page, Settings and the page footer – never for pupils or inside the app. Set your own https addresses if you publish your own build, or set both empty to hide the page. |
 | `MAIL_FROM` | `Dyson Nestbox <no-reply@host>` | Sender address. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Enables “Sign in with Google” for staff. See [staff sign-in](../admin/staff-sign-in.md). |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | – | Enables “Sign in with Microsoft” for staff. |

@@ -32,6 +32,8 @@ Dyson Nestbox ass eng gratis Alternativ zu kommerziellen Klassen-Portfolio-Apps,
 
 Ausserdeem: eng **PWA**, déi een installéiere kann (Chromebook, iPad, Android, Computer), Umeldung fir d’Personal mat Google Workspace oder Microsoft 365 (just fir d’Domain vun der Schoul), Login-Linken per E-Mail, Optioune fir d’Accessibilitéit an eng ëffentlech Säit **„Wat Dyson Nestbox späichert“**, déi direkt aus dem Code gemaach gëtt.
 
+**Android-App:** Famillen a Personal installéieren déi offiziell App iwwer d’Säit **📱 Android-App** vun all Installatioun – mat automateschen Updates iwwer [Obtainium](https://github.com/ImranR98/Obtainium) oder als APK aus de [Codeberg-Versiounen](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Ouni Google-Servicer.
+
 ## Demo
 
 All Installatioun huet eng Demo (ausser mat `DEMO_ENABLED=false`). Wielt op der Umeldesäit **Enseignant**, **Elterendeel**, **Kand** oder **Administratioun**. Jidder Visiteur kritt seng eege Demo-Schoul am Späicher: näischt gëtt gespäichert, an no 30 Minutten ouni Aktivitéit ass alles ewech. D’Biller vum Demo-Kand sinn 🐔 🐮 🐶.

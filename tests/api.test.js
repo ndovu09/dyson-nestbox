@@ -655,6 +655,9 @@ test('admins can set school colours and a logo; everyone sees them; metadata is 
 
   const pub = await new Client().get('/api/public/school');
   assert.equal(pub.data.school.theme.primary, '#1F5F8B');
+  // The Android app page's links (1.5.0): the official Obtainium link with the signing-key check, and the Codeberg releases.
+  assert.match(pub.data.androidApp.obtainiumUrl, /^https:\/\/apps\.obtainium\.imranr\.dev\/redirect\?r=obtainium:\/\/app\/.*d02ed66a22d3d5f1/);
+  assert.match(pub.data.androidApp.downloadUrl, /^https:\/\/codeberg\.org\//);
   assert.equal(pub.data.school.logoUrl, up.data.logoUrl);
   const img = await new Client().get(up.data.logoUrl);
   assert.equal(img.status, 200);

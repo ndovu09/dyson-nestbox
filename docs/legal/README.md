@@ -16,6 +16,7 @@
 | Document | Purpose | GDPR |
 |---|---|---|
 | [Privacy notice](privacy-notice.md) ([FR](privacy-notice.fr.md), [DE](privacy-notice.de.md), [LB](privacy-notice.lb.md)) | Tell families and staff what happens to their data | Art. 12–14 |
+| [Android app privacy policy](android-app-privacy.md) | The app's own policy for Google Play and other app stores (EN, FR, DE, LB): the app sends data only to the school's server | Art. 12–13 |
 | [Record of processing](record-of-processing.md) | The school’s internal record | Art. 30 |
 | [DPIA](dpia.md) | Data protection impact assessment — recommended because the data concerns children | Art. 35 |
 | [Processor agreement](processor-agreement.md) | Contract between the school and whoever hosts it | Art. 28 |

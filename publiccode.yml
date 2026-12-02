@@ -5,8 +5,8 @@ publiccodeYmlVersion: "0.4"
 name: Dyson Nestbox
 url: "https://codeberg.org/ndovu09/dyson-nestbox"
 landingURL: "https://dyson-nestbox.fr"
-softwareVersion: "1.2.4"
-releaseDate: "2026-12-01"
+softwareVersion: "1.5.0"
+releaseDate: "2026-12-02"
 logo: web/icons/logo.svg
 platforms:
   - web
@@ -113,7 +113,7 @@ maintenance:
   type: community
   contacts:
     - name: James Dyson
-      email: "[your-public-contact-email]"
+      email: "j.dyson@orange.fr"
 
 localisation:
   localisationReady: true

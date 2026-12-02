@@ -63,7 +63,7 @@ Schools that manage tablets with Android Enterprise (MDM) can push these setting
 - No analytics, no advertising ID, no crash reporter, no Google Play Services. The only libraries are AndroidX, Jetpack Compose, Coil (logos) and ZXing (QR codes).
 - The app talks only to the school's server, plus a browser tab when someone opens another website.
 - Sign-in cookies stay in the app's private storage. They are excluded from cloud backup and device transfer, and are cleared on shared tablets.
-- Permissions: camera and microphone, asked only when first needed; notifications, asked only when someone turns them on. There is no location, contacts or storage-wide access. The full list in the built app is: internet, network state, camera, microphone (record audio, audio settings), notifications, and three added by Android's WorkManager for the half-hourly check (keep the phone awake briefly, restart the check after a reboot, run it in the background).
+- Permissions: camera and microphone, asked only when first needed; notifications, asked only when someone turns them on. There is no location, contacts or storage-wide access. The full list in the built app is: internet, network state, camera, microphone (record audio, audio settings), notifications, and two added by Android's WorkManager for the half-hourly check (keep the phone awake briefly, restart the check after a reboot). From app 1.1.2 the foreground-service permission WorkManager would add is removed: the check never needs it.
 - Photos and videos taken for a post go to the app's private cache and are only uploaded when the pupil sends them.
 - Read-aloud uses the device's own voices: no text leaves the tablet.
 
@@ -89,7 +89,8 @@ You need a current **Android Studio** (2026 or newer). It installs the Android S
 
 ## Publishing
 
-- **Direct APK:** attach the signed APK to a Codeberg release; schools can install it with their MDM.
+- **Direct APK and Obtainium (what we use now):** every app release is a Codeberg release for the tag `app-v<version>`, **titled `Android app <version>`**, with `dyson-nestbox-app-<version>.apk` from `release.sh` attached (not renamed, not a pre-release). Schools can also install that APK with their MDM.
+  Families use the website's **📱 Android app** page (`#/android`). Its main button is an Obtainium link that fills in everything: the source (this repository), the release-title filter `Android app` (so server releases are ignored), the APK filter `dyson-nestbox-app`, and the signing-certificate check, so Obtainium refuses any APK not signed with our key. The link is the default for `ANDROID_APP_OBTAINIUM_URL` in `server/config.js`; if the title or file naming ever changes, make a new link in Obtainium (app → share → *Share app configuration as HTML link*) and update it there.
 - **F-Droid (reproducible builds):** F-Droid builds the app itself from this repository and checks that its build is identical to the APK we publish. If it is, F-Droid ships *our* signed APK, so the F-Droid and Codeberg versions can update each other.
   1. Change `versionCode` and `versionName` in `android/app/build.gradle.kts`, add `fastlane/metadata/android/*/changelogs/<versionCode>.txt` (four languages), commit and push.
   2. Tag the commit `app-v<versionName>` (for example `app-v1.1.1`) and push the tag. App tags are separate from the server's `vX.Y.Z` tags.
@@ -97,7 +98,7 @@ You need a current **Android Studio** (2026 or newer). It installs the Android S
   4. Make a Codeberg release for the `app-v…` tag and attach `android/dist/dyson-nestbox-app-<version>.apk` **without renaming it**: F-Droid downloads it from `releases/download/app-v%v/dyson-nestbox-app-%v.apk`.
   
   F-Droid's recipe is kept in `android/fdroid/fr.dysonnestbox.app.yml` (the copy that counts is in the `fdroiddata` repository). The store texts, icon, screenshots and change notes come from `fastlane/metadata/android/` in all four languages. To keep builds reproducible, release builds leave out git details (`vcsInfo`) and baseline profiles, and Gradle uses whatever Java is installed rather than downloading one.
-- **Google Play:** one-off $25 developer account. Fill in the data-safety form as above, choose the Families programme, add a privacy policy link (the server's `/#/privacy` page or the privacy notice).
+- **Google Play:** step-by-step in [Publishing on Google Play](google-play.md) – create-app form, using our own signing key, store listing and graphics, data safety, target audience and the closed test.
 
 ## Official signing certificate
 

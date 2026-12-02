@@ -1,0 +1,1 @@
+Cible Android 16 (nécessaire pour Google Play). Mêmes fonctions que la 1.1.1 : notifications sans Google, vidéo en plein écran, travaux hors ligne envoyés automatiquement.

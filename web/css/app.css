@@ -670,3 +670,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 /* Outbox and phone notifications (1.4.0) */
 .outbox-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 0; border-radius: 0; }
 .notify-suggest { align-items: center; gap: 10px; }
+
+/* Android app page (1.5.0) */
+code.break { word-break: break-all; }
+.android-card h2 { margin: 0; }

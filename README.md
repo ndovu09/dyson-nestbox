@@ -43,6 +43,8 @@ Dyson Nestbox is a free alternative to commercial class-portfolio apps, built fo
 
 Also included: your school’s own **logo and colours** (with automatic readable text), a **Help** link to the guides, an installable **PWA** (works on Chromebooks, iPads, Android and desktop), Google Workspace and Microsoft 365 sign-in for staff (restricted to the school’s domain or tenant), email sign-in links, accessibility options (easier-to-read font, higher contrast), and a public **“What Dyson Nestbox stores”** page generated from the code itself.
 
+**Android app:** families and staff can install the official app from the **📱 Android app** page of any installation – with automatic updates through [Obtainium](https://github.com/ImranR98/Obtainium) or as an APK from the [Codeberg releases](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). No Google services; see [the Android app docs](docs/developers/android-app.md).
+
 ## Try the demo
 
 Every installation includes a demo, unless `DEMO_ENABLED=false`. On the sign-in page, choose **Teacher**, **Parent**, **Pupil** or **Admin**. Each visitor gets their own demo school in memory. Nothing is written to the database or disk, and it disappears after 30 minutes of inactivity.
@@ -138,7 +140,7 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability, and [docs/security/](d
 | **Integrations** | [iSAMS](docs/admin/isams.md) · [OneRoster and CSV](docs/admin/import.md) · [Google and Microsoft sign-in](docs/admin/staff-sign-in.md) |
 | **Legal (EU / Luxembourg)** | [Overview](docs/legal/README.md) · [Privacy notice](docs/legal/privacy-notice.md) ([FR](docs/legal/privacy-notice.fr.md), [DE](docs/legal/privacy-notice.de.md), [LB](docs/legal/privacy-notice.lb.md)) · [Record of processing](docs/legal/record-of-processing.md) · [DPIA](docs/legal/dpia.md) · [Article 28 agreement](docs/legal/processor-agreement.md) · [Retention](docs/legal/retention.md) · [Breach procedure](docs/legal/breach-procedure.md) · [Image consent](docs/legal/image-consent.md) |
 | **Security** | [Threat model](docs/security/threat-model.md) · [Hardening](docs/security/hardening.md) |
-| **Developers** | [Architecture](docs/developers/architecture.md) · [Practice apps](docs/developers/practice-apps.md) · [API](docs/developers/api.md) · [Making changes and releases](docs/developers/releasing.md) · [Translating](docs/developers/translating.md) · [Android app](docs/developers/android-app.md) |
+| **Developers** | [Architecture](docs/developers/architecture.md) · [Practice apps](docs/developers/practice-apps.md) · [API](docs/developers/api.md) · [Making changes and releases](docs/developers/releasing.md) · [Translating](docs/developers/translating.md) · [Android app](docs/developers/android-app.md) · [Google Play](docs/developers/google-play.md) |
 
 ## Status and known limitations
 

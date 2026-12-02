@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, LANGS, setLang, query } from '../core.js';
 import { guideLink } from './guide.js';
+import { androidCard } from './android.js';
 
 export async function refreshMe() {
   const r = await get('/api/me');
@@ -120,6 +121,7 @@ export async function landing(main) {
           h('h2', null, h('img', { src: '/guides/pip.svg', alt: '', class: 'pip-icon big', width: 44, height: 51 }), ' ', t('Watch Pip’s guide')),
           h('p', null, t('Pip the quail shows you how Dyson Nestbox works and how it keeps children’s data safe – in English, French, German and Luxembourgish.')),
           h('div', { class: 'row wrap' }, guideLink('pupil'), guideLink('parent'))),
+        androidCard(),
         info.demo ? h('div', { class: 'card stack' },
           h('h2', null, t('Try the demo')),
           h('p', null, t('See Dyson Nestbox as a teacher, parent, pupil or admin. Nothing you do in the demo is saved.')),

@@ -30,6 +30,8 @@ Dyson Nestbox ist eine kostenlose Alternative zu kommerziellen Klassen-Portfolio
 
 Außerdem: installierbare **PWA** (Chromebook, iPad, Android, Desktop), Anmeldung für Personal mit Google Workspace oder Microsoft 365 (auf die Domain der Schule beschränkt), Anmeldelinks per E-Mail, Barrierefreiheitsoptionen und eine öffentliche Seite **„Was Dyson Nestbox speichert“**, die direkt aus dem Code erzeugt wird.
 
+**Android-App:** Familien und Personal installieren die offizielle App über die Seite **📱 Android-App** jeder Installation – mit automatischen Updates über [Obtainium](https://github.com/ImranR98/Obtainium) oder als APK aus den [Codeberg-Versionen](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Ohne Google-Dienste.
+
 ## Demo
 
 Jede Installation enthält eine Demo (außer bei `DEMO_ENABLED=false`). Wählen Sie auf der Anmeldeseite **Lehrkraft**, **Elternteil**, **Kind** oder **Admin**. Jede Person erhält eine eigene Demo-Schule im Arbeitsspeicher: Nichts wird gespeichert, alles verschwindet nach 30 Minuten Inaktivität. Die Bilder des Demo-Kindes sind 🐔 🐮 🐶.

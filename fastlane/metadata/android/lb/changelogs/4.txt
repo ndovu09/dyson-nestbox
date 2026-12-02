@@ -1,0 +1,1 @@
+Zielt op Android 16 (néideg fir Google Play). Déi selwecht Funktioune wéi 1.1.1: Notifikatiounen ouni Google, Video am Vollbild, offline gespäichert Aarbechte ginn automatesch geschéckt.

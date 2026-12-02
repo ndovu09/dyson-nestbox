@@ -16,6 +16,15 @@ Lost your password? On the sign-in page choose **Email me a sign-in link instead
 
 Pip the quail shows you around Dyson Nestbox in a 2½-minute video, in English, French, German or Luxembourgish: open **Pip’s guide for parents** on the sign-in page or at the bottom of any page. There is a guide for your child too (**Pip’s guide for pupils**). The videos play from the school’s own server and have no sound – the words are on screen and written out below.
 
+## The Android app
+
+On an Android phone or tablet you can use the **Dyson Nestbox app** instead of the browser. It shows the school’s name and logo, can tell you when there is something new (without Google), and sends work saved offline once you are connected again. Choose **📱 Android app** at the bottom of any page, or **Get the Android app** on the sign-in page or in Settings.
+
+- **With automatic updates (recommended):** tap **Get Dyson Nestbox with Obtainium**. Obtainium is a free, open-source app that keeps the app up to date and only accepts updates signed by Dyson Nestbox.
+- **Or download the file** from the project’s Codeberg page (no automatic updates).
+
+When you open the app, scan the QR code from the school’s letter or type the school’s web address, then sign in as usual. On an iPhone or iPad, open the website in Safari and choose **Share → Add to Home Screen**.
+
 ## Your choices
 
 The first time you sign in, Dyson Nestbox asks **what you agree to** for each child: using Dyson Nestbox for school work, photos and videos in which your child can be seen, recordings of your child’s voice, and whether other families in the class may see photos of your child (for example group work). Answer each question with Yes or No; **no answer counts as no**. Change your answers at any time with **🛡️ Choices for {child}** on your child’s page – saying no is as easy as saying yes, and has no effect on your child at school.

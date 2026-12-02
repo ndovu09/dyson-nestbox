@@ -1,0 +1,1 @@
+Targets Android 16 (needed for Google Play). Same features as 1.1.1: notifications without Google, full-screen video, offline work sent automatically.

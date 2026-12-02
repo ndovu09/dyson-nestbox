@@ -24,6 +24,11 @@ if [ "$(git describe --exact-match --tags 2>/dev/null || true)" != "$TAG" ]; the
 fi
 
 # 2. Tools: Android Studio's own Java and the Android SDK, if not set already.
+java_major() { "$1/bin/java" -version 2>&1 | sed -n 's/.*version "\(1\.\)\{0,1\}\([0-9]*\).*/\2/p' | head -1; }
+if [ -n "${JAVA_HOME:-}" ] && [ "$(java_major "$JAVA_HOME" || echo 0)" -lt 17 ] 2>/dev/null; then
+  echo "JAVA_HOME points to an old Java ($JAVA_HOME); looking for Android Studio's own Java instead."
+  unset JAVA_HOME
+fi
 if [ -z "${JAVA_HOME:-}" ]; then
   for j in /snap/android-studio/current/jbr /opt/android-studio/jbr "$HOME/android-studio/jbr"; do
     [ -x "$j/bin/java" ] && export JAVA_HOME="$j" && break
@@ -44,12 +49,14 @@ read -r -s -p "Key password (Enter if the same): " kp; echo
 export NESTBOX_KEYSTORE="$ks" NESTBOX_KEY_ALIAS="$alias" NESTBOX_KEYSTORE_PASSWORD="$sp" NESTBOX_KEY_PASSWORD="${kp:-$sp}"
 
 # 4. Build.
-./gradlew --no-daemon clean assembleRelease
+./gradlew --no-daemon clean assembleRelease bundleRelease
 unset NESTBOX_KEYSTORE_PASSWORD NESTBOX_KEY_PASSWORD
 
 mkdir -p dist
 OUT="dist/dyson-nestbox-app-$VERSION.apk"
 cp app/build/outputs/apk/release/app-release.apk "$OUT"
+AAB="dist/dyson-nestbox-app-$VERSION.aab"   # for Google Play only
+cp app/build/outputs/bundle/release/app-release.aab "$AAB"
 
 # 5. Show what to publish, and check the signature is the official one.
 echo
@@ -63,4 +70,5 @@ if [ -n "$signer" ]; then
   else echo "          ✗ NOT the official key – do not publish this APK" >&2; exit 1; fi
 fi
 echo
-echo "Next: attach $OUT to the Codeberg release for tag $TAG (keep the file name)."
+echo "Next: attach $OUT to the Codeberg release for tag $TAG, titled \"Android app $VERSION\" (keep the file name)."
+echo "Google Play: upload $(pwd)/$AAB in Play Console (docs/developers/google-play.md)."

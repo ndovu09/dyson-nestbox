@@ -11,6 +11,9 @@
     <!-- Notifications (asked only when someone turns them on) and knowing when the network is back (outbox). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- WorkManager adds this for expedited work; the half-hourly check is never expedited, so no foreground service is needed
+         (and Google Play does not ask for a foreground-service declaration). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
