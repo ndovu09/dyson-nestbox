@@ -191,25 +191,36 @@ function standardsTable(d, tasks, classId) {
       }))))))));
 }
 
+// Vocabulary results by skill (1.11.0), with the standard each skill counts as evidence for.
+const VSKILLS = () => [['listen', '👂', t('Listening')], ['read', '📖', t('Reading')], ['spell', '⌨️', t('Spelling')], ['speak', '🎤', t('Speaking')], ['sentence', '🧩', t('Sentences')], ['gender', '🎩', t('Le / la')]];
+const vocabCols = (d) => (d.pupils.some((p) => p.vocab && Object.values(p.vocab.skills).some(Boolean)) ? VSKILLS().filter(([k]) => d.pupils.some((p) => p.vocab?.skills[k])) : []);
+const vpct = (p, k) => (p.vocab?.skills[k] ? `${p.vocab.skills[k].pct} %` : '–');
 function scoresTable(d, cols, classId) {
+  const vc = vocabCols(d);
+  const std = (k) => (d.vocabStandards?.[k] ? h('div', { class: 'small muted', title: stdLabel(d.vocabStandards[k]) }, '📏 ', d.vocabStandards[k].code) : null);
   return h('div', { class: 'table-wrap' }, h('table', { class: 'table markbook' },
     h('thead', null, h('tr', null, h('th', null, t('Pupil')), h('th', null, t('Quizzes (average best)')), h('th', null, t('Spelling tests (average best)')),
-      h('th', null, t('Times tables')), h('th', null, t('Tables known well')), cols.map((c) => h('th', null, c.label)))),
+      h('th', null, t('Times tables')), h('th', null, t('Tables known well')), cols.map((c) => h('th', null, c.label)),
+      vc.map(([k, i, label]) => h('th', null, '🗣️ ', i, ' ', label, std(k))), vc.length ? h('th', null, '🗣️ ', t('Words known')) : null)),
     h('tbody', null, d.pupils.map((p) => h('tr', null,
       h('th', { scope: 'row' }, h('a', { href: `#/report/${p.id}?class=${classId}` }, p.avatar, ' ', p.name)),
       h('td', null, pct(p.quizzes)), h('td', null, pct(p.spelling)), h('td', null, timesText(p.times)),
       h('td', null, p.times?.secure?.length ? p.times.secure.map((n) => '×' + n).join(' ') : '–'),
-      cols.map((c) => { const v = p.practice[c.app.id]?.summary?.[c.key]; return h('td', null, v === undefined ? '–' : String(v)); }))))));
+      cols.map((c) => { const v = p.practice[c.app.id]?.summary?.[c.key]; return h('td', null, v === undefined ? '–' : String(v)); }),
+      vc.map(([k]) => h('td', null, vpct(p, k))), vc.length ? h('td', null, String(p.vocab?.known ?? '–')) : null))),
+    vc.length ? h('caption', { class: 'small muted caption-bottom' }, h('a', { href: `#/class/${classId}/vocab` }, '🗣️ ', t('Vocabulary'), ': ', t('word map, spoken answers and checks'))) : null));
 }
 
 function csvCell(v) { const s = String(v ?? ''); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
 function downloadCsv(d, tasks, cols) {
   const head = [t('Pupil'), ...tasks.flatMap((x) => x.standards.map((k) => `${x.title} – ${d.standards[k]?.code || k}`)),
-    t('Quizzes (average best)'), t('Spelling tests (average best)'), t('Times tables'), t('Best speed'), t('Tables known well'), ...cols.map((c) => c.label)];
+    t('Quizzes (average best)'), t('Spelling tests (average best)'), t('Times tables'), t('Best speed'), t('Tables known well'), ...cols.map((c) => c.label),
+    ...vocabCols(d).map(([k, , label]) => `${t('Vocabulary')} – ${label}${d.vocabStandards?.[k] ? ` (${d.vocabStandards[k].code})` : ''} %`)];
   const rows = d.pupils.map((p) => [p.name,
     ...tasks.flatMap((x) => x.standards.map((k) => level(p.marks[x.id]?.[k])?.label || '')),
     p.quizzes.average ?? '', p.spelling.average ?? '', p.times ? rankInfo(p.times.rank)[3] : '', p.times?.bestRate ?? '', (p.times?.secure || []).join(' '),
-    ...cols.map((c) => p.practice[c.app.id]?.summary?.[c.key] ?? '')]);
+    ...cols.map((c) => p.practice[c.app.id]?.summary?.[c.key] ?? ''),
+    ...vocabCols(d).map(([k]) => p.vocab?.skills[k]?.pct ?? '')]);
   const text = '﻿' + [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
   const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })), download: `${d.class.name} – ${t('Mark book')}.csv` });
   document.body.append(a); a.click(); a.remove();
@@ -248,6 +259,7 @@ export async function reportPage(main, { pupilId }) {
     h('div', { class: 'proud-grid' }, d.proud.map((w) => h('figure', { class: 'proud-item' }, w.thumb ? h('img', { src: w.thumb, alt: '', loading: 'lazy' }) : h('p', null, w.text || '🎤'),
       h('figcaption', { class: 'small muted' }, w.task || '', w.task ? ' · ' : '', fmtDate(w.at)))))) : null,
   d.reading?.length ? h('div', { class: 'card stack' }, h('h2', null, '📖 ', t('Reading aloud')), readingChart(d.reading)) : null,
+  vocabCard(d.vocab),
   h('div', { class: 'card stack' }, h('h2', null, '📊 ', t('Practice and scores')),
     h('dl', { class: 'report-dl' },
       h('dt', null, '✖️ ', t('Times tables')), h('dd', null, d.times ? [
@@ -259,6 +271,21 @@ export async function reportPage(main, { pupilId }) {
       d.practice.map((a) => [h('dt', null, a.iconUrl ? h('img', { src: a.iconUrl, alt: '', class: 'app-icon-sm' }) : a.icon, ' ', appName(a)),
         h('dd', null, Object.keys(a.summaryLabels).map((k) => (a.summary[k] !== undefined ? h('div', null, txt(a.summaryLabels[k]), ': ', String(a.summary[k])) : null)), h('div', { class: 'small muted' }, t('Last practised'), ': ', fmtDate(a.updatedAt)))]),
       h('dt', null, '📝 ', t('Tasks')), h('dd', null, t('{n} of {m} tasks with work added', { n: d.tasks.filter((x) => x.work).length, m: d.tasks.length })))));
+}
+
+// Vocabulary evidence in report notes (1.11.0): each skill with its standard, progress and what to work on.
+function vocabCard(v) {
+  if (!v || !Object.values(v.skills).some(Boolean)) return null;
+  return h('div', { class: 'card stack' }, h('h2', null, '🗣️ ', t('Vocabulary')),
+    h('dl', { class: 'report-dl' }, VSKILLS().filter(([k]) => v.skills[k]).map(([k, i, label]) => [h('dt', null, i, ' ', label),
+      h('dd', null, `${v.skills[k].pct} % `, h('span', { class: 'small muted' }, t('of {n} answers', { n: v.skills[k].n })), v.standards?.[k] ? h('div', { class: 'small muted' }, '📏 ', stdLabel(v.standards[k])) : null)])),
+    h('p', null, t('Words known'), ': ', String(v.known), v.weekly.length ? [' · ', t('Week by week (% right)'), ': ', v.weekly.map((w) => w.pct).join(' → ')] : null),
+    v.toWork.length ? h('p', null, t('To work on'), ': ', v.toWork.join(', ')) : null,
+    Object.values(v.errors).some(Boolean) ? h('p', { class: 'small muted' }, t('Mistakes'), ': ', [['accent', t('accents')], ['gender', t('le/la')], ['spelling', t('spelling')], ['missed', t('too slow')]].filter(([k]) => v.errors[k]).map(([k, l]) => `${l} ${v.errors[k]}`).join(' · ')) : null);
+}
+function vocabText(v) {
+  if (!v || !Object.values(v.skills).some(Boolean)) return [];
+  return [`${t('Vocabulary')}: ` + VSKILLS().filter(([k]) => v.skills[k]).map(([k, , label]) => `${label} ${v.skills[k].pct} %${v.standards?.[k] ? ` (${v.standards[k].code})` : ''}`).join(', ') + `; ${t('Words known')}: ${v.known}${v.toWork.length ? `; ${t('To work on')}: ${v.toWork.join(', ')}` : ''}`];
 }
 
 function reportText(d, groups, fws) {
@@ -276,6 +303,7 @@ function reportText(d, groups, fws) {
   for (const s of d.spelling) L.push(`${t('Spelling')} – ${s.title}: ${s.best ? t('Best: {s} of {m}', { s: s.best.score, m: s.best.max }) : t('No test yet')}`);
   for (const q of d.quizzes) L.push(`${t('Quizzes')} – ${q.title}: ${q.best} %`);
   for (const a of d.practice) L.push(`${appName(a)}: ${Object.keys(a.summaryLabels).filter((k) => a.summary[k] !== undefined).map((k) => `${txt(a.summaryLabels[k])} ${a.summary[k]}`).join(', ')}`);
+  L.push(...vocabText(d.vocab));
   const read = (d.reading || []).filter((r) => r.wcpm !== null);
   if (read.length) L.push(`${t('Reading aloud')}: ${read.map((r) => `${r.title} ${r.wcpm} (${fmtDate(r.at)})`).join('; ')} – ${t('words read correctly a minute')}`);
   L.push(`${t('Tasks')}: ${t('{n} of {m} tasks with work added', { n: d.tasks.filter((x) => x.work).length, m: d.tasks.length })}`);

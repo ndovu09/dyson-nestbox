@@ -215,15 +215,32 @@ Answers are typed on a big number pad (or a keyboard) and **checked on the serve
 
 If your server has practice apps (the typing game and *Moien, Hong!* are included), pupils open them from their home screen. Their progress is saved to their account, so it follows them to any device. The Practice tab shows each pupil's level, stars, speed, words learned and so on, and when they last practised.
 
-### Bonjour, Pip ! – French in pictures (1.10.0)
+### Bonjour, Pip ! – French in pictures (1.10.0, much extended in 1.11.0)
 
-About 150 everyday French words in 12 topics (animals, food, colours, numbers, school, body, family, clothes, weather, home, transport, actions), each with a picture and the article (*le, la, l’, les*). Words are spoken by the device's own French voice; nothing goes to another site. Three games use the same words, chosen from what works in well-known free tools:
+About 140 everyday French words and 40 short sentences in 12 topics, each word with a picture and its article. **Your own word lists** appear as extra topics (also in German, Luxembourgish or English). Seven games use the same words:
 
-- **👂 Écoute et touche** – hear a word, tap the right picture (immersion, as in GCompris).
-- **🃏 Les cartes** – picture cards: say the word, check, rate it 😀 🙂 🤔. Words come back after 1, 2, 4, 7 and 14 days (spaced repetition, as in Anki). Pupils are told to stop after about 10 minutes – a little every day works best.
-- **⌨️ Pluie de mots** – type the word before the picture lands, with accent keys (é è ê à ç œ…), as in Tux Typing. A word with a missing accent counts as *nearly* and shows the right spelling.
+| Game | Skill | What the pupil does |
+|---|---|---|
+| 👂 Écoute et touche | Listening | Hears a word, taps the picture |
+| 📖 Lis et touche | Reading | Reads a word, taps the picture |
+| 🃏 Les cartes | – | Says the word, checks, rates it 😀 🙂 🤔; words come back after 1, 2, 4, 7 and 14 days (not counted in results) |
+| ⌨️ Pluie de mots | Spelling | Types the word before it lands, with accent keys |
+| 🎤 Dis-le | Speaking | Records the word; **you listen and mark it** (only with the parents’ agreement to voice recordings) |
+| 🧩 Les phrases | Sentences | Hears a sentence, taps its words in order |
+| 🎩 le ou la ? | Articles | Chooses the article (der/die/das for German lists) |
 
-**In the mark book** (*Practice and scores*): words known (seen right on 3 different days), listening %, spelling % and accents % for each pupil. A pupil's report notes also show words practised, minutes in the last 7 days and the words to work on. These are practice results to help you judge; you still set the curriculum levels yourself.
+Pupils are nudged to stop after about 10 minutes – a little every day works best.
+
+**Class → 🗣️ Vocabulary** has:
+- **📊 Results:** each pupil's % right per skill (latest 100 answers), words known (right on 3 different days), kinds of mistakes (accents, le/la, spelling, too slow), week-by-week progress, check results and the words to work on.
+- **🗺️ Word map:** pupils × words of a topic or list, ✓ ~ ✗ for each, and the whole class at the bottom – the lowest are the words to teach again.
+- **🎤 Speaking:** spoken answers to listen to; tap 😀 Said well, 🙂 Nearly or 🤔 Not yet. Nothing is scored automatically.
+- **📝 Word lists:** one word per line, e.g. `la fusée 🚀 / la fusee | La fusée décolle.` (article, word, emoji; other accepted spellings after “/”, a sentence after “|”). **Voices and pictures** lets you record each word and sentence and add a photo.
+- **🎙️ Record the words:** record the built-in words once for the whole school – a real voice instead of the device's, which also works on devices with no French voice.
+- **📋 Checks:** each word once, no help, no second try – use the same topic at the start of the year and each term to compare progress fairly.
+- **⚙️ Settings:** written words (normal, always under the pictures, or **pictures and sound only** for children who cannot read yet), **words for today** (a daily set from one topic or list), and the **curriculum standard** each skill is evidence for.
+
+**In the mark book** (*Practice and scores*) each skill is a column, with its standard under the heading; the CSV includes them. **Report notes** show each skill with its standard, progress week by week and the words to work on. You still set the curriculum levels. Families get one line in the Friday summary (“practised 8 French words – ask about *la fusée* at home”). The results are part of the Hatch pack and are deleted with the pupil's other data.
 
 ## Quizzes
 

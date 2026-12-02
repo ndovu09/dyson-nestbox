@@ -825,3 +825,15 @@ span.heart-btn { cursor: default; }
 .seen-by { margin: 0; }
 .vh-probe { position: fixed; left: -10px; top: 0; width: 1px; height: 100vh; visibility: hidden; pointer-events: none; }
 .check-row { align-items: center; padding: 10px 14px; }
+/* 1.11.0: vocabulary word map */
+.vocab-map th.vm-word { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: .85rem; padding: 6px 2px; }
+.vocab-map td.vm-cell { text-align: center; font-weight: 700; min-width: 30px; }
+.vm-good { background: #d6f0da; color: #1f6b33; }
+.vm-mixed { background: #fdf0c4; color: #7a5a00; }
+.vm-bad { background: #f8d6d3; color: #9b1c12; }
+.vm-none { color: var(--muted); }
+.vm-total td { font-size: .8rem; font-weight: 700; text-align: center; }
+.vm-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; vertical-align: middle; }
+.muted-card { opacity: .75; }
+.caption-bottom { caption-side: bottom; text-align: left; padding-top: 6px; }
+.input-narrow { max-width: 6em; }

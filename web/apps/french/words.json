@@ -1,0 +1,980 @@
+{
+ "lang": "fr",
+ "topics": [
+  {
+   "id": "animaux",
+   "name": "Les animaux",
+   "e": "🐱",
+   "words": [
+    [
+     "le",
+     "chat",
+     "🐱"
+    ],
+    [
+     "le",
+     "chien",
+     "🐶"
+    ],
+    [
+     "le",
+     "lapin",
+     "🐰"
+    ],
+    [
+     "la",
+     "souris",
+     "🐭"
+    ],
+    [
+     "le",
+     "cheval",
+     "🐴"
+    ],
+    [
+     "la",
+     "vache",
+     "🐮"
+    ],
+    [
+     "le",
+     "cochon",
+     "🐷"
+    ],
+    [
+     "le",
+     "mouton",
+     "🐑"
+    ],
+    [
+     "la",
+     "poule",
+     "🐔"
+    ],
+    [
+     "le",
+     "canard",
+     "🦆"
+    ],
+    [
+     "le",
+     "poisson",
+     "🐟"
+    ],
+    [
+     "l'",
+     "oiseau",
+     "🐦"
+    ],
+    [
+     "l'",
+     "éléphant",
+     "🐘"
+    ],
+    [
+     "la",
+     "grenouille",
+     "🐸"
+    ],
+    [
+     "le",
+     "lion",
+     "🦁"
+    ],
+    [
+     "la",
+     "tortue",
+     "🐢"
+    ]
+   ],
+   "sentences": [
+    [
+     "Le chat dort.",
+     "🐱"
+    ],
+    [
+     "Le chien court.",
+     "🐶"
+    ],
+    [
+     "La vache mange.",
+     "🐮"
+    ],
+    [
+     "L'oiseau chante.",
+     "🐦"
+    ]
+   ]
+  },
+  {
+   "id": "table",
+   "name": "À table",
+   "e": "🍎",
+   "words": [
+    [
+     "la",
+     "pomme",
+     "🍎"
+    ],
+    [
+     "la",
+     "banane",
+     "🍌"
+    ],
+    [
+     "la",
+     "fraise",
+     "🍓"
+    ],
+    [
+     "le",
+     "raisin",
+     "🍇"
+    ],
+    [
+     "la",
+     "carotte",
+     "🥕"
+    ],
+    [
+     "la",
+     "tomate",
+     "🍅"
+    ],
+    [
+     "le",
+     "pain",
+     "🍞"
+    ],
+    [
+     "le",
+     "fromage",
+     "🧀"
+    ],
+    [
+     "le",
+     "lait",
+     "🥛"
+    ],
+    [
+     "l'",
+     "œuf",
+     "🥚",
+     [
+      "oeuf"
+     ]
+    ],
+    [
+     "le",
+     "gâteau",
+     "🍰"
+    ],
+    [
+     "la",
+     "glace",
+     "🍦"
+    ],
+    [
+     "la",
+     "pizza",
+     "🍕"
+    ],
+    [
+     "la",
+     "soupe",
+     "🍲"
+    ]
+   ],
+   "sentences": [
+    [
+     "J'aime la pomme.",
+     "🍎"
+    ],
+    [
+     "Le pain est bon.",
+     "🍞"
+    ],
+    [
+     "Je bois du lait.",
+     "🥛"
+    ]
+   ]
+  },
+  {
+   "id": "couleurs",
+   "name": "Les couleurs",
+   "e": "🎨",
+   "words": [
+    [
+     "",
+     "rouge",
+     "#e53935"
+    ],
+    [
+     "",
+     "bleu",
+     "#1e63d6"
+    ],
+    [
+     "",
+     "vert",
+     "#2e9e44"
+    ],
+    [
+     "",
+     "jaune",
+     "#f7d21c"
+    ],
+    [
+     "",
+     "orange",
+     "#f5891f"
+    ],
+    [
+     "",
+     "violet",
+     "#8e44ad"
+    ],
+    [
+     "",
+     "rose",
+     "#f48fb1"
+    ],
+    [
+     "",
+     "marron",
+     "#7b4a2a"
+    ],
+    [
+     "",
+     "noir",
+     "#111111"
+    ],
+    [
+     "",
+     "blanc",
+     "#ffffff"
+    ],
+    [
+     "",
+     "gris",
+     "#9e9e9e"
+    ]
+   ],
+   "sentences": [
+    [
+     "La pomme est rouge.",
+     "🍎"
+    ],
+    [
+     "Le ciel est bleu.",
+     "🌤️"
+    ],
+    [
+     "La grenouille est verte.",
+     "🐸"
+    ]
+   ]
+  },
+  {
+   "id": "nombres",
+   "name": "Les nombres",
+   "e": "🔢",
+   "words": [
+    [
+     "",
+     "un",
+     "1"
+    ],
+    [
+     "",
+     "deux",
+     "2"
+    ],
+    [
+     "",
+     "trois",
+     "3"
+    ],
+    [
+     "",
+     "quatre",
+     "4"
+    ],
+    [
+     "",
+     "cinq",
+     "5"
+    ],
+    [
+     "",
+     "six",
+     "6"
+    ],
+    [
+     "",
+     "sept",
+     "7"
+    ],
+    [
+     "",
+     "huit",
+     "8"
+    ],
+    [
+     "",
+     "neuf",
+     "9"
+    ],
+    [
+     "",
+     "dix",
+     "10"
+    ],
+    [
+     "",
+     "onze",
+     "11"
+    ],
+    [
+     "",
+     "douze",
+     "12"
+    ]
+   ],
+   "sentences": [
+    [
+     "J'ai deux chats.",
+     "🐱"
+    ],
+    [
+     "Il y a trois pommes.",
+     "🍎"
+    ],
+    [
+     "J'ai dix doigts.",
+     "🖐️"
+    ]
+   ]
+  },
+  {
+   "id": "ecole",
+   "name": "À l'école",
+   "e": "🎒",
+   "words": [
+    [
+     "le",
+     "livre",
+     "📕"
+    ],
+    [
+     "le",
+     "crayon",
+     "✏️"
+    ],
+    [
+     "le",
+     "stylo",
+     "🖊️"
+    ],
+    [
+     "le",
+     "cahier",
+     "📓"
+    ],
+    [
+     "la",
+     "règle",
+     "📏"
+    ],
+    [
+     "les",
+     "ciseaux",
+     "✂️"
+    ],
+    [
+     "le",
+     "sac à dos",
+     "🎒"
+    ],
+    [
+     "l'",
+     "ordinateur",
+     "💻"
+    ],
+    [
+     "le",
+     "pinceau",
+     "🖌️"
+    ],
+    [
+     "la",
+     "cloche",
+     "🔔"
+    ],
+    [
+     "l'",
+     "horloge",
+     "🕰️"
+    ],
+    [
+     "le",
+     "trombone",
+     "📎"
+    ]
+   ],
+   "sentences": [
+    [
+     "J'ouvre mon livre.",
+     "📕"
+    ],
+    [
+     "J'écris avec un crayon.",
+     "✏️"
+    ],
+    [
+     "Mon sac à dos est lourd.",
+     "🎒"
+    ]
+   ]
+  },
+  {
+   "id": "corps",
+   "name": "Mon corps",
+   "e": "👂",
+   "words": [
+    [
+     "l'",
+     "œil",
+     "👁️",
+     [
+      "oeil"
+     ]
+    ],
+    [
+     "le",
+     "nez",
+     "👃"
+    ],
+    [
+     "la",
+     "bouche",
+     "👄"
+    ],
+    [
+     "l'",
+     "oreille",
+     "👂"
+    ],
+    [
+     "la",
+     "main",
+     "✋"
+    ],
+    [
+     "le",
+     "pied",
+     "🦶"
+    ],
+    [
+     "la",
+     "jambe",
+     "🦵"
+    ],
+    [
+     "le",
+     "bras",
+     "💪"
+    ],
+    [
+     "la",
+     "dent",
+     "🦷"
+    ],
+    [
+     "la",
+     "langue",
+     "👅"
+    ],
+    [
+     "le",
+     "doigt",
+     "👆"
+    ]
+   ],
+   "sentences": [
+    [
+     "J'ai deux mains.",
+     "✋"
+    ],
+    [
+     "Je lève le bras.",
+     "💪"
+    ],
+    [
+     "Je me brosse les dents.",
+     "🦷"
+    ]
+   ]
+  },
+  {
+   "id": "famille",
+   "name": "La famille",
+   "e": "👪",
+   "words": [
+    [
+     "la",
+     "maman",
+     "👩"
+    ],
+    [
+     "le",
+     "papa",
+     "👨"
+    ],
+    [
+     "le",
+     "bébé",
+     "👶"
+    ],
+    [
+     "la",
+     "fille",
+     "👧"
+    ],
+    [
+     "le",
+     "garçon",
+     "👦"
+    ],
+    [
+     "la",
+     "grand-mère",
+     "👵"
+    ],
+    [
+     "le",
+     "grand-père",
+     "👴"
+    ],
+    [
+     "la",
+     "famille",
+     "👪"
+    ]
+   ],
+   "sentences": [
+    [
+     "Ma maman chante.",
+     "👩"
+    ],
+    [
+     "Mon papa lit un livre.",
+     "👨"
+    ],
+    [
+     "Le bébé dort.",
+     "👶"
+    ]
+   ]
+  },
+  {
+   "id": "vetements",
+   "name": "Les vêtements",
+   "e": "👕",
+   "words": [
+    [
+     "le",
+     "tee-shirt",
+     "👕",
+     [
+      "t-shirt"
+     ]
+    ],
+    [
+     "le",
+     "pantalon",
+     "👖"
+    ],
+    [
+     "la",
+     "robe",
+     "👗"
+    ],
+    [
+     "la",
+     "chaussure",
+     "👟"
+    ],
+    [
+     "le",
+     "chapeau",
+     "🎩"
+    ],
+    [
+     "la",
+     "casquette",
+     "🧢"
+    ],
+    [
+     "l'",
+     "écharpe",
+     "🧣"
+    ],
+    [
+     "les",
+     "gants",
+     "🧤"
+    ],
+    [
+     "les",
+     "chaussettes",
+     "🧦"
+    ],
+    [
+     "le",
+     "manteau",
+     "🧥"
+    ],
+    [
+     "le",
+     "short",
+     "🩳"
+    ],
+    [
+     "les",
+     "lunettes",
+     "👓"
+    ]
+   ],
+   "sentences": [
+    [
+     "Je mets mon manteau.",
+     "🧥"
+    ],
+    [
+     "Ma robe est rose.",
+     "👗"
+    ],
+    [
+     "J'ai des chaussettes bleues.",
+     "🧦"
+    ]
+   ]
+  },
+  {
+   "id": "meteo",
+   "name": "La météo",
+   "e": "🌦️",
+   "words": [
+    [
+     "le",
+     "soleil",
+     "☀️"
+    ],
+    [
+     "la",
+     "pluie",
+     "🌧️"
+    ],
+    [
+     "la",
+     "neige",
+     "❄️"
+    ],
+    [
+     "le",
+     "nuage",
+     "☁️"
+    ],
+    [
+     "le",
+     "vent",
+     "🌬️"
+    ],
+    [
+     "l'",
+     "orage",
+     "⛈️"
+    ],
+    [
+     "l'",
+     "arc-en-ciel",
+     "🌈"
+    ],
+    [
+     "la",
+     "lune",
+     "🌙"
+    ],
+    [
+     "l'",
+     "étoile",
+     "⭐"
+    ],
+    [
+     "le",
+     "parapluie",
+     "☂️"
+    ]
+   ],
+   "sentences": [
+    [
+     "Aujourd'hui, il pleut.",
+     "🌧️"
+    ],
+    [
+     "La lune brille la nuit.",
+     "🌙"
+    ],
+    [
+     "Il y a un arc-en-ciel.",
+     "🌈"
+    ]
+   ]
+  },
+  {
+   "id": "maison",
+   "name": "La maison",
+   "e": "🏠",
+   "words": [
+    [
+     "la",
+     "maison",
+     "🏠"
+    ],
+    [
+     "la",
+     "porte",
+     "🚪"
+    ],
+    [
+     "le",
+     "lit",
+     "🛏️"
+    ],
+    [
+     "la",
+     "chaise",
+     "🪑"
+    ],
+    [
+     "la",
+     "clé",
+     "🔑"
+    ],
+    [
+     "l'",
+     "ampoule",
+     "💡"
+    ],
+    [
+     "la",
+     "douche",
+     "🚿"
+    ],
+    [
+     "la",
+     "baignoire",
+     "🛁"
+    ],
+    [
+     "les",
+     "toilettes",
+     "🚽"
+    ],
+    [
+     "le",
+     "canapé",
+     "🛋️"
+    ],
+    [
+     "la",
+     "télévision",
+     "📺"
+    ],
+    [
+     "le",
+     "téléphone",
+     "📞"
+    ]
+   ],
+   "sentences": [
+    [
+     "J'ouvre la porte.",
+     "🚪"
+    ],
+    [
+     "Je dors dans mon lit.",
+     "🛏️"
+    ],
+    [
+     "Je m'assois sur la chaise.",
+     "🪑"
+    ]
+   ]
+  },
+  {
+   "id": "transports",
+   "name": "Les transports",
+   "e": "🚲",
+   "words": [
+    [
+     "la",
+     "voiture",
+     "🚗"
+    ],
+    [
+     "le",
+     "bus",
+     "🚌"
+    ],
+    [
+     "le",
+     "vélo",
+     "🚲"
+    ],
+    [
+     "le",
+     "train",
+     "🚆"
+    ],
+    [
+     "l'",
+     "avion",
+     "✈️"
+    ],
+    [
+     "le",
+     "bateau",
+     "⛵"
+    ],
+    [
+     "la",
+     "moto",
+     "🏍️"
+    ],
+    [
+     "le",
+     "camion",
+     "🚚"
+    ],
+    [
+     "le",
+     "tracteur",
+     "🚜"
+    ],
+    [
+     "la",
+     "fusée",
+     "🚀"
+    ],
+    [
+     "l'",
+     "hélicoptère",
+     "🚁"
+    ],
+    [
+     "le",
+     "taxi",
+     "🚕"
+    ]
+   ],
+   "sentences": [
+    [
+     "Je vais à l'école à vélo.",
+     "🚲"
+    ],
+    [
+     "L'avion vole dans le ciel.",
+     "✈️"
+    ],
+    [
+     "Le bus est jaune.",
+     "🚌"
+    ]
+   ]
+  },
+  {
+   "id": "actions",
+   "name": "J'aime…",
+   "e": "🏃",
+   "words": [
+    [
+     "",
+     "dormir",
+     "😴"
+    ],
+    [
+     "",
+     "manger",
+     "🍽️"
+    ],
+    [
+     "",
+     "boire",
+     "🥤"
+    ],
+    [
+     "",
+     "courir",
+     "🏃"
+    ],
+    [
+     "",
+     "nager",
+     "🏊"
+    ],
+    [
+     "",
+     "lire",
+     "📖"
+    ],
+    [
+     "",
+     "écrire",
+     "✍️"
+    ],
+    [
+     "",
+     "chanter",
+     "🎤"
+    ],
+    [
+     "",
+     "danser",
+     "💃"
+    ],
+    [
+     "",
+     "dessiner",
+     "🖍️"
+    ],
+    [
+     "",
+     "pleurer",
+     "😢"
+    ],
+    [
+     "",
+     "rire",
+     "😂"
+    ]
+   ],
+   "sentences": [
+    [
+     "J'aime lire.",
+     "📖"
+    ],
+    [
+     "Le poisson sait nager.",
+     "🐟"
+    ],
+    [
+     "Je dessine un chat.",
+     "🖍️"
+    ]
+   ]
+  }
+ ]
+}

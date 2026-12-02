@@ -506,6 +506,73 @@ CREATE TABLE IF NOT EXISTS announcement_views (
   PRIMARY KEY (announcement_id, user_id)
 );
 -- 1.9.0: "Report a problem" (technical details are shown to the person before sending)
+-- 1.11.0: vocabulary practice ("Bonjour, Pip !" and teachers' own word lists)
+CREATE TABLE IF NOT EXISTS vocab_lists (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER REFERENCES classes(id) ON DELETE CASCADE,
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'fr',
+  emoji TEXT NOT NULL DEFAULT '📝',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS vocab_items (
+  id INTEGER PRIMARY KEY,
+  list_id INTEGER NOT NULL REFERENCES vocab_lists(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  art TEXT NOT NULL DEFAULT '',
+  word TEXT NOT NULL,
+  alt TEXT NOT NULL DEFAULT '[]',
+  pic TEXT NOT NULL DEFAULT '',
+  image_file TEXT,
+  sentence TEXT NOT NULL DEFAULT '',
+  audio_file TEXT,
+  sentence_audio TEXT
+);
+-- Real voices for the built-in words and sentences, recorded once per school
+CREATE TABLE IF NOT EXISTS vocab_recordings (
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  word TEXT NOT NULL,
+  file_id TEXT NOT NULL,
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  PRIMARY KEY (school_id, word)
+);
+CREATE TABLE IF NOT EXISTS vocab_settings (
+  class_id INTEGER PRIMARY KEY REFERENCES classes(id) ON DELETE CASCADE,
+  show_text TEXT NOT NULL DEFAULT 'auto',
+  daily_list TEXT NOT NULL DEFAULT '',
+  daily_n INTEGER NOT NULL DEFAULT 5,
+  standards TEXT NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS vocab_checks (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  list_key TEXT NOT NULL,
+  words TEXT NOT NULL DEFAULT '[]',
+  closed INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+-- One row per answer: the word, the skill, right (2) / nearly (1) / wrong (0), the kind of mistake.
+-- Spoken answers have a recording and no result until a teacher has listened.
+CREATE TABLE IF NOT EXISTS vocab_attempts (
+  id INTEGER PRIMARY KEY,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  class_id INTEGER REFERENCES classes(id) ON DELETE SET NULL,
+  list_key TEXT NOT NULL,
+  word TEXT NOT NULL,
+  skill TEXT NOT NULL,
+  result INTEGER,
+  error TEXT NOT NULL DEFAULT '',
+  check_id INTEGER REFERENCES vocab_checks(id) ON DELETE SET NULL,
+  audio_file TEXT,
+  marked_by INTEGER,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS vocab_attempts_pupil ON vocab_attempts(pupil_id, list_key);
 CREATE TABLE IF NOT EXISTS problem_reports (
   id INTEGER PRIMARY KEY,
   school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
@@ -681,6 +748,7 @@ export const STORES = [
   { item: 'comment_bank', fields: ['saved feedback comments of each teacher'], why: 'comment_bank_why', kept: 'comment_bank_kept' },
   { item: 'seen_by', fields: ['which family has opened which news item'], why: 'seen_by_why', kept: 'kept_message_retention' },
   { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
+  { item: 'vocab', fields: ['each answer in the French practice app: word, skill, right or wrong, kind of mistake', 'spoken answers (recordings) until the teacher has listened', 'word lists and recordings made by teachers'], why: 'vocab_why', kept: 'kept_until_pack_expiry' },
   { item: 'calendar_feed', fields: ['a random calendar link (stored as a hash)', 'when it was made and last used'], why: 'calendar_feed_why', kept: 'calendar_feed_kept' },
   { item: 'audit', fields: ['user number', 'action', 'time'], why: 'audit_why', kept: 'kept_12_months' },
   { item: 'server_logs', fields: ['shortened IP address', 'time', 'page'], why: 'logs_why', kept: 'kept_14_days' },

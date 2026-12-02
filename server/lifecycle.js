@@ -200,6 +200,8 @@ export function buildPack(app, db, pupil, lang = 'en', demoFiles = null, packDir
       app: app.practiceApps?.get(p.app)?.name?.[lang] || app.practiceApps?.get(p.app)?.name?.en || p.app,
       summary: (() => { try { return JSON.parse(p.summary); } catch { return {}; } })(), updated: p.updated_at,
     })),
+    // 1.11.0: French practice by skill and week by week (machine-readable, in data.json)
+    vocab: app.vocabFor ? (({ skills, errors, known, weekly, checks }) => ({ skills, errors, known, weekly, checks }))(app.vocabFor(db, pupil.id, [])) : null,
     goals: db.all('SELECT standard, level, task_title, marked_at FROM standard_marks WHERE pupil_id = ? ORDER BY marked_at', pupil.id).map((m) => {
       const info = standardInfo(db, pupil.school_id, m.standard);
       return { code: info.code, text: typeof info.text === 'object' ? info.text[lang] || info.text.en : info.text, level: m.level, task: m.task_title, date: m.marked_at };

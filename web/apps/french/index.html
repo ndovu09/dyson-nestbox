@@ -73,59 +73,76 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 <script src="/js/nestbox-bridge.js"></script>
 <script>
 "use strict";
-// ---- Words ------------------------------------------------------------------------------------
-// [article, word, picture, alternative spellings]. Pictures are emoji, a number or a colour swatch.
-const TOPICS = [
-  { id: "animaux", name: "Les animaux", e: "🐱", words: [["le","chat","🐱"],["le","chien","🐶"],["le","lapin","🐰"],["la","souris","🐭"],["le","cheval","🐴"],["la","vache","🐮"],["le","cochon","🐷"],["le","mouton","🐑"],["la","poule","🐔"],["le","canard","🦆"],["le","poisson","🐟"],["l'","oiseau","🐦"],["l'","éléphant","🐘"],["la","grenouille","🐸"],["le","lion","🦁"],["la","tortue","🐢"]] },
-  { id: "table", name: "À table", e: "🍎", words: [["la","pomme","🍎"],["la","banane","🍌"],["la","fraise","🍓"],["le","raisin","🍇"],["la","carotte","🥕"],["la","tomate","🍅"],["le","pain","🍞"],["le","fromage","🧀"],["le","lait","🥛"],["l'","œuf","🥚",["oeuf"]],["le","gâteau","🍰"],["la","glace","🍦"],["la","pizza","🍕"],["la","soupe","🍲"]] },
-  { id: "couleurs", name: "Les couleurs", e: "🎨", words: [["","rouge","#e53935"],["","bleu","#1e63d6"],["","vert","#2e9e44"],["","jaune","#f7d21c"],["","orange","#f5891f"],["","violet","#8e44ad"],["","rose","#f48fb1"],["","marron","#7b4a2a"],["","noir","#111111"],["","blanc","#ffffff"],["","gris","#9e9e9e"]] },
-  { id: "nombres", name: "Les nombres", e: "🔢", words: [["","un","1"],["","deux","2"],["","trois","3"],["","quatre","4"],["","cinq","5"],["","six","6"],["","sept","7"],["","huit","8"],["","neuf","9"],["","dix","10"],["","onze","11"],["","douze","12"]] },
-  { id: "ecole", name: "À l'école", e: "🎒", words: [["le","livre","📕"],["le","crayon","✏️"],["le","stylo","🖊️"],["le","cahier","📓"],["la","règle","📏"],["les","ciseaux","✂️"],["le","sac à dos","🎒"],["l'","ordinateur","💻"],["le","pinceau","🖌️"],["la","cloche","🔔"],["l'","horloge","🕰️"],["le","trombone","📎"]] },
-  { id: "corps", name: "Mon corps", e: "👂", words: [["l'","œil","👁️",["oeil"]],["le","nez","👃"],["la","bouche","👄"],["l'","oreille","👂"],["la","main","✋"],["le","pied","🦶"],["la","jambe","🦵"],["le","bras","💪"],["la","dent","🦷"],["la","langue","👅"],["le","doigt","👆"]] },
-  { id: "famille", name: "La famille", e: "👪", words: [["la","maman","👩"],["le","papa","👨"],["le","bébé","👶"],["la","fille","👧"],["le","garçon","👦"],["la","grand-mère","👵"],["le","grand-père","👴"],["la","famille","👪"]] },
-  { id: "vetements", name: "Les vêtements", e: "👕", words: [["le","tee-shirt","👕",["t-shirt"]],["le","pantalon","👖"],["la","robe","👗"],["la","chaussure","👟"],["le","chapeau","🎩"],["la","casquette","🧢"],["l'","écharpe","🧣"],["les","gants","🧤"],["les","chaussettes","🧦"],["le","manteau","🧥"],["le","short","🩳"],["les","lunettes","👓"]] },
-  { id: "meteo", name: "La météo", e: "🌦️", words: [["le","soleil","☀️"],["la","pluie","🌧️"],["la","neige","❄️"],["le","nuage","☁️"],["le","vent","🌬️"],["l'","orage","⛈️"],["l'","arc-en-ciel","🌈"],["la","lune","🌙"],["l'","étoile","⭐"],["le","parapluie","☂️"]] },
-  { id: "maison", name: "La maison", e: "🏠", words: [["la","maison","🏠"],["la","porte","🚪"],["le","lit","🛏️"],["la","chaise","🪑"],["la","clé","🔑"],["l'","ampoule","💡"],["la","douche","🚿"],["la","baignoire","🛁"],["les","toilettes","🚽"],["le","canapé","🛋️"],["la","télévision","📺"],["le","téléphone","📞"]] },
-  { id: "transports", name: "Les transports", e: "🚲", words: [["la","voiture","🚗"],["le","bus","🚌"],["le","vélo","🚲"],["le","train","🚆"],["l'","avion","✈️"],["le","bateau","⛵"],["la","moto","🏍️"],["le","camion","🚚"],["le","tracteur","🚜"],["la","fusée","🚀"],["l'","hélicoptère","🚁"],["le","taxi","🚕"]] },
-  { id: "actions", name: "J'aime…", e: "🏃", words: [["","dormir","😴"],["","manger","🍽️"],["","boire","🥤"],["","courir","🏃"],["","nager","🏊"],["","lire","📖"],["","écrire","✍️"],["","chanter","🎤"],["","danser","💃"],["","dessiner","🖍️"],["","pleurer","😢"],["","rire","😂"]] },
-];
-const WORDS = {};
-for (const tp of TOPICS) tp.words = tp.words.map(([art, w, pic, alt]) => (WORDS[w] = { id: w, art, w, pic, alt: alt || [], topic: tp.id, said: art ? (art === "l'" ? "l'" + w : art + " " + w) : w }));
-const ALL = Object.values(WORDS);
-
-// ---- Interface text (the games themselves speak French) --------------------------------------------
+// ---- Interface text: the pupil's own language for explanations ----------------------------------------
 const UI = {
   pick: { en: "Choose a topic", fr: "Choisis un thème", de: "Wähle ein Thema", lb: "Wiel en Thema", pt: "Escolhe um tema", it: "Scegli un argomento" },
   listen: { en: "Listen and tap the right picture", fr: "Écoute et touche la bonne image", de: "Hör zu und tippe auf das richtige Bild", lb: "Lauschter an tipp op dat richtegt Bild", pt: "Ouve e toca na imagem certa", it: "Ascolta e tocca l'immagine giusta" },
+  read: { en: "Read the word and tap the picture", fr: "Lis le mot et touche l'image", de: "Lies das Wort und tippe auf das Bild", lb: "Lies d'Wuert an tipp op d'Bild", pt: "Lê a palavra e toca na imagem", it: "Leggi la parola e tocca l'immagine" },
   cards: { en: "Say the word, then check. Cards come back when you need them.", fr: "Dis le mot, puis vérifie. Les cartes reviennent quand il faut.", de: "Sag das Wort, dann prüfe. Die Karten kommen wieder, wenn du sie brauchst.", lb: "So d'Wuert, dann kontrolléier. D'Kaarte kommen erëm, wann s de se brauchs.", pt: "Diz a palavra e depois confirma. Os cartões voltam quando precisas.", it: "Di' la parola, poi controlla. Le carte tornano quando serve." },
   rain: { en: "Type the word before it lands – with the accents!", fr: "Écris le mot avant qu'il tombe – avec les accents !", de: "Schreib das Wort, bevor es landet – mit den Akzenten!", lb: "Schreif d'Wuert, ier et lant – mat den Akzenter!", pt: "Escreve a palavra antes de cair – com os acentos!", it: "Scrivi la parola prima che cada – con gli accenti!" },
+  speak: { en: "Say the word into the microphone. Your teacher listens.", fr: "Dis le mot dans le micro. Ton enseignant écoute.", de: "Sag das Wort ins Mikrofon. Deine Lehrkraft hört zu.", lb: "So d'Wuert an de Mikro. Däin Enseignant lauschtert.", pt: "Diz a palavra ao microfone. O teu professor ouve.", it: "Di' la parola al microfono. Il tuo insegnante ascolta." },
+  sentence: { en: "Listen to the sentence and put the words in order", fr: "Écoute la phrase et remets les mots dans l'ordre", de: "Hör den Satz und bring die Wörter in die richtige Reihenfolge", lb: "Lauschter de Saz a bréng d'Wierder an déi richteg Reiefolleg", pt: "Ouve a frase e põe as palavras por ordem", it: "Ascolta la frase e metti le parole in ordine" },
+  gender: { en: "Which little word goes in front?", fr: "Quel petit mot va devant ?", de: "Welches kleine Wort kommt davor?", lb: "Wéi e klengt Wuert kënnt virdrun?", pt: "Que palavrinha vem antes?", it: "Quale parolina va davanti?" },
   review: { en: "{n} words to review today", fr: "{n} mots à revoir aujourd'hui", de: "{n} Wörter heute wiederholen", lb: "{n} Wierder haut widderhuelen", pt: "{n} palavras para rever hoje", it: "{n} parole da ripassare oggi" },
+  daily: { en: "My {n} words for today", fr: "Mes {n} mots du jour", de: "Meine {n} Wörter für heute", lb: "Meng {n} Wierder fir haut", pt: "As minhas {n} palavras de hoje", it: "Le mie {n} parole di oggi" },
+  check: { en: "A short check from your teacher", fr: "Un petit contrôle de ton enseignant", de: "Eine kurze Überprüfung von deiner Lehrkraft", lb: "Eng kuerz Iwwerpréiwung vun dengem Enseignant", pt: "Uma pequena verificação do teu professor", it: "Una piccola verifica del tuo insegnante" },
   known: { en: "{n} of {t} words known", fr: "{n} mots sur {t} connus", de: "{n} von {t} Wörtern gewusst", lb: "{n} vun {t} Wierder gewosst", pt: "{n} de {t} palavras conhecidas", it: "{n} parole su {t} conosciute" },
-  noVoice: { en: "This device has no French voice, so the words are shown in writing. Ask an adult to add a French voice in the device settings.", fr: "Cet appareil n'a pas de voix française : les mots sont écrits. Demande à un adulte d'ajouter une voix française dans les réglages.", de: "Dieses Gerät hat keine französische Stimme, deshalb werden die Wörter geschrieben gezeigt. Bitte einen Erwachsenen, in den Einstellungen eine französische Stimme hinzuzufügen.", lb: "Dësen Apparat huet keng franséisch Stëmm, dofir ginn d'Wierder geschriwwe gewisen. Fro en Erwuessenen, an den Astellungen eng franséisch Stëmm derbäizesetzen.", pt: "Este aparelho não tem voz francesa, por isso as palavras aparecem escritas. Pede a um adulto para juntar uma voz francesa nas definições.", it: "Questo dispositivo non ha una voce francese, quindi le parole sono scritte. Chiedi a un adulto di aggiungere una voce francese nelle impostazioni." },
+  noVoice: { en: "This device has no voice for these words, so they are shown in writing. Ask an adult to add a French voice in the device settings, or your teacher to record the words.", fr: "Cet appareil n'a pas de voix pour ces mots : ils sont écrits. Demande à un adulte d'ajouter une voix française dans les réglages, ou à ton enseignant d'enregistrer les mots.", de: "Dieses Gerät hat keine Stimme für diese Wörter, deshalb werden sie geschrieben gezeigt. Bitte einen Erwachsenen, eine französische Stimme hinzuzufügen, oder deine Lehrkraft, die Wörter aufzunehmen.", lb: "Dësen Apparat huet keng Stëmm fir dës Wierder, dofir gi se geschriwwe gewisen. Fro en Erwuessenen, eng franséisch Stëmm derbäizesetzen, oder däin Enseignant, d'Wierder opzehuelen.", pt: "Este aparelho não tem voz para estas palavras, por isso aparecem escritas. Pede a um adulto para juntar uma voz francesa, ou ao teu professor para gravar as palavras.", it: "Questo dispositivo non ha una voce per queste parole, quindi sono scritte. Chiedi a un adulto di aggiungere una voce francese, o al tuo insegnante di registrare le parole." },
   enough: { en: "That's plenty for today. Come back tomorrow – little and often works best!", fr: "C'est assez pour aujourd'hui. Reviens demain : un peu chaque jour, c'est le mieux !", de: "Das reicht für heute. Komm morgen wieder – jeden Tag ein bisschen ist am besten!", lb: "Dat geet fir haut. Komm muer erëm – all Dag e bëssen ass am beschten!", pt: "Chega por hoje. Volta amanhã – um pouco todos os dias é o melhor!", it: "Basta per oggi. Torna domani: un po' ogni giorno è la cosa migliore!" },
-  topics: { en: "Topics", fr: "Thèmes", de: "Themen", lb: "Themen", pt: "Temas", it: "Argomenti" },
   saved: { en: "Saved in your Nestbox.", fr: "Enregistré dans ton Nestbox.", de: "In deinem Nestbox gespeichert.", lb: "An dengem Nestbox gespäichert.", pt: "Guardado no teu Nestbox.", it: "Salvato nel tuo Nestbox." },
   local: { en: "Your progress is kept in this browser only.", fr: "Ta progression reste seulement dans ce navigateur.", de: "Dein Fortschritt bleibt nur in diesem Browser.", lb: "Däi Fortschrëtt bleift nëmmen an dësem Browser.", pt: "O teu progresso fica só neste navegador.", it: "I tuoi progressi restano solo in questo browser." },
+  mine: { en: "From my teacher", fr: "De mon enseignant", de: "Von meiner Lehrkraft", lb: "Vu mengem Enseignant", pt: "Do meu professor", it: "Dal mio insegnante" },
+  sent: { en: "Sent! Your teacher will listen.", fr: "Envoyé ! Ton enseignant va écouter.", de: "Gesendet! Deine Lehrkraft hört es sich an.", lb: "Geschéckt! Däin Enseignant lauschtert.", pt: "Enviado! O teu professor vai ouvir.", it: "Inviato! Il tuo insegnante ascolterà." },
+  noMic: { en: "Recording does not work here.", fr: "L'enregistrement ne marche pas ici.", de: "Aufnehmen geht hier nicht.", lb: "Ophuelen geet hei net.", pt: "Gravar não funciona aqui.", it: "La registrazione non funziona qui." },
 };
+// Feedback in the language being learned (immersion).
+const FB = {
+  fr: { bravo: "Bravo !", perfect: "Bravo, c'est parfait !", good: "Très bien !", keep: "Continue, tu progresses !", nearly: "Presque !", again: "Écoute encore…", was: "C'était :", accents: "Attention aux accents :", late: "Trop tard ! C'était :", hear: "Écoute", show: "Montre-moi", knew: "Je savais", almost: "Presque", notyet: "Pas encore", say: "Comment ça s'appelle ? Dis-le à voix haute !", type: "Écris en français…", order: "Remets les mots dans l'ordre", which: "le ou la ?", thanks: "Merci !", more: "Encore", rec: "Enregistre", stop: "Stop", send: "Envoyer", redo: "Recommencer", writeHint: "On écrit :" },
+  de: { bravo: "Super!", perfect: "Super, alles richtig!", good: "Sehr gut!", keep: "Weiter so!", nearly: "Fast!", again: "Hör noch einmal…", was: "Das war:", accents: "Achte auf die Umlaute:", late: "Zu spät! Das war:", hear: "Hören", show: "Zeig es mir", knew: "Ich wusste es", almost: "Fast", notyet: "Noch nicht", say: "Wie heißt das? Sag es laut!", type: "Schreib auf Deutsch…", order: "Bring die Wörter in die richtige Reihenfolge", which: "der, die oder das?", thanks: "Danke!", more: "Nochmal", rec: "Aufnehmen", stop: "Stopp", send: "Senden", redo: "Noch einmal", writeHint: "Man schreibt:" },
+  lb: { bravo: "Super!", perfect: "Super, alles richteg!", good: "Ganz gutt!", keep: "Maach weider!", nearly: "Bal!", again: "Lauschter nach eng Kéier…", was: "Dat war:", accents: "Opgepasst op d'Accenten:", late: "Ze spéit! Dat war:", hear: "Lauschteren", show: "Weis mer et", knew: "Ech wousst et", almost: "Bal", notyet: "Nach net", say: "Wéi heescht dat? So et haart!", type: "Schreif op Lëtzebuergesch…", order: "Bréng d'Wierder an déi richteg Reiefolleg", which: "Wéi en Artikel?", thanks: "Merci!", more: "Nach eng Kéier", rec: "Ophuelen", stop: "Stopp", send: "Schécken", redo: "Nach eng Kéier", writeHint: "Et schreift een:" },
+  en: { bravo: "Well done!", perfect: "Perfect!", good: "Very good!", keep: "Keep going!", nearly: "Nearly!", again: "Listen again…", was: "It was:", accents: "Check the spelling:", late: "Too late! It was:", hear: "Listen", show: "Show me", knew: "I knew it", almost: "Nearly", notyet: "Not yet", say: "What is it called? Say it out loud!", type: "Type in English…", order: "Put the words in order", which: "Which word goes in front?", thanks: "Thank you!", more: "Again", rec: "Record", stop: "Stop", send: "Send", redo: "Try again", writeHint: "It is written:" },
+};
+const GENDER = { fr: ["le", "la"], de: ["der", "die", "das"] };
+const ACCENTS = { fr: ["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "ù", "û", "œ"], de: ["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"], lb: ["ä", "ë", "é", "ö", "ü"], en: [] };
+const VOICE = { fr: /^fr[-_]FR/i, de: /^de[-_]DE/i, lb: /^lb/i, en: /^en[-_]GB/i };
 let LANG = (navigator.language || "en").slice(0, 2);
 const tx = (k, v = {}) => { const o = UI[k]; let s = o[LANG] || o.en; for (const [a, b] of Object.entries(v)) s = s.replace("{" + a + "}", b); return s; };
+const fb = (lang) => FB[lang] || FB.fr;
 
-// ---- Progress (Leitner boxes) ---------------------------------------------------------------------
+// ---- Words: built-in topics (words.json) plus lists from the teacher ---------------------------------------
+let TOPICS = [], WORDS = {}, REC = {}, SHOW = "auto", DAILY = null, CHECKS = [], VOICE_OK = true;
+const said = (art, w) => (art ? (/'$/.test(art) ? art + w : art + " " + w) : w);
+function buildTopics(builtIn, lists) {
+  TOPICS = [];
+  for (const t of builtIn.topics) TOPICS.push({ key: "b:" + t.id, name: t.name, e: t.e, lang: builtIn.lang || "fr", words: t.words.map(([art, w, pic, alt]) => ({ art, w, pic, alt: alt || [] })), sentences: (t.sentences || []).map(([text, pic]) => ({ text, pic })) });
+  for (const l of lists) TOPICS.push({ key: l.key, name: l.title, e: l.emoji, lang: l.lang, mine: true, words: l.words.map((x) => ({ art: x.art, w: x.w, pic: x.pic, img: x.img, alt: x.alt || [], audio: x.audio })), sentences: l.words.filter((x) => x.sentence).map((x) => ({ text: x.sentence, pic: x.pic, img: x.img, audio: x.sAudio })) });
+  WORDS = {};
+  for (const tp of TOPICS) {
+    tp.words = tp.words.map((w) => (WORDS[tp.key + "|" + w.w] = { ...w, id: tp.key + "|" + w.w, key: tp.key, lang: tp.lang, said: said(w.art, w.w), audio: w.audio || REC[said(w.art, w.w)] || null }));
+    tp.sentences = tp.sentences.map((s) => ({ ...s, lang: tp.lang, audio: s.audio || REC[s.text] || null }));
+  }
+}
+const ALL = () => Object.values(WORDS);
+
+// ---- Progress (Leitner boxes) kept with the pupil, and answers sent to the teacher -----------------------
 const KEY = "bonjourPip.v1";
-const GAP = [0, 1, 2, 4, 7, 14]; // days until a word comes back, by box
+const GAP = [0, 1, 2, 4, 7, 14];
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 let nb = null, st = fresh();
-function fresh() { return { v: 1, words: {}, log: { listen: [], spell: [] }, time: {} }; }
+function fresh() { return { v: 2, words: {}, log: { listen: [], spell: [] }, time: {} }; }
 function clean(s) {
   const o = fresh();
   if (!s || typeof s !== "object") return o;
-  for (const [k, w] of Object.entries(s.words || {})) if (WORDS[k] && w && typeof w === "object") o.words[k] = { b: Math.max(0, Math.min(5, w.b | 0)), due: w.due | 0, ok: w.ok | 0, bad: w.bad | 0, last: w.last | 0 };
+  for (let [k, w] of Object.entries(s.words || {})) {
+    if (!k.includes("|")) { const m = ALL().find((x) => x.key.startsWith("b:") && x.w === k); if (!m) continue; k = m.id; } // progress from 1.10.0
+    if (w && typeof w === "object") o.words[k] = { b: Math.max(0, Math.min(5, w.b | 0)), due: w.due | 0, ok: w.ok | 0, bad: w.bad | 0, last: w.last | 0 };
+  }
   for (const m of ["listen", "spell"]) o.log[m] = (Array.isArray(s.log?.[m]) ? s.log[m] : []).slice(-100);
   for (const [d, sec] of Object.entries(s.time || {})) if (+d > today() - 31) o.time[d] = sec | 0;
   return o;
 }
 const W = (id) => (st.words[id] ||= { b: 0, due: 0, ok: 0, bad: 0, last: 0 });
-function mark(id, result) { // 2 right, 1 nearly, 0 wrong
+function mark(id, result) {
   const w = W(id), d = today();
   if (result === 2) { w.ok++; if (w.last !== d || w.b === 0) w.b = Math.min(5, w.b + 1); w.due = d + GAP[w.b]; }
   else if (result === 1) { w.due = d + 1; }
@@ -133,13 +150,27 @@ function mark(id, result) { // 2 right, 1 nearly, 0 wrong
   w.last = d;
   save();
 }
+let queue = [];
+function answer(word, skill, result, error = "", check = null) {
+  if (!nb) return;
+  queue.push({ list: word.key, word: word.w, skill, result, error, check });
+  if (queue.length >= 20) flush();
+}
+function flush(keepalive) {
+  if (!nb || !queue.length) return;
+  const items = queue.splice(0, 60);
+  fetch("/api/vocab/attempts", { method: "POST", credentials: "same-origin", keepalive: !!keepalive, headers: { "X-Nestbox": "1", "Content-Type": "application/json" }, body: JSON.stringify({ items }) })
+    .then((r) => { if (!r.ok && r.status >= 500) queue.unshift(...items); }, () => queue.unshift(...items));
+}
+setInterval(() => flush(), 8000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) { flush(true); save(); } });
 const pct = (xs, f) => (xs.length ? Math.round((xs.filter(f).length / xs.length) * 100) : undefined);
 function summary() {
   const ws = Object.entries(st.words);
   const accentWords = st.log.spell.filter((x) => x.a);
-  const days = Object.entries(st.time).filter(([d]) => +d > today() - 7).reduce((s, [, v]) => s + v, 0);
-  const review = ws.filter(([, w]) => w.bad > 0 && w.b < 3).sort((a, b) => b[1].bad - a[1].bad).slice(0, 5).map(([k]) => WORDS[k].said).join(", ").slice(0, 80);
-  const out = { known: ws.filter(([, w]) => w.b >= 3).length, practised: ws.length, minutes7: Math.round(days / 60) };
+  const secs = Object.entries(st.time).filter(([d]) => +d > today() - 7).reduce((s, [, v]) => s + v, 0);
+  const review = ws.filter(([, w]) => w.bad > 0 && w.b < 3).sort((a, b) => b[1].bad - a[1].bad).slice(0, 5).map(([k]) => WORDS[k]?.said || k.split("|")[1]).join(", ").slice(0, 80);
+  const out = { known: ws.filter(([, w]) => w.b >= 3).length, practised: ws.length, minutes7: Math.round(secs / 60) };
   const l = pct(st.log.listen, (x) => x === 1), s = pct(st.log.spell, (x) => x.r === 2), a = pct(accentWords, (x) => x.r === 2);
   if (l !== undefined) out.listening = l;
   if (s !== undefined) out.spelling = s;
@@ -151,34 +182,40 @@ function save() {
   if (nb) nb.saveSoon(st, summary());
   else try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
 }
-// Time spent (only while the page is visible), for "minutes this week" and the 10-minute nudge.
-let tick = Date.now(), sessionSec = 0, nudged = false;
+let tick = Date.now(), sessionSec = 0, nudged = false, playing = false;
 setInterval(() => {
   const now = Date.now(), s = Math.min(30, Math.round((now - tick) / 1000)); tick = now;
   if (document.hidden || !playing) return;
   st.time[today()] = (st.time[today()] || 0) + s; sessionSec += s;
 }, 5000);
-let playing = false;
 
-// ---- Speaking (the device's own French voice; in the Nestbox Android app, the app's voice) ---------
+// ---- Sound: a teacher's recording first, otherwise a voice on this device (never an online voice) ---------
 const speech = (() => {
   let syn = null, Utt = null;
   try { if ("speechSynthesis" in window) { syn = window.speechSynthesis; Utt = window.SpeechSynthesisUtterance; } } catch (e) {}
   try { if (!syn && window.parent !== window && window.parent.speechSynthesis) { syn = window.parent.speechSynthesis; Utt = window.parent.SpeechSynthesisUtterance; } } catch (e) {}
-  let voice = null;
-  const find = () => { try { const vs = syn.getVoices() || []; voice = vs.find((v) => /^fr[-_]FR/i.test(v.lang)) || vs.find((v) => /^fr/i.test(v.lang)) || null; } catch (e) { voice = null; } return voice; };
-  const ready = !syn ? Promise.resolve(null) : new Promise((res) => { if (find()) return res(voice); try { syn.addEventListener && syn.addEventListener("voiceschanged", () => res(find()), { once: true }); } catch (e) {} setTimeout(() => res(find()), 1500); });
+  const voices = {};
+  const find = () => { try { const vs = (syn.getVoices() || []).filter((v) => v.localService !== false); for (const [l, re] of Object.entries(VOICE)) voices[l] = vs.find((v) => re.test(v.lang)) || vs.find((v) => v.lang.toLowerCase().startsWith(l)) || null; } catch (e) {} return voices.fr; };
+  const ready = !syn ? Promise.resolve(null) : new Promise((res) => { if (find()) return res(); try { syn.addEventListener && syn.addEventListener("voiceschanged", () => res(find()), { once: true }); } catch (e) {} setTimeout(() => res(find()), 1500); });
+  let audio = null;
   return {
     ready,
-    get ok() { return !!(syn && voice); },
-    say(text, rate = 0.85) {
-      if (!syn || !voice) return;
-      try { syn.cancel(); const u = new Utt(text); u.lang = voice.lang || "fr-FR"; u.voice = voice; u.rate = rate; syn.speak(u); } catch (e) {}
+    has: (lang) => !!(syn && voices[lang]),
+    play(text, lang, url, rate = 0.85) {
+      try { syn && syn.cancel(); } catch (e) {}
+      if (audio) { audio.pause(); audio = null; }
+      if (url) { audio = new Audio(url); audio.play().catch(() => {}); return; }
+      const v = syn && voices[lang];
+      if (!v) return;
+      try { const u = new Utt(text); u.lang = v.lang; u.voice = v; u.rate = rate; syn.speak(u); } catch (e) {}
     },
   };
 })();
+const canHear = (w) => !!w.audio || speech.has(w.lang);
+const sayWord = (w) => speech.play(w.said, w.lang, w.audio);
+const textShown = () => SHOW !== "never";
 
-// ---- Small helpers ------------------------------------------------------------------------------
+// ---- Small helpers ------------------------------------------------------------------------------------------
 const $ = (sel) => document.querySelector(sel);
 const main = $("#main");
 function el(tag, attrs, ...kids) {
@@ -188,17 +225,18 @@ function el(tag, attrs, ...kids) {
   return e;
 }
 function picture(w) {
+  if (w.img) return el("img", { src: w.img, alt: w.w, style: "max-width:1.3em;max-height:1.3em;border-radius:12px;object-fit:cover" });
   if (/^#[0-9a-f]{6}$/i.test(w.pic)) { const s = el("span", { class: "sw", role: "img", "aria-label": w.w }); s.style.background = w.pic; return s; }
   if (/^\d+$/.test(w.pic)) return el("span", { class: "num" }, w.pic);
-  return el("span", { role: "img", "aria-label": w.w }, w.pic);
+  if (w.pic) return el("span", { role: "img", "aria-label": w.w }, w.pic);
+  return el("span", { class: "num", style: "font-size:.45em" }, w.w);
 }
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const norm = (s) => String(s).toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim().replace(/^(le |la |les |l'|l |un |une |des )/, "");
-const bare = (s) => norm(s).replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const norm = (s) => String(s).toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim().replace(/^(le |la |les |l'|l |un |une |des |der |die |das |den |de |d'|dat |the |a |an )/, "");
+const bare = (s) => norm(s).replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const hasAccent = (w) => bare(w) !== norm(w);
 function pickWords(topic, n) {
-  const words = topic ? topic.words : ALL;
-  const d = today();
+  const words = topic.words, d = today();
   const due = shuffle(words.filter((w) => st.words[w.id] && st.words[w.id].due <= d));
   const unseen = shuffle(words.filter((w) => !st.words[w.id]));
   const rest = shuffle(words.filter((w) => st.words[w.id] && st.words[w.id].due > d)).sort((a, b) => st.words[a.id].b - st.words[b.id].b);
@@ -206,128 +244,151 @@ function pickWords(topic, n) {
 }
 function feedback(box, kind, text) { box.className = "fb " + kind; box.textContent = text; }
 function enoughNote() { if (!nudged && sessionSec >= 600) { nudged = true; return el("p", { class: "notice" }, "🌳 ", tx("enough")); } return null; }
+const counter = (i, n) => el("span", { class: "muted" }, (i + 1) + " / " + n);
+const noVoiceNote = (topic) => (topic.words.some((w) => !canHear(w)) ? el("p", { class: "notice" }, "🔇 ", tx("noVoice")) : null);
 
-// ---- Screens ------------------------------------------------------------------------------------
+// ---- Screens -------------------------------------------------------------------------------------------------
 function homeScreen() {
-  playing = false; $("#home").hidden = true;
-  const d = today();
-  const due = ALL.filter((w) => st.words[w.id] && st.words[w.id].due <= d).length;
-  const known = ALL.filter((w) => (st.words[w.id]?.b || 0) >= 3).length;
+  playing = false; flush(); $("#home").hidden = true;
+  const d = today(), all = ALL();
+  const due = all.filter((w) => st.words[w.id] && st.words[w.id].due <= d);
+  const known = all.filter((w) => (st.words[w.id]?.b || 0) >= 3).length;
+  const dailyTopic = DAILY && TOPICS.find((t) => t.key === DAILY.list);
   main.replaceChildren(
     el("h1", null, "Bonjour ! 👋"),
-    el("p", { class: "muted" }, tx("known", { n: known, t: ALL.length }), due ? " · " + tx("review", { n: due }) : ""),
-    speech.ok ? null : el("p", { class: "notice" }, "🔇 ", tx("noVoice")),
-    due ? el("button", { class: "primary", type: "button", on: { click: () => modeScreen(null) } }, "🔁 ", tx("review", { n: due })) : null,
+    el("p", { class: "muted" }, tx("known", { n: known, t: all.length }), due.length ? " · " + tx("review", { n: due.length }) : ""),
+    el("div", { class: "row" },
+      CHECKS.map((c) => el("button", { class: "primary", type: "button", on: { click: () => checkGame(c) } }, "📋 ", c.title, el("small", { style: "font-weight:400" }, " – " + tx("check")))),
+      dailyTopic ? el("button", { class: "ok", type: "button", on: { click: () => modeScreen({ ...dailyTopic, name: tx("daily", { n: DAILY.n }), e: "⭐", words: pickWords(dailyTopic, DAILY.n) }) } }, "⭐ ", tx("daily", { n: DAILY.n })) : null,
+      due.length ? el("button", { type: "button", on: { click: () => modeScreen({ key: "review", name: tx("review", { n: due.length }), e: "🔁", lang: due[0].lang, words: shuffle(due).slice(0, 15), sentences: [] }) } }, "🔁 ", tx("review", { n: due.length })) : null),
     el("h2", { style: "margin-top:16px" }, tx("pick")),
     el("div", { class: "grid" }, TOPICS.map((tp) => {
       const k = tp.words.filter((w) => (st.words[w.id]?.b || 0) >= 3).length;
       const bar = el("div", { class: "bar" }, el("i", null)); bar.firstChild.style.width = Math.round((k / tp.words.length) * 100) + "%";
-      return el("button", { class: "topic", type: "button", on: { click: () => modeScreen(tp) } }, el("span", { class: "e" }, tp.e), tp.name, el("small", null, k + " / " + tp.words.length), bar);
+      return el("button", { class: "topic", type: "button", on: { click: () => modeScreen(tp) } }, el("span", { class: "e" }, tp.e), tp.name, el("small", null, (tp.mine ? "👩‍🏫 " : "") + k + " / " + tp.words.length), bar);
     })),
     el("p", { class: "small muted", style: "margin-top:18px" }, nb ? tx("saved") : tx("local")));
 }
 function modeScreen(topic) {
   $("#home").hidden = false;
-  const title = topic ? topic.e + " " + topic.name : "🔁 " + tx("review", { n: ALL.filter((w) => st.words[w.id] && st.words[w.id].due <= today()).length });
   const go = (f) => () => f(topic);
-  main.replaceChildren(el("h1", null, title),
+  const genderOk = GENDER[topic.lang] && topic.words.filter((w) => GENDER[topic.lang].includes(w.art.toLowerCase())).length >= 3;
+  const mode = (e, name, sub, f, show = true) => (show ? el("button", { class: "mode", type: "button", on: { click: go(f) } }, el("span", { class: "e" }, e), name, el("small", null, sub)) : null);
+  main.replaceChildren(el("h1", null, topic.e + " " + topic.name), noVoiceNote(topic),
     el("div", { class: "modes" },
-      el("button", { class: "mode", type: "button", on: { click: go(listenGame) } }, el("span", { class: "e" }, "👂"), "Écoute et touche", el("small", null, tx("listen"))),
-      el("button", { class: "mode", type: "button", on: { click: go(cardGame) } }, el("span", { class: "e" }, "🃏"), "Les cartes", el("small", null, tx("cards"))),
-      el("button", { class: "mode", type: "button", on: { click: go(rainGame) } }, el("span", { class: "e" }, "⌨️"), "Pluie de mots", el("small", null, tx("rain")))),
-    topic ? el("div", { class: "card" }, el("div", { class: "row" }, topic.words.map((w) => el("button", { type: "button", title: w.said, on: { click: () => speech.say(w.said) } }, picture(w), " ", w.said)))) : null);
+      mode("👂", "Écoute et touche", tx("listen"), listenGame),
+      mode("📖", "Lis et touche", tx("read"), readGame, textShown()),
+      mode("🃏", "Les cartes", tx("cards"), cardGame),
+      mode("⌨️", "Pluie de mots", tx("rain"), rainGame, textShown()),
+      mode("🎤", "Dis-le", tx("speak"), speakGame, !!nb && VOICE_OK && !!window.MediaRecorder),
+      mode("🧩", "Les phrases", tx("sentence"), sentenceGame, textShown() && topic.sentences && topic.sentences.length > 0),
+      mode("🎩", fb(topic.lang).which, tx("gender"), genderGame, textShown() && genderOk)),
+    el("div", { class: "card" }, el("div", { class: "row" }, topic.words.map((w) => el("button", { type: "button", title: w.said, on: { click: () => sayWord(w) } }, picture(w), textShown() ? " " + w.said : "")))));
 }
 function endScreen(topic, right, total, again) {
-  playing = false; save();
+  playing = false; save(); flush();
+  const F = fb(topic.lang);
   const stars = right === total ? "⭐⭐⭐" : right >= total * 0.7 ? "⭐⭐" : right >= total * 0.4 ? "⭐" : "🌱";
   main.replaceChildren(el("div", { class: "card center" },
     el("div", { class: "stars" }, stars),
-    el("h2", null, right === total ? "Bravo, c'est parfait !" : right >= total * 0.7 ? "Très bien !" : "Continue, tu progresses !"),
+    el("h2", null, right === total ? F.perfect : right >= total * 0.7 ? F.good : F.keep),
     el("p", { class: "word" }, right + " / " + total),
     enoughNote(),
-    el("div", { class: "row c" }, el("button", { class: "primary", type: "button", on: { click: () => again(topic) } }, "🔄 Encore"), el("button", { type: "button", on: { click: () => modeScreen(topic) } }, "↩️"), el("button", { type: "button", on: { click: homeScreen } }, "🏠"))));
+    el("div", { class: "row c" }, el("button", { class: "primary", type: "button", on: { click: () => again(topic) } }, "🔄 " + F.more), el("button", { type: "button", on: { click: () => modeScreen(topic) } }, "↩️"), el("button", { type: "button", on: { click: homeScreen } }, "🏠"))));
 }
 
-// 👂 Écoute et touche
-function listenGame(topic) {
+// Tap the right picture: by ear (listen), by reading (read), or for a teacher's check.
+function pictureGame(topic, { skill, again, check = null }) {
   playing = true;
-  const list = pickWords(topic, 10);
+  const list = check ? check.words : pickWords(topic, 10);
   let i = 0, right = 0;
+  const F = fb(topic.lang);
   const next = () => {
-    if (i >= list.length) return endScreen(topic, right, list.length, listenGame);
+    if (i >= list.length) {
+      if (check) { CHECKS = CHECKS.filter((c) => c.id !== check.id); flush(); playing = false; main.replaceChildren(el("div", { class: "card center" }, el("div", { class: "stars" }, "📋✅"), el("h2", null, F.thanks), el("button", { class: "primary", type: "button", on: { click: homeScreen } }, "🏠"))); return; }
+      return endScreen(topic, right, list.length, again);
+    }
     const w = list[i];
-    const pool = (topic ? topic.words : ALL.filter((x) => x.topic === w.topic)).filter((x) => x.id !== w.id);
+    const byEar = skill === "listen" && canHear(w);
+    const pool = (topic.words.length >= 4 ? topic.words : ALL().filter((x) => x.key === w.key)).filter((x) => x.id !== w.id);
     const opts = shuffle([w, ...shuffle(pool).slice(0, 3)]);
-    const fb = el("p", { class: "fb" });
+    const box = el("p", { class: "fb" });
     let tried = false;
-    const play = () => speech.say(w.said);
+    const play = () => sayWord(w);
     main.replaceChildren(el("div", { class: "card" },
-      el("div", { class: "row sb" }, el("span", { class: "muted" }, (i + 1) + " / " + list.length), el("button", { class: "primary say", type: "button", on: { click: play } }, "🔊 Écoute")),
-      speech.ok ? null : el("p", { class: "word" }, w.said),
-      el("div", { class: "choices" }, opts.map((o) => el("button", { type: "button", "aria-label": speech.ok ? "image " + (opts.indexOf(o) + 1) : o.said, on: { click: (e) => {
+      el("div", { class: "row sb" }, counter(i, list.length), byEar ? el("button", { class: "primary say", type: "button", on: { click: play } }, "🔊 " + F.hear) : null),
+      !byEar ? el("p", { class: "word" }, w.said) : null,
+      el("div", { class: "choices" }, opts.map((o, n) => el("button", { type: "button", "aria-label": "image " + (n + 1), on: { click: (e) => {
         const b = e.currentTarget;
+        const skillDone = byEar ? "listen" : "read";
+        if (check) { answer(w, skillDone, o.id === w.id ? 2 : 0, "", check.id); if (o.id === w.id) mark(w.id, 2); i++; next(); return; }
         if (o.id === w.id) {
-          b.classList.add("right"); feedback(fb, "good", "Bravo ! " + w.said);
-          if (!tried) { right++; mark(w.id, 2); st.log.listen.push(1); } else st.log.listen.push(0);
+          b.classList.add("right"); feedback(box, "good", F.bravo + " " + w.said);
+          if (!tried) { right++; mark(w.id, 2); answer(w, skillDone, 2); if (skillDone === "listen") st.log.listen.push(1); }
+          else if (skillDone === "listen") st.log.listen.push(0);
           st.log.listen = st.log.listen.slice(-100); save();
-          speech.say(w.said); i++; setTimeout(next, 1300);
+          if (canHear(w)) sayWord(w);
+          i++; setTimeout(next, 1300);
         } else {
-          b.classList.add("wrong"); b.disabled = true; feedback(fb, "bad", "Écoute encore… 👂");
-          if (!tried) { tried = true; mark(w.id, 0); }
-          setTimeout(play, 400);
+          b.classList.add("wrong"); b.disabled = true; feedback(box, "bad", byEar ? F.again + " 👂" : F.nearly);
+          if (!tried) { tried = true; mark(w.id, 0); answer(w, skillDone, 0); }
+          if (byEar) setTimeout(play, 400);
         }
-      } } }, picture(o)))),
-      fb));
-    setTimeout(play, 250);
+      } } }, picture(o), SHOW === "always" && byEar ? el("small", { style: "display:block;font-size:16px" }, o.said) : null))),
+      box));
+    if (byEar) setTimeout(play, 250);
   };
   next();
 }
+const listenGame = (topic) => pictureGame(topic, { skill: "listen", again: listenGame });
+const readGame = (topic) => pictureGame(topic, { skill: "read", again: readGame });
+function checkGame(c) {
+  const words = c.words.map((w) => WORDS[c.list + "|" + w]).filter(Boolean);
+  const topic = TOPICS.find((t) => t.key === c.list) || { key: c.list, lang: "fr", words };
+  pictureGame({ ...topic, words: topic.words.length ? topic.words : words }, { skill: "listen", check: { id: c.id, words } });
+}
 
-// 🃏 Les cartes (spaced repetition)
+// 🃏 Picture cards with spaced repetition (the pupil rates themselves, so these are not sent as results)
 function cardGame(topic) {
   playing = true;
-  const list = pickWords(topic, 10);
+  const list = pickWords(topic, 10), F = fb(topic.lang);
   let i = 0, right = 0;
   const next = () => {
     if (i >= list.length) return endScreen(topic, right, list.length, cardGame);
     const w = list[i];
-    const answer = el("div", { hidden: true }, el("p", { class: "word" }, w.said),
+    const answerBox = el("div", { hidden: true }, textShown() ? el("p", { class: "word" }, w.said) : el("p", { class: "word" }, "🔊"),
       el("div", { class: "row c" },
-        el("button", { class: "ok", type: "button", on: { click: () => { right++; mark(w.id, 2); i++; next(); } } }, "😀 Je savais"),
-        el("button", { type: "button", on: { click: () => { mark(w.id, 1); i++; next(); } } }, "🙂 Presque"),
-        el("button", { class: "no", type: "button", on: { click: () => { mark(w.id, 0); i++; next(); } } }, "🤔 Pas encore")));
-    const show = el("button", { class: "primary say", type: "button", on: { click: () => { answer.hidden = false; show.hidden = true; speech.say(w.said); } } }, "👀 Montre-moi");
+        el("button", { class: "ok", type: "button", on: { click: () => { right++; mark(w.id, 2); i++; next(); } } }, "😀 " + F.knew),
+        el("button", { type: "button", on: { click: () => { mark(w.id, 1); i++; next(); } } }, "🙂 " + F.almost),
+        el("button", { class: "no", type: "button", on: { click: () => { mark(w.id, 0); i++; next(); } } }, "🤔 " + F.notyet)));
+    const show = el("button", { class: "primary say", type: "button", on: { click: () => { answerBox.hidden = false; show.hidden = true; sayWord(w); } } }, "👀 " + F.show);
     main.replaceChildren(el("div", { class: "card center" },
-      el("div", { class: "row sb" }, el("span", { class: "muted" }, (i + 1) + " / " + list.length), el("span", { class: "muted" }, "📦 " + (st.words[w.id]?.b || 0) + " / 5")),
-      el("div", { class: "pic" }, picture(w)),
-      el("p", { class: "muted" }, "Comment ça s'appelle en français ? Dis-le à voix haute !"),
-      show, answer));
+      el("div", { class: "row sb" }, counter(i, list.length), el("span", { class: "muted" }, "📦 " + (st.words[w.id]?.b || 0) + " / 5")),
+      el("div", { class: "pic" }, picture(w)), el("p", { class: "muted" }, F.say), show, answerBox));
   };
   next();
 }
 
-// ⌨️ Pluie de mots (typing with accents)
-const ACCENTS = ["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "ù", "û", "œ"];
+// ⌨️ Falling words: spelling, with the accents of the language
 function rainGame(topic) {
   playing = true;
-  const list = pickWords(topic, 10);
-  let i = 0, right = 0, speed = 13;
-  let raf = 0;
+  const list = pickWords(topic, 10), F = fb(topic.lang);
+  let i = 0, right = 0, speed = 13, raf = 0;
   const next = () => {
     cancelAnimationFrame(raf);
     if (i >= list.length) return endScreen(topic, right, list.length, rainGame);
     const w = list[i];
     const drop = el("div", { class: "drop" }, picture(w));
-    const sky = el("div", { class: "sky" }, el("span", { class: "hint" }, w.art ? (w.art === "l'" ? "l'…" : w.art + " …") : "…"), drop, el("div", { class: "ground" }));
-    const input = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", lang: "fr", "aria-label": "Écris le mot en français", placeholder: "Écris en français…" });
-    const fb = el("p", { class: "fb" });
+    const sky = el("div", { class: "sky" }, el("span", { class: "hint" }, w.art ? (/'$/.test(w.art) ? w.art + "…" : w.art + " …") : "…"), drop, el("div", { class: "ground" }));
+    const input = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", lang: w.lang, "aria-label": F.type, placeholder: F.type });
+    const box = el("p", { class: "fb" });
     let done = false;
-    const finish = (result, msg, kind) => {
+    const finish = (result, error, msg, kind) => {
       if (done) return; done = true; cancelAnimationFrame(raf);
-      mark(w.id, result);
+      mark(w.id, result); answer(w, "spell", result, error);
       st.log.spell.push({ r: result, a: hasAccent(w.w) }); st.log.spell = st.log.spell.slice(-100); save();
       if (result === 2) { right++; speed = Math.max(6, speed - 0.6); }
-      feedback(fb, kind, msg); speech.say(w.said);
+      feedback(box, kind, msg); if (canHear(w)) sayWord(w);
       input.disabled = true;
       setTimeout(() => { i++; next(); }, result === 2 ? 1300 : 2600);
     };
@@ -335,27 +396,28 @@ function rainGame(topic) {
       const v = input.value;
       if (!norm(v)) return;
       const ok = [w.w, ...w.alt].map(norm);
-      if (ok.includes(norm(v)) && norm(v) === norm(w.w)) finish(2, "Bravo ! " + w.said + " ✅", "good");
-      else if (ok.includes(norm(v))) finish(hasAccent(w.w) ? 1 : 2, (hasAccent(w.w) ? "Presque ! On écrit : " : "Bravo ! ") + w.said, hasAccent(w.w) ? "near" : "good");
-      else if (bare(v) === bare(w.w)) finish(1, "Attention aux accents : " + w.said + " ✍️", "near");
-      else finish(0, "C'était : " + w.said, "bad");
+      const typedArt = String(v).toLowerCase().trim().match(/^(le|la|les|l'|der|die|das)\b/);
+      if (typedArt && w.art && GENDER[w.lang] && typedArt[1].replace("'", "") !== w.art.toLowerCase().replace("'", "") && ok.includes(norm(v))) return finish(1, "gender", F.nearly + " " + F.writeHint + " " + w.said, "near");
+      if (norm(v) === norm(w.w)) finish(2, "", F.bravo + " " + w.said + " ✅", "good");
+      else if (ok.includes(norm(v))) finish(2, "", F.bravo + " " + w.said, "good");
+      else if (bare(v) === bare(w.w)) finish(1, "accent", F.accents + " " + w.said + " ✍️", "near");
+      else finish(0, "spelling", F.was + " " + w.said, "bad");
     };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
-    const keys = el("div", { class: "keys" }, ACCENTS.map((c) => el("button", { type: "button", on: { mousedown: (e) => e.preventDefault(), click: () => {
+    const keys = el("div", { class: "keys" }, (ACCENTS[w.lang] || []).map((c) => el("button", { type: "button", on: { mousedown: (e) => e.preventDefault(), click: () => {
       const s = input.selectionStart ?? input.value.length, en = input.selectionEnd ?? s;
       input.value = input.value.slice(0, s) + c + input.value.slice(en); input.focus(); input.setSelectionRange(s + 1, s + 1);
     } } }, c)));
     main.replaceChildren(el("div", { class: "card" },
-      el("div", { class: "row sb" }, el("span", { class: "muted" }, (i + 1) + " / " + list.length), el("button", { type: "button", on: { click: () => speech.say(w.said) } }, "🔊")),
-      sky, el("div", { class: "type" }, input, el("button", { class: "primary", type: "button", on: { click: check } }, "✔️")), keys, fb));
+      el("div", { class: "row sb" }, counter(i, list.length), canHear(w) ? el("button", { type: "button", on: { click: () => sayWord(w) } }, "🔊") : null),
+      sky, el("div", { class: "type" }, input, el("button", { class: "primary", type: "button", on: { click: check } }, "✔️")), keys, box));
     input.focus();
     const t0 = performance.now(), fall = speed * 1000;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const step = (now) => {
       const p = Math.min(1, (now - t0) / fall);
-      const h = sky.clientHeight - 16 - drop.offsetHeight;
-      drop.style.top = (reduce ? Math.round(p * 4) / 4 : p) * h + "px";
-      if (p >= 1) return finish(0, "Trop tard ! C'était : " + w.said, "bad");
+      drop.style.top = (reduce ? Math.round(p * 4) / 4 : p) * (sky.clientHeight - 16 - drop.offsetHeight) + "px";
+      if (p >= 1) return finish(0, "missed", F.late + " " + w.said, "bad");
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -363,18 +425,134 @@ function rainGame(topic) {
   next();
 }
 
-// ---- Start ----------------------------------------------------------------------------------------
+// 🎤 Say it: the pupil records the word; the teacher listens and marks it (nothing is scored automatically)
+function speakGame(topic) {
+  playing = true;
+  const list = pickWords(topic, 5), F = fb(topic.lang);
+  let i = 0, sent = 0;
+  const next = () => {
+    if (i >= list.length) return endScreen(topic, sent, list.length, speakGame);
+    const w = list[i];
+    let rec = null, chunks = [], blob = null, stream = null;
+    const box = el("p", { class: "fb" });
+    const player = el("audio", { controls: true, hidden: true, style: "width:100%" });
+    const sendBtn = el("button", { class: "ok", type: "button", hidden: true }, "📤 " + F.send);
+    const recBtn = el("button", { class: "no say", type: "button" }, "🔴 " + F.rec);
+    recBtn.addEventListener("click", async () => {
+      if (rec && rec.state === "recording") { rec.stop(); return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { feedback(box, "bad", tx("noMic")); return; }
+      chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" }); player.src = URL.createObjectURL(blob); player.hidden = false; sendBtn.hidden = false; recBtn.textContent = "🔁 " + F.redo; };
+      rec.start(); recBtn.textContent = "⏹️ " + F.stop;
+      setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 5000);
+    });
+    sendBtn.addEventListener("click", async () => {
+      sendBtn.disabled = true;
+      try {
+        const up = await fetch("/api/files?purpose=vocab_speak&name=" + encodeURIComponent(w.w), { method: "POST", credentials: "same-origin", headers: { "X-Nestbox": "1", "Content-Type": "application/octet-stream" }, body: blob });
+        if (!up.ok) throw new Error("upload");
+        const f = await up.json();
+        const r = await fetch("/api/vocab/attempts", { method: "POST", credentials: "same-origin", headers: { "X-Nestbox": "1", "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ list: w.key, word: w.w, skill: "speak", audioFileId: f.id }] }) });
+        if (!r.ok) throw new Error("save");
+        sent++; feedback(box, "good", "✅ " + tx("sent")); setTimeout(() => { i++; next(); }, 1100);
+      } catch (e) { sendBtn.disabled = false; feedback(box, "bad", tx("noMic")); }
+    });
+    main.replaceChildren(el("div", { class: "card center" },
+      el("div", { class: "row sb" }, counter(i, list.length), canHear(w) ? el("button", { type: "button", on: { click: () => sayWord(w) } }, "🔊") : null),
+      el("div", { class: "pic" }, picture(w)), el("p", { class: "muted" }, F.say),
+      el("div", { class: "row c" }, recBtn, sendBtn), player, box));
+  };
+  next();
+}
+
+// 🧩 Sentences: hear (and see) a sentence, then tap its words in order
+function sentenceGame(topic) {
+  playing = true;
+  const list = shuffle([...topic.sentences]).slice(0, 5), F = fb(topic.lang);
+  let i = 0, right = 0;
+  const next = () => {
+    if (i >= list.length) return endScreen(topic, right, list.length, sentenceGame);
+    const s = list[i];
+    const parts = s.text.split(/\s+/);
+    const built = [];
+    const line = el("div", { class: "word", style: "min-height:1.6em" });
+    const box = el("p", { class: "fb" });
+    const hear = () => speech.play(s.text, s.lang, s.audio, 0.8);
+    const tiles = el("div", { class: "keys" });
+    let mistakes = 0;
+    shuffle(parts.map((p, n) => ({ p, n }))).forEach((x) => {
+      const b = el("button", { type: "button" }, x.p);
+      b.addEventListener("click", () => {
+        if (parts[built.length] === x.p) {
+          built.push(x.p); b.disabled = true; b.style.visibility = "hidden"; line.textContent = built.join(" ");
+          if (built.length === parts.length) {
+            const ok = mistakes === 0;
+            if (ok) right++;
+            // Results for the sentence count for its first word that is in the topic (or the sentence itself)
+            const w = topic.words.find((x2) => s.text.toLowerCase().includes(x2.w.toLowerCase())) || { key: topic.key, w: s.text.slice(0, 60) };
+            answer(w, "sentence", ok ? 2 : mistakes <= 2 ? 1 : 0);
+            feedback(box, ok ? "good" : "near", (ok ? F.bravo : F.nearly) + " " + s.text); hear();
+            i++; setTimeout(next, 2200);
+          }
+        } else { mistakes++; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 500); feedback(box, "bad", F.again); }
+      });
+      tiles.append(b);
+    });
+    const pic = s.pic || s.img ? el("div", { class: "pic", style: "min-height:90px;font-size:70px" }, picture({ pic: s.pic, img: s.img, w: "" })) : null;
+    const audible = !!s.audio || speech.has(s.lang);
+    main.replaceChildren(el("div", { class: "card center" },
+      el("div", { class: "row sb" }, counter(i, list.length), audible ? el("button", { class: "primary say", type: "button", on: { click: hear } }, "🔊 " + F.hear) : null),
+      pic, audible ? null : el("p", { class: "muted" }, s.text), el("p", { class: "muted" }, F.order), line, tiles, box));
+    if (audible) setTimeout(hear, 250);
+  };
+  next();
+}
+
+// 🎩 le or la? (der, die or das?)
+function genderGame(topic) {
+  playing = true;
+  const arts = GENDER[topic.lang], F = fb(topic.lang);
+  const pool = topic.words.filter((w) => arts.includes(w.art.toLowerCase()));
+  const list = shuffle(pool).slice(0, 10);
+  let i = 0, right = 0;
+  const next = () => {
+    if (i >= list.length) return endScreen(topic, right, list.length, genderGame);
+    const w = list[i];
+    const box = el("p", { class: "fb" });
+    let tried = false;
+    main.replaceChildren(el("div", { class: "card center" },
+      el("div", { class: "row sb" }, counter(i, list.length), canHear(w) ? el("button", { type: "button", on: { click: () => sayWord(w) } }, "🔊") : null),
+      el("div", { class: "pic" }, picture(w)), el("p", { class: "word" }, "… " + w.w),
+      el("div", { class: "row c" }, arts.map((a) => el("button", { class: "say", type: "button", style: "min-width:90px", on: { click: (e) => {
+        if (a === w.art.toLowerCase()) {
+          if (!tried) { right++; mark(w.id, 2); answer(w, "gender", 2); }
+          feedback(box, "good", F.bravo + " " + w.said); if (canHear(w)) sayWord(w); i++; setTimeout(next, 1200);
+        } else { e.currentTarget.disabled = true; if (!tried) { tried = true; answer(w, "gender", 0, "gender"); } feedback(box, "bad", F.nearly); }
+      } } }, a))), box));
+  };
+  next();
+}
+
+// ---- Start ------------------------------------------------------------------------------------------------------
 $("#home").addEventListener("click", homeScreen);
-$("#finish").addEventListener("click", () => { save(); if (nb) nb.finish(); else location.href = "/#/"; });
+$("#finish").addEventListener("click", () => { save(); flush(true); if (nb) nb.finish(); else location.href = "/#/"; });
 (async function start() {
-  // The pupil's dyslexia-font setting (from Nestbox, which shows this app in a frame)
   try { if (window.parent.document.body.classList.contains("dysfont")) document.body.classList.add("dys"); } catch (e) {}
+  const builtIn = await fetch("words.json").then((r) => r.json()).catch(() => ({ lang: "fr", topics: [] }));
   try { nb = window.Nestbox ? await Nestbox.connect("french") : null; } catch (e) { nb = null; }
-  if (nb && nb.pupil) { LANG = nb.lang || LANG; st = clean(await nb.load()); }
-  else { nb = null; try { st = clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { st = fresh(); } }
+  let mine = { lists: [], recordings: {} };
+  if (nb && nb.pupil) {
+    LANG = nb.lang || LANG;
+    mine = await fetch("/api/vocab/me", { credentials: "same-origin", headers: { "X-Nestbox": "1" } }).then((r) => (r.ok ? r.json() : mine)).catch(() => mine);
+    REC = mine.recordings || {}; SHOW = mine.showText || "auto"; DAILY = mine.daily || null; CHECKS = mine.checks || []; VOICE_OK = mine.voice !== false;
+  } else nb = null;
+  buildTopics(builtIn, mine.lists || []);
+  if (nb) st = clean(await nb.load());
+  else { try { st = clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { st = fresh(); } }
   await speech.ready;
   homeScreen();
-  window.__bonjourPip = { words: ALL.length, summary }; // for tests
+  window.__bonjourPip = { words: ALL().length, summary, topics: TOPICS.length }; // for tests
 })();
 </script>
 </body>

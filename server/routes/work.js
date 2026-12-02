@@ -136,6 +136,16 @@ export function canReadFile(db, user, f) {
   if (post) return postReadable(db, user, post);
   const fb = db.get('SELECT p.* FROM feedback fb JOIN posts p ON p.id = fb.post_id WHERE fb.audio_file = ? OR fb.overlay_file = ? OR fb.pins LIKE ?', f.id, f.id, `%"${f.id}"%`);
   if (fb) return postReadable(db, user, fb);
+  // Vocabulary (1.11.0): teachers' recordings and pictures for everyone at the school who practises; pupils' spoken answers for their teachers.
+  if (f.purpose === 'vocab_speak') { const va = db.get('SELECT pupil_id FROM vocab_attempts WHERE audio_file = ?', f.id); return !!va && isStaff(user) && !!canSeePupil(db, user, va.pupil_id); }
+  if (f.purpose === 'vocab_audio' || f.purpose === 'vocab_image') {
+    if (user.role === 'parent') return false;
+    if (db.get('SELECT 1 AS x FROM vocab_recordings WHERE file_id = ?', f.id)) return true;
+    const li = db.get('SELECT l.class_id FROM vocab_items i JOIN vocab_lists l ON l.id = i.list_id WHERE i.audio_file = ? OR i.image_file = ? OR i.sentence_audio = ?', f.id, f.id, f.id);
+    if (!li) return false;
+    if (li.class_id === null) return true;
+    return isStaff(user) ? !!accessibleClass(db, user, li.class_id) : pupilClassIds(db, user.id).includes(li.class_id);
+  }
   const ra = db.get('SELECT pupil_id FROM reading_attempts WHERE audio_file = ?', f.id);
   if (ra) return isStaff(user) && !!canSeePupil(db, user, ra.pupil_id);
   // Copies of a task in several classes, or repeats, share their files (1.7.0): any copy will do.
@@ -251,12 +261,12 @@ export function register(r, app) {
   r.post('/api/files', async (ctx) => {
     const u = requireUser(ctx);
     const purpose = String(ctx.query.purpose || '');
-    const allowed = u.role === 'pupil' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'quiz_voice', 'reading_audio']
+    const allowed = u.role === 'pupil' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'quiz_voice', 'reading_audio', 'vocab_speak']
       : u.role === 'parent' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file']
-        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video'];
+        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image'];
     if (!allowed.includes(purpose)) fail(403, 'forbidden');
     // Recordings of a child's voice only with the parents' agreement – for every child in a group (1.2.0).
-    if (u.role === 'pupil' && ['post_audio', 'post_video', 'quiz_voice', 'reading_audio'].includes(purpose)) {
+    if (u.role === 'pupil' && ['post_audio', 'post_video', 'quiz_voice', 'reading_audio', 'vocab_speak'].includes(purpose)) {
       for (const id of [u.id, ...(ctx.partnerIds || [])]) if (!consentState(ctx.db, ctx.school, id).allowed.voice) fail(403, 'consent_voice');
     }
     if (!app.limiter.hit('upload:' + u.id, 60, 10 * 60000)) fail(429, 'too_many_uploads');

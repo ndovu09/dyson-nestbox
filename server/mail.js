@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 
 export const T = {
   en: {
+    weekly_vocab: '{name} practised {n} French words this week. Ask about “{word}” at home!',
     hello: 'Hello {name},',
     invite_subject: 'Your Dyson Nestbox account at {school}',
     invite_body: 'You have been invited to Dyson Nestbox at {school}. Use this link to set up your account. It works for 7 days.',
@@ -64,6 +65,7 @@ export const T = {
     footer: 'Sent by Dyson Nestbox for {school}. Change your email settings in the app.',
   },
   fr: {
+    weekly_vocab: '{name} a pratiqué {n} mots de français cette semaine. Demandez-lui « {word} » à la maison !',
     hello: 'Bonjour {name},',
     invite_subject: 'Votre compte Dyson Nestbox à {school}',
     invite_body: 'Vous avez été invité(e) sur Dyson Nestbox à {school}. Utilisez ce lien pour créer votre compte. Il est valable 7 jours.',
@@ -118,6 +120,7 @@ export const T = {
     footer: 'Envoyé par Dyson Nestbox pour {school}. Modifiez vos préférences e-mail dans l’application.',
   },
   de: {
+    weekly_vocab: '{name} hat diese Woche {n} französische Wörter geübt. Fragen Sie zu Hause nach „{word}“!',
     hello: 'Hallo {name},',
     invite_subject: 'Ihr Dyson-Nestbox-Konto bei {school}',
     invite_body: 'Sie wurden zu Dyson Nestbox bei {school} eingeladen. Richten Sie Ihr Konto über diesen Link ein. Er ist 7 Tage gültig.',
@@ -172,6 +175,7 @@ export const T = {
     footer: 'Gesendet von Dyson Nestbox für {school}. E-Mail-Einstellungen ändern Sie in der App.',
   },
   lb: {
+    weekly_vocab: '{name} huet dës Woch {n} franséisch Wierder geüübt. Frot doheem no „{word}“!',
     hello: 'Moien {name},',
     invite_subject: 'Äre Dyson-Nestbox-Kont bei {school}',
     invite_body: 'Dir sidd op Dyson Nestbox vun {school} invitéiert ginn. Riicht Äre Kont iwwer dëse Link an. E bleift 7 Deeg gëlteg.',
@@ -226,6 +230,7 @@ export const T = {
     footer: "Geschéckt vun Dyson Nestbox fir {school}. D'E-Mail-Astellunge kënnt Dir an der App änneren.",
   },
   pt: {
+    weekly_vocab: '{name} praticou {n} palavras em francês esta semana. Pergunte por «{word}» em casa!',
     hello: 'Olá {name},',
     invite_subject: 'A sua conta Dyson Nestbox em {school}',
     invite_body: 'Foi convidado para o Dyson Nestbox em {school}. Use esta ligação para configurar a sua conta. Funciona durante 7 dias.',
@@ -280,6 +285,7 @@ export const T = {
     footer: 'Enviado pelo Dyson Nestbox para {school}. Altere as definições de e-mail na aplicação.',
   },
   it: {
+    weekly_vocab: '{name} ha esercitato {n} parole francesi questa settimana. Chiedi «{word}» a casa!',
     hello: 'Ciao {name},',
     invite_subject: 'Il tuo account Dyson Nestbox presso {school}',
     invite_body: 'Sei stato invitato su Dyson Nestbox presso {school}. Usa questo link per configurare il tuo account. Funziona per 7 giorni.',

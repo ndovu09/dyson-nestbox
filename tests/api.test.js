@@ -1969,3 +1969,93 @@ test('1.10.0: "Bonjour, Pip !" French practice saves to the pupil and shows in t
   const report = (await teacher.get(`/api/report/${pupilId}`)).data;
   assert.equal(report.practice.find((x) => x.id === 'french').summary.review, 'le lapin');
 });
+
+// ---- 1.11.0 ----------------------------------------------------------------------------------
+test('1.11.0: word lists from a line of text', async () => {
+  const { parseLine } = await import('../server/routes/vocab.js');
+  assert.deepEqual(parseLine('la fusée 🚀 / la fusee | La fusée décolle.'), { art: 'la', word: 'fusée', alt: ['la fusee'], pic: '🚀', sentence: 'La fusée décolle.' });
+  assert.equal(parseLine("l’étoile ⭐").art, "l'");
+  assert.equal(parseLine("l’étoile ⭐").word, 'étoile');
+  assert.deepEqual([parseLine('der Hund 🐶', 'de').art, parseLine('der Hund 🐶', 'de').word], ['der', 'Hund']);
+  assert.equal(parseLine('rouge').art, '');
+  assert.equal(parseLine('   '), null);
+});
+
+test('1.11.0: vocabulary – lists, recordings, answers by skill, speaking, checks, word map, mark book and summary', async () => {
+  const { pupil, pupilId, parent: pia } = test.f17;
+  const classId = test.classA;
+  // A teacher's list, recordings and a picture
+  const made = await teacher.post('/api/vocab/lists', { classId, title: 'Space', lang: 'fr', emoji: '🚀', text: 'la fusée 🚀 | La fusée décolle.\nla lune 🌙\nl’étoile ⭐' });
+  assert.equal(made.status, 200, JSON.stringify(made.data));
+  const list = made.data.list;
+  assert.equal(list.words.length, 3);
+  const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WAVEfmt '), Buffer.alloc(64)]);
+  const rec = await raw(teacher, 'vocab_audio', wav);
+  assert.equal(rec.status, 200, JSON.stringify(rec.data));
+  assert.equal((await teacher.post(`/api/vocab/items/${list.words[0].id}/media`, { kind: 'audio', fileId: rec.data.id })).status, 200);
+  const rec2 = await raw(teacher, 'vocab_audio', wav);
+  assert.equal((await teacher.post('/api/vocab/recordings', { word: 'le chat', fileId: rec2.data.id })).status, 200);
+  assert.equal((await teacher.post('/api/vocab/recordings', { word: 'not a built-in word', fileId: rec2.data.id })).status, 400);
+  assert.equal((await test.sue.put(`/api/vocab/lists/${list.id}`, { title: 'x' })).status, 404, 'not her class');
+  // Settings: young readers, daily words, a standard for listening
+  const std = (await teacher.get('/api/standards')).data.frameworks[0].standards[0].key;
+  const set = await teacher.put(`/api/vocab/class/${classId}/settings`, { showText: 'never', dailyList: list.key, dailyN: 4, standards: { listen: std } });
+  assert.equal(set.data.settings.showText, 'never');
+  assert.equal(set.data.settings.standards.listen, std);
+  // What the pupil's app gets
+  const me = (await pupil.get('/api/vocab/me')).data;
+  assert.equal(me.showText, 'never');
+  assert.deepEqual(me.daily, { list: list.key, n: 4 });
+  assert.ok(me.lists.some((l) => l.key === list.key && l.words[0].audio));
+  assert.ok(me.recordings['le chat']);
+  assert.equal((await pupil.get(me.recordings['le chat'])).status, 200, 'pupils can play the recording');
+  assert.equal((await pia.get(me.recordings['le chat'])).status, 404, 'families cannot');
+  // A check and answers
+  const chk = await teacher.post('/api/vocab/checks', { classId, title: 'Autumn check', list: 'b:animaux' });
+  assert.equal(chk.status, 200);
+  assert.equal((await pupil.get('/api/vocab/me')).data.checks[0].words.length, 16);
+  const items = [
+    { list: 'b:animaux', word: 'chat', skill: 'listen', result: 2 }, { list: 'b:animaux', word: 'chat', skill: 'listen', result: 2 },
+    { list: 'b:animaux', word: 'lapin', skill: 'listen', result: 0 }, { list: 'b:animaux', word: 'éléphant', skill: 'spell', result: 1, error: 'accent' },
+    { list: 'b:animaux', word: 'vache', skill: 'gender', result: 0, error: 'gender' }, { list: 'b:animaux', word: 'chat', skill: 'listen', result: 2, check: chk.data.id },
+    { list: 'b:animaux', word: 'chat', skill: 'nonsense', result: 2 },
+  ];
+  assert.equal((await pupil.post('/api/vocab/attempts', { items })).data.saved, 6, 'unknown skills are ignored');
+  assert.equal((await pupil.get('/api/vocab/me')).data.checks.length, 0, 'a done check disappears');
+  assert.equal((await teacher.post('/api/vocab/attempts', { items })).status, 403, 'only pupils send answers');
+  // Speaking: a recording that waits for the teacher
+  const sp = await raw(pupil, 'vocab_speak', wav);
+  assert.equal(sp.status, 200, JSON.stringify(sp.data));
+  assert.equal((await pupil.post('/api/vocab/attempts', { items: [{ list: list.key, word: 'fusée', skill: 'speak', audioFileId: sp.data.id }] })).data.saved, 1);
+  const toHear = (await teacher.get(`/api/vocab/class/${classId}/speaking`)).data.items[0];
+  assert.equal(toHear.result, null);
+  assert.equal((await teacher.get(toHear.audio)).status, 200);
+  assert.equal((await test.sue.get(toHear.audio)).status, 404, 'other teachers cannot listen');
+  assert.equal((await teacher.put(`/api/vocab/attempts/${toHear.id}`, { result: 2 })).status, 200);
+  // The class overview, word map, mark book and report
+  const ov = (await teacher.get(`/api/vocab/class/${classId}`)).data;
+  const row = ov.pupils.find((p) => p.id === pupilId);
+  assert.equal(row.skills.listen.pct, 67, 'two of three listening answers right (the check does not count)');
+  assert.equal(row.skills.speak.pct, 100);
+  assert.equal(row.errors.accent, 1);
+  assert.equal(row.errors.gender, 1);
+  assert.equal(row.checks[chk.data.id], 100);
+  assert.equal(ov.standards.listen.key, std);
+  const map = (await teacher.get(`/api/vocab/class/${classId}/map?list=b:animaux`)).data;
+  assert.equal(map.words[0], 'chat');
+  assert.equal(map.pupils.find((p) => p.id === pupilId).cells.chat.ok, 3);
+  const mb = (await teacher.get(`/api/markbook/${classId}`)).data;
+  assert.equal(mb.pupils.find((p) => p.id === pupilId).vocab.skills.listen.pct, 67);
+  assert.equal(mb.vocabStandards.listen.key, std);
+  const rep = (await teacher.get(`/api/report/${pupilId}`)).data;
+  assert.equal(rep.vocab.standards.listen.key, std);
+  // Friday summary mentions French practice
+  const before = app.mailer.sent.length;
+  await sendWeeklySummaries(app);
+  const mail = app.mailer.sent.slice(before).find((m) => m.to === 'pia17@home.lu');
+  assert.match(mail.text, /French words this week/);
+  // Clean-up: deleting the list removes its recordings
+  assert.equal((await teacher.del(`/api/vocab/lists/${list.id}`)).status, 200);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM files WHERE id = ?', rec.data.id).n, 0);
+  await teacher.put(`/api/vocab/class/${classId}/settings`, { showText: 'auto', dailyList: '', standards: { listen: '' } });
+});

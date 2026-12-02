@@ -61,6 +61,7 @@ All data stays on the school's own server: a database file and a folder of uploa
 | School admins, for problem reports (1.9.0) | What the person wrote and the technical details shown to them before sending (version, page, screen size, browser, language, recent error messages). Nothing is sent outside the school's server. |
 | A family's mailbox (1.9.0) | The Friday summary: numbers, the title of the best work, and a picture of it only if that family turned this on in Settings (a picture in an email leaves Dyson Nestbox). Families can turn the summary off. |
 | The Dyson Nestbox developers (1.10.0) | Only what a person chooses to send with **💡 Ideas and feedback**: it opens their own email program with their message and technical details they can read first (versions, page without numbers, screen, browser, language, recent error messages). Nothing is sent automatically, and pupils do not have the link. The school can change or hide the address (`FEEDBACK_EMAIL`). |
+| Teachers, for vocabulary practice (1.11.0) | Each answer in “Bonjour, Pip !” (word, skill, right or wrong, kind of mistake) and spoken answers, only for teachers who can see the pupil. Spoken answers are recorded only with the parents’ agreement to voice recordings and are never scored automatically. Families see one line in the Friday summary. |
 | The noise meter (1.8.0) | Nothing: it only measures loudness in the browser; no sound is recorded or sent. |
 
 ## At the end of the year

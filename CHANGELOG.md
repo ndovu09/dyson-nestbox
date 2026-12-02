@@ -2,6 +2,20 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.11.0] – 2026-12-02
+
+### Added – more learning in “Bonjour, Pip !”
+- **Real voices:** teachers (or a French-speaking colleague or parent) record the built-in words and sentences once for the whole school, and each word of their own lists. Recordings play instead of the device's voice and work on devices without a French voice. Device voices are now only used when they run on the device (no online voice service).
+- **Teachers' own word lists** (French, German, Luxembourgish or English) with emoji or photos, other accepted spellings and sentences – they appear as topics with all the games.
+- **New games:** 📖 *Lis et touche* (reading), 🎤 *Dis-le* (the pupil records the word, the teacher listens – only with the voice choice; nothing scored automatically), 🧩 *Les phrases* (about 40 built-in sentences: hear and put the words in order) and 🎩 *le ou la ?* (articles; der/die/das for German lists).
+- **Words for today:** a daily set chosen by the teacher, words due for review first.
+- **Pictures and sound only** for children who cannot read yet, or the written word always under the pictures.
+
+### Added – evidence for teachers
+- **Class → 🗣️ Vocabulary:** results by skill (listening, reading, spelling, speaking, sentences, articles), words known, kinds of mistakes (accents, le/la, spelling, too slow), week-by-week progress, words to work on; a **class word map**; spoken answers to mark; **checks** (each word once, no help) to compare the start of the year with each term.
+- **Curriculum link:** choose the standard each skill is evidence for; the mark book (columns and CSV) and report notes show the results next to it. Teachers still set the levels.
+- **Friday summary:** one line per child about French practice with a word to try at home. Vocabulary results are in the Hatch pack data and listed on “What Dyson Nestbox stores”.
+
 ## [1.10.0] – 2026-12-02
 
 ### Added

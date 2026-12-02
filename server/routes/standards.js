@@ -199,10 +199,14 @@ export function register(r, app) {
         quizzes: { count: quizzes.length, average: avg(quizzes.map((q) => q.best)) },
         spelling: { count: spelling.length, average: avg(spelling.map((s) => Math.round((s.best.score / Math.max(1, s.best.max)) * 100))) },
         times: timesSummary(ctx.db, p.id), practice: practiceOf(ctx.db, p.id),
+        vocab: app.vocabFor ? app.vocabFor(ctx.db, p.id, [c.id]) : null, // 1.11.0
       };
     });
-    return { class: { id: c.id, name: c.name }, tasks, standards: Object.fromEntries([...keys].map((k) => [k, standardInfo(ctx.db, c.school_id, k)])), pupils, apps: appsOut(), bands: BANDS, strands: STRANDS };
+    return { class: { id: c.id, name: c.name }, tasks, standards: Object.fromEntries([...keys].map((k) => [k, standardInfo(ctx.db, c.school_id, k)])), pupils, apps: appsOut(), bands: BANDS, strands: STRANDS,
+      vocabStandards: vocabStandardsOf(ctx.db, c) };
   });
+  // Which curriculum standard each vocabulary skill counts as evidence for (class settings, 1.11.0).
+  const vocabStandardsOf = (db, c) => Object.fromEntries(Object.entries(app.vocabSettings ? app.vocabSettings(db, c.id).standards : {}).map(([s, k]) => [s, standardInfo(db, c.school_id, k)]));
 
   // ---- Report notes for one pupil ------------------------------------------------------
   r.get('/api/report/:pupilId', (ctx) => {
@@ -236,6 +240,7 @@ export function register(r, app) {
       quizzes: quizSummary(ctx.db, p.id, classIds), spelling: spellingSummary(ctx.db, p.id, classIds), times: timesSummary(ctx.db, p.id),
       practice: appsOut().filter((a) => practice[a.id]).map((a) => ({ ...a, ...practice[a.id] })), bands: BANDS, strands: STRANDS,
       proud, reading: readingSeries(ctx.db, p.id),
+      vocab: app.vocabFor ? { ...app.vocabFor(ctx.db, p.id, classIds), standards: classes[0] ? vocabStandardsOf(ctx.db, ctx.db.get('SELECT * FROM classes WHERE id = ?', classes[0].id)) : {} } : null,
     };
   });
 

@@ -174,6 +174,23 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 | POST | `/api/admin/problems/:id/close` | Admin: `{ open? }` |
 | DELETE | `/api/admin/problems/:id` | Admin |
 
+## Vocabulary (1.11.0)
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/api/vocab/me` | Pupil: teacher lists, recordings of built-in words, `showText`, `daily`, open `checks`, `voice` |
+| POST | `/api/vocab/attempts` | Pupil: `{ items: [{ list: 'b:animaux' \| 'l:<id>', word, skill: listen\|read\|spell\|speak\|sentence\|gender, result: 0\|1\|2, error: accent\|gender\|spelling\|missed, check?, audioFileId? (speak, purpose vocab_speak) }] }` |
+| GET | `/api/vocab/class/:classId` | Staff: lists, topics, settings, checks, per-pupil `skills`, `errors`, `known`, `weekly`, `checks`, `toWork` |
+| GET | `/api/vocab/class/:classId/map?list=` | Word map |
+| GET | `/api/vocab/class/:classId/speaking` · PUT/DELETE `/api/vocab/attempts/:id` | Spoken answers; `{ result }` |
+| POST/PUT/DELETE | `/api/vocab/lists[/:id]` | `{ classId, title, lang, emoji, text }` (one word per line) |
+| POST | `/api/vocab/items/:id/media` | `{ kind: audio\|sentence\|image, fileId }` (purposes `vocab_audio`, `vocab_image`) |
+| GET/POST | `/api/vocab/recordings` | Built-in words and their school recordings; `{ word, fileId? }` |
+| PUT | `/api/vocab/class/:classId/settings` | `{ showText: auto\|always\|never, dailyList, dailyN, standards: { skill: standardKey } }` |
+| POST/DELETE | `/api/vocab/checks[/:id]`, `/api/vocab/checks/:id/close` | `{ classId, title, list, words? }` |
+
+`/api/markbook/:classId` adds `vocab` per pupil and `vocabStandards`; `/api/report/:pupilId` adds `vocab`.
+
 ## Admin (TOTP required)
 
 `GET /api/admin/competences?framework=` – counts per standard and class of pupils' latest level (no names). `PUT /api/admin/settings` also takes `breakMinutes` and `frontInfo: { enabled, title: { en… }, text: { en… } }`.

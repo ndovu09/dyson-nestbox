@@ -29,9 +29,13 @@ export async function sendWeeklySummaries(app, at = new Date()) {
       const q = (sql) => (ids.length ? db.get(sql.replace('IDS', ids.map(() => '?').join(',')), ...ids).n : 0);
       const feedback = q('SELECT COUNT(*) AS n FROM feedback WHERE post_id IN (IDS)');
       const steps = db.get(`SELECT COUNT(*) AS n FROM feedback f JOIN posts p ON p.id = f.post_id WHERE p.pupil_id = ? AND f.next_step = 1 AND f.created_at >= ? AND p.status = 'approved' AND p.staff_only = 0`, kid, since).n;
-      if (!posts.length && !steps) continue;
+      const vv = app.vocabFor ? app.vocabFor(db, kid, []) : null;
+      if (!posts.length && !steps && !vv?.week.words) continue;
       lines.push(tr(u.lang, 'weekly_child', { name: child.first_name, work: posts.length, feedback, steps }));
       const best = posts[0];
+      // 1.11.0: a line about French practice, with one word to try at home
+      const v = app.vocabFor ? app.vocabFor(db, kid, []) : null;
+      if (v?.week.words) lines.push(tr(u.lang, 'weekly_vocab', { name: child.first_name, n: v.week.words, word: v.week.lastWord }));
       if (best) lines.push(tr(u.lang, 'weekly_best', { name: child.first_name, title: best.task || best.body?.slice(0, 60) || tr(u.lang, 'weekly_untitled') }));
       // The picture: the first image of the best work that has one (photos only if the family allows photos).
       if (!image && u.weekly_picture && consentState(db, school, kid).allowed.photos) {
