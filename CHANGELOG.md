@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] – 2026-12-02
+
+### Fixed
+- **New message:** pupils without a parent account are now marked "no parent account yet" and listed last, with an explanation and the Send button off, instead of an empty "To" list. Parents whose child has no teacher who can receive messages see the same kind of explanation.
+
 ## [1.7.0] – 2026-12-02
 
 ### Added

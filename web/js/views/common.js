@@ -404,15 +404,31 @@ async function newMessage() {
   if (me.role === 'parent') {
     const child = h('select', { name: 'pupilId' }, c.children.map((k) => h('option', { value: k.id }, k.name)));
     const staffSel = h('select', { name: 'staffId' });
-    const fill = () => { const k = c.children.find((x) => String(x.id) === child.value); staffSel.replaceChildren(...(k?.staff || []).map((s) => h('option', { value: s.id }, s.name))); };
-    child.addEventListener('change', fill); fill();
-    form.append(field(t('Child'), child), field(t('To'), staffSel));
+    const none = h('p', { class: 'notice hidden' }, t('Nobody at the school can receive messages about this child yet. Please contact the school office.'));
+    const fill = () => {
+      const k = c.children.find((x) => String(x.id) === child.value);
+      const list = k?.staff || [];
+      staffSel.replaceChildren(...list.map((s) => h('option', { value: s.id }, s.name)));
+      none.classList.toggle('hidden', list.length > 0); send.disabled = !list.length;
+    };
+    child.addEventListener('change', fill);
+    form.append(field(t('Child'), child), field(t('To'), staffSel), none);
+    queueMicrotask(fill);
   } else {
-    const pupil = h('select', { name: 'pupilId' }, c.pupils.map((p) => h('option', { value: p.id }, p.name)));
+    // Pupils without a parent account are listed last and marked, so an empty "To" list is explained (1.7.1).
+    const sorted = [...c.pupils].sort((a, b) => (b.parents.length > 0) - (a.parents.length > 0));
+    const pupil = h('select', { name: 'pupilId' }, sorted.map((p) => h('option', { value: p.id }, p.parents.length ? p.name : t('{name} – no parent account yet', { name: p.name }))));
     const parentSel = h('select', { name: 'parentId' });
-    const fill = () => { const p = c.pupils.find((x) => String(x.id) === pupil.value); parentSel.replaceChildren(...(p?.parents || []).map((s) => h('option', { value: s.id }, s.name))); };
-    pupil.addEventListener('change', fill); fill();
-    form.append(field(t('About'), pupil), field(t('To'), parentSel));
+    const none = h('p', { class: 'notice hidden' }, t('No parent or guardian is linked to this pupil yet, so there is nobody to send it to. An admin can add them under Admin → Parents.'));
+    const fill = () => {
+      const p = c.pupils.find((x) => String(x.id) === pupil.value);
+      const list = p?.parents || [];
+      parentSel.replaceChildren(...list.map((s) => h('option', { value: s.id }, s.name)));
+      none.classList.toggle('hidden', list.length > 0); send.disabled = !list.length;
+    };
+    pupil.addEventListener('change', fill);
+    form.append(field(t('About'), pupil), field(t('To'), parentSel), none);
+    queueMicrotask(fill);
   }
   form.append(field(t('Subject'), subject), field(t('Message'), body), me.role === 'parent' ? urgentBox() : null, send);
   const close = modal(t('New message'), form);

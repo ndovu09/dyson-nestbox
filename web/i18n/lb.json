@@ -1425,5 +1425,8 @@
   "{by} passed this conversation on to {who}.": "{by} huet dëst Gespréich un {who} weiderginn.",
   "{n} more planned, until {date}": "{n} weider geplangt, bis {date}",
   "{n} task(s) deleted.": "{n} Aufgab(en) geläscht.",
-  "{n} tasks created.": "{n} Aufgaben erstallt."
+  "{n} tasks created.": "{n} Aufgaben erstallt.",
+  "Nobody at the school can receive messages about this child yet. Please contact the school office.": "Nach kann keen an der Schoul Noriichten iwwer dëst Kand kréien. Wennt Iech w.e.g. un de Sekretariat.",
+  "{name} – no parent account yet": "{name} – nach keen Elterekont",
+  "No parent or guardian is linked to this pupil yet, so there is nobody to send it to. An admin can add them under Admin → Parents.": "Mat dësem Kand ass nach keen Elterendeel verlinkt, dofir gëtt et keen, un deen et ka goen. En Administrateur kann d’Elteren ënner Admin → Elteren derbäisetzen."
 }

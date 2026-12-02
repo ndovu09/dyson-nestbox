@@ -1425,5 +1425,8 @@
   "{by} passed this conversation on to {who}.": "{by} hat dieses Gespräch an {who} weitergegeben.",
   "{n} more planned, until {date}": "{n} weitere geplant, bis {date}",
   "{n} task(s) deleted.": "{n} Aufgabe(n) gelöscht.",
-  "{n} tasks created.": "{n} Aufgaben erstellt."
+  "{n} tasks created.": "{n} Aufgaben erstellt.",
+  "Nobody at the school can receive messages about this child yet. Please contact the school office.": "Noch kann niemand an der Schule Nachrichten zu diesem Kind empfangen. Bitte wenden Sie sich an das Sekretariat.",
+  "{name} – no parent account yet": "{name} – noch kein Elternkonto",
+  "No parent or guardian is linked to this pupil yet, so there is nobody to send it to. An admin can add them under Admin → Parents.": "Mit diesem Kind ist noch kein Elternteil verknüpft, daher gibt es niemanden, an den sie gehen kann. Eine Administratorin oder ein Administrator kann Eltern unter Admin → Eltern hinzufügen."
 }
