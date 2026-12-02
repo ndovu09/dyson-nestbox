@@ -30,7 +30,8 @@ export async function overview(main) {
   main.append(h('div', { class: 'stat-grid' },
     stat(d.pupils, t('Pupils'), '#/admin/people/pupil'), stat(d.staff, t('Staff'), '#/admin/people/staff'), stat(d.parents, t('Parents'), '#/admin/people/parent'),
     stat(d.classes, t('Classes'), '#/admin/classes'), stat(d.pending, t('Waiting for approval'), '#/'), stat(d.openConcerns, t('Open concerns'), '#/concerns'),
-    stat(d.leaving, t('Pupils leaving'), '#/admin/data'), stat(fmtBytes(d.storageBytes), t('Storage used'), '#/admin/data')),
+    stat(d.leaving, t('Pupils leaving'), '#/admin/data'), stat(fmtBytes(d.storageBytes), t('Storage used'), '#/admin/data'),
+    d.urgent ? h('a', { class: 'card stat urgent', href: '#/messages?all=1' }, h('strong', null, d.urgent), h('span', null, '❗ ', t('Urgent messages waiting'))) : null),
   // No donate card inside the Android app (app-store payment rules); it stays on the website.
   state.me.donateUrl && !inApp ? h('div', { class: 'card donate-card row wrap between' },
     h('div', { class: 'grow' }, h('h2', null, '♥ ', t('Support Dyson Nestbox')),
@@ -150,6 +151,25 @@ function showLink(title, text, link) {
 
 function editUser(u, classes, reload) {
   const f = h('form', { class: 'stack' });
+  // Staff who are also parents at the school (1.7.0): link their own children, and they get a
+  // "Parent view" button to switch between the two without signing out.
+  let childIds = (u.children || []).map((c) => c.id);
+  let childNames = new Map((u.children || []).map((c) => [c.id, c.name]));
+  const chips = h('div', { class: 'row wrap small-gap' });
+  const drawChips = () => chips.replaceChildren(...(childIds.length ? childIds.map((id) => h('span', { class: 'chip on' }, childNames.get(id) || '?', ' ',
+    h('button', { class: 'linklike', type: 'button', 'aria-label': t('Remove'), onclick: () => { childIds = childIds.filter((x) => x !== id); drawChips(); } }, '✕'))) : [h('span', { class: 'small muted' }, '–')]));
+  drawChips();
+  const addChild = h('button', { class: 'btn small ghost', type: 'button' }, '＋ ', t('Add a child'));
+  addChild.addEventListener('click', busy(addChild, async () => {
+    const { users } = await get('/api/admin/users?role=pupil');
+    const search = h('input', { type: 'search', placeholder: t('Search for a name'), 'aria-label': t('Search for a name') });
+    const list = h('div', { class: 'share-list' }, users.filter((p) => p.status === 'active' && !childIds.includes(p.id)).map((p) => h('button', { class: 'linklike pick-row', type: 'button', onclick: () => { childIds.push(p.id); childNames.set(p.id, `${p.firstName} ${p.lastName}`.trim()); drawChips(); close(); } }, `${p.firstName} ${p.lastName}`)));
+    search.addEventListener('input', () => { const q = search.value.toLowerCase(); [...list.children].forEach((b) => b.classList.toggle('hidden', !b.textContent.toLowerCase().includes(q))); });
+    const close = modal(t('Add a child'), [search, list]);
+  }));
+  const ownChildren = h('div', { class: 'field' }, h('label', null, '👪 ', t('Own children at this school')),
+    h('p', { class: 'small muted' }, t('If this member of staff is also a parent here, link their children. They then get a “Parent view” button and see exactly what other parents see, with the same choices to make – no second account needed.')),
+    chips, addChild);
   const save = h('button', { class: 'btn primary', type: 'submit' }, t('Save'));
   f.append(field(t('First name'), h('input', { name: 'firstName', value: u.firstName, required: true })), field(t('Last name'), h('input', { name: 'lastName', value: u.lastName })));
   if (u.role !== 'pupil') f.append(field(t('Email'), h('input', { name: 'email', type: 'email', value: u.email || '' })));
@@ -158,7 +178,8 @@ function editUser(u, classes, reload) {
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'allClasses', checked: u.allClasses }), ' ', t('Can see all classes')),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'canMessageParents', checked: u.canMessageParents }), ' ', t('Can message parents')),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isSafeguarding', checked: u.isSafeguarding }), ' ', t('Safeguarding lead (receives concerns)')),
-      h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)));
+      h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)),
+      ownChildren);
   }
   if (u.role === 'pupil') {
     f.append(field(t('Year group'), h('input', { name: 'yearGroup', value: u.yearGroup })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)),
@@ -205,6 +226,7 @@ function editUser(u, classes, reload) {
     if (d.role && u.role === 'pupil') delete d.role;
     const body = { ...d };
     if (f.querySelector('input[name=classIds]')) body.classIds = pickedClasses(f);
+    if (['admin', 'teacher', 'support', 'specialist'].includes(u.role)) body.childIds = childIds;
     await api('PATCH', `/api/admin/users/${u.id}`, body);
     close(); toast(t('Saved.')); reload();
   }));

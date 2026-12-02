@@ -3,6 +3,7 @@
 // 0 not yet · 1 working towards · 2 met · 3 exceeding. The mark book brings these together
 // with quizzes, spelling, times tables and the practice apps, for writing reports.
 // SPDX-License-Identifier: EUPL-1.2
+import { localDay } from './work.js';
 import { fail, readJson } from '../http.js';
 import { requireStaff, requireAdmin, requireClass, accessibleClass, pupilClassIds, requirePupilAccess, pupilName } from '../perms.js';
 import { parseCsv } from '../roster/sources.js';
@@ -227,7 +228,7 @@ export function register(r, app) {
     const proud = ctx.db.all("SELECT p.id, p.kind, p.body, p.starred, a.title AS task, p.created_at FROM posts p LEFT JOIN assignments a ON a.id = p.assignment_id WHERE p.pupil_id = ? AND p.status = 'approved' AND p.starred = 1 ORDER BY p.starred_at DESC LIMIT 30", p.id)
       .map((w) => ({ ...workRef(w), task: w.task, at: w.created_at }));
     const tasks = ctx.db.all(`SELECT a.id, a.title, a.due_date, (SELECT status FROM posts WHERE assignment_id = a.id AND pupil_id = ? ORDER BY id DESC LIMIT 1) AS work
-      FROM assignments a WHERE a.class_id IN ${inList(classIds)} ORDER BY COALESCE(a.due_date, substr(a.created_at, 1, 10))`, p.id, ...classIds);
+      FROM assignments a WHERE a.class_id IN ${inList(classIds)} AND (a.available_from IS NULL OR a.available_from <= ?) ORDER BY COALESCE(a.due_date, substr(a.created_at, 1, 10))`, p.id, ...classIds, localDay());
     const practice = practiceOf(ctx.db, p.id);
     return {
       pupil: { id: p.id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar }, classes, standards,

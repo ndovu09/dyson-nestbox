@@ -57,6 +57,9 @@ function userRow(db, u) {
       .map((p) => ({ id: p.id, name: pupilName(p) }));
   } else {
     base.classIds = db.all('SELECT class_id FROM class_staff WHERE user_id = ?', u.id).map((r) => r.class_id);
+    // Staff who are also parents at the school (1.7.0)
+    base.children = db.all('SELECT u.id, u.first_name, u.last_name FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ?', u.id)
+      .map((p) => ({ id: p.id, name: pupilName(p) }));
   }
   return base;
 }
@@ -94,9 +97,10 @@ export function register(r, app) {
     return {
       pupils: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active'", u.school_id),
       staff: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist') AND status != 'left'", u.school_id),
-      parents: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'parent'", u.school_id),
+      parents: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND (role = 'parent' OR id IN (SELECT parent_id FROM parent_links))", u.school_id),
       classes: c('SELECT COUNT(*) AS n FROM classes WHERE school_id = ? AND archived = 0', u.school_id),
       pending: c("SELECT COUNT(*) AS n FROM posts WHERE school_id = ? AND status = 'pending'", u.school_id),
+      urgent: c('SELECT COUNT(*) AS n FROM threads WHERE school_id = ? AND urgent_open = 1', u.school_id),
       leaving: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'leaving'", u.school_id),
       openConcerns: c("SELECT COUNT(*) AS n FROM concerns WHERE school_id = ? AND status = 'open'", u.school_id),
       storageBytes: ctx.db.get('SELECT COALESCE(SUM(size),0) AS n FROM files WHERE school_id = ?', u.school_id).n,
@@ -108,7 +112,7 @@ export function register(r, app) {
   r.get('/api/admin/users', (ctx) => {
     const u = admin(ctx);
     const role = ctx.query.role;
-    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist')" : role === 'pupil' ? "role = 'pupil'" : role === 'parent' ? "role = 'parent'" : '1=1';
+    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist')" : role === 'pupil' ? "role = 'pupil'" : role === 'parent' ? "(role = 'parent' OR id IN (SELECT parent_id FROM parent_links))" : '1=1';
     const rows = ctx.db.all(`SELECT * FROM users WHERE school_id = ? AND ${where} ORDER BY first_name, last_name`, u.school_id);
     return { users: rows.map((x) => userRow(ctx.db, x)) };
   });
@@ -177,7 +181,7 @@ export function register(r, app) {
         // Keep "holds parental responsibility" for parents who stay linked.
         const kept = new Map(ctx.db.all('SELECT parent_id, responsible FROM parent_links WHERE pupil_id = ?', t.id).map((l) => [l.parent_id, l.responsible]));
         ctx.db.run('DELETE FROM parent_links WHERE pupil_id = ?', t.id);
-        for (const pid of b.parentIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'parent'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible) VALUES (?,?,?)', Number(pid), t.id, kept.get(Number(pid)) ?? 1);
+        for (const pid of b.parentIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role IN ('parent','admin','teacher','support','specialist')", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible) VALUES (?,?,?)', Number(pid), t.id, kept.get(Number(pid)) ?? 1);
       }
     }
     if (STAFF.includes(t.role)) {
@@ -187,7 +191,7 @@ export function register(r, app) {
       if (b.isSafeguarding !== undefined) set('is_safeguarding', !!b.isSafeguarding);
       if (b.classIds) setLinks(ctx.db, 'class_staff', 'user_id', t.id, b.classIds, u.school_id);
     }
-    if (t.role === 'parent' && b.childIds) {
+    if ((t.role === 'parent' || STAFF.includes(t.role)) && b.childIds) {
       const kept = new Map(ctx.db.all('SELECT pupil_id, responsible FROM parent_links WHERE parent_id = ?', t.id).map((l) => [l.pupil_id, l.responsible]));
       ctx.db.run('DELETE FROM parent_links WHERE parent_id = ?', t.id);
       for (const pid of b.childIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible) VALUES (?,?,?)', t.id, Number(pid), kept.get(Number(pid)) ?? 1);

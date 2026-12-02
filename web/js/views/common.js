@@ -127,9 +127,49 @@ function staffActions(p, onChange) {
   more.addEventListener('click', busy(more, async () => { await api('PATCH', `/api/posts/${p.id}`, { staffOnly: !p.staffOnly }); onChange?.(); }));
   const del = h('button', { class: 'btn ghost danger-text', type: 'button' }, '🗑 ', t('Delete'));
   del.addEventListener('click', async () => { if (await confirmBox(t('Delete this work for good?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/posts/${p.id}`); onChange?.(); } });
-  row.append(more, del);
+  const share = h('button', { class: 'btn ghost', type: 'button', onclick: () => shareWithColleague(p) }, '👥 ', t('Show a colleague'));
+  row.append(share, more, del);
   wrap.append(row);
   return wrap;
+}
+
+// Tag colleagues on a piece of work (1.7.0): they can look at it under "Shared with me", even if
+// they do not teach the class. It is logged; the sharer or the colleague can remove it again.
+async function shareWithColleague(p) {
+  const [{ staff }, { shares }] = await Promise.all([get('/api/staff-list'), get(`/api/posts/${p.id}/shares`)]);
+  const already = new Set(shares.map((x) => x.userId));
+  const filter = h('input', { type: 'search', placeholder: t('Search for a name'), 'aria-label': t('Search for a name') });
+  const boxes = staff.filter((x) => !already.has(x.id)).map((x) => h('label', { class: 'check share-pick' }, h('input', { type: 'checkbox', value: x.id }), ' ', x.name));
+  filter.addEventListener('input', () => { const q = filter.value.toLowerCase(); boxes.forEach((b) => b.classList.toggle('hidden', !b.textContent.toLowerCase().includes(q))); });
+  const note = h('textarea', { rows: 2, maxlength: 500, placeholder: t('For example: a lovely example of a story plan') });
+  const ok = h('button', { class: 'btn primary', type: 'button' }, t('Share'));
+  const current = h('ul', { class: 'small' }, shares.map((x) => h('li', null, x.name, ' – ', t('shared by {name}', { name: x.by }), ' ',
+    h('button', { class: 'linklike small', type: 'button', onclick: async () => { await api('DELETE', `/api/posts/${p.id}/share/${x.userId}`); toast(t('Removed.')); close(); } }, t('Remove')))));
+  const close = modal(t('Show a colleague'), [
+    h('p', null, t('The colleagues you choose can see this piece of work (read only) under “Shared with me”, even if they do not teach this class. Only staff at this school. It is noted in the activity log.')),
+    shares.length ? [h('h3', null, t('Already shared with')), current] : null,
+    boxes.length ? [filter, h('div', { class: 'share-list' }, boxes)] : h('p', { class: 'muted' }, t('There is nobody else to add.')),
+    field(t('Note (optional)'), note), h('div', { class: 'row end' }, ok)]);
+  ok.addEventListener('click', busy(ok, async () => {
+    const userIds = boxes.map((b) => b.querySelector('input')).filter((x) => x.checked).map((x) => Number(x.value));
+    if (!userIds.length) { toast(t('Choose at least one colleague.'), 'error'); return; }
+    await post(`/api/posts/${p.id}/share`, { userIds, note: note.value });
+    close(); toast(t('Shared.'));
+  }));
+}
+
+export async function sharedWithMe(main) {
+  const { shared } = await get('/api/shared');
+  main.append(h('h1', null, '👥 ', t('Shared with me')),
+    h('p', { class: 'muted' }, t('Work colleagues have shown you. You can look at it here; it stays in the pupil’s nest.')));
+  if (!shared.length) { main.append(h('div', { class: 'empty' }, t('Nothing has been shared with you yet.'))); return; }
+  for (const x of shared) {
+    main.append(h('div', { class: 'stack small-gap shared-item' },
+      h('p', { class: 'small' }, h('strong', null, t('From {name}', { name: x.by })), x.className ? ' · ' + x.className : '', ' · ', fmtTime(x.at),
+        ' ', h('button', { class: 'linklike small', type: 'button', onclick: async () => { await api('DELETE', `/api/posts/${x.post.id}/share/${state.me.user.id}`); go('/shared?t=' + Date.now()); } }, t('Remove from my list'))),
+      x.note ? h('p', { class: 'notice' }, '💬 ', x.note) : null,
+      postCard(x.post, { showPupil: true })));
+  }
 }
 
 function feedbackDialog(p, onChange) {
@@ -346,9 +386,9 @@ export async function messagesList(main) {
     h('div', { class: 'row between' }, h('h1', null, t('Messages')), newBtn),
     isStaffRole(me.role) ? h('p', { class: 'small muted' }, t('Parents are asked to expect replies during school hours. You are not notified during quiet hours.')) : h('p', { class: 'small muted' }, t('Teachers usually reply during school hours.')),
     me.role === 'admin' ? h('p', { class: 'small' }, query().all ? h('a', { href: '#/messages' }, t('Show only my messages')) : h('a', { href: '#/messages?all=1' }, t('Show all school messages (read-only, logged)'))) : null,
-    threads.length ? h('div', { class: 'list' }, threads.map((th) => h('a', { class: 'list-item' + (th.unread ? ' unread' : ''), href: `#/messages/${th.id}` },
+    threads.length ? h('div', { class: 'list' }, threads.map((th) => h('a', { class: 'list-item' + (th.unread ? ' unread' : '') + (th.urgent && me.role !== 'parent' ? ' urgent' : ''), href: `#/messages/${th.id}` },
       h('span', { class: 'avatar' }, th.pupilAvatar),
-      h('div', { class: 'grow' }, h('strong', null, me.role === 'parent' ? th.staff : th.parent), h('div', { class: 'small muted' }, t('About {name}', { name: th.pupil }), th.subject ? ' · ' + th.subject : ''),
+      h('div', { class: 'grow' }, th.urgent ? h('span', { class: 'urgent-tag' }, '❗ ', t('Urgent')) : null, h('strong', null, me.role === 'parent' ? th.staff : th.parent), h('div', { class: 'small muted' }, t('About {name}', { name: th.pupil }), th.subject ? ' · ' + th.subject : ''),
         th.last ? h('div', { class: 'small' }, (th.last.mine ? t('You') + ': ' : '') + th.last.body) : null),
       h('div', { class: 'small muted' }, th.last ? fmtTime(th.last.at) : '', th.unread ? h('span', { class: 'badge' }, th.unread) : null))))
       : h('div', { class: 'empty' }, t('No messages yet.')));
@@ -374,31 +414,85 @@ async function newMessage() {
     pupil.addEventListener('change', fill); fill();
     form.append(field(t('About'), pupil), field(t('To'), parentSel));
   }
-  form.append(field(t('Subject'), subject), field(t('Message'), body), send);
+  form.append(field(t('Subject'), subject), field(t('Message'), body), me.role === 'parent' ? urgentBox() : null, send);
   const close = modal(t('New message'), form);
   form.addEventListener('submit', busy(send, async () => {
-    const r = await post('/api/threads', formData(form));
+    const v = formData(form);
+    v.urgent = !!form.querySelector('input[name=urgent]')?.checked;
+    const r = await post('/api/threads', v);
     close(); go(`/messages/${r.id}`);
   }));
 }
 
+// "This is urgent" for parents (1.7.0), with the reminder that emergencies need a phone call.
+function urgentBox() {
+  return h('div', { class: 'urgent-box stack small-gap' },
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'urgent' }), ' ❗ ', t('This is urgent')),
+    h('p', { class: 'small muted' }, t('The teachers get an email straight away, also outside school hours. For an emergency, or anything about your child’s safety today, please phone the school.')));
+}
+
+const EVENT_TEXT = () => ({
+  added: (e) => t('{by} added {who} to this conversation.', e),
+  passed: (e) => t('{by} passed this conversation on to {who}.', e),
+  left: (e) => t('{by} left this conversation.', e),
+  urgent_done: (e) => t('{by} marked the urgent message as dealt with.', e),
+});
+
 export async function messageThread(main, { id }) {
   const d = await get(`/api/threads/${id}`);
-  const list = h('div', { class: 'chat' }, d.messages.map((m) => h('div', { class: 'bubble' + (m.mine ? ' mine' : '') }, h('div', { class: 'small muted' }, m.from, ' · ', fmtTime(m.at)), h('p', null, m.body))));
+  const me = state.me.user;
+  const isParent = me.role === 'parent';
+  const list = h('div', { class: 'chat' }, d.messages.map((m) => m.event
+    ? h('p', { class: 'chat-event small muted' }, (EVENT_TEXT()[m.event] || (() => ''))(m), ' · ', fmtTime(m.at))
+    : h('div', { class: 'bubble' + (m.mine ? ' mine' : '') + (m.urgent ? ' urgent' : '') },
+      h('div', { class: 'small muted' }, m.urgent ? h('strong', { class: 'urgent-tag' }, '❗ ', t('Urgent'), ' · ') : null, m.from, ' · ', fmtTime(m.at)), h('p', null, m.body))));
   const input = h('textarea', { rows: 3, maxlength: 5000, placeholder: t('Write a reply…'), 'aria-label': t('Reply') });
+  const urgent = isParent ? urgentBox() : null;
   const send = h('button', { class: 'btn primary', type: 'button' }, t('Send'));
+  const reload = () => go(`/messages/${id}?t=${Date.now()}`);
   send.addEventListener('click', busy(send, async () => {
     if (!input.value.trim()) return;
-    await post(`/api/threads/${id}/messages`, { body: input.value });
-    go(`/messages/${id}?t=${Date.now()}`);
+    await post(`/api/threads/${id}/messages`, { body: input.value, urgent: !!urgent?.querySelector('input')?.checked });
+    reload();
   }));
+  // Staff in the conversation: add a colleague, pass it on, leave, close an urgent request.
+  const tools = d.canManage ? h('div', { class: 'row wrap small-gap thread-tools' },
+    h('button', { class: 'btn small ghost', type: 'button', onclick: () => colleaguePicker(d, false, reload) }, '➕ ', t('Add a colleague')),
+    h('button', { class: 'btn small ghost', type: 'button', onclick: () => colleaguePicker(d, true, reload) }, '↪ ', t('Pass on to a colleague')),
+    d.thread.staffList.length > 1 ? h('button', { class: 'btn small ghost', type: 'button', onclick: async () => {
+      if (!(await confirmBox(t('Leave this conversation? You will no longer see it. The parent sees that you left.'), { ok: t('Leave') }))) return;
+      await post(`/api/threads/${id}/leave`); go('/messages');
+    } }, '🚪 ', t('Leave conversation')) : null,
+    d.thread.urgent ? h('button', { class: 'btn small', type: 'button', onclick: async () => { await post(`/api/threads/${id}/urgent-done`); reload(); } }, '✓ ', t('Mark urgent message as dealt with')) : null) : null;
   main.append(
     h('a', { href: '#/messages', class: 'btn ghost' }, '← ', t('Messages')),
-    h('h1', null, state.me.user.role === 'parent' ? d.thread.staff : d.thread.parent),
-    h('p', { class: 'muted' }, t('About {name}', { name: d.thread.pupil }), d.thread.subject ? ' · ' + d.thread.subject : ''),
+    h('h1', null, isParent ? d.thread.staff : d.thread.parent),
+    h('p', { class: 'muted' }, t('About {name}', { name: d.thread.pupil }), d.thread.subject ? ' · ' + d.thread.subject : '',
+      !isParent && d.thread.staffList.length > 1 ? [' · ', t('With {names}', { names: d.thread.staff })] : null),
+    d.thread.urgent && !isParent ? h('p', { class: 'notice urgent' }, '❗ ', t('The parent marked this as urgent.')) : null,
+    tools,
     list,
-    d.readOnly ? h('p', { class: 'notice' }, t('You are viewing this conversation as an admin. Your view is logged.')) : h('div', { class: 'stack small-gap' }, input, h('div', { class: 'row end' }, send)));
+    d.readOnly ? h('p', { class: 'notice' }, t('You are viewing this conversation as an admin. Your view is logged.')) : h('div', { class: 'stack small-gap' }, input, urgent, h('div', { class: 'row end' }, send)));
   list.lastChild?.scrollIntoView?.({ block: 'end' });
+}
+
+async function colleaguePicker(d, leave, done) {
+  const { colleagues } = await get('/api/messaging/colleagues');
+  const inIt = new Set(d.thread.staffList.map((x) => x.id));
+  const options = colleagues.filter((c) => !inIt.has(c.id));
+  if (!options.length) return toast(t('There is nobody else to add.'));
+  const sel = h('select', null, options.map((c) => h('option', { value: c.id }, c.name)));
+  const ok = h('button', { class: 'btn primary', type: 'button' }, leave ? t('Pass on') : t('Add'));
+  const close = modal(leave ? t('Pass on to a colleague') : t('Add a colleague'), [
+    h('p', null, leave
+      ? t('Your colleague takes over this conversation and you leave it. They see all earlier messages. The parent sees that it was passed on.')
+      : t('Your colleague joins this conversation and sees all earlier messages. The parent sees who joined.')),
+    field(t('Colleague'), sel), h('div', { class: 'row end' }, ok)]);
+  ok.addEventListener('click', busy(ok, async () => {
+    await post(`/api/threads/${d.thread.id}/staff`, { userId: Number(sel.value), leave });
+    close(); toast(leave ? t('Passed on.') : t('Added.'));
+    if (leave) go('/messages'); else done();
+  }));
 }
 
 export async function announcements(main) {

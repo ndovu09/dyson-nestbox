@@ -369,6 +369,31 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
+-- 1.7.0: more staff in a parent conversation (threads.staff_id stays the lead), and how far each person has read
+CREATE TABLE IF NOT EXISTS thread_staff (
+  thread_id INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  added_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (thread_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS thread_reads (
+  thread_id INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  last_id INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (thread_id, user_id)
+);
+-- 1.7.0: a colleague tagged on a piece of work can see that piece, read-only
+CREATE TABLE IF NOT EXISTS post_shares (
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  shared_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (post_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS post_shares_user ON post_shares(user_id);
+
 CREATE TABLE IF NOT EXISTS concerns (
   id INTEGER PRIMARY KEY,
   school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
@@ -559,6 +584,12 @@ const ADDED_COLUMNS = [
   ['schools', 'consent_round', 'INTEGER NOT NULL DEFAULT 1'], // 1.2.0: "ask all families again" starts a new round
   ['parent_links', 'responsible', 'INTEGER NOT NULL DEFAULT 1'], // 1.2.0: holds parental responsibility (counts for consent)
   ['posts', 'consent_ok', "TEXT NOT NULL DEFAULT '[]'"], // 1.2.0: consent questions a teacher checked (JSON keys)
+  ['messages', 'kind', "TEXT NOT NULL DEFAULT 'text'"], // 1.7.0: 'text', or 'event' (someone added, passed on, left; JSON body)
+  ['messages', 'urgent', 'INTEGER NOT NULL DEFAULT 0'], // 1.7.0: a parent marked it urgent
+  ['threads', 'urgent_open', 'INTEGER NOT NULL DEFAULT 0'], // 1.7.0: urgent and not yet answered or dealt with
+  ['assignments', 'available_from', 'TEXT'], // 1.7.0: hidden from pupils and parents before this day (repeats)
+  ['assignments', 'series_key', 'TEXT'], // 1.7.0: copies made together (several classes, repeats)
+  ['sessions', 'acting_role', "TEXT NOT NULL DEFAULT ''"], // 1.7.0: 'parent' when a staff member uses the parent view
 ];
 
 function migrate(raw) {

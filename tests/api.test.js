@@ -1385,3 +1385,134 @@ test('1.4.0: phone notifications – a key that can only count news, and turns o
   await otherParent.post('/api/app/news-token/delete', { token: key });
   assert.equal((await ask(key)).status, 401, 'turned off');
 });
+
+test('1.7.0: colleagues in parent conversations, passing on, urgent messages', async () => {
+  // Fresh people for 1.7.0 (the year-end test above deleted the first pupils).
+  const classA = (await admin.post('/api/admin/classes', { name: 'Wren Class 1', yearGroup: '1' })).data.id;
+  const classB = (await admin.post('/api/admin/classes', { name: 'Robin Class 3', yearGroup: '3' })).data.id;
+  const tomId0 = app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id;
+  await admin.patch(`/api/admin/users/${tomId0}`, { classIds: [classA] });
+  const nora = (await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Nora', lastName: 'Nest', classIds: [classA] })).data;
+  const ivo = (await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Ivo', lastName: 'Nest', classIds: [classA] })).data.user.id;
+  await admin.post('/api/admin/users', { role: 'parent', firstName: 'Pia', lastName: 'Nest', email: 'pia17@home.lu', childIds: [nora.user.id] });
+  for (const id of [nora.user.id, ivo]) await admin.post(`/api/consent/${id}/paper`, { label: 'Form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1 } });
+  const parent = await acceptInvite('pia17@home.lu');
+  await admin.post('/api/admin/users', { role: 'teacher', firstName: 'Sue', lastName: 'Second', email: 'sue17@school.lu', classIds: [classB], lang: 'fr' });
+  const sue = await acceptInvite('sue17@school.lu');
+  const pupilId = nora.user.id;
+  // Nora signs in and adds a piece of work for the later tests.
+  const cls = app.db.get('SELECT * FROM classes WHERE id = ?', classA);
+  const pupil = new Client();
+  assert.equal((await pupil.get(`/api/class-code/${cls.qr_token}`)).status, 200, 'class code');
+  const login = await pupil.post(`/api/class-code/${cls.qr_token}/login`, { pupilId, pictures: nora.secrets.pictures });
+  assert.equal(login.status, 200, 'pupil sign-in');
+  const work = await pupil.post('/api/posts', { kind: 'text', body: 'My story plan' });
+  assert.equal(work.status, 200, 'pupil work');
+  Object.assign(test, { sue, classA, classB, f17: { pupilId, ivo, parent, pupil, workId: work.data.post?.id ?? work.data.id } });
+  const contacts = await parent.get('/api/messaging/contacts');
+  const tomId = contacts.data.children[0].staff.find((s) => s.name.startsWith('Tom')).id;
+  const before = app.mailer.sent.length;
+  const t = await parent.post('/api/threads', { pupilId, staffId: tomId, subject: 'Pick-up', body: 'Grandma collects Mia today', urgent: true });
+  assert.equal(t.status, 200);
+  const urgentMail = app.mailer.sent.slice(before).find((m) => m.to === 'tom@school.lu');
+  assert.ok(urgentMail && /Urgent/.test(urgentMail.subject), 'urgent email at once');
+  assert.ok(!/Grandma/.test(urgentMail.text), 'the email does not contain the message');
+  const list = (await teacher.get('/api/threads')).data.threads;
+  assert.equal(list[0].id, t.data.id);
+  assert.equal(list[0].urgent, true);
+  assert.equal((await admin.get('/api/admin/overview')).data.urgent >= 1, true);
+  // Tom adds Sue, who does not teach Mia's class; the parent sees who joined.
+  const colleagues = (await teacher.get('/api/messaging/colleagues')).data.colleagues;
+  const sueId = colleagues.find((c) => c.name.startsWith('Sue')).id;
+  assert.equal((await teacher.post(`/api/threads/${t.data.id}/staff`, { userId: sueId })).status, 200);
+  assert.equal((await teacher.post(`/api/threads/${t.data.id}/staff`, { userId: sueId })).data.error, 'already_in_conversation');
+  assert.equal((await parent.post(`/api/threads/${t.data.id}/staff`, { userId: sueId })).status, 403, 'parents cannot add staff');
+  const sueView = await sue.get(`/api/threads/${t.data.id}`);
+  assert.equal(sueView.status, 200);
+  assert.equal(sueView.data.thread.staffList.length, 2);
+  const pv = await parent.get(`/api/threads/${t.data.id}`);
+  assert.ok(pv.data.messages.some((m) => m.event === 'added' && m.who.startsWith('Sue')));
+  // Sue replies: that answers the urgent message, and everyone in the conversation is told.
+  await sue.post(`/api/threads/${t.data.id}/messages`, { body: 'Noted, thank you' });
+  assert.equal((await teacher.get('/api/threads')).data.threads.find((x) => x.id === t.data.id).urgent, false);
+  assert.equal((await parent.get('/api/threads')).data.threads.find((x) => x.id === t.data.id).unread, 1);
+  // Tom passes the conversation on to … Sue is already in; Tom leaves instead, Sue becomes the lead.
+  assert.equal((await teacher.post(`/api/threads/${t.data.id}/leave`)).status, 200);
+  assert.equal((await teacher.get(`/api/threads/${t.data.id}`)).status, 404, 'Tom no longer sees it');
+  assert.equal((await sue.post(`/api/threads/${t.data.id}/leave`)).data.error, 'last_staff_in_conversation');
+  // Pass on: Sue hands it to Tom and leaves.
+  assert.equal((await sue.post(`/api/threads/${t.data.id}/staff`, { userId: tomId, leave: true })).status, 200);
+  assert.equal((await sue.get(`/api/threads/${t.data.id}`)).status, 404);
+  const final = await parent.get(`/api/threads/${t.data.id}`);
+  assert.deepEqual(final.data.messages.filter((m) => m.event).map((m) => m.event), ['added', 'left', 'passed']);
+  assert.equal(final.data.thread.staffList.map((s) => s.id).join(), String(tomId));
+  // Only parents can mark messages urgent.
+  await teacher.post(`/api/threads/${t.data.id}/messages`, { body: 'x', urgent: true });
+  assert.equal((await teacher.get(`/api/threads/${t.data.id}`)).data.thread.urgent, false);
+});
+
+test('1.7.0: one task for several classes, repeating until an end date, hidden until its day', async () => {
+  const tom = app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id;
+  await admin.patch(`/api/admin/users/${tom}`, { classIds: [test.classA, test.classB] });
+  const d = new Date(); const day = (n) => { const x = new Date(d); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const classId = test.classA;
+  const r = await teacher.post('/api/assignments', { classId, title: 'Reading diary', alsoClassIds: [test.classB, 999999], repeat: { every: 'week', start: day(0), until: day(20) } });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.created, 6, '3 weeks × 2 classes; a class the teacher does not have is ignored');
+  const mine = (await teacher.get(`/api/assignments?classId=${classId}`)).data.assignments.filter((a) => a.title === 'Reading diary');
+  assert.equal(mine.length, 3);
+  assert.equal(mine.filter((a) => a.availableFrom).length, 2, 'later weeks are planned');
+  const pupilSees = (await test.f17.pupil.get('/api/assignments')).data.assignments.filter((a) => a.title === 'Reading diary');
+  assert.equal(pupilSees.length, 1, 'pupils only see this week');
+  const future = mine.find((a) => a.availableFrom);
+  assert.equal((await test.f17.pupil.post('/api/posts', { kind: 'text', body: 'early', assignmentId: future.id })).data.error, 'assignment_not_found');
+  assert.equal((await teacher.post('/api/assignments', { classId, title: 'Bad', repeat: { every: 'day', start: day(5), until: day(1) } })).data.error, 'bad_repeat');
+  assert.equal((await teacher.post('/api/assignments', { classId, title: 'Many', alsoClassIds: [test.classB], repeat: { every: 'day', start: day(0), until: day(150) } })).data.error, 'too_many_repeats');
+  // Delete the second week and everything after it, in both classes.
+  const second = mine.filter((a) => a.availableFrom).sort((a, b) => a.availableFrom.localeCompare(b.availableFrom))[0];
+  const del = await teacher.del(`/api/assignments/${second.id}?series=later`);
+  assert.equal(del.data.deleted, 4);
+  assert.equal((await teacher.get('/api/assignments')).data.assignments.filter((a) => a.title === 'Reading diary').length, 2);
+});
+
+test('1.7.0: tagging a colleague on a piece of work, read only', async () => {
+  const work = (await teacher.get('/api/posts?limit=100&status=pending')).data.posts.find((p) => p.pupil.id === test.f17.pupilId);
+  assert.ok(work, 'Nora’s work');
+  const sueId = app.db.get("SELECT id FROM users WHERE email = 'sue17@school.lu'").id;
+  assert.equal((await test.sue.get(`/api/posts/${work.id}/shares`)).status, 404, 'Sue cannot see Mia yet');
+  const s = await teacher.post(`/api/posts/${work.id}/share`, { userIds: [sueId], note: 'Lovely example' });
+  assert.equal(s.data.added, 1);
+  assert.equal((await teacher.post(`/api/posts/${work.id}/share`, { userIds: [sueId] })).data.error, 'already_shared');
+  const shared = (await test.sue.get('/api/shared')).data.shared;
+  assert.equal(shared[0].post.id, work.id);
+  assert.equal(shared[0].note, 'Lovely example');
+  assert.equal((await test.sue.get('/api/shared?count=1')).data.count, 1);
+  // Read only: no approving, feedback or deleting.
+  assert.equal((await test.sue.post(`/api/posts/${work.id}/feedback`, { body: 'Nice' })).status, 404);
+  assert.equal((await test.sue.del(`/api/posts/${work.id}`)).status, 404);
+  if (work.files[0]) assert.equal((await test.sue.req('GET', work.files[0].url)).status, 200, 'Sue can open the picture');
+  assert.ok(app.db.get("SELECT 1 AS x FROM audit WHERE action = 'work_shared'"), 'logged');
+  assert.equal((await test.sue.del(`/api/posts/${work.id}/share/${sueId}`)).status, 200);
+  assert.equal((await test.sue.get('/api/shared')).data.shared.length, 0);
+});
+
+test('1.7.0: a teacher who is also a parent switches to the parent view and back', async () => {
+  const tom = app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id;
+  assert.equal((await teacher.get('/api/me')).data.switchView, undefined, 'no children linked yet');
+  assert.equal((await teacher.post('/api/me/view', { as: 'parent' })).data.error, 'not_a_parent');
+  const otherPupilId = test.f17.ivo;
+  const row = await admin.patch(`/api/admin/users/${tom}`, { childIds: [otherPupilId] });
+  assert.equal(row.data.user.children[0].id, otherPupilId);
+  assert.deepEqual((await teacher.get('/api/me')).data.switchView, { to: 'parent' });
+  assert.equal((await teacher.post('/api/me/view', { as: 'parent' })).status, 200);
+  const me = (await teacher.get('/api/me')).data;
+  assert.equal(me.user.role, 'parent');
+  assert.equal(me.children[0].id, otherPupilId);
+  assert.deepEqual(me.switchView, { to: 'staff', role: 'teacher' });
+  assert.equal((await teacher.get(`/api/classes/${test.classA}`)).status, 403, 'no staff powers in the parent view');
+  assert.equal((await teacher.get(`/api/assignments?pupilId=${otherPupilId}`)).status, 200, 'parent features work');
+  assert.ok((await admin.get('/api/admin/users?role=parent')).data.users.some((u) => u.id === tom), 'listed with the parents');
+  assert.equal((await teacher.post('/api/me/view', { as: 'staff' })).status, 200);
+  assert.equal((await teacher.get('/api/me')).data.user.role, 'teacher');
+  assert.equal((await test.f17.parent.post('/api/me/view', { as: 'parent' })).status, 403, 'only staff can switch');
+});

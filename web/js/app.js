@@ -46,6 +46,7 @@ route('/setup', pub.setup);
 route('/privacy', pub.privacy);
 route('/guide/:kind', guide.guidePage);
 route('/android', android.androidPage);
+route('/shared', byRole({ admin: common.sharedWithMe, teacher: common.sharedWithMe, support: common.sharedWithMe, specialist: common.sharedWithMe }));
 route('/c/:token', pub.classCode);
 route('/h/:code', pub.homeCode);
 route('/magic/:token', pub.magic);
@@ -134,6 +135,20 @@ function navLinks() {
   return out;
 }
 
+// Staff who are also parents at the school (1.7.0): one tap between the staff and parent views.
+function viewSwitch() {
+  const sv = state.me?.switchView;
+  if (!sv) return null;
+  const b = h('button', { class: 'btn small view-switch', type: 'button', title: sv.to === 'parent' ? t('See your own children as a parent') : t('Back to your staff account') },
+    sv.to === 'parent' ? '👪 ' + t('Parent view') : '🏫 ' + t('Staff view'));
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { await post('/api/me/view', { as: sv.to }); await pub.refreshMe(); go('/'); render(); }
+    catch (e) { toast(errorText(e), 'error'); b.disabled = false; }
+  });
+  return b;
+}
+
 function demoBanner() {
   if (!state.me?.demo) return null;
   const sw = (r, label) => {
@@ -188,10 +203,10 @@ function frame() {
     header = h('header', { class: 'top' },
       h('a', { href: '#/', class: 'brand' }, brandLogo(), h('span', null, 'Dyson Nestbox')),
       state.me?.school ? h('span', { class: 'school-name' }, state.me.school.name) : null,
-      h('div', { class: 'top-right' }, langSel, menuBtn), nav);
+      h('div', { class: 'top-right' }, viewSwitch(), langSel, menuBtn), nav);
   }
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
-  const banners = [demoBanner(), state.me ? outboxBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
+  const banners = [demoBanner(), state.me?.switchView?.to === 'staff' ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
   const help = helpUrl(r);
   const version = state.me?.version || state.publicInfo?.version;
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;

@@ -61,6 +61,16 @@ More detail for admins: [Parents’ choices](../admin/consent.md).
 
 Pupils see the task with a 🔊 *Read it to me* button, which reads the instructions aloud and highlights each word as it goes. It uses the voices built into the tablet; many tablets have no Luxembourgish voice, so for Luxembourgish (and for the youngest pupils) record the spoken instructions. See [Reading and seeing settings](accessibility.md).
 
+### Several classes and repeating tasks
+
+When you create a task you can also:
+
+- **Also set it for these classes**: tick your other classes and each gets its own copy (whole class). Choosing single pupils applies to the first class only.
+- **Pupils see it from**: pick a later day; until then pupils and parents do not see it.
+- **Repeat**: every day, every school day (Monday to Friday), every week or every month, **until** an end date. A copy is made for each day and appears to pupils on that day; if you set a due date, each copy keeps the same gap. Up to 200 copies in one go.
+
+In the **Tasks** tab, planned copies are grouped under **🗓 Planned**: you see the next one, and *n more planned* folds the rest away. Each copy can be edited on its own. When you delete one, you choose **Only this one** or **This one and all later ones** (in every class it was set for).
+
 ### Tasks away from the screen
 
 Tick **This task is done away from the screen** for anything pupils do with their hands, outside or with a group: building, sorting, looking for leaves, an experiment. Add how many minutes it should take, if you like. Pupils then see **Start – put the tablet down**, which shows a calm green page with a clock while they work, and **I’m back – add a photo of my work** when they have finished. This supports the Ministry's aim of a healthy balance between screen time and real-world activity.
@@ -191,6 +201,14 @@ Upload a short video (yours, or one you have permission to share). It plays insi
 
 - **📣 Announce** posts class news; parents get an email saying there is news (the text stays in Dyson Nestbox).
 - **Messages**: parents can message the staff of their child’s class. You are not notified during quiet hours. You do not need to reply outside school hours.
+  - **➕ Add a colleague** brings another member of staff into the conversation (for example the head teacher or a specialist teacher); they see all earlier messages.
+  - **↪ Pass on to a colleague** hands it over when it reached the wrong person: they take over and you leave it. **🚪 Leave conversation** works as long as someone from the school stays in it.
+  - The parent always sees who joined, who it was passed to and who left.
+  - **❗ Urgent**: parents can mark a message urgent. It goes to the top of your list in red, and everyone from the school in the conversation gets an email straight away, also in quiet hours (the email says only that there is an urgent message, not what it says). Replying, or **✓ Mark urgent message as dealt with** (for example after a phone call), clears it. Admins see how many urgent messages are waiting on the admin overview. Parents are reminded to phone the school for emergencies.
+
+## Showing a piece of work to a colleague
+
+On any pupil’s work, **👥 Show a colleague** lets you tag one or more staff members at the school – also ones who do not teach the class – for example to share a good example. They find it under **Shared with me** (a notice appears on their start page) and can look at it, nothing more: no approving, feedback or deleting. Add a note if you like. The sharing is recorded in the activity log, and you or your colleague can remove it at any time. It disappears with the work itself.
 - Emails never contain pupil work, only a link.
 
 ## Keeping children safe

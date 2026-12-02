@@ -2,6 +2,16 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] – 2026-12-02
+
+### Added
+- **Colleagues in parent conversations:** staff in a conversation can **add a colleague** or **pass it on** to the right person (and leave it), or **leave** as long as someone from the school stays. The parent always sees who joined, who it was passed to and who left. Read tracking is now per person.
+- **Urgent messages:** parents can tick *This is urgent*. Urgent conversations are shown first in red, the staff in them get an email at once (also in quiet hours; the email has no message text), a reply or *Mark urgent message as dealt with* clears it, and admins see how many are waiting. Parents are reminded to phone the school for emergencies.
+- **One task, several classes:** a new task can also be set for the teacher's other classes in one go (a copy per class).
+- **Repeating and scheduled tasks:** repeat every day, every school day, every week or every month until an end date, or choose the day pupils first see a task. Planned copies stay hidden from pupils and parents until their day, are grouped under *Planned* in the Tasks tab, and can be deleted one at a time or "this one and all later ones".
+- **Show a colleague:** staff can tag colleagues at the school on a piece of work – also colleagues who do not teach the class – who can then look at it (read-only) under *Shared with me*. Logged; the sharer or colleague can remove it.
+- **Staff who are parents:** admins link a member of staff to their own children; the staff member then switches between **Staff view** and **Parent view** in the same session, without a second account. In the parent view they are exactly a parent, with no staff access. Linked staff are listed with the parents and receive school-wide announcements.
+
 ## [1.6.0] – 2026-12-02
 
 ### Added

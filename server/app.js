@@ -99,6 +99,13 @@ export function createApp(cfg, deps = {}) {
     if (!user || (user.role === 'pupil' && user.status !== 'active')) return;
     if (t - Date.parse(s.last_seen) > 30000) app.db.run('UPDATE sessions SET last_seen = ? WHERE id = ?', now(), id);
     ctx.user = user;
+    // Staff who are also parents at the school (1.7.0) can use the parent view in the same session:
+    // then they are a parent, with none of their staff powers, until they switch back.
+    if (s.acting_role === 'parent' && ['admin', 'teacher', 'support', 'specialist'].includes(user.role)
+      && app.db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', user.id)) {
+      ctx.user = { ...user, role: 'parent' };
+      ctx.realRole = user.role;
+    }
     ctx.sessionId = id;
     ctx.sessionKind = s.kind;
     ctx.school = user.school_id ? app.db.get('SELECT * FROM schools WHERE id = ?', user.school_id) : null;

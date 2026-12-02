@@ -20,6 +20,8 @@ export async function dashboard(main) {
   const pending = await get('/api/posts?status=pending&limit=100');
   main.append(h('h1', null, t('Hello {name}', { name: me.user.firstName })));
   if (pending.posts.length) main.append(h('a', { class: 'notice link-notice', href: classes[0] ? `#/class/${pending.posts[0].classId}/approvals` : '#/' }, '🥚 ', t('{n} pieces of work are waiting for you to look at.', { n: pending.posts.length })));
+  const shared = await get('/api/shared?count=1').catch(() => ({ count: 0 }));
+  if (shared.count) main.append(h('a', { class: 'notice link-notice', href: '#/shared' }, '👥 ', t('Colleagues have shared {n} piece(s) of work with you.', { n: shared.count })));
   if (!classes.length) main.append(h('div', { class: 'empty' }, me.user.role === 'admin' ? [t('No classes yet.'), ' ', h('a', { href: '#/admin/classes' }, t('Create a class'))] : t('You are not in any classes yet. Ask your school admin.')));
   main.append(h('div', { class: 'card-grid' }, classes.map((c) => {
     const n = pending.posts.filter((p) => p.classId === c.id).length;
@@ -87,12 +89,56 @@ async function tasksTab(body, classId, d) {
   const { assignments } = await get(`/api/assignments?classId=${classId}`);
   body.append(h('div', { class: 'row end wrap' }, h('a', { class: 'btn ghost', href: `#/library?kind=task&class=${classId}` }, '📚 ', t('From the library')), h('a', { class: 'btn primary', href: `#/task-edit/new?class=${classId}` }, '＋ ', t('New task'))));
   if (!assignments.length) body.append(h('div', { class: 'empty' }, t('No tasks yet.')));
-  body.append(assignments.map((a) => h('div', { class: 'card row between' },
-    h('div', null, h('strong', null, a.title), h('div', { class: 'small muted' }, a.dueDate ? t('Due {date}', { date: fmtDate(a.dueDate) }) + ' · ' : '', t('{n} of {m} pupils have added work', { n: a.submissions, m: a.pupilIds.length || d.pupils.length }))),
+  const today = new Date().toLocaleDateString('sv');
+  // Planned copies of a repeating task (1.7.0): show the next one, and fold the rest away.
+  const planned = assignments.filter((a) => a.availableFrom && a.availableFrom > today);
+  const current = assignments.filter((a) => !(a.availableFrom && a.availableFrom > today));
+  const bySeries = new Map();
+  for (const a of planned.sort((x, y) => x.availableFrom.localeCompare(y.availableFrom))) {
+    const k = a.seriesKey || 'single:' + a.id;
+    if (!bySeries.has(k)) bySeries.set(k, []);
+    bySeries.get(k).push(a);
+  }
+  const del = async (a) => {
+    if (a.seriesKey) {
+      const choice = await new Promise((resolve) => {
+        const close = modal(t('Delete task'), [h('p', null, t('This task is one of a series (repeats or several classes).')),
+          h('div', { class: 'row wrap end' },
+            h('button', { class: 'btn ghost', type: 'button', onclick: () => { close(); resolve(null); } }, t('Cancel')),
+            h('button', { class: 'btn', type: 'button', onclick: () => { close(); resolve('one'); } }, t('Only this one')),
+            h('button', { class: 'btn danger', type: 'button', onclick: () => { close(); resolve('later'); } }, t('This one and all later ones')))]);
+      });
+      if (!choice) return;
+      const r = await api('DELETE', `/api/assignments/${a.id}${choice === 'later' ? '?series=later' : ''}`);
+      toast(t('{n} task(s) deleted.', { n: r.deleted }));
+    } else {
+      if (!(await confirmBox(t('Delete this task? Pupils’ work stays in their nests.'), { danger: true, ok: t('Delete') }))) return;
+      await api('DELETE', `/api/assignments/${a.id}`);
+    }
+    go(`/class/${classId}/tasks?t=${Date.now()}`);
+  };
+  const row = (a, extra) => h('div', { class: 'card row between' + (a.availableFrom && a.availableFrom > today ? ' planned' : '') },
+    h('div', null, h('strong', null, a.title),
+      h('div', { class: 'small muted' },
+        a.availableFrom && a.availableFrom > today ? h('span', { class: 'planned-tag' }, '🗓 ', t('Pupils see it from {date}', { date: fmtDate(a.availableFrom) }), ' · ') : null,
+        a.seriesKey ? '🔁 · ' : '',
+        a.dueDate ? t('Due {date}', { date: fmtDate(a.dueDate) }) + ' · ' : '', t('{n} of {m} pupils have added work', { n: a.submissions, m: a.pupilIds.length || d.pupils.length })),
+      extra || null),
     h('div', { class: 'row' }, a.standards?.length ? h('a', { class: 'btn ghost small', href: `#/task-marks/${a.id}?class=${classId}` }, '📏 ', t('Mark standards ({n})', { n: a.standards.length })) : null,
       h('a', { class: 'btn ghost small', href: `#/task-edit/${a.id}?class=${classId}` }, t('Edit')),
       h('button', { class: 'btn ghost small', type: 'button', title: t('Save to library'), 'aria-label': t('Save to library'), onclick: () => saveToLibrary('task', a.id, a.title) }, '📚'),
-      h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this task? Pupils’ work stays in their nests.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/assignments/${a.id}`); go(`/class/${classId}/tasks?t=${Date.now()}`); } } }, '🗑')))));
+      h('button', { class: 'btn ghost small', type: 'button', 'aria-label': t('Delete'), onclick: () => del(a) }, '🗑')));
+  if (bySeries.size) {
+    body.append(h('h3', null, '🗓 ', t('Planned')));
+    for (const list of bySeries.values()) {
+      const rest = list.slice(1);
+      const more = rest.length ? h('details', { class: 'small' }, h('summary', null, t('{n} more planned, until {date}', { n: rest.length, date: fmtDate(rest[rest.length - 1].availableFrom) })),
+        h('ul', null, rest.map((a) => h('li', null, fmtDate(a.availableFrom), ' ', h('a', { href: `#/task-edit/${a.id}?class=${classId}` }, t('Edit')), ' · ', h('button', { class: 'linklike', type: 'button', onclick: () => del(a) }, t('Delete')))))) : null;
+      body.append(row(list[0], more));
+    }
+    if (current.length) body.append(h('h3', null, t('Set now')));
+  }
+  body.append(current.map((a) => row(a)));
 }
 
 export async function taskEdit(main, { id }) {
@@ -113,6 +159,16 @@ export async function taskEdit(main, { id }) {
   Object.values(ins).forEach((x) => x.addEventListener('input', () => showLang()));
   showLang();
   const due = h('input', { type: 'date', value: a?.dueDate || '' });
+  // 1.7.0: show from a later day, repeat, and (new tasks) set the same task for other classes.
+  const todayDay = new Date().toLocaleDateString('sv');
+  const showFrom = h('input', { type: 'date', min: todayDay, value: a?.availableFrom || '' });
+  const every = h('select', null, [['', t('Does not repeat')], ['day', t('Every day')], ['weekday', t('Every school day (Monday to Friday)')], ['week', t('Every week')], ['month', t('Every month')]].map(([v, l]) => h('option', { value: v }, l)));
+  const until = h('input', { type: 'date', min: todayDay });
+  const untilField = field(t('Repeat until'), until, t('A copy of the task appears on each day. Pupils see each one from its day; you can change or delete any of them.'));
+  untilField.classList.add('hidden');
+  every.addEventListener('change', () => untilField.classList.toggle('hidden', !every.value));
+  const otherClasses = (state.me.classes || []).filter((c) => String(c.id) !== String(classId));
+  const alsoPick = h('div', { class: 'row wrap' }, otherClasses.map((c) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', value: c.id }), ' ', c.name)));
   const link = h('input', { type: 'url', placeholder: 'https://', value: a?.linkUrl || '' });
   const rec = audioRecorder({ maxSeconds: 180 });
   let imageBlob = null;
@@ -136,11 +192,19 @@ export async function taskEdit(main, { id }) {
       pupilIds: everyone.checked ? [] : [...pick.querySelectorAll('input:checked')].map((x) => Number(x.value)),
       standards: stdPick.value(),
       offScreen: off.checked, offMinutes: Number(offMin.value) || 0,
+      availableFrom: showFrom.value || null,
     };
+    if (isNew) {
+      body.alsoClassIds = [...alsoPick.querySelectorAll('input:checked')].map((x) => Number(x.value));
+      if (every.value) {
+        if (!until.value) { toast(t('Please choose an end date for the repeats.'), 'error'); return; }
+        body.repeat = { every: every.value, start: showFrom.value || todayDay, until: until.value };
+      }
+    }
     if (audio) body.audioFileId = (await upload('instruction_audio', audio, 'instructions')).id;
     if (imageBlob) body.imageFileId = (await upload('instruction_image', imageBlob, 'image.jpg')).id;
-    if (isNew) await post('/api/assignments', body); else await api('PUT', `/api/assignments/${id}`, body);
-    toast(t('Task saved.'));
+    const r = isNew ? await post('/api/assignments', body) : await api('PUT', `/api/assignments/${id}`, body);
+    toast(r.created > 1 ? t('{n} tasks created.', { n: r.created }) : t('Task saved.'));
     go(`/class/${classId}/tasks`);
   }));
   main.append(h('a', { class: 'btn ghost', href: `#/class/${classId}/tasks` }, '← ', cls.class.name),
@@ -151,6 +215,9 @@ export async function taskEdit(main, { id }) {
       h('div', { class: 'field' }, h('label', null, t('Spoken instructions (best for young pupils)')), rec.el, a?.audio ? h('p', { class: 'small muted' }, t('A recording is already saved. Record again to replace it.')) : null),
       h('div', { class: 'field' }, imgBtn, imgPrev),
       field(t('Due date (optional)'), due),
+      field(t('Pupils see it from (optional)'), showFrom, t('Leave empty to show it straight away.')),
+      isNew ? h('div', { class: 'field' }, h('label', null, '🔁 ', t('Repeat')), every, untilField) : (a?.seriesKey ? h('p', { class: 'small muted' }, '🔁 ', t('This is one task of a series. Changes here apply to this one only.')) : null),
+      isNew && otherClasses.length ? h('div', { class: 'field' }, h('label', null, t('Also set it for these classes')), h('p', { class: 'small muted' }, t('Each class gets its own copy, with the whole class. Choosing pupils below applies to this class only.')), alsoPick) : null,
       field(t('Link to an activity (optional)'), link, t('For example one of the school’s learning websites.')),
       h('div', { class: 'field' }, h('label', { class: 'check' }, off, ' 🌳 ', t('This task is done away from the screen')),
         h('p', { class: 'small muted' }, t('Pupils see a calm “put the tablet down” page while they work, then add a photo when they are back.'), ' ', howLink('guides/teacher.md#tasks-away-from-the-screen')),

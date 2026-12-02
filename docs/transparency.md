@@ -50,6 +50,8 @@ All data stays on the school's own server: a database file and a folder of uploa
 | Parent or guardian | Their own children's work after a teacher has approved it, and only what every family's [choices](admin/consent.md) allow. Their own answers to the choices, not the other parent's. |
 | Teacher and support staff | The classes they are given. |
 | School admin | Everything in the school; reading other people's messages is recorded in the activity log. Admins must use two-step sign-in. |
+| A colleague tagged on one piece of work (1.7.0) | That piece of work only, read-only, until the tag is removed or the work is deleted. Tagging is recorded in the activity log. |
+| Staff added to a parent conversation (1.7.0) | That conversation, including earlier messages. The parent sees who joined, who it was passed to and who left. |
 | School leaders' competence overview | Numbers only, never pupil names. |
 
 ## At the end of the year

@@ -50,10 +50,14 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 | POST | `/api/posts/:id/approve` · `/return` · `/feedback` | Staff; approve takes `{ consentConfirmed }` when a consent check is needed |
 | PATCH/DELETE | `/api/posts/:id` | Staff (`staffOnly`), owner while pending |
 | POST | `/api/posts/:id/star` | `{ on }` – pupil (own work) or staff; up to 30 stars per pupil |
+| GET/POST | `/api/posts/:id/shares` · `/api/posts/:id/share` | Staff who can see the work: list, or tag colleagues `{ userIds, note }` (1.7.0) |
+| DELETE | `/api/posts/:id/share/:userId` | The sharer, the colleague, or an admin |
+| GET | `/api/shared` | Work shared with me (`?count=1` for the number); `GET /api/staff-list` lists colleagues |
+| POST | `/api/me/view` | `{ as: 'parent' \| 'staff' }` – staff linked to their own children switch view in the same session (1.7.0) |
 | GET | `/api/showcase?pupilId=` | *Show my nest*: starred approved work, or the newest work if nothing is starred |
 | POST | `/api/posts/:id/annotate` | Staff: `{ targetFileId, overlayFileId?, pins: [{ x, y, text?, audioFileId? }] }` (x, y from 0 to 1) |
 | DELETE | `/api/feedback/:id` | Staff (author or admin): removes feedback and its files |
-| GET/POST/PUT/DELETE | `/api/assignments[/:id]` | Tasks; `instructions` is `{ en?, fr?, de?, lb? }`; `offScreen`, `offMinutes` |
+| GET/POST/PUT/DELETE | `/api/assignments[/:id]` | Tasks; `instructions` is `{ en?, fr?, de?, lb? }`; `offScreen`, `offMinutes`; `availableFrom` (hidden from pupils and parents before that day). New tasks also take `alsoClassIds` and `repeat: { every: 'day' \| 'weekday' \| 'week' \| 'month', start, until }` (up to 200 copies; answer has `created`). `DELETE …?series=later` deletes this copy and all later ones of its series (1.7.0) |
 | GET/POST/PUT/DELETE | `/api/quizzes[/:id]` | Answers are never sent to pupils |
 | POST | `/api/quizzes/:id/attempt` | `{ answers: [...] }` → `{ score, max, results }` |
 | GET | `/api/quizzes/:id/results` | Staff |
@@ -114,7 +118,7 @@ Enforcement: while a pupil's `account` choice is not allowed, every change a pup
 
 ## Communication
 
-`GET/POST /api/announcements` · `DELETE /api/announcements/:id` · `GET /api/messaging/contacts` · `GET/POST /api/threads` · `GET /api/threads/:id` · `POST /api/threads/:id/messages` · `POST /api/concerns` · `GET /api/parent/packs` · `GET /api/parent/packs/:id/download` · `GET /pack/:token`
+`GET/POST /api/announcements` · `DELETE /api/announcements/:id` · `GET /api/messaging/contacts` · `GET /api/messaging/colleagues` · `GET/POST /api/threads` (parents may send `urgent: true`) · `GET /api/threads/:id` (messages include events: `added`, `passed`, `left`, `urgent_done`) · `POST /api/threads/:id/messages` · `POST /api/threads/:id/staff` (`{ userId, leave? }`) · `POST /api/threads/:id/leave` · `POST /api/threads/:id/urgent-done` · `POST /api/concerns` · `GET /api/parent/packs` · `GET /api/parent/packs/:id/download` · `GET /pack/:token`
 
 ## Admin (TOTP required)
 

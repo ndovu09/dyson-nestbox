@@ -43,7 +43,7 @@ Hat Ihr Kind zwei Elternteile mit elterlicher Sorge, antwortet jeder von Ihnen. 
 - **Lernen von zu Hause hinzufügen**: ein Foto, eine Zeichnung oder eine Aufnahme. Die Lehrkraft sieht es zuerst.
 - **Rechtschreibung üben**: Die Wörter der Woche stehen auf der Seite Ihres Kindes (mit den Aufnahmen der Lehrkraft, falls vorhanden), damit Sie gemeinsam üben können.
 - **Einmaleins**: Sie sehen, welche Reihen die Klasse übt, und den persönlichen Rang Ihres Kindes (von 🥚 Ei bis 👑 Goldene Henne, je nachdem, wie viele richtige Antworten es in einer Minute gibt). Es gibt keine Klassenranglisten – jedes Kind tritt nur gegen seinen eigenen Rekord an.
-- Den Lehrkräften Ihres Kindes **schreiben**. Sie antworten meist während der Schulzeit.
+- Den Lehrkräften Ihres Kindes **schreiben**. Sie antworten meist während der Schulzeit. Wenn eine Lehrkraft jemanden hinzufügt oder Ihr Gespräch weitergibt (zum Beispiel an die Schulleitung), sehen Sie, wer dazugekommen ist. Kreuzen Sie **❗ Das ist dringend** an, wenn etwas nicht warten kann: Die Lehrkräfte bekommen sofort eine E-Mail. Im Notfall oder bei allem, was die Sicherheit Ihres Kindes heute betrifft, rufen Sie die Schule an.
 - **E-Mail-Benachrichtigungen**: Wählen Sie in den Einstellungen sofort, einmal täglich oder einmal pro Woche. E-Mails enthalten nie Arbeiten Ihres Kindes, nur einen Link zur Anmeldung.
 - **Eine Sorge melden**: Die Meldung geht direkt an die Kinderschutzbeauftragten der Schule. Wenn ein Kind in unmittelbarer Gefahr ist, rufen Sie 112 an.
 - **👫 Gruppenarbeit**: Wenn Ihr Kind mit anderen Kindern zusammengearbeitet hat, ist die Arbeit mit *Gruppenarbeit* markiert. Sie sehen die Kopie Ihres Kindes; die Namen der anderen Kinder werden Eltern nicht angezeigt.

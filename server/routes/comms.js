@@ -36,7 +36,7 @@ export function register(r, app) {
     const id = ctx.db.insert('INSERT INTO announcements(school_id, class_id, author_id, title, body) VALUES (?,?,?,?,?)', u.school_id, classId, u.id, String(b.title).slice(0, 200), String(b.body || '').slice(0, 5000));
     const parents = classId
       ? ctx.db.all('SELECT DISTINCT l.parent_id AS id FROM parent_links l JOIN class_pupils cp ON cp.pupil_id = l.pupil_id WHERE cp.class_id = ?', classId)
-      : ctx.db.all("SELECT id FROM users WHERE school_id = ? AND role = 'parent' AND status = 'active'", u.school_id);
+      : ctx.db.all("SELECT DISTINCT u.id FROM users u JOIN parent_links l ON l.parent_id = u.id WHERE u.school_id = ? AND u.status = 'active'", u.school_id);
     for (const p of parents) queue(ctx.db, u.school_id, p.id, 'announcement', { title: String(b.title).slice(0, 120) });
     app.audit(ctx, 'announcement_posted', id);
     return { id };
@@ -71,31 +71,64 @@ export function register(r, app) {
     };
   });
 
+  // ---- Messages (1.7.0: several staff per conversation, passing on, urgent) --------------------
+  // threads.staff_id is the lead; colleagues added later are in thread_staff. Everyone in a
+  // conversation sees who joined, was passed the conversation or left (messages of kind 'event').
+  const staffIdsOf = (db, t) => [t.staff_id, ...db.all('SELECT user_id FROM thread_staff WHERE thread_id = ? ORDER BY created_at', t.id).map((x) => x.user_id)];
+  const isMember = (db, t, uid) => t.parent_id === uid || staffIdsOf(db, t).includes(uid);
+  const unreadFor = (db, t, uid) => {
+    const r = db.get('SELECT last_id FROM thread_reads WHERE thread_id = ? AND user_id = ?', t.id, uid);
+    return r
+      ? db.get("SELECT COUNT(*) AS n FROM messages WHERE thread_id = ? AND author_id IS NOT ? AND kind = 'text' AND id > ?", t.id, uid, r.last_id).n
+      : db.get("SELECT COUNT(*) AS n FROM messages WHERE thread_id = ? AND author_id IS NOT ? AND kind = 'text' AND read_at IS NULL", t.id, uid).n;
+  };
   const threadOut = (db, t, me) => {
     const parent = db.get('SELECT first_name, last_name FROM users WHERE id = ?', t.parent_id);
-    const staff = db.get('SELECT first_name, last_name, role FROM users WHERE id = ?', t.staff_id);
+    const staff = staffIdsOf(db, t).map((id) => db.get('SELECT id, first_name, last_name, role FROM users WHERE id = ?', id)).filter(Boolean);
     const pupil = db.get('SELECT first_name, last_name, avatar FROM users WHERE id = ?', t.pupil_id);
-    const last = db.get('SELECT body, created_at, author_id FROM messages WHERE thread_id = ? ORDER BY id DESC LIMIT 1', t.id);
+    const last = db.get("SELECT body, created_at, author_id FROM messages WHERE thread_id = ? AND kind = 'text' ORDER BY id DESC LIMIT 1", t.id);
     return {
-      id: t.id, subject: t.subject, updatedAt: t.updated_at, parent: fullName(parent), staff: fullName(staff), staffRole: staff?.role,
-      pupil: pupilName(pupil), pupilAvatar: pupil?.avatar, pupilId: t.pupil_id,
+      id: t.id, subject: t.subject, updatedAt: t.updated_at, parent: fullName(parent),
+      staff: staff.map(fullName).join(', '), staffRole: staff[0]?.role, staffList: staff.map((x) => ({ id: x.id, name: fullName(x) })),
+      pupil: pupilName(pupil), pupilAvatar: pupil?.avatar, pupilId: t.pupil_id, urgent: !!t.urgent_open,
       last: last ? { body: last.body.slice(0, 120), at: last.created_at, mine: last.author_id === me.id } : null,
-      unread: db.get('SELECT COUNT(*) AS n FROM messages WHERE thread_id = ? AND author_id != ? AND read_at IS NULL', t.id, me.id).n,
+      unread: unreadFor(db, t, me.id),
     };
   };
   function requireThread(ctx, id) {
     const t = ctx.db.get('SELECT * FROM threads WHERE id = ? AND school_id = ?', Number(id), ctx.user.school_id);
     if (!t) fail(404, 'not_found');
     const u = ctx.user;
-    const mine = t.parent_id === u.id || t.staff_id === u.id;
+    const mine = isMember(ctx.db, t, u.id);
     if (!mine && u.role !== 'admin') fail(404, 'not_found');
     return { t, mine };
   }
+  const event = (db, t, actorId, e) => db.insert("INSERT INTO messages(thread_id, author_id, body, kind) VALUES (?,?,?,'event')", t.id, actorId, JSON.stringify(e));
+  const touch = (db, t) => db.run('UPDATE threads SET updated_at = ? WHERE id = ?', new Date().toISOString(), t.id);
+  // Everyone in the conversation except the writer gets the usual notification.
+  function notifyMembers(db, t, author, kind, payload) {
+    for (const uid of [t.parent_id, ...staffIdsOf(db, t)]) if (uid !== author.id) queue(db, t.school_id, uid, kind, payload);
+  }
+  // Urgent: the staff in the conversation get an email now, also in quiet hours. The email has no
+  // message text, only that there is one. An outbox row (marked sent) lets the app count it too.
+  function sendUrgent(ctx, t, from, ids = staffIdsOf(ctx.db, t)) {
+    const pupil = ctx.db.get('SELECT first_name FROM users WHERE id = ?', t.pupil_id);
+    for (const uid of ids) {
+      const s = ctx.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving')", uid);
+      if (!s) continue;
+      ctx.db.run("INSERT INTO outbox(school_id, user_id, kind, payload, sent_at) VALUES (?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'))", t.school_id, uid, 'message', JSON.stringify({ from: fullName(from) }));
+      if (ctx.demo || !s.email) continue;
+      const mail = compose({ lang: s.lang, school: ctx.school.name, name: s.first_name, subject: tr(s.lang, 'urgent_subject', { school: ctx.school.name }),
+        lines: [tr(s.lang, 'urgent_body', { from: fullName(from), pupil: pupil?.first_name || '' })], button: { label: tr(s.lang, 'urgent_button'), url: `${cfg.baseUrl}/#/messages/${t.id}` } });
+      app.mailer.send({ to: s.email, ...mail }).catch((e) => console.error('urgent mail failed', e.message));
+    }
+  }
+
   r.get('/api/threads', (ctx) => {
     const u = requireUser(ctx, ['parent', ...STAFF]);
     const rows = u.role === 'admin' && ctx.query.all === '1'
-      ? ctx.db.all('SELECT * FROM threads WHERE school_id = ? ORDER BY updated_at DESC LIMIT 200', u.school_id)
-      : ctx.db.all('SELECT * FROM threads WHERE (parent_id = ? OR staff_id = ?) ORDER BY updated_at DESC LIMIT 200', u.id, u.id);
+      ? ctx.db.all('SELECT * FROM threads WHERE school_id = ? ORDER BY urgent_open DESC, updated_at DESC LIMIT 200', u.school_id)
+      : ctx.db.all('SELECT * FROM threads WHERE parent_id = ? OR staff_id = ? OR id IN (SELECT thread_id FROM thread_staff WHERE user_id = ?) ORDER BY urgent_open DESC, updated_at DESC LIMIT 200', u.id, u.id, u.id);
     return { threads: rows.map((t) => threadOut(ctx.db, t, u)) };
   });
   r.post('/api/threads', async (ctx) => {
@@ -116,22 +149,37 @@ export function register(r, app) {
       if (!ctx.db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ? AND pupil_id = ?', Number(b.parentId), pupilId)) fail(400, 'cannot_message_this_person');
       parentId = Number(b.parentId); staffId = u.id;
     }
-    let t = ctx.db.get('SELECT * FROM threads WHERE parent_id = ? AND staff_id = ? AND pupil_id = ?', parentId, staffId, pupilId);
-    const tid = t ? t.id : ctx.db.insert('INSERT INTO threads(school_id, parent_id, staff_id, pupil_id, subject) VALUES (?,?,?,?,?)', u.school_id, parentId, staffId, pupilId, String(b.subject || '').slice(0, 200));
-    ctx.db.insert('INSERT INTO messages(thread_id, author_id, body) VALUES (?,?,?)', tid, u.id, body);
-    ctx.db.run('UPDATE threads SET updated_at = ? WHERE id = ?', new Date().toISOString(), tid);
-    queue(ctx.db, u.school_id, u.id === parentId ? staffId : parentId, 'message', { from: fullName(u) });
+    const urgent = u.role === 'parent' && !!b.urgent;
+    const found = ctx.db.get('SELECT * FROM threads WHERE parent_id = ? AND staff_id = ? AND pupil_id = ?', parentId, staffId, pupilId);
+    const tid = found ? found.id : ctx.db.insert('INSERT INTO threads(school_id, parent_id, staff_id, pupil_id, subject) VALUES (?,?,?,?,?)', u.school_id, parentId, staffId, pupilId, String(b.subject || '').slice(0, 200));
+    const t = ctx.db.get('SELECT * FROM threads WHERE id = ?', tid);
+    ctx.db.insert('INSERT INTO messages(thread_id, author_id, body, urgent) VALUES (?,?,?,?)', tid, u.id, body, urgent ? 1 : 0);
+    if (urgent) ctx.db.run('UPDATE threads SET urgent_open = 1 WHERE id = ?', tid);
+    touch(ctx.db, t);
+    if (urgent) { sendUrgent(ctx, t, u); app.audit(ctx, 'urgent_message', tid); } else notifyMembers(ctx.db, t, u, 'message', { from: fullName(u) });
     return { id: tid };
   });
   r.get('/api/threads/:id', (ctx) => {
     requireUser(ctx, ['parent', ...STAFF]);
     const { t, mine } = requireThread(ctx, ctx.params.id);
-    if (mine) ctx.db.run('UPDATE messages SET read_at = ? WHERE thread_id = ? AND author_id != ? AND read_at IS NULL', new Date().toISOString(), t.id, ctx.user.id);
-    else app.audit(ctx, 'thread_viewed_by_admin', t.id);
+    if (mine) {
+      ctx.db.run('UPDATE messages SET read_at = ? WHERE thread_id = ? AND author_id IS NOT ? AND read_at IS NULL', new Date().toISOString(), t.id, ctx.user.id);
+      const maxId = ctx.db.get('SELECT COALESCE(MAX(id), 0) AS m FROM messages WHERE thread_id = ?', t.id).m;
+      ctx.db.run('INSERT INTO thread_reads(thread_id, user_id, last_id) VALUES (?,?,?) ON CONFLICT(thread_id, user_id) DO UPDATE SET last_id = excluded.last_id', t.id, ctx.user.id, maxId);
+    } else app.audit(ctx, 'thread_viewed_by_admin', t.id);
     const msgs = ctx.db.all('SELECT m.*, u.first_name, u.last_name, u.role FROM messages m LEFT JOIN users u ON u.id = m.author_id WHERE m.thread_id = ? ORDER BY m.id', t.id);
+    const nameOf = (id) => fullName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', id)) || '–';
+    const isStaffMember = mine && ctx.user.id !== t.parent_id;
     return {
-      thread: threadOut(ctx.db, t, ctx.user), readOnly: !mine,
-      messages: msgs.map((m) => ({ id: m.id, body: m.body, at: m.created_at, mine: m.author_id === ctx.user.id, from: fullName(m), role: m.role, read: !!m.read_at })),
+      thread: threadOut(ctx.db, t, ctx.user), readOnly: !mine, canManage: isStaffMember,
+      messages: msgs.map((m) => {
+        if (m.kind === 'event') {
+          let e = {};
+          try { e = JSON.parse(m.body); } catch { /* old or damaged: show nothing */ }
+          return { id: m.id, event: e.type, by: fullName(m) || '–', who: e.who ? nameOf(e.who) : '', at: m.created_at };
+        }
+        return { id: m.id, body: m.body, at: m.created_at, mine: m.author_id === ctx.user.id, from: fullName(m), role: m.role, read: !!m.read_at, urgent: !!m.urgent };
+      }),
     };
   });
   r.post('/api/threads/:id/messages', async (ctx) => {
@@ -141,10 +189,76 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const body = String(b.body || '').trim().slice(0, 5000);
     if (!body) fail(400, 'empty_message');
-    const id = ctx.db.insert('INSERT INTO messages(thread_id, author_id, body) VALUES (?,?,?)', t.id, u.id, body);
-    ctx.db.run('UPDATE threads SET updated_at = ? WHERE id = ?', new Date().toISOString(), t.id);
-    queue(ctx.db, u.school_id, u.id === t.parent_id ? t.staff_id : t.parent_id, 'message', { from: fullName(u) });
+    const urgent = u.id === t.parent_id && !!b.urgent;
+    const id = ctx.db.insert('INSERT INTO messages(thread_id, author_id, body, urgent) VALUES (?,?,?,?)', t.id, u.id, body, urgent ? 1 : 0);
+    // A reply from staff answers an urgent message; a new urgent one from the parent opens it again.
+    if (urgent) ctx.db.run('UPDATE threads SET urgent_open = 1 WHERE id = ?', t.id);
+    else if (u.id !== t.parent_id) ctx.db.run('UPDATE threads SET urgent_open = 0 WHERE id = ?', t.id);
+    touch(ctx.db, t);
+    if (urgent) { sendUrgent(ctx, t, u); app.audit(ctx, 'urgent_message', t.id); } else notifyMembers(ctx.db, t, u, 'message', { from: fullName(u) });
     return { id };
+  });
+
+  // Colleagues who can be added to a conversation: active staff allowed to message parents.
+  r.get('/api/messaging/colleagues', (ctx) => {
+    const u = requireStaff(ctx);
+    const rows = ctx.db.all("SELECT id, first_name, last_name, role FROM users WHERE school_id = ? AND id != ? AND status = 'active' AND role IN ('admin','teacher','support','specialist') AND (can_message_parents = 1 OR role = 'admin') ORDER BY first_name, last_name", u.school_id, u.id);
+    return { colleagues: rows.map((x) => ({ id: x.id, name: fullName(x), role: x.role })) };
+  });
+  // Add a colleague; with leave: true, pass the conversation on and leave it.
+  r.post('/api/threads/:id/staff', async (ctx) => {
+    const u = requireStaff(ctx);
+    const { t, mine } = requireThread(ctx, ctx.params.id);
+    if (!mine || u.id === t.parent_id) fail(403, 'forbidden');
+    const b = await readJson(ctx.req);
+    const target = ctx.db.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND status = 'active' AND role IN ('admin','teacher','support','specialist')", Number(b.userId), u.school_id);
+    if (!target || (!target.can_message_parents && target.role !== 'admin')) fail(400, 'cannot_message_this_person');
+    if (staffIdsOf(ctx.db, t).includes(target.id)) fail(409, 'already_in_conversation');
+    ctx.db.tx(() => {
+      if (b.leave) {
+        if (t.staff_id === u.id) ctx.db.run('UPDATE threads SET staff_id = ? WHERE id = ?', target.id, t.id);
+        else {
+          ctx.db.run('DELETE FROM thread_staff WHERE thread_id = ? AND user_id = ?', t.id, u.id);
+          ctx.db.run('INSERT INTO thread_staff(thread_id, user_id, added_by) VALUES (?,?,?)', t.id, target.id, u.id);
+        }
+      } else ctx.db.run('INSERT INTO thread_staff(thread_id, user_id, added_by) VALUES (?,?,?)', t.id, target.id, u.id);
+      event(ctx.db, t, u.id, { type: b.leave ? 'passed' : 'added', who: target.id });
+      touch(ctx.db, t);
+    });
+    queue(ctx.db, u.school_id, target.id, 'thread_added', { from: fullName(u) });
+    // Someone added to an urgent conversation hears about it at once, like the others did.
+    if (t.urgent_open) sendUrgent(ctx, t, ctx.db.get('SELECT * FROM users WHERE id = ?', t.parent_id) || u, [target.id]);
+    app.audit(ctx, b.leave ? 'thread_passed_on' : 'thread_staff_added', `${t.id}:${target.id}`);
+    return { ok: true, left: !!b.leave };
+  });
+  // Leave a conversation; someone from the school must stay in it.
+  r.post('/api/threads/:id/leave', (ctx) => {
+    const u = requireStaff(ctx);
+    const { t, mine } = requireThread(ctx, ctx.params.id);
+    if (!mine || u.id === t.parent_id) fail(403, 'forbidden');
+    const others = staffIdsOf(ctx.db, t).filter((id) => id !== u.id);
+    if (!others.length) fail(400, 'last_staff_in_conversation');
+    ctx.db.tx(() => {
+      if (t.staff_id === u.id) {
+        ctx.db.run('UPDATE threads SET staff_id = ? WHERE id = ?', others[0], t.id);
+        ctx.db.run('DELETE FROM thread_staff WHERE thread_id = ? AND user_id = ?', t.id, others[0]);
+      } else ctx.db.run('DELETE FROM thread_staff WHERE thread_id = ? AND user_id = ?', t.id, u.id);
+      event(ctx.db, t, u.id, { type: 'left' });
+      touch(ctx.db, t);
+    });
+    app.audit(ctx, 'thread_left', t.id);
+    return { ok: true };
+  });
+  // Staff mark an urgent conversation as dealt with (for example after a phone call).
+  r.post('/api/threads/:id/urgent-done', (ctx) => {
+    const u = requireStaff(ctx);
+    const { t, mine } = requireThread(ctx, ctx.params.id);
+    if (!mine || u.id === t.parent_id) fail(403, 'forbidden');
+    if (t.urgent_open) {
+      ctx.db.run('UPDATE threads SET urgent_open = 0 WHERE id = ?', t.id);
+      event(ctx.db, t, u.id, { type: 'urgent_done' });
+    }
+    return { ok: true };
   });
 
   // ---- Concerns (safeguarding) -------------------------------------------------

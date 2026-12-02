@@ -95,7 +95,11 @@ When a pupil’s work or a message worries someone, they use **Report a concern*
 
 Families can ask for a copy of their data (GDPR Art. 15). Open the pupil, choose **Download a copy (access request)** and give the ZIP to the family securely. Corrections: edit the person. Deletion: **Delete** on the person (this is immediate and cannot be undone) or **Leaving: send Hatch pack** to give the family their copy first.
 
-## 6a. Letter to parents
+## 6a. Staff who are also parents
+
+If a member of staff has their own child at the school, there is no need for a second account or email address. Open them under **Staff**, and in **Own children at this school** add their children. They then see a **👪 Parent view** button at the top: in the parent view they see exactly what other parents see – their children’s nests, news, messages as a parent, the parents’ choices to answer – and none of their staff access. **🏫 Staff view** takes them back. They are listed under **Parents** too, and count as a parent with parental responsibility for the choices (you can change that on the child’s page). If they leave the school and their staff account is deleted, link the children to a parent account instead.
+
+## 6b. Letter to parents
 
 **Admin → Letter to parents** makes a ready-to-print letter for families, with the school's logo and the Dyson Nestbox logo, in English, French, German or Luxembourgish. It is filled in from this school's settings, so it always says what Dyson Nestbox actually does here:
 

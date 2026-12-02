@@ -43,7 +43,7 @@ If your child has two parents with parental authority, each of you answers. If y
 - **Add learning from home**: share a photo, drawing or recording of something your child learned at home. The teacher sees it first.
 - **Practise spelling**: this week’s spelling words appear on your child’s page (with the teacher’s recordings, if there are any) so you can practise together.
 - **Times tables**: see which tables the class is practising and your child’s personal rank (🥚 Egg up to 👑 Golden hen, based on how many right answers they give in a minute). There are no class rankings — children only race their own best.
-- **Message** your child’s teachers. They usually reply during school hours.
+- **Message** your child’s teachers. They usually reply during school hours. If a teacher brings in a colleague or passes your conversation on (for example to the head teacher), you see who joined. Tick **❗ This is urgent** if something cannot wait: the teachers get an email straight away. For an emergency, or anything about your child’s safety today, phone the school.
 - **Email updates**: in Settings choose straight away, once a day or once a week. Emails never contain your child’s work, only a link to sign in.
 - **Report a concern** if anything worries you. It goes straight to the school’s safeguarding lead. If a child is in immediate danger, call 112.
 - **👫 Group work**: when your child worked on something with classmates, it is marked *Group work*. You see your child’s own copy; the other children’s names are not shown to parents.

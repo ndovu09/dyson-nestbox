@@ -121,6 +121,9 @@ export async function meInfo(ctx) {
     if ((ctx.partnerIds || []).some((id) => !consentState(db, ctx.school, id).allowed.voice)) out.consent.voice = false;
   }
   if (user.role === 'platform') out.mustSetupTotp = !user.totp_enabled;
+  // Staff who are also parents here (1.7.0): offer the other view.
+  if (ctx.realRole) out.switchView = { to: 'staff', role: ctx.realRole };
+  else if (isStaff(user) && !ctx.demo && db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', user.id)) out.switchView = { to: 'parent' };
   return out;
 }
 
@@ -208,6 +211,21 @@ export function register(r, app) {
     if (b.access !== undefined) ctx.db.run('UPDATE users SET access = ? WHERE id = ?', JSON.stringify(cleanAccess(b.access)), u.id);
     return { ok: true };
   });
+
+  // Switch between the staff view and the parent view (1.7.0) without signing out.
+  r.post('/api/me/view', async (ctx) => {
+    requireUser(ctx);
+    if (!ctx.sessionId) fail(400, 'not_available_in_demo');
+    const real = ctx.db.get('SELECT * FROM users WHERE id = ?', ctx.user.id);
+    const b = await readJson(ctx.req);
+    if (!isStaff(real)) fail(403, 'forbidden');
+    if (b.as === 'parent') {
+      if (!ctx.db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', real.id)) fail(400, 'not_a_parent');
+      ctx.db.run("UPDATE sessions SET acting_role = 'parent' WHERE id = ?", ctx.sessionId);
+    } else ctx.db.run("UPDATE sessions SET acting_role = '' WHERE id = ?", ctx.sessionId);
+    app.audit(ctx, 'view_switched', b.as === 'parent' ? 'parent' : 'staff');
+    return { ok: true };
+  }, { noDemo: true });
 
   r.post('/api/me/password', async (ctx) => {
     const u = requireUser(ctx);

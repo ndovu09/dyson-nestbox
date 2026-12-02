@@ -6,10 +6,35 @@ import {
   requireUser, requireStaff, requireClass, accessibleClass, canSeePupil, requirePupilAccess, isStaff, staffClassIds,
   pupilClassIds, childIds, pupilName, fullName,
 } from '../perms.js';
-import { notifyParentsOfPupil } from '../notify.js';
+import { notifyParentsOfPupil, queue } from '../notify.js';
 import { hmac, randomToken } from '../security.js';
 import { standardExists } from './standards.js';
 import { consentState, postIssues, issuesOut } from '../consent.js';
+
+// The school's calendar day (the server runs in the school's time zone), as YYYY-MM-DD.
+export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + 'T12:00:00'));
+const addDaysTo = (day, n) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return localDay(d); };
+// Days of a repeating task (1.7.0): every day, school days (Mon–Fri), every week or every month, from start to until.
+export function repeatDays(start, every, until, max = 200) {
+  const out = [];
+  if (!isDay(start) || !isDay(until) || until < start) return out;
+  const startDate = new Date(start + 'T12:00:00');
+  for (let i = 0; out.length <= max; i++) {
+    let d;
+    if (every === 'day' || every === 'weekday') d = addDaysTo(start, i);
+    else if (every === 'week') d = addDaysTo(start, i * 7);
+    else if (every === 'month') {
+      const x = new Date(startDate); x.setDate(1); x.setMonth(x.getMonth() + i);
+      const last = new Date(x.getFullYear(), x.getMonth() + 1, 0, 12).getDate();
+      x.setDate(Math.min(startDate.getDate(), last)); d = localDay(x);
+    } else return [];
+    if (d > until) break;
+    if (every === 'weekday') { const wd = new Date(d + 'T12:00:00').getDay(); if (wd === 0 || wd === 6) continue; }
+    out.push(d);
+  }
+  return out;
+}
 
 const LANGS = ['en', 'fr', 'de', 'lb'];
 const KINDS = ['text', 'photo', 'drawing', 'audio', 'video', 'file', 'home'];
@@ -67,6 +92,12 @@ function postVisible(db, user, p) {
   }
   return !!canSeePupil(db, user, p.pupil_id);
 }
+// Reading only (1.7.0): a colleague tagged on a piece of work may look at it (and its files), but
+// approving, feedback, starring and deleting still need the usual access through the pupil's class.
+function postReadable(db, user, p) {
+  if (postVisible(db, user, p)) return true;
+  return !!(p && isStaff(user) && p.school_id === user.school_id && db.get('SELECT 1 AS x FROM post_shares WHERE post_id = ? AND user_id = ?', p.id, user.id));
+}
 function requirePost(ctx, id) {
   const p = ctx.db.get('SELECT * FROM posts WHERE id = ?', Number(id));
   if (!postVisible(ctx.db, ctx.user, p)) fail(404, 'post_not_found');
@@ -80,16 +111,18 @@ export function canReadFile(db, user, f) {
   if (user.role === 'admin') return true;
   if (f.purpose === 'template_audio' || f.purpose === 'template_image') return isStaff(user); // shared task library
   const post = db.get('SELECT p.* FROM post_files pf JOIN posts p ON p.id = pf.post_id WHERE pf.file_id = ?', f.id);
-  if (post) return postVisible(db, user, post);
+  if (post) return postReadable(db, user, post);
   const fb = db.get('SELECT p.* FROM feedback fb JOIN posts p ON p.id = fb.post_id WHERE fb.audio_file = ? OR fb.overlay_file = ? OR fb.pins LIKE ?', f.id, f.id, `%"${f.id}"%`);
-  if (fb) return postVisible(db, user, fb);
+  if (fb) return postReadable(db, user, fb);
   const ra = db.get('SELECT pupil_id FROM reading_attempts WHERE audio_file = ?', f.id);
   if (ra) return isStaff(user) && !!canSeePupil(db, user, ra.pupil_id);
-  const a = db.get('SELECT * FROM assignments WHERE audio_file = ? OR image_file = ?', f.id, f.id);
-  if (a) {
-    if (isStaff(user)) return !!accessibleClass(db, user, a.class_id);
-    if (user.role === 'pupil') return pupilClassIds(db, user.id).includes(a.class_id);
-    if (user.role === 'parent') return childIds(db, user.id).some((c) => pupilClassIds(db, c).includes(a.class_id));
+  // Copies of a task in several classes, or repeats, share their files (1.7.0): any copy will do.
+  const tasks = db.all('SELECT * FROM assignments WHERE audio_file = ? OR image_file = ?', f.id, f.id);
+  if (tasks.length) {
+    if (isStaff(user)) return tasks.some((a) => !!accessibleClass(db, user, a.class_id));
+    const shown = tasks.filter((a) => !a.available_from || a.available_from <= localDay());
+    if (user.role === 'pupil') { const mine = pupilClassIds(db, user.id); return shown.some((a) => mine.includes(a.class_id)); }
+    if (user.role === 'parent') { const cls = childIds(db, user.id).flatMap((c) => pupilClassIds(db, c)); return shown.some((a) => cls.includes(a.class_id)); }
   }
   const v = db.get('SELECT * FROM videos WHERE file_id = ?', f.id);
   if (v) {
@@ -227,6 +260,7 @@ export function register(r, app) {
     if (b.assignmentId) {
       const a = ctx.db.get('SELECT * FROM assignments WHERE id = ? AND school_id = ?', Number(b.assignmentId), u.school_id);
       if (!a || !classes.includes(a.class_id)) fail(404, 'assignment_not_found');
+      if (!isStaff(u) && a.available_from && a.available_from > localDay()) fail(404, 'assignment_not_found');
       assignmentId = a.id; classId = a.class_id;
     } else classId = b.classId && classes.includes(Number(b.classId)) ? Number(b.classId) : classes[0] ?? null;
     const cls = classId ? ctx.db.get('SELECT * FROM classes WHERE id = ?', classId) : null;
@@ -484,10 +518,66 @@ export function register(r, app) {
     return { ok: true };
   });
 
+  // ---- Showing a piece of work to a colleague (1.7.0) ------------------------------
+  // Any member of staff who can see the work can tag colleagues at the same school, even ones who
+  // are not in the class, for example to share a good example. They can look, nothing more.
+  const shareOut = (db, x) => ({ userId: x.user_id, name: fullName(db.get('SELECT first_name, last_name FROM users WHERE id = ?', x.user_id)) || '–',
+    by: fullName(db.get('SELECT first_name, last_name FROM users WHERE id = ?', x.shared_by)) || '–', byId: x.shared_by, note: x.note, at: x.created_at });
+  r.get('/api/staff-list', (ctx) => {
+    const u = requireStaff(ctx);
+    const rows = ctx.db.all("SELECT id, first_name, last_name, role FROM users WHERE school_id = ? AND id != ? AND status = 'active' AND role IN ('admin','teacher','support','specialist') ORDER BY first_name, last_name", u.school_id, u.id);
+    return { staff: rows.map((x) => ({ id: x.id, name: fullName(x), role: x.role })) };
+  });
+  r.get('/api/posts/:id/shares', (ctx) => {
+    requireStaff(ctx);
+    const p = requirePost(ctx, ctx.params.id);
+    return { shares: ctx.db.all('SELECT * FROM post_shares WHERE post_id = ? ORDER BY created_at', p.id).map((x) => shareOut(ctx.db, x)) };
+  });
+  r.post('/api/posts/:id/share', async (ctx) => {
+    const u = requireStaff(ctx);
+    const p = requirePost(ctx, ctx.params.id);
+    const b = await readJson(ctx.req);
+    const note = String(b.note || '').trim().slice(0, 500);
+    const ids = [...new Set((Array.isArray(b.userIds) ? b.userIds : []).map(Number))].slice(0, 20);
+    let added = 0;
+    for (const id of ids) {
+      const s2 = ctx.db.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND status = 'active' AND role IN ('admin','teacher','support','specialist')", id, u.school_id);
+      if (!s2 || s2.id === u.id) continue;
+      if (ctx.db.get('SELECT 1 AS x FROM post_shares WHERE post_id = ? AND user_id = ?', p.id, s2.id)) continue;
+      ctx.db.run('INSERT INTO post_shares(post_id, user_id, shared_by, note) VALUES (?,?,?,?)', p.id, s2.id, u.id, note);
+      queue(ctx.db, u.school_id, s2.id, 'shared_work', { from: fullName(u) });
+      added++;
+    }
+    if (!added && ids.length) fail(409, 'already_shared');
+    app.audit(ctx, 'work_shared', `${p.id}:${ids.join(',')}`);
+    return { added };
+  });
+  r.del('/api/posts/:id/share/:userId', (ctx) => {
+    const u = requireStaff(ctx);
+    const row = ctx.db.get('SELECT ps.* FROM post_shares ps JOIN posts p ON p.id = ps.post_id WHERE ps.post_id = ? AND ps.user_id = ? AND p.school_id = ?', Number(ctx.params.id), Number(ctx.params.userId), u.school_id);
+    if (!row) fail(404, 'not_found');
+    // The person who shared it, the colleague it was shared with, or an admin can remove it.
+    if (![row.shared_by, row.user_id].includes(u.id) && u.role !== 'admin') fail(403, 'forbidden');
+    ctx.db.run('DELETE FROM post_shares WHERE post_id = ? AND user_id = ?', row.post_id, row.user_id);
+    app.audit(ctx, 'work_share_removed', `${row.post_id}:${row.user_id}`);
+    return { ok: true };
+  });
+  r.get('/api/shared', (ctx) => {
+    const u = requireStaff(ctx);
+    const rows = ctx.db.all('SELECT ps.*, p.* , ps.created_at AS shared_at FROM post_shares ps JOIN posts p ON p.id = ps.post_id WHERE ps.user_id = ? AND p.school_id = ? ORDER BY ps.created_at DESC LIMIT 100', u.id, u.school_id);
+    if (ctx.query.count === '1') return { count: rows.length };
+    return {
+      shared: rows.map((x) => ({
+        post: postOut(ctx.db, x), className: x.class_id ? ctx.db.get('SELECT name FROM classes WHERE id = ?', x.class_id)?.name : null,
+        by: fullName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', x.shared_by)) || '–', note: x.note, at: x.shared_at,
+      })),
+    };
+  });
+
   // ---- Assignments -------------------------------------------------------------
   const assignmentOut = (db, a, pupilId) => ({
     id: a.id, classId: a.class_id, title: a.title, instructions: JSON.parse(a.instructions || '{}'), linkUrl: a.link_url, dueDate: a.due_date, createdAt: a.created_at,
-    offScreen: !!a.off_screen, offMinutes: a.off_minutes || 0,
+    offScreen: !!a.off_screen, offMinutes: a.off_minutes || 0, availableFrom: a.available_from || null, seriesKey: a.series_key || null,
     audio: a.audio_file ? `/files/${a.audio_file}` : null, image: a.image_file ? `/files/${a.image_file}` : null,
     className: db.get('SELECT name FROM classes WHERE id = ?', a.class_id)?.name,
     pupilIds: db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id),
@@ -496,7 +586,10 @@ export function register(r, app) {
     standards: pupilId ? undefined : db.all('SELECT standard FROM assignment_standards WHERE assignment_id = ? ORDER BY position', a.id).map((x) => x.standard),
   });
   function visibleAssignments(db, classIds, pupilId) {
-    const rows = db.all(`SELECT * FROM assignments WHERE class_id IN ${inList(classIds)} ORDER BY COALESCE(due_date, created_at) DESC LIMIT 200`, ...classIds);
+    // Pupils and parents see a task from its day on (repeats, scheduled tasks); staff see them all.
+    const rows = pupilId
+      ? db.all(`SELECT * FROM assignments WHERE class_id IN ${inList(classIds)} AND (available_from IS NULL OR available_from <= ?) ORDER BY COALESCE(available_from, due_date, substr(created_at, 1, 10)) DESC, id DESC LIMIT 200`, ...classIds, localDay())
+      : db.all(`SELECT * FROM assignments WHERE class_id IN ${inList(classIds)} ORDER BY COALESCE(available_from, due_date, substr(created_at, 1, 10)) DESC, id DESC LIMIT 500`, ...classIds);
     if (!pupilId) return rows;
     return rows.filter((a) => {
       const targets = db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id);
@@ -529,26 +622,64 @@ export function register(r, app) {
       if (!f) fail(400, 'bad_file');
       return f.id;
     };
-    const vals = [c.id, String(b.title ?? existing.title).slice(0, 200), JSON.stringify(instructions), fileOk(b.audioFileId, 'instruction_audio') ?? existing?.audio_file ?? null,
-      fileOk(b.imageFileId, 'instruction_image') ?? existing?.image_file ?? null, String(b.linkUrl || ''), b.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(b.dueDate) ? b.dueDate : null,
+    const due = isDay(b.dueDate) ? b.dueDate : null;
+    const from = b.availableFrom === undefined ? existing?.available_from ?? null : isDay(b.availableFrom) && b.availableFrom > localDay() ? b.availableFrom : null;
+    const common = [String(b.title ?? existing.title).slice(0, 200), JSON.stringify(instructions), fileOk(b.audioFileId, 'instruction_audio') ?? existing?.audio_file ?? null,
+      fileOk(b.imageFileId, 'instruction_image') ?? existing?.image_file ?? null, String(b.linkUrl || ''),
       b.offScreen === undefined ? existing?.off_screen ?? 0 : !!b.offScreen,
       b.offMinutes === undefined ? existing?.off_minutes ?? 0 : Math.max(0, Math.min(120, Math.round(Number(b.offMinutes) || 0)))];
-    let id = existing?.id;
+    let standardKeys = null;
+    if (Array.isArray(b.standards)) {
+      standardKeys = [...new Set(b.standards.map(String))].slice(0, 30);
+      for (const k of standardKeys) if (!standardExists(ctx.db, u.school_id, k)) fail(400, 'bad_standard');
+    }
+    const setStandards = (id) => {
+      if (!standardKeys) return;
+      ctx.db.run('DELETE FROM assignment_standards WHERE assignment_id = ?', id);
+      standardKeys.forEach((k, i) => ctx.db.run('INSERT INTO assignment_standards(assignment_id, standard, position) VALUES (?,?,?)', id, k, i));
+    };
+    const setPupils = (id, classId) => {
+      if (!Array.isArray(b.pupilIds) || classId !== c.id) return; // chosen pupils belong to the first class only
+      ctx.db.run('DELETE FROM assignment_pupils WHERE assignment_id = ?', id);
+      for (const pid of b.pupilIds) if (ctx.db.get('SELECT 1 AS x FROM class_pupils WHERE class_id = ? AND pupil_id = ?', classId, Number(pid))) ctx.db.run('INSERT INTO assignment_pupils(assignment_id, pupil_id) VALUES (?,?)', id, Number(pid));
+    };
+    if (existing) {
+      ctx.db.tx(() => {
+        ctx.db.run('UPDATE assignments SET class_id = ?, title = ?, instructions = ?, audio_file = ?, image_file = ?, link_url = ?, off_screen = ?, off_minutes = ?, due_date = ?, available_from = ? WHERE id = ?',
+          c.id, ...common, due, from, existing.id);
+        setStandards(existing.id); setPupils(existing.id, c.id);
+      });
+      return { assignment: assignmentOut(ctx.db, ctx.db.get('SELECT * FROM assignments WHERE id = ?', existing.id)), created: 1 };
+    }
+    // New (1.7.0): the same task in several of the teacher's classes, and/or repeated until an end date.
+    const classIds = [c.id];
+    for (const id of Array.isArray(b.alsoClassIds) ? b.alsoClassIds : []) {
+      const extra = accessibleClass(ctx.db, u, Number(id));
+      if (extra && !classIds.includes(extra.id)) classIds.push(extra.id);
+    }
+    let days = [from];
+    if (b.repeat && b.repeat.every) {
+      const start = isDay(b.repeat.start) ? b.repeat.start : from || localDay();
+      days = repeatDays(start, String(b.repeat.every), b.repeat.until, 200);
+      if (!days.length) fail(400, 'bad_repeat');
+    }
+    if (days.length * classIds.length > 200) fail(400, 'too_many_repeats');
+    // A due date moves with each repeat, keeping the same gap after the day it appears.
+    const gap = b.repeat && due && days[0] ? Math.round((Date.parse(due + 'T12:00:00') - Date.parse(days[0] + 'T12:00:00')) / 86400000) : null;
+    const series = days.length * classIds.length > 1 ? randomToken(12) : null;
+    const today = localDay();
+    const ids = [];
     ctx.db.tx(() => {
-      if (existing) ctx.db.run('UPDATE assignments SET class_id = ?, title = ?, instructions = ?, audio_file = ?, image_file = ?, link_url = ?, due_date = ?, off_screen = ?, off_minutes = ? WHERE id = ?', ...vals, existing.id);
-      else id = ctx.db.insert('INSERT INTO assignments(class_id, title, instructions, audio_file, image_file, link_url, due_date, off_screen, off_minutes, school_id, author_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)', ...vals, u.school_id, u.id);
-      if (Array.isArray(b.standards)) {
-        const keys = [...new Set(b.standards.map(String))].slice(0, 30);
-        for (const k of keys) if (!standardExists(ctx.db, u.school_id, k)) fail(400, 'bad_standard');
-        ctx.db.run('DELETE FROM assignment_standards WHERE assignment_id = ?', id);
-        keys.forEach((k, i) => ctx.db.run('INSERT INTO assignment_standards(assignment_id, standard, position) VALUES (?,?,?)', id, k, i));
-      }
-      if (Array.isArray(b.pupilIds)) {
-        ctx.db.run('DELETE FROM assignment_pupils WHERE assignment_id = ?', id);
-        for (const pid of b.pupilIds) if (ctx.db.get('SELECT 1 AS x FROM class_pupils WHERE class_id = ? AND pupil_id = ?', c.id, Number(pid))) ctx.db.run('INSERT INTO assignment_pupils(assignment_id, pupil_id) VALUES (?,?)', id, Number(pid));
+      for (const classId of classIds) for (const day of days) {
+        const dueFor = gap !== null && gap >= 0 ? addDaysTo(day, gap) : b.repeat && day ? day : due;
+        const id = ctx.db.insert('INSERT INTO assignments(class_id, title, instructions, audio_file, image_file, link_url, off_screen, off_minutes, due_date, available_from, series_key, school_id, author_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+          classId, ...common, dueFor, day && day > today ? day : null, series, u.school_id, u.id);
+        setStandards(id); setPupils(id, classId);
+        ids.push(id);
       }
     });
-    return { assignment: assignmentOut(ctx.db, ctx.db.get('SELECT * FROM assignments WHERE id = ?', id)) };
+    if (ids.length > 1) app.audit(ctx, 'tasks_created', `${ids.length} in ${classIds.length} class(es)`);
+    return { assignment: assignmentOut(ctx.db, ctx.db.get('SELECT * FROM assignments WHERE id = ?', ids[0])), created: ids.length };
   }
   r.post('/api/assignments', (ctx) => saveAssignment(ctx, null));
   r.put('/api/assignments/:id', (ctx) => {
@@ -561,8 +692,15 @@ export function register(r, app) {
     requireStaff(ctx);
     const a = ctx.db.get('SELECT * FROM assignments WHERE id = ? AND school_id = ?', Number(ctx.params.id), ctx.user.school_id);
     if (!a || !accessibleClass(ctx.db, ctx.user, a.class_id)) fail(404, 'not_found');
+    if (ctx.query.series === 'later' && a.series_key) {
+      // This copy and every later one of the same series, in the classes this person can manage.
+      const rows = ctx.db.all("SELECT id, class_id FROM assignments WHERE series_key = ? AND school_id = ? AND COALESCE(available_from, '') >= ?", a.series_key, a.school_id, a.available_from || '');
+      const ids = rows.filter((x) => accessibleClass(ctx.db, ctx.user, x.class_id)).map((x) => x.id);
+      ctx.db.tx(() => { for (const id of ids) ctx.db.run('DELETE FROM assignments WHERE id = ?', id); });
+      return { ok: true, deleted: ids.length };
+    }
     ctx.db.run('DELETE FROM assignments WHERE id = ?', a.id);
-    return { ok: true };
+    return { ok: true, deleted: 1 };
   });
 
   // ---- Quizzes -----------------------------------------------------------------
