@@ -674,3 +674,27 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 /* Android app page (1.5.0) */
 code.break { word-break: break-all; }
 .android-card h2 { margin: 0; }
+
+/* Letter to parents (1.6.0): an A4 page on screen, plain black on white when printed */
+.letter { background: #fff; color: #1d140c; max-width: 210mm; margin: 16px auto; padding: 16mm 18mm; border-radius: 6px; box-shadow: 0 2px 10px rgba(60, 35, 15, .12); font-size: 11pt; line-height: 1.45; }
+.letter h2.letter-title { font-size: 1.3rem; margin: 10px 0 12px; color: var(--wood-dark, #5C3219); }
+.letter h3 { font-size: 1.02rem; margin: 14px 0 4px; color: var(--wood-dark, #5C3219); }
+.letter p, .letter ul, .letter ol { margin: 4px 0 6px; }
+.letter ul, .letter ol { padding-left: 1.3em; }
+.letter-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #B8743F; padding-bottom: 10px; }
+.letter-school, .letter-nestbox { display: flex; align-items: center; gap: 10px; }
+.letter-nestbox span { font-weight: 700; color: #5C3219; }
+.letter-logo { height: 64px; width: auto; max-width: 160px; object-fit: contain; }
+.letter-date { text-align: right; margin-top: 10px; }
+.letter-start { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+.letter-qr { margin: 0; text-align: center; font-size: .8rem; max-width: 130px; }
+.letter-sign { margin-top: 18px; }
+@media (max-width: 640px) { .letter { padding: 18px; } .letter-start { grid-template-columns: 1fr; } .letter-head { flex-wrap: wrap; } }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .letter { box-shadow: none; margin: 0; padding: 0; max-width: none; border-radius: 0; }
+  .letter section { break-inside: avoid; }
+  .letter h3 { break-after: avoid; }
+}
+/* Store buttons (1.6.0) */
+.store-btn { white-space: nowrap; }

@@ -20,9 +20,10 @@ De Pip, d’Wuechtel, weist Iech Dyson Nestbox an engem Video vun 2½ Minutten, 
 
 ## D’Android-App
 
-Op engem Android-Telefon oder -Tablet kënnt Dir amplaz vum Browser d’**Dyson-Nestbox-App** benotzen. Si weist den Numm an de Logo vun der Schoul, kann Iech Bescheed soen, wann et eppes Neies gëtt (ouni Google), a schéckt offline gespäichert Aarbechten, soubal d’Verbindung erëm do ass. Wielt **📱 Android-App** ënnen op all Säit, oder **Android-App kréien** op der Umeldesäit oder an den Astellungen.
+Op engem Android-Telefon oder -Tablet kënnt Dir amplaz vum Browser d’**Dyson-Nestbox-App** benotzen. Si weist den Numm an de Logo vun der Schoul, kann Iech Bescheed soen, wann et eppes Neies gëtt (ouni Google), a schéckt offline gespäichert Aarbechten, soubal d’Verbindung erëm do ass. Wielt **📱 Android-App** ënnen op all Säit, oder d’Android-App-Kaart op der Umeldesäit oder an den Astellungen.
 
-- **Mat automateschen Updates (recommandéiert):** tippt op **Dyson Nestbox mat Obtainium kréien**. Obtainium ass eng fräi, gratis App, déi d’App aktuell hält an just Updates unhëlt, déi vun Dyson Nestbox ënnerschriwwe sinn.
+- **Aus Google Play** (oder F-Droid, soubal d’Schoul et weist): tippt op **Op Google Play kréien**.
+- **Ouni App-Store, mat automateschen Updates:** tippt op **Dyson Nestbox mat Obtainium kréien**. Obtainium ass eng fräi, gratis App, déi d’App aktuell hält an just Updates unhëlt, déi vun Dyson Nestbox ënnerschriwwe sinn.
 - **Oder lued de Fichier** vun der Codeberg-Säit vum Projet erof (ouni automatesch Updates).
 
 Beim éischten Opmaache scannt Dir de QR-Code aus dem Bréif vun der Schoul oder gitt d’Webadress vun der Schoul an, an da mellt Dir Iech wéi gewinnt un. Op engem iPhone oder iPad maacht d’Websäit a Safari op a wielt **Deelen → Zum Home-Bildschierm**.

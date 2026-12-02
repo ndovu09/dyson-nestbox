@@ -18,9 +18,10 @@ Pip, die Wachtel, zeigt Ihnen Dyson Nestbox in einem Video von 2½ Minuten, auf 
 
 ## Die Android-App
 
-Auf einem Android-Telefon oder -Tablet können Sie statt des Browsers die **Dyson-Nestbox-App** nutzen. Sie zeigt Namen und Logo der Schule, kann Bescheid geben, wenn es etwas Neues gibt (ohne Google), und sendet offline gespeicherte Arbeiten, sobald wieder Verbindung besteht. Wählen Sie **📱 Android-App** unten auf jeder Seite oder **Android-App holen** auf der Anmeldeseite oder in den Einstellungen.
+Auf einem Android-Telefon oder -Tablet können Sie statt des Browsers die **Dyson-Nestbox-App** nutzen. Sie zeigt Namen und Logo der Schule, kann Bescheid geben, wenn es etwas Neues gibt (ohne Google), und sendet offline gespeicherte Arbeiten, sobald wieder Verbindung besteht. Wählen Sie **📱 Android-App** unten auf jeder Seite oder die Android-App-Karte auf der Anmeldeseite oder in den Einstellungen.
 
-- **Mit automatischen Updates (empfohlen):** Tippen Sie auf **Dyson Nestbox mit Obtainium holen**. Obtainium ist eine freie, kostenlose App, die die App aktuell hält und nur Updates annimmt, die von Dyson Nestbox signiert sind.
+- **Aus Google Play** (oder F-Droid, sobald die Schule es anzeigt): Tippen Sie auf **Jetzt bei Google Play**.
+- **Ohne App-Store, mit automatischen Updates:** Tippen Sie auf **Dyson Nestbox mit Obtainium holen**. Obtainium ist eine freie, kostenlose App, die die App aktuell hält und nur Updates annimmt, die von Dyson Nestbox signiert sind.
 - **Oder laden Sie die Datei** von der Codeberg-Seite des Projekts herunter (ohne automatische Updates).
 
 Beim ersten Öffnen scannen Sie den QR-Code aus dem Brief der Schule oder geben die Webadresse der Schule ein und melden sich wie gewohnt an. Auf iPhone oder iPad öffnen Sie die Website in Safari und wählen **Teilen → Zum Home-Bildschirm**.

@@ -26,6 +26,7 @@ import { installAppSpeech } from './app-speech.js';
 if (inApp) installAppSpeech(); // device voices for read-aloud inside the Android app
 import * as guide from './views/guide.js';
 import * as android from './views/android.js';
+import * as letter from './views/letter.js';
 import { applyAccess, startBreakReminder, stopBreakReminder } from './access.js';
 import { stopSpeaking } from './speak.js';
 
@@ -112,6 +113,7 @@ route('/admin/competences', byRole({ admin: admin.competences }));
 route('/admin/consent', byRole({ admin: (m, p) => consent.adminConsent(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }) }));
 route('/admin/data', byRole({ admin: admin.dataPage }));
 route('/admin/audit', byRole({ admin: admin.audit }));
+route('/admin/letter', byRole({ admin: letter.letterPage }));
 route('/platform', byRole({ platform: admin.platform }));
 
 function navLinks() {

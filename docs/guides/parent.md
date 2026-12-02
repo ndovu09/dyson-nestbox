@@ -18,9 +18,10 @@ Pip the quail shows you around Dyson Nestbox in a 2½-minute video, in English, 
 
 ## The Android app
 
-On an Android phone or tablet you can use the **Dyson Nestbox app** instead of the browser. It shows the school’s name and logo, can tell you when there is something new (without Google), and sends work saved offline once you are connected again. Choose **📱 Android app** at the bottom of any page, or **Get the Android app** on the sign-in page or in Settings.
+On an Android phone or tablet you can use the **Dyson Nestbox app** instead of the browser. It shows the school’s name and logo, can tell you when there is something new (without Google), and sends work saved offline once you are connected again. Choose **📱 Android app** at the bottom of any page, or use the Android app card on the sign-in page or in Settings.
 
-- **With automatic updates (recommended):** tap **Get Dyson Nestbox with Obtainium**. Obtainium is a free, open-source app that keeps the app up to date and only accepts updates signed by Dyson Nestbox.
+- **From Google Play** (or F-Droid, once the school lists it): tap **Get it on Google Play**.
+- **Without an app store, with automatic updates:** tap **Get Dyson Nestbox with Obtainium**. Obtainium is a free, open-source app that keeps the app up to date and only accepts updates signed by Dyson Nestbox.
 - **Or download the file** from the project’s Codeberg page (no automatic updates).
 
 When you open the app, scan the QR code from the school’s letter or type the school’s web address, then sign in as usual. On an iPhone or iPad, open the website in Safari and choose **Share → Add to Home Screen**.

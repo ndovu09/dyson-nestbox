@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] – 2026-12-02
+
+### Added
+- **Letter to parents** (Admin → Letter to parents): a ready-to-print letter with the school's logo and the Dyson Nestbox logo, in English, French, German or Luxembourgish, filled in from the school's own settings – where the data is stored and who runs the server, what is stored and never collected, who sees what, the four parents' choices and their rules, deletion dates and periods (school year end, Hatch pack download period, carry-over, messages, backups), parents' rights with the contact address and the CNPD, and how to get started with a QR code to the website and the Android app. Admins add the signature, server location and their own paragraph; print or save as PDF. Linked from the admin overview and checklist.
+- **Google Play and F-Droid buttons** on the sign-in page's Android app card, the Android app page and a new Android app card on the admin overview. New settings `ANDROID_APP_PLAY_URL` (default: the official Play listing) and `ANDROID_APP_FDROID_URL` (empty until the app is on F-Droid).
+
 ## [1.5.1] – 2026-12-02
 
 ### Added

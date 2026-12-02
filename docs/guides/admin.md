@@ -95,6 +95,20 @@ When a pupil’s work or a message worries someone, they use **Report a concern*
 
 Families can ask for a copy of their data (GDPR Art. 15). Open the pupil, choose **Download a copy (access request)** and give the ZIP to the family securely. Corrections: edit the person. Deletion: **Delete** on the person (this is immediate and cannot be undone) or **Leaving: send Hatch pack** to give the family their copy first.
 
+## 6a. Letter to parents
+
+**Admin → Letter to parents** makes a ready-to-print letter for families, with the school's logo and the Dyson Nestbox logo, in English, French, German or Luxembourgish. It is filled in from this school's settings, so it always says what Dyson Nestbox actually does here:
+
+- where the data is stored (this server's address, who runs it, and – if you type it – where the server is), and that there are no adverts, tracking or sharing with companies; encrypted connections and backups (with the backup period);
+- what is stored and what is never collected;
+- who sees what (including teacher approval if new classes use it, and that other families only see a child's photos if every parent with parental responsibility agreed);
+- the four questions parents are asked, and the rules (no answer = no, any parent's no wins);
+- how long things are kept: the last day of the school year and the download period for the Hatch pack (or, with carry-over, until the child leaves), and the message deletion period;
+- parents' rights, the contact email for data questions, and the CNPD;
+- how to get started: the website address with a QR code, and the Android app (Google Play, F-Droid when listed, other ways).
+
+Choose the language and date, add who signs it and anything else you need, then **Print or save as PDF**. Your additions are remembered on this computer only. Print one version per language your families need. Change dates and periods in **School settings** – the letter follows.
+
 ## 7. The end of the school year
 
 **Admin → Data and year end**
@@ -119,5 +133,5 @@ Families can ask for a copy of their data (GDPR Art. 15). Open the pupil, choose
 - [ ] Safeguarding lead set
 - [ ] Email works (send yourself an invitation)
 - [ ] Backups tested
-- [ ] Parents informed (letter templates: privacy notice and the [parents’ choices form](../legal/image-consent.md)); privacy notice link set in School settings
+- [ ] Parents informed: **Admin → Letter to parents** printed in the families' languages (plus, if you use paper, the [parents’ choices form](../legal/image-consent.md)); privacy notice link set in School settings
 - [ ] **Admin → Parents’ choices** checked with your data protection officer (see [Parents’ choices](../admin/consent.md))

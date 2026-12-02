@@ -18,9 +18,10 @@ Pip la caille vous fait visiter Dyson Nestbox dans une vidéo de 2 minutes et de
 
 ## L’application Android
 
-Sur un téléphone ou une tablette Android, vous pouvez utiliser l’**application Dyson Nestbox** au lieu du navigateur. Elle affiche le nom et le logo de l’école, peut vous prévenir quand il y a du nouveau (sans Google) et envoie les travaux enregistrés hors ligne dès que la connexion revient. Choisissez **📱 Application Android** en bas de chaque page, ou **Obtenir l’application Android** sur la page de connexion ou dans les Paramètres.
+Sur un téléphone ou une tablette Android, vous pouvez utiliser l’**application Dyson Nestbox** au lieu du navigateur. Elle affiche le nom et le logo de l’école, peut vous prévenir quand il y a du nouveau (sans Google) et envoie les travaux enregistrés hors ligne dès que la connexion revient. Choisissez **📱 Application Android** en bas de chaque page, ou la carte Application Android sur la page de connexion ou dans les Paramètres.
 
-- **Avec mises à jour automatiques (recommandé) :** touchez **Obtenir Dyson Nestbox avec Obtainium**. Obtainium est une application libre et gratuite qui tient l’application à jour et n’accepte que des mises à jour signées par Dyson Nestbox.
+- **Depuis Google Play** (ou F-Droid, quand l’école l’indique) : touchez **Disponible sur Google Play**.
+- **Sans magasin d’applications, avec mises à jour automatiques :** touchez **Obtenir Dyson Nestbox avec Obtainium**. Obtainium est une application libre et gratuite qui tient l’application à jour et n’accepte que des mises à jour signées par Dyson Nestbox.
 - **Ou téléchargez le fichier** depuis la page Codeberg du projet (sans mises à jour automatiques).
 
 À la première ouverture, scannez le code QR de la lettre de l’école ou saisissez l’adresse web de l’école, puis connectez-vous comme d’habitude. Sur iPhone ou iPad, ouvrez le site dans Safari et choisissez **Partager → Sur l’écran d’accueil**.

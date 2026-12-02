@@ -6,12 +6,13 @@ import { refreshMe, publicInfo, linkifiedText } from './public.js';
 import { howLink } from './common.js';
 import { qrSvg } from '../qr.js';
 import { pupilConsentModal } from './consent.js';
+import { adminAppCard } from './android.js';
 
 const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: t('Support staff'), specialist: t('Specialist teacher'), parent: t('Parent'), pupil: t('Pupil') });
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
-  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ['updates', t('Updates')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
+  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ['letter', t('Letter to parents')], ['updates', t('Updates')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
 }
 export function needs2fa(main, e) {
@@ -36,12 +37,14 @@ export async function overview(main) {
       h('p', null, t('Dyson Nestbox is free, open source and has no adverts. If it is useful to your school, a donation helps pay for hosting, translations and new features.')),
       h('p', { class: 'small muted' }, t('The button opens PayPal in a new tab. Nothing is sent to PayPal unless you click it.'))),
     h('a', { class: 'btn primary', href: state.me.donateUrl, target: '_blank', rel: 'noopener noreferrer' }, '♥ ', t('Donate'))) : null,
+  adminAppCard(),
   h('div', { class: 'card stack' }, h('h2', null, t('Getting started')),
     h('ol', null,
       h('li', null, h('a', { href: '#/admin/settings' }, t('Check the school settings')), ' – ', t('year-end date, quiet hours, languages.')),
       h('li', null, h('a', { href: '#/admin/import' }, t('Import pupils, staff and parents')), ' – ', t('from a CSV file or iSAMS.')),
       h('li', null, h('a', { href: '#/admin/classes' }, t('Check classes and teachers'))),
-      h('li', null, t('Teachers print their class QR code and sign-in cards.')))));
+      h('li', null, t('Teachers print their class QR code and sign-in cards.')),
+      h('li', null, h('a', { href: '#/admin/letter' }, t('Print the letter to parents')), ' – ', t('how their data is looked after, their choices and how to get the app.')))));
 }
 
 // ---- People --------------------------------------------------------------------

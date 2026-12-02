@@ -53,14 +53,18 @@ export function loadConfig(overrides = {}) {
   // ANDROID_APP_OBTAINIUM_URL / ANDROID_APP_DOWNLOAD_URL: where families get the Android app (the "Android app" page).
   // Defaults: the official app through Obtainium (automatic updates) and its Codeberg releases. Set both empty to hide the page.
   const httpsOrEmpty = (v) => (/^https:\/\/[^\s"'<>]+$/.test(v || '') ? v : '');
+  // ANDROID_APP_PLAY_URL / ANDROID_APP_FDROID_URL (1.6.0): store pages, shown as buttons wherever the app is offered.
+  // F-Droid stays hidden until the app is published there: then set ANDROID_APP_FDROID_URL=https://f-droid.org/packages/fr.dysonnestbox.app/
   const androidApp = {
+    playUrl: httpsOrEmpty(overrides.androidAppPlayUrl ?? env.ANDROID_APP_PLAY_URL ?? 'https://play.google.com/store/apps/details?id=fr.dysonnestbox.app'),
+    fdroidUrl: httpsOrEmpty(overrides.androidAppFdroidUrl ?? env.ANDROID_APP_FDROID_URL ?? ''),
     obtainiumUrl: httpsOrEmpty(overrides.androidAppObtainiumUrl ?? env.ANDROID_APP_OBTAINIUM_URL ?? DEFAULT_OBTAINIUM),
     downloadUrl: httpsOrEmpty(overrides.androidAppDownloadUrl ?? env.ANDROID_APP_DOWNLOAD_URL ?? 'https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app'),
   };
 
   const cfg = {
     appsDir,
-    androidApp: androidApp.obtainiumUrl || androidApp.downloadUrl ? androidApp : null,
+    androidApp: Object.values(androidApp).some(Boolean) ? androidApp : null,
     donateUrl,
     webUpdates: bool(overrides.webUpdates ?? env.WEB_UPDATES, false),
     updateRepo: updateRepo.replace(/\/$/, ''),
