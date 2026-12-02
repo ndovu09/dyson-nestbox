@@ -71,7 +71,7 @@ Google Play **data safety** answers: no data shared with third parties; data col
 
 ## Building it
 
-You need **Android Studio** (Ladybug or newer). It installs the Android SDK and Java for you.
+You need a current **Android Studio** (2026 or newer). It installs the Android SDK and Java for you. The project uses Android Gradle Plugin 9.5, Gradle 9.6, Kotlin 2.2 and Java 21 (Gradle downloads that Java itself if needed). The `android.*` switches in `gradle.properties` were added by Android Studio's upgrade assistant to keep the older build behaviour; leave them until someone moves the build to the new defaults.
 
 1. Open the `android/` folder in Android Studio and let it sync. It downloads Gradle and the libraries the first time.
 2. **Run ▶** on a phone (with USB debugging) or an emulator. Debug builds are called *Dyson Nestbox (debug)* and install beside the real app.
@@ -81,7 +81,9 @@ You need **Android Studio** (Ladybug or newer). It installs the Android SDK and 
    export NESTBOX_KEYSTORE=/path/to/nestbox.jks NESTBOX_KEYSTORE_PASSWORD=… NESTBOX_KEY_ALIAS=nestbox NESTBOX_KEY_PASSWORD=…
    ./gradlew assembleRelease bundleRelease
    ```
-   Make the key once with `keytool -genkey -v -keystore nestbox.jks -alias nestbox -keyalg RSA -keysize 4096 -validity 10000`, and keep it safe: every update must be signed with the same key. Never commit it.
+   Make the key once with `keytool -genkey -v -keystore nestbox.jks -alias nestbox -keyalg RSA -keysize 4096 -validity 10000`, and keep it safe: every update must be signed with the same key. Never commit it, email it or upload it anywhere: keep it outside the project folder, with one offline backup. If a key is ever exposed before the app is published, simply make a new one.
+
+   Android Studio puts release builds in `android/app/release/` (`app-release.aab`, `mapping.txt`). These are ignored by git: attach them to a release instead. An `.aab` is for Google Play; for Codeberg and F-Droid users choose **APK** in the same dialog. Keep `mapping.txt` with each release; it turns crash reports from the shrunk app back into readable code.
 
 **Automatic builds:** `.forgejo/workflows/android.yml` builds the APK on Codeberg (Forgejo Actions) whenever `android/` changes. Copied to `.github/workflows/`, it works on GitHub too. For signed release builds, add the secrets `NESTBOX_KEYSTORE_B64` (the keystore, base64), `NESTBOX_KEYSTORE_PASSWORD`, `NESTBOX_KEY_ALIAS` and `NESTBOX_KEY_PASSWORD`.
 

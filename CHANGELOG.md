@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **Android app build tools updated by Android Studio:** Android Gradle Plugin 9.5.3, Kotlin 2.2.10, Gradle 9.6.0, Java 21 toolchain (foojay resolver). No change to the app's code or behaviour (still 1.1.0). The Codeberg workflow now uses Java 21, and `.gitignore` keeps release bundles, mapping files and Kotlin caches out of git.
+
 ## [1.4.0] – 2026-12-02
 
 ### Added
