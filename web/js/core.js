@@ -16,6 +16,16 @@ export const state = { me: null, lang: 'en', strings: {}, publicInfo: null };
 export const inApp = /\bDysonNestboxApp\/\d/.test(navigator.userAgent);
 /** Does the Android app offer this? (Older app versions do not have every function.) */
 export const appCan = (name) => inApp && typeof window.NestboxApp?.[name] === 'function';
+
+// Screen height for the stylesheet (--vh = 1% of it). Inside the Android app's WebView the CSS unit
+// "vh" can be 0, which squashed every pop-up to a thin line; the real height is measured here instead.
+function setVh() {
+  const hgt = window.visualViewport?.height || window.innerHeight || document.documentElement.clientHeight || screen.height || 800;
+  document.documentElement.style.setProperty('--vh', `${hgt / 100}px`);
+}
+setVh();
+window.addEventListener('resize', setVh);
+window.visualViewport?.addEventListener('resize', setVh);
 export function openOutside(url) {
   const full = new URL(url, location.href).href;
   try { if (window.NestboxApp?.openExternal) return window.NestboxApp.openExternal(full); } catch {}

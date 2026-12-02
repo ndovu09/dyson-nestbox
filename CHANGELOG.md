@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.8.2] – 2026-12-02
+
+### Fixed
+- **Pop-up windows in the Android app showed only as a thin line** (for example *Add to my phone's calendar*, new message, feedback). The app's WebView can report the CSS screen-height unit `vh` as 0, so everything limited to a share of the screen height collapsed: pop-ups, the message list, *Show my nest* pictures and Pip's videos. The website now measures the real screen height itself (`--vh`), which works with every version of the app.
+
 ## [1.8.1] – 2026-12-02
 
 ### Added
