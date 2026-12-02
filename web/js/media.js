@@ -113,7 +113,7 @@ export function progressBar() {
   return { el: bar, set: (f) => { bar.firstChild.style.width = Math.round(f * 100) + '%'; bar.setAttribute('aria-valuenow', Math.round(f * 100)); } };
 }
 
-// ---- Offline drafts (IndexedDB). Cleared on sign-out. -----------------------------
+// ---- Offline drafts (IndexedDB): the outbox. Sent by outbox.js; kept until sent or 14 days old. ----
 function idb() {
   return new Promise((res, rej) => {
     const r = indexedDB.open('nestbox', 1);
@@ -129,26 +129,14 @@ export async function listDrafts() {
   const db = await idb();
   return new Promise((res) => { const r = db.transaction('drafts').objectStore('drafts').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); });
 }
-async function removeDraft(id) {
+export async function removeDraft(id) {
   const db = await idb();
   await new Promise((res) => { const tx = db.transaction('drafts', 'readwrite'); tx.objectStore('drafts').delete(id); tx.oncomplete = res; tx.onerror = res; });
 }
+export async function updateDraft(d) {
+  const db = await idb();
+  await new Promise((res) => { const tx = db.transaction('drafts', 'readwrite'); tx.objectStore('drafts').put(d); tx.oncomplete = res; tx.onerror = res; });
+}
 export async function clearDrafts() {
   try { const db = await idb(); await new Promise((res) => { const tx = db.transaction('drafts', 'readwrite'); tx.objectStore('drafts').clear(); tx.oncomplete = res; tx.onerror = res; }); } catch {}
-}
-export async function sendDrafts(meId) {
-  if (!navigator.onLine) return 0;
-  let sent = 0;
-  for (const d of await listDrafts()) {
-    if (d.userId !== meId) continue;
-    try {
-      const fileIds = [];
-      for (const f of d.files || []) fileIds.push((await upload(f.purpose, f.blob, f.name)).id);
-      await post('/api/posts', { ...d.post, fileIds });
-      await removeDraft(d.id);
-      sent++;
-    } catch (e) { if (e.status && e.status < 500) await removeDraft(d.id); }
-  }
-  if (sent) toast(t('{n} saved piece(s) of work sent.', { n: sent }));
-  return sent;
 }

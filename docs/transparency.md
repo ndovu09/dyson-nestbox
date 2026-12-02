@@ -26,6 +26,14 @@ Dyson Nestbox is meant to be fully open about what it does with children's data.
 
 The walkthrough videos for pupils and parents (`/#/guide/pupil`, `/#/guide/parent`) are files in the program itself (`web/guides/`), played from the school’s server. No video website is used, nothing is tracked, and the words of each video are written out on the page.
 
+## Work saved on a device
+
+If there is no connection when work is added, it is saved in that browser or app (on that device only), sent as soon as the connection is back, and then deleted from the device. Work that is never sent is deleted after 14 days. Each person only sees and sends their own saved work.
+
+## Phone notifications
+
+In the Android app, parents and staff can turn on notifications. The phone keeps a random key that can only ask the school's server how many new things there are. The server stores a hash of the key and when it was last used, and deletes it when notifications are turned off, on sign-out, or after 90 days unused. The notification shows a number and the school's name, never names, pictures or messages, and no push service (Google or other) is involved.
+
 ## Support link
 
 The sign-in page has a small **♥ Support this project** link and the admin overview has a **Donate** button. They are plain links to the project’s PayPal donation page: no PayPal code is loaded and nothing is sent to PayPal unless someone clicks. Pupils never see them. The server operator can hide them with `DONATE_URL=` in the settings file.

@@ -2,6 +2,26 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] – 2026-12-02
+
+### Added
+- **Phone notifications in the Android app, without Google.** Parents and staff turn them on in Settings (parents also get a one-time suggestion). The app checks the school's own server about every 30 minutes with a key that can only count news, and shows “3 new things at <school>” – never names, pictures or messages. Staff quiet hours are respected. Turning off or signing out deletes the key; unused keys go after 90 days. Not on shared tablets. New `/api/app/news-token`, `/api/app/news`.
+- **Full-screen video in the app.**
+- **A real outbox for work saved offline** (browser and app). It is sent automatically when the page opens, when the device is back online, when the app returns to the front and every minute while waiting, with a “Work waiting to be sent” bar and Send now. The app also prompts the page as soon as the network returns.
+
+### Fixed
+- Work saved while offline was never sent, was deleted when signing out, and was silently dropped if the server refused it. It is now sent, kept on sign-out (with a warning) until the person next signs in on that device, and kept with the reason if refused, so it can be retried or deleted. It is deleted once sent or after 14 days.
+
+## [1.3.0] – 2026-12-02
+
+### Added
+- **Android app** (`android/`, Kotlin + Jetpack Compose, EUPL-1.2). It connects to dyson-nestbox.fr by default, or to any school by QR code, typed address or a `dysonnestbox://connect` link, after asking “Is this your school?”. It takes on the school’s name, logo and colours (refreshed each time it opens) and keeps the Dyson Nestbox hen. It saves several schools, connects the camera, microphone, file picker, downloads and QR scanner, and uses Android’s own voices for read-aloud. It supports managed school tablets (`server_url`, `lock_server`, `shared_tablet`). No analytics, no Google services. App texts are in all four languages. A Codeberg/GitHub workflow builds the APK. See docs/developers/android-app.md.
+- In the app, pages built for a big screen (building tasks and quizzes, the library, report notes, exports, sign-in cards, school admin) offer **Open in the browser** or **Continue in the app**.
+- `/.well-known/dyson-nestbox.json` now includes `apiVersion`, `minAppVersion`, each school’s logo and colours, and the real source address. New `/.well-known/assetlinks.json` for Android app links (`ANDROID_CERT_SHA256`).
+
+### Changed
+- The donate link and card are not shown inside the app (app-store payment rules); they stay on the website.
+
 ## [1.2.4] – 2026-12-01
 
 ### Added

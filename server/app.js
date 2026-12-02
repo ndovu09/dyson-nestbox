@@ -27,6 +27,7 @@ import * as updateRoutes from './routes/updates.js';
 import * as readingRoutes from './routes/reading.js';
 import { serveDocs } from './docs.js';
 import * as consentRoutes from './routes/consent.js';
+import * as appNewsRoutes from './routes/appnews.js';
 import { consentState } from './consent.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -113,7 +114,7 @@ export function createApp(cfg, deps = {}) {
       "SELECT 1 AS x FROM users u JOIN class_pupils a ON a.pupil_id = u.id JOIN class_pupils b ON b.class_id = a.class_id AND b.pupil_id = ? WHERE u.id = ? AND u.status = 'active' AND u.role = 'pupil'", user.id, id));
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes]) mod.register(app.router, app);
 
   const PUPIL_ALWAYS = ['/api/logout', '/api/class-code', '/api/home-code', '/api/demo', '/api/me'];
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');

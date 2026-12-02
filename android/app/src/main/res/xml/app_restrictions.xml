@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Enterprise managed configuration, set by the school's device management (MDM). -->
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction android:key="server_url" android:restrictionType="string"
+        android:title="@string/mdm_server_title" android:description="@string/mdm_server_desc" android:defaultValue="" />
+    <restriction android:key="lock_server" android:restrictionType="bool"
+        android:title="@string/mdm_lock_title" android:description="@string/mdm_lock_desc" android:defaultValue="false" />
+    <restriction android:key="shared_tablet" android:restrictionType="bool"
+        android:title="@string/mdm_shared_title" android:description="@string/mdm_shared_desc" android:defaultValue="false" />
+</restrictions>

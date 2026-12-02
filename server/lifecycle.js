@@ -313,6 +313,8 @@ export function sweep(app, db = app.db) {
   db.run('DELETE FROM sessions WHERE expires_at <= ?', t);
   db.run('DELETE FROM tokens WHERE expires_at <= ? OR (used = 1 AND expires_at <= ?)', addDays(t, -1), t);
   db.run('DELETE FROM outbox WHERE sent_at IS NOT NULL AND sent_at <= ?', addDays(t, -30));
+  // Phone-notification keys not used for 90 days (the phone was lost, reset or the app removed).
+  db.run('DELETE FROM app_news_tokens WHERE COALESCE(last_used, created_at) <= ?', addDays(t, -90));
   db.run('DELETE FROM audit WHERE created_at <= ?', addDays(t, -365));
   db.run('DELETE FROM deletion_log WHERE created_at <= ?', addDays(t, -730));
   // Emails written to the outbox folder (when no SMTP server is set) after 14 days.

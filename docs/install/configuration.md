@@ -28,6 +28,7 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `SMTP_PORT` | `587` | |
 | `SMTP_SECURE` | `starttls` (or `tls` on port 465) | `starttls`, `tls` or `none` (local relay only). |
 | `SMTP_USER`, `SMTP_PASS` | – | Sign-in for the mail server. AUTH PLAIN is used when offered, otherwise AUTH LOGIN (Microsoft 365). |
+| `ANDROID_CERT_SHA256` | (empty) | Fingerprint(s) of the Android app's signing key, comma separated. When set, `/.well-known/assetlinks.json` lets links to this server open in the Dyson Nestbox app. `ANDROID_PACKAGE` changes the package name (default `fr.dysonnestbox.app`). |
 | `DONATE_URL` | the project’s PayPal page | The “Support this project” link: a quiet link at the bottom of the sign-in page and a card on the admin overview. Never shown to pupils. It is a plain link – no PayPal code is loaded. Set `DONATE_URL=` (empty) to hide it, or your own https address. |
 | `MAIL_FROM` | `Dyson Nestbox <no-reply@host>` | Sender address. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Enables “Sign in with Google” for staff. See [staff sign-in](../admin/staff-sign-in.md). |

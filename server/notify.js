@@ -13,7 +13,7 @@ export function notifyParentsOfPupil(db, pupil, kind, payload) {
   for (const p of parents) queue(db, pupil.school_id, p.parent_id, kind, payload);
 }
 
-function inQuietHours(school, date = new Date()) {
+export function inQuietHours(school, date = new Date()) {
   const day = date.getDay();
   if (school.quiet_weekends && (day === 0 || day === 6)) return true;
   const mins = date.getHours() * 60 + date.getMinutes();

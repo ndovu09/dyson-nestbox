@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="news_count">
+        <item quantity="one">%1$d Neuigkeit an der Schule %2$s</item>
+        <item quantity="other">%1$d Neuigkeiten an der Schule %2$s</item>
+    </plurals>
+</resources>

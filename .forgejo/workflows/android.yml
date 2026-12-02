@@ -1,0 +1,38 @@
+# Builds the Dyson Nestbox Android app on every push that changes it, and attaches the APK to the run.
+# Works on Codeberg (Forgejo Actions) and, copied to .github/workflows/, on GitHub.
+name: Android app
+on:
+  push:
+    paths: ["android/**", ".forgejo/workflows/android.yml"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v3
+      - name: Build the debug APK
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Build the release APK (signed only if the keystore secrets are set)
+        env:
+          NESTBOX_KEYSTORE_B64: ${{ secrets.NESTBOX_KEYSTORE_B64 }}
+          NESTBOX_KEYSTORE_PASSWORD: ${{ secrets.NESTBOX_KEYSTORE_PASSWORD }}
+          NESTBOX_KEY_ALIAS: ${{ secrets.NESTBOX_KEY_ALIAS }}
+          NESTBOX_KEY_PASSWORD: ${{ secrets.NESTBOX_KEY_PASSWORD }}
+        run: |
+          if [ -n "$NESTBOX_KEYSTORE_B64" ]; then
+            echo "$NESTBOX_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/nestbox.jks"
+            export NESTBOX_KEYSTORE="$RUNNER_TEMP/nestbox.jks"
+          fi
+          ./gradlew --no-daemon assembleRelease
+      - uses: actions/upload-artifact@v3
+        with:
+          name: dyson-nestbox-android
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk

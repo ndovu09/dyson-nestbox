@@ -1350,3 +1350,35 @@ test('1.2.0: parents’ choices – nothing is added until a parent agrees, disa
   assert.deepEqual((await pia.get(`/api/consent/${nina}`)).data.items, ['photos', 'voice', 'share']);
   await admin.put('/api/admin/settings', { consentRequired: true });
 });
+
+test('1.3.0: the Android app can read the school\'s name, logo and colours, and app links are off until configured', async () => {
+  const wk = await new Client().get('/.well-known/dyson-nestbox.json');
+  assert.equal(wk.status, 200);
+  assert.equal(wk.data.app, 'Dyson Nestbox');
+  assert.equal(wk.data.apiVersion, 1);
+  assert.equal(wk.data.minAppVersion, 1);
+  assert.ok(wk.data.schools[0].name);
+  assert.ok('logoUrl' in wk.data.schools[0] && 'theme' in wk.data.schools[0]);
+  assert.ok(!/github\.com\/dyson-nestbox/.test(wk.data.source), 'no made-up source address');
+  const links = await new Client().get('/.well-known/assetlinks.json');
+  assert.deepEqual(links.data, [], 'no app links unless ANDROID_CERT_SHA256 is set');
+});
+
+test('1.4.0: phone notifications – a key that can only count news, and turns off cleanly', async () => {
+  const off = await otherParent.post('/api/app/news-token');
+  assert.equal(off.status, 200);
+  const key = off.data.token;
+  assert.ok(key.length >= 40);
+  const ask = (k, since) => new Client().req('GET', '/api/app/news' + (since ? '?since=' + since : ''), undefined, { headers: { Authorization: 'NewsKey ' + k } });
+  const before = await ask(key, off.data.since);
+  assert.equal(before.status, 200);
+  assert.equal(typeof before.data.count, 'number');
+  assert.deepEqual(Object.keys(before.data).sort(), ['count', 'now', 'quiet'], 'numbers only, no content');
+  app.db.run("INSERT INTO outbox(school_id, user_id, kind, payload) SELECT school_id, id, 'announcement', '{}' FROM users WHERE email = 'olga@home.lu'");
+  assert.equal((await ask(key, off.data.since)).data.count, before.data.count + 1);
+  assert.equal((await ask('wrong-key')).status, 401);
+  assert.equal((await new Client().get('/api/app/news')).status, 401);
+  assert.equal((await new Client().post('/api/app/news-token')).status, 401, 'needs a signed-in parent or staff member');
+  await otherParent.post('/api/app/news-token/delete', { token: key });
+  assert.equal((await ask(key)).status, 401, 'turned off');
+});

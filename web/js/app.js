@@ -1,6 +1,6 @@
 // Dyson Nestbox web app: start-up, page frame and routes.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, LANGS, api, currentPath } from './core.js';
+import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, LANGS, api, currentPath, inApp, openOutside } from './core.js';
 import * as pub from './views/public.js';
 import * as common from './views/common.js';
 import * as pupil from './views/pupil.js';
@@ -15,12 +15,15 @@ import * as exporter from './views/export.js';
 import { icon } from './icons.js';
 import * as updates from './views/updates.js';
 import * as practice from './views/practice.js';
-import { sendDrafts } from './media.js';
+import { outboxBanner, refreshOutbox, flushOutbox, startOutbox } from './outbox.js';
 import { applyTheme, isDefault } from './theme.js';
 import * as reading from './views/reading.js';
 import * as live from './views/live.js';
 import * as showcase from './views/showcase.js';
 import * as consent from './views/consent.js';
+import { installAppSpeech } from './app-speech.js';
+
+if (inApp) installAppSpeech(); // device voices for read-aloud inside the Android app
 import * as guide from './views/guide.js';
 import { applyAccess, startBreakReminder, stopBreakReminder } from './access.js';
 import { stopSpeaking } from './speak.js';
@@ -184,7 +187,7 @@ function frame() {
       h('div', { class: 'top-right' }, langSel, menuBtn), nav);
   }
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
-  const banners = [demoBanner(), state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
+  const banners = [demoBanner(), state.me ? outboxBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
   const help = helpUrl(r);
   const version = state.me?.version || state.publicInfo?.version;
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;
@@ -196,20 +199,39 @@ function frame() {
     h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
     source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2',
     // A quiet link to support the project, only on the public pages (never for pupils or inside the app).
-    !r && state.publicInfo?.donateUrl && !/^\/(c|h)\//.test(currentPath()) ? [' · ', h('a', { href: state.publicInfo.donateUrl, target: '_blank', rel: 'noopener noreferrer', class: 'donate-link' }, '♥ ', t('Support this project'))] : null);
+    !r && !inApp && state.publicInfo?.donateUrl && !/^\/(c|h)\//.test(currentPath()) ? [' · ', h('a', { href: state.publicInfo.donateUrl, target: '_blank', rel: 'noopener noreferrer', class: 'donate-link' }, '♥ ', t('Support this project'))] : null);
   app.replaceChildren(skip, header, ...banners.filter(Boolean), main, footer || '');
   return main;
 }
+
+const WEB_FIRST = [/^\/admin(\/|$)/, /^\/platform/, /^\/setup/, /^\/(task|quiz|spelling|times)-edit\//, /^\/library/, /^\/export/, /^\/report\//, /^\/class\/\d+\/cards/];
+const appStayHere = new Set();
+let outboxUser = null;
 
 setRenderer(async (handler, params) => {
   stopSpeaking();
   applyAccess();
   if (state.me?.user?.role === 'pupil') startBreakReminder(state.me.school?.breakMinutes || 0); else stopBreakReminder();
   const main = frame();
+  // Someone new signed in: show and send the work they saved on this device while offline.
+  if ((state.me?.user?.id || null) !== outboxUser) { outboxUser = state.me?.user?.id || null; if (outboxUser) refreshOutbox().then(() => flushOutbox()).catch(() => {}); }
   if (!handler) { main.append(h('div', { class: 'empty' }, t('Page not found.'), ' ', h('a', { href: '#/' }, t('Home')))); return; }
   // Parents answer the school's questions first (1.2.0); settings, help and the privacy page stay open.
   const todo = state.me?.user?.role === 'parent' ? state.me.consentNeeded || [] : [];
   if (todo.length && !/^\/(consent|settings|privacy|guide)/.test(currentPath())) return go(`/consent/${todo[0]}`);
+  // In the Android app, pages built for a big screen and a keyboard (building tasks and quizzes, the library,
+  // exports, report notes, sign-in cards to print, school admin) offer to open in the browser instead (1.3.0).
+  if (inApp && WEB_FIRST.some((re) => re.test(currentPath())) && !appStayHere.has(currentPath().split('?')[0])) {
+    const here = currentPath();
+    main.append(h('div', { class: 'card stack center web-first' },
+      h('div', { class: 'big-icon' }, '💻'),
+      h('h1', null, t('This works best on a computer')),
+      h('p', null, t('This page has big tables and long forms. It is easier in a web browser on a computer or a tablet with a keyboard.')),
+      h('div', { class: 'row wrap center' },
+        h('button', { class: 'btn primary', type: 'button', onclick: () => openOutside('/#' + here) }, '🌐 ', t('Open in the browser')),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => { appStayHere.add(here.split('?')[0]); go(here); } }, t('Continue in the app')))));
+    return;
+  }
   main.append(h('div', { class: 'loading', 'aria-live': 'polite' }, t('Loading…')));
   const holder = h('div', { class: 'page' });
   try {
@@ -230,9 +252,8 @@ async function boot() {
   try { await pub.refreshMe(); } catch {}
   if (!state.me) { try { state.publicInfo = await pub.publicInfo(); } catch {} }
   window.addEventListener('hashchange', () => render());
-  window.addEventListener('online', () => state.me && sendDrafts(state.me.user.id));
+  startOutbox();
   await render();
-  if (state.me) sendDrafts(state.me.user.id).catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') {
     navigator.serviceWorker?.register('/sw.js').catch(() => {});
   }

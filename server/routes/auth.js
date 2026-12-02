@@ -437,13 +437,21 @@ export function register(r, app) {
   r.get('/.well-known/dyson-nestbox.json', (ctx) => {
     const schools = app.db.all('SELECT * FROM schools ORDER BY id LIMIT 50');
     const body = {
-      app: 'Dyson Nestbox', version: cfg.version, api: 1, baseUrl: cfg.baseUrl, languages: LANGS,
+      // apiVersion / minAppVersion: what the Android app checks before connecting (1.3.0).
+      app: 'Dyson Nestbox', version: cfg.version, api: 1, apiVersion: 1, minAppVersion: 1, baseUrl: cfg.baseUrl, languages: LANGS,
       multiSchool: cfg.multiSchool, demo: !!app.demos,
       signIn: { password: true, emailLink: true, google: !!cfg.oidc.google, microsoft: !!cfg.oidc.microsoft },
-      schools: schools.map((s) => ({ name: s.name, slug: s.slug, operator: s.operator, privacyUrl: s.privacy_url || `${cfg.baseUrl}/#/privacy` })),
-      source: 'https://github.com/dyson-nestbox/nestbox',
+      schools: schools.map((s) => ({ name: s.name, slug: s.slug, operator: s.operator, privacyUrl: s.privacy_url || `${cfg.baseUrl}/#/privacy`,
+        logoUrl: logoUrl(s) ? cfg.baseUrl + logoUrl(s) : null, theme: parseTheme(s.theme) })),
+      source: cfg.updateRepo || cfg.docsUrl || '',
     };
     sendJson(ctx.res, 200, body);
+  });
+  // Android App Links: lets the Dyson Nestbox app open links to this server directly. Set
+  // ANDROID_CERT_SHA256 to the app's signing certificate fingerprint(s), comma separated (1.3.0).
+  r.get('/.well-known/assetlinks.json', (ctx) => {
+    const prints = String(process.env.ANDROID_CERT_SHA256 || '').split(',').map((x) => x.trim().toUpperCase()).filter((x) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x));
+    sendJson(ctx.res, 200, prints.length ? [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: process.env.ANDROID_PACKAGE || 'fr.dysonnestbox.app', sha256_cert_fingerprints: prints } }] : []);
   });
   r.get('/.well-known/security.txt', (ctx) => {
     const contact = process.env.SECURITY_CONTACT || 'mailto:security@' + new URL(cfg.baseUrl).hostname;

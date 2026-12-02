@@ -488,6 +488,16 @@ CREATE TABLE IF NOT EXISTS consent_records (
 );
 CREATE INDEX IF NOT EXISTS consent_pupil ON consent_records(pupil_id, round);
 
+-- Phone notifications from the Android app (1.4.0). The app keeps a random key that can only ask
+-- "how many new things are there?" – never content. Only a hash of the key is stored here.
+CREATE TABLE IF NOT EXISTS app_news_tokens (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_used TEXT
+);
+
 CREATE TABLE IF NOT EXISTS outbox (
   id INTEGER PRIMARY KEY,
   school_id INTEGER REFERENCES schools(id) ON DELETE CASCADE,
@@ -512,6 +522,7 @@ export const STORES = [
   { item: 'times_results', fields: ['facts practised', 'right or wrong', 'time taken', 'scores'], why: 'times_why', kept: 'kept_until_pack_expiry' },
   { item: 'practice_progress', fields: ['level', 'scores', 'badges'], why: 'practice_why', kept: 'kept_until_pack_expiry' },
   { item: 'pupil_sign_in', fields: ['picture_password (hashed)', 'pin (hashed)', 'home_code'], why: 'sign_in_why', kept: 'kept_with_pupil' },
+  { item: 'app_news', fields: ['a random key for this phone (stored as a hash)', 'when it was made and last used'], why: 'app_news_why', kept: 'app_news_kept' },
   { item: 'consent', fields: ['each parent’s answers', 'parent account or paper form', 'date', 'who recorded a paper form'], why: 'consent_why', kept: 'kept_with_pupil' },
   { item: 'reading_settings', fields: ['easier font', 'larger text', 'higher contrast', 'less movement', 'read aloud automatically'], why: 'reading_settings_why', kept: 'kept_with_account' },
   { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children'], why: 'parents_why', kept: 'kept_with_last_child' },

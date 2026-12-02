@@ -6,7 +6,9 @@ import {
   upload, LANGS, setLang, personalInfoWarning, query,
 } from '../core.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
-import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft, clearDrafts } from '../media.js';
+import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
+import { refreshOutbox, outboxBeforeSignOut } from '../outbox.js';
+import { notificationsCard } from '../appnotify.js';
 import { qrSvg } from '../qr.js';
 import { refreshMe } from './public.js';
 import { markedPicture, markUp, markFeedback } from '../annotate.js';
@@ -227,6 +229,7 @@ export function addWork(main, { assignmentId = null, pupilId = null, onDone, tit
       } catch (e) {
         if (e.code === 'offline' && state.me?.user) {
           await saveDraft({ userId: state.me.user.id, post: body, files: blob ? [{ purpose, blob, name }] : [] });
+          refreshOutbox();
           toast(t('You are offline. Your work is saved on this device and will be sent when you are back online.'));
           onDone?.(null);
           return;
@@ -445,7 +448,8 @@ export async function settings(main) {
     await api('PUT', '/api/me', { access: a }).catch(() => {});
   }, { pupil: me.role === 'pupil' });
   main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
-    h('div', { class: 'card stack' }, h('h2', null, t('Reading and seeing')), h('p', { class: 'small muted' }, t('Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading));
+    h('div', { class: 'card stack' }, h('h2', null, t('Reading and seeing')), h('p', { class: 'small muted' }, t('Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
+    notificationsCard() || '');
   if (me.role !== 'pupil') {
     const digest = h('select', null, [['instant', t('Straight away')], ['daily', t('Once a day')], ['weekly', t('Once a week (Friday)')], ['none', t('Never')]].map(([v, l]) => h('option', { value: v, selected: v === me.digest }, l)));
     digest.addEventListener('change', async () => { await api('PUT', '/api/me', { digest: digest.value }); toast(t('Saved.')); });
@@ -486,10 +490,15 @@ function twoFactorCard(me) {
 }
 
 export async function signOut() {
+  // Work saved offline is sent first; anything still waiting stays on the device for next time (1.4.0).
+  if (!(await outboxBeforeSignOut())) return;
   if (state.me?.user?.role === 'pupil') { await practiceApps().catch(() => {}); clearPracticeStorage(); }
   state.practiceApps = null;
+  // In the Android app: this person's phone notifications stop, and their key is deleted on the server.
+  let newsKey = '';
+  try { newsKey = window.NestboxApp?.signedOut?.() || ''; } catch {}
+  if (newsKey) await post('/api/app/news-token/delete', { token: newsKey }).catch(() => {});
   await post('/api/logout').catch(() => {});
-  await clearDrafts();
   state.me = null;
   try { sessionStorage.clear(); } catch {}
   go('/');

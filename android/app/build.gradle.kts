@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: EUPL-1.2
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "fr.dysonnestbox.app"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "fr.dysonnestbox.app"
+        minSdk = 26          // Android 8.0 – most school and family tablets still in use
+        targetSdk = 35
+        versionCode = 2
+        versionName = "1.1.0"
+        // The server the app connects to until the user picks another one.
+        buildConfigField("String", "DEFAULT_SERVER", "\"https://dyson-nestbox.fr\"")
+        // The app understands servers that publish apiVersion 1 in /.well-known/dyson-nestbox.json.
+        buildConfigField("int", "API_VERSION", "1")
+    }
+
+    // Release signing comes from environment variables, so no key is ever stored in the repository.
+    signingConfigs {
+        create("release") {
+            val ks = System.getenv("NESTBOX_KEYSTORE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("NESTBOX_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NESTBOX_KEY_ALIAS")
+                keyPassword = System.getenv("NESTBOX_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (System.getenv("NESTBOX_KEYSTORE") != null) signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    // No Google Play Services, no analytics, no crash reporters: nothing below sends data anywhere.
+    dependenciesInfo { includeInApk = false; includeInBundle = false }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    implementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.browser:browser:1.8.0")              // Custom Tabs for "open in the browser"
+    implementation("io.coil-kt:coil-compose:2.7.0")               // school logos
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0") // QR codes, without Google services
+    implementation("androidx.work:work-runtime-ktx:2.10.0")       // the half-hourly "anything new?" check
+}

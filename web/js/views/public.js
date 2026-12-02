@@ -365,6 +365,7 @@ const STORE_TEXT = () => ({
   times_results: t('Times tables practice'), times_why: t('So pupils can see which facts they know and beat their own best, and teachers can see which tables need more work.'),
   pupil_sign_in: t('Pupil sign-in'), sign_in_why: t('So pupils can sign in without an email address.'),
   reading: t('Reading aloud recordings'), reading_why: t('So the teacher can listen to each pupil reading and follow their progress. A person listens; nothing is scored automatically.'),
+  app_news: t('Notifications on a phone'), app_news_why: t('So the Android app can show “new things at your school” without any push service.'), app_news_kept: t('Until notifications are turned off, or 90 days unused'),
   consent: t('Parents’ choices'), consent_why: t('So the school can show which parent agreed to what, and when, and only does what families allowed.'),
   reading_settings: t('Reading and seeing settings'), reading_settings_why: t('So text size, font, contrast and read-aloud work the same on every tablet.'),
   kept_with_account: t('Deleted with the account'),

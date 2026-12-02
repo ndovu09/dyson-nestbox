@@ -28,6 +28,8 @@ Not planned: KAlgebra (graphing is beyond primary school), Openwords (no longer 
 - Consent forms and parents' evening booking, deleted at year end.
 - Moodle / LTI 1.3 link-out for secondary schools.
 
+Done in 1.3.0: Android app (Kotlin, WebView-based, school branding, managed devices). Done in 1.4.0: phone notifications (half-hourly check, no push service), full-screen video, offline outbox. Next for the app: optional instant push with UnifiedPush.
+
 Done in 1.2.0: parents’ choices (consent) with enforcement.
 
 Done in 1.1.0: pupils working together on one tablet.

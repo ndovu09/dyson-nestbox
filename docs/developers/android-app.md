@@ -1,51 +1,135 @@
-# Native Android app — specification
+# Android app
 
-Planned companion app, written in **Kotlin with Jetpack Compose**, published on Google Play (and as an APK / on F-Droid), free and open source under the EUPL. It connects to the online service by default, or to any school’s own server.
+The Dyson Nestbox app for Android (`android/` in this repository) is a small native app, written in **Kotlin with Jetpack Compose**, under the same EUPL-1.2 licence. It connects to **dyson-nestbox.fr** by default, and any family or school can switch it to their own school's installation in a few seconds. Once connected, it takes on that school's **name, logo and colours**, and always keeps the Dyson Nestbox hen so people know which app it is.
 
-## Goals
+## How it is built
 
-- Pupils on school or family Android tablets sign in faster and more reliably than in a browser (camera, microphone, offline queue).
-- Parents get push notifications without email, if they want.
-- Teachers capture work quickly in class (photo → choose pupils → done).
-- **No new data collection.** The app adds no analytics, no advertising ID, no crash reporter that sends data off-server, and no Google Play Services dependency for core features.
+The app's own screens are native: choosing a school, "Is this your school?", the list of schools, the school-branded bar, the about box and the offline screen. The Nestbox itself is the school's website, shown inside the app (an Android WebView) and connected to the phone. That means:
 
-## Connecting to a server
+- **Every feature is always up to date.** When a school updates its server, the app gets the new features at once, with no app update. Each school can run a different version.
+- **Nothing is written twice.** The four languages, accessibility settings, parents' choices and data protection rules are the server's, so they cannot drift apart.
+- **The phone does what a browser does badly.** That covers the camera and microphone, QR codes, downloads, device voices, several schools in one app, and device management.
 
-First launch shows **“Where is your school’s Nestbox?”**:
+| Part | Where | Notes |
+|---|---|---|
+| School set-up, QR scanner, list of schools | Native | `MainActivity.kt`, `Ui.kt`, `Schools.kt` |
+| School name, logo and colours | Native, read from the server | `SchoolLookup.kt` reads `/.well-known/dyson-nestbox.json` and `/api/public/school` |
+| The Nestbox (all pages) | School's website in a WebView | `WebController.kt` |
+| Camera, video, files for "Add to my nest" | Native, handed to the page | Camera app or file picker; nothing is kept after upload |
+| Voice recording | Native permission, recorded by the page | Asked the first time only |
+| Read it to me, spelling words | Android's own voices | `NestboxBridge.kt` + `web/js/app-speech.js` (WebView has no speech of its own) |
+| Hatch packs, exports, files | Android Downloads | Uses the user's own sign-in; only from the school's address |
+| Other websites, privacy notice, "Open in the browser" | Browser (Custom Tab) | Never inside the app |
 
-1. **Scan a QR code** — the class poster, a pupil’s home card or a staff setup QR. The URL’s origin becomes the server.
-2. **Type the address** (`nestbox.myschool.lu`).
-3. **Use the online service** (the default server, if one is operated).
+## What works in the app, and what opens in the browser
 
-The app then fetches `https://<server>/.well-known/dyson-nestbox.json` and shows the school name and **“Run by …”** for the family to confirm before continuing. Only HTTPS servers are accepted. Several servers/accounts can be saved (e.g. two children at different schools).
+The app is for the things people do on a phone or tablet. Pages built for a big screen and a keyboard show **"This works best on a computer"**, with **Open in the browser** and **Continue in the app** buttons. Nothing is blocked; it is a suggestion.
 
-**Managed devices:** schools can pre-configure the server, and lock it, with Android Enterprise *managed configurations* (`server_url`, `lock_server`, `kiosk_pupil_mode`).
+| Who | In the app | Suggested in the browser |
+|---|---|---|
+| **Pupils** | Everything: sign-in by QR and pictures, working together, adding work (photo, drawing, voice, video, writing), tasks, quizzes, spelling, times tables, practice apps, reading aloud, videos, Show my nest, Pip's guide | – |
+| **Parents** | Everything: the choices screen, the nest feed, feedback, learning from home, news, messages, Show my nest, Hatch packs, settings | – |
+| **Teachers** | Dashboard, approving work, feedback with voice, pen marks and pinned notes, pupils' nests, the class tabs (including parents' choices), concerns, reading review, quiz and spelling results, live practice, news, messages | Building tasks, quizzes, spelling lists and times-tables sets; the library; report notes; printing sign-in cards; assessment export |
+| **Admins** | Their own teacher pages, news and messages | All of School admin (people, classes, imports, settings, curriculum, updates, parents' choices overview, data and year end, activity log) |
 
-## Sign-in
+The list of big-screen pages is `WEB_FIRST` in `web/js/app.js`. The website recognises the app by `DysonNestboxApp/<version>` in its user agent (`inApp` in `web/js/core.js`). The donate card and link are not shown inside the app (app-store payment rules); they stay on the website.
 
-| Who | How |
-|---|---|
-| Pupil | Scan class QR → tap name → pictures/PIN (same API as the web) |
-| Pupil at home | Scan home card |
-| Parent / staff | Email + password (+ TOTP) via `POST /api/login` with `"client": "app"`, which returns a Bearer token; or OIDC through a Custom Tab with the app link `https://<server>/auth/oidc/...` |
+## Connecting to a school
 
-Tokens are stored with the Android Keystore (EncryptedSharedPreferences or DataStore + Tink). Pupil mode on shared devices keeps no token after **I’m finished**.
+The first time the app opens, it asks **"Where is your school's Nestbox?"**:
 
-## Features by phase
+1. **Scan a QR code.** The class poster, a pupil's home card or any link to the school's Nestbox works. The scanned page opens straight away, so a pupil scanning a class poster lands on the name list.
+2. **Type the address** (`nestbox.myschool.lu`), or
+3. **Use dyson-nestbox.fr.**
 
-1. **Phase 1 (MVP):** server setup, all sign-ins, pupil home/tasks/add work (CameraX photo, drawing, audio), offline queue with WorkManager, parent feed, teacher approval queue.
-2. **Phase 2:** quizzes, videos (ExoPlayer/Media3 with no recommendations), messages, announcements.
-3. **Phase 3:** optional push notifications via **UnifiedPush** (works with self-hosted distributors) with FCM only as an opt-in fallback; the server sends only “there is news”, never content.
+The app then checks `https://<address>/.well-known/dyson-nestbox.json`. It must say `"app": "Dyson Nestbox"` and a `minAppVersion` the app supports. The app then shows the school's logo, name, operator ("Run by …") and privacy link and asks **"Is this your school?"**. Only HTTPS addresses are accepted, and redirects are not followed.
 
-## Server changes needed
+Several schools can be saved (for example two children at different schools); switch with **⋮ → Switch school**. Scanning a QR code from another school offers to switch. Branding is refreshed every time the app comes to the front, so a new logo appears on its own.
 
-- `/.well-known/dyson-nestbox.json` already exists; add `apiVersion` and `minAppVersion`.
-- Bearer tokens already work for the API (CSRF header not required with Bearer).
-- Add a token-revocation endpoint and a “devices” list in Settings.
-- Push: a small `push_endpoints` table (endpoint URL only, deleted with the user).
+A school can also share a set-up link: `dysonnestbox://connect?server=https://nestbox.myschool.lu`.
 
-## Privacy and Play Store
+## School devices (managed configuration)
 
-- Data safety form: no data shared with third parties; data collected only by the school’s server; encrypted in transit; users can request deletion through the school.
-- Target the **Designed for Families** requirements: no ads, no third-party SDKs that collect data, age-appropriate content.
-- Permissions: `CAMERA`, `RECORD_AUDIO` (requested only when used), `POST_NOTIFICATIONS` (optional). No location, no contacts, no storage-wide access (use the photo picker).
+Schools that manage tablets with Android Enterprise (MDM) can push these settings (`res/xml/app_restrictions.xml`):
+
+| Key | Type | Effect |
+|---|---|---|
+| `server_url` | string | Connects to this school straight away, without the "Is this your school?" question |
+| `lock_server` | bool | Nobody can add, remove or switch schools |
+| `shared_tablet` | bool | Everyone is signed out when the app is closed (classroom tablets) |
+
+## Privacy
+
+- No analytics, no advertising ID, no crash reporter, no Google Play Services. The only libraries are AndroidX, Jetpack Compose, Coil (logos) and ZXing (QR codes).
+- The app talks only to the school's server, plus a browser tab when someone opens another website.
+- Sign-in cookies stay in the app's private storage. They are excluded from cloud backup and device transfer, and are cleared on shared tablets.
+- Permissions: camera and microphone, asked only when first needed; notifications, asked only when someone turns them on. There is no location, contacts or storage-wide access.
+- Photos and videos taken for a post go to the app's private cache and are only uploaded when the pupil sends them.
+- Read-aloud uses the device's own voices: no text leaves the tablet.
+
+Google Play **data safety** answers: no data shared with third parties; data collected by the school's own server only (photos, audio, user content, name, email for parents and staff), for app functionality; encrypted in transit; deletion on request through the school. The app suits the **Designed for Families** programme: no ads, no third-party SDKs that collect data.
+
+## Building it
+
+You need **Android Studio** (Ladybug or newer). It installs the Android SDK and Java for you.
+
+1. Open the `android/` folder in Android Studio and let it sync. It downloads Gradle and the libraries the first time.
+2. **Run ▶** on a phone (with USB debugging) or an emulator. Debug builds are called *Dyson Nestbox (debug)* and install beside the real app.
+3. For a release: **Build → Generate Signed App Bundle / APK**, or from a terminal:
+   ```bash
+   cd android
+   export NESTBOX_KEYSTORE=/path/to/nestbox.jks NESTBOX_KEYSTORE_PASSWORD=… NESTBOX_KEY_ALIAS=nestbox NESTBOX_KEY_PASSWORD=…
+   ./gradlew assembleRelease bundleRelease
+   ```
+   Make the key once with `keytool -genkey -v -keystore nestbox.jks -alias nestbox -keyalg RSA -keysize 4096 -validity 10000`, and keep it safe: every update must be signed with the same key. Never commit it.
+
+**Automatic builds:** `.forgejo/workflows/android.yml` builds the APK on Codeberg (Forgejo Actions) whenever `android/` changes. Copied to `.github/workflows/`, it works on GitHub too. For signed release builds, add the secrets `NESTBOX_KEYSTORE_B64` (the keystore, base64), `NESTBOX_KEYSTORE_PASSWORD`, `NESTBOX_KEY_ALIAS` and `NESTBOX_KEY_PASSWORD`.
+
+## Publishing
+
+- **Direct APK:** attach the signed APK to a Codeberg release; schools can install it with their MDM.
+- **F-Droid:** the app has no proprietary dependencies, so it qualifies. Submit a merge request to `fdroiddata` with the repository URL and `android/` as the subdirectory.
+- **Google Play:** one-off $25 developer account. Fill in the data-safety form as above, choose the Families programme, add a privacy policy link (the server's `/#/privacy` page or the privacy notice).
+
+## App links
+
+To let links to the default server open in the app, set the release key's fingerprint on that server:
+
+```
+ANDROID_CERT_SHA256=AB:CD:…   # from: keytool -list -v -keystore nestbox.jks -alias nestbox
+```
+
+The server then publishes `/.well-known/assetlinks.json`. Other schools' links still work through QR codes and the set-up link.
+
+## Notifications on the phone (1.4.0)
+
+Parents and staff can turn on **Settings → Notifications on this phone** inside the app (parents also get a one-time suggestion on their first visit). There is no Google, Firebase or other push service:
+
+1. Turning it on asks the school's server for a random **news key** (`POST /api/app/news-token`). Only its hash is stored, and the key can do nothing but count.
+2. About every 30 minutes, when there is a connection, Android's WorkManager runs `NewsWorker` (`News.kt`). It calls `GET /api/app/news?since=…` with `Authorization: NewsKey …` for each school that has notifications on.
+3. The answer is only `{ count, quiet, now }`. If `count` > 0, the phone shows **"3 new things at Chicken school"**. On the lock screen it only says "Something new at school". Tapping it opens that school.
+4. For staff, the school's **quiet hours** (evenings and weekends) hold notifications back; they arrive when quiet hours end.
+5. Turning it off, or signing out, deletes the key on the phone and on the server. Keys unused for 90 days are deleted. Shared classroom tablets never get notifications.
+
+What counts as "new" is the same list that drives notification emails (approved work, feedback, news, messages, parents' choices and so on). The trade-off: notifications arrive up to about 30 minutes late (Android may stretch this to save battery), in exchange for nothing passing through a third party. Instant push could be added later with UnifiedPush for families who install a distributor app.
+
+## Work saved offline (1.4.0)
+
+When there is no connection, "Add to my nest" saves the work on the device (`web/js/outbox.js`, IndexedDB), in the browser and in the app alike. A bar at the top shows **Work waiting to be sent: 2**, with **Send now**. It is sent automatically:
+
+- when the page opens or the person signs in again on that device;
+- when the device comes back online (the app also tells the page as soon as Android reports a network);
+- when the app or tab returns to the front, and every minute while something is waiting.
+
+Work the school refuses (for example, parents have not agreed yet) is **kept with the reason**, under "Could not be sent → See why". There the person can try again or delete it; nothing is thrown away silently. Signing out sends what it can first. If work is still waiting, it warns, and the work stays for the next time that person signs in on that device. Each person only sends their own saved work. It is deleted once sent, or after 14 days. Work saved in a group goes to the author's nest only.
+
+The page has to be open to send: Android does not let a web page upload while the app is closed. In practice the work goes the next time anyone opens the app with a connection.
+
+## Full-screen video (1.4.0)
+
+The video's full-screen button hands the video to the app (`onShowCustomView`), which shows it over everything and hides the system bars. Back, or the video's own button, returns to the page.
+
+## Not yet in the app
+
+- **Instant push** (UnifiedPush), for families who want notifications within seconds rather than about 30 minutes.
+- **Native sign-in with tokens.** The app uses the same sign-in as the website (cookies), so two-step sign-in and email links work unchanged. The Bearer-token API (`"client": "app"`) is ready for a future fully native app.

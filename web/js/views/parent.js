@@ -4,6 +4,7 @@ import { h, t, get, state, go, fmtDate, query } from '../core.js';
 import { postCard, addWork } from './common.js';
 import { parentSpelling } from './spelling.js';
 import { parentTimes } from './times.js';
+import { notificationsSuggestion } from '../appnotify.js';
 
 export async function feed(main, params = {}) {
   const kids = state.me.children || [];
@@ -14,6 +15,7 @@ export async function feed(main, params = {}) {
   const s = state.me.school;
   const daysLeft = s?.yearEnd ? Math.ceil((Date.parse(s.yearEnd) - Date.now()) / 86400000) : null;
   main.append(
+    notificationsSuggestion() || '',
     kids.length > 1 ? h('nav', { class: 'tabs', 'aria-label': t('Children') }, kids.map((k) => h('a', { class: 'tab' + (k.id === child.id ? ' on' : ''), href: `#/child/${k.id}` }, k.avatar, ' ', k.firstName))) : null,
     h('div', { class: 'row between wrap' }, h('h1', null, child.avatar, ' ', t('{name}’s nest', { name: child.firstName })),
       h('div', { class: 'row wrap' },

@@ -4,3 +4,7 @@ tests
 .git
 .github
 .env
+
+# The Android app is built separately
+android/
+.forgejo/

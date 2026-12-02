@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Dyson Nestbox</string>
+    <string name="nestbox_logo_desc">Dyson Nestbox logo</string>
+    <string name="school_logo_desc">Logo of %1$s</string>
+    <string name="setup_title">Where is your school’s Nestbox?</string>
+    <string name="setup_intro">Scan a QR code from your school, or type the address your school gave you.</string>
+    <string name="scan_qr">Scan a QR code</string>
+    <string name="address_label">School address</string>
+    <string name="address_hint" translatable="false">nestbox.myschool.lu</string>
+    <string name="connect">Connect</string>
+    <string name="checking">Checking…</string>
+    <string name="use_default">Use dyson-nestbox.fr</string>
+    <string name="setup_privacy">This app has no adverts and no tracking. It only talks to your school’s Nestbox.</string>
+    <string name="confirm_title">Is this your school?</string>
+    <string name="run_by">Run by %1$s</string>
+    <string name="privacy_link">How this school protects your data</string>
+    <string name="continue_btn">Yes, continue</string>
+    <string name="back">No, go back</string>
+    <string name="schools_title">Your schools</string>
+    <string name="schools_intro">Children at different schools? Add each school and switch between them here.</string>
+    <string name="now_open">Open now</string>
+    <string name="remove_school">Remove %1$s</string>
+    <string name="locked_note">Your school manages this device, so the school can’t be changed here.</string>
+    <string name="add_school">Add a school</string>
+    <string name="menu">Menu</string>
+    <string name="menu_scan">Scan a QR code</string>
+    <string name="menu_reload">Reload</string>
+    <string name="menu_browser">Open in the browser</string>
+    <string name="menu_schools">Switch school</string>
+    <string name="menu_about">About</string>
+    <string name="offline_title">Can’t reach %1$s</string>
+    <string name="offline_text">Check your internet connection and try again.</string>
+    <string name="retry">Try again</string>
+    <string name="about_title">About Dyson Nestbox</string>
+    <string name="about_text">Version %1$s. Free and open-source software (EUPL-1.2). No adverts, no tracking: your school’s data stays on its own server, and this app sends nothing anywhere else.</string>
+    <string name="connected_to">Connected to %1$s (%2$s)</string>
+    <string name="source_code">Source code</string>
+    <string name="close">Close</string>
+    <string name="err_address">That isn’t a valid https address.</string>
+    <string name="err_not_nestbox">This address is not a Dyson Nestbox.</string>
+    <string name="err_too_old">This school needs a newer version of the app. Please update it.</string>
+    <string name="err_unreachable">Can’t reach this address. Check it and your internet connection.</string>
+    <string name="qr_prompt">Point the camera at the QR code</string>
+    <string name="choose_file">Take a photo or choose a file</string>
+    <string name="camera_denied">The camera is needed to take photos. You can allow it in the phone’s settings.</string>
+    <string name="mic_denied">The microphone is needed to record. You can allow it in the phone’s settings.</string>
+    <string name="download_started">Downloading %1$s…</string>
+    <string name="mdm_server_title">School server address</string>
+    <string name="mdm_server_desc">The https address of the school\'s Dyson Nestbox, e.g. https://nestbox.myschool.lu</string>
+    <string name="mdm_lock_title">Lock the school</string>
+    <string name="mdm_lock_desc">Users cannot add, remove or switch schools.</string>
+    <string name="mdm_shared_title">Shared tablet</string>
+    <string name="mdm_shared_desc">Sign everyone out when the app is closed (classroom tablets).</string>
+    <string name="news_channel">School news</string>
+    <string name="news_channel_desc">When there is something new at your school</string>
+    <string name="news_public">Something new at school</string>
+    <string name="notify_denied">Notifications are blocked for this app. You can allow them in the phone’s settings.</string>
+</resources>

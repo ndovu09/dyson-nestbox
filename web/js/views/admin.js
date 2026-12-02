@@ -1,6 +1,6 @@
 // School admin and platform owner screens.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, errorText, ApiError, render } from '../core.js';
+import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, errorText, ApiError, render, inApp } from '../core.js';
 import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } from '../theme.js';
 import { refreshMe, publicInfo, linkifiedText } from './public.js';
 import { howLink } from './common.js';
@@ -30,7 +30,8 @@ export async function overview(main) {
     stat(d.pupils, t('Pupils'), '#/admin/people/pupil'), stat(d.staff, t('Staff'), '#/admin/people/staff'), stat(d.parents, t('Parents'), '#/admin/people/parent'),
     stat(d.classes, t('Classes'), '#/admin/classes'), stat(d.pending, t('Waiting for approval'), '#/'), stat(d.openConcerns, t('Open concerns'), '#/concerns'),
     stat(d.leaving, t('Pupils leaving'), '#/admin/data'), stat(fmtBytes(d.storageBytes), t('Storage used'), '#/admin/data')),
-  state.me.donateUrl ? h('div', { class: 'card donate-card row wrap between' },
+  // No donate card inside the Android app (app-store payment rules); it stays on the website.
+  state.me.donateUrl && !inApp ? h('div', { class: 'card donate-card row wrap between' },
     h('div', { class: 'grow' }, h('h2', null, '♥ ', t('Support Dyson Nestbox')),
       h('p', null, t('Dyson Nestbox is free, open source and has no adverts. If it is useful to your school, a donation helps pay for hosting, translations and new features.')),
       h('p', { class: 'small muted' }, t('The button opens PayPal in a new tab. Nothing is sent to PayPal unless you click it.'))),

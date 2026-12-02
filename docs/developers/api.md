@@ -76,6 +76,14 @@ Answers are `{ account?, photos, voice, share }` with `1` (yes) or `0` (no); `ac
 
 Enforcement: while a pupil's `account` choice is not allowed, every change a pupil makes is refused with `403 consent_needed` (except sign-in, sign-out and `PUT /api/me`). Voice uploads without the voice choice: `403 consent_voice`. Creating or approving work with photos or videos of a child without the photo (or, in groups, sharing) choice: `409 consent_check` with `consent: [{ type, name, firstName }]` for staff, who send `consentConfirmed: true` to confirm the child cannot be seen; pupils' and parents' work waits for the teacher instead. Parents never see work with an unchecked consent question, and its files return 404. `GET /api/me` includes `consent` (pupils) and `consentNeeded` (parents: children with unanswered choices). Posts for staff include `consent` (the questions still to check).
 
+## Phone notifications (1.4.0)
+
+| Method | Path | Who |
+|---|---|---|
+| POST | `/api/app/news-token` | Signed-in parent or staff (not pupils, not the demo). Returns `{ token, since }`; up to 5 keys per person |
+| POST | `/api/app/news-token/delete` | Signed-in: `{ token }` deletes that key; no body deletes all of this person's keys |
+| GET | `/api/app/news?since=<ISO time>` | `Authorization: NewsKey <token>`, no session. Returns `{ count, quiet, now }` only; `401` once the key is gone. Limited to 120 requests an hour per address |
+
 ## Reading aloud
 
 `GET /api/reading` (pupil: own classes with own attempts; staff: `?classId=`) · `POST /api/reading` (staff; `{ classId, title, lang, body }`) · `PUT/DELETE /api/reading/:id` · `GET /api/reading/:id` · `POST /api/reading/:id/attempts` (pupil; `{ audioFileId, seconds }`) · `PUT /api/reading/attempts/:aid` (staff; `{ errors: [word positions], seconds, note }` → `{ wcpm }`) · `DELETE /api/reading/attempts/:aid` · `GET /api/reading/pupil/:pupilId` (staff; reviewed readings for the graph)
