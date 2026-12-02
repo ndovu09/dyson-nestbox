@@ -37,7 +37,7 @@ echo "1/4  Backing up the database…"
 cli backup
 
 echo "2/4  Fetching updates…"
-git fetch --quiet --tags origin
+git fetch --quiet --tags --force origin   # --force: take a tag that was moved on Codeberg
 OLD=$(git rev-parse HEAD)
 TARGET=${1:-$(git describe --tags --abbrev=0 origin/main 2>/dev/null || echo origin/main)}
 if [ "$(git rev-parse "$TARGET^{commit}")" = "$OLD" ]; then

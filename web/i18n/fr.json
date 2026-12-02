@@ -1321,5 +1321,8 @@
   "Privacy and checking the app": "Vie privée et vérification de l’application",
   "The app has no adverts, no analytics and no Google services. It only talks to your school’s server; Obtainium only contacts Codeberg to look for new versions.": "L’application n’a ni publicité, ni statistiques, ni services Google. Elle ne communique qu’avec le serveur de votre école ; Obtainium contacte seulement Codeberg pour chercher les nouvelles versions.",
   "Official builds are signed with this certificate (SHA-256):": "Les versions officielles sont signées avec ce certificat (SHA-256) :",
-  "How the app works": "Comment fonctionne l’application"
+  "How the app works": "Comment fonctionne l’application",
+  "How to delete your account and data": "Supprimer votre compte et vos données",
+  "Terms of use": "Conditions d’utilisation",
+  "Android app privacy policy": "Politique de confidentialité de l’application Android"
 }

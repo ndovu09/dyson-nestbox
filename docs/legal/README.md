@@ -16,6 +16,8 @@
 | Document | Purpose | GDPR |
 |---|---|---|
 | [Privacy notice](privacy-notice.md) ([FR](privacy-notice.fr.md), [DE](privacy-notice.de.md), [LB](privacy-notice.lb.md)) | Tell families and staff what happens to their data | Art. 12–14 |
+| [Terms of use](terms.md) | Short terms for the app and website (EN, FR, DE, LB): school rules first, kind and lawful use, no warranty (EUPL). Linked from Google Play | – |
+| [Deleting your account and data](delete-your-data.md) | For families and staff (EN, FR, DE, LB): how to ask for deletion, what is deleted and what is kept for how long. Linked from Google Play | Art. 17 |
 | [Android app privacy policy](android-app-privacy.md) | The app's own policy for Google Play and other app stores (EN, FR, DE, LB): the app sends data only to the school's server | Art. 12–13 |
 | [Record of processing](record-of-processing.md) | The school’s internal record | Art. 30 |
 | [DPIA](dpia.md) | Data protection impact assessment — recommended because the data concerns children | Art. 35 |

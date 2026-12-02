@@ -84,7 +84,7 @@ cd android && JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./release.sh
 |---|---|
 | Collects or shares user data? | **Yes, collects** (sent to the school's server you connect to). **Shared with third parties: No.** |
 | Encrypted in transit? | Yes |
-| Way to request deletion? | Yes – link: `https://dyson-nestbox.fr/docs/legal/android-app-privacy.md#deleting-your-account-and-data` |
+| Way to request deletion? | Yes – delete-data URL: `https://dyson-nestbox.fr/docs/legal/delete-your-data.md` |
 | Personal info | **Name**, **Email address** (parents and staff), **User IDs** – collected, required, for *App functionality* and *Account management* |
 | Photos and videos | **Photos**, **Videos** – collected, optional, *App functionality* |
 | Audio | **Voice or sound recordings** – collected, optional, *App functionality* |

@@ -60,5 +60,9 @@ export async function androidPage(main) {
         h('p', null, t('The app has no adverts, no analytics and no Google services. It only talks to your school’s server; Obtainium only contacts Codeberg to look for new versions.')),
         h('p', null, t('Official builds are signed with this certificate (SHA-256):')),
         h('p', null, h('code', { class: 'break' }, CERT)),
-        h('p', null, h('a', { href: '/docs/developers/android-app.md', target: '_blank', rel: 'noopener' }, t('How the app works'))))));
+        h('ul', null,
+          h('li', null, h('a', { href: '/docs/legal/android-app-privacy.md', target: '_blank', rel: 'noopener' }, t('Android app privacy policy'))),
+          h('li', null, h('a', { href: '/docs/legal/delete-your-data.md', target: '_blank', rel: 'noopener' }, t('How to delete your account and data'))),
+          h('li', null, h('a', { href: '/docs/legal/terms.md', target: '_blank', rel: 'noopener' }, t('Terms of use'))),
+          h('li', null, h('a', { href: '/docs/developers/android-app.md', target: '_blank', rel: 'noopener' }, t('How the app works')))))));
 }
