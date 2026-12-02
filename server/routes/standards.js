@@ -71,7 +71,7 @@ export function register(r, app) {
     if (!a || !accessibleClass(ctx.db, u, a.class_id)) fail(404, 'not_found');
     return a;
   };
-  const appsOut = () => [...(app.practiceApps?.values() || [])].map((a) => ({ id: a.id, name: a.name, icon: a.icon, iconUrl: a.iconImage ? `/apps/${a.id}/${a.iconImage}` : null, summaryLabels: a.summaryLabels || {} }));
+  const appsOut = () => [...(app.practiceApps?.values() || [])].map((a) => ({ id: a.id, name: a.name, icon: a.icon, iconUrl: a.iconImage ? `/apps/${a.id}/${a.iconImage}` : null, summaryLabels: a.summaryLabels || {}, markbook: a.markbook || null }));
 
   // ---- Frameworks ---------------------------------------------------------------------
   r.get('/api/standards', (ctx) => {

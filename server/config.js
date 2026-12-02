@@ -49,6 +49,10 @@ export function loadConfig(overrides = {}) {
   // It is a plain link: no payment script is loaded and nothing is sent to anyone until someone clicks.
   let donateUrl = overrides.donateUrl ?? env.DONATE_URL ?? 'https://www.paypal.com/donate/?hosted_button_id=8MMH3G6BM2NU8';
   if (!/^https:\/\/[^\s"'<>]+$/.test(donateUrl)) donateUrl = '';
+  // 1.10.0: "Ideas and feedback" opens the person's own email program with this address (the
+  // project's developer by default, so the app can be improved). FEEDBACK_EMAIL= (empty) hides it.
+  let feedbackEmail = String(overrides.feedbackEmail ?? env.FEEDBACK_EMAIL ?? 'j.dyson@orange.fr').trim();
+  if (!/^[^\s@"'<>,;]+@[^\s@"'<>,;]+\.[a-z]{2,}$/i.test(feedbackEmail)) feedbackEmail = '';
 
   // ANDROID_APP_OBTAINIUM_URL / ANDROID_APP_DOWNLOAD_URL: where families get the Android app (the "Android app" page).
   // Defaults: the official app through Obtainium (automatic updates) and its Codeberg releases. Set both empty to hide the page.
@@ -65,7 +69,18 @@ export function loadConfig(overrides = {}) {
   const cfg = {
     appsDir,
     androidApp: Object.values(androidApp).some(Boolean) ? androidApp : null,
+    // 1.9.0: the newest Android app this version knows (from android/app/build.gradle.kts in this
+    // installation, or ANDROID_APP_LATEST_CODE / _NAME); the app shows a hint when it is older.
+    androidLatest: (() => {
+      if (env.ANDROID_APP_LATEST_CODE) return { versionCode: int(env.ANDROID_APP_LATEST_CODE, 0), versionName: env.ANDROID_APP_LATEST_NAME || '' };
+      try {
+        const g = fs.readFileSync(new URL('../android/app/build.gradle.kts', import.meta.url), 'utf8');
+        const code = /versionCode\s*=\s*(\d+)/.exec(g), name = /versionName\s*=\s*"([^"]+)"/.exec(g);
+        return code ? { versionCode: Number(code[1]), versionName: name ? name[1] : '' } : null;
+      } catch { return null; }
+    })(),
     donateUrl,
+    feedbackEmail,
     webUpdates: bool(overrides.webUpdates ?? env.WEB_UPDATES, false),
     updateRepo: updateRepo.replace(/\/$/, ''),
     version: pkg.version || '0.0.0',
@@ -87,6 +102,7 @@ export function loadConfig(overrides = {}) {
     clamav: env.CLAMAV_HOST ? { host: env.CLAMAV_HOST, port: int(env.CLAMAV_PORT, 3310) } : null,
     backupDir: path.resolve(env.BACKUP_DIR ?? path.join(dataDir, 'backups')),
     backupDays: int(env.BACKUP_DAYS, 30),
+    fileEncryption: !/^(off|false|0|no)$/i.test(env.FILE_ENCRYPTION || ''), // 1.9.0
     jobsEnabled: bool(overrides.jobsEnabled ?? env.JOBS_ENABLED, true),
     smtp: env.SMTP_HOST
       ? {

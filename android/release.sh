@@ -39,6 +39,17 @@ if [ ! -f local.properties ] && [ -z "${ANDROID_HOME:-}" ] && [ -d "$HOME/Androi
 fi
 SDK="${ANDROID_HOME:-$(sed -n 's/^sdk.dir=//p' local.properties 2>/dev/null)}"
 
+# 2b. The in-app check on an emulator or phone (1.9.0): catches problems that only happen inside the app.
+ADB_BIN="$SDK/platform-tools/adb"; command -v adb >/dev/null 2>&1 && ADB_BIN=adb
+if [ -x "$(command -v "$ADB_BIN" 2>/dev/null || echo "$ADB_BIN")" ] && "$ADB_BIN" devices 2>/dev/null | grep -qE "device$"; then
+  read -r -p "An emulator or phone is connected. Run the in-app check first? [Y/n] " runcheck
+  if [ "${runcheck:-y}" != "n" ]; then
+    ANDROID_HOME="$SDK" ./test-in-emulator.sh || { echo "The in-app check failed – not building the release." >&2; exit 1; }
+  fi
+else
+  echo "Tip: start an emulator (Android Studio → Device Manager ▶) to run the in-app check before releasing."
+fi
+
 # 3. The signing key (asked for, never saved).
 default_ks="${NESTBOX_KEYSTORE:-$HOME/Documents/keys/dyson-nestbox.jks}"
 read -r -p "Key file [$default_ks]: " ks; ks="${ks:-$default_ks}"

@@ -12,7 +12,7 @@ import { fromCsv, fromIsamsBatch, fetchIsams, fetchOneRoster, fromOneRoster } fr
 import { computePlan, applyPlan } from '../roster/sync.js';
 import { parseTheme, logoUrl, removeLogo } from './branding.js';
 
-const LANGS = ['en', 'fr', 'de', 'lb'];
+const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it']; // people's languages (1.9.0: Portuguese, 1.10.0: Italian)
 const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || ''));
 
 function admin(ctx) {

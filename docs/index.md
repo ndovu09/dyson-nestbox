@@ -8,7 +8,7 @@ Everything about how Dyson Nestbox works, for the version running on this server
 |---|---|
 | Teachers | [Guide for teachers](guides/teacher.md) |
 | School admins | [Guide for school admins](guides/admin.md) |
-| Parents and guardians | [English](guides/parent.md) · [Français](guides/parent.fr.md) · [Deutsch](guides/parent.de.md) · [Lëtzebuergesch](guides/parent.lb.md) |
+| Parents and guardians | [English](guides/parent.md) · [Français](guides/parent.fr.md) · [Deutsch](guides/parent.de.md) · [Lëtzebuergesch](guides/parent.lb.md) · [Português](guides/parent.pt.md) · [Italiano](guides/parent.it.md) |
 | Pupils | [Pupil quick card (four languages)](guides/pupil.md) |
 | Everyone | [Reading and seeing settings](guides/accessibility.md) |
 | Teachers and admins | [Curriculum standards, mark book and report notes](guides/curriculum.md) |
@@ -16,6 +16,7 @@ Everything about how Dyson Nestbox works, for the version running on this server
 ## Transparency and data protection
 
 - [How to check what Dyson Nestbox does](transparency.md): the source code, the data it keeps, and how to verify it yourself.
+- [Outside reviews before real pupils use it](review/README.md): packs for the data protection officer, translators, accessibility and security reviewers.
 - The page **What Dyson Nestbox stores** (link at the bottom of every page) is generated from the code and lists every kind of data, why it is kept and when it is deleted.
 - Templates for the school: [privacy notice](legal/privacy-notice.md) ([FR](legal/privacy-notice.fr.md), [DE](legal/privacy-notice.de.md), [LB](legal/privacy-notice.lb.md)), [record of processing](legal/record-of-processing.md), [impact assessment (DPIA)](legal/dpia.md), [retention schedule](legal/retention.md), [processor agreement](legal/processor-agreement.md), [breach procedure](legal/breach-procedure.md), [parents’ choices form](legal/image-consent.md); how [parents’ choices](admin/consent.md) work. See the [legal overview](legal/README.md).
 - Security: [threat model](security/threat-model.md), [hardening](security/hardening.md), [security policy and reporting](SECURITY.md).

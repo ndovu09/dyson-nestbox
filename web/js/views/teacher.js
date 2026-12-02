@@ -45,6 +45,7 @@ export async function classPage(main, { id, tab = 'approvals' }) {
         h('a', { class: 'btn ghost', href: `#/class/${id}/cards` }, '🔳 ', t('Class QR and sign-in cards')),
         h('a', { class: 'btn ghost', href: `#/live/${id}` }, '📺 ', t('Live class practice')),
         h('a', { class: 'btn ghost', href: `#/toolkit?class=${id}` }, '🧰 ', t('Toolkit')),
+        h('a', { class: 'btn ghost', href: `#/wall?class=${id}` }, '🧱 ', t('Class wall')),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')))),
     h('nav', { class: 'tabs', 'aria-label': t('Class sections') }, TABS(apps.length > 0).map(([k, label]) => h('a', { href: `#/class/${id}/${k}`, class: 'tab' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null }, ...tabLabel(label), k === 'approvals' && d.pending ? h('span', { class: 'badge' }, d.pending) : null))));
   const body = h('div', { class: 'stack' });
@@ -53,9 +54,13 @@ export async function classPage(main, { id, tab = 'approvals' }) {
     const { posts } = await get(`/api/posts?classId=${id}${tab === 'approvals' ? '&status=pending' : ''}`);
     if (!posts.length) body.append(h('div', { class: 'empty' }, tab === 'approvals' ? t('Nothing waiting. 🎉') : t('No work yet.')));
     if (tab === 'approvals' && posts.length > 1) {
-      const all = h('button', { class: 'btn primary', type: 'button' }, '✓ ', t('Approve all {n}', { n: posts.filter((x) => !x.consent?.length).length }));
-      // Work that needs a consent check is left for the teacher to look at one by one.
-      all.addEventListener('click', busy(all, async () => { for (const p of posts.filter((x) => !x.consent?.length)) await post(`/api/posts/${p.id}/approve`); reload(); }));
+      const all = h('button', { class: 'btn primary', type: 'button' }, '✓ ', t('Approve all ({n})', { n: posts.length }));
+      all.addEventListener('click', busy(all, async () => {
+        if (!(await confirmBox(t('Approve all {n} pieces of work? Work that needs a check of the families’ choices stays here for you to look at.', { n: posts.length })))) return;
+        const r = await post('/api/posts/approve-all', { classId: id });
+        toast(r.needCheck ? t('{n} approved. {m} need your check first.', { n: r.approved, m: r.needCheck }) : t('{n} approved.', { n: r.approved }));
+        reload();
+      }));
       body.append(h('div', { class: 'row end' }, all));
     }
     body.append(posts.map((p) => postCard(p, { staff: true, onChange: reload })));
@@ -64,10 +69,12 @@ export async function classPage(main, { id, tab = 'approvals' }) {
       const { comments } = await get('/api/comments/pending').catch(() => ({ comments: [] }));
       const mine = comments.filter((c) => String(c.post.classId) === String(id));
       if (mine.length) {
-        body.append(h('h2', null, '💬 ', t('Comments from families to check')),
+        const allC = h('button', { class: 'btn small', type: 'button' }, '✓ ', t('Approve all comments ({n})', { n: mine.length }));
+        allC.addEventListener('click', busy(allC, async () => { const r = await post('/api/comments/approve-all', { classId: id }); toast(t('{n} approved.', { n: r.approved })); reload(); }));
+        body.append(h('div', { class: 'row between wrap' }, h('h2', null, '💬 ', t('Comments to check')), mine.length > 1 ? allC : null),
           h('p', { class: 'small muted' }, t('The child and the rest of the family see a comment once you approve it.')),
           mine.map((c) => h('div', { class: 'card stack small-gap' },
-            h('p', { class: 'small' }, h('strong', null, c.from), ' → ', c.pupil, ' · ', c.post.assignment || t('Work'), ' · ', fmtTime(c.at)),
+            h('p', { class: 'small' }, h('strong', null, c.from), c.byPupil ? ' (' + t('classmate') + ')' : '', ' → ', c.pupil, ' · ', c.post.assignment || t('Work'), ' · ', fmtTime(c.at)),
             h('p', { class: 'family-comment' }, c.body),
             h('div', { class: 'row' },
               h('button', { class: 'btn primary small', type: 'button', onclick: async () => { await post(`/api/comments/${c.id}/approve`, {}); reload(); } }, '✓ ', t('Approve')),
@@ -142,7 +149,8 @@ async function tasksTab(body, classId, d) {
         a.seriesKey ? '🔁 · ' : '',
         a.dueDate ? t('Due {date}', { date: fmtDate(a.dueDate) }) + ' · ' : '', t('{n} of {m} pupils have added work', { n: a.submissions, m: a.pupilIds.length || d.pupils.length })),
       extra || null),
-    h('div', { class: 'row' }, a.standards?.length ? h('a', { class: 'btn ghost small', href: `#/task-marks/${a.id}?class=${classId}` }, '📏 ', t('Mark standards ({n})', { n: a.standards.length })) : null,
+    h('div', { class: 'row' }, h('a', { class: 'btn ghost small', href: `#/task-overview/${a.id}` }, '📋 ', t('Overview')),
+      a.standards?.length ? h('a', { class: 'btn ghost small', href: `#/task-marks/${a.id}?class=${classId}` }, '📏 ', t('Mark standards ({n})', { n: a.standards.length })) : null,
       h('a', { class: 'btn ghost small', href: `#/task-edit/${a.id}?class=${classId}` }, t('Edit')),
       h('button', { class: 'btn ghost small', type: 'button', title: t('Save to library'), 'aria-label': t('Save to library'), onclick: () => saveToLibrary('task', a.id, a.title) }, '📚'),
       h('button', { class: 'btn ghost small', type: 'button', 'aria-label': t('Delete'), onclick: () => del(a) }, '🗑')));
@@ -437,4 +445,57 @@ export async function concerns(main) {
     h('div', { class: 'small muted' }, t('From {who}', { who: c.reporter }), ' · ', fmtTime(c.at)),
     h('p', { class: 'pre' }, c.body),
     h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { await api('PATCH', `/api/admin/concerns/${c.id}`, { status: c.status === 'open' ? 'closed' : 'open' }); go('/concerns?t=' + Date.now()); } }, c.status === 'open' ? t('Mark as dealt with') : t('Reopen')))));
+}
+
+
+// ---- Task overview (1.9.0): who has handed in, who has not, and how pupils rated themselves ----------
+export async function taskOverview(main, { id }) {
+  const d = await get(`/api/assignments/${id}/overview`);
+  const { task, pupils, counts, reflection } = d;
+  const back = h('a', { class: 'btn ghost', href: `#/class/${task.classId}/tasks` }, '← ', t('Tasks'));
+  const pct = (n) => (counts.total ? Math.round((n / counts.total) * 100) : 0);
+  main.append(back, h('h1', null, '📋 ', task.title),
+    task.dueDate ? h('p', { class: 'small muted' }, t('Due {date}', { date: fmtDate(task.dueDate) }), task.overdue ? ' · ⏰ ' + t('overdue') : '') : null,
+    h('div', { class: 'stat-row' },
+      h('div', { class: 'stat' }, h('strong', null, String(counts.done + counts.pending)), h('span', null, t('handed in'))),
+      h('div', { class: 'stat' }, h('strong', null, String(counts.pending)), h('span', null, t('waiting for approval'))),
+      h('div', { class: 'stat' + (counts.missing ? ' warn' : '') }, h('strong', null, String(counts.missing)), h('span', null, t('not yet'))),
+      counts.returned ? h('div', { class: 'stat' }, h('strong', null, String(counts.returned)), h('span', null, t('sent back'))) : null),
+    h('div', { class: 'progress-bar', role: 'img', 'aria-label': t('{n}% handed in', { n: pct(counts.done + counts.pending) }) }, h('div', { class: 'progress-fill' })));
+  main.lastChild.firstChild.style.width = pct(counts.done + counts.pending) + '%';
+
+  // Who is missing – with one tap to remind their families
+  const missing = pupils.filter((p) => p.state === 'missing' || p.state === 'returned');
+  const box = h('div', { class: 'card stack small-gap' }, h('h2', null, '🔎 ', t('Not handed in yet')));
+  if (!missing.length) box.append(h('p', null, '🎉 ', t('Everyone has handed in.')));
+  else {
+    const today = Date.now();
+    const canNudge = missing.filter((p) => p.hasParent && !(p.nudgedAt && today - Date.parse(p.nudgedAt) < 20 * 3600000));
+    box.append(h('ul', { class: 'plain-list' }, missing.map((p) => h('li', null, p.avatar, ' ', p.name,
+      p.state === 'returned' ? h('span', { class: 'small muted' }, ' · ', t('sent back')) : null,
+      !p.hasParent ? h('span', { class: 'small muted' }, ' · ', t('no parent account')) : p.nudgedAt ? h('span', { class: 'small muted' }, ' · ', t('reminded {when}', { when: fmtTime(p.nudgedAt) })) : null))));
+    if (canNudge.length) {
+      const nudge = h('button', { class: 'btn primary', type: 'button' }, '🔔 ', t('Remind their families ({n})', { n: canNudge.length }));
+      nudge.addEventListener('click', busy(nudge, async () => {
+        if (!(await confirmBox(t('Send a short reminder to the families of {n} pupils? They get it with their usual email updates.', { n: canNudge.length })))) return;
+        const r = await post(`/api/assignments/${id}/nudge`, { pupilIds: canNudge.map((p) => p.id) });
+        toast(t('{n} families reminded.', { n: r.sent })); go(`/task-overview/${id}?t=${Date.now()}`);
+      }));
+      box.append(nudge, h('p', { class: 'small muted' }, t('At most one reminder a day per child. Families without an account cannot be reminded.')));
+    }
+  }
+  main.append(box);
+
+  // "I can…" – how pupils rated themselves
+  const icanText = task.ican?.[state.lang] || task.ican?.en || Object.values(task.ican || {})[0] || '';
+  const rated = reflection.yes + reflection.nearly + reflection.notYet;
+  const group = (v) => pupils.filter((p) => p.reflection === v).map((p) => p.name).join(', ') || '–';
+  main.append(h('div', { class: 'card stack small-gap' }, h('h2', null, '🎯 ', icanText ? t('I can {what}', { what: icanText }) : t('How pupils rated themselves')),
+    rated ? h('div', { class: 'reflect-summary' },
+      [[2, '😀', t('Yes, I can'), reflection.yes], [1, '🙂', t('Nearly'), reflection.nearly], [0, '🤔', t('Not yet'), reflection.notYet]].map(([v, icon, label, n]) =>
+        h('div', { class: 'reflect-col' }, h('div', { class: 'reflect-big' }, icon, ' ', String(n)), h('div', { class: 'small strong' }, label), h('div', { class: 'small muted' }, group(v)))))
+      : h('p', { class: 'small muted' }, icanText ? t('No ratings yet.') : t('Add an “I can…” to the task to let pupils rate themselves.')),
+    reflection.none ? h('p', { class: 'small muted' }, t('{n} pupils handed in without rating themselves.', { n: reflection.none })) : null,
+    h('div', { class: 'row wrap' }, h('a', { class: 'btn ghost', href: `#/class/${task.classId}/markbook` }, '📒 ', t('Mark book')),
+      h('a', { class: 'btn ghost', href: `#/class/${task.classId}/approvals` }, '🥚 ', t('To approve')))));
 }

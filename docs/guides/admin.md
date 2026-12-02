@@ -121,6 +121,14 @@ Choose the language and date, add who signs it and anything else you need, then 
 - **Family hearts and comments** on a child's work are only possible for that child's own parents; every comment is read by a teacher before the child sees it. They are part of the child's record (and the Hatch pack) and are deleted with it.
 - The "What Dyson Nestbox stores" page lists all of this automatically.
 
+## 6d. School health and problem reports (1.9.0)
+
+**Admin → Health** shows in one place whether the server is well: free disk space, stored data, whether uploaded files are encrypted, the last backup (database and files), the last **restore test**, the last email sent or failed, background jobs, the version (and the newest Android app) and open problem reports. Anything marked ⛔ needs attention now.
+
+- **Run a restore test now** once, and then every term and then every term (or `deploy/nestbox-cli.sh restore-test` on the server). It opens the latest backup in a temporary folder, checks the database and a sample of the backed-up files, and deletes the copy. A backup only helps if it can be restored.
+- **Problem reports:** parents and staff can use **🐞 Report a problem** at the bottom of every page. The report goes to the school's admins only (you get an email that there is one, not what it says), with the technical details the person was shown before sending: version, page, screen size, browser, language and recent error messages. Nothing is sent outside the school's server. **Mark as solved** when it is dealt with; solved reports are deleted after 90 days and all reports after 12 months.
+- **Check this device** (`#/device-check`, linked from the report window) tests whether a phone or tablet can do everything Dyson Nestbox needs: screen height, pop-ups, drawing, voice recording, uploads, calendar, storage and working offline. Nothing is kept.
+
 ## 7. The end of the school year
 
 **Admin → Data and year end**
@@ -134,7 +142,7 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 ## 8. Activity log and backups
 
-**Activity log** shows who did what (sign-ins, changes, exports, admin views of messages) for 12 months. Backups are encrypted and kept for the number of days the server operator chose; see [backups](../install/backups.md).
+**Activity log** shows who did what (sign-ins, changes, exports, admin views of messages) for 12 months. Backups of the database and of the uploaded files are encrypted and kept for the number of days the server operator chose; uploaded files are also encrypted on the server itself (1.9.0). See [backups](../install/backups.md) and **Admin → Health**.
 
 ## 9. Before you start with pupils — checklist
 
@@ -144,6 +152,6 @@ Choose the language and date, add who signs it and anything else you need, then 
 - [ ] Article 28 agreement signed if someone else hosts the server
 - [ ] Safeguarding lead set
 - [ ] Email works (send yourself an invitation)
-- [ ] Backups tested
+- [ ] Backups tested: **Admin → Health → Run a restore test now** shows ✅, and the backup folder is copied to another place
 - [ ] Parents informed: **Admin → Letter to parents** printed in the families' languages (plus, if you use paper, the [parents’ choices form](../legal/image-consent.md)); privacy notice link set in School settings
 - [ ] **Admin → Parents’ choices** checked with your data protection officer (see [Parents’ choices](../admin/consent.md))

@@ -11,7 +11,8 @@ export const currentAccess = () => state.me?.user?.access || localAccess();
 
 export function applyAccess(a = currentAccess()) {
   const b = document.body.classList;
-  b.toggle('dys', a.font === 'easy');
+  b.toggle('dys', a.font === 'easy' || a.font === 'dyslexic');
+  b.toggle('dysfont', a.font === 'dyslexic'); // 1.10.0: OpenDyslexic (or Comic Relief if it is not installed)
   b.toggle('contrast', !!a.contrast);
   b.toggle('text-large', a.size === 'large');
   b.toggle('text-xl', a.size === 'xl');
@@ -32,7 +33,7 @@ export function accessForm(initial = {}, onChange, { pupil = false } = {}) {
     return h('label', { class: 'check' }, c, ' ', label);
   };
   return h('div', { class: 'stack small-gap access-form' },
-    sel('font', [['', t('Normal')], ['easy', t('Easier to read (wider spacing, no italics)')]], t('Letters')),
+    sel('font', [['', t('Normal')], ['easy', t('Easier to read (wider spacing, no italics)')], ['dyslexic', t('Dyslexia font (OpenDyslexic)')]], t('Letters')),
     sel('size', [['', t('Normal')], ['large', t('Large')], ['xl', t('Very large')]], t('Text size')),
     box('contrast', t('Higher contrast')),
     box('motion', t('Less movement (no animations)')),

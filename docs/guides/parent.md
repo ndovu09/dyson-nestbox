@@ -1,6 +1,6 @@
 # Guide for parents and guardians
 
-[Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md)
+[Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
 
 Dyson Nestbox is where your child’s class shares their learning: photos, drawings, recordings, writing and quizzes. Each child has their own **nest**.
 
@@ -49,6 +49,10 @@ If your child has two parents with parental authority, each of you answers. If y
 - **👫 Group work**: when your child worked on something with classmates, it is marked *Group work*. You see your child’s own copy; the other children’s names are not shown to parents.
 - **⭐ Show my nest**: a slideshow of the work your child is proudest of (they choose it with a star). Open it from your child's page.
 - **Reading and seeing**: in Settings you can choose larger text, an easier-to-read font, higher contrast or less movement.
+- **Friday summary** (1.9.0): every Friday you get a short email with how many pieces of work, comments and next steps there were. Turn it off in Settings. You can also choose to get a **picture of the best work of the week** – but a picture in an email leaves Dyson Nestbox and stays in your mailbox.
+- **🐞 Report a problem**: if something does not work, use the link at the bottom of every page. You see the technical details that are sent to the school. **🩺 Check this device** shows whether your phone or tablet can do everything Dyson Nestbox needs.
+- **💡 Ideas and feedback**: an idea to make Dyson Nestbox better? The link at the bottom of every page (and in Settings) opens your own email program with a message to the people who develop Dyson Nestbox – not to the school. You see everything before you send it; please do not write children’s names.
+- **Dyslexia font**: in *Settings → Accessibility* you can also choose **OpenDyslexic**, a font some readers with dyslexia find easier.
 
 ## Encouraging your child
 

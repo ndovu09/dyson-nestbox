@@ -5,7 +5,7 @@
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, fmtTime, upload, query, LANGS, state } from '../core.js';
 import { howLink } from './common.js';
 
-const LANG_NAMES = () => ({ ...LANGS, pt: 'Português', other: t('Other language') });
+const LANG_NAMES = () => ({ ...LANGS, pt: 'Português', it: 'Italiano', other: t('Other language') });
 const wordsOf = (text) => String(text || '').split(/\s+/).filter(Boolean);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 

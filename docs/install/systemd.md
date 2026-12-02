@@ -78,10 +78,9 @@ Port 8080 should not be open to the network.
 ## Command-line tools
 
 ```bash
-cd /opt/dyson-nestbox
-sudo -u nestbox env $(grep -v '^#' /etc/dyson-nestbox.env | xargs) node --no-warnings=ExperimentalWarning server/cli.js stats
+/opt/dyson-nestbox/deploy/nestbox-cli.sh stats
 ```
 
-Commands: `stats`, `backup`, `decrypt-backup <in> <out>`, `sweep`, `setup-code`, `reset-admin-2fa <email>`.
+`nestbox-cli.sh` (1.9.0) reads `/etc/dyson-nestbox.env` safely and runs as the `nestbox` user. Commands: `stats`, `backup`, `restore-test`, `restore [file]` (stop the service first), `encrypt-files`, `decrypt-backup <in> <out>`, `sweep`, `setup-code`, `reset-admin-2fa <email>`.
 
 Next: [backups](backups.md), [updating](updating.md), [hardening](../security/hardening.md).

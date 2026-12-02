@@ -1,6 +1,6 @@
 // School admin and platform owner screens.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, errorText, ApiError, render, inApp } from '../core.js';
+import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, UI_LANGS, errorText, ApiError, render, inApp } from '../core.js';
 import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } from '../theme.js';
 import { refreshMe, publicInfo, linkifiedText } from './public.js';
 import { howLink } from './common.js';
@@ -12,7 +12,7 @@ const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: 
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
-  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ['letter', t('Letter to parents')], ['updates', t('Updates')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
+  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ['letter', t('Letter to parents')], ['updates', t('Updates')], ['health', t('Health')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
 }
 export function needs2fa(main, e) {
@@ -82,7 +82,7 @@ const pickedClasses = (form) => [...form.querySelectorAll('input[name=classIds]:
 async function addUser(group, classes, users, reload) {
   const f = h('form', { class: 'stack' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, t('Add'));
-  const langSel = h('select', { name: 'lang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.me.school?.defaultLang }, n)));
+  const langSel = h('select', { name: 'lang' }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.me.school?.defaultLang }, n)));
   f.append(field(t('First name'), h('input', { name: 'firstName', required: true, maxlength: 60 })), field(t('Last name'), h('input', { name: 'lastName', maxlength: 60 })));
   if (group === 'staff') {
     f.append(field(t('Email'), h('input', { name: 'email', type: 'email', required: true })),
@@ -660,7 +660,7 @@ export async function platform(main) {
     const f = h('form', { class: 'stack' }, field(t('School name'), h('input', { name: 'name', required: true })), field(t('Run by'), h('input', { name: 'operator' })),
       field(t('Admin first name'), h('input', { name: 'adminFirstName', required: true })), field(t('Admin last name'), h('input', { name: 'adminLastName' })),
       field(t('Admin email'), h('input', { name: 'adminEmail', type: 'email', required: true })),
-      field(t('Language'), h('select', { name: 'lang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c }, n)))));
+      field(t('Language'), h('select', { name: 'lang' }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c }, n)))));
     const b = h('button', { class: 'btn primary', type: 'submit' }, t('Create school and invite admin'));
     f.append(h('p', { class: 'small muted' }, t('Remember: hosting a school makes you its data processor. Sign a GDPR Article 28 agreement first (template in the documentation).')), b);
     const close = modal(t('Add a school'), f);

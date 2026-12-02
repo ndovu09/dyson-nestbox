@@ -19,8 +19,9 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `VIDEO_MAX_SECONDS` | `120` | Pupil and feedback videos are cut to this length when re-encoded (voice recordings to 5×, teacher library videos to 1 hour). |
 | `FFMPEG_PATH` | `ffmpeg` | Path to ffmpeg. Without ffmpeg, video uploads are refused (their metadata could not be removed) and audio is stored as recorded. |
 | `CLAMAV_HOST`, `CLAMAV_PORT` | – , `3310` | Scan uploads with a ClamAV daemon. Infected files are refused. |
-| `BACKUP_DIR` | `DATA_DIR/backups` | Where nightly encrypted database backups go. |
+| `BACKUP_DIR` | `DATA_DIR/backups` | Where nightly encrypted backups go: the database, and (1.9.0) an encrypted copy of every uploaded file under `files/`. Copy this folder to another place. |
 | `BACKUP_DAYS` | `30` | How long backups are kept. |
+| `FILE_ENCRYPTION` | `on` | Uploaded files are encrypted on disk with a key made from `SECRET_KEY` (AES-256-GCM, 1.9.0). Files from before 1.9.0 are encrypted in the background (300 an hour), or at once with `deploy/nestbox-cli.sh encrypt-files`. `off` stores new files unencrypted; existing encrypted files stay readable. |
 | `JOBS_ENABLED` | `true` | Background jobs: emails, digests, deletion, reminders, backups, year end, roster sync. Only turn off for tests. |
 | `DIGEST_TIME` | `16:30` | When daily and weekly (Friday) email digests are sent. |
 | `TZ` | system | Time zone for jobs, e.g. `Europe/Luxembourg`. |
@@ -33,6 +34,8 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `DONATE_URL` | the project’s PayPal page | The “Support this project” link: a quiet link at the bottom of the sign-in page and a card on the admin overview. Never shown to pupils. It is a plain link – no PayPal code is loaded. Set `DONATE_URL=` (empty) to hide it, or your own https address. |
 | `ANDROID_APP_PLAY_URL`, `ANDROID_APP_FDROID_URL` | Google Play: the official listing. F-Droid: empty (hidden) | Store buttons on the sign-in page, the Android app page, the admin overview and the letter to parents. Set `ANDROID_APP_FDROID_URL=https://f-droid.org/packages/fr.dysonnestbox.app/` once F-Droid publishes the app; set Play empty to hide it. |
 | `ANDROID_APP_OBTAINIUM_URL`, `ANDROID_APP_DOWNLOAD_URL` | the official app (Obtainium link and Codeberg releases) | The **📱 Android app** page (`#/android`), linked from the sign-in page, Settings and the page footer – never for pupils or inside the app. Set your own https addresses if you publish your own build, or set both empty to hide the page. |
+| `ANDROID_APP_LATEST_CODE`, `ANDROID_APP_LATEST_NAME` | read from `android/app/build.gradle.kts` | The newest Android app version. People using an older app see a quiet *A newer app is available* hint (1.9.0), and **Admin → Health** shows it. Set `ANDROID_APP_LATEST_CODE=0` to turn the hint off. |
+| `FEEDBACK_EMAIL` | `j.dyson@orange.fr` (the project's developer) | Address for **💡 Ideas and feedback** (footer and Settings, never for pupils). It opens the person's own email program with the message and technical details (versions, page without numbers, screen, browser, language, recent errors); Dyson Nestbox sends nothing itself. Set your own address, or `FEEDBACK_EMAIL=` (empty) to hide it. |
 | `MAIL_FROM` | `Dyson Nestbox <no-reply@host>` | Sender address. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Enables “Sign in with Google” for staff. See [staff sign-in](../admin/staff-sign-in.md). |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | – | Enables “Sign in with Microsoft” for staff. |

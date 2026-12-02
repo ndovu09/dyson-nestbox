@@ -215,6 +215,16 @@ Answers are typed on a big number pad (or a keyboard) and **checked on the serve
 
 If your server has practice apps (the typing game and *Moien, Hong!* are included), pupils open them from their home screen. Their progress is saved to their account, so it follows them to any device. The Practice tab shows each pupil's level, stars, speed, words learned and so on, and when they last practised.
 
+### Bonjour, Pip ! – French in pictures (1.10.0)
+
+About 150 everyday French words in 12 topics (animals, food, colours, numbers, school, body, family, clothes, weather, home, transport, actions), each with a picture and the article (*le, la, l’, les*). Words are spoken by the device's own French voice; nothing goes to another site. Three games use the same words, chosen from what works in well-known free tools:
+
+- **👂 Écoute et touche** – hear a word, tap the right picture (immersion, as in GCompris).
+- **🃏 Les cartes** – picture cards: say the word, check, rate it 😀 🙂 🤔. Words come back after 1, 2, 4, 7 and 14 days (spaced repetition, as in Anki). Pupils are told to stop after about 10 minutes – a little every day works best.
+- **⌨️ Pluie de mots** – type the word before the picture lands, with accent keys (é è ê à ç œ…), as in Tux Typing. A word with a missing accent counts as *nearly* and shows the right spelling.
+
+**In the mark book** (*Practice and scores*): words known (seen right on 3 different days), listening %, spelling % and accents % for each pupil. A pupil's report notes also show words practised, minutes in the last 7 days and the words to work on. These are practice results to help you judge; you still set the curriculum levels yourself.
+
 ## Quizzes
 
 Question types: one right answer, several right answers, true or false, type the answer (capitals and accents are not checked), put in order, match pairs, and spoken answer (you listen later). Emoji make great options for young pupils. Pupils only see their own score — there are no leaderboards. Answers are marked on the server, so pupils cannot see them in the browser.
@@ -252,6 +262,21 @@ Events are deleted 60 days after they end, meeting times 30 days after.
 - **🔊 Noise meter:** shows how loud the room is as a bar and a face (🙂 😐 🙉). Move the line to set how loud is too loud. It uses the microphone only to measure loudness: nothing is recorded or sent. *Stop* turns the microphone off.
 - **🎯 Name picker:** picks a first name from the class (untick anyone who is away). By default everyone gets a turn before anyone is picked again.
 - **👥 Group maker:** random groups by group size or number of groups.
+
+## Saving time (1.9.0)
+
+- **💾 Comment bank:** in the feedback window, tick **Save to my comment bank** and the comment appears as a button next time; one tap fills it in (you can still change it). The ones you use most come first; type to filter. Also tick **Colleagues at this school may use it too** to share it (shared comments show 👥). Remove one of your own with ×.
+- **One-tap stickers:** ⭐ 👏 💡 ❤️ under each piece of work send a sticker as feedback straight away.
+- **Approve all:** on *To approve*, **✓ Approve all** approves every piece of work that needs no check of the families' choices; work that does stays for you to look at one by one. Comments from families and classmates have their own **✓ Approve all comments**.
+- **📊 Task overview:** *Overview* on any task shows who has handed in, who is waiting for you and who has not handed in yet, with a progress bar. **Remind their families** sends the families of the children who have not handed in a short reminder (only those with a parent account; at most once a day per child and task; the message names the task and the due date, nothing else). If the task has an "I can…", you see how the class rated itself (😀 🙂 🤔) next to the mark book.
+
+## Class wall (1.9.0)
+
+**📌 Put on the class wall** on a piece of approved work shows it to the whole class under **🧱 Class wall** (on your class page and on the pupils' home screen). It is only possible when the child's family has agreed that *other families may see* the work, and the work leaves the wall by itself if a family changes its mind.
+
+- Classmates see the work, not your feedback, the child's self-rating or the family's hearts.
+- Classmates can write a kind comment (they get starters such as *I like…*, *Next time you could…*, *I wonder…*). **Every comment waits for you** under *To approve* (marked as from a pupil) before anyone else sees it.
+- **📌 Take off the class wall** removes it again.
 
 ## Showing a piece of work to a colleague
 

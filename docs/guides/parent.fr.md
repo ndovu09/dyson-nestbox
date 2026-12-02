@@ -1,6 +1,6 @@
 # Guide pour les parents et tuteurs
 
-[English](parent.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md)
+[English](parent.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
 
 Dyson Nestbox est l’endroit où la classe de votre enfant partage ses apprentissages : photos, dessins, enregistrements, textes et quiz. Chaque enfant a son propre **nid**.
 
@@ -49,6 +49,10 @@ Si votre enfant a deux parents qui exercent l’autorité parentale, chacun rép
 - **👫 Travail de groupe** : quand votre enfant a travaillé avec des camarades, le travail porte la mention *Travail de groupe*. Vous voyez la copie de votre enfant ; les prénoms des autres enfants ne sont pas montrés aux parents.
 - **⭐ Montrer mon nid** : un diaporama des travaux dont votre enfant est le plus fier (il les choisit avec une étoile). Ouvrez-le depuis la page de votre enfant.
 - **Lecture et affichage** : dans les Réglages, vous pouvez choisir un texte plus grand, une police plus lisible, un contraste plus fort ou moins d’animations.
+- **Résumé du vendredi** (1.9.0) : chaque vendredi, vous recevez un court e-mail avec le nombre de travaux, de commentaires et de prochaines étapes. Désactivez-le dans les Réglages. Vous pouvez aussi choisir de recevoir une **image du plus beau travail de la semaine** – mais une image dans un e-mail quitte Dyson Nestbox et reste dans votre boîte mail.
+- **🐞 Signaler un problème** : si quelque chose ne marche pas, utilisez le lien en bas de chaque page. Vous voyez les détails techniques envoyés à l’école. **🩺 Vérifier cet appareil** montre si votre téléphone ou tablette sait faire tout ce dont Dyson Nestbox a besoin.
+- **💡 Idées et avis** : une idée pour améliorer Dyson Nestbox ? Le lien en bas de chaque page (et dans les Paramètres) ouvre votre propre messagerie avec un message pour les personnes qui développent Dyson Nestbox – pas pour l’école. Vous voyez tout avant d’envoyer ; n’écrivez pas de noms d’enfants.
+- **Police pour la dyslexie** : dans *Paramètres → Accessibilité*, vous pouvez aussi choisir **OpenDyslexic**, une police que certains lecteurs dyslexiques trouvent plus facile.
 
 ## Encourager votre enfant
 

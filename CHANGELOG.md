@@ -2,6 +2,45 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.10.0] – 2026-12-02
+
+### Added
+- **Italian** as a sixth interface language for families and staff: the whole interface, emails, the letter to parents, the Hatch pack viewer and a parent guide (`parent.it.md`). What teachers write stays in the four school languages.
+- **💡 Ideas and feedback** (footer and Settings, for everyone except pupils): opens the person's own email program, addressed to the developer (`FEEDBACK_EMAIL`, default `j.dyson@orange.fr`), with the message and technical details shown first: Dyson Nestbox and Android app versions, server, role, language, page (numbers removed), screen, browser, reading settings and recent error messages. Dyson Nestbox sends nothing itself; *Copy the message* for devices without an email program. `FEEDBACK_EMAIL=` hides it.
+- **Dyslexia font** in *Settings → Accessibility: reading and seeing* (and for pupils on their page): **OpenDyslexic**, with **Comic Relief** used until the operator adds OpenDyslexic with `scripts/get-fonts.sh`. Fonts are served by the school's own server and only loaded when chosen. Higher contrast stays in the same place.
+- **Bonjour, Pip !** – a bundled French practice app: about 150 words in 12 topics with pictures and the device's French voice; *Écoute et touche* (listen and tap, like GCompris), *Les cartes* (spaced repetition, like Anki) and *Pluie de mots* (falling words with accent keys, like Tux Typing). A gentle "that's enough for today" after 10 minutes.
+- **French results in the mark book:** words known, listening %, spelling % and accents % per pupil under *Practice and scores*; words practised, minutes this week and words to work on in report notes. Practice apps can now choose their mark book columns (`markbook` in `app.json`).
+
+## [1.9.0] – 2026-12-02
+
+### Added – trust, before real pupils use it
+- **Uploaded files are encrypted on the server** (AES-256-GCM in 64 KiB pieces, key made from `SECRET_KEY`). Downloads, video seeking and Hatch packs work as before. Files from earlier versions are encrypted in the background (300 an hour) or at once with `deploy/nestbox-cli.sh encrypt-files`. `FILE_ENCRYPTION=off` turns it off for new files.
+- **Backups of the uploaded files**, not only the database: each night an encrypted copy of every new or changed file goes to `BACKUP_DIR/files/`; files deleted in Dyson Nestbox are kept in `files-removed/` for `BACKUP_DAYS`, then deleted.
+- **Restore test:** *Admin → Health → Run a restore test now* (or `deploy/nestbox-cli.sh restore-test`) opens the latest backup in a temporary folder, checks the database and a sample of files, and deletes the copy. **One-command restore** onto a new server: `deploy/nestbox-cli.sh restore <backup>` (see *Backups*).
+- **School health page** (*Admin → Health*): free space, stored data, file encryption, where the key is kept, last backup, last restore test, last email sent or failed, background jobs, versions (including the newest Android app) and open problem reports.
+- **🐞 Report a problem** at the bottom of every page for parents and staff. It goes to the school's admins only, with technical details the person sees before sending (version, page, screen size, browser, language, recent error messages). Nothing goes to an outside service. Solved reports are deleted after 90 days, all after 12 months.
+- **Check this device** (`#/device-check`): tests the screen height, pop-ups, drawing, voice recording, uploads, the calendar, storage and offline saving on any phone, tablet or the Android app. Used by the new **in-app test** for the Android app (`android/test-in-emulator.sh`).
+- **Outside reviews:** checklists for a data protection officer, native-speaker translators (FR/DE/LB/PT, with `npm run translations` to export and import spreadsheets), accessibility and security reviewers in `docs/review/`.
+
+### Added – saving teachers time
+- **Comment bank:** save feedback comments and reuse them with one tap; share them with colleagues if you like; the most used come first. **One-tap stickers** (⭐ 👏 💡 ❤️) under each piece of work.
+- **Task overview:** who has handed in, who is waiting for approval and who has not handed in yet, with **Remind their families** (one short reminder per child and day; only the task and due date are named), and how the class rated itself against the "I can…" (😀 🙂 🤔) with a link to the mark book.
+- **Approve all** for work (work that needs a check of the families' choices stays) and for comments.
+
+### Added – families
+- **Portuguese** as a fifth interface language, including emails, the letter to parents, the Hatch pack viewer and a parent guide. What teachers write stays in the four school languages.
+- **"Seen by":** staff see how many families have opened a news item (a number, never names).
+- **Friday summary email:** for each child, how much new work, feedback and next steps there were this week and the best piece of work. Families can turn it off; a **picture** of the best work is only included if the family turns that on (and the photo choice allows it).
+
+### Added – small things
+- **Class wall:** teachers can put approved work on a wall the class can see, only when that child's family allows *other families may see*; it leaves the wall by itself if they change their mind. Classmates can leave kind comments (with sentence starters), which a teacher approves first. Classmates never see feedback, self-ratings or hearts.
+- **A newer Android app is available** hint in the app, once, for people with an older app (`ANDROID_APP_LATEST_CODE` / `_NAME`, normally read from the code).
+
+### Changed
+- The "What Dyson Nestbox stores" page lists the comment bank, "seen by", problem reports and the Friday summary choice.
+- *Approve all* on *To approve* now runs on the server in one step and says how many need a check.
+- Emails can carry one inline picture (`multipart/related`).
+
 ## [1.8.3] – 2026-12-02
 
 ### Fixed

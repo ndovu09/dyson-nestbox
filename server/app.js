@@ -30,6 +30,8 @@ import * as consentRoutes from './routes/consent.js';
 import * as appNewsRoutes from './routes/appnews.js';
 import * as bookRoutes from './routes/book.js';
 import * as calendarRoutes from './routes/calendar.js';
+import * as healthRoutes from './routes/health.js';
+import * as teachingRoutes from './routes/teaching.js';
 import { consentState } from './consent.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -123,7 +125,7 @@ export function createApp(cfg, deps = {}) {
       "SELECT 1 AS x FROM users u JOIN class_pupils a ON a.pupil_id = u.id JOIN class_pupils b ON b.class_id = a.class_id AND b.pupil_id = ? WHERE u.id = ? AND u.status = 'active' AND u.role = 'pupil'", user.id, id));
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes]) mod.register(app.router, app);
 
   const PUPIL_ALWAYS = ['/api/logout', '/api/class-code', '/api/home-code', '/api/demo', '/api/me'];
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');

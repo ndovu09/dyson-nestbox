@@ -156,8 +156,9 @@ export function serveStatic(req, res, root, pathname) {
 }
 
 // Serve a stored file with HTTP Range support, so videos can seek.
-export function sendFileRange(req, res, { filePath, buffer, mime, name, download, cache = 'private, no-store' }) {
-  const size = buffer ? buffer.length : fs.statSync(filePath).size;
+export function sendFileRange(req, res, { filePath, buffer, source, mime, name, download, cache = 'private, no-store' }) {
+  // source (1.9.0): an opened stored file that may be encrypted – { size, stream(start, end) }
+  const size = buffer ? buffer.length : source ? source.size : fs.statSync(filePath).size;
   const headers = {
     'Content-Type': mime,
     'Accept-Ranges': 'bytes',
@@ -177,11 +178,13 @@ export function sendFileRange(req, res, { filePath, buffer, mime, name, download
     res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
     if (req.method === 'HEAD') return res.end();
     if (buffer) return res.end(buffer.subarray(start, end + 1));
+    if (source) return source.stream(start, end).on('error', () => res.destroy()).pipe(res);
     return fs.createReadStream(filePath, { start, end }).pipe(res);
   }
   res.writeHead(200, { ...headers, 'Content-Length': size });
   if (req.method === 'HEAD') return res.end();
   if (buffer) return res.end(buffer);
+  if (source) { if (!source.size) return res.end(); return source.stream(0, size - 1).on('error', () => res.destroy()).pipe(res); }
   fs.createReadStream(filePath).pipe(res);
 }
 

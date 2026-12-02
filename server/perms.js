@@ -67,7 +67,7 @@ export function staffForPupil(db, pupilId) {
 
 // Reading and accessibility settings saved with the account (1.0.0), so they follow a pupil
 // from one shared tablet to the next. Only these keys and values are accepted.
-const ACCESS = { font: ['', 'easy'], size: ['', 'large', 'xl'], contrast: [false, true], motion: ['', 'reduce'], autoRead: [false, true] };
+const ACCESS = { font: ['', 'easy', 'dyslexic'], size: ['', 'large', 'xl'], contrast: [false, true], motion: ['', 'reduce'], autoRead: [false, true] };
 export function cleanAccess(v) {
   let o = v;
   if (typeof v === 'string') { try { o = JSON.parse(v || '{}'); } catch { o = {}; } }
@@ -80,6 +80,7 @@ export const publicUser = (u) => u && ({
   id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
   schoolId: u.school_id, totpEnabled: !!u.totp_enabled, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
   isSafeguarding: !!u.is_safeguarding, digest: u.digest, status: u.status, yearGroup: u.year_group, access: cleanAccess(u.access),
+  weeklySummary: u.weekly_summary !== 0, weeklyPicture: !!u.weekly_picture,
 });
 
 // Pupils are shown by first name and surname initial only.

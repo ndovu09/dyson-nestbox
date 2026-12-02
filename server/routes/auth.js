@@ -14,7 +14,7 @@ import * as oidc from '../oidc.js';
 import { parseTheme, logoUrl } from './branding.js';
 import { consentState, unanswered } from '../consent.js';
 
-const LANGS = ['en', 'fr', 'de', 'lb'];
+const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it']; // people's languages (1.9.0: Portuguese, 1.10.0: Italian)
 export const PICTURES = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 export const AVATARS = ['🐣', '🐥', '🦉', '🐢', '🐰', '🦔', '🦋', '🐞', '🐙', '🐳', '🦄', '🐧', '🐨', '🦁', '🐯', '🐸', '🦊', '🐼', '🐬', '🦕'];
 
@@ -98,7 +98,7 @@ export function partnersOut(db, ids) {
 
 export async function meInfo(ctx) {
   const { db, user } = ctx;
-  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, androidApp: ctx.app.cfg.androidApp, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '' };
+  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '' };
   if (user.role === 'parent') {
     out.children = childIds(db, user.id).map((id) => {
       const p = db.get('SELECT * FROM users WHERE id = ?', id);
@@ -207,6 +207,8 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     if (b.lang && LANGS.includes(b.lang)) ctx.db.run('UPDATE users SET lang = ? WHERE id = ?', b.lang, u.id);
     if (b.digest && ['instant', 'daily', 'weekly', 'none'].includes(b.digest) && u.role !== 'pupil') ctx.db.run('UPDATE users SET digest = ? WHERE id = ?', b.digest, u.id);
+    if (b.weeklySummary !== undefined && u.role === 'parent') ctx.db.run('UPDATE users SET weekly_summary = ? WHERE id = ?', b.weeklySummary ? 1 : 0, u.id);
+    if (b.weeklyPicture !== undefined && u.role === 'parent') ctx.db.run('UPDATE users SET weekly_picture = ? WHERE id = ?', b.weeklyPicture ? 1 : 0, u.id);
     if (b.firstName && u.role !== 'pupil') ctx.db.run('UPDATE users SET first_name = ?, last_name = ? WHERE id = ?', String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), u.id);
     if (b.access !== undefined) ctx.db.run('UPDATE users SET access = ? WHERE id = ?', JSON.stringify(cleanAccess(b.access)), u.id);
     return { ok: true };
@@ -490,7 +492,7 @@ export function register(r, app) {
   r.get('/api/public/school', (ctx) => {
     const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
       : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
-    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool };
+    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool };
   });
 
   oidc.register(r, app);

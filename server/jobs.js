@@ -6,6 +6,7 @@ import { sweep, sendReminders, backup, runYearEnd } from './lifecycle.js';
 import { loadRoster } from './routes/admin.js';
 import { computePlan, applyPlan } from './roster/sync.js';
 import { calendarReminders } from './routes/calendar.js';
+import { sendWeeklySummaries } from './summary.js';
 
 const DIGEST_TIME = process.env.DIGEST_TIME || '16:30';
 
@@ -28,8 +29,9 @@ export function startJobs(app) {
       if (hm >= DIGEST_TIME) {
         await once('daily:' + day, () => sendQueued(app, 'daily', d));
         if (d.getDay() === 5) await once('weekly:' + day, () => sendQueued(app, 'weekly', d));
+        if (d.getDay() === 5) await once('summary:' + day, () => sendWeeklySummaries(app, d)); // 1.9.0
       }
-      await once('sweep:' + day + 'T' + d.getHours(), async () => { sweep(app); await sendReminders(app); });
+      await once('sweep:' + day + 'T' + d.getHours(), async () => { sweep(app); await sendReminders(app); app.files.sealOld(db, 300); /* 1.9.0: encrypt older files */ });
       if (d.getHours() >= 1) await once('backup:' + day, () => backup(app));
       if (d.getHours() >= 8) await once('calendar:' + day, () => calendarReminders(db)); // 1.8.0: day-before reminders
       if (d.getHours() >= 2) {

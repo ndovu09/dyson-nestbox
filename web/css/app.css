@@ -94,6 +94,7 @@ input, select, textarea { font: inherit; padding: 10px 12px; border: 2px solid v
 input[type=checkbox], input[type=radio] { width: 22px; height: 22px; min-height: 0; accent-color: var(--wood); }
 input:focus, select:focus, textarea:focus { border-color: var(--wood-light); }
 .check { display: flex; align-items: center; gap: 8px; font-weight: 400 !important; }
+.check.indent { margin-left: 28px; }
 .or { text-align: center; color: var(--muted); font-size: .9rem; }
 .lang-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 18px; }
 .scroll-box { max-height: 220px; overflow: auto; }
@@ -237,6 +238,12 @@ dialog::backdrop { background: rgba(59,36,20,.45); }
 }
 .page > * + * { margin-top: 14px; }
 .card.stack > .btn:not(.big) { align-self: flex-start; }
+/* 1.10.0: dyslexia font, only downloaded when someone chooses it (files in web/fonts/) */
+@font-face { font-family: 'OpenDyslexic'; src: url('/fonts/OpenDyslexic-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/fonts/OpenDyslexic-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Comic Relief'; src: url('/fonts/ComicRelief-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Comic Relief'; src: url('/fonts/ComicRelief-Bold.ttf') format('truetype'); font-weight: 600 900; font-display: swap; }
+body.dysfont { --dys: 'OpenDyslexic', 'Comic Relief', 'Comic Sans MS', Verdana, sans-serif; }
 body.dys { font-family: var(--dys); letter-spacing: .02em; word-spacing: .12em; line-height: 1.7; }
 body.dys input, body.dys textarea, body.dys select, body.dys button { font-family: var(--dys); }
 body.contrast { --ink: #000; --muted: #333; --line: #8a6a4a; --cream: #fff; }
@@ -785,3 +792,36 @@ span.heart-btn { cursor: default; }
 .slot-edit input:first-child { flex: 1; }
 .tk-noise label.row { flex-wrap: nowrap; align-items: center; gap: 10px; }
 .tk-noise input[type=range] { flex: 1; min-width: 160px; }
+
+/* ---- 1.9.0: health page, problem reports ---- */
+.health-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card.health { border-left: 6px solid var(--ok); }
+.card.health.warn { border-left-color: var(--beak); }
+.card.health.bad { border-left-color: var(--comb); }
+.card.health.unknown { border-left-color: var(--line); }
+.card.health h3 { margin: 0 0 6px; }
+.details-list { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 6px 0 0; word-break: break-word; }
+.details-list dt { font-weight: 600; }
+.details-list dd { margin: 0; }
+.card.faded { opacity: .6; }
+
+/* ---- 1.9.0: teacher time-savers, class wall ---- */
+.comment-bank .bank-chips { max-height: 160px; overflow: auto; }
+.bank-item { display: inline-flex; align-items: center; }
+.bank-chip { text-align: left; }
+.chip-x { border: 0; background: none; cursor: pointer; font-size: 1.1rem; padding: 0 4px; color: var(--muted, #7a6250); }
+.quick-stickers { display: inline-flex; gap: 2px; align-items: center; }
+.sticker-btn.small { font-size: 1.1rem; padding: 4px 6px; }
+.stat-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.stat { background: var(--paper); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; min-width: 110px; display: flex; flex-direction: column; }
+.stat strong { font-size: 1.8rem; line-height: 1.1; }
+.stat.warn strong { color: var(--comb); }
+.progress-bar { height: 12px; background: var(--cream-2); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+.progress-fill { height: 100%; width: 0; background: var(--ok); }
+.plain-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.reflect-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.reflect-col { background: var(--cream); border-radius: 12px; padding: 10px; }
+.reflect-big { font-size: 1.8rem; font-weight: 800; }
+.seen-by { margin: 0; }
+.vh-probe { position: fixed; left: -10px; top: 0; width: 1px; height: 100vh; visibility: hidden; pointer-events: none; }
+.check-row { align-items: center; padding: 10px 14px; }

@@ -29,7 +29,7 @@ export function register(r, app) {
     };
     if (!k || Date.parse(k.expires_at) < Date.now() || k.downloads >= k.max_downloads || !fs.existsSync(k.path)) return gone();
     app.db.run('UPDATE packs SET downloads = downloads + 1 WHERE id = ?', k.id);
-    sendFileRange(ctx.req, ctx.res, { filePath: k.path, mime: 'application/zip', name: `dyson-nestbox-${k.label.replace(/\W+/g, '-')}.zip`, download: true });
+    sendFileRange(ctx.req, ctx.res, { source: app.files.open(k.path), mime: 'application/zip', name: `dyson-nestbox-${k.label.replace(/\W+/g, '-')}.zip`, download: true });
   });
 
   const adminOnly = (ctx) => {
@@ -75,7 +75,7 @@ export function register(r, app) {
     const k = ctx.db.get('SELECT * FROM packs WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
     if (!k || k.parent_id || !fs.existsSync(k.path)) fail(404, 'not_found');
     app.audit(ctx, 'pack_downloaded_by_admin', k.id);
-    sendFileRange(ctx.req, ctx.res, { filePath: k.path, mime: 'application/zip', name: `dyson-nestbox-${k.label.replace(/\W+/g, '-')}.zip`, download: true });
+    sendFileRange(ctx.req, ctx.res, { source: app.files.open(k.path), mime: 'application/zip', name: `dyson-nestbox-${k.label.replace(/\W+/g, '-')}.zip`, download: true });
   });
 
   // Access request (GDPR Art. 15/20): a one-off pack for a pupil, without deleting anything.

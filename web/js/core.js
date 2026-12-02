@@ -8,12 +8,21 @@ for (const m of ['append', 'prepend', 'replaceChildren']) {
   Element.prototype[m] = function (...xs) { return orig.apply(this, xs.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false)); };
 }
 
+// Languages of what teachers write (tasks, spelling lists) – the national languages and English.
 export const LANGS = { en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtzebuergesch' };
+// Languages of the screens (1.9.0: also Portuguese, for families).
+export const UI_LANGS = { ...LANGS, pt: 'Português', it: 'Italiano' };
 export const state = { me: null, lang: 'en', strings: {}, publicInfo: null };
 
 // Running inside the Dyson Nestbox Android app (1.3.0)? The app adds "DysonNestboxApp/<n>" to its user agent
 // and offers window.NestboxApp. Pages that work better on a computer then offer to open in the browser.
 export const inApp = /\bDysonNestboxApp\/\d/.test(navigator.userAgent);
+// The last few error messages on this page, for "Report a problem" (1.9.0). Kept in memory only.
+const ERRORS = [];
+window.addEventListener('error', (e) => { ERRORS.push(`${e.message || 'error'} @ ${(e.filename || '').split('/').pop()}:${e.lineno || 0}`); ERRORS.splice(0, ERRORS.length - 5); });
+window.addEventListener('unhandledrejection', (e) => { ERRORS.push('promise: ' + String(e.reason?.message || e.reason || '').slice(0, 200)); ERRORS.splice(0, ERRORS.length - 5); });
+export const recentErrors = () => [...ERRORS];
+
 /** Does the Android app offer this? (Older app versions do not have every function.) */
 export const appCan = (name) => inApp && typeof window.NestboxApp?.[name] === 'function';
 
@@ -39,7 +48,7 @@ export function t(s, vars) {
   return out;
 }
 export async function setLang(lang) {
-  if (!LANGS[lang]) lang = 'en';
+  if (!UI_LANGS[lang]) lang = 'en';
   state.lang = lang;
   document.documentElement.lang = lang;
   try { localStorage.setItem('nb_lang', lang); } catch {}
@@ -237,7 +246,7 @@ export function confirmBox(text, { ok = t('Yes'), cancel = t('Cancel'), danger =
 }
 
 // ---- Formatting -------------------------------------------------------------
-const locale = () => ({ en: 'en-GB', fr: 'fr-LU', de: 'de-LU', lb: 'lb-LU' }[state.lang] || 'en-GB');
+const locale = () => ({ en: 'en-GB', fr: 'fr-LU', de: 'de-LU', lb: 'lb-LU', pt: 'pt-PT', it: 'it-IT' }[state.lang] || 'en-GB');
 export function fmtDate(iso, opts = { day: 'numeric', month: 'short', year: 'numeric' }) {
   if (!iso) return '';
   try { return new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString(locale(), opts); } catch { return iso; }

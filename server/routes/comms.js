@@ -24,7 +24,27 @@ export function register(r, app) {
     else if (isStaff(u)) classIds = staffClassIds(ctx.db, u);
     const rows = ctx.db.all(`SELECT a.*, u.first_name, u.last_name, c.name AS class_name FROM announcements a LEFT JOIN users u ON u.id = a.author_id LEFT JOIN classes c ON c.id = a.class_id
       WHERE a.school_id = ? AND (a.class_id IS NULL OR a.class_id IN ${inList(classIds)}) ORDER BY a.id DESC LIMIT 100`, u.school_id, ...classIds);
-    return { announcements: rows.map((a) => ({ id: a.id, title: a.title, body: a.body, className: a.class_name || null, author: fullName(a), at: a.created_at, canDelete: isStaff(u) && (u.role === 'admin' || a.author_id === u.id), ...storyOut(ctx, a, u) })) };
+    return { announcements: rows.map((a) => ({ id: a.id, title: a.title, body: a.body, className: a.class_name || null, author: fullName(a), at: a.created_at, canDelete: isStaff(u) && (u.role === 'admin' || a.author_id === u.id), ...storyOut(ctx, a, u), ...(isStaff(u) ? seenBy(ctx.db, a) : {}) })) };
+  });
+
+  // ---- "Seen by" (1.9.0): how many families have opened a news item. Staff see numbers, never names.
+  function seenBy(db, a) {
+    const families = a.class_id
+      ? db.get('SELECT COUNT(DISTINCT l.parent_id) AS n FROM parent_links l JOIN class_pupils cp ON cp.pupil_id = l.pupil_id WHERE cp.class_id = ?', a.class_id).n
+      : db.get("SELECT COUNT(DISTINCT l.parent_id) AS n FROM parent_links l JOIN users u ON u.id = l.parent_id WHERE u.school_id = ? AND u.status = 'active'", a.school_id).n;
+    const seen = db.get('SELECT COUNT(*) AS n FROM announcement_views WHERE announcement_id = ?', a.id).n;
+    return { seen: Math.min(seen, families), families };
+  }
+  r.post('/api/announcements/seen', async (ctx) => {
+    const u = requireUser(ctx, ['parent']);
+    const b = await readJson(ctx.req);
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter(Boolean).slice(0, 100);
+    const classIds = [...new Set(childIds(ctx.db, u.id).flatMap((k) => pupilClassIds(ctx.db, k)))];
+    for (const id of ids) {
+      const ok = ctx.db.get(`SELECT 1 AS x FROM announcements WHERE id = ? AND school_id = ? AND (class_id IS NULL OR class_id IN ${inList(classIds)})`, id, u.school_id, ...classIds);
+      if (ok) ctx.db.run('INSERT OR IGNORE INTO announcement_views(announcement_id, user_id) VALUES (?,?)', id, u.id);
+    }
+    return { ok: true };
   });
 
   // ---- Class story (1.8.0): photos and videos with the news ------------------------------
@@ -352,6 +372,6 @@ export function register(r, app) {
     const k = ctx.db.get('SELECT * FROM packs WHERE id = ? AND parent_id = ?', Number(ctx.params.id), u.id);
     if (!k || Date.parse(k.expires_at) < Date.now() || !fs.existsSync(k.path)) fail(404, 'pack_not_found');
     ctx.db.run('UPDATE packs SET downloads = downloads + 1 WHERE id = ?', k.id);
-    sendFileRange(ctx.req, ctx.res, { filePath: k.path, mime: 'application/zip', name: `dyson-nestbox-${k.label.replace(/\W+/g, '-')}.zip`, download: true });
+    sendFileRange(ctx.req, ctx.res, { source: app.files.open(k.path), mime: 'application/zip', name: `dyson-nestbox-${k.label.replace(/\W+/g, '-')}.zip`, download: true });
   });
 }

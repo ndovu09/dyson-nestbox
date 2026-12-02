@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
-import { randomToken } from './security.js';
+import { randomToken, subKey } from './security.js';
+import { writeEncrypted, encryptFileInPlace, openStored, decryptToFile, isEncryptedFile } from './filecrypt.js';
 import { HttpError } from './http.js';
 
 // Recognise a file by its first bytes, never by its name or the browser's claim.
@@ -112,7 +113,31 @@ export async function hasFfmpeg(cfg) {
 }
 
 export class FileStore {
-  constructor(app) { this.app = app; this.root = path.join(app.cfg.dataDir, 'files'); fs.mkdirSync(this.root, { recursive: true, mode: 0o700 }); }
+  constructor(app) {
+    this.app = app; this.root = path.join(app.cfg.dataDir, 'files'); fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
+    // 1.9.0: files are kept encrypted on disk (FILE_ENCRYPTION=off turns this off for new files).
+    this.key = subKey(app.cfg.secret, 'files');
+    this.encrypt = app.cfg.fileEncryption !== false;
+  }
+  /** Opens a stored file (encrypted or plain) for reading: { size, read, stream, readAll }. */
+  open(filePath) { return openStored(this.key, filePath); }
+  /** Encrypts a plain file on disk (new packs, files written before 1.9.0). */
+  seal(filePath) { return this.encrypt ? encryptFileInPlace(this.key, filePath) : false; }
+  /** The whole content of a stored file, or null. */
+  readAll(file, demoFiles) {
+    if (file.path.startsWith('mem:')) return demoFiles?.get(file.id) ?? null;
+    try { return fs.existsSync(file.path) ? this.open(file.path).readAll() : null; } catch { return null; }
+  }
+  /** Background job: encrypt files written before 1.9.0, a few at a time. */
+  sealOld(db, limit = 300) {
+    if (!this.encrypt) return 0;
+    let n = 0;
+    for (const f of db.all("SELECT id, path FROM files WHERE path NOT LIKE 'mem:%' AND processing = 0 ORDER BY created_at LIMIT 100000")) {
+      if (n >= limit) break;
+      try { if (fs.existsSync(f.path) && !isEncryptedFile(f.path)) { encryptFileInPlace(this.key, f.path); n++; } } catch {}
+    }
+    return n;
+  }
 
   async save(ctx, { buffer, purpose, name = '' }) {
     const kind = kindForPurpose(purpose);
@@ -142,7 +167,8 @@ export class FileStore {
       const dir = path.join(this.root, String(schoolId));
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
       filePath = path.join(dir, id);
-      fs.writeFileSync(filePath, buffer, { mode: 0o600 });
+      if (this.encrypt) writeEncrypted(this.key, filePath, buffer);
+      else fs.writeFileSync(filePath, buffer, { mode: 0o600 });
     }
     const needsProcessing = !ctx.demo && (kind === 'video' || kind === 'audio') && (await hasFfmpeg(this.app.cfg));
     ctx.db.run('INSERT INTO files(id, school_id, owner_id, purpose, mime, size, name, path, processing) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -156,15 +182,21 @@ export class FileStore {
     const f = db.get('SELECT * FROM files WHERE id = ?', id);
     if (!f) return;
     const out = f.path + (kind === 'video' ? '.mp4' : '.m4a');
+    // ffmpeg needs the plain file: decrypt to a private temporary file, deleted straight after.
+    const input = f.path + '.in';
+    try { decryptToFile(this.key, f.path, input); } catch { db.run('UPDATE files SET processing = 0 WHERE id = ?', id); return; }
     const max = String(kind === 'video' && f.purpose === 'library_video' ? 3600 : this.app.cfg.videoMaxSeconds * (kind === 'audio' ? 5 : 1));
     const args = kind === 'video'
-      ? ['-y', '-i', f.path, '-map_metadata', '-1', '-map_chapters', '-1', '-t', max, '-vf', "scale='min(1280,iw)':-2", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out]
-      : ['-y', '-i', f.path, '-map_metadata', '-1', '-vn', '-t', max, '-c:a', 'aac', '-b:a', '96k', out];
+      ? ['-y', '-i', input, '-map_metadata', '-1', '-map_chapters', '-1', '-t', max, '-vf', "scale='min(1280,iw)':-2", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out]
+      : ['-y', '-i', input, '-map_metadata', '-1', '-vn', '-t', max, '-c:a', 'aac', '-b:a', '96k', out];
     const ok = await runFfmpeg(this.app.cfg, args);
+    try { fs.unlinkSync(input); } catch {}
     try {
       if (ok && fs.existsSync(out)) {
+        const plainSize = fs.statSync(out).size;
+        this.seal(out);
         fs.renameSync(out, f.path);
-        db.run('UPDATE files SET processing = 0, mime = ?, size = ? WHERE id = ?', kind === 'video' ? 'video/mp4' : 'audio/mp4', fs.statSync(f.path).size, id);
+        db.run('UPDATE files SET processing = 0, mime = ?, size = ? WHERE id = ?', kind === 'video' ? 'video/mp4' : 'audio/mp4', plainSize, id);
       } else {
         try { fs.unlinkSync(out); } catch {}
         db.run('UPDATE files SET processing = 0 WHERE id = ?', id);
@@ -177,7 +209,8 @@ export class FileStore {
       const buf = ctx.demo?.files.get(file.id) ?? ctx.demo?.seedFiles?.get(file.id);
       return buf ? { buffer: buf } : null;
     }
-    return fs.existsSync(file.path) ? { filePath: file.path } : null;
+    if (!fs.existsSync(file.path)) return null;
+    try { return { source: this.open(file.path) }; } catch { return null; }
   }
 
   /** Copies a stored file under a new id and purpose (used by the task library). */

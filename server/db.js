@@ -481,6 +481,41 @@ CREATE TABLE IF NOT EXISTS calendar_feeds (
   last_used TEXT
 );
 
+-- 1.9.0: a teacher's comment bank (own comments; "shared" ones are offered to all staff of the school)
+CREATE TABLE IF NOT EXISTS comment_bank (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  next_step INTEGER NOT NULL DEFAULT 0,
+  shared INTEGER NOT NULL DEFAULT 0,
+  uses INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+-- 1.9.0: "remind families" for a task (at most once a day per child and task)
+CREATE TABLE IF NOT EXISTS assignment_nudges (
+  assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  at TEXT NOT NULL,
+  PRIMARY KEY (assignment_id, pupil_id)
+);
+-- 1.9.0: which families have seen a news item (staff only ever see the number)
+CREATE TABLE IF NOT EXISTS announcement_views (
+  announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (announcement_id, user_id)
+);
+-- 1.9.0: "Report a problem" (technical details are shown to the person before sending)
+CREATE TABLE IF NOT EXISTS problem_reports (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  body TEXT NOT NULL DEFAULT '',
+  details TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','closed')),
+  closed_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 CREATE TABLE IF NOT EXISTS concerns (
   id INTEGER PRIMARY KEY,
   school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
@@ -637,12 +672,15 @@ export const STORES = [
   { item: 'app_news', fields: ['a random key for this phone (stored as a hash)', 'when it was made and last used'], why: 'app_news_why', kept: 'app_news_kept' },
   { item: 'consent', fields: ['each parent’s answers', 'parent account or paper form', 'date', 'who recorded a paper form'], why: 'consent_why', kept: 'kept_with_pupil' },
   { item: 'reading_settings', fields: ['easier font', 'larger text', 'higher contrast', 'less movement', 'read aloud automatically'], why: 'reading_settings_why', kept: 'kept_with_account' },
-  { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children'], why: 'parents_why', kept: 'kept_with_last_child' },
+  { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children', 'Friday summary choices'], why: 'parents_why', kept: 'kept_with_last_child' },
   { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes'], why: 'staff_why', kept: 'kept_staff_grace' },
   { item: 'messages', fields: ['messages', 'announcements'], why: 'messages_why', kept: 'kept_message_retention' },
   { item: 'class_story', fields: ['class photos and videos', 'which children can be seen', 'hearts from families (count)'], why: 'class_story_why', kept: 'kept_message_retention' },
-  { item: 'family_comments', fields: ['hearts on a child’s work', 'comments from the child’s family', 'which teacher approved a comment'], why: 'family_comments_why', kept: 'kept_until_pack_expiry' },
+  { item: 'family_comments', fields: ['hearts on a child’s work', 'comments from the child’s family and classmates (1.9.0)', 'which teacher approved a comment'], why: 'family_comments_why', kept: 'kept_until_pack_expiry' },
   { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings'], why: 'calendar_why', kept: 'calendar_kept' },
+  { item: 'comment_bank', fields: ['saved feedback comments of each teacher'], why: 'comment_bank_why', kept: 'comment_bank_kept' },
+  { item: 'seen_by', fields: ['which family has opened which news item'], why: 'seen_by_why', kept: 'kept_message_retention' },
+  { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
   { item: 'calendar_feed', fields: ['a random calendar link (stored as a hash)', 'when it was made and last used'], why: 'calendar_feed_why', kept: 'calendar_feed_kept' },
   { item: 'audit', fields: ['user number', 'action', 'time'], why: 'audit_why', kept: 'kept_12_months' },
   { item: 'server_logs', fields: ['shortened IP address', 'time', 'page'], why: 'logs_why', kept: 'kept_14_days' },
@@ -687,6 +725,9 @@ const ADDED_COLUMNS = [
   ['feedback', 'next_step', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: feedback that is a next step (families see it)
   ['announcements', 'kind', "TEXT NOT NULL DEFAULT 'news'"], // 1.8.0: 'news' or 'story' (with photos/videos)
   ['announcements', 'no_children', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: the teacher said no child can be seen
+  ['posts', 'class_wall', 'INTEGER NOT NULL DEFAULT 0'], // 1.9.0: shown on the class wall (classmates may comment)
+  ['users', 'weekly_summary', 'INTEGER NOT NULL DEFAULT 1'], // 1.9.0: Friday summary email for families
+  ['users', 'weekly_picture', 'INTEGER NOT NULL DEFAULT 0'], // 1.9.0: …with a picture of the best work (opt-in)
 ];
 
 function migrate(raw) {

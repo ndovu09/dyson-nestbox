@@ -1,6 +1,6 @@
 {
   "name": "dyson-nestbox",
-  "version": "1.8.3",
+  "version": "1.10.0",
   "description": "Privacy-first class portfolio app for schools: assignments, pupil work, quizzes, safe videos and parent communication. Self-hosted, no outside libraries.",
   "license": "EUPL-1.2",
   "homepage": "https://codeberg.org/ndovu09/dyson-nestbox",
@@ -17,7 +17,8 @@
     "dev": "node --no-warnings=ExperimentalWarning --watch server/index.js",
     "test": "node --no-warnings=ExperimentalWarning --test tests/*.test.js",
     "cli": "node --no-warnings=ExperimentalWarning server/cli.js",
-    "i18n": "node scripts/check-i18n.mjs"
+    "i18n": "node scripts/check-i18n.mjs",
+    "translations": "node --no-warnings=ExperimentalWarning scripts/translations.mjs"
   },
   "private": true,
   "dependencies": {},

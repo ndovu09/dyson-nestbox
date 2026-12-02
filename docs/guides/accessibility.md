@@ -7,6 +7,7 @@ Every account can choose how Dyson Nestbox looks and reads. The settings are sav
 | Setting | What it does |
 |---|---|
 | **Letters: easier to read** | A clear font with wider spacing between letters and words, taller lines and no italics. Helps many readers, including pupils with dyslexia. |
+| **Letters: dyslexia font** (1.10.0) | The same spacing with **OpenDyslexic**, a font with heavier letter bottoms that some readers with dyslexia find easier. The font comes from the school's own server. (If the server operator has not added OpenDyslexic yet – `scripts/get-fonts.sh` – a similar rounded font, Comic Relief, is used.) Try both: readers differ in what helps them. |
 | **Text size: large / very large** | Makes all text bigger. |
 | **Higher contrast** | Darker text and borders. |
 | **Less movement** | Turns off animations (also follows the device's own "reduce motion" setting). |
@@ -14,7 +15,7 @@ Every account can choose how Dyson Nestbox looks and reads. The settings are sav
 
 ## Who changes them
 
-- **Staff and parents**: *Settings → Reading and seeing*.
+- **Staff and parents**: *Settings → Accessibility: reading and seeing*.
 - **Pupils**: their teacher sets them on the pupil's page (class → Pupils → the pupil → *Reading and seeing settings*). Young pupils do not need to find a settings page.
 
 ## Read it to me

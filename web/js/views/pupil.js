@@ -7,12 +7,12 @@ import { readable, stopSpeaking } from '../speak.js';
 
 /** The instructions in the pupil's language, or the first language the teacher wrote. */
 function instruction(ins) {
-  for (const l of [state.lang, 'en', 'fr', 'de', 'lb']) if (ins[l]) return { lang: l, text: ins[l] };
+  for (const l of [state.lang, 'fr', 'en', 'de', 'lb']) if (ins[l]) return { lang: l, text: ins[l] };
   return { lang: state.lang, text: '' };
 }
 
 export async function home(main) {
-  const [d, sp, tt, apps, rd, steps] = await Promise.all([get('/api/pupil/home'), get('/api/spelling').catch(() => ({ lists: [] })), get('/api/times').catch(() => ({ sets: [] })), practiceApps(), get('/api/reading').catch(() => ({ passages: [] })), nextStepsCard(state.me.user.id, { big: true })]);
+  const [d, sp, tt, apps, rd, steps, wall] = await Promise.all([get('/api/pupil/home'), get('/api/spelling').catch(() => ({ lists: [] })), get('/api/times').catch(() => ({ sets: [] })), practiceApps(), get('/api/reading').catch(() => ({ passages: [] })), nextStepsCard(state.me.user.id, { big: true }), get('/api/class-wall').catch(() => ({ posts: [] }))]);
   const spellingToDo = sp.lists.filter((l) => !l.best).length;
   const readingToDo = rd.passages.filter((p) => !p.attempts.length).length;
   main.append(
@@ -28,6 +28,7 @@ export async function home(main) {
       tile('#/times', '✖️', t('Times tables'), tt.sets.filter((s) => !s.played).length ? String(tt.sets.filter((s) => !s.played).length) : null),
       rd.passages.length ? tile('#/reading', '📖', t('Reading aloud'), readingToDo ? String(readingToDo) : null) : null,
       tile('#/show', '⭐', t('Show my nest'), null),
+      wall.posts.length ? tile('#/wall', '🧱', t('Class wall'), null) : null,
       tile('#/guide/pupil', h('img', { src: '/guides/pip.svg', alt: '', class: 'tile-img' }), t('Pip’s guide'), null),
       apps.map((a) => tile(`#/practice/${a.id}`, a.iconUrl ? h('img', { src: a.iconUrl, alt: '', class: 'tile-img' }) : a.icon, appName(a), null))),
     steps || '');

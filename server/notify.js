@@ -49,8 +49,10 @@ export async function sendQueued(app, mode, date = new Date()) {
       await mailer.send({ to: u.email, ...mail });
       db.run("UPDATE outbox SET sent_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE user_id = ? AND sent_at IS NULL", u.id);
       sent++;
+      db.meta('mail:last_sent', new Date().toISOString()); // for the admin health page (1.9.0)
     } catch (e) {
       console.error('mail failed', e.message);
+      db.meta('mail:last_error', JSON.stringify({ at: new Date().toISOString(), message: String(e.message).slice(0, 200) }));
     }
   }
   // Users who chose no emails: mark their items as handled so they do not pile up.

@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const T = {
+export const T = {
   en: {
     hello: 'Hello {name},',
     invite_subject: 'Your Dyson Nestbox account at {school}',
@@ -29,6 +29,15 @@ const T = {
     urgent_body: '{from} has sent an urgent message about {pupil}. Please read it as soon as you can.',
     urgent_button: 'Read the message',
     n_announcement: 'New announcement: {title}',
+    n_problem_report: '{name} reported a problem. See Admin → Health.',
+    n_task_nudge: 'Reminder: {pupil} has not handed in “{task}” yet.',
+    weekly_subject: 'This week at {school}',
+    weekly_intro: 'Here is what happened in Dyson Nestbox this week.',
+    weekly_child: '{name}: {work} new pieces of work, {feedback} comments from the teacher, {steps} next steps.',
+    weekly_best: 'Best work this week from {name}: “{title}”.',
+    weekly_untitled: 'a piece of work',
+    weekly_best_alt: 'Best work this week from {name}',
+    weekly_picture_note: 'You chose to get a picture by email. You can turn this off under Settings → Email updates.',
     n_event: 'New in the calendar: {title} ({date})',
     n_event_changed: 'Calendar change: {title} ({date})',
     n_event_cancelled: 'Cancelled: {title} ({date})',
@@ -74,6 +83,15 @@ const T = {
     urgent_body: '{from} a envoyé un message urgent au sujet de {pupil}. Merci de le lire dès que possible.',
     urgent_button: 'Lire le message',
     n_announcement: 'Nouvelle annonce : {title}',
+    n_problem_report: '{name} a signalé un problème. Voir Admin → État.',
+    n_task_nudge: 'Rappel : {pupil} n’a pas encore rendu « {task} ».',
+    weekly_subject: 'Cette semaine à {school}',
+    weekly_intro: 'Voici ce qui s’est passé dans Dyson Nestbox cette semaine.',
+    weekly_child: '{name} : {work} nouveaux travaux, {feedback} commentaires de l’enseignant, {steps} prochaines étapes.',
+    weekly_best: 'Le plus beau travail de la semaine de {name} : « {title} ».',
+    weekly_untitled: 'un travail',
+    weekly_best_alt: 'Le plus beau travail de la semaine de {name}',
+    weekly_picture_note: 'Vous avez choisi de recevoir une image par e-mail. Vous pouvez désactiver cela dans Réglages → Mises à jour par e-mail.',
     n_event: 'Nouveau dans le calendrier : {title} ({date})',
     n_event_changed: 'Changement dans le calendrier : {title} ({date})',
     n_event_cancelled: 'Annulé : {title} ({date})',
@@ -119,6 +137,15 @@ const T = {
     urgent_body: '{from} hat eine dringende Nachricht zu {pupil} geschickt. Bitte lesen Sie sie so bald wie möglich.',
     urgent_button: 'Nachricht lesen',
     n_announcement: 'Neue Mitteilung: {title}',
+    n_problem_report: '{name} hat ein Problem gemeldet. Siehe Admin → Zustand.',
+    n_task_nudge: 'Erinnerung: {pupil} hat „{task}“ noch nicht abgegeben.',
+    weekly_subject: 'Diese Woche an der {school}',
+    weekly_intro: 'Das ist diese Woche in Dyson Nestbox passiert.',
+    weekly_child: '{name}: {work} neue Arbeiten, {feedback} Rückmeldungen der Lehrkraft, {steps} nächste Schritte.',
+    weekly_best: 'Die beste Arbeit der Woche von {name}: „{title}“.',
+    weekly_untitled: 'eine Arbeit',
+    weekly_best_alt: 'Die beste Arbeit der Woche von {name}',
+    weekly_picture_note: 'Sie haben gewählt, ein Bild per E-Mail zu bekommen. Sie können das unter Einstellungen → E-Mail-Benachrichtigungen abschalten.',
     n_event: 'Neu im Kalender: {title} ({date})',
     n_event_changed: 'Änderung im Kalender: {title} ({date})',
     n_event_cancelled: 'Abgesagt: {title} ({date})',
@@ -164,6 +191,15 @@ const T = {
     urgent_body: '{from} huet eng dréngend Noriicht iwwer {pupil} geschéckt. Liest se w.e.g. sou séier wéi méiglech.',
     urgent_button: 'Noriicht liesen',
     n_announcement: 'Nei Matdeelung: {title}',
+    n_problem_report: '{name} huet e Problem gemellt. Kuckt Admin → Zoustand.',
+    n_task_nudge: 'Erënnerung: {pupil} huet „{task}“ nach net ofginn.',
+    weekly_subject: 'Dës Woch an der {school}',
+    weekly_intro: 'Dat ass dës Woch an Dyson Nestbox geschitt.',
+    weekly_child: '{name}: {work} nei Aarbechten, {feedback} Kommentarer vun der Léierpersoun, {steps} nächst Schrëtt.',
+    weekly_best: 'Déi bescht Aarbecht vun der Woch vum {name}: „{title}“.',
+    weekly_untitled: 'eng Aarbecht',
+    weekly_best_alt: 'Déi bescht Aarbecht vun der Woch vum {name}',
+    weekly_picture_note: 'Dir hutt gewielt, e Bild per E-Mail ze kréien. Dir kënnt dat ënner Astellungen → E-Mail-Informatiounen ausschalten.',
     n_event: 'Nei am Kalenner: {title} ({date})',
     n_event_changed: 'Ännerung am Kalenner: {title} ({date})',
     n_event_cancelled: 'Ofgesot: {title} ({date})',
@@ -189,6 +225,114 @@ const T = {
     link_fallback: 'Wann de Knäppchen net funktionéiert, kopéiert dës Adress an Äre Browser:',
     footer: "Geschéckt vun Dyson Nestbox fir {school}. D'E-Mail-Astellunge kënnt Dir an der App änneren.",
   },
+  pt: {
+    hello: 'Olá {name},',
+    invite_subject: 'A sua conta Dyson Nestbox em {school}',
+    invite_body: 'Foi convidado para o Dyson Nestbox em {school}. Use esta ligação para configurar a sua conta. Funciona durante 7 dias.',
+    invite_button: 'Configurar a minha conta',
+    magic_subject: 'Entrar no Dyson Nestbox',
+    magic_body: 'Use esta ligação para entrar. Funciona uma vez e expira em 15 minutos.',
+    magic_button: 'Entrar',
+    ignore: 'Se não pediu isto, pode ignorar este e-mail.',
+    notify_subject: 'Novidades no Dyson Nestbox ({school})',
+    notify_intro: 'Eis as novidades:',
+    notify_button: 'Abrir o Dyson Nestbox',
+    n_work: '{pupil} tem um novo trabalho no seu ninho.',
+    n_message: 'Nova mensagem de {from}.',
+    n_thread_added: '{from} adicionou-o a uma conversa com um encarregado de educação.',
+    n_shared_work: '{from} partilhou um trabalho consigo.',
+    urgent_subject: 'Mensagem urgente de um encarregado de educação ({school})',
+    urgent_body: '{from} enviou uma mensagem urgente sobre {pupil}. Leia-a assim que puder.',
+    urgent_button: 'Ler a mensagem',
+    n_announcement: 'Novo anúncio: {title}',
+    n_problem_report: '{name} comunicou um problema. Ver Administração → Estado.',
+    n_task_nudge: 'Lembrete: {pupil} ainda não entregou “{task}”.',
+    weekly_subject: 'Esta semana em {school}',
+    weekly_intro: 'Eis o que aconteceu esta semana no Dyson Nestbox.',
+    weekly_child: '{name}: {work} novos trabalhos, {feedback} comentários do professor, {steps} próximos passos.',
+    weekly_best: 'Melhor trabalho da semana de {name}: “{title}”.',
+    weekly_untitled: 'um trabalho',
+    weekly_best_alt: 'Melhor trabalho da semana de {name}',
+    weekly_picture_note: 'Escolheu receber uma imagem por e-mail. Pode desativar isto em Definições → Informações por e-mail.',
+    n_event: 'Novo no calendário: {title} ({date})',
+    n_event_changed: 'Alteração no calendário: {title} ({date})',
+    n_event_cancelled: 'Cancelado: {title} ({date})',
+    n_event_reminder: 'Amanhã: {title} ({date})',
+    n_meetings_open: '{from} abriu horários de reunião com os pais para {date}. Reserve um horário no calendário.',
+    n_meeting_booked: '{from} reservou uma reunião sobre {pupil} a {date}.',
+    n_meeting_cancelled: 'A reunião de {date} foi cancelada ({from}).',
+    n_meeting_reminder: 'Amanhã: a sua reunião com {from} a {date}.',
+    n_returned: 'Um trabalho foi devolvido a {pupil} para melhorar.',
+    pack_subject: 'O Hatch pack de {pupil} está pronto',
+    pack_body: 'O ano letivo terminou. Os trabalhos de {pupil} no Dyson Nestbox estão prontos para descarregar como Hatch pack. Abre em qualquer navegador, mesmo sem internet.',
+    pack_deadline: 'Descarregue-o antes de {date}. Depois dessa data, os trabalhos de {pupil} são apagados definitivamente do Dyson Nestbox.',
+    pack_button: 'Descarregar o Hatch pack',
+    reminder_subject: 'Lembrete: descarregue o Hatch pack de {pupil}',
+    concern_subject: 'Foi comunicada uma preocupação no Dyson Nestbox',
+    concern_body: 'Um membro da comunidade escolar comunicou uma preocupação. Entre para a ler.',
+    reset_subject: 'Repor a sua palavra-passe do Dyson Nestbox',
+    reset_body: 'Alguém pediu para repor a palavra-passe da sua conta Dyson Nestbox em {school}. Use esta ligação para escolher uma nova palavra-passe. Funciona uma vez e expira em 60 minutos.',
+    reset_button: 'Escolher uma nova palavra-passe',
+    reset_admin_body: 'Um administrador de {school} enviou-lhe uma ligação para escolher uma nova palavra-passe do Dyson Nestbox. Funciona uma vez e expira em 60 minutos.',
+    test_subject: 'E-mail de teste do Dyson Nestbox',
+    test_body: 'Este é um e-mail de teste do Dyson Nestbox em {school}. Se o consegue ler, o e-mail funciona.',
+    link_fallback: 'Se o botão não funcionar, copie este endereço para o seu navegador:',
+    footer: 'Enviado pelo Dyson Nestbox para {school}. Altere as definições de e-mail na aplicação.',
+  },
+  it: {
+    hello: 'Ciao {name},',
+    invite_subject: 'Il tuo account Dyson Nestbox presso {school}',
+    invite_body: 'Sei stato invitato su Dyson Nestbox presso {school}. Usa questo link per configurare il tuo account. Funziona per 7 giorni.',
+    invite_button: 'Configura il mio account',
+    magic_subject: 'Accedi a Dyson Nestbox',
+    magic_body: 'Usa questo link per accedere. Funziona una sola volta e scade dopo 15 minuti.',
+    magic_button: 'Accedi',
+    ignore: 'Se non l’hai richiesto tu, puoi ignorare questa email.',
+    notify_subject: 'Novità su Dyson Nestbox ({school})',
+    notify_intro: 'Ecco le novità:',
+    notify_button: 'Apri Dyson Nestbox',
+    n_work: '{pupil} ha un nuovo lavoro nel suo nido.',
+    n_message: 'Nuovo messaggio da {from}.',
+    n_thread_added: '{from} ti ha aggiunto a una conversazione con un genitore.',
+    n_shared_work: '{from} ha condiviso un lavoro con te.',
+    urgent_subject: 'Messaggio urgente da un genitore ({school})',
+    urgent_body: '{from} ha inviato un messaggio urgente su {pupil}. Leggilo appena possibile.',
+    urgent_button: 'Leggi il messaggio',
+    n_announcement: 'Nuovo avviso: {title}',
+    n_problem_report: '{name} ha segnalato un problema. Vedi Amministrazione → Stato.',
+    n_task_nudge: 'Promemoria: {pupil} non ha ancora consegnato “{task}”.',
+    weekly_subject: 'Questa settimana a {school}',
+    weekly_intro: 'Ecco cosa è successo questa settimana su Dyson Nestbox.',
+    weekly_child: '{name}: {work} nuovi lavori, {feedback} commenti dell’insegnante, {steps} prossimi passi.',
+    weekly_best: 'Il lavoro migliore della settimana di {name}: “{title}”.',
+    weekly_untitled: 'un lavoro',
+    weekly_best_alt: 'Il lavoro migliore della settimana di {name}',
+    weekly_picture_note: 'Hai scelto di ricevere un’immagine via email. Puoi disattivarlo in Impostazioni → Aggiornamenti via email.',
+    n_event: 'Nuovo nel calendario: {title} ({date})',
+    n_event_changed: 'Modifica nel calendario: {title} ({date})',
+    n_event_cancelled: 'Annullato: {title} ({date})',
+    n_event_reminder: 'Domani: {title} ({date})',
+    n_meetings_open: '{from} ha aperto degli orari per i colloqui con i genitori il {date}. Prenota un orario nel calendario.',
+    n_meeting_booked: '{from} ha prenotato un colloquio su {pupil} il {date}.',
+    n_meeting_cancelled: 'Il colloquio del {date} è stato annullato ({from}).',
+    n_meeting_reminder: 'Domani: il tuo colloquio con {from} il {date}.',
+    n_returned: 'Un lavoro è stato restituito a {pupil} per migliorarlo.',
+    pack_subject: 'L’Hatch pack di {pupil} è pronto',
+    pack_body: 'L’anno scolastico è finito. I lavori di {pupil} su Dyson Nestbox sono pronti da scaricare come Hatch pack. Si apre in qualsiasi browser, anche senza internet.',
+    pack_deadline: 'Scaricalo prima del {date}. Dopo questa data, i lavori di {pupil} vengono cancellati definitivamente da Dyson Nestbox.',
+    pack_button: 'Scarica l’Hatch pack',
+    reminder_subject: 'Promemoria: scarica l’Hatch pack di {pupil}',
+    concern_subject: 'È stata segnalata una preoccupazione su Dyson Nestbox',
+    concern_body: 'Un membro della comunità scolastica ha segnalato una preoccupazione. Accedi per leggerla.',
+    reset_subject: 'Reimposta la password di Dyson Nestbox',
+    reset_body: 'Qualcuno ha chiesto di reimpostare la password del tuo account Dyson Nestbox presso {school}. Usa questo link per scegliere una nuova password. Funziona una sola volta e scade dopo 60 minuti.',
+    reset_button: 'Scegli una nuova password',
+    reset_admin_body: 'Un amministratore di {school} ti ha inviato un link per scegliere una nuova password di Dyson Nestbox. Funziona una sola volta e scade dopo 60 minuti.',
+    test_subject: 'Email di prova di Dyson Nestbox',
+    test_body: 'Questa è un’email di prova di Dyson Nestbox presso {school}. Se riesci a leggerla, l’email funziona.',
+    link_fallback: 'Se il pulsante non funziona, copia questo indirizzo nel tuo browser:',
+    footer: 'Inviata da Dyson Nestbox per {school}. Puoi cambiare le impostazioni delle email nell’app.',
+  },
 };
 
 export function tr(lang, key, vars = {}) {
@@ -201,7 +345,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 // Build a simple, accessible email that also looks right in Outlook and Gmail:
 // table layout, inline styles, a real link under the button, and a plain-text part.
 // lines = paragraphs; button = {label, url}
-export function compose({ lang, school, name, subject, lines, button }) {
+export function compose({ lang, school, name, subject, lines, button, image }) {
   const hello = name ? tr(lang, 'hello', { name }) : '';
   const footer = tr(lang, 'footer', { school });
   const text = [hello, '', ...lines.flatMap((l) => [l, '']), button ? `${button.label}:\n${button.url}` : '', '', '—', footer].join('\n');
@@ -214,6 +358,7 @@ export function compose({ lang, school, name, subject, lines, button }) {
 <tr><td style="padding:0 4px 14px;font-size:15px;color:#6B5B4E"><strong style="color:#5C3219;font-size:17px">Dyson Nestbox</strong>&nbsp;·&nbsp;${esc(school || '')}</td></tr>
 <tr><td style="background:#FFFFFF;border:1px solid #E6DED3;border-top:4px solid #7E4828;border-radius:8px;padding:28px 28px 16px;font-size:16px;line-height:1.55">
 ${hello ? p(hello) : ''}${lines.map((l) => p(l)).join('')}
+${image ? `<p style="margin:0 0 14px"><img src="cid:${esc(image.cid)}" alt="${esc(image.alt || '')}" width="480" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #E6DED3"></p>${image.note ? p(image.note, 'font-size:13px;color:#6B5B4E') : ''}` : ''}
 ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 18px"><tr><td style="background:#7E4828;border-radius:6px"><a href="${esc(button.url)}" style="display:inline-block;padding:12px 22px;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px">${esc(button.label)}</a></td></tr></table>
 ${p(tr(lang, 'link_fallback'), 'font-size:13px;color:#6B5B4E')}<p style="margin:0 0 14px;font-size:13px;word-break:break-all"><a href="${esc(button.url)}" style="color:#5C3219">${esc(button.url)}</a></p>` : ''}
 </td></tr>
@@ -227,18 +372,23 @@ function encodeHeader(s) {
 }
 function addressOnly(a) { const m = /<([^>]+)>/.exec(a); return m ? m[1] : a; }
 
-export function buildMime({ from, to, subject, text, html }) {
+export function buildMime({ from, to, subject, text, html, images = [] }) {
   const boundary = 'nb' + crypto.randomBytes(12).toString('hex');
+  const related = 'nr' + crypto.randomBytes(12).toString('hex');
   const domain = addressOnly(from).split('@')[1] || 'localhost';
   const fromHeader = /</.test(from) ? from.replace(/^(.*?)\s*</, (m, n) => `${encodeHeader(n.trim())} <`) : from;
   const b64 = (s) => Buffer.from(s).toString('base64').replace(/.{76}/g, '$&\r\n');
   return [
     `From: ${fromHeader}`, `To: ${to}`, `Subject: ${encodeHeader(subject)}`, `Date: ${new Date().toUTCString()}`,
     `Message-ID: <${crypto.randomBytes(16).toString('hex')}@${domain}>`, 'MIME-Version: 1.0', 'Auto-Submitted: auto-generated',
+    ...(images.length ? [`Content-Type: multipart/related; boundary="${related}"`, '', `--${related}`] : []),
     `Content-Type: multipart/alternative; boundary="${boundary}"`, '',
     `--${boundary}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(text),
     `--${boundary}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(html),
     `--${boundary}--`, '',
+    // 1.9.0: pictures shown inside the email (the weekly summary, when a family chose it)
+    ...images.flatMap((im) => [`--${related}`, `Content-Type: ${im.mime}`, 'Content-Transfer-Encoding: base64', `Content-ID: <${im.cid}>`, `Content-Disposition: inline; filename="${im.cid}.${im.mime.split('/')[1]}"`, '', b64(im.data)]),
+    ...(images.length ? [`--${related}--`, ''] : []),
   ].join('\r\n');
 }
 
@@ -315,10 +465,10 @@ export class Mailer {
     this.outbox = path.join(cfg.dataDir, 'outbox');
     this.sent = []; // last few messages, for tests and the admin "email check" page
   }
-  async send({ to, subject, text, html }) {
+  async send({ to, subject, text, html, images }) {
     const from = this.cfg.smtp?.from || this.cfg.mailFrom;
-    const mime = buildMime({ from, to, subject, text, html });
-    const entry = { to, subject, text, at: new Date().toISOString(), status: 'sending' };
+    const mime = buildMime({ from, to, subject, text, html, images });
+    const entry = { to, subject, text, images: (images || []).map((im) => im.cid), at: new Date().toISOString(), status: 'sending' };
     this.sent.push(entry);
     if (this.sent.length > 50) this.sent.shift();
     if (!this.cfg.smtp) {

@@ -156,6 +156,20 @@ The video's full-screen button hands the video to the app (`onShowCustomView`), 
 - **Printable journal:** `NestboxApp.printPage(path, title)` loads the journal in a hidden WebView with the same sign-in and hands it to Android's print service, which can also **save as PDF**. Older apps show the journal and suggest printing from a computer.
 - All three are only answered for pages of the school that is open, like the rest of the bridge. The noise meter in the classroom toolkit uses the microphone permission the app already has (it only measures loudness), and the toolkit's full screen uses the same full-screen view as videos.
 
+## Testing inside the real app (1.9.0)
+
+The website has a built-in **device check** (`#/device-check`, also linked from *Report a problem*). It tests what the app's WebView must do – the screen-height unit, pop-ups, drawing, voice recording (`?mic=1`), uploads, the calendar bridge, storage and offline saving – and sets `window.__deviceCheck = { done, ok, results }`.
+
+An instrumented test (`app/src/androidTest/.../InAppCheckTest.kt`) opens the real app against a server, starts the demo, opens the device check and fails if anything fails. To run it on an emulator or a phone with USB debugging:
+
+```sh
+cd android
+./test-in-emulator.sh                       # starts a local demo server on port 8099 (uses ../server)
+./test-in-emulator.sh https://school.example  # or test against a server that has the demo on
+```
+
+For a phone on USB the script runs `adb reverse` so the phone can reach the local server. Debug builds allow plain http only to `10.0.2.2` and `localhost` (`src/debug/res/xml/network_security_config.xml`); release builds stay https-only. `release.sh` offers the check when a device is connected, and the Forgejo workflow has an optional `in-app-check` job (set the repository variable `RUN_EMULATOR=true`).
+
 ## Not yet in the app
 
 - **Instant push** (UnifiedPush), for families who want notifications within seconds rather than about 30 minutes.

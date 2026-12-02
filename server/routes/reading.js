@@ -6,7 +6,7 @@
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireClass, accessibleClass, pupilClassIds, requirePupilAccess, pupilName, isStaff, fullName } from '../perms.js';
 
-const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'other'];
+const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it', 'other'];
 const MAX_ATTEMPTS = 10;
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
 export const wordsOf = (text) => String(text || '').split(/\s+/).filter(Boolean);

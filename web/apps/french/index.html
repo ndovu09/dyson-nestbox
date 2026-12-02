@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bonjour, Pip ! – le français en images</title>
+<!--
+  "Bonjour, Pip !" – French words in pictures for children aged 5–12 (Dyson Nestbox 1.10.0).
+  Three ways to practise the same words, chosen from what works in well-known free tools:
+    👂 Écoute et touche  – hear a word, tap the picture (immersion, like GCompris's vocabulary games)
+    🃏 Cartes            – picture cards with spaced repetition (Leitner boxes, like Anki), a few minutes a day
+    ⌨️ Pluie de mots     – type the word before the picture lands, with accent keys (like Tux Typing)
+  The words are spoken by the device's own French voice: nothing is sent to another site.
+  Inside Nestbox, progress is saved to the pupil's account and teachers see it in the class mark book.
+  Outside Nestbox it keeps progress in this browser only.
+  SPDX-License-Identifier: EUPL-1.2
+-->
+<style>
+:root{--sky:#e8f1ff;--ink:#16202c;--soft:#4f5d6b;--blue:#1e4fd6;--red:#e2242f;--green:#1f7a3d;--gold:#f2b705;--card:#fff;--line:#d3ddea;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--sky);color:var(--ink);font:18px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:'OpenDyslexic';src:url('/fonts/OpenDyslexic-Regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Comic Relief';src:url('/fonts/ComicRelief-Regular.ttf') format('truetype');font-display:swap}
+body.dys{font-family:'OpenDyslexic','Comic Relief',Verdana,sans-serif;letter-spacing:.03em;word-spacing:.12em}
+h1,h2{margin:0 0 .3em;line-height:1.1}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:clamp(22px,3.6vw,30px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:52px;padding:10px 18px;background:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.15);font-weight:700}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.primary{background:var(--blue);color:#fff}.ok{background:var(--green);color:#fff}.no{background:var(--red);color:#fff}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--blue);color:#fff}
+.top b{font-size:20px}.top button{min-height:42px;background:#fff;color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 40px}
+.muted{color:var(--soft)}.small{font-size:15px}.center{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.topic{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;min-height:120px}
+.topic .e{font-size:44px;line-height:1}.topic small{font-weight:400;color:var(--soft)}
+.bar{height:8px;border-radius:4px;background:#e4e9f1;overflow:hidden;width:100%}.bar i{display:block;height:100%;background:var(--green)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:16px;min-height:110px}
+.mode .e{font-size:34px}.mode small{font-weight:400;color:var(--soft)}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.pic{display:flex;align-items:center;justify-content:center;font-size:clamp(70px,16vw,120px);line-height:1;min-height:140px}
+.pic .num{font-size:clamp(70px,16vw,120px);font-weight:800;color:var(--blue)}
+.pic .sw{width:1.1em;height:1.1em;border-radius:22%;border:4px solid #00000022;display:inline-block}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.choices button{min-height:130px;font-size:60px;display:flex;align-items:center;justify-content:center}
+.choices button .num{font-size:60px;font-weight:800;color:var(--blue)}
+.choices button .sw{width:70px;height:70px;border-radius:16px;border:4px solid #00000022;display:inline-block}
+.choices button.right{outline:6px solid var(--green)}.choices button.wrong{outline:6px solid var(--red);opacity:.6}
+.word{font-size:clamp(30px,6vw,46px);font-weight:800;text-align:center;margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row.c{justify-content:center}.row.sb{justify-content:space-between}
+.say{font-size:22px}
+.fb{min-height:1.6em;text-align:center;font-weight:700;font-size:22px}
+.fb.good{color:var(--green)}.fb.bad{color:var(--red)}.fb.near{color:#a86a00}
+.sky{position:relative;height:min(46vh,360px);background:linear-gradient(#cfe3ff,#f2f8ff);border-radius:20px;overflow:hidden;border:3px solid var(--line)}
+.drop{position:absolute;left:50%;transform:translateX(-50%);font-size:76px;line-height:1;text-align:center}
+.drop .num{font-size:70px;font-weight:800;color:var(--blue)}.drop .sw{width:70px;height:70px;border-radius:16px;border:4px solid #00000022;display:inline-block}
+.ground{position:absolute;bottom:0;left:0;right:0;height:16px;background:#7fbf4d}
+.hint{position:absolute;top:8px;left:12px;font-size:22px;font-weight:700;color:var(--soft)}
+.type{display:flex;gap:8px;margin-top:10px}.type input{flex:1;font-size:24px;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:#fff}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.keys button{min-height:46px;min-width:46px;padding:4px 10px;font-size:22px}
+.stars{font-size:34px;text-align:center}
+.notice{background:#fff7d6;border-radius:14px;padding:10px 14px;margin:10px 0}
+@media (prefers-reduced-motion:reduce){.drop{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><b>🐦 Bonjour, Pip !</b><span class="row"><button id="home" type="button" hidden>🏠</button><button id="finish" type="button">🐔 Nestbox</button></span></div>
+<main class="wrap" id="main" aria-live="polite"></main>
+<script src="/js/nestbox-bridge.js"></script>
+<script>
+"use strict";
+// ---- Words ------------------------------------------------------------------------------------
+// [article, word, picture, alternative spellings]. Pictures are emoji, a number or a colour swatch.
+const TOPICS = [
+  { id: "animaux", name: "Les animaux", e: "🐱", words: [["le","chat","🐱"],["le","chien","🐶"],["le","lapin","🐰"],["la","souris","🐭"],["le","cheval","🐴"],["la","vache","🐮"],["le","cochon","🐷"],["le","mouton","🐑"],["la","poule","🐔"],["le","canard","🦆"],["le","poisson","🐟"],["l'","oiseau","🐦"],["l'","éléphant","🐘"],["la","grenouille","🐸"],["le","lion","🦁"],["la","tortue","🐢"]] },
+  { id: "table", name: "À table", e: "🍎", words: [["la","pomme","🍎"],["la","banane","🍌"],["la","fraise","🍓"],["le","raisin","🍇"],["la","carotte","🥕"],["la","tomate","🍅"],["le","pain","🍞"],["le","fromage","🧀"],["le","lait","🥛"],["l'","œuf","🥚",["oeuf"]],["le","gâteau","🍰"],["la","glace","🍦"],["la","pizza","🍕"],["la","soupe","🍲"]] },
+  { id: "couleurs", name: "Les couleurs", e: "🎨", words: [["","rouge","#e53935"],["","bleu","#1e63d6"],["","vert","#2e9e44"],["","jaune","#f7d21c"],["","orange","#f5891f"],["","violet","#8e44ad"],["","rose","#f48fb1"],["","marron","#7b4a2a"],["","noir","#111111"],["","blanc","#ffffff"],["","gris","#9e9e9e"]] },
+  { id: "nombres", name: "Les nombres", e: "🔢", words: [["","un","1"],["","deux","2"],["","trois","3"],["","quatre","4"],["","cinq","5"],["","six","6"],["","sept","7"],["","huit","8"],["","neuf","9"],["","dix","10"],["","onze","11"],["","douze","12"]] },
+  { id: "ecole", name: "À l'école", e: "🎒", words: [["le","livre","📕"],["le","crayon","✏️"],["le","stylo","🖊️"],["le","cahier","📓"],["la","règle","📏"],["les","ciseaux","✂️"],["le","sac à dos","🎒"],["l'","ordinateur","💻"],["le","pinceau","🖌️"],["la","cloche","🔔"],["l'","horloge","🕰️"],["le","trombone","📎"]] },
+  { id: "corps", name: "Mon corps", e: "👂", words: [["l'","œil","👁️",["oeil"]],["le","nez","👃"],["la","bouche","👄"],["l'","oreille","👂"],["la","main","✋"],["le","pied","🦶"],["la","jambe","🦵"],["le","bras","💪"],["la","dent","🦷"],["la","langue","👅"],["le","doigt","👆"]] },
+  { id: "famille", name: "La famille", e: "👪", words: [["la","maman","👩"],["le","papa","👨"],["le","bébé","👶"],["la","fille","👧"],["le","garçon","👦"],["la","grand-mère","👵"],["le","grand-père","👴"],["la","famille","👪"]] },
+  { id: "vetements", name: "Les vêtements", e: "👕", words: [["le","tee-shirt","👕",["t-shirt"]],["le","pantalon","👖"],["la","robe","👗"],["la","chaussure","👟"],["le","chapeau","🎩"],["la","casquette","🧢"],["l'","écharpe","🧣"],["les","gants","🧤"],["les","chaussettes","🧦"],["le","manteau","🧥"],["le","short","🩳"],["les","lunettes","👓"]] },
+  { id: "meteo", name: "La météo", e: "🌦️", words: [["le","soleil","☀️"],["la","pluie","🌧️"],["la","neige","❄️"],["le","nuage","☁️"],["le","vent","🌬️"],["l'","orage","⛈️"],["l'","arc-en-ciel","🌈"],["la","lune","🌙"],["l'","étoile","⭐"],["le","parapluie","☂️"]] },
+  { id: "maison", name: "La maison", e: "🏠", words: [["la","maison","🏠"],["la","porte","🚪"],["le","lit","🛏️"],["la","chaise","🪑"],["la","clé","🔑"],["l'","ampoule","💡"],["la","douche","🚿"],["la","baignoire","🛁"],["les","toilettes","🚽"],["le","canapé","🛋️"],["la","télévision","📺"],["le","téléphone","📞"]] },
+  { id: "transports", name: "Les transports", e: "🚲", words: [["la","voiture","🚗"],["le","bus","🚌"],["le","vélo","🚲"],["le","train","🚆"],["l'","avion","✈️"],["le","bateau","⛵"],["la","moto","🏍️"],["le","camion","🚚"],["le","tracteur","🚜"],["la","fusée","🚀"],["l'","hélicoptère","🚁"],["le","taxi","🚕"]] },
+  { id: "actions", name: "J'aime…", e: "🏃", words: [["","dormir","😴"],["","manger","🍽️"],["","boire","🥤"],["","courir","🏃"],["","nager","🏊"],["","lire","📖"],["","écrire","✍️"],["","chanter","🎤"],["","danser","💃"],["","dessiner","🖍️"],["","pleurer","😢"],["","rire","😂"]] },
+];
+const WORDS = {};
+for (const tp of TOPICS) tp.words = tp.words.map(([art, w, pic, alt]) => (WORDS[w] = { id: w, art, w, pic, alt: alt || [], topic: tp.id, said: art ? (art === "l'" ? "l'" + w : art + " " + w) : w }));
+const ALL = Object.values(WORDS);
+
+// ---- Interface text (the games themselves speak French) --------------------------------------------
+const UI = {
+  pick: { en: "Choose a topic", fr: "Choisis un thème", de: "Wähle ein Thema", lb: "Wiel en Thema", pt: "Escolhe um tema", it: "Scegli un argomento" },
+  listen: { en: "Listen and tap the right picture", fr: "Écoute et touche la bonne image", de: "Hör zu und tippe auf das richtige Bild", lb: "Lauschter an tipp op dat richtegt Bild", pt: "Ouve e toca na imagem certa", it: "Ascolta e tocca l'immagine giusta" },
+  cards: { en: "Say the word, then check. Cards come back when you need them.", fr: "Dis le mot, puis vérifie. Les cartes reviennent quand il faut.", de: "Sag das Wort, dann prüfe. Die Karten kommen wieder, wenn du sie brauchst.", lb: "So d'Wuert, dann kontrolléier. D'Kaarte kommen erëm, wann s de se brauchs.", pt: "Diz a palavra e depois confirma. Os cartões voltam quando precisas.", it: "Di' la parola, poi controlla. Le carte tornano quando serve." },
+  rain: { en: "Type the word before it lands – with the accents!", fr: "Écris le mot avant qu'il tombe – avec les accents !", de: "Schreib das Wort, bevor es landet – mit den Akzenten!", lb: "Schreif d'Wuert, ier et lant – mat den Akzenter!", pt: "Escreve a palavra antes de cair – com os acentos!", it: "Scrivi la parola prima che cada – con gli accenti!" },
+  review: { en: "{n} words to review today", fr: "{n} mots à revoir aujourd'hui", de: "{n} Wörter heute wiederholen", lb: "{n} Wierder haut widderhuelen", pt: "{n} palavras para rever hoje", it: "{n} parole da ripassare oggi" },
+  known: { en: "{n} of {t} words known", fr: "{n} mots sur {t} connus", de: "{n} von {t} Wörtern gewusst", lb: "{n} vun {t} Wierder gewosst", pt: "{n} de {t} palavras conhecidas", it: "{n} parole su {t} conosciute" },
+  noVoice: { en: "This device has no French voice, so the words are shown in writing. Ask an adult to add a French voice in the device settings.", fr: "Cet appareil n'a pas de voix française : les mots sont écrits. Demande à un adulte d'ajouter une voix française dans les réglages.", de: "Dieses Gerät hat keine französische Stimme, deshalb werden die Wörter geschrieben gezeigt. Bitte einen Erwachsenen, in den Einstellungen eine französische Stimme hinzuzufügen.", lb: "Dësen Apparat huet keng franséisch Stëmm, dofir ginn d'Wierder geschriwwe gewisen. Fro en Erwuessenen, an den Astellungen eng franséisch Stëmm derbäizesetzen.", pt: "Este aparelho não tem voz francesa, por isso as palavras aparecem escritas. Pede a um adulto para juntar uma voz francesa nas definições.", it: "Questo dispositivo non ha una voce francese, quindi le parole sono scritte. Chiedi a un adulto di aggiungere una voce francese nelle impostazioni." },
+  enough: { en: "That's plenty for today. Come back tomorrow – little and often works best!", fr: "C'est assez pour aujourd'hui. Reviens demain : un peu chaque jour, c'est le mieux !", de: "Das reicht für heute. Komm morgen wieder – jeden Tag ein bisschen ist am besten!", lb: "Dat geet fir haut. Komm muer erëm – all Dag e bëssen ass am beschten!", pt: "Chega por hoje. Volta amanhã – um pouco todos os dias é o melhor!", it: "Basta per oggi. Torna domani: un po' ogni giorno è la cosa migliore!" },
+  topics: { en: "Topics", fr: "Thèmes", de: "Themen", lb: "Themen", pt: "Temas", it: "Argomenti" },
+  saved: { en: "Saved in your Nestbox.", fr: "Enregistré dans ton Nestbox.", de: "In deinem Nestbox gespeichert.", lb: "An dengem Nestbox gespäichert.", pt: "Guardado no teu Nestbox.", it: "Salvato nel tuo Nestbox." },
+  local: { en: "Your progress is kept in this browser only.", fr: "Ta progression reste seulement dans ce navigateur.", de: "Dein Fortschritt bleibt nur in diesem Browser.", lb: "Däi Fortschrëtt bleift nëmmen an dësem Browser.", pt: "O teu progresso fica só neste navegador.", it: "I tuoi progressi restano solo in questo browser." },
+};
+let LANG = (navigator.language || "en").slice(0, 2);
+const tx = (k, v = {}) => { const o = UI[k]; let s = o[LANG] || o.en; for (const [a, b] of Object.entries(v)) s = s.replace("{" + a + "}", b); return s; };
+
+// ---- Progress (Leitner boxes) ---------------------------------------------------------------------
+const KEY = "bonjourPip.v1";
+const GAP = [0, 1, 2, 4, 7, 14]; // days until a word comes back, by box
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+let nb = null, st = fresh();
+function fresh() { return { v: 1, words: {}, log: { listen: [], spell: [] }, time: {} }; }
+function clean(s) {
+  const o = fresh();
+  if (!s || typeof s !== "object") return o;
+  for (const [k, w] of Object.entries(s.words || {})) if (WORDS[k] && w && typeof w === "object") o.words[k] = { b: Math.max(0, Math.min(5, w.b | 0)), due: w.due | 0, ok: w.ok | 0, bad: w.bad | 0, last: w.last | 0 };
+  for (const m of ["listen", "spell"]) o.log[m] = (Array.isArray(s.log?.[m]) ? s.log[m] : []).slice(-100);
+  for (const [d, sec] of Object.entries(s.time || {})) if (+d > today() - 31) o.time[d] = sec | 0;
+  return o;
+}
+const W = (id) => (st.words[id] ||= { b: 0, due: 0, ok: 0, bad: 0, last: 0 });
+function mark(id, result) { // 2 right, 1 nearly, 0 wrong
+  const w = W(id), d = today();
+  if (result === 2) { w.ok++; if (w.last !== d || w.b === 0) w.b = Math.min(5, w.b + 1); w.due = d + GAP[w.b]; }
+  else if (result === 1) { w.due = d + 1; }
+  else { w.bad++; w.b = 1; w.due = d; }
+  w.last = d;
+  save();
+}
+const pct = (xs, f) => (xs.length ? Math.round((xs.filter(f).length / xs.length) * 100) : undefined);
+function summary() {
+  const ws = Object.entries(st.words);
+  const accentWords = st.log.spell.filter((x) => x.a);
+  const days = Object.entries(st.time).filter(([d]) => +d > today() - 7).reduce((s, [, v]) => s + v, 0);
+  const review = ws.filter(([, w]) => w.bad > 0 && w.b < 3).sort((a, b) => b[1].bad - a[1].bad).slice(0, 5).map(([k]) => WORDS[k].said).join(", ").slice(0, 80);
+  const out = { known: ws.filter(([, w]) => w.b >= 3).length, practised: ws.length, minutes7: Math.round(days / 60) };
+  const l = pct(st.log.listen, (x) => x === 1), s = pct(st.log.spell, (x) => x.r === 2), a = pct(accentWords, (x) => x.r === 2);
+  if (l !== undefined) out.listening = l;
+  if (s !== undefined) out.spelling = s;
+  if (a !== undefined) out.accents = a;
+  if (review) out.review = review;
+  return out;
+}
+function save() {
+  if (nb) nb.saveSoon(st, summary());
+  else try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+}
+// Time spent (only while the page is visible), for "minutes this week" and the 10-minute nudge.
+let tick = Date.now(), sessionSec = 0, nudged = false;
+setInterval(() => {
+  const now = Date.now(), s = Math.min(30, Math.round((now - tick) / 1000)); tick = now;
+  if (document.hidden || !playing) return;
+  st.time[today()] = (st.time[today()] || 0) + s; sessionSec += s;
+}, 5000);
+let playing = false;
+
+// ---- Speaking (the device's own French voice; in the Nestbox Android app, the app's voice) ---------
+const speech = (() => {
+  let syn = null, Utt = null;
+  try { if ("speechSynthesis" in window) { syn = window.speechSynthesis; Utt = window.SpeechSynthesisUtterance; } } catch (e) {}
+  try { if (!syn && window.parent !== window && window.parent.speechSynthesis) { syn = window.parent.speechSynthesis; Utt = window.parent.SpeechSynthesisUtterance; } } catch (e) {}
+  let voice = null;
+  const find = () => { try { const vs = syn.getVoices() || []; voice = vs.find((v) => /^fr[-_]FR/i.test(v.lang)) || vs.find((v) => /^fr/i.test(v.lang)) || null; } catch (e) { voice = null; } return voice; };
+  const ready = !syn ? Promise.resolve(null) : new Promise((res) => { if (find()) return res(voice); try { syn.addEventListener && syn.addEventListener("voiceschanged", () => res(find()), { once: true }); } catch (e) {} setTimeout(() => res(find()), 1500); });
+  return {
+    ready,
+    get ok() { return !!(syn && voice); },
+    say(text, rate = 0.85) {
+      if (!syn || !voice) return;
+      try { syn.cancel(); const u = new Utt(text); u.lang = voice.lang || "fr-FR"; u.voice = voice; u.rate = rate; syn.speak(u); } catch (e) {}
+    },
+  };
+})();
+
+// ---- Small helpers ------------------------------------------------------------------------------
+const $ = (sel) => document.querySelector(sel);
+const main = $("#main");
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === "class") e.className = v; else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? "" : v); }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+function picture(w) {
+  if (/^#[0-9a-f]{6}$/i.test(w.pic)) { const s = el("span", { class: "sw", role: "img", "aria-label": w.w }); s.style.background = w.pic; return s; }
+  if (/^\d+$/.test(w.pic)) return el("span", { class: "num" }, w.pic);
+  return el("span", { role: "img", "aria-label": w.w }, w.pic);
+}
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = (s) => String(s).toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim().replace(/^(le |la |les |l'|l |un |une |des )/, "");
+const bare = (s) => norm(s).replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const hasAccent = (w) => bare(w) !== norm(w);
+function pickWords(topic, n) {
+  const words = topic ? topic.words : ALL;
+  const d = today();
+  const due = shuffle(words.filter((w) => st.words[w.id] && st.words[w.id].due <= d));
+  const unseen = shuffle(words.filter((w) => !st.words[w.id]));
+  const rest = shuffle(words.filter((w) => st.words[w.id] && st.words[w.id].due > d)).sort((a, b) => st.words[a.id].b - st.words[b.id].b);
+  return [...due, ...unseen, ...rest].slice(0, n);
+}
+function feedback(box, kind, text) { box.className = "fb " + kind; box.textContent = text; }
+function enoughNote() { if (!nudged && sessionSec >= 600) { nudged = true; return el("p", { class: "notice" }, "🌳 ", tx("enough")); } return null; }
+
+// ---- Screens ------------------------------------------------------------------------------------
+function homeScreen() {
+  playing = false; $("#home").hidden = true;
+  const d = today();
+  const due = ALL.filter((w) => st.words[w.id] && st.words[w.id].due <= d).length;
+  const known = ALL.filter((w) => (st.words[w.id]?.b || 0) >= 3).length;
+  main.replaceChildren(
+    el("h1", null, "Bonjour ! 👋"),
+    el("p", { class: "muted" }, tx("known", { n: known, t: ALL.length }), due ? " · " + tx("review", { n: due }) : ""),
+    speech.ok ? null : el("p", { class: "notice" }, "🔇 ", tx("noVoice")),
+    due ? el("button", { class: "primary", type: "button", on: { click: () => modeScreen(null) } }, "🔁 ", tx("review", { n: due })) : null,
+    el("h2", { style: "margin-top:16px" }, tx("pick")),
+    el("div", { class: "grid" }, TOPICS.map((tp) => {
+      const k = tp.words.filter((w) => (st.words[w.id]?.b || 0) >= 3).length;
+      const bar = el("div", { class: "bar" }, el("i", null)); bar.firstChild.style.width = Math.round((k / tp.words.length) * 100) + "%";
+      return el("button", { class: "topic", type: "button", on: { click: () => modeScreen(tp) } }, el("span", { class: "e" }, tp.e), tp.name, el("small", null, k + " / " + tp.words.length), bar);
+    })),
+    el("p", { class: "small muted", style: "margin-top:18px" }, nb ? tx("saved") : tx("local")));
+}
+function modeScreen(topic) {
+  $("#home").hidden = false;
+  const title = topic ? topic.e + " " + topic.name : "🔁 " + tx("review", { n: ALL.filter((w) => st.words[w.id] && st.words[w.id].due <= today()).length });
+  const go = (f) => () => f(topic);
+  main.replaceChildren(el("h1", null, title),
+    el("div", { class: "modes" },
+      el("button", { class: "mode", type: "button", on: { click: go(listenGame) } }, el("span", { class: "e" }, "👂"), "Écoute et touche", el("small", null, tx("listen"))),
+      el("button", { class: "mode", type: "button", on: { click: go(cardGame) } }, el("span", { class: "e" }, "🃏"), "Les cartes", el("small", null, tx("cards"))),
+      el("button", { class: "mode", type: "button", on: { click: go(rainGame) } }, el("span", { class: "e" }, "⌨️"), "Pluie de mots", el("small", null, tx("rain")))),
+    topic ? el("div", { class: "card" }, el("div", { class: "row" }, topic.words.map((w) => el("button", { type: "button", title: w.said, on: { click: () => speech.say(w.said) } }, picture(w), " ", w.said)))) : null);
+}
+function endScreen(topic, right, total, again) {
+  playing = false; save();
+  const stars = right === total ? "⭐⭐⭐" : right >= total * 0.7 ? "⭐⭐" : right >= total * 0.4 ? "⭐" : "🌱";
+  main.replaceChildren(el("div", { class: "card center" },
+    el("div", { class: "stars" }, stars),
+    el("h2", null, right === total ? "Bravo, c'est parfait !" : right >= total * 0.7 ? "Très bien !" : "Continue, tu progresses !"),
+    el("p", { class: "word" }, right + " / " + total),
+    enoughNote(),
+    el("div", { class: "row c" }, el("button", { class: "primary", type: "button", on: { click: () => again(topic) } }, "🔄 Encore"), el("button", { type: "button", on: { click: () => modeScreen(topic) } }, "↩️"), el("button", { type: "button", on: { click: homeScreen } }, "🏠"))));
+}
+
+// 👂 Écoute et touche
+function listenGame(topic) {
+  playing = true;
+  const list = pickWords(topic, 10);
+  let i = 0, right = 0;
+  const next = () => {
+    if (i >= list.length) return endScreen(topic, right, list.length, listenGame);
+    const w = list[i];
+    const pool = (topic ? topic.words : ALL.filter((x) => x.topic === w.topic)).filter((x) => x.id !== w.id);
+    const opts = shuffle([w, ...shuffle(pool).slice(0, 3)]);
+    const fb = el("p", { class: "fb" });
+    let tried = false;
+    const play = () => speech.say(w.said);
+    main.replaceChildren(el("div", { class: "card" },
+      el("div", { class: "row sb" }, el("span", { class: "muted" }, (i + 1) + " / " + list.length), el("button", { class: "primary say", type: "button", on: { click: play } }, "🔊 Écoute")),
+      speech.ok ? null : el("p", { class: "word" }, w.said),
+      el("div", { class: "choices" }, opts.map((o) => el("button", { type: "button", "aria-label": speech.ok ? "image " + (opts.indexOf(o) + 1) : o.said, on: { click: (e) => {
+        const b = e.currentTarget;
+        if (o.id === w.id) {
+          b.classList.add("right"); feedback(fb, "good", "Bravo ! " + w.said);
+          if (!tried) { right++; mark(w.id, 2); st.log.listen.push(1); } else st.log.listen.push(0);
+          st.log.listen = st.log.listen.slice(-100); save();
+          speech.say(w.said); i++; setTimeout(next, 1300);
+        } else {
+          b.classList.add("wrong"); b.disabled = true; feedback(fb, "bad", "Écoute encore… 👂");
+          if (!tried) { tried = true; mark(w.id, 0); }
+          setTimeout(play, 400);
+        }
+      } } }, picture(o)))),
+      fb));
+    setTimeout(play, 250);
+  };
+  next();
+}
+
+// 🃏 Les cartes (spaced repetition)
+function cardGame(topic) {
+  playing = true;
+  const list = pickWords(topic, 10);
+  let i = 0, right = 0;
+  const next = () => {
+    if (i >= list.length) return endScreen(topic, right, list.length, cardGame);
+    const w = list[i];
+    const answer = el("div", { hidden: true }, el("p", { class: "word" }, w.said),
+      el("div", { class: "row c" },
+        el("button", { class: "ok", type: "button", on: { click: () => { right++; mark(w.id, 2); i++; next(); } } }, "😀 Je savais"),
+        el("button", { type: "button", on: { click: () => { mark(w.id, 1); i++; next(); } } }, "🙂 Presque"),
+        el("button", { class: "no", type: "button", on: { click: () => { mark(w.id, 0); i++; next(); } } }, "🤔 Pas encore")));
+    const show = el("button", { class: "primary say", type: "button", on: { click: () => { answer.hidden = false; show.hidden = true; speech.say(w.said); } } }, "👀 Montre-moi");
+    main.replaceChildren(el("div", { class: "card center" },
+      el("div", { class: "row sb" }, el("span", { class: "muted" }, (i + 1) + " / " + list.length), el("span", { class: "muted" }, "📦 " + (st.words[w.id]?.b || 0) + " / 5")),
+      el("div", { class: "pic" }, picture(w)),
+      el("p", { class: "muted" }, "Comment ça s'appelle en français ? Dis-le à voix haute !"),
+      show, answer));
+  };
+  next();
+}
+
+// ⌨️ Pluie de mots (typing with accents)
+const ACCENTS = ["é", "è", "ê", "ë", "à", "â", "ç", "î", "ï", "ô", "ù", "û", "œ"];
+function rainGame(topic) {
+  playing = true;
+  const list = pickWords(topic, 10);
+  let i = 0, right = 0, speed = 13;
+  let raf = 0;
+  const next = () => {
+    cancelAnimationFrame(raf);
+    if (i >= list.length) return endScreen(topic, right, list.length, rainGame);
+    const w = list[i];
+    const drop = el("div", { class: "drop" }, picture(w));
+    const sky = el("div", { class: "sky" }, el("span", { class: "hint" }, w.art ? (w.art === "l'" ? "l'…" : w.art + " …") : "…"), drop, el("div", { class: "ground" }));
+    const input = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", lang: "fr", "aria-label": "Écris le mot en français", placeholder: "Écris en français…" });
+    const fb = el("p", { class: "fb" });
+    let done = false;
+    const finish = (result, msg, kind) => {
+      if (done) return; done = true; cancelAnimationFrame(raf);
+      mark(w.id, result);
+      st.log.spell.push({ r: result, a: hasAccent(w.w) }); st.log.spell = st.log.spell.slice(-100); save();
+      if (result === 2) { right++; speed = Math.max(6, speed - 0.6); }
+      feedback(fb, kind, msg); speech.say(w.said);
+      input.disabled = true;
+      setTimeout(() => { i++; next(); }, result === 2 ? 1300 : 2600);
+    };
+    const check = () => {
+      const v = input.value;
+      if (!norm(v)) return;
+      const ok = [w.w, ...w.alt].map(norm);
+      if (ok.includes(norm(v)) && norm(v) === norm(w.w)) finish(2, "Bravo ! " + w.said + " ✅", "good");
+      else if (ok.includes(norm(v))) finish(hasAccent(w.w) ? 1 : 2, (hasAccent(w.w) ? "Presque ! On écrit : " : "Bravo ! ") + w.said, hasAccent(w.w) ? "near" : "good");
+      else if (bare(v) === bare(w.w)) finish(1, "Attention aux accents : " + w.said + " ✍️", "near");
+      else finish(0, "C'était : " + w.said, "bad");
+    };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+    const keys = el("div", { class: "keys" }, ACCENTS.map((c) => el("button", { type: "button", on: { mousedown: (e) => e.preventDefault(), click: () => {
+      const s = input.selectionStart ?? input.value.length, en = input.selectionEnd ?? s;
+      input.value = input.value.slice(0, s) + c + input.value.slice(en); input.focus(); input.setSelectionRange(s + 1, s + 1);
+    } } }, c)));
+    main.replaceChildren(el("div", { class: "card" },
+      el("div", { class: "row sb" }, el("span", { class: "muted" }, (i + 1) + " / " + list.length), el("button", { type: "button", on: { click: () => speech.say(w.said) } }, "🔊")),
+      sky, el("div", { class: "type" }, input, el("button", { class: "primary", type: "button", on: { click: check } }, "✔️")), keys, fb));
+    input.focus();
+    const t0 = performance.now(), fall = speed * 1000;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / fall);
+      const h = sky.clientHeight - 16 - drop.offsetHeight;
+      drop.style.top = (reduce ? Math.round(p * 4) / 4 : p) * h + "px";
+      if (p >= 1) return finish(0, "Trop tard ! C'était : " + w.said, "bad");
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  next();
+}
+
+// ---- Start ----------------------------------------------------------------------------------------
+$("#home").addEventListener("click", homeScreen);
+$("#finish").addEventListener("click", () => { save(); if (nb) nb.finish(); else location.href = "/#/"; });
+(async function start() {
+  // The pupil's dyslexia-font setting (from Nestbox, which shows this app in a frame)
+  try { if (window.parent.document.body.classList.contains("dysfont")) document.body.classList.add("dys"); } catch (e) {}
+  try { nb = window.Nestbox ? await Nestbox.connect("french") : null; } catch (e) { nb = null; }
+  if (nb && nb.pupil) { LANG = nb.lang || LANG; st = clean(await nb.load()); }
+  else { nb = null; try { st = clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { st = fresh(); } }
+  await speech.ready;
+  homeScreen();
+  window.__bonjourPip = { words: ALL.length, summary }; // for tests
+})();
+</script>
+</body>
+</html>

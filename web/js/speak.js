@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, LANGS } from './core.js';
 
-const LOCALE = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', lb: 'lb-LU', pt: 'pt-PT' };
+const LOCALE = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', lb: 'lb-LU', pt: 'pt-PT', it: 'it-IT' };
 const supported = () => typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 let voicesReady = null;
 function voices() {

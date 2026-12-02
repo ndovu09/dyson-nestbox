@@ -37,7 +37,7 @@ export function passwordProblem(pw) {
 }
 
 // AES-256-GCM for secrets at rest (roster API keys, TOTP secrets) and backups.
-function subKey(master, purpose) {
+export function subKey(master, purpose) {
   return Buffer.from(crypto.hkdfSync('sha256', master, Buffer.alloc(0), Buffer.from('nestbox:' + purpose), 32));
 }
 export function encrypt(master, purpose, plain) {

@@ -6,7 +6,7 @@ import { fail } from '../http.js';
 import { requireUser, childIds, canSeePupil, isStaff } from '../perms.js';
 import { liveBookHtml } from '../lifecycle.js';
 
-const LANG_OK = ['en', 'fr', 'de', 'lb'];
+const LANG_OK = ['en', 'fr', 'de', 'lb', 'pt', 'it'];
 const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
 
 export function register(r, app) {

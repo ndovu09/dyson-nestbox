@@ -1,7 +1,7 @@
 // Public screens: sign in, pupil class code and picture password, home code,
 // email links, invitations, first-run setup, demo and "What Dyson Nestbox stores".
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, LANGS, setLang, query } from '../core.js';
+import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, UI_LANGS, setLang, query } from '../core.js';
 import { guideLink } from './guide.js';
 import { androidCard } from './android.js';
 
@@ -54,7 +54,7 @@ function transparencyStrip(info) {
 
 function langPicker() {
   return h('div', { class: 'lang-row', role: 'group', 'aria-label': t('Language') },
-    Object.entries(LANGS).map(([code, name]) => h('button', {
+    Object.entries(UI_LANGS).map(([code, name]) => h('button', {
       class: 'chip' + (state.lang === code ? ' on' : ''), lang: code, type: 'button',
       onclick: async () => { await setLang(code); if (state.me) await api('PUT', '/api/me', { lang: code }).catch(() => {}); go(location.hash.slice(1) || '/'); },
     }, name)));
@@ -212,7 +212,7 @@ export async function invite(main, { token }) {
   if (info.lang && info.lang !== state.lang) await setLang(info.lang);
   const pw = h('input', { type: 'password', name: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
   const pw2 = h('input', { type: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
-  const lang = h('select', { name: 'lang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
+  const lang = h('select', { name: 'lang' }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
   const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Create my account'));
   const f = h('form', { class: 'card stack narrow' },
     h('h1', null, t('Welcome, {name}!', { name: info.firstName })),
@@ -245,7 +245,7 @@ export async function setup(main) {
     field(t('Last name'), h('input', { name: 'lastName', autocomplete: 'family-name' })),
     field(t('Email'), h('input', { name: 'email', type: 'email', required: true, autocomplete: 'email' })),
     field(t('Password'), h('input', { name: 'password', type: 'password', minlength: 10, required: true, autocomplete: 'new-password' }), t('At least 10 characters.')),
-    field(t('Language'), h('select', { name: 'lang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)))),
+    field(t('Language'), h('select', { name: 'lang' }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)))),
     btn);
   f.addEventListener('submit', busy(btn, async () => {
     await post('/api/setup', formData(f));
@@ -377,6 +377,9 @@ const STORE_TEXT = () => ({
   class_story: t('Class story'), class_story_why: t('So families can see class life. Only children whose families agreed can be shown; if a family changes its mind, the photos are hidden.'),
   family_comments: t('Family hearts and comments'), family_comments_why: t('So families can encourage their own child. A teacher reads each comment before the child sees it; other families never see it.'),
   calendar: t('Calendar'), calendar_why: t('So families know what is happening, can reply, help out and book parent meetings.'), calendar_kept: t('Deleted 60 days after the event (meetings: 30 days)'),
+  comment_bank: t('Comment bank'), comment_bank_why: t('So teachers can use their own feedback comments again. Each teacher decides whether colleagues may use a comment too.'), comment_bank_kept: t('Deleted with the teacher’s account'),
+  seen_by: t('“Seen by” on news'), seen_by_why: t('So teachers know how many families have read a news item. Teachers see only a number, never names.'),
+  problem_reports: t('Problem reports'), problem_reports_why: t('So the school can fix what goes wrong. Only the school’s admins read them; nothing is sent to anyone else.'), problem_reports_kept: t('Deleted 90 days after the problem is solved, and after 12 months at the latest'),
   calendar_feed: t('Calendar link for a phone'), calendar_feed_why: t('So a phone’s calendar can show school events. Nothing else can be read with it.'), calendar_feed_kept: t('Until the link is stopped, or 180 days unused'),
   audit: t('Activity log'), audit_why: t('So the school can check who changed what (GDPR accountability).'),
   server_logs: t('Server logs'), logs_why: t('To keep the service secure.'),

@@ -20,7 +20,7 @@ Dyson Nestbox is meant to be fully open about what it does with children's data.
 - No artificial intelligence. Nothing is marked or scored automatically from children's work or voices. Reading-aloud recordings are listened to by a teacher.
 - No speech recognition. "Read it to me" uses the voices built into the device, so the text never leaves the tablet.
 - No data is sold or shared. Emails never contain pupils' work, only a link to sign in.
-- Pupils cannot message each other or see other pupils' work.
+- Pupils cannot message each other. They only see a classmate's work when a teacher puts it on the class wall and that child's family allowed it (1.9.0); comments there are read by a teacher first.
 
 ## Pip’s video guides
 
@@ -40,7 +40,7 @@ The sign-in page has a small **♥ Support this project** link and the admin ove
 
 ## Where the data lives
 
-All data stays on the school's own server: a database file and a folder of uploaded files. Nothing is copied to the developers or to any cloud service. The only exceptions are listed on the *What Dyson Nestbox stores* page (for example, the Luxembourgish practice app plays native-speaker recordings from lod.lu, a Luxembourg State website).
+All data stays on the school's own server: a database file and a folder of uploaded files. Since 1.9.0 uploaded files are encrypted on disk (AES-256-GCM, with a key made from the server's secret key), and the nightly backups of the database and the files are encrypted too. **Admin → Health** shows whether every file is encrypted and when the last backup and restore test were. Nothing is copied to the developers or to any cloud service. The only exceptions are listed on the *What Dyson Nestbox stores* page (for example, the Luxembourgish practice app plays native-speaker recordings from lod.lu, a Luxembourg State website).
 
 ## Who can see what
 
@@ -56,6 +56,11 @@ All data stays on the school's own server: a database file and a folder of uploa
 | Other families in the class (1.8.0) | Class story photos only of children whose families allowed it; hidden at once if a family changes its mind. Never another child's work, hearts, comments, replies or meeting times. |
 | The child's family (1.8.0) | Their hearts and comments on the child's own work; a teacher reads each comment before the child sees it. |
 | Whoever has a private calendar link (1.8.0) | The events and booked meetings of that one person, nothing else. Only a hash of the link is stored; its owner can stop it. |
+| Classmates (1.9.0) | Work a teacher put on the class wall, only if that child's family allowed *other families may see*; not the teacher's feedback, the child's self-rating or the family's hearts. Their own kind comments after a teacher approved them. |
+| Staff, for news (1.9.0) | How many families have opened a news item ("seen by 12 of 20 families"), never which ones. |
+| School admins, for problem reports (1.9.0) | What the person wrote and the technical details shown to them before sending (version, page, screen size, browser, language, recent error messages). Nothing is sent outside the school's server. |
+| A family's mailbox (1.9.0) | The Friday summary: numbers, the title of the best work, and a picture of it only if that family turned this on in Settings (a picture in an email leaves Dyson Nestbox). Families can turn the summary off. |
+| The Dyson Nestbox developers (1.10.0) | Only what a person chooses to send with **💡 Ideas and feedback**: it opens their own email program with their message and technical details they can read first (versions, page without numbers, screen, browser, language, recent error messages). Nothing is sent automatically, and pupils do not have the link. The school can change or hide the address (`FEEDBACK_EMAIL`). |
 | The noise meter (1.8.0) | Nothing: it only measures loudness in the browser; no sound is recorded or sent. |
 
 ## At the end of the year

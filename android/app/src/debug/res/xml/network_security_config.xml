@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only (used by the emulator test, android/test-in-emulator.sh): also allow a test server
+     on the computer running the emulator (10.0.2.2) without HTTPS. Release builds use src/main: HTTPS only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+    <debug-overrides>
+        <trust-anchors><certificates src="user" /><certificates src="system" /></trust-anchors>
+    </debug-overrides>
+</network-security-config>

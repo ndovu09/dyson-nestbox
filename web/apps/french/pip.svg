@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="520" height="600">
+  <!-- feet -->
+  <g stroke="#E08A1E" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M115 262 L110 288 M110 288 L96 294 M110 288 L120 296"/>
+    <path d="M155 262 L160 288 M160 288 L148 296 M160 288 L174 294"/>
+  </g>
+  <!-- body -->
+  <ellipse cx="135" cy="200" rx="92" ry="74" fill="#A9774B"/>
+  <ellipse cx="150" cy="222" rx="58" ry="46" fill="#F3E1C2"/>
+  <!-- speckles -->
+  <g fill="#6E4527">
+    <ellipse cx="80" cy="180" rx="5" ry="3"/><ellipse cx="68" cy="215" rx="5" ry="3"/><ellipse cx="96" cy="245" rx="5" ry="3"/>
+    <ellipse cx="200" cy="176" rx="4" ry="3"/><ellipse cx="214" cy="205" rx="4" ry="3"/>
+  </g>
+  <g fill="#C9A77C"><circle cx="138" cy="225" r="3.5"/><circle cx="160" cy="240" r="3.5"/><circle cx="170" cy="215" r="3.5"/><circle cx="146" cy="252" r="3.5"/></g>
+  <!-- tail -->
+  <path d="M46 190 L18 176 L30 200 L14 210 L48 214 Z" fill="#7A4D2B"/>
+  <path d="M92 196 C 60 150, 70 120, 110 130 C 140 140, 150 180, 130 205 Z" fill="#8A5A34"/><path d="M95 185 C 80 160, 88 140, 108 146" stroke="#5C3219" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- head -->
+  <circle cx="165" cy="118" r="44" fill="#A9774B"/>
+  <path d="M130 136 C 140 160, 190 162, 200 136 C 190 146, 142 148, 130 136 Z" fill="#F3E1C2"/>
+  <path d="M150 92 C 165 82, 186 86, 198 104" stroke="#3B2414" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M138 140 C 160 128, 186 130, 200 122" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>
+  <!-- top-knot plume -->
+  <path d="M168 76 C 166 50, 182 34, 200 36 C 186 42, 178 56, 176 76 Z" fill="#3B2414"/>
+  <circle cx="200" cy="37" r="7" fill="#3B2414"/>
+  <!-- eye -->
+  <circle cx="180" cy="112" r="10" fill="#fff"/><circle cx="183" cy="112" r="6" fill="#1D120A"/><circle cx="185" cy="109" r="2" fill="#fff"/>
+  <!-- cheek -->
+  <ellipse cx="172" cy="132" rx="8" ry="5" fill="#E98A7A" opacity=".55"/>
+  <path d="M196 118 L222 124 L196 128 Z" fill="#F4A300"/><path d="M196 130 L216 136 L196 136 Z" fill="#D98C00"/>
+</svg>

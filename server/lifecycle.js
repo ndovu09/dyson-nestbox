@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';
+import { backupFiles } from './backup.js';
 import { ZipWriter } from './zip.js';
 import { now, addDays } from './db.js';
 import { randomToken, sha256, encrypt, decrypt } from './security.js';
@@ -20,6 +21,8 @@ const VIEWER_TEXT = {
   fr: { title: 'Mon nid', work: 'Travaux', feedback: 'Commentaires', quizzes: 'Quiz', score: 'Score', task: 'Consigne', made: 'Créé avec Dyson Nestbox', note: 'Ce pack appartient à votre famille. Rien n’est en ligne : vous pouvez le garder en sécurité sur votre ordinateur.', none: 'Rien pour l’instant.', spelling: 'Orthographe', best: 'Meilleur test', games: 'Jeux joués', practice: 'Entraînement', updated: 'Dernier entraînement', times: 'Tables de multiplication', speed: 'Meilleure vitesse (bonnes réponses par minute)', known: 'Calculs bien connus', tricky: 'Encore difficiles', goals: 'Objectifs d’apprentissage', proud: 'J’en suis fier', marks: 'Annotations de l’enseignant', reading: 'Lecture à voix haute', wpm: 'mots lus correctement par minute', book: 'Livre de l’année – à ouvrir puis imprimer ou enregistrer en PDF', proudest: 'Mes travaux préférés', allwork: 'Tous mes travaux', listen: 'Enregistrement dans le dossier media', year: 'Année scolaire', levels: ['Pas encore', 'En progrès', 'Atteint', 'Dépassé'], ican: 'Je sais', reflect: ['Pas encore', 'Presque', 'Oui, je sais'], nextStep: 'Prochaine étape', family: 'De ma famille', hearts: 'cœurs de ma famille', recorded: 'Enregistrement – à écouter dans Dyson Nestbox', range: 'Travaux du {from} au {to}' },
   de: { title: 'Mein Nest', work: 'Arbeiten', feedback: 'Rückmeldungen', quizzes: 'Quiz', score: 'Punkte', task: 'Aufgabe', made: 'Erstellt mit Dyson Nestbox', note: 'Dieses Paket gehört Ihrer Familie. Nichts davon ist online – Sie können es sicher auf Ihrem Computer aufbewahren.', none: 'Noch nichts hier.', spelling: 'Rechtschreibung', best: 'Bester Test', games: 'Gespielte Spiele', practice: 'Üben', updated: 'Zuletzt geübt', times: 'Einmaleins', speed: 'Beste Geschwindigkeit (richtige Antworten pro Minute)', known: 'Gut gekonnte Aufgaben', tricky: 'Noch schwierig', goals: 'Lernziele', proud: 'Darauf bin ich stolz', marks: 'Anmerkungen der Lehrkraft', reading: 'Vorlesen', wpm: 'richtig gelesene Wörter pro Minute', book: 'Jahresbuch – öffnen und drucken oder als PDF speichern', proudest: 'Meine liebsten Arbeiten', allwork: 'Alle meine Arbeiten', listen: 'Aufnahme im Ordner media', year: 'Schuljahr', levels: ['Noch nicht', 'Auf dem Weg', 'Erreicht', 'Übertroffen'], ican: 'Ich kann', reflect: ['Noch nicht', 'Fast', 'Ja, ich kann es'], nextStep: 'Nächster Schritt', family: 'Von meiner Familie', hearts: 'Herzen von meiner Familie', recorded: 'Aufnahme – in Dyson Nestbox anhören', range: 'Arbeiten vom {from} bis {to}' },
   lb: { title: 'Mäin Nascht', work: 'Aarbechten', feedback: 'Feedback', quizzes: 'Quizzen', score: 'Punkten', task: 'Aufgab', made: 'Gemaach mat Dyson Nestbox', note: 'Dëse Pak gehéiert Ärer Famill. Näischt dovun ass online – Dir kënnt en sécher op Ärem Computer halen.', none: 'Nach näischt hei.', spelling: 'Rechtschreiwung', best: 'Beschten Test', games: 'Gespillt Spiller', practice: 'Üben', updated: 'Fir d’lescht geüübt', times: 'Eemol-Eens', speed: 'Bescht Vitess (richteg Äntwerten an der Minutt)', known: 'Gutt gekonnt Rechnungen', tricky: 'Nach schwiereg', goals: 'Léierziler', proud: 'Do sinn ech stolz drop', marks: 'Notizen vum Enseignant', reading: 'Virliesen', wpm: 'richteg gelies Wierder an der Minutt', book: 'Joresbuch – opmaachen an drécken oder als PDF späicheren', proudest: 'Meng léifsten Aarbechten', allwork: 'All meng Aarbechten', listen: 'Opnam am Dossier media', year: 'Schouljoer', levels: ['Nach net', 'Um Wee', 'Erreecht', 'Iwwertraff'], ican: 'Ech kann', reflect: ['Nach net', 'Bal', 'Jo, ech kann et'], nextStep: 'Nächste Schrëtt', family: 'Vu menger Famill', hearts: 'Häerzer vu menger Famill', recorded: 'Opnam – an Dyson Nestbox lauschteren', range: 'Aarbechten vum {from} bis {to}' },
+  pt: { title: 'O meu ninho', work: 'Trabalhos', feedback: 'Comentários', quizzes: 'Questionários', score: 'Pontuação', task: 'Tarefa', made: 'Feito com o Dyson Nestbox', note: 'Este pack pertence à sua família. Nada nele está online, por isso pode guardá-lo em segurança no seu próprio computador.', none: 'Ainda não há nada aqui.', spelling: 'Ortografia', best: 'Melhor teste', games: 'Jogos jogados', practice: 'Treino', updated: 'Treinado pela última vez', times: 'Tabuada', speed: 'Melhor velocidade (respostas certas por minuto)', known: 'Contas bem sabidas', tricky: 'Ainda difíceis', goals: 'Objetivos de aprendizagem', proud: 'Tenho orgulho disto', marks: 'Avaliação do professor', reading: 'Leitura em voz alta', wpm: 'palavras lidas corretamente por minuto', book: 'Livro do ano – abra-o e imprima-o ou guarde-o em PDF', proudest: 'Os trabalhos de que tenho mais orgulho', allwork: 'Todos os meus trabalhos', listen: 'Gravação na pasta media', year: 'Ano letivo', levels: ['Ainda não', 'Em progresso', 'Atingido', 'Superado'], ican: 'Eu sei', reflect: ['Ainda não', 'Quase', 'Sim, eu sei'], nextStep: 'Próximo passo', family: 'Da minha família', hearts: 'corações da minha família', recorded: 'Gravação – ouça-a no Dyson Nestbox', range: 'Trabalhos de {from} a {to}' },
+  it: { title: 'Il mio nido', work: 'Lavori', feedback: 'Commenti', quizzes: 'Quiz', score: 'Punteggio', task: 'Compito', made: 'Fatto con Dyson Nestbox', note: 'Questo pack appartiene alla vostra famiglia. Niente qui è online, quindi potete conservarlo al sicuro sul vostro computer.', none: 'Ancora niente qui.', spelling: 'Ortografia', best: 'Miglior test', games: 'Partite giocate', practice: 'Esercizi', updated: 'Ultimo esercizio', times: 'Tabelline', speed: 'Velocità migliore (risposte giuste al minuto)', known: 'Tabelline sapute bene', tricky: 'Ancora difficili', goals: 'Obiettivi di apprendimento', proud: 'Ne sono fiero', marks: 'Valutazione dell’insegnante', reading: 'Lettura ad alta voce', wpm: 'parole lette correttamente al minuto', book: 'Libro dell’anno – aprilo e stampalo o salvalo in PDF', proudest: 'I lavori di cui sono più fiero', allwork: 'Tutti i miei lavori', listen: 'Registrazione nella cartella media', year: 'Anno scolastico', levels: ['Non ancora', 'In corso', 'Raggiunto', 'Superato'], ican: 'So', reflect: ['Non ancora', 'Quasi', 'Sì, lo so'], nextStep: 'Prossimo passo', family: 'Dalla mia famiglia', hearts: 'cuori dalla mia famiglia', recorded: 'Registrazione – ascoltala in Dyson Nestbox', range: 'Lavori dal {from} al {to}' },
 };
 
 function viewerHtml(data, lang) {
@@ -47,7 +50,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function fmt(s){try{return new Date(s).toLocaleDateString(lang==='lb'?'lb-LU':lang,{year:'numeric',month:'long',day:'numeric'});}catch(e){return s;}}
 function media(f){if(/^image/.test(f.mime)){var i=el('img');i.src=f.path;i.alt='';return i;}if(/^audio/.test(f.mime)){var a=el('audio');a.controls=true;a.src=f.path;return a;}if(/^video/.test(f.mime)){var v=el('video');v.controls=true;v.src=f.path;v.setAttribute('playsinline','');return v;}var l=el('a',null,f.name||f.path);l.href=f.path;return l;}
 function render(){document.documentElement.lang=lang;document.getElementById('h').textContent=d.avatar+' '+d.pupil+' – '+T('title');document.getElementById('sub').textContent=d.school+' · '+d.classes.join(', ')+' · '+fmt(d.created);
-var nav=document.getElementById('langs');nav.innerHTML='';['en','fr','de','lb'].forEach(function(l){var b=el('button',l===lang?'on':'',l.toUpperCase());b.onclick=function(){lang=l;render();};nav.appendChild(b);});
+var nav=document.getElementById('langs');nav.innerHTML='';['en','fr','de','lb','pt','it'].forEach(function(l){var b=el('button',l===lang?'on':'',l.toUpperCase());b.onclick=function(){lang=l;render();};nav.appendChild(b);});
 var m=document.getElementById('m');m.innerHTML='';var n=el('p','note',T('note'));m.appendChild(n);
 m.appendChild(el('h2',null,T('work')));if(!d.posts.length)m.appendChild(el('p',null,T('none')));
 var bk=el('p','note');var bl=el('a',null,'📖 '+T('book'));bl.href='book.html';bk.appendChild(bl);m.insertBefore(bk,m.children[1]||null);
@@ -75,7 +78,7 @@ export function bookHtml(d, lang) {
     try {
       const d = new Date(String(iso).length === 10 ? iso + 'T12:00:00' : iso);
       if (lang === 'lb') return `${d.getDate()}. ${LB_MONTHS[d.getMonth()]} ${d.getFullYear()}`; // not every system knows Luxembourgish month names
-      return d.toLocaleDateString({ fr: 'fr-LU', de: 'de-LU' }[lang] || 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+      return d.toLocaleDateString({ fr: 'fr-LU', de: 'de-LU', pt: 'pt-PT', it: 'it-IT' }[lang] || 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
     } catch { return iso; }
   };
   const pic = (f, marks) => {
@@ -167,9 +170,7 @@ export function buildPack(app, db, pupil, lang = 'en', demoFiles = null, packDir
     if (used.has(fileId)) return used.get(fileId);
     const f = db.get('SELECT * FROM files WHERE id = ?', fileId);
     if (!f) return null;
-    let buf = null;
-    if (f.path.startsWith('mem:')) buf = demoFiles?.get(f.id) ?? null;
-    else if (fs.existsSync(f.path)) buf = fs.readFileSync(f.path);
+    const buf = app.files.readAll(f, demoFiles);
     if (!buf) return null;
     const name = `media/${String(used.size + 1).padStart(4, '0')}.${EXT[f.mime] || 'bin'}`;
     zip.add(name, buf, { compress: false });
@@ -220,6 +221,7 @@ export function buildPack(app, db, pupil, lang = 'en', demoFiles = null, packDir
   zip.add('data.json', JSON.stringify({ format: 'dyson-nestbox-hatch-pack', version: 1, ...data }, null, 2));
   zip.add('README.txt', 'Open index.html in any web browser to see this portfolio. book.html is a printable book of the year (print it, or choose "Save as PDF"). data.json holds the same information in a machine-readable format (GDPR Art. 20).\n');
   zip.close();
+  app.files.seal(out); // 1.9.0: packs are kept encrypted until they are downloaded or expire
   return out;
 }
 
@@ -335,6 +337,8 @@ export function sweep(app, db = app.db) {
     const ev = db.run('DELETE FROM events WHERE school_id = ? AND COALESCE(ends_at, starts_at) <= ?', s.id, addDays(t, -60));
     count(s.id, 'calendar events', Number(ev.changes));
     db.run('DELETE FROM meeting_slots WHERE school_id = ? AND starts_at <= ?', s.id, addDays(t, -30));
+    // 1.9.0: problem reports – 90 days after they are closed, at most one year
+    db.run("DELETE FROM problem_reports WHERE school_id = ? AND ((status = 'closed' AND closed_at <= ?) OR created_at <= ?)", s.id, addDays(t, -90), addDays(t, -365));
   }
   // Calendar links nobody has used for 180 days
   db.run('DELETE FROM calendar_feeds WHERE COALESCE(last_used, created_at) <= ?', addDays(t, -180));
@@ -422,6 +426,10 @@ export function backup(app) {
   fs.unlinkSync(tmp);
   const out = path.join(dir, `nestbox-${stamp}.sqlite.enc`);
   fs.writeFileSync(out, enc, { mode: 0o600 });
+  // 1.9.0: the uploaded files too (encrypted copies; only new and changed files are copied)
+  let files = null;
+  try { files = backupFiles(app); } catch (e) { files = { error: e.message }; }
+  app.db.meta('backup:last', JSON.stringify({ at: new Date().toISOString(), file: path.basename(out), size: enc.length, files }));
   const cutoff = Date.now() - app.cfg.backupDays * 86400000;
   for (const f of fs.readdirSync(dir)) {
     if (!f.startsWith('nestbox-')) continue;

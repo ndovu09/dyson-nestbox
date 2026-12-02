@@ -54,7 +54,7 @@ export function fromCsv({ pupilsCsv = '', staffCsv = '' }) {
       const email = lower(r[`parent${n}_email`]);
       if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) continue;
       const [fn, ...ln] = clean(r[`parent${n}_name`], 120).split(' ');
-      const c = contactMap.get(email) || { key: email, firstName: fn || email.split('@')[0], lastName: ln.join(' '), email, lang: ['en', 'fr', 'de', 'lb'].includes(lower(r.parent_lang)) ? lower(r.parent_lang) : '', pupilKeys: [] };
+      const c = contactMap.get(email) || { key: email, firstName: fn || email.split('@')[0], lastName: ln.join(' '), email, lang: ['en', 'fr', 'de', 'lb', 'pt', 'it'].includes(lower(r.parent_lang)) ? lower(r.parent_lang) : '', pupilKeys: [] };
       c.pupilKeys.push(key);
       contactMap.set(email, c);
     }

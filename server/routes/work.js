@@ -4,7 +4,7 @@
 import { fail, readJson, readBody } from '../http.js';
 import {
   requireUser, requireStaff, requireClass, accessibleClass, canSeePupil, requirePupilAccess, isStaff, staffClassIds,
-  pupilClassIds, childIds, pupilName, fullName,
+  pupilClassIds, childIds, pupilName, fullName, STAFF,
 } from '../perms.js';
 import { notifyParentsOfPupil, queue } from '../notify.js';
 import { hmac, randomToken } from '../security.js';
@@ -65,6 +65,7 @@ export function postOut(db, p, { forParent = false, forStaff = false, school = n
       .map((f) => feedbackOut(f)),
     // 1.8.0: the pupil's own "I can…" rating, the task's "I can…", and the family's hearts and comments
     reflection: p.reflection ?? null,
+    classWall: !!p.class_wall,
     ican: p.assignment_id ? JSON.parse(db.get('SELECT ican FROM assignments WHERE id = ?', p.assignment_id)?.ican || '{}') : {},
     hearts: db.get('SELECT COUNT(*) AS n FROM post_hearts WHERE post_id = ?', p.id).n,
     hearted: viewer ? !!db.get('SELECT 1 AS x FROM post_hearts WHERE post_id = ? AND user_id = ?', p.id, viewer.id) : false,
@@ -120,6 +121,14 @@ function requirePost(ctx, id) {
 // Which files may this user download?
 export function canReadFile(db, user, f) {
   if (!f || f.school_id !== user.school_id) return false;
+  // Work on the class wall (1.9.0): classmates may see it while the family's choices allow it.
+  if (user.role === 'pupil') {
+    const wall = db.get('SELECT p.* FROM post_files pf JOIN posts p ON p.id = pf.post_id WHERE pf.file_id = ? AND p.class_wall = 1', f.id);
+    if (wall && wall.pupil_id !== user.id && pupilClassIds(db, user.id).includes(wall.class_id)) {
+      const school = db.get('SELECT * FROM schools WHERE id = ?', wall.school_id);
+      if (wall.status === 'approved' && !wall.staff_only && consentState(db, school, wall.pupil_id).allowed.share && !postIssues(db, school, wall).length) return true;
+    }
+  }
   if (f.owner_id === user.id) return true;
   if (user.role === 'admin') return true;
   if (f.purpose === 'template_audio' || f.purpose === 'template_image') return isStaff(user); // shared task library
@@ -403,6 +412,63 @@ export function register(r, app) {
     }
     return { ok: true };
   });
+  // Approve all (1.9.0): everything waiting in a class that needs no consent check; the rest stays for
+  // the teacher to look at one by one.
+  r.post('/api/posts/approve-all', async (ctx) => {
+    const u = requireStaff(ctx);
+    const b = await readJson(ctx.req);
+    const c = requireClass(ctx, b.classId);
+    let approved = 0, needCheck = 0;
+    for (const p of ctx.db.all("SELECT * FROM posts WHERE class_id = ? AND status = 'pending' ORDER BY created_at", c.id)) {
+      const fresh = ctx.db.get('SELECT * FROM posts WHERE id = ?', p.id);
+      if (fresh.status !== 'pending') continue; // already approved as part of a group
+      const group = groupOf(ctx, fresh);
+      if (group.some((x) => postIssues(ctx.db, ctx.school, x).length)) { needCheck++; continue; }
+      for (const x of group) {
+        if (x.status === 'approved') continue;
+        ctx.db.run("UPDATE posts SET status = 'approved', approved_by = ?, approved_at = ? WHERE id = ?", u.id, new Date().toISOString(), x.id);
+        const pupil = ctx.db.get('SELECT * FROM users WHERE id = ?', x.pupil_id);
+        if (!x.staff_only) notifyParentsOfPupil(ctx.db, pupil, 'work', { pupil: pupil.first_name });
+        app.audit(ctx, 'post_approved', x.id);
+        approved++;
+      }
+    }
+    return { approved, needCheck };
+  });
+  r.post('/api/comments/approve-all', async (ctx) => {
+    const u = requireStaff(ctx);
+    const b = await readJson(ctx.req);
+    const c = requireClass(ctx, b.classId);
+    const res = ctx.db.run(`UPDATE post_comments SET status = 'approved', approved_by = ? WHERE status = 'pending' AND post_id IN (SELECT id FROM posts WHERE class_id = ?)`, u.id, c.id);
+    return { approved: Number(res.changes) };
+  });
+
+  // ---- Class wall (1.9.0): work a teacher puts up for the class; classmates may comment ----------
+  // Only work whose family allows "other families may see" can go up, and it comes down by itself
+  // (is no longer shown) if that choice changes.
+  const wallOk = (db, school, p) => p.status === 'approved' && !p.staff_only && consentState(db, school, p.pupil_id).allowed.share && !postIssues(db, school, p).length;
+  r.post('/api/posts/:id/wall', async (ctx) => {
+    requireStaff(ctx);
+    const p = requirePost(ctx, ctx.params.id);
+    const b = await readJson(ctx.req);
+    if (b.on !== false && !wallOk(ctx.db, ctx.school, p)) fail(409, p.status !== 'approved' ? 'not_yet' : 'wall_consent');
+    ctx.db.run('UPDATE posts SET class_wall = ? WHERE id = ?', b.on === false ? 0 : 1, p.id);
+    return { classWall: b.on !== false };
+  });
+  r.get('/api/class-wall', (ctx) => {
+    const u = requireUser(ctx, ['pupil', ...STAFF]);
+    const classIds = u.role === 'pupil' ? pupilClassIds(ctx.db, u.id) : ctx.query.classId ? [requireClass(ctx, ctx.query.classId).id] : staffClassIds(ctx.db, u);
+    const rows = ctx.db.all(`SELECT * FROM posts WHERE class_wall = 1 AND class_id IN ${inList(classIds)} ORDER BY approved_at DESC, created_at DESC LIMIT 60`, ...classIds)
+      .filter((p) => wallOk(ctx.db, ctx.school, p));
+    return {
+      posts: rows.map((p) => {
+        const o = postOut(ctx.db, p, { forStaff: isStaff(u), school: ctx.school, viewer: u });
+        // Classmates see the work and kind comments – not the teacher's feedback, ratings or the family's hearts.
+        if (u.role === 'pupil' && p.pupil_id !== u.id) Object.assign(o, { feedback: [], reflection: null, hearts: 0, hearted: false });
+        return o;
+      }),
+    };
+  });
   r.post('/api/posts/:id/return', async (ctx) => {
     requireStaff(ctx);
     const p = requirePost(ctx, ctx.params.id);
@@ -491,6 +557,14 @@ export function register(r, app) {
     if (p.status !== 'approved' || p.staff_only) fail(400, 'not_yet');
     return { u, p };
   };
+  // Families comment on their own child's work; pupils (1.9.0) on work on their class wall.
+  const requireCommentable = (ctx) => {
+    if (ctx.user?.role !== 'pupil') return requireFamilyPost(ctx);
+    const u = ctx.user;
+    const p = ctx.db.get('SELECT * FROM posts WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!p || !p.class_wall || !pupilClassIds(ctx.db, u.id).includes(p.class_id) || !wallOk(ctx.db, ctx.school, p)) fail(404, 'not_found');
+    return { u, p };
+  };
   r.post('/api/posts/:id/heart', async (ctx) => {
     const { u, p } = requireFamilyPost(ctx);
     const b = await readJson(ctx.req);
@@ -499,7 +573,7 @@ export function register(r, app) {
     return { hearts: ctx.db.get('SELECT COUNT(*) AS n FROM post_hearts WHERE post_id = ?', p.id).n, hearted: b.on !== false };
   });
   r.post('/api/posts/:id/comments', async (ctx) => {
-    const { u, p } = requireFamilyPost(ctx);
+    const { u, p } = requireCommentable(ctx);
     const b = await readJson(ctx.req);
     const body = String(b.body || '').trim().slice(0, 500);
     if (!body) fail(400, 'missing_fields');
@@ -510,13 +584,13 @@ export function register(r, app) {
   r.get('/api/comments/pending', (ctx) => {
     const u = requireStaff(ctx);
     const ids = staffClassIds(ctx.db, u);
-    const rows = ctx.db.all(`SELECT c.*, u.first_name, u.last_name, p.pupil_id, p.class_id FROM post_comments c JOIN posts p ON p.id = c.post_id LEFT JOIN users u ON u.id = c.author_id
+    const rows = ctx.db.all(`SELECT c.*, u.first_name, u.last_name, u.role AS author_role, p.pupil_id, p.class_id FROM post_comments c JOIN posts p ON p.id = c.post_id LEFT JOIN users u ON u.id = c.author_id
       WHERE c.status = 'pending' AND p.school_id = ? AND p.class_id IN ${inList(ids)} ORDER BY c.created_at LIMIT 200`, u.school_id, ...ids);
     if (ctx.query.count === '1') return { count: rows.length };
     return {
       comments: rows.map((c) => {
         const pupil = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', c.pupil_id);
-        return { id: c.id, body: c.body, from: fullName(c) || '–', at: c.created_at, postId: c.post_id, pupil: pupilName(pupil), post: postOut(ctx.db, ctx.db.get('SELECT * FROM posts WHERE id = ?', c.post_id), { forStaff: true, viewer: u }) };
+        return { id: c.id, body: c.body, from: fullName(c) || '–', byPupil: c.author_role === 'pupil', at: c.created_at, postId: c.post_id, pupil: pupilName(pupil), post: postOut(ctx.db, ctx.db.get('SELECT * FROM posts WHERE id = ?', c.post_id), { forStaff: true, viewer: u }) };
       }),
     };
   });

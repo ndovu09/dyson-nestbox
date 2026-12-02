@@ -145,6 +145,35 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 | GET/POST/DELETE | `/api/calendar/feed` | Status / make a new private link (returns `url`, `webcal`; only a hash is stored) / stop it |
 | GET | `/cal/:token.ics` | The private calendar feed (no sign-in) |
 
+## Teaching time-savers (1.9.0)
+
+| Method | Path | Who |
+|---|---|---|
+| GET/POST | `/api/comment-bank` | Staff: own and shared comments, most used first · `{ body, nextStep?, shared? }` (same text returns the existing one) |
+| POST | `/api/comment-bank/:id/used` | Counts a use |
+| DELETE | `/api/comment-bank/:id` | The owner (or an admin) |
+| GET | `/api/assignments/:id/overview` | Staff of the class: `{ task, pupils: [{ id, name, avatar, state: missing\|pending\|done\|returned, posts, reflection, hasParent, nudgedAt }], counts, reflection: { yes, nearly, notYet, none } }` |
+| POST | `/api/assignments/:id/nudge` | `{ pupilIds }` → `{ sent, skipped }`; families get a `task_nudge` notification; at most once in 20 hours per child and task; children who handed in are skipped |
+| POST | `/api/posts/approve-all` | `{ classId }` → `{ approved, needCheck }`; work that needs a check of the families' choices is left |
+| POST | `/api/comments/approve-all` | `{ classId }` → `{ approved }` |
+
+**Class wall:** `POST /api/posts/:id/wall` `{ on }` (staff; 409 `not_yet` or `wall_consent`) · `GET /api/class-wall` (pupils: their classes; staff: `?classId=`). Classmates get the work without `feedback`, `reflection` or hearts. Pupils may `POST /api/posts/:id/comments` on wall work of their class; comments wait for a teacher (`GET /api/comments/pending` marks them `byPupil`). Posts include `classWall`.
+
+**Seen by:** announcements include `seen` and `families` for staff (counts only). Parents send `POST /api/announcements/seen` `{ ids }` when news is shown.
+
+**Families:** `PUT /api/me` takes `weeklySummary` and `weeklyPicture` (parents) and `lang: 'pt'` (1.9.0: Portuguese as an interface language; content stays in the four school languages). `/api/me` includes `androidLatest` `{ versionCode, versionName }` for the app hint.
+
+## Health and problem reports (1.9.0)
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/api/admin/health` | Admin (TOTP): `{ checks: [{ key, status: ok\|warn\|bad\|unknown, value }] }` for `disk`, `data`, `encryption`, `key`, `backup`, `restoreTest`, `email`, `jobs`, `version`, `problems` |
+| POST | `/api/admin/health/restore-test` | Admin: runs the restore test → `{ result }` |
+| POST | `/api/problems` | Parents and staff: `{ body, details }` – only `version, appVersion, page, screen, viewport, pixelRatio, browser, language, online, standalone, errors, time` are kept; 10 an hour |
+| GET | `/api/admin/problems` | Admin |
+| POST | `/api/admin/problems/:id/close` | Admin: `{ open? }` |
+| DELETE | `/api/admin/problems/:id` | Admin |
+
 ## Admin (TOTP required)
 
 `GET /api/admin/competences?framework=` – counts per standard and class of pupils' latest level (no names). `PUT /api/admin/settings` also takes `breakMinutes` and `frontInfo: { enabled, title: { en… }, text: { en… } }`.

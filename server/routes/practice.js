@@ -29,6 +29,8 @@ export function loadApps(appsDir) {
         storageKeys: Array.isArray(m.storageKeys) ? m.storageKeys.map(String).slice(0, 20) : [],
         // Summary fields teachers see, e.g. { "wpm": "Speed (WPM)" }.
         summaryLabels: m.summaryLabels && typeof m.summaryLabels === 'object' ? m.summaryLabels : {},
+        // 1.10.0: which summary fields the class mark book shows (default: the first three).
+        markbook: Array.isArray(m.markbook) ? m.markbook.map(String).slice(0, 8) : null,
         // Optional picture for the pupil's tile (a file inside the app folder).
         iconImage: typeof m.iconImage === 'string' && !m.iconImage.includes('..') && fs.existsSync(path.join(appsDir, d.name, m.iconImage)) ? m.iconImage.replace(/^\/+/, '') : null,
         // Other sites the app may play sound or video from (https origins only), e.g. lod.lu

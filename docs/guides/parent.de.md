@@ -1,6 +1,6 @@
 # Anleitung für Eltern und Erziehungsberechtigte
 
-[English](parent.md) · [Français](parent.fr.md) · [Lëtzebuergesch](parent.lb.md)
+[English](parent.md) · [Français](parent.fr.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
 
 In Dyson Nestbox teilt die Klasse Ihres Kindes ihr Lernen: Fotos, Zeichnungen, Aufnahmen, Texte und Quiz. Jedes Kind hat sein eigenes **Nest**.
 
@@ -49,6 +49,10 @@ Hat Ihr Kind zwei Elternteile mit elterlicher Sorge, antwortet jeder von Ihnen. 
 - **👫 Gruppenarbeit**: Wenn Ihr Kind mit anderen Kindern zusammengearbeitet hat, ist die Arbeit mit *Gruppenarbeit* markiert. Sie sehen die Kopie Ihres Kindes; die Namen der anderen Kinder werden Eltern nicht angezeigt.
 - **⭐ Mein Nest zeigen**: eine Diashow der Arbeiten, auf die Ihr Kind am stolzesten ist (es wählt sie mit einem Stern aus). Öffnen Sie sie auf der Seite Ihres Kindes.
 - **Lesen und Sehen**: In den Einstellungen können Sie größere Schrift, eine leichter lesbare Schrift, stärkeren Kontrast oder weniger Bewegung wählen.
+- **Freitags-Zusammenfassung** (1.9.0): Jeden Freitag bekommen Sie eine kurze E-Mail, wie viele Arbeiten, Rückmeldungen und nächste Schritte es gab. Sie können sie in den Einstellungen abschalten. Sie können auch ein **Bild der besten Arbeit der Woche** bekommen – aber ein Bild in einer E-Mail verlässt Dyson Nestbox und bleibt in Ihrem Postfach.
+- **🐞 Problem melden**: Wenn etwas nicht funktioniert, nutzen Sie den Link unten auf jeder Seite. Sie sehen die technischen Details, die an die Schule gehen. **🩺 Dieses Gerät prüfen** zeigt, ob Ihr Handy oder Tablet alles kann, was Dyson Nestbox braucht.
+- **💡 Ideen und Rückmeldungen**: Eine Idee, wie Dyson Nestbox besser werden kann? Der Link unten auf jeder Seite (und in den Einstellungen) öffnet Ihr eigenes E-Mail-Programm mit einer Nachricht an die Menschen, die Dyson Nestbox entwickeln – nicht an die Schule. Sie sehen alles vor dem Senden; bitte schreiben Sie keine Namen von Kindern.
+- **Schrift für Legasthenie**: In *Einstellungen → Barrierefreiheit* können Sie auch **OpenDyslexic** wählen, eine Schrift, die manche Leser mit Legasthenie leichter finden.
 
 ## Ihr Kind ermutigen
 

@@ -150,7 +150,8 @@ export async function taskMarks(main, { id }) {
 
 // ---- Class mark book --------------------------------------------------------------------------
 function practiceCols(d) {
-  return d.apps.flatMap((a) => Object.keys(a.summaryLabels || {}).slice(0, 3).map((k) => ({ app: a, key: k, label: `${appName(a)}: ${txt(a.summaryLabels[k])}` })));
+  // 1.10.0: an app can say which of its summary fields belong in the mark book (app.json "markbook").
+  return d.apps.flatMap((a) => (a.markbook || Object.keys(a.summaryLabels || {}).slice(0, 3)).filter((k) => a.summaryLabels?.[k]).map((k) => ({ app: a, key: k, label: `${appName(a)}: ${txt(a.summaryLabels[k])}` })));
 }
 const timesText = (x) => (x ? `${rankInfo(x.rank)[2]} ${rankInfo(x.rank)[3]} · ${x.bestRate}/${t('min')}` : '–');
 const pct = (x) => (x && x.average !== null ? `${x.average} % (${x.count})` : '–');

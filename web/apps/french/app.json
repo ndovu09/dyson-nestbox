@@ -1,0 +1,25 @@
+{
+  "name": { "en": "Bonjour, Pip!", "fr": "Bonjour, Pip !", "de": "Bonjour, Pip!", "lb": "Bonjour, Pip!", "pt": "Bonjour, Pip!", "it": "Bonjour, Pip!" },
+  "description": {
+    "en": "French words in pictures: listen and tap, picture cards that come back when needed, and a falling-words typing game with accents.",
+    "fr": "Le français en images : écouter et toucher, des cartes qui reviennent au bon moment et un jeu de mots qui tombent, avec les accents.",
+    "de": "Französische Wörter in Bildern: hören und tippen, Bildkarten, die im richtigen Moment wiederkommen, und ein Tippspiel mit fallenden Wörtern und Akzenten.",
+    "lb": "Franséisch Wierder a Biller: lauschteren an tippen, Billerkaarten, déi am richtege Moment erëmkommen, an en Tippspill mat falende Wierder an Akzenter.",
+    "pt": "Palavras francesas em imagens: ouvir e tocar, cartões que voltam no momento certo e um jogo de escrever palavras que caem, com acentos.",
+    "it": "Parole francesi per immagini: ascolta e tocca, carte che tornano al momento giusto e un gioco di parole che cadono, con gli accenti."
+  },
+  "icon": "🇫🇷",
+  "iconImage": "pip.svg",
+  "entry": "index.html",
+  "storageKeys": ["bonjourPip."],
+  "markbook": ["known", "listening", "spelling", "accents"],
+  "summaryLabels": {
+    "known": { "en": "French words known", "fr": "Mots de français connus", "de": "Bekannte französische Wörter", "lb": "Bekannte franséisch Wierder", "pt": "Palavras francesas conhecidas", "it": "Parole francesi conosciute" },
+    "listening": { "en": "French listening (%)", "fr": "Compréhension orale (%)", "de": "Französisch Hörverstehen (%)", "lb": "Franséisch Héierverständnis (%)", "pt": "Compreensão oral em francês (%)", "it": "Ascolto in francese (%)" },
+    "spelling": { "en": "French spelling (%)", "fr": "Orthographe (%)", "de": "Französisch Rechtschreibung (%)", "lb": "Franséisch Schreifweis (%)", "pt": "Ortografia em francês (%)", "it": "Ortografia francese (%)" },
+    "accents": { "en": "French accents right (%)", "fr": "Accents justes (%)", "de": "Französische Akzente richtig (%)", "lb": "Franséisch Akzenter richteg (%)", "pt": "Acentos franceses certos (%)", "it": "Accenti francesi giusti (%)" },
+    "practised": { "en": "French words practised", "fr": "Mots pratiqués", "de": "Geübte französische Wörter", "lb": "Geüübt franséisch Wierder", "pt": "Palavras francesas praticadas", "it": "Parole francesi praticate" },
+    "minutes7": { "en": "French minutes (7 days)", "fr": "Minutes de français (7 jours)", "de": "Minuten Französisch (7 Tage)", "lb": "Minutte Franséisch (7 Deeg)", "pt": "Minutos de francês (7 dias)", "it": "Minuti di francese (7 giorni)" },
+    "review": { "en": "French words to work on", "fr": "Mots à retravailler", "de": "Französische Wörter zum Üben", "lb": "Franséisch Wierder fir ze üben", "pt": "Palavras francesas a rever", "it": "Parole francesi da ripassare" }
+  }
+}

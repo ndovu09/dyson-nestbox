@@ -5,6 +5,7 @@ Practice apps are small learning games that run **inside Dyson Nestbox from the 
 | Folder | App | Origin |
 |---|---|---|
 | `web/apps/type/` | **Dyson-Fereday Typing** — 250 touch-typing levels, boss battles, trophies, six keyboard layouts | `ndovu.org.uk/type/` v6.1 |
+| `web/apps/french/` | **Bonjour, Pip !** (1.10.0) — French words in pictures: listen and tap, picture cards with spaced repetition, falling-words typing with accent keys | written for Dyson Nestbox |
 | `web/apps/luxembourgish/` | **Moien, Hong!** — Luxembourgish for 7–10-year-olds: games, culture cards, certificates | `ndovu.org.uk/luxembourgish/` v1 |
 
 Pupils see a tile for each app on their home screen. Teachers see each pupil's progress under **Class → 🎮 Practice**. Progress goes into the end-of-year Hatch pack and is deleted with the pupil's other data.
@@ -42,6 +43,7 @@ web/apps/<id>/
 | `entry` | The page to open (default `index.html`) |
 | `storageKeys` | Browser-storage keys (prefixes) the app uses. Nestbox **deletes them when the pupil taps “I’m finished”**, so the next child on a shared tablet starts clean |
 | `summaryLabels` | Names for the summary values shown to teachers |
+| `markbook` | (1.10.0) Which `summaryLabels` keys appear as columns in the class mark book (default: the first three) |
 | `allowMedia` | Other sites (https origins) the app may play sound or video from. Leave empty unless essential: pupils' devices contact these sites directly. Listed on the public “What Dyson Nestbox stores” page |
 
 ## Security rules for apps

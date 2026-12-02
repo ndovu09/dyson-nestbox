@@ -25,7 +25,7 @@ for (const f of files) {
 const write = process.argv.includes('--write');
 let problems = 0;
 const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join(',');
-for (const lang of ['fr', 'de', 'lb']) {
+for (const lang of ['fr', 'de', 'lb', 'pt', 'it']) {
   const file = path.join(root, 'web/i18n', `${lang}.json`);
   const dict = JSON.parse(fs.readFileSync(file, 'utf8'));
   const missing = [...keys].filter((k) => !(k in dict));

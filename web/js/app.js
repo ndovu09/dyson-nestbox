@@ -1,6 +1,6 @@
 // Dyson Nestbox web app: start-up, page frame and routes.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, LANGS, api, currentPath, inApp, openOutside } from './core.js';
+import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, UI_LANGS, api, currentPath, inApp, openOutside } from './core.js';
 import * as pub from './views/public.js';
 import * as common from './views/common.js';
 import * as pupil from './views/pupil.js';
@@ -29,6 +29,8 @@ import * as android from './views/android.js';
 import * as letter from './views/letter.js';
 import * as toolkit from './views/toolkit.js';
 import * as calendar from './views/calendar.js';
+import * as health from './views/health.js';
+import * as devicecheck from './views/devicecheck.js';
 import { applyAccess, startBreakReminder, stopBreakReminder } from './access.js';
 import { stopSpeaking } from './speak.js';
 
@@ -48,6 +50,8 @@ route('/setup', pub.setup);
 route('/privacy', pub.privacy);
 route('/guide/:kind', guide.guidePage);
 route('/android', android.androidPage);
+route('/task-overview/:id', byRole({ staff: teacher.taskOverview }));
+route('/wall', byRole({ pupil: common.wallPage, admin: common.wallPage, teacher: common.wallPage, support: common.wallPage, specialist: common.wallPage }));
 route('/shared', byRole({ admin: common.sharedWithMe, teacher: common.sharedWithMe, support: common.sharedWithMe, specialist: common.sharedWithMe }));
 route('/c/:token', pub.classCode);
 route('/h/:code', pub.homeCode);
@@ -120,6 +124,8 @@ route('/admin/consent', byRole({ admin: (m, p) => consent.adminConsent(m, { ...p
 route('/admin/data', byRole({ admin: admin.dataPage }));
 route('/admin/audit', byRole({ admin: admin.audit }));
 route('/admin/letter', byRole({ admin: letter.letterPage }));
+route('/admin/health', byRole({ admin: health.healthPage }));
+route('/device-check', devicecheck.deviceCheckPage);
 route('/platform', byRole({ platform: admin.platform }));
 
 function navLinks() {
@@ -172,7 +178,7 @@ const school = () => state.me?.school || state.publicInfo?.school || null;
 function helpUrl(r) {
   const guide = { admin: 'admin', teacher: 'teacher', specialist: 'teacher', support: 'teacher', parent: 'parent', platform: 'admin' }[r];
   if (!guide) return '/docs/';
-  const file = guide === 'parent' && ['fr', 'de', 'lb'].includes(state.lang) ? `parent.${state.lang}` : guide;
+  const file = guide === 'parent' && ['fr', 'de', 'lb', 'pt', 'it'].includes(state.lang) ? `parent.${state.lang}` : guide;
   return `/docs/guides/${file}.md`;
 }
 
@@ -199,7 +205,7 @@ function frame() {
         (state.me.partners || []).map((x) => [' & ', x.avatar, ' ', x.firstName])),
       h('button', { class: 'btn finish', type: 'button', onclick: () => common.signOut() }, '👋 ', t('I’m finished')));
   } else {
-    const langSel = h('select', { class: 'lang-select', 'aria-label': t('Language') }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
+    const langSel = h('select', { class: 'lang-select', 'aria-label': t('Language') }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
     langSel.addEventListener('change', async () => { await setLang(langSel.value); if (state.me) await api('PUT', '/api/me', { lang: langSel.value }).catch(() => {}); render(); });
     const links = navLinks();
     const menuBtn = links.length ? h('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-label': t('Menu'), 'aria-expanded': 'false' }, '☰') : null;
@@ -211,7 +217,7 @@ function frame() {
       h('div', { class: 'top-right' }, viewSwitch(), langSel, menuBtn), nav);
   }
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
-  const banners = [demoBanner(), state.me?.switchView?.to === 'staff' ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
+  const banners = [demoBanner(), state.me?.switchView?.to === 'staff' ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
   const help = helpUrl(r);
   const version = state.me?.version || state.publicInfo?.version;
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;
@@ -222,6 +228,8 @@ function frame() {
     h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox works')), ' · ',
     android.androidLinks() && !/^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/android' }, '📱 ', t('Android app')), ' · '] : null,
     h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
+    r && r !== 'pupil' && !state.me?.demo ? [h('a', { href: '#/report', onclick: (e) => { e.preventDefault(); health.reportProblem(); } }, '🐞 ', t('Report a problem')), ' · '] : null,
+    health.feedbackEmail() ? [h('a', { href: '#/feedback', onclick: (e) => { e.preventDefault(); health.sendFeedback(); } }, '💡 ', t('Ideas and feedback')), ' · '] : null,
     source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2',
     // A quiet link to support the project, only on the public pages (never for pupils or inside the app).
     !r && !inApp && state.publicInfo?.donateUrl && !/^\/(c|h)\//.test(currentPath()) ? [' · ', h('a', { href: state.publicInfo.donateUrl, target: '_blank', rel: 'noopener noreferrer', class: 'donate-link' }, '♥ ', t('Support this project'))] : null);
@@ -273,7 +281,7 @@ setRenderer(async (handler, params) => {
 async function boot() {
   applyAccess();
   const browserLang = (navigator.language || 'en').slice(0, 2);
-  await setLang(savedLang() || (LANGS[browserLang] ? browserLang : 'en'));
+  await setLang(savedLang() || (UI_LANGS[browserLang] ? browserLang : 'en'));
   try { await pub.refreshMe(); } catch {}
   if (!state.me) { try { state.publicInfo = await pub.publicInfo(); } catch {} }
   window.addEventListener('hashchange', () => render());

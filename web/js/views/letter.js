@@ -3,7 +3,7 @@
 // the data is stored, what is kept and for how long, who sees what, parents' choices and rights, and
 // how to get started (website, Android app, QR code). Nothing is sent anywhere: it is printed.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, state, LANGS } from '../core.js';
+import { h, t, get, state, UI_LANGS as LANGS } from '../core.js';
 import { adminNav, needs2fa } from './admin.js';
 import { LETTER, fill } from '../letter-text.js';
 import { qrSvg } from '../qr.js';
@@ -17,7 +17,7 @@ function longDate(iso, lang) {
   const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
   // Many browsers have no Luxembourgish month names, so these are built in.
   if (lang === 'lb') return `${d.getDate()}. ${['Januar', 'Februar', 'Mäerz', 'Abrëll', 'Mee', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][d.getMonth()]} ${d.getFullYear()}`;
-  for (const loc of [{ en: 'en-GB', fr: 'fr-LU', de: 'de-LU', lb: 'lb-LU' }[lang] || lang, 'en-GB']) {
+  for (const loc of [{ en: 'en-GB', fr: 'fr-LU', de: 'de-LU', lb: 'lb-LU', pt: 'pt-PT', it: 'it-IT' }[lang] || lang, 'en-GB']) {
     try { return d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }); } catch { /* try the next */ }
   }
   return iso;

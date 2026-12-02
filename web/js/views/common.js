@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
-  upload, LANGS, setLang, personalInfoWarning, query, inApp, appCan,
+  upload, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan,
 } from '../core.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
@@ -47,7 +47,7 @@ export function safeVideo(url, { onBack } = {}) {
 
 const STATUS = () => ({ pending: t('Waiting for teacher'), approved: t('In the nest'), returned: t('Sent back to improve') });
 
-export function postCard(p, { onChange, showPupil = true, staff = false, parent = false, canStar = false } = {}) {
+export function postCard(p, { onChange, showPupil = true, staff = false, parent = false, canStar = false, wall = false } = {}) {
   const card = h('article', { class: `card post status-${p.status}` + (p.starred ? ' starred' : '') });
   const marks = p.feedback.filter((f) => f.target);
   // Number the pinned notes on each picture 1, 2, 3… across all marks, so no number repeats.
@@ -90,7 +90,7 @@ export function postCard(p, { onChange, showPupil = true, staff = false, parent 
     h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing ? markedPicture(f, marks) : mediaEl(f)))),
     reflectionLine(p, { canChange: canStar && me?.role === 'pupil' }),
     fb,
-    familyCorner(p, { parent, staff, onChange }));
+    familyCorner(p, { parent, staff, onChange, wall }));
   if (staff) card.append(staffActions(p, onChange));
   if (parent || staff) {
     card.append(h('div', { class: 'row end small-gap' }, h('button', { class: 'linklike small', type: 'button', onclick: () => reportConcern({ pupilId: p.pupil.id, postId: p.id }) }, '⚑ ', t('Report a concern'))));
@@ -101,7 +101,7 @@ export function postCard(p, { onChange, showPupil = true, staff = false, parent 
 // ---- "I can…" (1.8.0) ------------------------------------------------------------
 export const REFLECT = () => [[2, '😀', t('Yes, I can')], [1, '🙂', t('Nearly')], [0, '🤔', t('Not yet')]];
 export function icanText(ican) {
-  for (const l of [state.lang, 'en', 'fr', 'de', 'lb']) if (ican?.[l]) return ican[l];
+  for (const l of [state.lang, 'fr', 'en', 'de', 'lb']) if (ican?.[l]) return ican[l];
   return '';
 }
 function reflectionLine(p, { canChange }) {
@@ -128,10 +128,11 @@ export function reflectButtons(current, onPick) {
 // ---- Family hearts and comments (1.8.0) -------------------------------------------
 // Families heart and comment on their own child's work. Comments wait for a teacher; then the
 // child and the rest of the family see them. Nobody outside the family sees them.
-function familyCorner(p, { parent, staff, onChange }) {
+function familyCorner(p, { parent, staff, onChange, wall }) {
   if (p.status !== 'approved' || p.staffOnly) return null;
   const comments = p.comments || [];
-  if (!parent && !p.hearts && !comments.length) return null;
+  const pupilWall = wall && state.me?.user?.role === 'pupil' && p.pupil?.id !== state.me.user.id; // 1.9.0: classmates comment
+  if (!parent && !pupilWall && !p.hearts && !comments.length) return null;
   const box = h('div', { class: 'family-corner' });
   const heart = parent
     ? h('button', { class: 'heart-btn' + (p.hearted ? ' on' : ''), type: 'button', 'aria-pressed': String(!!p.hearted), 'aria-label': t('Heart') }, p.hearted ? '❤️' : '🤍', ' ', String(p.hearts || 0))
@@ -146,6 +147,21 @@ function familyCorner(p, { parent, staff, onChange }) {
       staff && c.status === 'pending' ? h('button', { class: 'linklike small', type: 'button', onclick: async () => { await post(`/api/comments/${c.id}/approve`, {}); toast(t('Approved.')); onChange?.(); } }, '✓ ', t('Approve')) : null, ' ',
       staff || c.mine ? h('button', { class: 'linklike small danger-text', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this comment?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/comments/${c.id}`); onChange?.(); } } }, t('Delete')) : null))));
   box.append(h('div', { class: 'row wrap small-gap' }, heart, comments.length ? h('span', { class: 'small muted' }, '💬 ', t('{n} comments', { n: comments.length })) : null), list);
+  if (pupilWall) {
+    // Kind sentence starters help young writers; the teacher reads every comment first.
+    const input = h('input', { type: 'text', maxlength: 300, placeholder: t('Write something kind'), 'aria-label': t('Comment') });
+    const starters = h('div', { class: 'row wrap small-gap' }, [['⭐', t('I like…')], ['💡', t('Next time you could…')], ['❓', t('I wonder…')]].map(([icon, s]) =>
+      h('button', { class: 'chip', type: 'button', onclick: () => { input.value = s.replace(/…$/, ' '); input.focus(); } }, icon, ' ', s)));
+    const send = h('button', { class: 'btn small primary', type: 'button' }, t('Send'));
+    send.addEventListener('click', busy(send, async () => {
+      if (input.value.trim().length < 3) return;
+      const r = await post(`/api/posts/${p.id}/comments`, { body: input.value });
+      list.append(h('div', { class: 'family-comment pending' }, h('p', null, r.comment.body), h('div', { class: 'small muted' }, t('Waiting for the teacher'))));
+      input.value = '';
+      toast(t('Sent! Your teacher reads it first.'));
+    }));
+    box.append(starters, h('div', { class: 'row small-gap' }, input, send));
+  }
   if (parent) {
     const input = h('input', { type: 'text', maxlength: 500, placeholder: t('Write something kind for your child'), 'aria-label': t('Comment') });
     const send = h('button', { class: 'btn small', type: 'button' }, t('Send'));
@@ -161,12 +177,23 @@ function familyCorner(p, { parent, staff, onChange }) {
   return box;
 }
 
+/** Class wall (1.9.0): work the teacher put up for the class. Pupils write kind comments. */
+export async function wallPage(main) {
+  const staff = isStaffRole(state.me.user.role);
+  const classId = query().class || '';
+  const { posts } = await get('/api/class-wall' + (staff && classId ? `?classId=${classId}` : ''));
+  const reload = () => go(`/wall${classId ? '?class=' + classId : ''}${classId ? '&' : '?'}t=${Date.now()}`);
+  main.append(h('h1', null, '🧱 ', t('Class wall')),
+    h('p', { class: staff ? 'small muted' : 'big-text' }, staff ? t('Work you put on the class wall (📌 on a piece of work). Classmates can write kind comments; you approve each one under “To approve”.') : t('Look at your classmates’ work and write something kind!')),
+    posts.length ? h('div', { class: 'stack' }, posts.map((p) => postCard(p, { staff, showPupil: true, wall: true, onChange: reload }))) : h('div', { class: 'empty' }, t('Nothing on the class wall yet.')));
+}
+
 /** The printable journal (1.8.0): choose a period and a language, then print or save as PDF. */
 export function bookDialog(pupilId, name) {
   const today = new Date().toLocaleDateString('sv');
   const from = h('input', { type: 'date', max: today });
   const to = h('input', { type: 'date', max: today, value: today });
-  const lang = h('select', null, Object.entries(LANGS).map(([l, n]) => h('option', { value: l, selected: l === state.lang }, n)));
+  const lang = h('select', null, Object.entries(UI_LANGS).map(([l, n]) => h('option', { value: l, selected: l === state.lang }, n)));
   const quick = (months) => { const d = new Date(); d.setMonth(d.getMonth() - months); from.value = d.toLocaleDateString('sv'); to.value = today; };
   const open = h('button', { class: 'btn primary', type: 'button' }, '📖 ', t('Open the journal'));
   const close = modal(t('Printable journal'), [
@@ -221,6 +248,21 @@ function staffActions(p, onChange) {
   const fbBtn = h('button', { class: 'btn ghost', type: 'button' }, '💬 ', t('Feedback'));
   fbBtn.addEventListener('click', () => feedbackDialog(p, onChange));
   row.append(fbBtn);
+  // One-tap stickers (1.9.0)
+  const quick = h('span', { class: 'quick-stickers', role: 'group', 'aria-label': t('Send a sticker with one tap') }, ['⭐', '👏', '💡', '❤️'].map((s) => {
+    const b = h('button', { class: 'sticker-btn small', type: 'button', title: t('Send a sticker with one tap') }, s);
+    b.addEventListener('click', busy(b, async () => { await post(`/api/posts/${p.id}/feedback`, { body: '', sticker: s }); toast(t('Sticker sent.')); onChange?.(); }));
+    return b;
+  }));
+  row.append(quick);
+  if (p.status === 'approved' && !p.staffOnly) {
+    const wall = h('button', { class: 'btn ghost', type: 'button', 'aria-pressed': String(!!p.classWall) }, p.classWall ? '📌 ' + t('Take off the class wall') : '📌 ' + t('Put on the class wall'));
+    wall.addEventListener('click', busy(wall, async () => {
+      try { await post(`/api/posts/${p.id}/wall`, { on: !p.classWall }); toast(p.classWall ? t('Taken off the class wall.') : t('On the class wall: classmates can see it and write a kind comment.')); onChange?.(); }
+      catch (e) { if (e.code === 'wall_consent') toast(t('This family has not agreed to other families seeing the child’s work, so it cannot go on the class wall.'), 'error'); else throw e; }
+    }));
+    row.append(wall);
+  }
   if (p.files.some((f) => f.mime.startsWith('image/'))) row.append(h('button', { class: 'btn ghost', type: 'button', onclick: () => markUp(p, onChange) }, '✏️ ', t('Mark up')));
   const more = h('button', { class: 'btn ghost', type: 'button' }, p.staffOnly ? '🔓 ' + t('Show to family') : '🔒 ' + t('Staff only'));
   more.addEventListener('click', busy(more, async () => { await api('PATCH', `/api/posts/${p.id}`, { staffOnly: !p.staffOnly }); onChange?.(); }));
@@ -281,9 +323,34 @@ function feedbackDialog(p, onChange) {
   }));
   const rec = audioRecorder({ maxSeconds: 120 });
   const nextStep = h('input', { type: 'checkbox' });
+  const save = h('input', { type: 'checkbox' });
+  const share = h('input', { type: 'checkbox' });
+  const shareRow = h('label', { class: 'check hidden indent' }, share, ' 👥 ', t('Colleagues at this school may use it too'));
+  save.addEventListener('change', () => shareRow.classList.toggle('hidden', !save.checked));
   const send = h('button', { class: 'btn primary', type: 'button' }, t('Send feedback'));
-  const close = modal(t('Feedback'), [h('p', { class: 'small muted' }, t('Sticker')), stickers, field(t('Comment'), text),
+  // Comment bank (1.9.0): tap a saved comment to use it; filter when the list is long.
+  let usedBank = null;
+  const bankBox = h('div', { class: 'stack small-gap comment-bank' });
+  get('/api/comment-bank').then(({ comments }) => {
+    if (!comments.length) { bankBox.append(h('p', { class: 'small muted' }, '💾 ', t('Tick “Save to my comment bank” to reuse a comment with one tap next time.'))); return; }
+    const filter = h('input', { type: 'search', placeholder: t('Find a saved comment'), 'aria-label': t('Find a saved comment') });
+    const chips = h('div', { class: 'row wrap bank-chips' });
+    const draw = () => {
+      const q = filter.value.trim().toLowerCase();
+      chips.replaceChildren(...comments.filter((c) => !q || c.body.toLowerCase().includes(q)).slice(0, 40).map((c) => {
+        const b = h('button', { class: 'chip bank-chip', type: 'button', title: c.mine ? c.body : c.body + ' – ' + t('shared by a colleague') }, c.nextStep ? '👣 ' : '', c.mine ? '' : '👥 ', c.body.length > 60 ? c.body.slice(0, 57) + '…' : c.body);
+        b.addEventListener('click', () => { text.value = c.body; nextStep.checked = c.nextStep; usedBank = c.id; text.focus(); });
+        const del = c.mine ? h('button', { class: 'chip-x', type: 'button', 'aria-label': t('Remove from my comment bank'), onclick: async (e) => { e.stopPropagation(); await api('DELETE', `/api/comment-bank/${c.id}`); comments.splice(comments.indexOf(c), 1); draw(); } }, '×') : null;
+        return h('span', { class: 'bank-item' }, b, del);
+      }));
+    };
+    filter.addEventListener('input', draw);
+    draw();
+    bankBox.append(h('p', { class: 'small muted' }, '💾 ', t('My comment bank')), comments.length > 8 ? filter : null, chips);
+  }).catch(() => {});
+  const close = modal(t('Feedback'), [h('p', { class: 'small muted' }, t('Sticker')), stickers, bankBox, field(t('Comment'), text),
     h('label', { class: 'check' }, nextStep, ' 👣 ', t('This comment is a next step (it goes on the child’s “Next steps” list)')),
+    h('label', { class: 'check' }, save, ' 💾 ', t('Save to my comment bank')), shareRow,
     h('p', { class: 'small muted' }, t('Or record your voice')), rec.el, send]);
   send.addEventListener('click', busy(send, async () => {
     rec.stop();
@@ -292,6 +359,8 @@ function feedbackDialog(p, onChange) {
     if (blob) audioFileId = (await upload('feedback_audio', blob, 'feedback')).id;
     if (nextStep.checked && !text.value.trim()) { toast(t('Write the next step in the comment box.'), 'error'); return; }
     await post(`/api/posts/${p.id}/feedback`, { body: text.value, sticker, audioFileId, nextStep: nextStep.checked });
+    if (save.checked && text.value.trim()) await post('/api/comment-bank', { body: text.value, nextStep: nextStep.checked, shared: share.checked }).catch(() => {});
+    if (usedBank) post(`/api/comment-bank/${usedBank}/used`, {}).catch(() => {});
     close(); toast(t('Feedback sent.')); onChange?.();
   }));
 }
@@ -635,11 +704,23 @@ export async function announcements(main) {
   const { announcements: list } = await get('/api/announcements');
   main.append(h('div', { class: 'row between' }, h('h1', null, t('News')),
     isStaffRole(me.role) ? h('button', { class: 'btn primary', type: 'button', onclick: () => newAnnouncement() }, '📣 ', t('New announcement')) : null));
-  main.append(list.length ? h('div', { class: 'stack' }, list.map((a) => h('article', { class: 'card stack small-gap' + (a.kind === 'story' ? ' story' : '') },
+  main.append(list.length ? h('div', { class: 'stack' }, list.map((a) => h('article', { class: 'card stack small-gap' + (a.kind === 'story' ? ' story' : ''), 'data-id': a.id },
     h('div', { class: 'row between' }, h('h2', null, a.kind === 'story' ? '📸 ' : '', a.title), a.canDelete ? h('button', { class: 'icon-btn', 'aria-label': t('Delete'), type: 'button', onclick: async () => { if (await confirmBox(t('Delete this announcement?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/announcements/${a.id}`); go('/news?t=' + Date.now()); } } }, '🗑') : null),
     h('div', { class: 'small muted' }, a.className || t('Whole school'), ' · ', a.author, ' · ', fmtTime(a.at)),
     a.body ? h('p', { class: 'pre' }, a.body) : null,
-    storyPart(a)))) : h('div', { class: 'empty' }, t('No news yet.')));
+    storyPart(a),
+    a.families !== undefined ? h('p', { class: 'small muted seen-by' }, '👀 ', t('Seen by {n} of {m} families', { n: a.seen, m: a.families })) : null))) : h('div', { class: 'empty' }, t('No news yet.')));
+  // "Seen by" (1.9.0): families tell the school which news they have seen (staff only see a number).
+  if (state.me.user.role === 'parent' && list.length && 'IntersectionObserver' in window) {
+    const pending = new Set();
+    let timer = null;
+    const flush = () => { const ids = [...pending]; pending.clear(); if (ids.length) post('/api/announcements/seen', { ids }).catch(() => {}); };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { pending.add(Number(e.target.dataset.id)); io.unobserve(e.target); }
+      clearTimeout(timer); timer = setTimeout(flush, 1500);
+    }, { threshold: 0.5 });
+    main.querySelectorAll('article[data-id]').forEach((el) => io.observe(el));
+  }
 }
 function storyPart(a) {
   if (a.kind !== 'story') return null;
@@ -738,19 +819,35 @@ export function reportConcern({ pupilId, postId } = {}) {
 // ---- Settings -----------------------------------------------------------------
 export async function settings(main) {
   const me = state.me.user;
-  const lang = h('select', null, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: c === me.lang }, n)));
+  const lang = h('select', null, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === me.lang }, n)));
   lang.addEventListener('change', async () => { await api('PUT', '/api/me', { lang: lang.value }); await setLang(lang.value); await refreshMe(); go('/settings?t=' + Date.now()); });
   const reading = accessForm(me.access || {}, async (a) => {
     me.access = a; applyAccess(a);
     await api('PUT', '/api/me', { access: a }).catch(() => {});
   }, { pupil: me.role === 'pupil' });
   main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
-    h('div', { class: 'card stack' }, h('h2', null, t('Reading and seeing')), h('p', { class: 'small muted' }, t('Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
+    h('div', { class: 'card stack' }, h('h2', null, t('Accessibility: reading and seeing')), h('p', { class: 'small muted' }, t('Dyslexia font, easier spacing, larger text, higher contrast and less movement. Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
     notificationsCard() || '', androidCard() || '');
+  if (me.role !== 'pupil' && state.me.feedbackEmail) {
+    // 1.10.0: ideas and feedback go to the people who develop Dyson Nestbox (FEEDBACK_EMAIL).
+    main.append(h('div', { class: 'card stack' }, h('h2', null, '💡 ', t('Ideas and feedback')),
+      h('p', { class: 'small muted' }, t('Tell the people who develop Dyson Nestbox what would make it better. It opens your own email program; you see everything before you send it.')),
+      h('div', null, h('button', { class: 'btn', type: 'button', onclick: () => import('./health.js').then((m) => m.sendFeedback()) }, '✉️ ', t('Send an idea or feedback')))));
+  }
   if (me.role !== 'pupil') {
     const digest = h('select', null, [['instant', t('Straight away')], ['daily', t('Once a day')], ['weekly', t('Once a week (Friday)')], ['none', t('Never')]].map(([v, l]) => h('option', { value: v, selected: v === me.digest }, l)));
     digest.addEventListener('change', async () => { await api('PUT', '/api/me', { digest: digest.value }); toast(t('Saved.')); });
-    main.append(h('div', { class: 'card stack' }, h('h2', null, t('Email updates')), h('p', { class: 'small muted' }, t('Emails never contain pupil work, only a link to sign in.')), digest));
+    const weekly = me.role === 'parent' ? (() => {
+      // 1.9.0: Friday summary; a picture of the best work only if the family turns it on.
+      const sum = h('input', { type: 'checkbox', checked: me.weeklySummary !== false });
+      const pic = h('input', { type: 'checkbox', checked: !!me.weeklyPicture, disabled: me.weeklySummary === false });
+      sum.addEventListener('change', async () => { await api('PUT', '/api/me', { weeklySummary: sum.checked }); me.weeklySummary = sum.checked; pic.disabled = !sum.checked; toast(t('Saved.')); });
+      pic.addEventListener('change', async () => { await api('PUT', '/api/me', { weeklyPicture: pic.checked }); me.weeklyPicture = pic.checked; toast(t('Saved.')); });
+      return [h('label', { class: 'check' }, sum, ' 📬 ', t('A short summary every Friday: how many pieces of work, feedback and next steps')),
+        h('label', { class: 'check' }, pic, ' 🖼 ', t('Include a picture of the best work of the week')),
+        h('p', { class: 'small muted' }, t('A picture in an email leaves Dyson Nestbox and stays in your mailbox. Only turn this on if you are happy with that.'))];
+    })() : null;
+    main.append(h('div', { class: 'card stack' }, h('h2', null, t('Email updates')), h('p', { class: 'small muted' }, t('Emails never contain pupil work, only a link to sign in.')), digest, weekly));
   }
   if (me.role !== 'pupil' && !state.me.demo) {
     const cur = h('input', { type: 'password', autocomplete: 'current-password' });

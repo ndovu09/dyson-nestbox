@@ -1,6 +1,6 @@
 # Uleedung fir Elteren an Erzéiungsberechtegt
 
-[English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md)
+[English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
 
 > ⚠️ Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.
 
@@ -51,6 +51,10 @@ Huet Äert Kand zwee Elteren mat elterlecher Autoritéit, äntwert all eenzelt. 
 - **👫 Gruppenaarbecht**: Wann Äert Kand mat anere Kanner zesumme geschafft huet, ass d’Aarbecht mat *Gruppenaarbecht* markéiert. Dir gesitt d’Kopie vun Ärem Kand; d’Nimm vun deenen anere Kanner ginn den Elteren net gewisen.
 - **⭐ Mäi Nascht weisen**: eng Diashow vun den Aarbechten, op déi Äert Kand am meeschte stolz ass (et wielt se mat engem Stär aus). Maacht se op der Säit vun Ärem Kand op.
 - **Liesen a Gesinn**: an den Astellunge kënnt Dir méi grouss Schrëft, eng méi liesbar Schrëft, méi staarke Kontrast oder manner Beweegung wielen.
+- **Freides-Resumé** (1.9.0): All Freideg kritt Dir eng kuerz E-Mail, wéi vill Aarbechten, Kommentarer an nächst Schrëtt et gouf. Dir kënnt et an den Astellungen ausschalten. Dir kënnt och e **Bild vun der beschter Aarbecht vun der Woch** kréien – mee e Bild an enger E-Mail verléisst Dyson Nestbox a bleift an Ärer Mailbox.
+- **🐞 E Problem mellen**: Wann eppes net funktionéiert, benotzt de Link ënnen op all Säit. Dir gesitt déi technesch Detailer, déi un d’Schoul ginn. **🩺 Dësen Apparat préiwen** weist, ob Ären Handy oder Tablet alles kann, wat Dyson Nestbox brauch.
+- **💡 Iddien a Feedback**: Eng Iddi, fir Dyson Nestbox besser ze maachen? De Link ënnen op all Säit (an an den Astellungen) mécht Ären eegene E-Mail-Programm op mat enger Noriicht un d’Leit, déi Dyson Nestbox entwéckelen – net un d’Schoul. Dir gesitt alles ier Dir et schéckt; w.e.g. schreift keng Nimm vu Kanner.
+- **Schrëft fir Dyslexie**: An *Astellungen → Accessibilitéit* kënnt Dir och **OpenDyslexic** wielen, eng Schrëft, déi verschidde Lieser mat Dyslexie méi einfach fannen.
 
 ## Äert Kand encouragéieren
 
