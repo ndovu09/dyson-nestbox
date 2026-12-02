@@ -11,7 +11,7 @@ The Android app for Dyson Nestbox. It connects to dyson-nestbox.fr or any school
 | `Schools.kt` | Saved schools, address checking, managed configuration |
 | `SchoolLookup.kt` | Reads the school's name, logo and colours from its server |
 | `WebController.kt` | The Nestbox in a WebView: links, uploads, downloads, permissions |
-| `NestboxBridge.kt` | What the website may ask the app (open in browser, scan, voices) |
+| `NestboxBridge.kt` | What the website may ask the app (open in browser, scan, voices, add to calendar, print) |
 | `NestboxApplication.kt` | Android text-to-speech for read-aloud |
 
 **Release:** `./release.sh` builds the signed APK for Codeberg and F-Droid (see the docs).

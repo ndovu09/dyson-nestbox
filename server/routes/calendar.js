@@ -86,6 +86,9 @@ export function register(r, app) {
     const mine = replies.find((x) => x.user_id === u.id);
     return {
       id: e.id, title: e.title, body: e.body, place: e.place, start: e.starts_at, end: e.ends_at, allDay: !!e.all_day,
+      // For "Add to my calendar" in the app: instants in UTC (all-day: midnight UTC, as Android expects)
+      startUtc: e.all_day ? `${e.starts_at.slice(0, 10)}T00:00:00.000Z` : localToUtc(e.starts_at).toISOString(),
+      endUtc: e.all_day ? new Date(Date.parse(`${(e.ends_at || e.starts_at).slice(0, 10)}T00:00:00Z`) + 86400000).toISOString() : localToUtc(e.ends_at || addMinutes(e.starts_at, 60)).toISOString(),
       classId: e.class_id, className: e.class_name || null, rsvp: !!e.rsvp, canEdit: canEdit(u, e),
       myReply: mine ? { answer: mine.answer, people: mine.people } : null,
       replies: e.rsvp ? { yes: count('yes'), no: count('no'), maybe: count('maybe'), list: staff ? replies.map((x) => ({ name: fullName(x), answer: x.answer, people: x.people })) : undefined } : null,
@@ -205,7 +208,7 @@ export function register(r, app) {
     const pupil = s.pupil_id ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id) : null;
     const parent = s.booked_by ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.booked_by) : null;
     return {
-      id: s.id, start: s.starts_at, minutes: s.minutes, place: s.place, classId: s.class_id, teacher: fullName(teacher), staffId: s.staff_id,
+      id: s.id, start: s.starts_at, minutes: s.minutes, startUtc: localToUtc(s.starts_at).toISOString(), place: s.place, classId: s.class_id, teacher: fullName(teacher), staffId: s.staff_id,
       free: !s.booked_by, mine: s.booked_by === u.id, pupilId: s.booked_by === u.id ? s.pupil_id : undefined, canManage: staff && (s.staff_id === u.id || u.role === 'admin'),
       bookedBy: staff || s.booked_by === u.id ? (parent ? fullName(parent) : null) : undefined,
       pupil: staff || s.booked_by === u.id ? (pupil ? pupilName(pupil) : null) : undefined,

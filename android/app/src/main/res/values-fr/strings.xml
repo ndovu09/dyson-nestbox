@@ -48,4 +48,7 @@
     <string name="news_channel_desc">Quand il y a du nouveau à votre école</string>
     <string name="news_public">Du nouveau à l’école</string>
     <string name="notify_denied">Les notifications sont bloquées pour cette application. Vous pouvez les autoriser dans les réglages du téléphone.</string>
+    <string name="no_calendar_app">Aucune application de calendrier n’a été trouvée sur ce téléphone.</string>
+    <string name="no_calendar_subscribe_app">Ce téléphone n’a pas d’application capable de suivre un lien de calendrier. Installez ICSx⁵ (gratuit), ou ajoutez le lien dans Google Agenda sur un ordinateur : Autres agendas → À partir de l’URL.</string>
+    <string name="preparing_print">Préparation du journal pour l’impression…</string>
 </resources>

@@ -61,6 +61,7 @@ class WebController(private val activity: MainActivity, val origin: String) {
             val url = request.url.toString()
             if (isOwn(url)) return false
             if (url.startsWith("dysonnestbox://")) { activity.handleConnectLink(url); return true }
+            if (url.startsWith("webcal:")) { activity.openCalendarFeed(url); return true }
             if (url.startsWith("mailto:") || url.startsWith("tel:")) {
                 runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
                 return true

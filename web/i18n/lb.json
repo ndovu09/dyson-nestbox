@@ -1559,7 +1559,6 @@
   "Tick the children who can be seen, or “No child can be seen”.": "Kräizt d’Kanner un, déi ze gesi sinn, oder „Kee Kand ass ze gesinn“.",
   "Time is up!": "D’Zäit ass ëm!",
   "Timer": "Zäitmiesser",
-  "To print, open Dyson Nestbox in a web browser on a computer or tablet.": "Fir ze drécken, maacht Dyson Nestbox an engem Webbrowser op engem Computer oder Tablet op.",
   "Too loud!": "Ze haart!",
   "Toolkit": "Geschiirkëscht",
   "Tools": "Geschier",
@@ -1607,5 +1606,9 @@
   "Deleted 60 days after the event (meetings: 30 days)": "60 Deeg nom Event geläscht (Gespréicher: 30 Deeg)",
   "Calendar link for a phone": "Kalenner-Link fir en Handy",
   "So a phone’s calendar can show school events. Nothing else can be read with it.": "Fir datt de Kalenner vun engem Handy d’Schoulevenementer weist. Soss kann een domat näischt liesen.",
-  "Until the link is stopped, or 180 days unused": "Bis de Link ausgeschalt gëtt, oder 180 Deeg net benotzt"
+  "Until the link is stopped, or 180 days unused": "Bis de Link ausgeschalt gëtt, oder 180 Deeg net benotzt",
+  "To print, open Dyson Nestbox in a web browser on a computer or tablet, or update the Android app.": "Fir ze drécken, maacht Dyson Nestbox an engem Webbrowser op engem Computer oder Tablet op, oder aktualiséiert d’Android-App.",
+  "Something went wrong. Please try again.": "Eppes ass schifgaangen. Probéiert w.e.g. nach eng Kéier.",
+  "Parent meeting": "Elteregespréich",
+  "Android: Google Calendar on a phone cannot follow a link by itself. Either add the link once in Google Calendar on a computer (Other calendars → From URL) – it then appears on your phone too – or install the free app ICSx⁵.": "Android: Google Kalenner um Handy kann engem Link net eleng nogoen. Setzt de Link eng Kéier a Google Kalenner um Computer derbäi (Aner Kalenneren → Iwwer URL) – da kënnt en och op Ären Handy – oder installéiert déi gratis App ICSx⁵."
 }

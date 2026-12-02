@@ -2,6 +2,16 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.8.1] – 2026-12-02
+
+### Added
+- With **Android app 1.2.0**: *Add to my calendar* (events and your booked parent meetings) opens the phone's calendar app with everything filled in, and the printable journal can be printed or saved as PDF from the app. Older app versions keep working as before (`.ics` download; print from a computer).
+- Calendar events and meeting times include UTC times (`startUtc`, `endUtc`) for apps.
+- The phone-calendar window explains how Android phones follow the private calendar link (Google Calendar on a computer → *From URL*, or ICSx⁵).
+
+### Android app 1.2.0 (versionCode 5)
+- Add to calendar through the phone's own calendar app (no calendar permission), printing and PDF through Android's print service, and `webcal://` calendar links handed to a calendar app. Strings in all four languages.
+
 ## [1.8.0] – 2026-12-02
 
 ### Added

@@ -14,6 +14,8 @@ export const state = { me: null, lang: 'en', strings: {}, publicInfo: null };
 // Running inside the Dyson Nestbox Android app (1.3.0)? The app adds "DysonNestboxApp/<n>" to its user agent
 // and offers window.NestboxApp. Pages that work better on a computer then offer to open in the browser.
 export const inApp = /\bDysonNestboxApp\/\d/.test(navigator.userAgent);
+/** Does the Android app offer this? (Older app versions do not have every function.) */
+export const appCan = (name) => inApp && typeof window.NestboxApp?.[name] === 'function';
 export function openOutside(url) {
   const full = new URL(url, location.href).href;
   try { if (window.NestboxApp?.openExternal) return window.NestboxApp.openExternal(full); } catch {}

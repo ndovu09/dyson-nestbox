@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
-  upload, LANGS, setLang, personalInfoWarning, query, inApp,
+  upload, LANGS, setLang, personalInfoWarning, query, inApp, appCan,
 } from '../core.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
@@ -174,13 +174,15 @@ export function bookDialog(pupilId, name) {
     h('div', { class: 'row wrap' }, h('button', { class: 'chip', type: 'button', onclick: () => quick(1) }, t('Last month')), h('button', { class: 'chip', type: 'button', onclick: () => quick(3) }, t('Last 3 months')),
       h('button', { class: 'chip', type: 'button', onclick: () => { from.value = ''; to.value = today; } }, t('Everything this year'))),
     h('div', { class: 'row wrap' }, field(t('From'), from), field(t('To'), to)), field(t('Language'), lang),
-    inApp ? h('p', { class: 'small muted' }, t('To print, open Dyson Nestbox in a web browser on a computer or tablet.')) : null,
+    inApp && !appCan('printPage') ? h('p', { class: 'small muted' }, t('To print, open Dyson Nestbox in a web browser on a computer or tablet, or update the Android app.')) : null,
     h('div', { class: 'row end' }, open)]);
   open.addEventListener('click', () => {
     const q = new URLSearchParams({ lang: lang.value, ...(from.value ? { from: from.value } : {}), ...(to.value ? { to: to.value } : {}) });
     const url = `/api/pupils/${pupilId}/book?${q}`;
     close();
-    if (inApp) location.href = url; else window.open(url, '_blank', 'noopener');
+    if (appCan('printPage')) window.NestboxApp.printPage(url, `${t('Printable journal')} – ${name}`); // app 1.2.0: print or save as PDF
+    else if (inApp) location.href = url;
+    else window.open(url, '_blank', 'noopener');
   });
 }
 

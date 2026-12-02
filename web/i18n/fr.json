@@ -1559,7 +1559,6 @@
   "Tick the children who can be seen, or “No child can be seen”.": "Cochez les enfants visibles, ou « Aucun enfant n’est visible ».",
   "Time is up!": "Le temps est écoulé !",
   "Timer": "Minuteur",
-  "To print, open Dyson Nestbox in a web browser on a computer or tablet.": "Pour imprimer, ouvrez Dyson Nestbox dans un navigateur sur un ordinateur ou une tablette.",
   "Too loud!": "Trop fort !",
   "Toolkit": "Boîte à outils",
   "Tools": "Outils",
@@ -1607,5 +1606,9 @@
   "Deleted 60 days after the event (meetings: 30 days)": "Supprimé 60 jours après l’événement (rencontres : 30 jours)",
   "Calendar link for a phone": "Lien de calendrier pour un téléphone",
   "So a phone’s calendar can show school events. Nothing else can be read with it.": "Pour que le calendrier d’un téléphone affiche les événements de l’école. Rien d’autre ne peut être lu avec.",
-  "Until the link is stopped, or 180 days unused": "Jusqu’à la désactivation du lien, ou 180 jours sans utilisation"
+  "Until the link is stopped, or 180 days unused": "Jusqu’à la désactivation du lien, ou 180 jours sans utilisation",
+  "To print, open Dyson Nestbox in a web browser on a computer or tablet, or update the Android app.": "Pour imprimer, ouvrez Dyson Nestbox dans un navigateur sur un ordinateur ou une tablette, ou mettez à jour l’application Android.",
+  "Something went wrong. Please try again.": "Un problème est survenu. Veuillez réessayer.",
+  "Parent meeting": "Rencontre avec les parents",
+  "Android: Google Calendar on a phone cannot follow a link by itself. Either add the link once in Google Calendar on a computer (Other calendars → From URL) – it then appears on your phone too – or install the free app ICSx⁵.": "Android : Google Agenda sur un téléphone ne peut pas suivre un lien tout seul. Ajoutez le lien une fois dans Google Agenda sur un ordinateur (Autres agendas → À partir de l’URL) – il apparaît alors aussi sur votre téléphone – ou installez l’application gratuite ICSx⁵."
 }

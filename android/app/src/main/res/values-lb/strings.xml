@@ -48,4 +48,7 @@
     <string name="news_channel_desc">Wann et an Ärer Schoul eppes Neies gëtt</string>
     <string name="news_public">Eppes Neies an der Schoul</string>
     <string name="notify_denied">Notifikatioune si fir dës App blockéiert. Dir kënnt se an den Astellungen erlaben.</string>
+    <string name="no_calendar_app">Op dësem Handy gouf keng Kalenner-App fonnt.</string>
+    <string name="no_calendar_subscribe_app">Op dësem Handy gëtt et keng App, déi engem Kalenner-Link nogoe kann. Installéiert ICSx⁵ (gratis), oder setzt de Link a Google Kalenner um Computer derbäi: Aner Kalenneren → Iwwer URL.</string>
+    <string name="preparing_print">De Journal gëtt fir den Drock virbereet…</string>
 </resources>

@@ -1622,6 +1622,7 @@ test('1.8.0: calendar events, replies, helpers, parent meetings and the calendar
   assert.equal((await pia.post(`/api/events/${id}/reply`, { answer: 'yes', people: 3 })).data.event.replies.yes, 3);
   assert.equal((await pia.post(`/api/events/${id}/signup`, { slot: 0 })).data.event.slots[0].mine, true);
   assert.equal((await teacher.post(`/api/events/${id}/signup`, { slot: 0 })).data.error, 'slot_full');
+  assert.match(ev.data.event.startUtc, /^\d{4}-\d\d-\d\dT1[23]:00:00\.000Z$/, 'UTC time for the app (14:00 Luxembourg)');
   const staffView = (await teacher.get(`/api/events/${id}`)).data.event;
   assert.equal(staffView.replies.list[0].people, 3);
   assert.equal((await pia.get(`/api/events/${id}`)).data.event.replies.list, undefined, 'families do not see who replied');

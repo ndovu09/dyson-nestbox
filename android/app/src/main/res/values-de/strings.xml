@@ -48,4 +48,7 @@
     <string name="news_channel_desc">Wenn es an Ihrer Schule etwas Neues gibt</string>
     <string name="news_public">Neues aus der Schule</string>
     <string name="notify_denied">Benachrichtigungen sind für diese App blockiert. Sie können sie in den Einstellungen erlauben.</string>
+    <string name="no_calendar_app">Auf diesem Handy wurde keine Kalender-App gefunden.</string>
+    <string name="no_calendar_subscribe_app">Auf diesem Handy gibt es keine App, die einem Kalender-Link folgen kann. Installieren Sie ICSx⁵ (kostenlos) oder fügen Sie den Link in Google Kalender am Computer hinzu: Weitere Kalender → Per URL.</string>
+    <string name="preparing_print">Das Journal wird zum Drucken vorbereitet…</string>
 </resources>

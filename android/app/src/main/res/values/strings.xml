@@ -56,4 +56,7 @@
     <string name="news_channel_desc">When there is something new at your school</string>
     <string name="news_public">Something new at school</string>
     <string name="notify_denied">Notifications are blocked for this app. You can allow them in the phone’s settings.</string>
+    <string name="no_calendar_app">No calendar app was found on this phone.</string>
+    <string name="no_calendar_subscribe_app">This phone has no app that can follow a calendar link. Install ICSx⁵ (free), or add the link in Google Calendar on a computer: Other calendars → From URL.</string>
+    <string name="preparing_print">Getting the journal ready to print…</string>
 </resources>

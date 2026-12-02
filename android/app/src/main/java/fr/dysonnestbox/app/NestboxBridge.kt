@@ -91,4 +91,26 @@ class NestboxBridge(private val activity: MainActivity) {
     fun stopSpeaking() {
         if (trusted()) Speech.stop()
     }
+
+    // ---- Calendar and printing (app 1.2.0, website 1.8.1) -----------------------------------------------
+    /**
+     * "Add to my calendar": opens the phone's calendar app with the event filled in. The person saves it
+     * there themselves; the app needs no calendar permission and reads nothing from the calendar.
+     * JSON: { title, place, details, start, end (ms since 1970, UTC), allDay }
+     */
+    @JavascriptInterface
+    fun addToCalendar(json: String): Boolean {
+        if (!trusted() || json.length > 20000) return false
+        val e = runCatching { JSONObject(json) }.getOrNull() ?: return false
+        main.post { activity.addToCalendar(e) }
+        return true
+    }
+
+    /** Print a page of the open school (the printable journal), or save it as a PDF. Same sign-in. */
+    @JavascriptInterface
+    fun printPage(path: String, title: String): Boolean {
+        if (!trusted() || !path.startsWith("/") || path.startsWith("//")) return false
+        main.post { activity.printPage(path, title.take(120)) }
+        return true
+    }
 }

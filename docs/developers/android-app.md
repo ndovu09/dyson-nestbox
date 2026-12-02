@@ -28,8 +28,8 @@ The app is for the things people do on a phone or tablet. Pages built for a big 
 | Who | In the app | Suggested in the browser |
 |---|---|---|
 | **Pupils** | Everything: sign-in by QR and pictures, working together, adding work (photo, drawing, voice, video, writing), tasks, quizzes, spelling, times tables, practice apps, reading aloud, videos, Show my nest, Pip's guide | – |
-| **Parents** | Everything: the choices screen, the nest feed, feedback, learning from home, news, messages, Show my nest, Hatch packs, settings | – |
-| **Teachers** | Dashboard, approving work, feedback with voice, pen marks and pinned notes, pupils' nests, the class tabs (including parents' choices), concerns, reading review, quiz and spelling results, live practice, news, messages | Building tasks, quizzes, spelling lists and times-tables sets; the library; report notes; printing sign-in cards; assessment export |
+| **Parents** | Everything: the choices screen, the nest feed, feedback, hearts and comments, learning from home, news and class story, calendar and parent meetings, printable journal, messages, Show my nest, Hatch packs, settings | – |
+| **Teachers** | Dashboard, approving work and family comments, feedback with voice and next steps, pen marks and pinned notes, calendar and parent meetings, classroom toolkit, pupils' nests, the class tabs (including parents' choices), concerns, reading review, quiz and spelling results, live practice, news, messages | Building tasks, quizzes, spelling lists and times-tables sets; the library; report notes; printing sign-in cards; assessment export |
 | **Admins** | Their own teacher pages, news and messages | All of School admin (people, classes, imports, settings, curriculum, updates, parents' choices overview, data and year end, activity log) |
 
 The list of big-screen pages is `WEB_FIRST` in `web/js/app.js`. The website recognises the app by `DysonNestboxApp/<version>` in its user agent (`inApp` in `web/js/core.js`). The donate card and link are not shown inside the app (app-store payment rules); they stay on the website.
@@ -148,6 +148,13 @@ The page has to be open to send: Android does not let a web page upload while th
 ## Full-screen video (1.4.0)
 
 The video's full-screen button hands the video to the app (`onShowCustomView`), which shows it over everything and hides the system bars. Back, or the video's own button, returns to the page.
+
+## Calendar and printing (app 1.2.0, website 1.8.1)
+
+- **Add to my calendar** (events and booked parent meetings): the website calls `NestboxApp.addToCalendar(json)` with the title, place, details and start/end in UTC. The app opens the phone's calendar app with the event filled in (`Intent.ACTION_INSERT` on `CalendarContract.Events`); the person saves it there. The app has **no calendar permission** and reads nothing from the calendar. Older apps download the `.ics` file instead.
+- **Private calendar link** (`webcal://…`): handed to whichever app on the phone can follow calendar links (for example ICSx⁵). Google Calendar on Android cannot, so the website also explains adding the link once in Google Calendar on a computer (*Other calendars → From URL*).
+- **Printable journal:** `NestboxApp.printPage(path, title)` loads the journal in a hidden WebView with the same sign-in and hands it to Android's print service, which can also **save as PDF**. Older apps show the journal and suggest printing from a computer.
+- All three are only answered for pages of the school that is open, like the rest of the bridge. The noise meter in the classroom toolkit uses the microphone permission the app already has (it only measures loudness), and the toolkit's full screen uses the same full-screen view as videos.
 
 ## Not yet in the app
 

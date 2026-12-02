@@ -161,6 +161,7 @@ class MainActivity : ComponentActivity() {
         networkCallback?.let { cb -> runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } }
         if (isFinishing && managed.sharedTablet) CookieManager.getInstance().removeAllCookies(null)
         web?.destroy()
+        printView?.destroy(); printView = null
         super.onDestroy()
     }
 
@@ -267,6 +268,48 @@ class MainActivity : ComponentActivity() {
     }
 
     fun reload() { offline = false; web?.webView?.reload() }
+
+    // ---- Calendar and printing (app 1.2.0) --------------------------------------------------------------
+    fun addToCalendar(e: org.json.JSONObject) {
+        val i = Intent(Intent.ACTION_INSERT).setData(android.provider.CalendarContract.Events.CONTENT_URI)
+            .putExtra(android.provider.CalendarContract.Events.TITLE, e.optString("title").take(200))
+            .putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, e.optString("place").take(200))
+            .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, e.optString("details").take(5000))
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, e.optLong("start"))
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, e.optLong("end"))
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_ALL_DAY, e.optBoolean("allDay"))
+        runCatching { startActivity(i) }.onFailure { Toast.makeText(this, R.string.no_calendar_app, Toast.LENGTH_LONG).show() }
+    }
+
+    /** A webcal:// link (the private calendar link): needs an app that subscribes to calendars, such as ICSx⁵. */
+    fun openCalendarFeed(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            .onFailure { Toast.makeText(this, R.string.no_calendar_subscribe_app, Toast.LENGTH_LONG).show() }
+    }
+
+    private var printView: android.webkit.WebView? = null
+
+    /** Loads the page in a hidden WebView (same sign-in cookies) and hands it to Android's printing. */
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    fun printPage(path: String, title: String) {
+        val origin = currentOrigin() ?: return
+        printView?.destroy()
+        val v = android.webkit.WebView(this)
+        v.settings.javaScriptEnabled = false
+        v.settings.allowFileAccess = false
+        v.webViewClient = object : android.webkit.WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: android.webkit.WebView, request: android.webkit.WebResourceRequest) = true
+            override fun onPageFinished(view: android.webkit.WebView, url: String?) {
+                if (printView !== view) return
+                val pm = getSystemService(android.content.Context.PRINT_SERVICE) as android.print.PrintManager
+                val name = title.ifBlank { "Dyson Nestbox" }
+                pm.print(name, view.createPrintDocumentAdapter(name), android.print.PrintAttributes.Builder().setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4).build())
+            }
+        }
+        printView = v
+        Toast.makeText(this, R.string.preparing_print, Toast.LENGTH_SHORT).show()
+        v.loadUrl(origin + path)
+    }
 
     // ---- Full-screen video --------------------------------------------------------------------------
     fun enterFullscreen(view: View, callback: CustomViewCallback) {

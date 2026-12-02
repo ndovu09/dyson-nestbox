@@ -1,7 +1,7 @@
 // Calendar (1.8.0): school and class events, replies, helpers' sign-ups, parent meetings and a
 // private link for the phone's calendar.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, errorText, field, busy, modal, confirmBox, fmtDate } from '../core.js';
+import { h, t, api, get, post, state, go, toast, errorText, field, busy, modal, confirmBox, fmtDate, appCan } from '../core.js';
 import { isStaffRole } from './common.js';
 
 const dayOf = (s) => String(s || '').slice(0, 10);
@@ -53,7 +53,7 @@ export async function eventPage(main, { id }) {
       e.place ? h('p', null, '📍 ', e.place) : null,
       h('p', { class: 'small muted' }, e.className || t('Whole school')),
       e.body ? h('p', { class: 'pre' }, e.body) : null,
-      h('div', { class: 'row wrap' }, h('a', { class: 'btn ghost', href: `/api/events/${e.id}/ics`, download: `event-${e.id}.ics` }, '📲 ', t('Add to my calendar')),
+      h('div', { class: 'row wrap' }, calendarButton({ title: e.title, place: e.place, details: e.body, startUtc: e.startUtc, endUtc: e.endUtc, allDay: e.allDay }, `/api/events/${e.id}/ics`),
         e.canEdit ? h('button', { class: 'btn ghost', type: 'button', onclick: () => editEvent(e) }, '✏️ ', t('Edit')) : null,
         e.canEdit ? h('button', { class: 'btn ghost danger-text', type: 'button', onclick: async () => {
           if (await confirmBox(t('Delete this event? People who said yes or offered to help are told.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/events/${e.id}`); toast(t('Deleted.')); go('/calendar'); }
@@ -85,6 +85,17 @@ export async function eventPage(main, { id }) {
     }));
   draw();
   main.append(h('a', { class: 'btn ghost', href: '#/calendar' }, '← ', t('Calendar')), area);
+}
+
+/** "Add to my calendar": the app opens the phone's calendar with the event filled in; browsers get an .ics file. */
+function calendarButton(ev, icsUrl) {
+  if (appCan('addToCalendar')) {
+    return h('button', { class: 'btn ghost', type: 'button', onclick: () => {
+      const ok = window.NestboxApp.addToCalendar(JSON.stringify({ title: ev.title, place: ev.place || '', details: ev.details || '', start: Date.parse(ev.startUtc), end: Date.parse(ev.endUtc), allDay: !!ev.allDay }));
+      if (!ok) toast(t('Something went wrong. Please try again.'), 'error');
+    } }, '📲 ', t('Add to my calendar'));
+  }
+  return icsUrl ? h('a', { class: 'btn ghost', href: icsUrl, download: icsUrl.split('/').slice(-2, -1)[0] + '.ics' }, '📲 ', t('Add to my calendar')) : null;
 }
 
 function editEvent(e) {
@@ -148,7 +159,8 @@ function meetingsPart({ slots, children }, staff) {
     const mineList = list.filter((s) => s.mine);
     const kidsLeft = kids.filter((k) => !mineList.some((s) => s.pupilId === k.id));
     box.append(h('h3', null, first.teacher, ' · ', first.className));
-    if (!staff) for (const booked of mineList) box.append(h('p', { class: 'notice' }, '✅ ', t('Your meeting: {when}', { when: `${fmtDate(dayOf(booked.start), { weekday: 'long', day: 'numeric', month: 'long' })}, ${timeOf(booked.start)}` }), booked.pupil ? ` (${booked.pupil})` : '', booked.place ? ' · 📍 ' + booked.place : ''));
+    if (!staff) for (const booked of mineList) box.append(h('div', { class: 'notice row between wrap' }, h('span', null, '✅ ', t('Your meeting: {when}', { when: `${fmtDate(dayOf(booked.start), { weekday: 'long', day: 'numeric', month: 'long' })}, ${timeOf(booked.start)}` }), booked.pupil ? ` (${booked.pupil})` : '', booked.place ? ' · 📍 ' + booked.place : ''),
+      appCan('addToCalendar') ? calendarButton({ title: `${t('Parent meeting')}: ${booked.teacher}${booked.pupil ? ' – ' + booked.pupil : ''}`, place: booked.place, details: '', startUtc: booked.startUtc, endUtc: new Date(Date.parse(booked.startUtc) + booked.minutes * 60000).toISOString(), allDay: false }, null) : null));
     let day = '';
     const wrap = h('div', { class: 'stack small-gap' });
     for (const s of list) {
@@ -223,6 +235,7 @@ async function phoneCalendar() {
   stop.addEventListener('click', busy(stop, async () => { await api('DELETE', '/api/calendar/feed'); out.replaceChildren(h('p', null, t('Your link has been stopped.'))); stop.classList.add('hidden'); }));
   modal(t('Add to my phone’s calendar'), [
     h('p', null, t('Your phone’s calendar (Google Calendar, Apple Calendar, Outlook…) can show the school events and your meetings. It checks for changes by itself.')),
+    h('p', { class: 'small muted' }, t('Android: Google Calendar on a phone cannot follow a link by itself. Either add the link once in Google Calendar on a computer (Other calendars → From URL) – it then appears on your phone too – or install the free app ICSx⁵.')),
     st.active ? h('p', { class: 'small muted' }, t('You already have a link. For your privacy we cannot show it again; make a new one if you need it.')) : null,
     out, h('div', { class: 'row wrap' }, make, stop)]);
 }
