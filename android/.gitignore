@@ -13,3 +13,4 @@ app/debug/
 *.aab
 *.apk
 mapping.txt
+dist/

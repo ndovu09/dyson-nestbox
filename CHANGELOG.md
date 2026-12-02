@@ -5,7 +5,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Changed
-- **Android app build tools updated by Android Studio:** Android Gradle Plugin 9.5.3, Kotlin 2.2.10, Gradle 9.6.0, Java 21 toolchain (foojay resolver). No change to the app's code or behaviour (still 1.1.0). The Codeberg workflow now uses Java 21, and `.gitignore` keeps release bundles, mapping files and Kotlin caches out of git.
+- **Android app build tools updated by Android Studio:** Android Gradle Plugin 9.5.3, Kotlin 2.2.10, Gradle 9.6.0, Java 21. No change to the app's code or behaviour. The Codeberg workflow now uses Java 21, and `.gitignore` keeps release bundles, mapping files and Kotlin caches out of git.
+- **Ready for F-Droid:** Android app 1.1.1 (versionCode 3) builds reproducibly (no git details or baseline profiles in the APK, no downloaded Java), `android/release.sh` builds and checks a signed release, F-Droid store texts and change notes in all four languages are in `fastlane/metadata/android/`, and the F-Droid recipe is in `android/fdroid/`.
+- The developer docs list the app's official signing certificate fingerprint and every permission the built app asks for.
 
 ## [1.4.0] – 2026-12-02
 

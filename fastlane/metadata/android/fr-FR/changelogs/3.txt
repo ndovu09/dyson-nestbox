@@ -1,0 +1,1 @@
+Notifications sans Google, vidéo en plein écran, et les travaux enregistrés hors ligne sont envoyés automatiquement au retour de la connexion. Compilation préparée pour les builds reproductibles de F-Droid.

@@ -1,0 +1,19 @@
+Dyson Nestbox est un portfolio de classe libre et gratuit pour l'école fondamentale – une alternative aux plateformes commerciales qui garde le travail des enfants sur le serveur de l'école.
+
+<b>Pour les élèves</b> : scanner le code QR de la classe, toucher son nom et son mot de passe en images, puis déposer photos, dessins, enregistrements et textes dans son « nid ». S'entraîner à l'orthographe, aux tables de multiplication, à la frappe et au luxembourgeois.
+
+<b>Pour les parents</b> : voir les travaux validés de son enfant, les annonces et les messages de l'enseignant, et recevoir une notification quand il y a du nouveau. Vous choisissez ce qui est autorisé (photos, voix, partage) et l'application le respecte.
+
+<b>Pour les enseignants</b> : valider les travaux avant que les familles les voient, donner un retour et suivre les progrès par rapport au plan d'études.
+
+<b>Vie privée</b>
+• Pas de publicité, pas de statistiques, pas de services Google, aucun pistage.
+• L'application ne communique qu'avec le serveur de votre école (dyson-nestbox.fr par défaut ; saisissez l'adresse de votre école ou scannez son code QR).
+• Les notifications fonctionnent sans service de push : environ toutes les 30 minutes, l'application demande au serveur de l'école combien de nouveautés il y a – rien d'autre.
+• La lecture à voix haute utilise les voix de votre téléphone.
+
+Les pages prévues pour un grand écran, comme l'administration de l'école, s'ouvrent dans le navigateur.
+
+En anglais, français, allemand et luxembourgeois. Licence : EUPL-1.2.
+
+Un compte fourni par une école qui utilise Dyson Nestbox est nécessaire. Sans lien avec Dyson Ltd.

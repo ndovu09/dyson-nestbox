@@ -1,0 +1,19 @@
+Dyson Nestbox ass e fräien, gratis Klasseportfolio fir d'Grondschoul – eng Alternativ zu kommerzielle Plattformen, déi d'Aarbechte vun de Kanner um Server vun der Schoul behält.
+
+<b>Fir d'Kanner</b>: de QR-Code vun der Klass scannen, op säin Numm an säi Bildpasswuert tippen, a Fotoen, Zeechnungen, Stëmmopnamen an Texter an säin „Nascht“ leeën. Schreiwen, d'Multiplikatiounstabellen, Tippen a Lëtzebuergesch üben.
+
+<b>Fir d'Elteren</b>: déi fräigeschalten Aarbechte vum Kand, Ukënnegungen a Messagë vum Enseignant gesinn, an eng Notifikatioun kréien, wann et eppes Neies gëtt. Dir entscheet, wat erlaabt ass (Fotoen, Stëmm, Deelen), an d'App hält sech drun.
+
+<b>Fir d'Enseignanten</b>: Aarbechte fräischalten, ier d'Famillje se gesinn, Feedback ginn an de Fortschrëtt um Plang vun den Etüden verfollegen.
+
+<b>Dateschutz</b>
+• Keng Reklammen, keng Statistiken, keng Google-Servicer, keen Tracking.
+• D'App schwätzt just mam Server vun Ärer Schoul (standardméisseg dyson-nestbox.fr; d'Adress vun Ärer Schoul aginn oder hire QR-Code scannen).
+• Notifikatiounen ouni Push-Service: ongeféier all 30 Minutten freet d'App de Server vun der Schoul, wéi vill nei Saachen et gëtt – soss näischt.
+• Virliesen benotzt d'Stëmme vun Ärem Telefon.
+
+Säite fir grouss Schiermer, wéi d'Schoulverwaltung, ginn am Browser op.
+
+Op Englesch, Franséisch, Däitsch a Lëtzebuergesch. Lizenz: EUPL-1.2.
+
+Dir braucht e Kont vun enger Schoul, déi Dyson Nestbox benotzt. Net mat Dyson Ltd. verbonnen.

@@ -1,0 +1,35 @@
+Categories:
+  - Education
+License: EUPL-1.2
+AuthorName: James Dyson
+WebSite: https://dyson-nestbox.fr
+SourceCode: https://codeberg.org/ndovu09/dyson-nestbox
+IssueTracker: https://codeberg.org/ndovu09/dyson-nestbox/issues
+Changelog: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/CHANGELOG.md
+Donate: https://www.paypal.com/donate/?hosted_button_id=8MMH3G6BM2NU8
+
+AutoName: Dyson Nestbox
+
+RepoType: git
+Repo: https://codeberg.org/ndovu09/dyson-nestbox.git
+Binaries: https://codeberg.org/ndovu09/dyson-nestbox/releases/download/app-v%v/dyson-nestbox-app-%v.apk
+
+Builds:
+  - versionName: 1.1.1
+    versionCode: 3
+    commit: app-v1.1.1
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: d02ed66a22d3d5f1be40dafac99f67ef8630417c6490da7b3c20ff9b9a16c5a4
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^app-v.*$
+UpdateCheckData: android/app/build.gradle.kts|versionCode\s*=\s*(\d+)|android/app/build.gradle.kts|versionName\s*=\s*"([^"]+)"
+CurrentVersion: 1.1.1
+CurrentVersionCode: 3

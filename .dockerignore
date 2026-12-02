@@ -8,3 +8,4 @@ tests
 # The Android app is built separately
 android/
 .forgejo/
+fastlane/

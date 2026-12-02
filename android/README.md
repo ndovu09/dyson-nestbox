@@ -13,3 +13,5 @@ The Android app for Dyson Nestbox. It connects to dyson-nestbox.fr or any school
 | `WebController.kt` | The Nestbox in a WebView: links, uploads, downloads, permissions |
 | `NestboxBridge.kt` | What the website may ask the app (open in browser, scan, voices) |
 | `NestboxApplication.kt` | Android text-to-speech for read-aloud |
+
+**Release:** `./release.sh` builds the signed APK for Codeberg and F-Droid (see the docs).

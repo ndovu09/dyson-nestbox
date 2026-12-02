@@ -63,7 +63,7 @@ Schools that manage tablets with Android Enterprise (MDM) can push these setting
 - No analytics, no advertising ID, no crash reporter, no Google Play Services. The only libraries are AndroidX, Jetpack Compose, Coil (logos) and ZXing (QR codes).
 - The app talks only to the school's server, plus a browser tab when someone opens another website.
 - Sign-in cookies stay in the app's private storage. They are excluded from cloud backup and device transfer, and are cleared on shared tablets.
-- Permissions: camera and microphone, asked only when first needed; notifications, asked only when someone turns them on. There is no location, contacts or storage-wide access.
+- Permissions: camera and microphone, asked only when first needed; notifications, asked only when someone turns them on. There is no location, contacts or storage-wide access. The full list in the built app is: internet, network state, camera, microphone (record audio, audio settings), notifications, and three added by Android's WorkManager for the half-hourly check (keep the phone awake briefly, restart the check after a reboot, run it in the background).
 - Photos and videos taken for a post go to the app's private cache and are only uploaded when the pupil sends them.
 - Read-aloud uses the device's own voices: no text leaves the tablet.
 
@@ -71,7 +71,7 @@ Google Play **data safety** answers: no data shared with third parties; data col
 
 ## Building it
 
-You need a current **Android Studio** (2026 or newer). It installs the Android SDK and Java for you. The project uses Android Gradle Plugin 9.5, Gradle 9.6, Kotlin 2.2 and Java 21 (Gradle downloads that Java itself if needed). The `android.*` switches in `gradle.properties` were added by Android Studio's upgrade assistant to keep the older build behaviour; leave them until someone moves the build to the new defaults.
+You need a current **Android Studio** (2026 or newer). It installs the Android SDK and Java for you. The project uses Android Gradle Plugin 9.5, Gradle 9.6, Kotlin 2.2 and Java 21 (Android Studio includes it). The `android.*` switches in `gradle.properties` were added by Android Studio's upgrade assistant to keep the older build behaviour; leave them until someone moves the build to the new defaults.
 
 1. Open the `android/` folder in Android Studio and let it sync. It downloads Gradle and the libraries the first time.
 2. **Run ▶** on a phone (with USB debugging) or an emulator. Debug builds are called *Dyson Nestbox (debug)* and install beside the real app.
@@ -90,8 +90,25 @@ You need a current **Android Studio** (2026 or newer). It installs the Android S
 ## Publishing
 
 - **Direct APK:** attach the signed APK to a Codeberg release; schools can install it with their MDM.
-- **F-Droid:** the app has no proprietary dependencies, so it qualifies. Submit a merge request to `fdroiddata` with the repository URL and `android/` as the subdirectory.
+- **F-Droid (reproducible builds):** F-Droid builds the app itself from this repository and checks that its build is identical to the APK we publish. If it is, F-Droid ships *our* signed APK, so the F-Droid and Codeberg versions can update each other.
+  1. Change `versionCode` and `versionName` in `android/app/build.gradle.kts`, add `fastlane/metadata/android/*/changelogs/<versionCode>.txt` (four languages), commit and push.
+  2. Tag the commit `app-v<versionName>` (for example `app-v1.1.1`) and push the tag. App tags are separate from the server's `vX.Y.Z` tags.
+  3. Run `android/release.sh`. It refuses to build from uncommitted changes, asks for the key and passwords (never stored), builds, and checks the signature is the official one.
+  4. Make a Codeberg release for the `app-v…` tag and attach `android/dist/dyson-nestbox-app-<version>.apk` **without renaming it**: F-Droid downloads it from `releases/download/app-v%v/dyson-nestbox-app-%v.apk`.
+  
+  F-Droid's recipe is kept in `android/fdroid/fr.dysonnestbox.app.yml` (the copy that counts is in the `fdroiddata` repository). The store texts, icon, screenshots and change notes come from `fastlane/metadata/android/` in all four languages. To keep builds reproducible, release builds leave out git details (`vcsInfo`) and baseline profiles, and Gradle uses whatever Java is installed rather than downloading one.
 - **Google Play:** one-off $25 developer account. Fill in the data-safety form as above, choose the Families programme, add a privacy policy link (the server's `/#/privacy` page or the privacy notice).
+
+## Official signing certificate
+
+Official Dyson Nestbox builds (`fr.dysonnestbox.app`) are signed with this certificate. Anyone can check a downloaded APK against it with `apksigner verify --print-certs app.apk`:
+
+```
+CN=James Dyson, L=Manderen-Ritzing, ST=Moselle, C=FR  (RSA 2048, valid until 2051)
+SHA-256: D0:2E:D6:6A:22:D3:D5:F1:BE:40:DA:FA:C9:9F:67:EF:86:30:41:7C:64:90:DA:7B:3C:20:FF:9B:9A:16:C5:A4
+```
+
+An APK signed with anything else is not an official build.
 
 ## App links
 

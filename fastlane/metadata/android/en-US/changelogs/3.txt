@@ -1,0 +1,1 @@
+Phone notifications without Google, full-screen video, and work saved offline is now sent automatically when the connection returns. Build prepared for reproducible F-Droid builds.

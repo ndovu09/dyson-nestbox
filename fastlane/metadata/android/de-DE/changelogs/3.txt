@@ -1,0 +1,1 @@
+Benachrichtigungen ohne Google, Video im Vollbild, und offline gespeicherte Arbeiten werden automatisch gesendet, sobald wieder Verbindung besteht. Build für reproduzierbare F-Droid-Builds vorbereitet.

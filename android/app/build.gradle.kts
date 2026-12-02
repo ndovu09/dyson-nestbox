@@ -13,8 +13,8 @@ android {
         applicationId = "fr.dysonnestbox.app"
         minSdk = 26          // Android 8.0 – most school and family tablets still in use
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
         // The server the app connects to until the user picks another one.
         buildConfigField("String", "DEFAULT_SERVER", "\"https://dyson-nestbox.fr\"")
         // The app understands servers that publish apiVersion 1 in /.well-known/dyson-nestbox.json.
@@ -37,6 +37,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            // Reproducible builds (F-Droid): leave out the git details AGP would otherwise stamp into the APK.
+            vcsInfo.include = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (System.getenv("NESTBOX_KEYSTORE") != null) signingConfig = signingConfigs.getByName("release")
         }
@@ -58,6 +60,9 @@ android {
     // No Google Play Services, no analytics, no crash reporters: nothing below sends data anywhere.
     dependenciesInfo { includeInApk = false; includeInBundle = false }
 }
+
+// Reproducible builds (F-Droid): baseline profiles can differ between machines, so they are not generated.
+tasks.matching { it.name.contains("ArtProfile") }.configureEach { enabled = false }
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
