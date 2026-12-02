@@ -143,7 +143,9 @@ export function serveStatic(req, res, root, pathname) {
   const headers = {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     ETag: etag,
-    'Cache-Control': ext === '.html' || file.endsWith('sw.js') ? 'no-cache' : 'public, max-age=3600',
+    // The app's own code and texts are checked on every visit (a quick "not changed" answer when nothing
+    // changed), so an update reaches every phone at once; pictures may be kept for an hour.
+    'Cache-Control': ['.html', '.js', '.mjs', '.css', '.json', '.webmanifest'].includes(ext) ? 'no-cache' : 'public, max-age=3600',
   };
   if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); res.end(); return true; }
   headers['Content-Length'] = stat.size;

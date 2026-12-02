@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.8.3] – 2026-12-02
+
+### Fixed
+- **Updates now reach phones at once.** The app's scripts, stylesheet and translations were kept by browsers and the Android app for up to an hour, so after an update a phone could show the new version number but still use old files (1.8.2's pop-up fix did not arrive). They are now checked on every visit; unchanged files get a quick "not changed" answer.
+- Pop-up windows have a safety net: if a WebView still gives one no height, it is placed near the top with a height measured from the screen.
+
 ## [1.8.2] – 2026-12-02
 
 ### Fixed

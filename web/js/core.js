@@ -212,6 +212,15 @@ export function modal(title, content, { wide = false } = {}) {
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   document.body.appendChild(dlg);
   dlg.showModal();
+  // Some Android WebViews give pop-ups no height (they showed as a thin line). If that happens, place the
+  // pop-up near the top with a height measured from the screen.
+  requestAnimationFrame(() => {
+    if (dlg.isConnected && dlg.getBoundingClientRect().height < 40) {
+      const hgt = window.innerHeight || document.documentElement.clientHeight || screen.availHeight || 700;
+      Object.assign(dlg.style, { position: 'fixed', top: '12px', bottom: 'auto', left: '0', right: '0', margin: '0 auto', height: 'auto', maxHeight: `${Math.round(hgt * 0.9)}px`, overflow: 'auto' });
+      dlg.classList.add('modal-fallback');
+    }
+  });
   return close;
 }
 export function confirmBox(text, { ok = t('Yes'), cancel = t('Cancel'), danger = false } = {}) {
