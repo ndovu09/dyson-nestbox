@@ -27,6 +27,8 @@ if (inApp) installAppSpeech(); // device voices for read-aloud inside the Androi
 import * as guide from './views/guide.js';
 import * as android from './views/android.js';
 import * as letter from './views/letter.js';
+import * as toolkit from './views/toolkit.js';
+import * as calendar from './views/calendar.js';
 import { applyAccess, startBreakReminder, stopBreakReminder } from './access.js';
 import { stopSpeaking } from './speak.js';
 
@@ -101,6 +103,9 @@ route('/news', byRole({ staff: common.announcements, parent: common.announcement
 route('/child/:id', byRole({ parent: parent.feed }));
 route('/home-learning/:id', byRole({ parent: parent.homeLearning }));
 route('/packs', byRole({ parent: parent.packs }));
+route('/toolkit', byRole({ staff: toolkit.toolkitPage }));
+route('/calendar', byRole({ staff: calendar.calendarPage, parent: calendar.calendarPage }));
+route('/calendar/:id', byRole({ staff: calendar.eventPage, parent: calendar.eventPage }));
 route('/consent/:id', byRole({ parent: consent.parentChoices }));
 // Admin
 route('/admin', byRole({ admin: admin.overview }));
@@ -126,8 +131,8 @@ function navLinks() {
   };
   if (!r) return [];
   if (r === 'platform') return [L('#/platform', 'schools', t('Schools')), L('#/admin/updates', 'updates', t('Updates')), L('#/settings', 'settings', t('Settings'))];
-  if (r === 'parent') return [L('#/', 'home', t('Nest')), L('#/news', 'news', t('News')), L('#/messages', 'messages', t('Messages')), L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))];
-  const out = [L('#/', 'classes', t('Classes')), L('#/library', 'library', t('Library')), L('#/news', 'news', t('News'))];
+  if (r === 'parent') return [L('#/', 'home', t('Nest')), L('#/news', 'news', t('News')), L('#/calendar', 'calendar', t('Calendar')), L('#/messages', 'messages', t('Messages')), L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))];
+  const out = [L('#/', 'classes', t('Classes')), L('#/library', 'library', t('Library')), L('#/news', 'news', t('News')), L('#/calendar', 'calendar', t('Calendar')), L('#/toolkit', 'toolkit', t('Toolkit'))];
   if (state.me.user.canMessageParents || r === 'admin') out.push(L('#/messages', 'messages', t('Messages')));
   if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', 'concerns', t('Concerns')));
   if (r === 'admin') out.push(L('#/admin', 'admin', t('Admin')));

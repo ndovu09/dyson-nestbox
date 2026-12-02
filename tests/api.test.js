@@ -1516,3 +1516,142 @@ test('1.7.0: a teacher who is also a parent switches to the parent view and back
   assert.equal((await teacher.get('/api/me')).data.user.role, 'teacher');
   assert.equal((await test.f17.parent.post('/api/me/view', { as: 'parent' })).status, 403, 'only staff can switch');
 });
+
+test('1.8.0: worksheet tasks, "I can…" reflection and next steps', async () => {
+  const { pupil, parent: pia, pupilId } = test.f17;
+  const img = (await raw(teacher, 'instruction_image', tinyJpegWithExif())).data.id;
+  const made = await teacher.post('/api/assignments', { classId: test.classA, title: 'Label the plant', imageFileId: img, worksheet: true, ican: { en: 'name the parts of a plant', fr: 'nommer les parties d’une plante' } });
+  assert.equal(made.status, 200);
+  const a = (await pupil.get('/api/assignments')).data.assignments.find((x) => x.id === made.data.assignment.id);
+  assert.equal(a.worksheet, true);
+  assert.equal(a.ican.fr, 'nommer les parties d’une plante');
+  const drawing = (await raw(pupil, 'post_drawing', tinyJpegWithExif())).data.id;
+  const voice = (await raw(pupil, 'post_audio', Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(64)]))).data;
+  const fileIds = [drawing, ...(voice.id ? [voice.id] : [])];
+  const p = await pupil.post('/api/posts', { kind: 'drawing', body: '', assignmentId: a.id, fileIds, reflection: 1 });
+  assert.equal(p.status, 200, JSON.stringify(p.data));
+  assert.equal(p.data.post.reflection, 1);
+  assert.equal(p.data.post.ican.en, 'name the parts of a plant');
+  assert.equal((await pupil.post(`/api/posts/${p.data.post.id}/reflection`, { value: 2 })).data.reflection, 2);
+  assert.equal((await pia.post(`/api/posts/${p.data.post.id}/reflection`, { value: 0 })).status, 403, 'only the pupil rates their own work');
+  await teacher.post(`/api/posts/${p.data.post.id}/approve`);
+  assert.equal((await teacher.post(`/api/posts/${p.data.post.id}/feedback`, { body: 'Next time, add the roots.', nextStep: true })).status, 200);
+  const steps = (await pia.get(`/api/pupils/${pupilId}/next-steps`)).data.nextSteps;
+  assert.equal(steps[0].body, 'Next time, add the roots.');
+  assert.equal((await pupil.get(`/api/pupils/${pupilId}/next-steps`)).data.nextSteps.length, 1);
+  assert.equal((await otherParent.get(`/api/pupils/${pupilId}/next-steps`)).status, 404, 'other families cannot see it');
+  test.f18 = { postId: p.data.post.id };
+});
+
+test('1.8.0: family hearts and comments wait for the teacher', async () => {
+  const { pupil, parent: pia } = test.f17;
+  const id = test.f18.postId;
+  assert.equal((await pia.post(`/api/posts/${id}/heart`, { on: true })).data.hearts, 1);
+  const c = await pia.post(`/api/posts/${id}/comments`, { body: 'So proud of you!' });
+  assert.equal(c.data.comment.status, 'pending');
+  let mine = (await pupil.get('/api/posts')).data.posts.find((x) => x.id === id);
+  assert.equal(mine.hearts, 1);
+  assert.equal(mine.comments.length, 0, 'the child sees it only after the teacher');
+  assert.equal((await otherParent.post(`/api/posts/${id}/comments`, { body: 'hi' })).status, 404, 'only the child’s family');
+  assert.equal((await teacher.get('/api/comments/pending?count=1')).data.count, 1);
+  assert.equal((await test.sue.post(`/api/comments/${c.data.comment.id}/approve`)).status, 404, 'a teacher of another class cannot');
+  assert.equal((await teacher.post(`/api/comments/${c.data.comment.id}/approve`)).status, 200);
+  mine = (await pupil.get('/api/posts')).data.posts.find((x) => x.id === id);
+  assert.equal(mine.comments[0].body, 'So proud of you!');
+  assert.equal((await pia.post(`/api/posts/${id}/heart`, { on: false })).data.hearts, 0);
+});
+
+test('1.8.0: printable journal any time, with only what the family can see', async () => {
+  const { pupil, parent: pia, pupilId } = test.f17;
+  const book = await pia.get(`/api/pupils/${pupilId}/book?lang=fr`);
+  assert.equal(book.status, 200);
+  assert.match(book.headers.get('content-type'), /text\/html/);
+  assert.match(book.headers.get('content-security-policy'), /script-src|default-src 'none'/);
+  assert.doesNotMatch(book.headers.get('content-security-policy'), /script-src [^;]*unsafe/);
+  const html = book.data.toString();
+  assert.match(html, /Prochaine étape/, 'next step, in French');
+  assert.match(html, /So proud of you!/, 'approved family comment');
+  assert.match(html, /\/files\//, 'pictures from the server');
+  assert.doesNotMatch(html, /<script/i);
+  const range = (await pia.get(`/api/pupils/${pupilId}/book?from=2000-01-01&to=2000-12-31`)).data.toString();
+  assert.doesNotMatch(range, /So proud of you!/, 'nothing outside the dates');
+  assert.equal((await otherParent.get(`/api/pupils/${pupilId}/book`)).status, 404);
+  assert.equal((await pupil.get(`/api/pupils/${pupilId}/book`)).status, 200);
+  assert.equal((await teacher.get(`/api/pupils/${pupilId}/book`)).status, 200);
+});
+
+test('1.8.0: class story photos respect families’ choices', async () => {
+  const { parent: pia, pupilId, ivo } = test.f17;
+  const photo = (await raw(teacher, 'story_photo', tinyJpegWithExif())).data.id;
+  assert.equal((await teacher.post('/api/announcements', { classId: test.classA, title: 'Our trip', fileIds: [photo] })).data.error, 'story_who', 'must say who can be seen');
+  await admin.post(`/api/consent/${ivo}/paper`, { label: 'Form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 0 } });
+  const blocked = await teacher.post('/api/announcements', { classId: test.classA, title: 'Our trip', fileIds: [photo], pupilIds: [pupilId, ivo] });
+  assert.equal(blocked.status, 409);
+  assert.deepEqual(blocked.data.names, ['Ivo N.']);
+  const ok = await teacher.post('/api/announcements', { classId: test.classA, title: 'Our trip', body: 'At the farm', fileIds: [photo], pupilIds: [pupilId] });
+  assert.equal(ok.status, 200);
+  let story = (await pia.get('/api/announcements')).data.announcements.find((a) => a.id === ok.data.id);
+  assert.equal(story.kind, 'story');
+  assert.equal(story.files.length, 1);
+  assert.equal(story.shownNames, undefined, 'families are not told who is in it');
+  assert.equal((await pia.get(story.files[0].url)).status, 200);
+  assert.equal((await otherParent.get(story.files[0].url)).status, 404, 'other classes cannot open it');
+  assert.equal((await pia.post(`/api/announcements/${story.id}/heart`, { on: true })).data.hearts, 1);
+  // Nora's family withdraws the "other families" choice: the photos are hidden at once.
+  await admin.post(`/api/consent/${pupilId}/paper`, { label: 'Changed', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 0 } });
+  story = (await pia.get('/api/announcements')).data.announcements.find((a) => a.id === ok.data.id);
+  assert.equal(story.hidden, true);
+  assert.equal(story.files.length, 0);
+  assert.equal((await pia.get(`/files/${photo}`)).status, 404);
+  const staffView = (await teacher.get('/api/announcements')).data.announcements.find((a) => a.id === ok.data.id);
+  assert.deepEqual(staffView.blockedNames, ['Nora N.']);
+  await admin.post(`/api/consent/${pupilId}/paper`, { label: 'Back', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1 } });
+  assert.equal((await teacher.del(`/api/announcements/${ok.data.id}`)).status, 200);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM files WHERE id = ?', photo).n, 0, 'photo deleted with the story');
+});
+
+test('1.8.0: calendar events, replies, helpers, parent meetings and the calendar link', async () => {
+  const { parent: pia, pupilId } = test.f17;
+  const day = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const ev = await teacher.post('/api/events', { classId: test.classA, title: 'Christmas market', start: `${day}T14:00`, end: `${day}T17:00`, place: 'Playground', rsvp: true, slots: [{ label: 'Bake a cake', need: 1 }] });
+  assert.equal(ev.status, 200);
+  const id = ev.data.event.id;
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'event' AND user_id = (SELECT id FROM users WHERE email = 'pia17@home.lu')"), 'family told');
+  assert.ok((await pia.get('/api/events')).data.events.some((e) => e.id === id));
+  assert.equal((await otherParent.get(`/api/events/${id}`)).status, 404, 'other classes do not see it');
+  assert.equal((await pia.post(`/api/events/${id}/reply`, { answer: 'yes', people: 3 })).data.event.replies.yes, 3);
+  assert.equal((await pia.post(`/api/events/${id}/signup`, { slot: 0 })).data.event.slots[0].mine, true);
+  assert.equal((await teacher.post(`/api/events/${id}/signup`, { slot: 0 })).data.error, 'slot_full');
+  const staffView = (await teacher.get(`/api/events/${id}`)).data.event;
+  assert.equal(staffView.replies.list[0].people, 3);
+  assert.equal((await pia.get(`/api/events/${id}`)).data.event.replies.list, undefined, 'families do not see who replied');
+  const ics = (await pia.get(`/api/events/${id}/ics`)).data.toString();
+  assert.match(ics, /BEGIN:VCALENDAR[\s\S]*DTSTART:\d{8}T\d{6}Z[\s\S]*SUMMARY:Christmas market/);
+  const { localToUtc } = await import('../server/routes/calendar.js');
+  assert.equal(localToUtc('2026-07-01T14:00', 'Europe/Luxembourg').toISOString(), '2026-07-01T12:00:00.000Z', 'summer time');
+  assert.equal(localToUtc('2026-12-01T14:00', 'Europe/Luxembourg').toISOString(), '2026-12-01T13:00:00.000Z', 'winter time');
+  // Meetings
+  const slots = await teacher.post('/api/meetings/slots', { classId: test.classA, date: day, from: '16:00', to: '16:30', minutes: 10 });
+  assert.equal(slots.data.created, 3);
+  const list = (await pia.get('/api/meetings')).data;
+  assert.equal(list.slots.length, 3);
+  const [s1, s2] = list.slots;
+  assert.equal((await pia.post(`/api/meetings/slots/${s1.id}/book`, { pupilId })).status, 200);
+  assert.equal((await pia.post(`/api/meetings/slots/${s2.id}/book`, { pupilId })).data.error, 'already_booked');
+  assert.equal((await otherParent.post(`/api/meetings/slots/${s2.id}/book`, { pupilId })).status, 404);
+  const tv = (await teacher.get('/api/meetings')).data.slots.find((x) => x.id === s1.id);
+  assert.equal(tv.pupil, 'Nora N.');
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'meeting_booked'"), 'teacher told');
+  // Private calendar link
+  const link = (await pia.post('/api/calendar/feed')).data;
+  const feed = await new Client().get(new URL(link.url).pathname);
+  assert.equal(feed.status, 200);
+  assert.match(feed.data.toString(), /Christmas market/);
+  assert.match(feed.data.toString(), /UID:meeting-/);
+  assert.ok(!app.db.get('SELECT 1 AS x FROM calendar_feeds WHERE token_hash = ?', new URL(link.url).pathname.split('/').pop().replace('.ics', '')), 'only a hash is stored');
+  await pia.del('/api/calendar/feed');
+  assert.equal((await new Client().get(new URL(link.url).pathname)).status, 404, 'stopped');
+  assert.equal((await pia.post(`/api/meetings/slots/${s1.id}/cancel`)).status, 200);
+  assert.equal((await teacher.del(`/api/events/${id}`)).status, 200);
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'event_cancelled'"), 'people coming are told');
+});

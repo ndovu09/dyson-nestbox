@@ -7,6 +7,7 @@ import {
   requireUser, requireStaff, requireClass, isStaff, staffClassIds, childIds, pupilClassIds, staffForPupil, canSeePupil, pupilName, fullName, STAFF,
 } from '../perms.js';
 import { queue } from '../notify.js';
+import { consentState } from '../consent.js';
 import { compose, tr } from '../mail.js';
 
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
@@ -23,7 +24,43 @@ export function register(r, app) {
     else if (isStaff(u)) classIds = staffClassIds(ctx.db, u);
     const rows = ctx.db.all(`SELECT a.*, u.first_name, u.last_name, c.name AS class_name FROM announcements a LEFT JOIN users u ON u.id = a.author_id LEFT JOIN classes c ON c.id = a.class_id
       WHERE a.school_id = ? AND (a.class_id IS NULL OR a.class_id IN ${inList(classIds)}) ORDER BY a.id DESC LIMIT 100`, u.school_id, ...classIds);
-    return { announcements: rows.map((a) => ({ id: a.id, title: a.title, body: a.body, className: a.class_name || null, author: fullName(a), at: a.created_at, canDelete: isStaff(u) && (u.role === 'admin' || a.author_id === u.id) })) };
+    return { announcements: rows.map((a) => ({ id: a.id, title: a.title, body: a.body, className: a.class_name || null, author: fullName(a), at: a.created_at, canDelete: isStaff(u) && (u.role === 'admin' || a.author_id === u.id), ...storyOut(ctx, a, u) })) };
+  });
+
+  // ---- Class story (1.8.0): photos and videos with the news ------------------------------
+  // The teacher says which children can be seen (or that none can). Every child shown needs the
+  // photo choice and the "other families may see" choice. If a family later changes its mind,
+  // the pictures are hidden from everyone (staff see why) until the teacher removes the story.
+  const storyBlockers = (ctx, pupilIds) => pupilIds.filter((pid) => {
+    const a = consentState(ctx.db, ctx.school, pid).allowed;
+    return !a.photos || !a.share;
+  });
+  function storyOut(ctx, a, u) {
+    const files = ctx.db.all('SELECT f.id, f.mime, f.processing FROM announcement_files af JOIN files f ON f.id = af.file_id WHERE af.announcement_id = ? ORDER BY af.position', a.id);
+    if (!files.length) return { kind: a.kind || 'news' };
+    const shown = ctx.db.all('SELECT p.id, p.first_name, p.last_name FROM announcement_pupils ap JOIN users p ON p.id = ap.pupil_id WHERE ap.announcement_id = ?', a.id);
+    const blocked = storyBlockers(ctx, shown.map((x) => x.id));
+    return {
+      kind: 'story',
+      hidden: blocked.length > 0,
+      blockedNames: blocked.length && isStaff(u) ? shown.filter((x) => blocked.includes(x.id)).map(pupilName) : undefined,
+      shownNames: isStaff(u) ? shown.map(pupilName) : undefined,
+      noChildren: !!a.no_children,
+      files: blocked.length && !isStaff(u) ? [] : files.map((f) => ({ url: `/files/${f.id}`, mime: f.mime, processing: !!f.processing })),
+      hearts: ctx.db.get('SELECT COUNT(*) AS n FROM announcement_hearts WHERE announcement_id = ?', a.id).n,
+      hearted: !!ctx.db.get('SELECT 1 AS x FROM announcement_hearts WHERE announcement_id = ? AND user_id = ?', a.id, u.id),
+      canHeart: u.role === 'parent',
+    };
+  }
+  r.post('/api/announcements/:id/heart', async (ctx) => {
+    const u = requireUser(ctx, ['parent']);
+    const b = await readJson(ctx.req);
+    const classIds = [...new Set(childIds(ctx.db, u.id).flatMap((k) => pupilClassIds(ctx.db, k)))];
+    const a = ctx.db.get(`SELECT * FROM announcements WHERE id = ? AND school_id = ? AND (class_id IS NULL OR class_id IN ${inList(classIds)})`, Number(ctx.params.id), u.school_id, ...classIds);
+    if (!a) fail(404, 'not_found');
+    if (b.on === false) ctx.db.run('DELETE FROM announcement_hearts WHERE announcement_id = ? AND user_id = ?', a.id, u.id);
+    else ctx.db.run('INSERT OR IGNORE INTO announcement_hearts(announcement_id, user_id) VALUES (?,?)', a.id, u.id);
+    return { hearts: ctx.db.get('SELECT COUNT(*) AS n FROM announcement_hearts WHERE announcement_id = ?', a.id).n, hearted: b.on !== false };
   });
   r.post('/api/announcements', async (ctx) => {
     const u = requireStaff(ctx);
@@ -33,7 +70,28 @@ export function register(r, app) {
     if (b.classId) classId = requireClass(ctx, b.classId).id;
     else if (u.role !== 'admin') fail(403, 'school_wide_admin_only');
     if (!u.can_message_parents && u.role !== 'admin') fail(403, 'forbidden');
-    const id = ctx.db.insert('INSERT INTO announcements(school_id, class_id, author_id, title, body) VALUES (?,?,?,?,?)', u.school_id, classId, u.id, String(b.title).slice(0, 200), String(b.body || '').slice(0, 5000));
+    const fileIds = Array.isArray(b.fileIds) ? [...new Set(b.fileIds.map(String))].slice(0, 12) : [];
+    for (const fid of fileIds) {
+      const f = ctx.db.get("SELECT * FROM files WHERE id = ? AND owner_id = ? AND purpose IN ('story_photo','story_video')", fid, u.id);
+      if (!f || ctx.db.get('SELECT 1 AS x FROM announcement_files WHERE file_id = ?', fid)) fail(400, 'bad_file');
+    }
+    const pupilIds = Array.isArray(b.pupilIds) ? [...new Set(b.pupilIds.map(Number))] : [];
+    for (const pid of pupilIds) {
+      const ok = classId ? ctx.db.get('SELECT 1 AS x FROM class_pupils WHERE class_id = ? AND pupil_id = ?', classId, pid) : ctx.db.get("SELECT 1 AS x FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", pid, u.school_id);
+      if (!ok) fail(400, 'bad_pupil');
+    }
+    if (fileIds.length) {
+      if (!pupilIds.length && b.noChildren !== true) fail(400, 'story_who');
+      const blocked = storyBlockers(ctx, pupilIds);
+      if (blocked.length) fail(409, 'story_consent', { names: blocked.map((id) => pupilName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', id))) });
+    }
+    const id = ctx.db.tx(() => {
+      const aid = ctx.db.insert('INSERT INTO announcements(school_id, class_id, author_id, title, body, kind, no_children) VALUES (?,?,?,?,?,?,?)', u.school_id, classId, u.id, String(b.title).slice(0, 200), String(b.body || '').slice(0, 5000),
+        fileIds.length ? 'story' : 'news', fileIds.length && !pupilIds.length ? 1 : 0);
+      fileIds.forEach((fid, i) => ctx.db.run('INSERT INTO announcement_files(announcement_id, file_id, position) VALUES (?,?,?)', aid, fid, i));
+      for (const pid of pupilIds) ctx.db.run('INSERT INTO announcement_pupils(announcement_id, pupil_id) VALUES (?,?)', aid, pid);
+      return aid;
+    });
     const parents = classId
       ? ctx.db.all('SELECT DISTINCT l.parent_id AS id FROM parent_links l JOIN class_pupils cp ON cp.pupil_id = l.pupil_id WHERE cp.class_id = ?', classId)
       : ctx.db.all("SELECT DISTINCT u.id FROM users u JOIN parent_links l ON l.parent_id = u.id WHERE u.school_id = ? AND u.status = 'active'", u.school_id);
@@ -45,7 +103,9 @@ export function register(r, app) {
     const u = requireStaff(ctx);
     const a = ctx.db.get('SELECT * FROM announcements WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
     if (!a || (u.role !== 'admin' && a.author_id !== u.id)) fail(404, 'not_found');
+    const files = ctx.db.all('SELECT f.id, f.path FROM announcement_files af JOIN files f ON f.id = af.file_id WHERE af.announcement_id = ?', a.id);
     ctx.db.run('DELETE FROM announcements WHERE id = ?', a.id);
+    if (files.length) { app.files.removePaths(files.map((f) => f.path)); for (const f of files) ctx.db.run('DELETE FROM files WHERE id = ?', f.id); }
     return { ok: true };
   });
 

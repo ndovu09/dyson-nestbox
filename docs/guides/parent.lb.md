@@ -52,6 +52,22 @@ Huet Äert Kand zwee Elteren mat elterlecher Autoritéit, äntwert all eenzelt. 
 - **⭐ Mäi Nascht weisen**: eng Diashow vun den Aarbechten, op déi Äert Kand am meeschte stolz ass (et wielt se mat engem Stär aus). Maacht se op der Säit vun Ärem Kand op.
 - **Liesen a Gesinn**: an den Astellunge kënnt Dir méi grouss Schrëft, eng méi liesbar Schrëft, méi staarke Kontrast oder manner Beweegung wielen.
 
+## Äert Kand encouragéieren
+
+- **❤️ Häerzer a Kommentarer:** Tippt ënner all Aarbecht vun Ärem Kand op 🤍, fir en Häerz ze schécken, oder schreift e kuerzen, léiwe Kommentar. Äert Kand gesäit de Kommentar, soubal d’Léierpersoun en gelies huet (bis dohin steet do *Waart op d’Léierpersoun*). Just Äert Kand an Är Famill gesinn en, ni aner Famillen.
+- **👣 Nächst Schrëtt:** Wann d’Léierpersoun Ärem Kand en nächste Schrëtt gëtt, steet en an der Lëscht **Nächst Schrëtt** op der Säit vun Ärem Kand – esou kënnt Dir doheem driwwer schwätzen.
+- **🎯 „Ech kann …“:** Verschidden Aufgabe soen, wat Äert Kand soll kënnen. Beim Ofginn seet Äert Kand, wéi et gaangen ass (😀 🙂 🤔), an Dir gesitt et bei der Aarbecht.
+- **📸 Klasseliewen:** Matdeelunge kënne Fotoen a Videoe vun der Klass hunn. E Kand gëtt just gewisen, wann seng Famill zougestëmmt huet, datt aner Famillen et gesinn däerfen; wann Dir Är Wiel ännert, ginn d’Fotoe mat Ärem Kand direkt ausgeblendt. Tippt op 🤍, fir der Klass en Häerz ze schécken.
+- **📖 Journal fir ze drécken:** Wielt op der Säit vun Ärem Kand **Journal fir ze drécken**, eng Period (leschte Mount, lescht 3 Méint, dat ganzt Joer) an eng Sprooch, an dréckt et oder späichert et als PDF. Et huet d’Aarbechten, déi Dir gesitt, mat Feedback an nächste Schrëtt. An der Android-App maacht Dyson Nestbox fir ze drécken an engem Browser op engem Computer oder Tablet op.
+
+## Kalenner an Elteregespréicher
+
+**📅 Kalenner** am Menü weist d’Evenementer vun der Klass vun Ärem Kand a vun der ganzer Schoul.
+
+- Maacht en Event op, fir ze **äntweren** (jo, nee oder vläicht, a wéi vill Leit) oder **Hëllef unzebidden**, wann Hëllef gesicht gëtt. Dir kritt den Dag virdrun eng Erënnerung, an e Message, wann en ofgesot gëtt.
+- **🤝 Elteregespréicher:** Wann d’Léierpersoun Rendez-vousen ubitt, stinn se uewen am Kalenner. Tippt bei engem fräien Termin op **Reservéieren** (wann Dir zwee Kanner an der Klass hutt, wielt, ëm wéi eent et geet). Dir kënnt ofsoen an en aneren Termin wielen. Aner Famillen gesinn net, wéi en Termin Dir reservéiert hutt.
+- **📲 An de Kalenner vu mengem Handy** mécht e private Link fir Google Kalenner, Apple Kalenner oder Outlook, déi dann d’Schoulevenementer an Är Gespréicher vu selwer weisen. Haalt e privat; Dir kënnt en ëmmer ausschalten. All Event huet och **A mäi Kalenner**.
+
 ## Doheem mat Ärem Kand umellen
 
 D’**Umeldekaart** vun Ärem Kand huet e perséinleche QR-Code fir doheem. Scannt en, an Äert Kand tippt op seng dräi Biller. Haalt d’Kaart sécher op – si funktionéiert wéi e Schlëssel.

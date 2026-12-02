@@ -50,6 +50,22 @@ If your child has two parents with parental authority, each of you answers. If y
 - **⭐ Show my nest**: a slideshow of the work your child is proudest of (they choose it with a star). Open it from your child's page.
 - **Reading and seeing**: in Settings you can choose larger text, an easier-to-read font, higher contrast or less movement.
 
+## Encouraging your child
+
+- **❤️ Hearts and comments:** under each piece of your child's work, tap 🤍 to send a heart, or write a short, kind comment. Your child sees the comment once the teacher has read it (until then it says *Waiting for the teacher*). Only your child and your family see it, never other families.
+- **👣 Next steps:** when the teacher gives your child a next step, it appears in the **Next steps** list on your child's page, so you can talk about it at home.
+- **🎯 "I can…":** some tasks say what your child should be able to do. Your child says how it went (😀 🙂 🤔) when handing in the work, and you see it with the work.
+- **📸 Class story:** class news can include photos and videos of class life. Children are only shown if their family agreed that other families may see them; if you change your choices, photos showing your child are hidden straight away. Tap 🤍 to send the class a heart.
+- **📖 Printable journal:** on your child's page, choose **Printable journal**, pick a period (last month, last 3 months, the whole year) and a language, then print it or save it as a PDF. It holds the work you can see, with feedback and next steps. In the Android app, open Dyson Nestbox in a browser on a computer or tablet to print.
+
+## Calendar and parent meetings
+
+**📅 Calendar** in the menu shows the events for your child's class and the whole school.
+
+- Open an event to **reply** (yes, no or maybe, and how many people) or to **offer help** where helpers are wanted. You get a reminder the day before, and a message if it is cancelled.
+- **🤝 Parent meetings:** when the teacher offers meeting times, they appear at the top of the calendar. Tap **Book** on a free time (if you have two children in the class, choose which child it is about). You can cancel and choose another time. Other families cannot see which time you booked.
+- **📲 Add to my phone's calendar** makes a private link for Google Calendar, Apple Calendar or Outlook, which then shows school events and your meetings by itself. Keep it private; you can stop it at any time. Each event also has **Add to my calendar**.
+
 ## Signing in at home with your child
 
 Your child’s **sign-in card** has a personal QR code for home. Scan it, and your child taps their three pictures. Please keep the card safe — it works like a key.

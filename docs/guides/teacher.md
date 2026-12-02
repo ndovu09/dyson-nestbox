@@ -71,6 +71,20 @@ When you create a task you can also:
 
 In the **Tasks** tab, planned copies are grouped under **🗓 Planned**: you see the next one, and *n more planned* folds the rest away. Each copy can be edited on its own. When you delete one, you choose **Only this one** or **This one and all later ones** (in every class it was set for).
 
+### Worksheets pupils work on directly
+
+Add a picture to a task (a worksheet, a map, a diagram, a number line) and tick **Pupils work on this picture**. Pupils then get a big **📝 Work on the worksheet** button: the picture opens on the drawing pad, and they can
+
+- draw and colour on it, with undo;
+- use **🔤 Label** and tap the picture to write a word or sentence on it (for example the parts of a plant);
+- open **🎤 Explain your thinking** and record themselves saying how they worked it out (only if the family has agreed to voice recordings).
+
+The finished picture and the recording go into their nest together, like any other work, and you can mark it up as usual. A worksheet in a PDF? Save the page as a picture, or take a photo of it, and add that. Photos of worksheets should never show a child.
+
+### "I can…" and how it went
+
+Under the instructions, write what pupils should be able to do (**🎯 I can…**, in as many languages as you like, for example *add two numbers up to 20*). Pupils see it on the task, and when they hand in their work they say how it went: **😀 Yes, I can**, **🙂 Nearly** or **🤔 Not yet**. You see their answer on the work; they can change it later in their nest. The rating is the pupil's own view, not a mark – put your judgement in the mark book.
+
 ### Tasks away from the screen
 
 Tick **This task is done away from the screen** for anything pupils do with their hands, outside or with a group: building, sorting, looking for leaves, an experiment. Add how many minutes it should take, if you like. Pupils then see **Start – put the tablet down**, which shows a calm green page with a clock while they work, and **I’m back – add a photo of my work** when they have finished. This supports the Ministry's aim of a healthy balance between screen time and real-world activity.
@@ -87,6 +101,18 @@ On work with a picture (a photo of a worksheet, a drawing, a page of writing), c
 - tap **📍 Add a note**, then a spot on the picture, to pin a short written note and/or a voice note there.
 
 Pupils and families see the marks over the picture and numbered pins they can tap to read or hear each note. The pupil's own picture is never changed: the marks are saved as a separate transparent layer. To remove marks, choose **Remove marks** under them in the feedback.
+
+### Next steps
+
+When you write feedback, tick **👣 This comment is a next step**. It is shown in green on the work, and it goes on the child's **Next steps** list: at the bottom of the pupil's home screen, on the family's page and on the pupil's page for staff (the ten most recent). It also appears in the printable journal and the book of the year.
+
+### Hearts and comments from families
+
+Families can tap **🤍** on their own child's work and write a short, kind comment. Hearts are only a count. **Comments wait for you**: they appear under **🥚 To approve** (*Comments from families to check*) and on your start page, and the child – and the rest of the family – only see a comment once you approve it. Delete anything that is not right for the child to read. No other family ever sees another child's work, hearts or comments.
+
+## Printable journal
+
+On a pupil's page, **📖 Printable journal** makes a book of that child's work for any period (last month, last 3 months, the whole year or your own dates), in any of the four languages: each piece of work with its pictures, feedback, next steps, "I can…" and approved family comments, proudest work first. It holds only what the family can see, so you and the parents print the same book. Open it, then print or choose *Save as PDF*. Nothing is stored: it is made fresh each time.
 
 ## Proud eggs and Show my nest
 
@@ -200,11 +226,32 @@ Upload a short video (yours, or one you have permission to share). It plays insi
 ## Families
 
 - **📣 Announce** posts class news; parents get an email saying there is news (the text stays in Dyson Nestbox).
+- **📸 Class story:** add up to 12 photos or videos to an announcement. You must then say **which children can be seen**, or tick **No child can be seen** (a display, a model, hands only). Children marked 🚫 cannot be ticked: their family has not agreed to other families seeing them, so they must not be in the photos. If a family later changes its choices, the photos are hidden from all families at once and you see why; delete the story or post it again without that child. Families can send ❤️ (a count only). Stories are deleted with the other news after the school's message period.
+- **📅 Calendar:** see [Calendar and parent meetings](#calendar-and-parent-meetings).
 - **Messages**: parents can message the staff of their child’s class. You are not notified during quiet hours. You do not need to reply outside school hours.
   - **➕ Add a colleague** brings another member of staff into the conversation (for example the head teacher or a specialist teacher); they see all earlier messages.
   - **↪ Pass on to a colleague** hands it over when it reached the wrong person: they take over and you leave it. **🚪 Leave conversation** works as long as someone from the school stays in it.
   - The parent always sees who joined, who it was passed to and who left.
   - **❗ Urgent**: parents can mark a message urgent. It goes to the top of your list in red, and everyone from the school in the conversation gets an email straight away, also in quiet hours (the email says only that there is an urgent message, not what it says). Replying, or **✓ Mark urgent message as dealt with** (for example after a phone call), clears it. Admins see how many urgent messages are waiting on the admin overview. Parents are reminded to phone the school for emergencies.
+
+## Calendar and parent meetings
+
+**📅 Calendar** in the menu lists what is coming up for your classes and the whole school.
+
+- **＋ New event:** a class event (admins can also add whole-school events), with a day, times or *All day*, a place and details. Tick **Ask families to reply** to get *yes / no / maybe* and how many people. Under **Helpers wanted**, add jobs with how many helpers each needs (for example *Bake a cake – 4*); families sign up until a job is full. Families are told about new and changed events (you can untick this), and those coming or helping get a reminder the day before and a message if it is cancelled. You see who replied and who is helping; families only see the totals.
+- **🤝 Offer meeting times:** choose a class, a day, from–until, minutes each and an optional break and place. Each family books one time per child with you; they see which times are free, never who booked the others. You get a message for each booking and cancellation, and both of you get a reminder the day before. Delete a time or cancel a booking from the list (the family is told).
+- **📲 Add to my phone's calendar:** makes a private link your phone's calendar app can subscribe to. Anyone with the link can see your school calendar, so keep it to yourself; making a new link stops the old one, and *Stop my link* turns it off. Each event also has **Add to my calendar** for a single entry.
+
+Events are deleted 60 days after they end, meeting times 30 days after.
+
+## Classroom toolkit
+
+**🧰 Toolkit** in the menu (or on the class page) is for the board or a tablet; **⛶ Full screen** makes it fill the screen. Nothing is saved or sent.
+
+- **⏱ Timer:** 1–15 minute buttons or your own time, a bar that empties and a gentle sound at the end.
+- **🔊 Noise meter:** shows how loud the room is as a bar and a face (🙂 😐 🙉). Move the line to set how loud is too loud. It uses the microphone only to measure loudness: nothing is recorded or sent. *Stop* turns the microphone off.
+- **🎯 Name picker:** picks a first name from the class (untick anyone who is away). By default everyone gets a turn before anyone is picked again.
+- **👥 Group maker:** random groups by group size or number of groups.
 
 ## Showing a piece of work to a colleague
 

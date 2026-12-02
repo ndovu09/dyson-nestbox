@@ -2,7 +2,7 @@
 // Photos are re-drawn on a canvas before upload, which removes location and camera
 // data (EXIF) on the device itself.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, toast, upload, post } from './core.js';
+import { h, t, toast, upload, post, modal, field } from './core.js';
 
 export function pickFile(accept, capture) {
   return new Promise((resolve) => {
@@ -29,17 +29,55 @@ export async function imageToJpeg(file, maxSide = 1600, quality = 0.85) {
 }
 
 // ---- Drawing pad ----------------------------------------------------------------
+// 1.8.0: an optional background picture (a worksheet the pupil works on) and a label tool
+// for writing words onto the picture.
 const COLOURS = ['#1C1C1C', '#D7263D', '#F4A300', '#FFD34D', '#3FA34D', '#2E86DE', '#8E44AD', '#7E4828', '#FFFFFF'];
-export function drawingPad() {
-  const canvas = h('canvas', { class: 'draw-canvas', width: 900, height: 640, 'aria-label': t('Drawing area') });
+export function drawingPad({ background = null } = {}) {
+  const canvas = h('canvas', { class: 'draw-canvas', width: 900, height: 640, 'aria-label': background ? t('Worksheet') : t('Drawing area') });
   const g = canvas.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  let colour = COLOURS[0], size = 8, drawing = false, last = null;
+  let bg = null;
+  const paintBackground = () => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+    if (bg) g.drawImage(bg, 0, 0, canvas.width, canvas.height);
+  };
+  paintBackground();
+  const ready = background ? new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {
+      bg = img;
+      const w = 1000, ht = Math.round(w * img.naturalHeight / img.naturalWidth);
+      canvas.width = w; canvas.height = Math.max(300, Math.min(1500, ht));
+      paintBackground(); res(true);
+    };
+    img.onerror = () => res(false);
+    img.src = background;
+  }) : Promise.resolve(true);
+  let colour = COLOURS[0], size = 8, drawing = false, last = null, labelMode = false;
   const history = [];
   const snapshot = () => { history.push(g.getImageData(0, 0, canvas.width, canvas.height)); if (history.length > 30) history.shift(); };
   const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) }; };
-  canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); snapshot(); drawing = true; last = pos(e); g.beginPath(); g.fillStyle = colour; g.arc(last.x, last.y, size / 2, 0, Math.PI * 2); g.fill(); });
+  const writeLabel = (at) => {
+    const input = h('input', { type: 'text', maxlength: 60, autocomplete: 'off', 'aria-label': t('Your label') });
+    const ok = h('button', { class: 'btn primary', type: 'button' }, t('Add'));
+    const close = modal(t('Write a label'), [field(t('Your label'), input), h('div', { class: 'row end' }, ok)]);
+    const done = () => {
+      const text = input.value.trim();
+      close();
+      if (!text) return;
+      snapshot();
+      const px = Math.round(18 + size * 1.5);
+      g.font = `bold ${px}px system-ui, sans-serif`; g.textBaseline = 'middle';
+      g.lineWidth = Math.max(3, px / 6); g.strokeStyle = colour === '#FFFFFF' ? '#1C1C1C' : '#FFFFFF';
+      g.strokeText(text, at.x, at.y); g.fillStyle = colour; g.fillText(text, at.x, at.y);
+    };
+    ok.addEventListener('click', done);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done(); } });
+    setTimeout(() => input.focus(), 50);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (labelMode) { writeLabel(pos(e)); return; }
+    canvas.setPointerCapture(e.pointerId); snapshot(); drawing = true; last = pos(e); g.beginPath(); g.fillStyle = colour; g.arc(last.x, last.y, size / 2, 0, Math.PI * 2); g.fill();
+  });
   canvas.addEventListener('pointermove', (e) => {
     if (!drawing) return;
     const p = pos(e);
@@ -61,13 +99,21 @@ export function drawingPad() {
     b.addEventListener('click', () => { size = s; sizes.forEach((x) => x.classList.remove('on')); b.classList.add('on'); });
     return b;
   });
-  const tools = h('div', { class: 'draw-tools' }, swatches, h('span', { class: 'sep' }), sizes, h('span', { class: 'sep' }),
+  const labelBtn = h('button', { class: 'btn small ghost', type: 'button', 'aria-pressed': 'false' }, '🔤 ', t('Label'));
+  labelBtn.addEventListener('click', () => {
+    labelMode = !labelMode;
+    labelBtn.classList.toggle('on', labelMode); labelBtn.setAttribute('aria-pressed', String(labelMode));
+    canvas.classList.toggle('label-mode', labelMode);
+    if (labelMode) toast(t('Tap the picture where your label should go.'));
+  });
+  const tools = h('div', { class: 'draw-tools' }, swatches, h('span', { class: 'sep' }), sizes, h('span', { class: 'sep' }), labelBtn,
     h('button', { class: 'btn small ghost', type: 'button', onclick: () => { const s = history.pop(); if (s) g.putImageData(s, 0, 0); } }, '↶ ' + t('Undo')),
-    h('button', { class: 'btn small ghost', type: 'button', onclick: () => { snapshot(); g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height); } }, '🧽 ' + t('Clear')));
+    h('button', { class: 'btn small ghost', type: 'button', onclick: () => { snapshot(); paintBackground(); } }, '🧽 ' + t('Clear')));
   return {
-    el: h('div', { class: 'draw-wrap' }, tools, canvas),
-    toBlob: () => new Promise((res) => canvas.toBlob(res, 'image/png')),
+    el: h('div', { class: 'draw-wrap' + (background ? ' worksheet' : '') }, tools, canvas),
+    toBlob: () => new Promise((res) => canvas.toBlob(res, background ? 'image/jpeg' : 'image/png', 0.9)),
     isEmpty: () => history.length === 0,
+    ready,
   };
 }
 

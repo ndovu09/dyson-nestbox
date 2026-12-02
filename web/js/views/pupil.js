@@ -1,7 +1,7 @@
 // Pupil screens: big buttons, few words, pictures everywhere.
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, go, fmtDate } from '../core.js';
-import { postCard, addWork, quizPlayer, safeVideo, mediaEl } from './common.js';
+import { postCard, addWork, quizPlayer, safeVideo, mediaEl, nextStepsCard, icanText } from './common.js';
 import { practiceApps, appName } from './practice.js';
 import { readable, stopSpeaking } from '../speak.js';
 
@@ -12,7 +12,7 @@ function instruction(ins) {
 }
 
 export async function home(main) {
-  const [d, sp, tt, apps, rd] = await Promise.all([get('/api/pupil/home'), get('/api/spelling').catch(() => ({ lists: [] })), get('/api/times').catch(() => ({ sets: [] })), practiceApps(), get('/api/reading').catch(() => ({ passages: [] }))]);
+  const [d, sp, tt, apps, rd, steps] = await Promise.all([get('/api/pupil/home'), get('/api/spelling').catch(() => ({ lists: [] })), get('/api/times').catch(() => ({ sets: [] })), practiceApps(), get('/api/reading').catch(() => ({ passages: [] })), nextStepsCard(state.me.user.id, { big: true })]);
   const spellingToDo = sp.lists.filter((l) => !l.best).length;
   const readingToDo = rd.passages.filter((p) => !p.attempts.length).length;
   main.append(
@@ -29,7 +29,8 @@ export async function home(main) {
       rd.passages.length ? tile('#/reading', '📖', t('Reading aloud'), readingToDo ? String(readingToDo) : null) : null,
       tile('#/show', '⭐', t('Show my nest'), null),
       tile('#/guide/pupil', h('img', { src: '/guides/pip.svg', alt: '', class: 'tile-img' }), t('Pip’s guide'), null),
-      apps.map((a) => tile(`#/practice/${a.id}`, a.iconUrl ? h('img', { src: a.iconUrl, alt: '', class: 'tile-img' }) : a.icon, appName(a), null))));
+      apps.map((a) => tile(`#/practice/${a.id}`, a.iconUrl ? h('img', { src: a.iconUrl, alt: '', class: 'tile-img' }) : a.icon, appName(a), null))),
+    steps || '');
 }
 function tile(href, icon, label, badge, extra = '') {
   return h('a', { class: 'tile ' + extra, href }, h('span', { class: 'tile-icon' }, icon), h('span', { class: 'tile-label' }, label), badge ? h('span', { class: 'badge' }, badge) : null);
@@ -55,7 +56,9 @@ export async function task(main, { id }) {
     r ? r.el : null,
     a.audio ? h('div', null, h('p', { class: 'small muted' }, '🔊 ', t('Listen to your teacher')), h('audio', { src: a.audio, controls: true })) : null,
     r ? r.button : null,
+    icanText(a.ican) ? h('p', { class: 'notice big-text' }, '🎯 ', t('I can {what}', { what: icanText(a.ican) })) : null,
     a.image ? mediaEl({ url: a.image, mime: 'image/jpeg' }) : null,
+    a.worksheet ? h('p', { class: 'small muted' }, '📝 ', t('You can draw and write on this picture.')) : null,
     a.linkUrl ? h('a', { class: 'btn ghost', href: a.linkUrl, target: '_blank', rel: 'noopener noreferrer' }, '🌐 ', t('Open the activity')) : null,
     a.done ? h('p', { class: 'notice' }, '✅ ', t('You have already added work for this task. You can add more.')) : null);
   if (a.offScreen) {
@@ -87,9 +90,12 @@ function offScreen(a) {
   done.addEventListener('click', () => { close(); go(`/add?task=${a.id}`); });
 }
 
-export function add(main) {
+export async function add(main) {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
-  addWork(main, { assignmentId: q.get('task') ? Number(q.get('task')) : null, onDone: () => go('/nest') });
+  const id = q.get('task') ? Number(q.get('task')) : null;
+  // The task itself (1.8.0): worksheet picture and "I can…". Offline, add work without it.
+  const assignment = id ? await get('/api/assignments').then((r) => r.assignments.find((a) => a.id === id)).catch(() => null) : null;
+  addWork(main, { assignmentId: id, assignment, onDone: () => go('/nest') });
 }
 
 export async function nest(main) {

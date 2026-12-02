@@ -5,6 +5,7 @@ import { sendQueued } from './notify.js';
 import { sweep, sendReminders, backup, runYearEnd } from './lifecycle.js';
 import { loadRoster } from './routes/admin.js';
 import { computePlan, applyPlan } from './roster/sync.js';
+import { calendarReminders } from './routes/calendar.js';
 
 const DIGEST_TIME = process.env.DIGEST_TIME || '16:30';
 
@@ -30,6 +31,7 @@ export function startJobs(app) {
       }
       await once('sweep:' + day + 'T' + d.getHours(), async () => { sweep(app); await sendReminders(app); });
       if (d.getHours() >= 1) await once('backup:' + day, () => backup(app));
+      if (d.getHours() >= 8) await once('calendar:' + day, () => calendarReminders(db)); // 1.8.0: day-before reminders
       if (d.getHours() >= 2) {
         await once('yearend:' + day, async () => {
           for (const s of db.all("SELECT * FROM schools WHERE year_end IS NOT NULL AND year_end <= ? AND year_state = 'open'", day)) {

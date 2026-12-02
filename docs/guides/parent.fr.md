@@ -50,6 +50,22 @@ Si votre enfant a deux parents qui exercent l’autorité parentale, chacun rép
 - **⭐ Montrer mon nid** : un diaporama des travaux dont votre enfant est le plus fier (il les choisit avec une étoile). Ouvrez-le depuis la page de votre enfant.
 - **Lecture et affichage** : dans les Réglages, vous pouvez choisir un texte plus grand, une police plus lisible, un contraste plus fort ou moins d’animations.
 
+## Encourager votre enfant
+
+- **❤️ Cœurs et commentaires :** sous chaque travail de votre enfant, touchez 🤍 pour envoyer un cœur, ou écrivez un petit commentaire bienveillant. Votre enfant le voit une fois que l’enseignant l’a lu (en attendant, il est indiqué *En attente de l’enseignant*). Seuls votre enfant et votre famille le voient, jamais les autres familles.
+- **👣 Prochaines étapes :** quand l’enseignant donne une prochaine étape à votre enfant, elle apparaît dans la liste **Prochaines étapes** sur la page de votre enfant, pour en parler à la maison.
+- **🎯 « Je sais… » :** certaines consignes disent ce que votre enfant doit savoir faire. En rendant son travail, votre enfant dit comment ça s’est passé (😀 🙂 🤔), et vous le voyez avec le travail.
+- **📸 Vie de la classe :** les annonces peuvent contenir des photos et vidéos de la classe. Un enfant n’y apparaît que si sa famille a accepté que d’autres familles le voient ; si vous changez vos choix, les photos où votre enfant apparaît sont masquées tout de suite. Touchez 🤍 pour envoyer un cœur à la classe.
+- **📖 Journal à imprimer :** sur la page de votre enfant, choisissez **Journal à imprimer**, une période (dernier mois, 3 derniers mois, toute l’année) et une langue, puis imprimez-le ou enregistrez-le en PDF. Il contient les travaux que vous voyez, avec les commentaires et les prochaines étapes. Dans l’application Android, ouvrez Dyson Nestbox dans un navigateur sur un ordinateur ou une tablette pour imprimer.
+
+## Calendrier et rencontres avec les parents
+
+**📅 Calendrier** dans le menu affiche les événements de la classe de votre enfant et de toute l’école.
+
+- Ouvrez un événement pour **répondre** (oui, non ou peut-être, et combien de personnes) ou **proposer votre aide** quand des volontaires sont recherchés. Vous recevez un rappel la veille, et un message en cas d’annulation.
+- **🤝 Rencontres avec les parents :** quand l’enseignant propose des créneaux, ils apparaissent en haut du calendrier. Touchez **Réserver** sur un créneau libre (si vous avez deux enfants dans la classe, choisissez lequel). Vous pouvez annuler et choisir un autre créneau. Les autres familles ne voient pas quel créneau vous avez réservé.
+- **📲 Ajouter au calendrier de mon téléphone** crée un lien privé pour Google Agenda, Calendrier Apple ou Outlook, qui affiche alors tout seul les événements de l’école et vos rencontres. Gardez-le privé ; vous pouvez le désactiver à tout moment. Chaque événement a aussi **Ajouter à mon calendrier**.
+
 ## Se connecter à la maison avec votre enfant
 
 La **carte de connexion** de votre enfant contient un code QR personnel pour la maison. Scannez-le, puis votre enfant touche ses trois images. Gardez la carte en lieu sûr : elle fonctionne comme une clé.

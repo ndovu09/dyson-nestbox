@@ -1,7 +1,7 @@
 // Parent screens: each child's approved work, learning from home, tasks and Hatch packs.
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, go, fmtDate, query } from '../core.js';
-import { postCard, addWork } from './common.js';
+import { postCard, addWork, nextStepsCard, bookDialog } from './common.js';
 import { parentSpelling } from './spelling.js';
 import { parentTimes } from './times.js';
 import { notificationsSuggestion } from '../appnotify.js';
@@ -11,7 +11,7 @@ export async function feed(main, params = {}) {
   if (!kids.length) return main.append(h('h1', null, t('Welcome')), h('div', { class: 'empty' }, t('No children are linked to your account yet. Please contact the school.')));
   const childId = params.id || query().child || String(kids[0].id);
   const child = kids.find((k) => String(k.id) === String(childId)) || kids[0];
-  const [{ posts }, { assignments }, spellingCard, timesCard] = await Promise.all([get(`/api/posts?pupilId=${child.id}`), get(`/api/assignments?pupilId=${child.id}`), parentSpelling(child.id), parentTimes(child.id)]);
+  const [{ posts }, { assignments }, spellingCard, timesCard, stepsCard] = await Promise.all([get(`/api/posts?pupilId=${child.id}`), get(`/api/assignments?pupilId=${child.id}`), parentSpelling(child.id), parentTimes(child.id), nextStepsCard(child.id)]);
   const s = state.me.school;
   const daysLeft = s?.yearEnd ? Math.ceil((Date.parse(s.yearEnd) - Date.now()) / 86400000) : null;
   main.append(
@@ -20,11 +20,13 @@ export async function feed(main, params = {}) {
     h('div', { class: 'row between wrap' }, h('h1', null, child.avatar, ' ', t('{name}’s nest', { name: child.firstName })),
       h('div', { class: 'row wrap' },
         h('a', { class: 'btn ghost', href: `#/consent/${child.id}` }, '🛡️ ', t('Choices for {name}', { name: child.firstName })),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => bookDialog(child.id, child.firstName) }, '📖 ', t('Printable journal')),
         child.status === 'active' ? h('a', { class: 'btn ghost', href: `#/home-learning/${child.id}` }, '🏠 ', t('Add learning from home')) : null)),
     child.status === 'leaving' ? h('a', { class: 'notice link-notice', href: '#/packs' }, '🐣 ', t('The school year has ended. Download {name}’s Hatch pack before it is deleted.', { name: child.firstName })) : null,
     daysLeft !== null && daysLeft >= 0 && daysLeft <= 14 && child.status === 'active' ? h('p', { class: 'notice' }, t('The school year ends on {date}. You will then get a link to download everything.', { date: fmtDate(s.yearEnd) })) : null,
     assignments.filter((a) => !a.done).length ? h('details', { class: 'card' }, h('summary', null, '📝 ', t('Tasks to do: {n}', { n: assignments.filter((a) => !a.done).length })),
       h('ul', null, assignments.filter((a) => !a.done).map((a) => h('li', null, a.title, a.dueDate ? h('span', { class: 'small muted' }, ' · ', t('By {date}', { date: fmtDate(a.dueDate) })) : null)))) : null,
+    stepsCard,
     spellingCard,
     timesCard,
     posts.length ? h('div', { class: 'stack' }, posts.map((p) => postCard(p, { showPupil: false, parent: true }))) : h('div', { class: 'empty' }, t('No work shared yet. Work appears here after the teacher has looked at it.')));

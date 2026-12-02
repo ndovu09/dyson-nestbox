@@ -113,6 +113,14 @@ If a member of staff has their own child at the school, there is no need for a s
 
 Choose the language and date, add who signs it and anything else you need, then **Print or save as PDF**. Your additions are remembered on this computer only. Print one version per language your families need. Change dates and periods in **School settings** – the letter follows.
 
+## 6c. Calendar, class story and family comments (1.8.0)
+
+- **Calendar:** admins can add **whole-school events** (choose *Whole school* under *For*); teachers add events for their classes and offer **parent meeting** times. Families reply, sign up to help and book meetings in **📅 Calendar**. Events are deleted 60 days after they end and meeting times 30 days after. Calendar files and phone links use the time zone in `SCHOOL_TIMEZONE` (default `Europe/Luxembourg`).
+- **Private calendar links** for phones are stored only as a hash, can be stopped by their owner at any time, and are deleted after 180 days unused. They are not available in the demo.
+- **Class story:** photos and videos in news are checked against the parents' choices when they are posted (every child shown needs *photos* and *other families may see*), and hidden again at once if a family changes its mind. School-wide news may only have photos in which no child can be seen. Story pictures are deleted with the news item.
+- **Family hearts and comments** on a child's work are only possible for that child's own parents; every comment is read by a teacher before the child sees it. They are part of the child's record (and the Hatch pack) and are deleted with it.
+- The "What Dyson Nestbox stores" page lists all of this automatically.
+
 ## 7. The end of the school year
 
 **Admin → Data and year end**

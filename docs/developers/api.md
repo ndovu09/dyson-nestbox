@@ -44,10 +44,16 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 
 | Method | Path | Who |
 |---|---|---|
-| POST | `/api/files?purpose=…&name=…` | Raw body upload. Purposes: `post_photo`, `post_drawing`, `post_audio`, `post_video`, `post_file`, `feedback_audio`, `instruction_audio`, `instruction_image`, `library_video`, `quiz_voice`, `spelling_audio`, `annotation_image`, `reading_audio` (allowed set depends on role) |
+| POST | `/api/files?purpose=…&name=…` | Raw body upload. Purposes: `post_photo`, `post_drawing`, `post_audio`, `post_video`, `post_file`, `feedback_audio`, `instruction_audio`, `instruction_image`, `library_video`, `quiz_voice`, `spelling_audio`, `annotation_image`, `reading_audio`, `story_photo`, `story_video` (allowed set depends on role) |
 | GET | `/files/:id` | Anyone allowed to see it; supports `Range` |
-| GET/POST | `/api/posts` | List (`classId`, `pupilId`, `status`) / create `{ kind, body, fileIds, assignmentId?, pupilId? }` |
-| POST | `/api/posts/:id/approve` · `/return` · `/feedback` | Staff; approve takes `{ consentConfirmed }` when a consent check is needed |
+| GET/POST | `/api/posts` | List (`classId`, `pupilId`, `status`) / create `{ kind, body, fileIds, assignmentId?, pupilId?, reflection? }` (`reflection` 0–2, pupils only). Posts include `reflection`, `ican`, `hearts`, `hearted`, `comments` (1.8.0) |
+| POST | `/api/posts/:id/approve` · `/return` · `/feedback` | Staff; approve takes `{ consentConfirmed }` when a consent check is needed; feedback takes `nextStep: true` (1.8.0) |
+| POST | `/api/posts/:id/reflection` | Pupil, own work: `{ value: 0 \| 1 \| 2 \| null }` (1.8.0) |
+| GET | `/api/pupils/:id/next-steps` | The pupil, their parents, their staff: the 10 latest visible next steps (1.8.0) |
+| GET | `/api/pupils/:id/book?lang=&from=&to=` | Printable journal (HTML, no scripts): the work the family can see, between two days (1.8.0) |
+| POST | `/api/posts/:id/heart` · `/api/posts/:id/comments` | The child's own parents: `{ on }` · `{ body }` (comments start as `pending`) (1.8.0) |
+| GET | `/api/comments/pending` | Staff: family comments waiting in their classes (`?count=1`) |
+| POST/DELETE | `/api/comments/:id/approve` · `/api/comments/:id` | Staff of the child approve or delete; authors can delete their own |
 | PATCH/DELETE | `/api/posts/:id` | Staff (`staffOnly`), owner while pending |
 | POST | `/api/posts/:id/star` | `{ on }` – pupil (own work) or staff; up to 30 stars per pupil |
 | GET/POST | `/api/posts/:id/shares` · `/api/posts/:id/share` | Staff who can see the work: list, or tag colleagues `{ userIds, note }` (1.7.0) |
@@ -57,7 +63,7 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 | GET | `/api/showcase?pupilId=` | *Show my nest*: starred approved work, or the newest work if nothing is starred |
 | POST | `/api/posts/:id/annotate` | Staff: `{ targetFileId, overlayFileId?, pins: [{ x, y, text?, audioFileId? }] }` (x, y from 0 to 1) |
 | DELETE | `/api/feedback/:id` | Staff (author or admin): removes feedback and its files |
-| GET/POST/PUT/DELETE | `/api/assignments[/:id]` | Tasks; `instructions` is `{ en?, fr?, de?, lb? }`; `offScreen`, `offMinutes`; `availableFrom` (hidden from pupils and parents before that day). New tasks also take `alsoClassIds` and `repeat: { every: 'day' \| 'weekday' \| 'week' \| 'month', start, until }` (up to 200 copies; answer has `created`). `DELETE …?series=later` deletes this copy and all later ones of its series (1.7.0) |
+| GET/POST/PUT/DELETE | `/api/assignments[/:id]` | Tasks; `instructions` and `ican` (1.8.0) are `{ en?, fr?, de?, lb? }`; `worksheet` (1.8.0, needs a picture); `offScreen`, `offMinutes`; `availableFrom` (hidden from pupils and parents before that day). New tasks also take `alsoClassIds` and `repeat: { every: 'day' \| 'weekday' \| 'week' \| 'month', start, until }` (up to 200 copies; answer has `created`). `DELETE …?series=later` deletes this copy and all later ones of its series (1.7.0) |
 | GET/POST/PUT/DELETE | `/api/quizzes[/:id]` | Answers are never sent to pupils |
 | POST | `/api/quizzes/:id/attempt` | `{ answers: [...] }` → `{ score, max, results }` |
 | GET | `/api/quizzes/:id/results` | Staff |
@@ -119,6 +125,25 @@ Enforcement: while a pupil's `account` choice is not allowed, every change a pup
 ## Communication
 
 `GET/POST /api/announcements` · `DELETE /api/announcements/:id` · `GET /api/messaging/contacts` · `GET /api/messaging/colleagues` · `GET/POST /api/threads` (parents may send `urgent: true`) · `GET /api/threads/:id` (messages include events: `added`, `passed`, `left`, `urgent_done`) · `POST /api/threads/:id/messages` · `POST /api/threads/:id/staff` (`{ userId, leave? }`) · `POST /api/threads/:id/leave` · `POST /api/threads/:id/urgent-done` · `POST /api/concerns` · `GET /api/parent/packs` · `GET /api/parent/packs/:id/download` · `GET /pack/:token`
+
+**Class story (1.8.0):** `POST /api/announcements` also takes `fileIds` (purposes `story_photo`/`story_video`, up to 12), `pupilIds` (children who can be seen) and `noChildren`. With files, either `pupilIds` or `noChildren: true` is required (`story_who`), and every child shown needs the photo and share choices (409 `story_consent` with `names`). Announcements include `kind`, `files`, `hidden`, `hearts`, `hearted`, `canHeart` (and `shownNames`/`blockedNames` for staff). `POST /api/announcements/:id/heart` `{ on }` – parents.
+
+## Calendar (1.8.0)
+
+Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day) in `SCHOOL_TIMEZONE`.
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/api/events?from=&to=` · `/api/events/:id` | Parents and staff: school-wide events and those of their classes. Replies lists only for staff |
+| POST/PUT/DELETE | `/api/events[/:id]` | Staff (school-wide: admin; editing: author or admin): `{ classId?, title, body?, place?, start, end?, allDay?, rsvp?, slots?: [{ label, need }], notify? }` |
+| POST | `/api/events/:id/reply` · `/api/events/:id/signup` | `{ answer: 'yes' \| 'no' \| 'maybe', people? }` · `{ slot, on? }` (409 `slot_full`) |
+| GET | `/api/events/:id/ics` | iCalendar file (UTC times) |
+| GET | `/api/meetings` | Upcoming meeting times; families see `free`/`mine` only |
+| POST | `/api/meetings/slots` | Staff: `{ classId, date, from, to, minutes?, gap?, place?, notify? }` (up to 60 times) |
+| POST | `/api/meetings/slots/:id/book` · `/cancel` | Parents `{ pupilId }` (409 `already_booked` / `slot_taken`); cancel: the booker or the teacher |
+| DELETE | `/api/meetings/slots/:id` | The teacher or an admin |
+| GET/POST/DELETE | `/api/calendar/feed` | Status / make a new private link (returns `url`, `webcal`; only a hash is stored) / stop it |
+| GET | `/cal/:token.ics` | The private calendar feed (no sign-in) |
 
 ## Admin (TOTP required)
 

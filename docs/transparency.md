@@ -53,6 +53,10 @@ All data stays on the school's own server: a database file and a folder of uploa
 | A colleague tagged on one piece of work (1.7.0) | That piece of work only, read-only, until the tag is removed or the work is deleted. Tagging is recorded in the activity log. |
 | Staff added to a parent conversation (1.7.0) | That conversation, including earlier messages. The parent sees who joined, who it was passed to and who left. |
 | School leaders' competence overview | Numbers only, never pupil names. |
+| Other families in the class (1.8.0) | Class story photos only of children whose families allowed it; hidden at once if a family changes its mind. Never another child's work, hearts, comments, replies or meeting times. |
+| The child's family (1.8.0) | Their hearts and comments on the child's own work; a teacher reads each comment before the child sees it. |
+| Whoever has a private calendar link (1.8.0) | The events and booked meetings of that one person, nothing else. Only a hash of the link is stored; its owner can stop it. |
+| The noise meter (1.8.0) | Nothing: it only measures loudness in the browser; no sound is recorded or sent. |
 
 ## At the end of the year
 

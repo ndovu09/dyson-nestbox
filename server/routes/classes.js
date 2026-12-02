@@ -26,7 +26,8 @@ export function register(r, app) {
         posts: ctx.db.get('SELECT COUNT(*) AS n FROM posts WHERE pupil_id = ?', p.id).n,
       })),
       staff: staff.map((s) => ({ id: s.id, name: `${s.first_name} ${s.last_name}`.trim(), role: s.role })),
-      pending: ctx.db.get("SELECT COUNT(*) AS n FROM posts WHERE class_id = ? AND status = 'pending'", c.id).n,
+      pending: ctx.db.get("SELECT COUNT(*) AS n FROM posts WHERE class_id = ? AND status = 'pending'", c.id).n
+        + ctx.db.get("SELECT COUNT(*) AS n FROM post_comments pc JOIN posts p ON p.id = pc.post_id WHERE p.class_id = ? AND pc.status = 'pending'", c.id).n, // 1.8.0: family comments
     };
   });
 

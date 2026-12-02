@@ -394,6 +394,93 @@ CREATE TABLE IF NOT EXISTS post_shares (
 );
 CREATE INDEX IF NOT EXISTS post_shares_user ON post_shares(user_id);
 
+-- 1.8.0: photos and videos on class news (class story), the children shown, and hearts from families
+CREATE TABLE IF NOT EXISTS announcement_files (
+  announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+  file_id TEXT NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (announcement_id, file_id)
+);
+CREATE TABLE IF NOT EXISTS announcement_pupils (
+  announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (announcement_id, pupil_id)
+);
+CREATE TABLE IF NOT EXISTS announcement_hearts (
+  announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (announcement_id, user_id)
+);
+-- 1.8.0: a child's family reacts to and comments on the child's own work (comments: teacher approves)
+CREATE TABLE IF NOT EXISTS post_hearts (
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (post_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS post_comments (
+  id INTEGER PRIMARY KEY,
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved')),
+  approved_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS post_comments_post ON post_comments(post_id);
+-- 1.8.0: calendar – events (school-wide when class_id is NULL), replies, volunteer sign-ups,
+-- parent-meeting times, and private calendar feed links
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER REFERENCES classes(id) ON DELETE CASCADE,
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  place TEXT NOT NULL DEFAULT '',
+  starts_at TEXT NOT NULL,
+  ends_at TEXT,
+  all_day INTEGER NOT NULL DEFAULT 0,
+  rsvp INTEGER NOT NULL DEFAULT 0,
+  slots TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS events_school ON events(school_id, starts_at);
+CREATE TABLE IF NOT EXISTS event_replies (
+  event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  answer TEXT NOT NULL CHECK (answer IN ('yes','no','maybe')),
+  people INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (event_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS event_signups (
+  event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  slot INTEGER NOT NULL,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (event_id, slot, user_id)
+);
+CREATE TABLE IF NOT EXISTS meeting_slots (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  staff_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  starts_at TEXT NOT NULL,
+  minutes INTEGER NOT NULL DEFAULT 10,
+  place TEXT NOT NULL DEFAULT '',
+  booked_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  pupil_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  booked_at TEXT
+);
+CREATE INDEX IF NOT EXISTS meeting_slots_class ON meeting_slots(class_id, starts_at);
+CREATE TABLE IF NOT EXISTS calendar_feeds (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_used TEXT
+);
+
 CREATE TABLE IF NOT EXISTS concerns (
   id INTEGER PRIMARY KEY,
   school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
@@ -538,8 +625,8 @@ CREATE TABLE IF NOT EXISTS outbox (
 // public "What Dyson Nestbox stores" page. Keep it in step with the schema above.
 export const STORES = [
   { item: 'pupil_name', fields: ['first_name', 'last_name (initial only)', 'avatar', 'year_group', 'class'], why: 'pupil_name_why', kept: 'kept_until_pack_expiry' },
-  { item: 'pupil_work', fields: ['photos', 'drawings', 'voice', 'video', 'writing', 'files', 'stars the pupil chose', 'classmates it was made with'], why: 'pupil_work_why', kept: 'kept_until_pack_expiry' },
-  { item: 'feedback', fields: ['text', 'voice', 'stickers', 'pen marks on work', 'pinned notes'], why: 'feedback_why', kept: 'kept_until_pack_expiry' },
+  { item: 'pupil_work', fields: ['photos', 'drawings', 'voice', 'video', 'writing', 'files', 'stars the pupil chose', 'classmates it was made with', 'how the pupil rated it against “I can…”'], why: 'pupil_work_why', kept: 'kept_until_pack_expiry' },
+  { item: 'feedback', fields: ['text', 'voice', 'stickers', 'pen marks on work', 'pinned notes', 'next steps'], why: 'feedback_why', kept: 'kept_until_pack_expiry' },
   { item: 'reading', fields: ['recording of reading aloud', 'words read wrongly', 'words a minute', 'teacher note'], why: 'reading_why', kept: 'kept_until_pack_expiry' },
   { item: 'quiz_results', fields: ['answers', 'score'], why: 'quiz_why', kept: 'kept_until_pack_expiry' },
   { item: 'spelling_results', fields: ['typed words', 'score', 'games played'], why: 'spelling_why', kept: 'kept_until_pack_expiry' },
@@ -553,6 +640,10 @@ export const STORES = [
   { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children'], why: 'parents_why', kept: 'kept_with_last_child' },
   { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes'], why: 'staff_why', kept: 'kept_staff_grace' },
   { item: 'messages', fields: ['messages', 'announcements'], why: 'messages_why', kept: 'kept_message_retention' },
+  { item: 'class_story', fields: ['class photos and videos', 'which children can be seen', 'hearts from families (count)'], why: 'class_story_why', kept: 'kept_message_retention' },
+  { item: 'family_comments', fields: ['hearts on a child’s work', 'comments from the child’s family', 'which teacher approved a comment'], why: 'family_comments_why', kept: 'kept_until_pack_expiry' },
+  { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings'], why: 'calendar_why', kept: 'calendar_kept' },
+  { item: 'calendar_feed', fields: ['a random calendar link (stored as a hash)', 'when it was made and last used'], why: 'calendar_feed_why', kept: 'calendar_feed_kept' },
   { item: 'audit', fields: ['user number', 'action', 'time'], why: 'audit_why', kept: 'kept_12_months' },
   { item: 'server_logs', fields: ['shortened IP address', 'time', 'page'], why: 'logs_why', kept: 'kept_14_days' },
 ];
@@ -590,6 +681,12 @@ const ADDED_COLUMNS = [
   ['assignments', 'available_from', 'TEXT'], // 1.7.0: hidden from pupils and parents before this day (repeats)
   ['assignments', 'series_key', 'TEXT'], // 1.7.0: copies made together (several classes, repeats)
   ['sessions', 'acting_role', "TEXT NOT NULL DEFAULT ''"], // 1.7.0: 'parent' when a staff member uses the parent view
+  ['assignments', 'worksheet', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: pupils draw, label and talk on the task's picture
+  ['assignments', 'ican', "TEXT NOT NULL DEFAULT '{}'"], // 1.8.0: "I can…" statement per language (JSON)
+  ['posts', 'reflection', 'INTEGER'], // 1.8.0: pupil's own rating against "I can…": 2 yes, 1 nearly, 0 not yet
+  ['feedback', 'next_step', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: feedback that is a next step (families see it)
+  ['announcements', 'kind', "TEXT NOT NULL DEFAULT 'news'"], // 1.8.0: 'news' or 'story' (with photos/videos)
+  ['announcements', 'no_children', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: the teacher said no child can be seen
 ];
 
 function migrate(raw) {

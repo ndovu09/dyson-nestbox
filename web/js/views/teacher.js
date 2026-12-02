@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query } from '../core.js';
 import { qrSvg } from '../qr.js';
-import { postCard, addWork, newAnnouncement, safeVideo, howLink } from './common.js';
+import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog } from './common.js';
 import { readingTab, readingChart } from './reading.js';
 import { accessForm } from '../access.js';
 import { audioRecorder, pickFile, imageToJpeg, progressBar } from '../media.js';
@@ -21,6 +21,8 @@ export async function dashboard(main) {
   main.append(h('h1', null, t('Hello {name}', { name: me.user.firstName })));
   if (pending.posts.length) main.append(h('a', { class: 'notice link-notice', href: classes[0] ? `#/class/${pending.posts[0].classId}/approvals` : '#/' }, '🥚 ', t('{n} pieces of work are waiting for you to look at.', { n: pending.posts.length })));
   const shared = await get('/api/shared?count=1').catch(() => ({ count: 0 }));
+  const famComments = await get('/api/comments/pending?count=1').catch(() => ({ count: 0 }));
+  if (famComments.count) main.append(h('p', { class: 'notice' }, '💬 ', t('{n} comment(s) from families are waiting in “To approve”.', { n: famComments.count })));
   if (shared.count) main.append(h('a', { class: 'notice link-notice', href: '#/shared' }, '👥 ', t('Colleagues have shared {n} piece(s) of work with you.', { n: shared.count })));
   if (!classes.length) main.append(h('div', { class: 'empty' }, me.user.role === 'admin' ? [t('No classes yet.'), ' ', h('a', { href: '#/admin/classes' }, t('Create a class'))] : t('You are not in any classes yet. Ask your school admin.')));
   main.append(h('div', { class: 'card-grid' }, classes.map((c) => {
@@ -42,6 +44,7 @@ export async function classPage(main, { id, tab = 'approvals' }) {
       h('div', { class: 'row wrap' },
         h('a', { class: 'btn ghost', href: `#/class/${id}/cards` }, '🔳 ', t('Class QR and sign-in cards')),
         h('a', { class: 'btn ghost', href: `#/live/${id}` }, '📺 ', t('Live class practice')),
+        h('a', { class: 'btn ghost', href: `#/toolkit?class=${id}` }, '🧰 ', t('Toolkit')),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')))),
     h('nav', { class: 'tabs', 'aria-label': t('Class sections') }, TABS(apps.length > 0).map(([k, label]) => h('a', { href: `#/class/${id}/${k}`, class: 'tab' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null }, ...tabLabel(label), k === 'approvals' && d.pending ? h('span', { class: 'badge' }, d.pending) : null))));
   const body = h('div', { class: 'stack' });
@@ -56,6 +59,21 @@ export async function classPage(main, { id, tab = 'approvals' }) {
       body.append(h('div', { class: 'row end' }, all));
     }
     body.append(posts.map((p) => postCard(p, { staff: true, onChange: reload })));
+    if (tab === 'approvals') {
+      // 1.8.0: comments from families wait here until a teacher has read them.
+      const { comments } = await get('/api/comments/pending').catch(() => ({ comments: [] }));
+      const mine = comments.filter((c) => String(c.post.classId) === String(id));
+      if (mine.length) {
+        body.append(h('h2', null, '💬 ', t('Comments from families to check')),
+          h('p', { class: 'small muted' }, t('The child and the rest of the family see a comment once you approve it.')),
+          mine.map((c) => h('div', { class: 'card stack small-gap' },
+            h('p', { class: 'small' }, h('strong', null, c.from), ' → ', c.pupil, ' · ', c.post.assignment || t('Work'), ' · ', fmtTime(c.at)),
+            h('p', { class: 'family-comment' }, c.body),
+            h('div', { class: 'row' },
+              h('button', { class: 'btn primary small', type: 'button', onclick: async () => { await post(`/api/comments/${c.id}/approve`, {}); reload(); } }, '✓ ', t('Approve')),
+              h('button', { class: 'btn ghost small danger-text', type: 'button', onclick: async () => { await api('DELETE', `/api/comments/${c.id}`); reload(); } }, '🗑 ', t('Delete'))))));
+      }
+    }
   }
   if (tab === 'pupils') {
     body.append(h('p', { class: 'small muted' }, t('Tap a pupil to see their nest or add work for them.')),
@@ -150,13 +168,18 @@ export async function taskEdit(main, { id }) {
   const title = h('input', { name: 'title', required: true, maxlength: 200, value: a?.title || '' });
   let langTab = state.lang;
   const ins = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 5, maxlength: 5000, lang: l, value: a?.instructions?.[l] || '' })]));
+  // 1.8.0: "I can…" in the same languages, shown with the language buttons
+  const ican = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('input', { type: 'text', maxlength: 200, lang: l, value: a?.ican?.[l] || '', placeholder: t('for example: add two numbers up to 20'), 'aria-label': t('I can…') + ' – ' + LANGS[l] })]));
+  const icanWrap = h('div');
   const insWrap = h('div');
   const langBtns = h('div', { class: 'row wrap' });
   const showLang = () => {
-    langBtns.replaceChildren(...Object.entries(LANGS).map(([l, n]) => h('button', { type: 'button', class: 'chip' + (l === langTab ? ' on' : ''), onclick: () => { langTab = l; showLang(); } }, n, ins[l].value ? ' ✓' : '')));
+    langBtns.replaceChildren(...Object.entries(LANGS).map(([l, n]) => h('button', { type: 'button', class: 'chip' + (l === langTab ? ' on' : ''), onclick: () => { langTab = l; showLang(); } }, n, ins[l].value || ican[l].value ? ' ✓' : '')));
     insWrap.replaceChildren(ins[langTab]);
+    icanWrap.replaceChildren(h('label', { class: 'row small-gap' }, h('span', null, '🎯 ', t('I can…'), ` (${LANGS[langTab]})`), ican[langTab]));
   };
   Object.values(ins).forEach((x) => x.addEventListener('input', () => showLang()));
+  Object.values(ican).forEach((x) => x.addEventListener('change', () => showLang()));
   showLang();
   const due = h('input', { type: 'date', value: a?.dueDate || '' });
   // 1.7.0: show from a later day, repeat, and (new tasks) set the same task for other classes.
@@ -174,7 +197,9 @@ export async function taskEdit(main, { id }) {
   let imageBlob = null;
   const imgPrev = h('div');
   const imgBtn = h('button', { class: 'btn ghost', type: 'button' }, '🖼 ', t('Add a picture'));
-  imgBtn.addEventListener('click', async () => { const f = await pickFile('image/*'); if (!f) return; imageBlob = await imageToJpeg(f); imgPrev.replaceChildren(h('img', { src: URL.createObjectURL(imageBlob), class: 'post-img', alt: '' })); });
+  const worksheet = h('input', { type: 'checkbox', checked: !!a?.worksheet });
+  const worksheetField = h('label', { class: 'check' + (a?.image ? '' : ' hidden') }, worksheet, ' 📝 ', t('Pupils work on this picture (a worksheet): they can draw, write labels and explain their thinking out loud'));
+  imgBtn.addEventListener('click', async () => { const f = await pickFile('image/*'); if (!f) return; imageBlob = await imageToJpeg(f, 2000, 0.9); imgPrev.replaceChildren(h('img', { src: URL.createObjectURL(imageBlob), class: 'post-img', alt: '' })); worksheetField.classList.remove('hidden'); });
   const everyone = h('input', { type: 'checkbox', checked: !a?.pupilIds?.length });
   const pick = h('div', { class: 'row wrap' + (a?.pupilIds?.length ? '' : ' hidden') }, cls.pupils.map((p) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', value: p.id, checked: a?.pupilIds?.includes(p.id) }), ' ', p.avatar, ' ', p.name)));
   everyone.addEventListener('change', () => pick.classList.toggle('hidden', everyone.checked));
@@ -193,6 +218,8 @@ export async function taskEdit(main, { id }) {
       standards: stdPick.value(),
       offScreen: off.checked, offMinutes: Number(offMin.value) || 0,
       availableFrom: showFrom.value || null,
+      worksheet: worksheet.checked,
+      ican: Object.fromEntries(Object.entries(ican).map(([l, x]) => [l, x.value])),
     };
     if (isNew) {
       body.alsoClassIds = [...alsoPick.querySelectorAll('input:checked')].map((x) => Number(x.value));
@@ -213,7 +240,9 @@ export async function taskEdit(main, { id }) {
       field(t('Title'), title),
       h('div', { class: 'field' }, h('label', null, t('Instructions')), h('p', { class: 'small muted' }, t('Write them in as many languages as you like. Pupils see their own language, or the first one you wrote.')), langBtns, insWrap),
       h('div', { class: 'field' }, h('label', null, t('Spoken instructions (best for young pupils)')), rec.el, a?.audio ? h('p', { class: 'small muted' }, t('A recording is already saved. Record again to replace it.')) : null),
-      h('div', { class: 'field' }, imgBtn, imgPrev),
+      h('div', { class: 'field' }, imgBtn, imgPrev, a?.image && !imageBlob ? h('img', { src: a.image, class: 'post-img small-img', alt: '' }) : null, worksheetField,
+        h('p', { class: 'small muted' }, t('A worksheet in a PDF? Save the page as a picture (or take a photo of it) and add that.'))),
+      h('div', { class: 'field' }, h('p', { class: 'small muted' }, t('Optional: what pupils should be able to do. They say how it went (😀 🙂 🤔) when they hand in their work.')), icanWrap),
       field(t('Due date (optional)'), due),
       field(t('Pupils see it from (optional)'), showFrom, t('Leave empty to show it straight away.')),
       isNew ? h('div', { class: 'field' }, h('label', null, '🔁 ', t('Repeat')), every, untilField) : (a?.seriesKey ? h('p', { class: 'small muted' }, '🔁 ', t('This is one task of a series. Changes here apply to this one only.')) : null),
@@ -383,6 +412,7 @@ export async function pupilPage(main, { id }) {
         h('button', { class: 'btn primary', type: 'button', onclick: () => { area.replaceChildren(); addWork(area, { pupilId: Number(id), title: t('Add work for this pupil'), onDone: reload }); area.scrollIntoView(); } }, '📷 ', t('Add work for this pupil')),
         h('a', { class: 'btn ghost', href: `#/show/${id}?class=${classId}` }, '⭐ ', t('Show my nest')),
         h('a', { class: 'btn ghost', href: `#/report/${id}?class=${classId}` }, '📒 ', t('Report notes')),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => bookDialog(Number(id), name || t('Pupil')) }, '📖 ', t('Printable journal')),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => pupilConsentModal(Number(id), reload) }, '🛡️ ', t('Parents’ choices'), ' ', consentBadges(info?.consent)),
         h('button', { class: 'btn ghost', type: 'button', onclick: async () => { await post(`/api/classes/${classId}/pupils/${id}/unlock`); toast(t('Unlocked.')); } }, '🔓 ', t('Unlock sign-in')))),
     area);
@@ -393,6 +423,8 @@ export async function pupilPage(main, { id }) {
       accessForm(info.access || {}, async (a) => { await api('PUT', `/api/classes/${classId}/pupils/${id}/access`, { access: a }); saved.textContent = t('Saved.'); }, { pupil: true }), saved));
   }
   if (rd?.series.length) main.append(h('details', { class: 'card' }, h('summary', null, '📖 ', t('Reading aloud')), readingChart(rd.series)));
+  const steps = await nextStepsCard(Number(id));
+  if (steps) main.append(steps);
   main.append(posts.length ? h('div', { class: 'stack' }, posts.map((p) => postCard(p, { staff: true, showPupil: false, onChange: reload }))) : h('div', { class: 'empty' }, t('No work yet.')));
 }
 

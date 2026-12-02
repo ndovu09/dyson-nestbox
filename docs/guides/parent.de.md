@@ -50,6 +50,22 @@ Hat Ihr Kind zwei Elternteile mit elterlicher Sorge, antwortet jeder von Ihnen. 
 - **⭐ Mein Nest zeigen**: eine Diashow der Arbeiten, auf die Ihr Kind am stolzesten ist (es wählt sie mit einem Stern aus). Öffnen Sie sie auf der Seite Ihres Kindes.
 - **Lesen und Sehen**: In den Einstellungen können Sie größere Schrift, eine leichter lesbare Schrift, stärkeren Kontrast oder weniger Bewegung wählen.
 
+## Ihr Kind ermutigen
+
+- **❤️ Herzen und Kommentare:** Tippen Sie unter jeder Arbeit Ihres Kindes auf 🤍, um ein Herz zu schicken, oder schreiben Sie einen kurzen, freundlichen Kommentar. Ihr Kind sieht den Kommentar, sobald die Lehrkraft ihn gelesen hat (bis dahin steht dort *Wartet auf die Lehrkraft*). Nur Ihr Kind und Ihre Familie sehen ihn, nie andere Familien.
+- **👣 Nächste Schritte:** Gibt die Lehrkraft Ihrem Kind einen nächsten Schritt, erscheint er in der Liste **Nächste Schritte** auf der Seite Ihres Kindes – so können Sie zu Hause darüber sprechen.
+- **🎯 „Ich kann …“:** Manche Aufgaben sagen, was Ihr Kind können soll. Beim Abgeben sagt Ihr Kind, wie es gelaufen ist (😀 🙂 🤔), und Sie sehen es bei der Arbeit.
+- **📸 Klassenleben:** Mitteilungen können Fotos und Videos aus der Klasse enthalten. Ein Kind ist nur zu sehen, wenn seine Familie zugestimmt hat, dass andere Familien es sehen dürfen; ändern Sie Ihre Entscheidungen, werden Fotos mit Ihrem Kind sofort ausgeblendet. Tippen Sie auf 🤍, um der Klasse ein Herz zu schicken.
+- **📖 Journal zum Drucken:** Wählen Sie auf der Seite Ihres Kindes **Journal zum Drucken**, einen Zeitraum (letzter Monat, letzte 3 Monate, das ganze Jahr) und eine Sprache, und drucken Sie es oder speichern Sie es als PDF. Es enthält die Arbeiten, die Sie sehen, mit Rückmeldungen und nächsten Schritten. In der Android-App öffnen Sie Dyson Nestbox zum Drucken in einem Browser auf einem Computer oder Tablet.
+
+## Kalender und Elterngespräche
+
+**📅 Kalender** im Menü zeigt die Termine der Klasse Ihres Kindes und der ganzen Schule.
+
+- Öffnen Sie einen Termin, um zu **antworten** (ja, nein oder vielleicht, und wie viele Personen) oder **Hilfe anzubieten**, wenn Helfer gesucht werden. Sie bekommen am Vortag eine Erinnerung und eine Nachricht, falls er abgesagt wird.
+- **🤝 Elterngespräche:** Bietet die Lehrkraft Gesprächstermine an, erscheinen sie oben im Kalender. Tippen Sie bei einem freien Termin auf **Buchen** (haben Sie zwei Kinder in der Klasse, wählen Sie, um welches es geht). Sie können absagen und einen anderen Termin wählen. Andere Familien sehen nicht, welchen Termin Sie gebucht haben.
+- **📲 In den Kalender meines Handys** erstellt einen privaten Link für Google Kalender, Apple Kalender oder Outlook, die dann Schultermine und Ihre Gespräche von selbst anzeigen. Halten Sie ihn privat; Sie können ihn jederzeit abschalten. Jeder Termin hat außerdem **In meinen Kalender**.
+
 ## Zu Hause gemeinsam mit Ihrem Kind anmelden
 
 Die **Anmeldekarte** Ihres Kindes hat einen persönlichen QR-Code für zu Hause. Scannen Sie ihn, dann tippt Ihr Kind auf seine drei Bilder. Bewahren Sie die Karte sicher auf – sie funktioniert wie ein Schlüssel.

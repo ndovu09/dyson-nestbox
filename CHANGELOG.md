@@ -2,6 +2,23 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] – 2026-12-02
+
+### Added
+- **Worksheets pupils work on directly:** a task picture can be marked as a worksheet. Pupils draw on it, write labels with the new **🔤 Label** tool and can record **🎤 Explain your thinking** while they work (only with the voice choice). The picture and recording are saved together; works offline through the outbox.
+- **"I can…" and self-reflection:** tasks can have an "I can…" statement in each language. Pupils rate their work 😀 Yes, I can · 🙂 Nearly · 🤔 Not yet when they hand it in, and can change it later.
+- **Next steps:** feedback can be marked **👣 Next step**; the child's latest next steps are listed on the pupil's home screen, the family's page and the pupil's page for staff.
+- **Printable journal:** a book of a child's work for any period and language, made on demand for families, staff and pupils (`GET /api/pupils/:id/book`), with feedback, next steps, "I can…" and family comments. It holds only what the family can see. The Hatch pack and its book of the year now include reflections, next steps, hearts and approved family comments.
+- **Classroom toolkit** (🧰 Toolkit): timer, noise meter (measures loudness only; nothing recorded), name picker that gives everyone a turn, and group maker, with full screen. Nothing is stored.
+- **Class story:** up to 12 photos or videos on class news. Teachers say which children can be seen (or that none can); every child shown needs the photo and "other families" choices, and photos are hidden at once if a family changes its mind. Families can send hearts (counts only).
+- **Family hearts and comments** on their own child's work. Comments are only shown to the child and family after a teacher approves them (new list under *To approve*).
+- **Calendar** (📅): class and whole-school events with replies (yes/no/maybe, number of people), helper sign-ups with places, notifications, day-before reminders, cancellation messages and an `.ics` file per event; **parent meetings** that teachers offer and families book or cancel (one per child and teacher, without seeing who booked other times); and a private **calendar link** for phones (stored as a hash, stoppable, deleted after 180 days unused). New setting `SCHOOL_TIMEZONE` (default `Europe/Luxembourg`).
+- Transparency page: new entries for class story, family comments, calendar and calendar links. All new text in English, French, German and Luxembourgish.
+
+### Changed
+- The drawing pad keeps a worksheet picture's shape and saves worksheets as JPEG.
+- Calendar events are deleted 60 days after they end and meeting times 30 days after; story pictures are removed with their news item.
+
 ## [1.7.1] – 2026-12-02
 
 ### Fixed

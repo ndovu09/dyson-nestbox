@@ -16,10 +16,10 @@ import { postIssues } from './consent.js';
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'application/pdf': 'pdf', 'image/svg+xml': 'svg' };
 
 const VIEWER_TEXT = {
-  en: { title: 'My nest', work: 'Work', feedback: 'Feedback', quizzes: 'Quizzes', score: 'Score', task: 'Task', made: 'Made with Dyson Nestbox', note: 'This pack belongs to your family. Nothing in it is online, so you can keep it safely on your own computer.', none: 'Nothing here yet.', spelling: 'Spelling', best: 'Best test', games: 'Games played', practice: 'Practice', updated: 'Last practised', times: 'Times tables', speed: 'Best speed (right answers a minute)', known: 'Facts known well', tricky: 'Still tricky', goals: 'Learning goals', proud: 'Proud of this', marks: 'Teacher’s marks', reading: 'Reading aloud', wpm: 'words read correctly a minute', book: 'Book of the year – open it and print it or save it as a PDF', proudest: 'My proudest work', allwork: 'All my work', listen: 'Recording in the media folder', year: 'School year', levels: ['Not yet', 'Working towards', 'Met', 'Exceeding'] },
-  fr: { title: 'Mon nid', work: 'Travaux', feedback: 'Commentaires', quizzes: 'Quiz', score: 'Score', task: 'Consigne', made: 'Créé avec Dyson Nestbox', note: 'Ce pack appartient à votre famille. Rien n’est en ligne : vous pouvez le garder en sécurité sur votre ordinateur.', none: 'Rien pour l’instant.', spelling: 'Orthographe', best: 'Meilleur test', games: 'Jeux joués', practice: 'Entraînement', updated: 'Dernier entraînement', times: 'Tables de multiplication', speed: 'Meilleure vitesse (bonnes réponses par minute)', known: 'Calculs bien connus', tricky: 'Encore difficiles', goals: 'Objectifs d’apprentissage', proud: 'J’en suis fier', marks: 'Annotations de l’enseignant', reading: 'Lecture à voix haute', wpm: 'mots lus correctement par minute', book: 'Livre de l’année – à ouvrir puis imprimer ou enregistrer en PDF', proudest: 'Mes travaux préférés', allwork: 'Tous mes travaux', listen: 'Enregistrement dans le dossier media', year: 'Année scolaire', levels: ['Pas encore', 'En progrès', 'Atteint', 'Dépassé'] },
-  de: { title: 'Mein Nest', work: 'Arbeiten', feedback: 'Rückmeldungen', quizzes: 'Quiz', score: 'Punkte', task: 'Aufgabe', made: 'Erstellt mit Dyson Nestbox', note: 'Dieses Paket gehört Ihrer Familie. Nichts davon ist online – Sie können es sicher auf Ihrem Computer aufbewahren.', none: 'Noch nichts hier.', spelling: 'Rechtschreibung', best: 'Bester Test', games: 'Gespielte Spiele', practice: 'Üben', updated: 'Zuletzt geübt', times: 'Einmaleins', speed: 'Beste Geschwindigkeit (richtige Antworten pro Minute)', known: 'Gut gekonnte Aufgaben', tricky: 'Noch schwierig', goals: 'Lernziele', proud: 'Darauf bin ich stolz', marks: 'Anmerkungen der Lehrkraft', reading: 'Vorlesen', wpm: 'richtig gelesene Wörter pro Minute', book: 'Jahresbuch – öffnen und drucken oder als PDF speichern', proudest: 'Meine liebsten Arbeiten', allwork: 'Alle meine Arbeiten', listen: 'Aufnahme im Ordner media', year: 'Schuljahr', levels: ['Noch nicht', 'Auf dem Weg', 'Erreicht', 'Übertroffen'] },
-  lb: { title: 'Mäin Nascht', work: 'Aarbechten', feedback: 'Feedback', quizzes: 'Quizzen', score: 'Punkten', task: 'Aufgab', made: 'Gemaach mat Dyson Nestbox', note: 'Dëse Pak gehéiert Ärer Famill. Näischt dovun ass online – Dir kënnt en sécher op Ärem Computer halen.', none: 'Nach näischt hei.', spelling: 'Rechtschreiwung', best: 'Beschten Test', games: 'Gespillt Spiller', practice: 'Üben', updated: 'Fir d’lescht geüübt', times: 'Eemol-Eens', speed: 'Bescht Vitess (richteg Äntwerten an der Minutt)', known: 'Gutt gekonnt Rechnungen', tricky: 'Nach schwiereg', goals: 'Léierziler', proud: 'Do sinn ech stolz drop', marks: 'Notizen vum Enseignant', reading: 'Virliesen', wpm: 'richteg gelies Wierder an der Minutt', book: 'Joresbuch – opmaachen an drécken oder als PDF späicheren', proudest: 'Meng léifsten Aarbechten', allwork: 'All meng Aarbechten', listen: 'Opnam am Dossier media', year: 'Schouljoer', levels: ['Nach net', 'Um Wee', 'Erreecht', 'Iwwertraff'] },
+  en: { title: 'My nest', work: 'Work', feedback: 'Feedback', quizzes: 'Quizzes', score: 'Score', task: 'Task', made: 'Made with Dyson Nestbox', note: 'This pack belongs to your family. Nothing in it is online, so you can keep it safely on your own computer.', none: 'Nothing here yet.', spelling: 'Spelling', best: 'Best test', games: 'Games played', practice: 'Practice', updated: 'Last practised', times: 'Times tables', speed: 'Best speed (right answers a minute)', known: 'Facts known well', tricky: 'Still tricky', goals: 'Learning goals', proud: 'Proud of this', marks: 'Teacher’s marks', reading: 'Reading aloud', wpm: 'words read correctly a minute', book: 'Book of the year – open it and print it or save it as a PDF', proudest: 'My proudest work', allwork: 'All my work', listen: 'Recording in the media folder', year: 'School year', levels: ['Not yet', 'Working towards', 'Met', 'Exceeding'], ican: 'I can', reflect: ['Not yet', 'Nearly', 'Yes, I can'], nextStep: 'Next step', family: 'From my family', hearts: 'hearts from my family', recorded: 'Recording – listen to it in Dyson Nestbox', range: 'Work from {from} to {to}' },
+  fr: { title: 'Mon nid', work: 'Travaux', feedback: 'Commentaires', quizzes: 'Quiz', score: 'Score', task: 'Consigne', made: 'Créé avec Dyson Nestbox', note: 'Ce pack appartient à votre famille. Rien n’est en ligne : vous pouvez le garder en sécurité sur votre ordinateur.', none: 'Rien pour l’instant.', spelling: 'Orthographe', best: 'Meilleur test', games: 'Jeux joués', practice: 'Entraînement', updated: 'Dernier entraînement', times: 'Tables de multiplication', speed: 'Meilleure vitesse (bonnes réponses par minute)', known: 'Calculs bien connus', tricky: 'Encore difficiles', goals: 'Objectifs d’apprentissage', proud: 'J’en suis fier', marks: 'Annotations de l’enseignant', reading: 'Lecture à voix haute', wpm: 'mots lus correctement par minute', book: 'Livre de l’année – à ouvrir puis imprimer ou enregistrer en PDF', proudest: 'Mes travaux préférés', allwork: 'Tous mes travaux', listen: 'Enregistrement dans le dossier media', year: 'Année scolaire', levels: ['Pas encore', 'En progrès', 'Atteint', 'Dépassé'], ican: 'Je sais', reflect: ['Pas encore', 'Presque', 'Oui, je sais'], nextStep: 'Prochaine étape', family: 'De ma famille', hearts: 'cœurs de ma famille', recorded: 'Enregistrement – à écouter dans Dyson Nestbox', range: 'Travaux du {from} au {to}' },
+  de: { title: 'Mein Nest', work: 'Arbeiten', feedback: 'Rückmeldungen', quizzes: 'Quiz', score: 'Punkte', task: 'Aufgabe', made: 'Erstellt mit Dyson Nestbox', note: 'Dieses Paket gehört Ihrer Familie. Nichts davon ist online – Sie können es sicher auf Ihrem Computer aufbewahren.', none: 'Noch nichts hier.', spelling: 'Rechtschreibung', best: 'Bester Test', games: 'Gespielte Spiele', practice: 'Üben', updated: 'Zuletzt geübt', times: 'Einmaleins', speed: 'Beste Geschwindigkeit (richtige Antworten pro Minute)', known: 'Gut gekonnte Aufgaben', tricky: 'Noch schwierig', goals: 'Lernziele', proud: 'Darauf bin ich stolz', marks: 'Anmerkungen der Lehrkraft', reading: 'Vorlesen', wpm: 'richtig gelesene Wörter pro Minute', book: 'Jahresbuch – öffnen und drucken oder als PDF speichern', proudest: 'Meine liebsten Arbeiten', allwork: 'Alle meine Arbeiten', listen: 'Aufnahme im Ordner media', year: 'Schuljahr', levels: ['Noch nicht', 'Auf dem Weg', 'Erreicht', 'Übertroffen'], ican: 'Ich kann', reflect: ['Noch nicht', 'Fast', 'Ja, ich kann es'], nextStep: 'Nächster Schritt', family: 'Von meiner Familie', hearts: 'Herzen von meiner Familie', recorded: 'Aufnahme – in Dyson Nestbox anhören', range: 'Arbeiten vom {from} bis {to}' },
+  lb: { title: 'Mäin Nascht', work: 'Aarbechten', feedback: 'Feedback', quizzes: 'Quizzen', score: 'Punkten', task: 'Aufgab', made: 'Gemaach mat Dyson Nestbox', note: 'Dëse Pak gehéiert Ärer Famill. Näischt dovun ass online – Dir kënnt en sécher op Ärem Computer halen.', none: 'Nach näischt hei.', spelling: 'Rechtschreiwung', best: 'Beschten Test', games: 'Gespillt Spiller', practice: 'Üben', updated: 'Fir d’lescht geüübt', times: 'Eemol-Eens', speed: 'Bescht Vitess (richteg Äntwerten an der Minutt)', known: 'Gutt gekonnt Rechnungen', tricky: 'Nach schwiereg', goals: 'Léierziler', proud: 'Do sinn ech stolz drop', marks: 'Notizen vum Enseignant', reading: 'Virliesen', wpm: 'richteg gelies Wierder an der Minutt', book: 'Joresbuch – opmaachen an drécken oder als PDF späicheren', proudest: 'Meng léifsten Aarbechten', allwork: 'All meng Aarbechten', listen: 'Opnam am Dossier media', year: 'Schouljoer', levels: ['Nach net', 'Um Wee', 'Erreecht', 'Iwwertraff'], ican: 'Ech kann', reflect: ['Nach net', 'Bal', 'Jo, ech kann et'], nextStep: 'Nächste Schrëtt', family: 'Vu menger Famill', hearts: 'Häerzer vu menger Famill', recorded: 'Opnam – an Dyson Nestbox lauschteren', range: 'Aarbechten vum {from} bis {to}' },
 };
 
 function viewerHtml(data, lang) {
@@ -52,7 +52,9 @@ var m=document.getElementById('m');m.innerHTML='';var n=el('p','note',T('note'))
 m.appendChild(el('h2',null,T('work')));if(!d.posts.length)m.appendChild(el('p',null,T('none')));
 var bk=el('p','note');var bl=el('a',null,'📖 '+T('book'));bl.href='book.html';bk.appendChild(bl);m.insertBefore(bk,m.children[1]||null);
 d.posts.forEach(function(p){var c=el('div','card');c.appendChild(el('div','meta',(p.starred?'⭐ '+T('proud')+' · ':'')+fmt(p.date)+(p.task?' · '+T('task')+': '+p.task:'')));if(p.body)c.appendChild(el('p','body',p.body));var md=el('div','media');p.files.forEach(function(f){md.appendChild(media(f));});c.appendChild(md);
-p.feedback.forEach(function(f){var b=el('div','fb');b.appendChild(el('div','meta',T('feedback')+' · '+f.from));if(f.sticker||f.body)b.appendChild(el('div',null,(f.sticker?f.sticker+' ':'')+(f.body||'')));if(f.audio)b.appendChild(media(f.audio));if(f.overlay){b.appendChild(el('div','meta',T('marks')));b.appendChild(media(f.overlay));}(f.pins||[]).forEach(function(n){b.appendChild(el('div',null,n.n+'. '+(n.text||'')));if(n.audio)b.appendChild(media(n.audio));});c.appendChild(b);});m.appendChild(c);});
+if(p.ican||p.reflection!=null)c.appendChild(el('p',null,'🎯 '+(p.ican?T('ican')+' '+p.ican:'')+(p.reflection!=null?' – '+['🤔','🙂','😀'][p.reflection]+' '+T('reflect')[p.reflection]:'')));
+(p.family||[]).forEach(function(x){var b=el('div','fb');b.appendChild(el('div','meta','💛 '+T('family')+' · '+x.from));b.appendChild(el('div',null,x.body));c.appendChild(b);});if(p.hearts)c.appendChild(el('div','meta','❤️ '+p.hearts+' '+T('hearts')));
+p.feedback.forEach(function(f){var b=el('div','fb');b.appendChild(el('div','meta',(f.nextStep?'👣 '+T('nextStep'):T('feedback'))+' · '+f.from));if(f.sticker||f.body)b.appendChild(el('div',null,(f.sticker?f.sticker+' ':'')+(f.body||'')));if(f.audio)b.appendChild(media(f.audio));if(f.overlay){b.appendChild(el('div','meta',T('marks')));b.appendChild(media(f.overlay));}(f.pins||[]).forEach(function(n){b.appendChild(el('div',null,n.n+'. '+(n.text||'')));if(n.audio)b.appendChild(media(n.audio));});c.appendChild(b);});m.appendChild(c);});
 if(d.reading&&d.reading.length){m.appendChild(el('h2',null,T('reading')));d.reading.forEach(function(r){var c=el('div','card');c.appendChild(el('strong',null,r.title));c.appendChild(el('div','meta',fmt(r.date)+(r.wcpm!=null?' · '+r.wcpm+' '+T('wpm'):'')));if(r.note)c.appendChild(el('p',null,r.note));if(r.audio)c.appendChild(media(r.audio));m.appendChild(c);});}
 if(d.quizzes.length){m.appendChild(el('h2',null,T('quizzes')));d.quizzes.forEach(function(q){var c=el('div','card');c.appendChild(el('strong',null,q.title));c.appendChild(el('div','meta',fmt(q.date)+' · '+T('score')+': '+q.score+' / '+q.max));m.appendChild(c);});}
 if(d.spelling&&d.spelling.length){m.appendChild(el('h2',null,T('spelling')));d.spelling.forEach(function(s){var c=el('div','card');c.appendChild(el('strong',null,s.title));c.appendChild(el('div','meta',(s.week?fmt(s.week)+' · ':'')+(s.best?T('best')+': '+s.best.score+' / '+s.best.max+' · ':'')+T('games')+': '+s.games));c.appendChild(el('p',null,s.words.join(' · ')));m.appendChild(c);});}
@@ -66,9 +68,16 @@ render();})();
 
 // The book of the year (1.0.0): one printable page per piece of work, proudest work first.
 // Plain HTML with print styles, no scripts: open it and print, or "save as PDF".
-function bookHtml(d, lang) {
+export function bookHtml(d, lang) {
   const T = (k) => (VIEWER_TEXT[lang] || VIEWER_TEXT.en)[k];
-  const fmt = (iso) => { try { return new Date(iso).toLocaleDateString({ lb: 'lb-LU', fr: 'fr-LU', de: 'de-LU' }[lang] || 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' }); } catch { return iso; } };
+  const LB_MONTHS = ['Januar', 'Februar', 'Mäerz', 'Abrëll', 'Mee', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const fmt = (iso) => {
+    try {
+      const d = new Date(String(iso).length === 10 ? iso + 'T12:00:00' : iso);
+      if (lang === 'lb') return `${d.getDate()}. ${LB_MONTHS[d.getMonth()]} ${d.getFullYear()}`; // not every system knows Luxembourgish month names
+      return d.toLocaleDateString({ fr: 'fr-LU', de: 'de-LU' }[lang] || 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch { return iso; }
+  };
   const pic = (f, marks) => {
     const overlay = marks.find((m) => m.target === f.path && m.overlay);
     const pins = marks.filter((m) => m.target === f.path).flatMap((m) => m.pins);
@@ -77,9 +86,11 @@ function bookHtml(d, lang) {
   const one = (p) => {
     const marks = p.feedback.filter((f) => f.target);
     const imgs = p.files.filter((f) => /^image\//.test(f.mime)).map((f) => pic(f, marks)).join('');
-    const others = p.files.filter((f) => !/^image\//.test(f.mime)).map((f) => `<p class="small">${/^audio/.test(f.mime) ? '🎤' : /^video/.test(f.mime) ? '🎬' : '📄'} ${esc(T('listen'))}: ${esc(f.path)}</p>`).join('');
-    const fb = p.feedback.map((f) => [f.sticker, f.body, ...f.pins.map((n) => n.text ? `${n.n}. ${n.text}` : '')].filter(Boolean).join(' ')).filter(Boolean);
-    return `<section class="page"><p class="meta">${p.starred ? '⭐ ' : ''}${esc(fmt(p.date))}${p.task ? ' · ' + esc(p.task) : ''}</p>${imgs}${p.body ? `<p class="body">${esc(p.body)}</p>` : ''}${others}${fb.length ? `<div class="fb">${fb.map((x) => `<p>💬 ${esc(x)}</p>`).join('')}</div>` : ''}</section>`;
+    const others = p.files.filter((f) => !/^image\//.test(f.mime)).map((f) => `<p class="small">${/^audio/.test(f.mime) ? '🎤' : /^video/.test(f.mime) ? '🎬' : '📄'} ${d.live ? esc(f.mime.startsWith('application/') ? f.name || '' : T('recorded')) : `${esc(T('listen'))}: ${esc(f.path)}`}</p>`).join('');
+    const fb = p.feedback.map((f) => ({ next: f.nextStep, text: [f.sticker, f.body, ...f.pins.map((n) => n.text ? `${n.n}. ${n.text}` : '')].filter(Boolean).join(' ') })).filter((x) => x.text);
+    const reflect = p.ican || p.reflection != null ? `<p class="reflect">🎯 ${p.ican ? esc(T('ican') + ' ' + p.ican) : ''}${p.reflection != null ? ` – ${['🤔', '🙂', '😀'][p.reflection]} ${esc(T('reflect')[p.reflection])}` : ''}</p>` : '';
+    const family = (p.family || []).map((x) => `<p>💛 ${esc(x.body)} <span class="small">– ${esc(x.from)}</span></p>`).join('') + (p.hearts ? `<p class="small">❤️ ${p.hearts} ${esc(T('hearts'))}</p>` : '');
+    return `<section class="page"><p class="meta">${p.starred ? '⭐ ' : ''}${esc(fmt(p.date))}${p.task ? ' · ' + esc(p.task) : ''}</p>${imgs}${p.body ? `<p class="body">${esc(p.body)}</p>` : ''}${others}${reflect}${fb.length ? `<div class="fb">${fb.map((x) => `<p>${x.next ? '👣 <strong>' + esc(T('nextStep')) + ':</strong>' : '💬'} ${esc(x.text)}</p>`).join('')}</div>` : ''}${family ? `<div class="fam">${family}</div>` : ''}</section>`;
   };
   const proud = d.posts.filter((p) => p.starred);
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(d.pupil)} – ${esc(T('title'))}</title>
@@ -89,17 +100,57 @@ function bookHtml(d, lang) {
 .cover .av{font-size:96px}.cover h1{font-size:40px;margin:10px 0}.cover p{font-size:18px;margin:4px}
 h2{font-size:26px;page-break-before:always;border-bottom:3px solid #F4A300;padding-bottom:6px}
 .page{page-break-inside:avoid;break-inside:avoid;margin:0 0 14mm}.meta{color:#7a6250;font-size:14px}
-.pic{position:relative;display:inline-block;margin:6px 0;max-width:100%}.pic img{max-width:100%;max-height:150mm;display:block;border-radius:8px}
+.pic{position:relative;display:inline-block;margin:6px 0;max-width:100%;min-width:60%}.pic img{width:100%;height:auto;max-height:150mm;object-fit:contain;display:block;border-radius:8px}
 .pic img.over{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0}
 .pin{position:absolute;transform:translate(-50%,-50%);background:#D7263D;color:#fff;border-radius:50%;width:22px;height:22px;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700}
 .body{white-space:pre-wrap;font-size:17px}.fb{background:#FFF4DE;border-radius:8px;padding:6px 12px}.small{font-size:13px;color:#7a6250}
+.reflect{font-size:16px}.fam{border-left:4px solid #F4A300;padding:2px 12px;margin-top:6px}
+.printbar{max-width:190mm;margin:10px auto;text-align:right;font-size:14px}@media print{.printbar{display:none}}
 @media screen{body{background:#eee}.cover,.wrap{background:#fff;max-width:190mm;margin:10px auto;padding:16mm}.cover{height:auto;min-height:200mm}}
 </style></head><body>
-<div class="cover"><div class="av">${esc(d.avatar)}</div><h1>${esc(d.pupil)}</h1><p>${esc(d.school)}</p><p>${esc(d.classes.join(', '))}</p><p class="small">${esc(T('year'))} · ${esc(fmt(d.created))}</p></div>
+${d.live ? `<p class="printbar">🖨 Ctrl + P / ⌘ + P</p>` : ''}
+<div class="cover"><div class="av">${esc(d.avatar)}</div><h1>${esc(d.pupil)}</h1><p>${esc(d.school)}</p><p>${esc(d.classes.join(', '))}</p><p class="small">${d.range ? esc(T('range').replace('{from}', fmt(d.range.from)).replace('{to}', fmt(d.range.to))) : `${esc(T('year'))} · ${esc(fmt(d.created))}`}</p></div>
 <div class="wrap">${proud.length ? `<h2>⭐ ${esc(T('proudest'))}</h2>${proud.map(one).join('')}` : ''}
 <h2>${esc(T('allwork'))}</h2>${d.posts.length ? d.posts.map(one).join('') : `<p>${esc(T('none'))}</p>`}
 <p class="small">🐔 ${esc(T('made'))}</p></div>
 </body></html>`;
+}
+
+/** One piece of work for the Hatch pack and the book (files go through addFile). */
+function postData(db, p, lang, addFile) {
+  const ican = (() => { try { const v = JSON.parse(p.ican || '{}'); return v[lang] || v.en || Object.values(v)[0] || ''; } catch { return ''; } })();
+  return {
+    date: p.created_at, kind: p.kind, body: p.body, task: p.task || '', starred: !!p.starred,
+    files: db.all('SELECT file_id FROM post_files WHERE post_id = ? ORDER BY position', p.id).map((r) => addFile(r.file_id)).filter(Boolean),
+    feedback: db.all('SELECT f.*, u.first_name, u.last_name FROM feedback f LEFT JOIN users u ON u.id = f.author_id WHERE f.post_id = ? ORDER BY f.created_at', p.id)
+      .map((f) => ({ from: f.first_name ? `${f.first_name} ${f.last_name}`.trim() : '', body: f.body, sticker: f.sticker, audio: addFile(f.audio_file), nextStep: !!f.next_step,
+        target: f.target_file ? addFile(f.target_file)?.path ?? null : null, overlay: addFile(f.overlay_file),
+        pins: parsePins(f.pins).map((x, i) => ({ n: i + 1, x: x.x, y: x.y, text: x.text || '', audio: addFile(x.audio) })) })),
+    // 1.8.0: "I can…" and the pupil's own rating; the family's hearts and approved comments
+    ican, reflection: p.reflection ?? null,
+    hearts: db.get('SELECT COUNT(*) AS n FROM post_hearts WHERE post_id = ?', p.id).n,
+    family: db.all("SELECT c.body, u.first_name, u.last_name FROM post_comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? AND c.status = 'approved' ORDER BY c.created_at", p.id)
+      .map((c) => ({ body: c.body, from: c.first_name ? `${c.first_name} ${c.last_name || ''}`.trim() : '' })),
+  };
+}
+
+/**
+ * The book of the year at any time (1.8.0): the work the family can see, between two dates,
+ * with pictures loaded from this server (/files/…) by the signed-in reader.
+ */
+export function liveBookHtml(db, pupil, lang, { from, to } = {}) {
+  const school = db.get('SELECT * FROM schools WHERE id = ?', pupil.school_id);
+  const classes = db.all('SELECT c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ?', pupil.id).map((c) => c.name);
+  const posts = db.all(`SELECT p.*, a.title AS task, a.ican FROM posts p LEFT JOIN assignments a ON a.id = p.assignment_id
+    WHERE p.pupil_id = ? AND p.status = 'approved' AND p.staff_only = 0 AND substr(p.created_at, 1, 10) >= ? AND substr(p.created_at, 1, 10) <= ? ORDER BY p.created_at`, pupil.id, from || '0000', to || '9999')
+    .filter((p) => !postIssues(db, school, p).length);
+  const fileRef = (id) => {
+    if (!id) return null;
+    const f = db.get('SELECT id, mime, name FROM files WHERE id = ?', id);
+    return f ? { path: `/files/${f.id}`, mime: f.mime, name: f.name } : null;
+  };
+  return bookHtml({ live: true, range: from || to ? { from: from || posts[0]?.created_at || now(), to: to || now() } : null,
+    pupil: pupilName(pupil), avatar: pupil.avatar, school: school?.name || '', classes, created: now(), posts: posts.map((p) => postData(db, p, lang, fileRef)) }, lang);
 }
 
 // Build one Hatch pack ZIP for a pupil. Returns the file path.
@@ -127,18 +178,11 @@ export function buildPack(app, db, pupil, lang = 'en', demoFiles = null, packDir
     return entry;
   };
   // Group work showing classmates whose families did not agree to sharing stays out of the pack (1.2.0).
-  const posts = db.all("SELECT p.*, a.title AS task FROM posts p LEFT JOIN assignments a ON a.id = p.assignment_id WHERE p.pupil_id = ? AND p.status != 'returned' ORDER BY p.created_at", pupil.id)
+  const posts = db.all("SELECT p.*, a.title AS task, a.ican FROM posts p LEFT JOIN assignments a ON a.id = p.assignment_id WHERE p.pupil_id = ? AND p.status != 'returned' ORDER BY p.created_at", pupil.id)
     .filter((p) => !postIssues(db, school, p).some((k) => k.startsWith('share:')));
   const data = {
     pupil: pupilName(pupil), avatar: pupil.avatar, school: school?.name || '', classes, created: now(), readingSettings: cleanAccess(pupil.access),
-    posts: posts.map((p) => ({
-      date: p.created_at, kind: p.kind, body: p.body, task: p.task || '', starred: !!p.starred,
-      files: db.all('SELECT file_id FROM post_files WHERE post_id = ? ORDER BY position', p.id).map((r) => addFile(r.file_id)).filter(Boolean),
-      feedback: db.all('SELECT f.*, u.first_name, u.last_name FROM feedback f LEFT JOIN users u ON u.id = f.author_id WHERE f.post_id = ? ORDER BY f.created_at', p.id)
-        .map((f) => ({ from: f.first_name ? `${f.first_name} ${f.last_name}`.trim() : '', body: f.body, sticker: f.sticker, audio: addFile(f.audio_file),
-          target: f.target_file ? addFile(f.target_file)?.path ?? null : null, overlay: addFile(f.overlay_file),
-          pins: parsePins(f.pins).map((x, i) => ({ n: i + 1, x: x.x, y: x.y, text: x.text || '', audio: addFile(x.audio) })) })),
-    })),
+    posts: posts.map((p) => postData(db, p, lang, addFile)),
     reading: db.all('SELECT a.*, p.title FROM reading_attempts a JOIN reading_passages p ON p.id = a.passage_id WHERE a.pupil_id = ? ORDER BY a.created_at', pupil.id)
       .map((r) => ({ title: r.title, date: r.created_at, wcpm: r.reviewed_at ? r.wcpm : null, note: r.note || '', audio: addFile(r.audio_file) })),
     quizzes: db.all('SELECT q.title, a.score, a.max, a.created_at FROM quiz_attempts a JOIN quizzes q ON q.id = a.quiz_id WHERE a.pupil_id = ? ORDER BY a.created_at', pupil.id)
@@ -287,7 +331,13 @@ export function sweep(app, db = app.db) {
     const a = db.run('DELETE FROM announcements WHERE school_id = ? AND created_at <= ?', s.id, cutoff);
     count(s.id, 'announcements', Number(a.changes));
     db.run("DELETE FROM concerns WHERE school_id = ? AND status = 'closed' AND created_at <= ?", s.id, addDays(t, -90));
+    // 1.8.0: calendar events (with replies and sign-ups) 60 days after they end; meeting times after 30 days
+    const ev = db.run('DELETE FROM events WHERE school_id = ? AND COALESCE(ends_at, starts_at) <= ?', s.id, addDays(t, -60));
+    count(s.id, 'calendar events', Number(ev.changes));
+    db.run('DELETE FROM meeting_slots WHERE school_id = ? AND starts_at <= ?', s.id, addDays(t, -30));
   }
+  // Calendar links nobody has used for 180 days
+  db.run('DELETE FROM calendar_feeds WHERE COALESCE(last_used, created_at) <= ?', addDays(t, -180));
   // Orphaned files (for example a draft upload that was never posted) after 2 days.
   const orphans = db.all(`SELECT id, path, school_id FROM files f WHERE created_at <= ? AND purpose LIKE 'post_%'
       AND NOT EXISTS (SELECT 1 FROM post_files pf WHERE pf.file_id = f.id)`, addDays(t, -2));
@@ -305,7 +355,10 @@ export function sweep(app, db = app.db) {
     .concat(db.all(`SELECT id, path FROM files f WHERE created_at <= ? AND purpose IN ('annotation_image', 'feedback_audio')
       AND NOT EXISTS (SELECT 1 FROM feedback fb WHERE fb.audio_file = f.id OR fb.overlay_file = f.id OR fb.pins LIKE '%"' || f.id || '"%')`, addDays(t, -2)))
     .concat(db.all(`SELECT id, path FROM files f WHERE created_at <= ? AND purpose = 'reading_audio'
-      AND NOT EXISTS (SELECT 1 FROM reading_attempts a WHERE a.audio_file = f.id)`, addDays(t, -2)));
+      AND NOT EXISTS (SELECT 1 FROM reading_attempts a WHERE a.audio_file = f.id)`, addDays(t, -2)))
+    // 1.8.0: class story pictures whose news item was never posted or has been deleted
+    .concat(db.all(`SELECT id, path FROM files f WHERE created_at <= ? AND purpose IN ('story_photo', 'story_video')
+      AND NOT EXISTS (SELECT 1 FROM announcement_files af WHERE af.file_id = f.id)`, addDays(t, -2)));
   if (unused.length) {
     app.files.removePaths(unused.map((o) => o.path));
     for (const o of unused) db.run('DELETE FROM files WHERE id = ?', o.id);

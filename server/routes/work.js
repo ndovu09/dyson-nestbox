@@ -45,7 +45,7 @@ function filesForPost(db, postId) {
   return db.all('SELECT f.id, f.mime, f.name, f.size, f.processing FROM post_files pf JOIN files f ON f.id = pf.file_id WHERE pf.post_id = ? ORDER BY pf.position', postId)
     .map((f) => ({ id: f.id, mime: f.mime, name: f.name, size: f.size, processing: !!f.processing, url: `/files/${f.id}` }));
 }
-export function postOut(db, p, { forParent = false, forStaff = false, school = null } = {}) {
+export function postOut(db, p, { forParent = false, forStaff = false, school = null, viewer = null } = {}) {
   const pupil = db.get('SELECT first_name, last_name, avatar FROM users WHERE id = ?', p.pupil_id);
   // Group work (1.1.0): the other children's names are shown to staff and pupils, not to parents.
   const group = p.group_key ? db.all('SELECT u.first_name, u.last_name, u.avatar FROM posts x JOIN users u ON u.id = x.pupil_id WHERE x.group_key = ? AND x.id != ? ORDER BY x.id', p.group_key, p.id) : [];
@@ -63,7 +63,19 @@ export function postOut(db, p, { forParent = false, forStaff = false, school = n
     consent: forStaff ? issuesOut(db, postIssues(db, school || db.get('SELECT * FROM schools WHERE id = ?', p.school_id), p)) : undefined,
     feedback: db.all('SELECT f.*, u.first_name, u.last_name FROM feedback f LEFT JOIN users u ON u.id = f.author_id WHERE f.post_id = ? ORDER BY f.created_at', p.id)
       .map((f) => feedbackOut(f)),
+    // 1.8.0: the pupil's own "I can…" rating, the task's "I can…", and the family's hearts and comments
+    reflection: p.reflection ?? null,
+    ican: p.assignment_id ? JSON.parse(db.get('SELECT ican FROM assignments WHERE id = ?', p.assignment_id)?.ican || '{}') : {},
+    hearts: db.get('SELECT COUNT(*) AS n FROM post_hearts WHERE post_id = ?', p.id).n,
+    hearted: viewer ? !!db.get('SELECT 1 AS x FROM post_hearts WHERE post_id = ? AND user_id = ?', p.id, viewer.id) : false,
+    comments: commentsFor(db, p.id, viewer, forStaff),
   };
+}
+/** Family comments on a child's work: staff see all; others see approved ones and their own. */
+export function commentsFor(db, postId, viewer, forStaff) {
+  return db.all('SELECT c.*, u.first_name, u.last_name FROM post_comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.created_at', postId)
+    .filter((c) => forStaff || c.status === 'approved' || (viewer && c.author_id === viewer.id))
+    .map((c) => ({ id: c.id, body: c.body, from: fullName(c) || '–', status: c.status, at: c.created_at, mine: !!viewer && c.author_id === viewer.id }));
 }
 export function parsePins(json) {
   try { const v = JSON.parse(json || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
@@ -71,6 +83,7 @@ export function parsePins(json) {
 function feedbackOut(f) {
   return {
     id: f.id, body: f.body, sticker: f.sticker, audio: f.audio_file ? `/files/${f.audio_file}` : null, from: fullName(f), at: f.created_at, authorId: f.author_id,
+    nextStep: !!f.next_step,
     // Pen marks and pinned notes drawn on one picture of the work (1.0.0)
     target: f.target_file || null, overlay: f.overlay_file ? `/files/${f.overlay_file}` : null,
     pins: parsePins(f.pins).map((p, i) => ({ n: i + 1, x: p.x, y: p.y, text: p.text || '', audio: p.audio ? `/files/${p.audio}` : null })),
@@ -140,6 +153,16 @@ export function canReadFile(db, user, f) {
   }
   const at = db.get('SELECT a.pupil_id FROM attempt_files af JOIN quiz_attempts a ON a.id = af.attempt_id WHERE af.file_id = ?', f.id);
   if (at) return isStaff(user) && !!canSeePupil(db, user, at.pupil_id);
+  // Class story pictures (1.8.0): whoever can see the news item, unless a family has withdrawn a choice.
+  const story = db.get('SELECT a.* FROM announcement_files af JOIN announcements a ON a.id = af.announcement_id WHERE af.file_id = ?', f.id);
+  if (story) {
+    const classIds = user.role === 'parent' ? childIds(db, user.id).flatMap((c) => pupilClassIds(db, c)) : user.role === 'pupil' ? pupilClassIds(db, user.id) : staffClassIds(db, user);
+    if (story.class_id !== null && !classIds.includes(story.class_id)) return false;
+    if (isStaff(user)) return true;
+    const school = db.get('SELECT * FROM schools WHERE id = ?', story.school_id);
+    return db.all('SELECT pupil_id FROM announcement_pupils WHERE announcement_id = ?', story.id)
+      .every((x) => { const a = consentState(db, school, x.pupil_id).allowed; return a.photos && a.share; });
+  }
   return false;
 }
 
@@ -221,7 +244,7 @@ export function register(r, app) {
     const purpose = String(ctx.query.purpose || '');
     const allowed = u.role === 'pupil' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'quiz_voice', 'reading_audio']
       : u.role === 'parent' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file']
-        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image'];
+        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video'];
     if (!allowed.includes(purpose)) fail(403, 'forbidden');
     // Recordings of a child's voice only with the parents' agreement – for every child in a group (1.2.0).
     if (u.role === 'pupil' && ['post_audio', 'post_video', 'quiz_voice', 'reading_audio'].includes(purpose)) {
@@ -295,6 +318,7 @@ export function register(r, app) {
         u.school_id, pupilId, classId, assignmentId, u.id, authorKind === 'home' ? 'home' : kind, body, status, isStaff(u) && !!b.staffOnly,
         status === 'approved' ? u.id : null, status === 'approved' ? new Date().toISOString() : null, JSON.stringify(consentOk));
       fileIds.forEach((fid, i) => ctx.db.run('INSERT INTO post_files(post_id, file_id, position) VALUES (?,?,?)', pid, fid, i));
+      if (u.role === 'pupil' && [0, 1, 2].includes(b.reflection)) ctx.db.run('UPDATE posts SET reflection = ? WHERE id = ?', b.reflection, pid);
       return pid;
     });
     // Working together: each classmate signed in on this tablet gets their own copy, with its own
@@ -319,7 +343,7 @@ export function register(r, app) {
     }
     const post = ctx.db.get('SELECT * FROM posts WHERE id = ?', id);
     if (status === 'approved' && !post.staff_only) notifyParentsOfPupil(ctx.db, ctx.db.get('SELECT * FROM users WHERE id = ?', pupilId), 'work', { pupil: ctx.db.get('SELECT first_name FROM users WHERE id = ?', pupilId).first_name });
-    return { post: postOut(ctx.db, post, { forStaff: isStaff(u), school: ctx.school }), copies: together.length };
+    return { post: postOut(ctx.db, post, { forStaff: isStaff(u), school: ctx.school, viewer: u }), copies: together.length };
   });
 
   r.get('/api/posts', (ctx) => {
@@ -344,7 +368,7 @@ export function register(r, app) {
         rows = ctx.db.all(`SELECT * FROM posts WHERE class_id IN ${inList(ids)} ${status ? 'AND status = ?' : ''} AND id < ? ORDER BY ${status === 'pending' ? 'id ASC' : 'id DESC'} LIMIT ?`, ...ids, ...(status ? [status] : []), before, limit);
       }
     } else fail(403, 'forbidden');
-    return { posts: rows.map((p) => postOut(ctx.db, p, { forParent: u.role === 'parent', forStaff: isStaff(u), school: ctx.school })) };
+    return { posts: rows.map((p) => postOut(ctx.db, p, { forParent: u.role === 'parent', forStaff: isStaff(u), school: ctx.school, viewer: u })) };
   });
 
   // Group work: approving, sending back or giving feedback on one copy does the same for every
@@ -427,13 +451,93 @@ export function register(r, app) {
       audio = f.id;
     }
     if (!b.body && !sticker && !audio) fail(400, 'empty_feedback');
-    const id = ctx.db.insert('INSERT INTO feedback(post_id, author_id, body, sticker, audio_file) VALUES (?,?,?,?,?)', p.id, u.id, String(b.body || '').slice(0, 2000), sticker, audio);
+    const next = b.nextStep && b.body ? 1 : 0; // 1.8.0: a written next step
+    const id = ctx.db.insert('INSERT INTO feedback(post_id, author_id, body, sticker, audio_file, next_step) VALUES (?,?,?,?,?,?)', p.id, u.id, String(b.body || '').slice(0, 2000), sticker, audio, next);
     for (const x of groupOf(ctx, p)) {
       if (x.id === p.id) continue;
       const a2 = audio ? app.files.copy(ctx, audio, 'feedback_audio', u.id) : null;
-      ctx.db.insert('INSERT INTO feedback(post_id, author_id, body, sticker, audio_file) VALUES (?,?,?,?,?)', x.id, u.id, String(b.body || '').slice(0, 2000), sticker, a2);
+      ctx.db.insert('INSERT INTO feedback(post_id, author_id, body, sticker, audio_file, next_step) VALUES (?,?,?,?,?,?)', x.id, u.id, String(b.body || '').slice(0, 2000), sticker, a2, next);
     }
     return { id };
+  });
+
+  // ---- "I can…" reflection and next steps (1.8.0) ---------------------------------
+  r.post('/api/posts/:id/reflection', async (ctx) => {
+    const u = requireUser(ctx, ['pupil']);
+    const p = requirePost(ctx, ctx.params.id);
+    if (p.pupil_id !== u.id) fail(403, 'forbidden');
+    const b = await readJson(ctx.req);
+    const v = [0, 1, 2].includes(b.value) ? b.value : null;
+    ctx.db.run('UPDATE posts SET reflection = ? WHERE id = ?', v, p.id);
+    return { reflection: v };
+  });
+  r.get('/api/pupils/:id/next-steps', (ctx) => {
+    const u = requireUser(ctx);
+    const pupilId = Number(ctx.params.id);
+    if (u.role === 'pupil' ? pupilId !== u.id : u.role === 'parent' ? !childIds(ctx.db, u.id).includes(pupilId) : !canSeePupil(ctx.db, u, pupilId)) fail(404, 'pupil_not_found');
+    const rows = ctx.db.all(`SELECT f.id, f.body, f.created_at, f.post_id, u.first_name, u.last_name, p.status, p.staff_only, p.school_id, p.pupil_id, p.author_id, p.consent_ok, p.id AS pid
+      FROM feedback f JOIN posts p ON p.id = f.post_id LEFT JOIN users u ON u.id = f.author_id
+      WHERE p.pupil_id = ? AND f.next_step = 1 ORDER BY f.created_at DESC LIMIT 30`, pupilId);
+    const visible = rows.filter((x) => postVisible(ctx.db, u, ctx.db.get('SELECT * FROM posts WHERE id = ?', x.post_id))).slice(0, 10);
+    return { nextSteps: visible.map((x) => ({ id: x.id, body: x.body, from: fullName(x), at: x.created_at, postId: x.post_id })) };
+  });
+
+  // ---- Family hearts and comments on a child's work (1.8.0) -----------------------
+  // Only the child's own family can react. Hearts show as a count; comments wait for a
+  // teacher before the child (and the rest of the family) can see them.
+  const requireFamilyPost = (ctx) => {
+    const u = requireUser(ctx, ['parent']);
+    const p = requirePost(ctx, ctx.params.id);
+    if (p.status !== 'approved' || p.staff_only) fail(400, 'not_yet');
+    return { u, p };
+  };
+  r.post('/api/posts/:id/heart', async (ctx) => {
+    const { u, p } = requireFamilyPost(ctx);
+    const b = await readJson(ctx.req);
+    if (b.on === false) ctx.db.run('DELETE FROM post_hearts WHERE post_id = ? AND user_id = ?', p.id, u.id);
+    else ctx.db.run('INSERT OR IGNORE INTO post_hearts(post_id, user_id) VALUES (?,?)', p.id, u.id);
+    return { hearts: ctx.db.get('SELECT COUNT(*) AS n FROM post_hearts WHERE post_id = ?', p.id).n, hearted: b.on !== false };
+  });
+  r.post('/api/posts/:id/comments', async (ctx) => {
+    const { u, p } = requireFamilyPost(ctx);
+    const b = await readJson(ctx.req);
+    const body = String(b.body || '').trim().slice(0, 500);
+    if (!body) fail(400, 'missing_fields');
+    if (ctx.db.get("SELECT COUNT(*) AS n FROM post_comments WHERE author_id = ? AND created_at > ?", u.id, new Date(Date.now() - 3600e3).toISOString()).n >= 20) fail(429, 'rate_limited');
+    const id = ctx.db.insert('INSERT INTO post_comments(post_id, author_id, body) VALUES (?,?,?)', p.id, u.id, body);
+    return { comment: commentsFor(ctx.db, p.id, u, false).find((c) => c.id === id) };
+  });
+  r.get('/api/comments/pending', (ctx) => {
+    const u = requireStaff(ctx);
+    const ids = staffClassIds(ctx.db, u);
+    const rows = ctx.db.all(`SELECT c.*, u.first_name, u.last_name, p.pupil_id, p.class_id FROM post_comments c JOIN posts p ON p.id = c.post_id LEFT JOIN users u ON u.id = c.author_id
+      WHERE c.status = 'pending' AND p.school_id = ? AND p.class_id IN ${inList(ids)} ORDER BY c.created_at LIMIT 200`, u.school_id, ...ids);
+    if (ctx.query.count === '1') return { count: rows.length };
+    return {
+      comments: rows.map((c) => {
+        const pupil = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', c.pupil_id);
+        return { id: c.id, body: c.body, from: fullName(c) || '–', at: c.created_at, postId: c.post_id, pupil: pupilName(pupil), post: postOut(ctx.db, ctx.db.get('SELECT * FROM posts WHERE id = ?', c.post_id), { forStaff: true, viewer: u }) };
+      }),
+    };
+  });
+  const requireComment = (ctx) => {
+    const c = ctx.db.get('SELECT c.*, p.school_id, p.pupil_id FROM post_comments c JOIN posts p ON p.id = c.post_id WHERE c.id = ?', Number(ctx.params.id));
+    if (!c || c.school_id !== ctx.user?.school_id) fail(404, 'not_found');
+    return c;
+  };
+  r.post('/api/comments/:id/approve', (ctx) => {
+    const u = requireStaff(ctx);
+    const c = requireComment(ctx);
+    if (!canSeePupil(ctx.db, u, c.pupil_id)) fail(404, 'not_found');
+    ctx.db.run("UPDATE post_comments SET status = 'approved', approved_by = ? WHERE id = ?", u.id, c.id);
+    return { ok: true };
+  });
+  r.del('/api/comments/:id', (ctx) => {
+    const u = requireUser(ctx);
+    const c = requireComment(ctx);
+    if (c.author_id !== u.id && !(isStaff(u) && canSeePupil(ctx.db, u, c.pupil_id))) fail(404, 'not_found');
+    ctx.db.run('DELETE FROM post_comments WHERE id = ?', c.id);
+    return { ok: true };
   });
 
   // ---- Proud eggs: work the pupil is proudest of (1.0.0) ------------------------
@@ -467,7 +571,7 @@ export function register(r, app) {
     if (!starred) rows = ctx.db.all(`SELECT * FROM posts WHERE pupil_id = ? AND status = 'approved' ${hide} ORDER BY id DESC LIMIT 12`, pupilId);
     if (u.role === 'parent') rows = rows.filter((p) => postVisible(ctx.db, u, p));
     const pupil = ctx.db.get('SELECT first_name, avatar FROM users WHERE id = ?', pupilId);
-    return { pupil: { id: pupilId, firstName: pupil.first_name, avatar: pupil.avatar }, starred, posts: rows.map((p) => postOut(ctx.db, p, { forParent: u.role === 'parent', forStaff: isStaff(u), school: ctx.school })) };
+    return { pupil: { id: pupilId, firstName: pupil.first_name, avatar: pupil.avatar }, starred, posts: rows.map((p) => postOut(ctx.db, p, { forParent: u.role === 'parent', forStaff: isStaff(u), school: ctx.school, viewer: u })) };
   });
 
   // ---- Pen marks and pinned notes on a picture of the work (1.0.0) ---------------
@@ -568,7 +672,7 @@ export function register(r, app) {
     if (ctx.query.count === '1') return { count: rows.length };
     return {
       shared: rows.map((x) => ({
-        post: postOut(ctx.db, x), className: x.class_id ? ctx.db.get('SELECT name FROM classes WHERE id = ?', x.class_id)?.name : null,
+        post: postOut(ctx.db, x, { forStaff: true, viewer: u }), className: x.class_id ? ctx.db.get('SELECT name FROM classes WHERE id = ?', x.class_id)?.name : null,
         by: fullName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', x.shared_by)) || '–', note: x.note, at: x.shared_at,
       })),
     };
@@ -579,6 +683,7 @@ export function register(r, app) {
     id: a.id, classId: a.class_id, title: a.title, instructions: JSON.parse(a.instructions || '{}'), linkUrl: a.link_url, dueDate: a.due_date, createdAt: a.created_at,
     offScreen: !!a.off_screen, offMinutes: a.off_minutes || 0, availableFrom: a.available_from || null, seriesKey: a.series_key || null,
     audio: a.audio_file ? `/files/${a.audio_file}` : null, image: a.image_file ? `/files/${a.image_file}` : null,
+    worksheet: !!(a.worksheet && a.image_file), ican: JSON.parse(a.ican || '{}'),
     className: db.get('SELECT name FROM classes WHERE id = ?', a.class_id)?.name,
     pupilIds: db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id),
     done: pupilId ? !!db.get('SELECT 1 AS x FROM posts WHERE assignment_id = ? AND pupil_id = ?', a.id, pupilId) : undefined,
@@ -627,7 +732,9 @@ export function register(r, app) {
     const common = [String(b.title ?? existing.title).slice(0, 200), JSON.stringify(instructions), fileOk(b.audioFileId, 'instruction_audio') ?? existing?.audio_file ?? null,
       fileOk(b.imageFileId, 'instruction_image') ?? existing?.image_file ?? null, String(b.linkUrl || ''),
       b.offScreen === undefined ? existing?.off_screen ?? 0 : !!b.offScreen,
-      b.offMinutes === undefined ? existing?.off_minutes ?? 0 : Math.max(0, Math.min(120, Math.round(Number(b.offMinutes) || 0)))];
+      b.offMinutes === undefined ? existing?.off_minutes ?? 0 : Math.max(0, Math.min(120, Math.round(Number(b.offMinutes) || 0))),
+      b.worksheet === undefined ? existing?.worksheet ?? 0 : b.worksheet ? 1 : 0,
+      b.ican === undefined ? existing?.ican ?? '{}' : JSON.stringify(Object.fromEntries(LANGS.filter((l) => b.ican?.[l]).map((l) => [l, String(b.ican[l]).trim().slice(0, 200)])))];
     let standardKeys = null;
     if (Array.isArray(b.standards)) {
       standardKeys = [...new Set(b.standards.map(String))].slice(0, 30);
@@ -645,7 +752,7 @@ export function register(r, app) {
     };
     if (existing) {
       ctx.db.tx(() => {
-        ctx.db.run('UPDATE assignments SET class_id = ?, title = ?, instructions = ?, audio_file = ?, image_file = ?, link_url = ?, off_screen = ?, off_minutes = ?, due_date = ?, available_from = ? WHERE id = ?',
+        ctx.db.run('UPDATE assignments SET class_id = ?, title = ?, instructions = ?, audio_file = ?, image_file = ?, link_url = ?, off_screen = ?, off_minutes = ?, worksheet = ?, ican = ?, due_date = ?, available_from = ? WHERE id = ?',
           c.id, ...common, due, from, existing.id);
         setStandards(existing.id); setPupils(existing.id, c.id);
       });
@@ -672,7 +779,7 @@ export function register(r, app) {
     ctx.db.tx(() => {
       for (const classId of classIds) for (const day of days) {
         const dueFor = gap !== null && gap >= 0 ? addDaysTo(day, gap) : b.repeat && day ? day : due;
-        const id = ctx.db.insert('INSERT INTO assignments(class_id, title, instructions, audio_file, image_file, link_url, off_screen, off_minutes, due_date, available_from, series_key, school_id, author_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        const id = ctx.db.insert('INSERT INTO assignments(class_id, title, instructions, audio_file, image_file, link_url, off_screen, off_minutes, worksheet, ican, due_date, available_from, series_key, school_id, author_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
           classId, ...common, dueFor, day && day > today ? day : null, series, u.school_id, u.id);
         setStandards(id); setPupils(id, classId);
         ids.push(id);

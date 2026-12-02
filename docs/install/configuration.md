@@ -24,6 +24,7 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `JOBS_ENABLED` | `true` | Background jobs: emails, digests, deletion, reminders, backups, year end, roster sync. Only turn off for tests. |
 | `DIGEST_TIME` | `16:30` | When daily and weekly (Friday) email digests are sent. |
 | `TZ` | system | Time zone for jobs, e.g. `Europe/Luxembourg`. |
+| `SCHOOL_TIMEZONE` | `Europe/Luxembourg` | Time zone of calendar events and parent meetings, used for phone calendar files and day-before reminders (1.8.0). |
 | `SMTP_HOST` | – | Mail server. Without it, emails are saved to `DATA_DIR/outbox`. |
 | `SMTP_PORT` | `587` | |
 | `SMTP_SECURE` | `starttls` (or `tls` on port 465) | `starttls`, `tls` or `none` (local relay only). |
@@ -63,5 +64,6 @@ Without SMTP settings, emails are saved as `.eml` files in `DATA_DIR/outbox`. Wh
 | `DIGEST_TIME` daily / Fridays | Daily and weekly digests |
 | Hourly | Delete expired data (packs, leavers, old messages, audit, sessions); send Hatch pack reminders |
 | After 01:00 | Encrypted database backup |
+| After 08:00 | Calendar reminders for tomorrow's events and parent meetings (1.8.0) |
 | After 02:00 | Year end for schools whose year-end date has arrived |
 | After 03:00 | Roster sync for schools with automatic sync (stops if more than 25% of pupils would be marked as leaving) |

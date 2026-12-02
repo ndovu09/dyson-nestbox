@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
-  upload, LANGS, setLang, personalInfoWarning, query,
+  upload, LANGS, setLang, personalInfoWarning, query, inApp,
 } from '../core.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
@@ -54,9 +54,9 @@ export function postCard(p, { onChange, showPupil = true, staff = false, parent 
   const counters = {};
   for (const m of marks) for (const pin of m.pins) pin.n = (counters[m.target] = (counters[m.target] || 0) + 1);
   const me = state.me?.user;
-  const fb = h('div', { class: 'feedback-list' }, p.feedback.map((f) => h('div', { class: 'feedback' },
-    f.sticker ? h('span', { class: 'sticker' }, f.sticker) : null,
-    h('div', null, f.body ? h('p', null, f.body) : null, f.audio ? h('audio', { src: f.audio, controls: true, preload: 'none' }) : null,
+  const fb = h('div', { class: 'feedback-list' }, p.feedback.map((f) => h('div', { class: 'feedback' + (f.nextStep ? ' next-step' : '') },
+    f.sticker ? h('span', { class: 'sticker' }, f.sticker) : f.nextStep ? h('span', { class: 'sticker' }, '👣') : null,
+    h('div', null, f.nextStep ? h('div', { class: 'small strong' }, t('Next step')) : null, f.body ? h('p', null, f.body) : null, f.audio ? h('audio', { src: f.audio, controls: true, preload: 'none' }) : null,
       f.target ? markFeedback(f, { canDelete: staff && (f.authorId === me?.id || me?.role === 'admin'), onChange }) : null,
       h('div', { class: 'small muted' }, f.from, ' · ', fmtTime(f.at))))));
   let star = null;
@@ -88,12 +88,109 @@ export function postCard(p, { onChange, showPupil = true, staff = false, parent 
     p.assignment ? h('div', { class: 'small task-label' }, '📝 ', p.assignment) : null,
     p.body ? h('p', { class: 'post-body' }, p.body) : null,
     h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing ? markedPicture(f, marks) : mediaEl(f)))),
-    fb);
+    reflectionLine(p, { canChange: canStar && me?.role === 'pupil' }),
+    fb,
+    familyCorner(p, { parent, staff, onChange }));
   if (staff) card.append(staffActions(p, onChange));
   if (parent || staff) {
     card.append(h('div', { class: 'row end small-gap' }, h('button', { class: 'linklike small', type: 'button', onclick: () => reportConcern({ pupilId: p.pupil.id, postId: p.id }) }, '⚑ ', t('Report a concern'))));
   }
   return card;
+}
+
+// ---- "I can…" (1.8.0) ------------------------------------------------------------
+export const REFLECT = () => [[2, '😀', t('Yes, I can')], [1, '🙂', t('Nearly')], [0, '🤔', t('Not yet')]];
+export function icanText(ican) {
+  for (const l of [state.lang, 'en', 'fr', 'de', 'lb']) if (ican?.[l]) return ican[l];
+  return '';
+}
+function reflectionLine(p, { canChange }) {
+  const text = icanText(p.ican);
+  if (!text && p.reflection === null) return null;
+  const box = h('div', { class: 'reflection' });
+  const draw = () => {
+    const chosen = REFLECT().find((x) => x[0] === p.reflection);
+    box.replaceChildren(h('span', { class: 'small' }, '🎯 ', text ? t('I can {what}', { what: text }) : t('How it went')),
+      canChange ? reflectButtons(p.reflection, async (v) => { const r = await post(`/api/posts/${p.id}/reflection`, { value: v }); p.reflection = r.reflection; draw(); })
+        : h('span', { class: 'reflect-chosen' }, chosen ? chosen[1] + ' ' + chosen[2] : '–'));
+  };
+  draw();
+  return box;
+}
+export function reflectButtons(current, onPick) {
+  return h('div', { class: 'reflect-row', role: 'group' }, REFLECT().map(([v, icon, label]) => {
+    const b = h('button', { class: 'reflect-btn' + (current === v ? ' on' : ''), type: 'button', 'aria-pressed': String(current === v) }, h('span', { class: 'reflect-icon' }, icon), h('span', null, label));
+    b.addEventListener('click', () => { [...b.parentNode.children].forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); onPick(v); });
+    return b;
+  }));
+}
+
+// ---- Family hearts and comments (1.8.0) -------------------------------------------
+// Families heart and comment on their own child's work. Comments wait for a teacher; then the
+// child and the rest of the family see them. Nobody outside the family sees them.
+function familyCorner(p, { parent, staff, onChange }) {
+  if (p.status !== 'approved' || p.staffOnly) return null;
+  const comments = p.comments || [];
+  if (!parent && !p.hearts && !comments.length) return null;
+  const box = h('div', { class: 'family-corner' });
+  const heart = parent
+    ? h('button', { class: 'heart-btn' + (p.hearted ? ' on' : ''), type: 'button', 'aria-pressed': String(!!p.hearted), 'aria-label': t('Heart') }, p.hearted ? '❤️' : '🤍', ' ', String(p.hearts || 0))
+    : p.hearts ? h('span', { class: 'heart-btn on', title: t('Hearts from the family') }, '❤️ ', String(p.hearts)) : null;
+  if (parent) heart.addEventListener('click', busy(heart, async () => {
+    const r = await post(`/api/posts/${p.id}/heart`, { on: !p.hearted });
+    p.hearts = r.hearts; p.hearted = r.hearted;
+    heart.replaceChildren(p.hearted ? '❤️' : '🤍', ' ', String(p.hearts)); heart.classList.toggle('on', p.hearted); heart.setAttribute('aria-pressed', String(p.hearted));
+  }));
+  const list = h('div', { class: 'stack small-gap' }, comments.map((c) => h('div', { class: 'family-comment' + (c.status === 'pending' ? ' pending' : '') },
+    h('p', null, c.body), h('div', { class: 'small muted' }, c.from, ' · ', fmtTime(c.at), c.status === 'pending' ? [' · ', h('em', null, t('Waiting for the teacher'))] : null, ' ',
+      staff && c.status === 'pending' ? h('button', { class: 'linklike small', type: 'button', onclick: async () => { await post(`/api/comments/${c.id}/approve`, {}); toast(t('Approved.')); onChange?.(); } }, '✓ ', t('Approve')) : null, ' ',
+      staff || c.mine ? h('button', { class: 'linklike small danger-text', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this comment?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/comments/${c.id}`); onChange?.(); } } }, t('Delete')) : null))));
+  box.append(h('div', { class: 'row wrap small-gap' }, heart, comments.length ? h('span', { class: 'small muted' }, '💬 ', t('{n} comments', { n: comments.length })) : null), list);
+  if (parent) {
+    const input = h('input', { type: 'text', maxlength: 500, placeholder: t('Write something kind for your child'), 'aria-label': t('Comment') });
+    const send = h('button', { class: 'btn small', type: 'button' }, t('Send'));
+    send.addEventListener('click', busy(send, async () => {
+      if (!input.value.trim()) return;
+      const r = await post(`/api/posts/${p.id}/comments`, { body: input.value });
+      p.comments = [...comments, r.comment]; input.value = '';
+      list.append(h('div', { class: 'family-comment pending' }, h('p', null, r.comment.body), h('div', { class: 'small muted' }, t('Waiting for the teacher'))));
+      toast(t('Sent. Your child sees it once the teacher has looked at it.'));
+    }));
+    box.append(h('div', { class: 'row small-gap' }, input, send));
+  }
+  return box;
+}
+
+/** The printable journal (1.8.0): choose a period and a language, then print or save as PDF. */
+export function bookDialog(pupilId, name) {
+  const today = new Date().toLocaleDateString('sv');
+  const from = h('input', { type: 'date', max: today });
+  const to = h('input', { type: 'date', max: today, value: today });
+  const lang = h('select', null, Object.entries(LANGS).map(([l, n]) => h('option', { value: l, selected: l === state.lang }, n)));
+  const quick = (months) => { const d = new Date(); d.setMonth(d.getMonth() - months); from.value = d.toLocaleDateString('sv'); to.value = today; };
+  const open = h('button', { class: 'btn primary', type: 'button' }, '📖 ', t('Open the journal'));
+  const close = modal(t('Printable journal'), [
+    h('p', null, t('A book of {name}’s work that the family can see, with feedback, next steps and “I can…”. Open it, then print it or save it as a PDF.', { name })),
+    h('div', { class: 'row wrap' }, h('button', { class: 'chip', type: 'button', onclick: () => quick(1) }, t('Last month')), h('button', { class: 'chip', type: 'button', onclick: () => quick(3) }, t('Last 3 months')),
+      h('button', { class: 'chip', type: 'button', onclick: () => { from.value = ''; to.value = today; } }, t('Everything this year'))),
+    h('div', { class: 'row wrap' }, field(t('From'), from), field(t('To'), to)), field(t('Language'), lang),
+    inApp ? h('p', { class: 'small muted' }, t('To print, open Dyson Nestbox in a web browser on a computer or tablet.')) : null,
+    h('div', { class: 'row end' }, open)]);
+  open.addEventListener('click', () => {
+    const q = new URLSearchParams({ lang: lang.value, ...(from.value ? { from: from.value } : {}), ...(to.value ? { to: to.value } : {}) });
+    const url = `/api/pupils/${pupilId}/book?${q}`;
+    close();
+    if (inApp) location.href = url; else window.open(url, '_blank', 'noopener');
+  });
+}
+
+/** "Next steps" from the teacher for one child (pupil home, parent's child page, teacher). */
+export async function nextStepsCard(pupilId, { big = false } = {}) {
+  const { nextSteps } = await get(`/api/pupils/${pupilId}/next-steps`).catch(() => ({ nextSteps: [] }));
+  if (!nextSteps.length) return null;
+  return h('details', { class: 'card next-steps', open: big },
+    h('summary', null, '👣 ', t('Next steps'), ' ', h('span', { class: 'small muted' }, `(${nextSteps.length})`)),
+    h('ul', { class: big ? 'big-text' : '' }, nextSteps.map((n) => h('li', null, n.body, h('span', { class: 'small muted' }, ' · ', n.from, ', ', fmtDate(n.at))))));
 }
 
 const STICKERS = ['⭐', '🌟', '👏', '💡', '❤️', '🐣', '🏆', '🎨', '📚', '👍'];
@@ -181,14 +278,18 @@ function feedbackDialog(p, onChange) {
     return b;
   }));
   const rec = audioRecorder({ maxSeconds: 120 });
+  const nextStep = h('input', { type: 'checkbox' });
   const send = h('button', { class: 'btn primary', type: 'button' }, t('Send feedback'));
-  const close = modal(t('Feedback'), [h('p', { class: 'small muted' }, t('Sticker')), stickers, field(t('Comment'), text), h('p', { class: 'small muted' }, t('Or record your voice')), rec.el, send]);
+  const close = modal(t('Feedback'), [h('p', { class: 'small muted' }, t('Sticker')), stickers, field(t('Comment'), text),
+    h('label', { class: 'check' }, nextStep, ' 👣 ', t('This comment is a next step (it goes on the child’s “Next steps” list)')),
+    h('p', { class: 'small muted' }, t('Or record your voice')), rec.el, send]);
   send.addEventListener('click', busy(send, async () => {
     rec.stop();
     let audioFileId;
     const blob = rec.getBlob();
     if (blob) audioFileId = (await upload('feedback_audio', blob, 'feedback')).id;
-    await post(`/api/posts/${p.id}/feedback`, { body: text.value, sticker, audioFileId });
+    if (nextStep.checked && !text.value.trim()) { toast(t('Write the next step in the comment box.'), 'error'); return; }
+    await post(`/api/posts/${p.id}/feedback`, { body: text.value, sticker, audioFileId, nextStep: nextStep.checked });
     close(); toast(t('Feedback sent.')); onChange?.();
   }));
 }
@@ -202,13 +303,16 @@ const KIND_INFO = () => [
   { kind: 'text', icon: '✏️', label: t('Writing') },
   { kind: 'file', icon: '📄', label: t('File') },
 ];
-export function addWork(main, { assignmentId = null, pupilId = null, onDone, title } = {}) {
+export function addWork(main, { assignmentId = null, assignment = null, pupilId = null, onDone, title } = {}) {
   const area = h('div', { class: 'stack' });
+  const worksheet = assignment?.worksheet && assignment.image;
   const chooser = () => {
     area.replaceChildren(
-      h('h1', null, title || t('Add to my nest')),
+      h('h1', null, title || (assignment ? assignment.title : t('Add to my nest'))),
       groupNote(),
       consentNote(),
+      worksheet ? h('button', { class: 'btn primary big worksheet-btn', type: 'button', onclick: () => capture({ kind: 'drawing', icon: '📝', label: t('Work on the worksheet'), worksheet: true }) }, '📝 ', t('Work on the worksheet')) : null,
+      worksheet ? h('p', { class: 'small muted center' }, t('Or add your work another way:')) : null,
       h('div', { class: 'kind-grid' }, KIND_INFO().filter((k) => voiceOk() || !['audio', 'video'].includes(k.kind)).map((k) => h('button', { class: 'kind-btn', type: 'button', onclick: () => capture(k) }, h('span', { class: 'kind-icon' }, k.icon), h('span', null, k.label)))));
   };
   const partners = state.me?.user?.role === 'pupil' ? state.me.partners || [] : [];
@@ -221,7 +325,10 @@ export function addWork(main, { assignmentId = null, pupilId = null, onDone, tit
     const caption = h('textarea', { rows: k.kind === 'text' ? 6 : 2, placeholder: k.kind === 'text' ? t('Write here…') : t('Say something about your work (optional)'), maxlength: 5000 });
     const prog = progressBar();
     prog.el.classList.add('hidden');
-    let getBlob = null, preview = null, purpose = null, name = '';
+    let getBlob = null, preview = null, purpose = null, name = '', thinking = null, reflection = null;
+    const ican = state.me?.user?.role === 'pupil' ? icanText(assignment?.ican) : '';
+    const reflect = ican ? h('div', { class: 'card stack small-gap reflect-ask' }, h('p', { class: 'big-text' }, '🎯 ', t('I can {what}', { what: ican })),
+      h('p', { class: 'small muted' }, t('How did it go?')), reflectButtons(null, (v) => { reflection = v; })) : null;
     if (k.kind === 'photo') {
       const f = await pickFile('image/*', 'environment');
       if (!f) return;
@@ -241,9 +348,16 @@ export function addWork(main, { assignmentId = null, pupilId = null, onDone, tit
       purpose = 'post_file';
       preview = h('p', null, '📄 ', f.name);
     } else if (k.kind === 'drawing') {
-      const pad = drawingPad();
-      getBlob = () => pad.toBlob(); purpose = 'post_drawing'; name = 'drawing.png';
+      const pad = drawingPad({ background: k.worksheet ? assignment.image : null });
+      getBlob = () => pad.toBlob(); purpose = 'post_drawing'; name = k.worksheet ? 'worksheet.jpg' : 'drawing.png';
       preview = pad.el;
+      // 1.8.0: explain your thinking out loud while working on the picture (needs the voice choice)
+      if (voiceOk() && window.MediaRecorder) {
+        thinking = audioRecorder({ maxSeconds: 180 });
+        preview = h('div', { class: 'stack' }, pad.el,
+          h('details', { class: 'card think-aloud', open: !!k.worksheet }, h('summary', null, '🎤 ', t('Explain your thinking (optional)')),
+            h('p', { class: 'small muted' }, t('Record yourself saying how you worked it out.')), thinking.el));
+      }
     } else if (k.kind === 'audio') {
       const rec = audioRecorder();
       getBlob = async () => { rec.stop(); await new Promise((r) => setTimeout(r, 300)); return rec.getBlob(); }; purpose = 'post_audio'; name = 'voice';
@@ -252,24 +366,27 @@ export function addWork(main, { assignmentId = null, pupilId = null, onDone, tit
     const send = h('button', { class: 'btn primary big', type: 'button' }, '🥚 ', t('Put it in my nest'));
     area.replaceChildren(
       h('button', { class: 'btn ghost', type: 'button', onclick: chooser }, '← ', t('Back')),
-      h('h1', null, k.icon, ' ', k.label), groupNote(), preview, field(k.kind === 'text' ? t('Your writing') : t('Caption'), caption), prog.el, send);
+      h('h1', null, k.icon, ' ', k.label), groupNote(), preview, field(k.kind === 'text' ? t('Your writing') : t('Caption'), caption), reflect, prog.el, send);
     send.addEventListener('click', busy(send, async () => {
       const warn = personalInfoWarning(caption.value);
       if (warn && !(await confirmBox(warn + ' ' + t('Post anyway?'), { ok: t('Post anyway'), cancel: t('Change it') }))) return;
       const blob = getBlob ? await getBlob() : null;
       if (getBlob && !blob) { toast(t('Nothing recorded yet.'), 'error'); return; }
       if (!blob && !caption.value.trim()) { toast(t('Please write something first.'), 'error'); return; }
-      const body = { kind: k.kind, body: caption.value, assignmentId, pupilId };
+      if (thinking) { thinking.stop(); await new Promise((r) => setTimeout(r, 300)); }
+      const voice = thinking?.getBlob() || null;
+      const body = { kind: k.kind, body: caption.value, assignmentId, pupilId, ...(reflection !== null ? { reflection } : {}) };
       try {
         const fileIds = [];
         if (blob) { prog.el.classList.remove('hidden'); fileIds.push((await upload(purpose, blob, name, prog.set)).id); }
+        if (voice) fileIds.push((await upload('post_audio', voice, 'thinking', prog.set)).id);
         const r = await withConsentCheck((extra) => post('/api/posts', { ...body, fileIds, ...extra }));
         if (!r) return;
         celebrate(r.post.status, r.copies);
         onDone?.(r.post);
       } catch (e) {
         if (e.code === 'offline' && state.me?.user) {
-          await saveDraft({ userId: state.me.user.id, post: body, files: blob ? [{ purpose, blob, name }] : [] });
+          await saveDraft({ userId: state.me.user.id, post: body, files: [...(blob ? [{ purpose, blob, name }] : []), ...(voice ? [{ purpose: 'post_audio', blob: voice, name: 'thinking' }] : [])] });
           refreshOutbox();
           toast(t('You are offline. Your work is saved on this device and will be sent when you are back online.'));
           onDone?.(null);
@@ -516,21 +633,88 @@ export async function announcements(main) {
   const { announcements: list } = await get('/api/announcements');
   main.append(h('div', { class: 'row between' }, h('h1', null, t('News')),
     isStaffRole(me.role) ? h('button', { class: 'btn primary', type: 'button', onclick: () => newAnnouncement() }, '📣 ', t('New announcement')) : null));
-  main.append(list.length ? h('div', { class: 'stack' }, list.map((a) => h('article', { class: 'card stack small-gap' },
-    h('div', { class: 'row between' }, h('h2', null, a.title), a.canDelete ? h('button', { class: 'icon-btn', 'aria-label': t('Delete'), type: 'button', onclick: async () => { if (await confirmBox(t('Delete this announcement?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/announcements/${a.id}`); go('/news?t=' + Date.now()); } } }, '🗑') : null),
+  main.append(list.length ? h('div', { class: 'stack' }, list.map((a) => h('article', { class: 'card stack small-gap' + (a.kind === 'story' ? ' story' : '') },
+    h('div', { class: 'row between' }, h('h2', null, a.kind === 'story' ? '📸 ' : '', a.title), a.canDelete ? h('button', { class: 'icon-btn', 'aria-label': t('Delete'), type: 'button', onclick: async () => { if (await confirmBox(t('Delete this announcement?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/announcements/${a.id}`); go('/news?t=' + Date.now()); } } }, '🗑') : null),
     h('div', { class: 'small muted' }, a.className || t('Whole school'), ' · ', a.author, ' · ', fmtTime(a.at)),
-    h('p', { class: 'pre' }, a.body)))) : h('div', { class: 'empty' }, t('No news yet.')));
+    a.body ? h('p', { class: 'pre' }, a.body) : null,
+    storyPart(a)))) : h('div', { class: 'empty' }, t('No news yet.')));
+}
+function storyPart(a) {
+  if (a.kind !== 'story') return null;
+  const staff = isStaffRole(state.me.user.role);
+  const out = [];
+  if (a.hidden) out.push(h('p', { class: 'notice' }, '🛡️ ', staff ? t('The photos are hidden from families: a family has changed its choices for {names}. Delete this story or post it again without them.', { names: (a.blockedNames || []).join(', ') }) : t('The photos are not shown at the moment.')));
+  if (a.files?.length) out.push(h('div', { class: 'story-media' + (a.hidden ? ' faded' : '') }, a.files.map((f) => mediaEl({ ...f, kind: f.mime.startsWith('video/') ? 'video' : 'photo' }))));
+  if (staff) out.push(h('p', { class: 'small muted' }, '👀 ', a.noChildren ? t('No children can be seen.') : t('Children who can be seen: {names}', { names: (a.shownNames || []).join(', ') || '–' })));
+  if (a.canHeart) {
+    const heart = h('button', { class: 'heart-btn' + (a.hearted ? ' on' : ''), type: 'button', 'aria-pressed': String(!!a.hearted), 'aria-label': t('Heart') }, a.hearted ? '❤️' : '🤍', ' ', String(a.hearts));
+    heart.addEventListener('click', busy(heart, async () => {
+      const r = await post(`/api/announcements/${a.id}/heart`, { on: !a.hearted });
+      a.hearted = r.hearted; a.hearts = r.hearts;
+      heart.replaceChildren(a.hearted ? '❤️' : '🤍', ' ', String(a.hearts)); heart.classList.toggle('on', a.hearted);
+    }));
+    out.push(h('div', { class: 'row' }, heart));
+  } else if (a.hearts) out.push(h('p', { class: 'small muted' }, '❤️ ', t('{n} hearts from families', { n: a.hearts })));
+  return out;
 }
 export function newAnnouncement(classId) {
   const me = state.me;
   const sel = h('select', { name: 'classId' }, me.user.role === 'admin' ? h('option', { value: '' }, t('Whole school')) : null, (me.classes || []).map((c) => h('option', { value: c.id, selected: String(c.id) === String(classId) }, c.name)));
   const form = h('form', { class: 'stack' }, field(t('For'), sel), field(t('Title'), h('input', { name: 'title', required: true, maxlength: 200 })), field(t('Message'), h('textarea', { name: 'body', rows: 5, maxlength: 5000 })));
+  // 1.8.0: class story – photos and videos, and which children can be seen in them
+  const media = [];
+  const prev = h('div', { class: 'story-media' });
+  const who = h('div', { class: 'stack small-gap hidden story-who' });
+  const noKids = h('input', { type: 'checkbox' });
+  let kidBoxes = [];
+  const loadKids = async () => {
+    kidBoxes = [];
+    const cid = sel.value;
+    if (!cid) { who.replaceChildren(h('label', { class: 'check' }, noKids, ' ', t('No child can be seen in these photos or videos')), h('p', { class: 'small muted' }, t('School-wide news: only photos where no child can be seen.'))); noKids.checked = true; noKids.disabled = true; return; }
+    noKids.disabled = false;
+    const { pupils } = await get(`/api/classes/${cid}`);
+    kidBoxes = pupils.map((p) => {
+      const ok = p.consent?.allowed?.photos && p.consent?.allowed?.share;
+      return h('label', { class: 'chip' + (ok ? '' : ' disabled'), title: ok ? '' : t('This family has not agreed to photos that other families see') }, h('input', { type: 'checkbox', value: p.id, disabled: !ok }), ' ', p.avatar, ' ', p.name, ok ? '' : ' 🚫');
+    });
+    who.replaceChildren(h('p', { class: 'strong' }, '👀 ', t('Which children can be seen?')),
+      h('p', { class: 'small muted' }, t('Tick every child who can be seen. Children marked 🚫 must not be in the photos: their family has not agreed to other families seeing them.')),
+      h('div', { class: 'row wrap' }, kidBoxes), h('label', { class: 'check' }, noKids, ' ', t('No child can be seen (for example, a display or a model)')));
+  };
+  sel.addEventListener('change', () => { if (media.length) loadKids(); });
+  const addMedia = h('button', { class: 'btn ghost', type: 'button' }, '📷 ', t('Add photos or videos'));
+  addMedia.addEventListener('click', async () => {
+    const f = await pickFile('image/*,video/*');
+    if (!f) return;
+    if (media.length >= 12) { toast(t('Up to 12 photos or videos.'), 'error'); return; }
+    if (f.type.startsWith('video/')) {
+      if (f.size > 300 * 1024 * 1024) { toast(errorText({ code: 'too_large' }), 'error'); return; }
+      media.push({ blob: f, purpose: 'story_video', name: 'video' }); prev.append(h('video', { src: URL.createObjectURL(f), controls: true, class: 'safe-video' }));
+    } else {
+      const blob = await imageToJpeg(f);
+      media.push({ blob, purpose: 'story_photo', name: 'photo.jpg' }); prev.append(h('img', { src: URL.createObjectURL(blob), class: 'post-img', alt: '' }));
+    }
+    if (media.length === 1) { who.classList.remove('hidden'); await loadKids(); }
+  });
+  const prog = progressBar(); prog.el.classList.add('hidden');
   const send = h('button', { class: 'btn primary', type: 'submit' }, t('Post announcement'));
-  form.append(h('p', { class: 'small muted' }, t('Families get an email in their own language saying there is news. The text itself stays in Dyson Nestbox.')), send);
+  form.append(h('div', { class: 'field' }, addMedia, prev), who,
+    h('p', { class: 'small muted' }, t('Families get an email in their own language saying there is news. The text itself stays in Dyson Nestbox.')), prog.el, send);
   const close = modal(t('New announcement'), form);
   form.addEventListener('submit', busy(send, async () => {
     const d = formData(form);
-    await post('/api/announcements', { ...d, classId: d.classId || null });
+    const pupilIds = kidBoxes.map((b) => b.querySelector('input')).filter((x) => x.checked).map((x) => Number(x.value));
+    if (media.length && !pupilIds.length && !noKids.checked) { toast(t('Tick the children who can be seen, or “No child can be seen”.'), 'error'); return; }
+    if (media.length && pupilIds.length && noKids.checked) { toast(t('You ticked children and “No child can be seen”. Please choose one.'), 'error'); return; }
+    const fileIds = [];
+    if (media.length) prog.el.classList.remove('hidden');
+    for (const [i, m] of media.entries()) fileIds.push((await upload(m.purpose, m.blob, m.name, (f) => prog.set((i + f) / media.length))).id);
+    try {
+      await post('/api/announcements', { ...d, classId: d.classId || null, fileIds, pupilIds, noChildren: media.length ? noKids.checked : false });
+    } catch (e) {
+      if (e.code === 'story_consent') { toast(t('These families have not agreed: {names}. Untick them and use photos where they cannot be seen.', { names: (e.data?.names || []).join(', ') }), 'error'); return; }
+      throw e;
+    }
     close(); toast(t('Announcement posted.')); go('/news?t=' + Date.now());
   }));
 }

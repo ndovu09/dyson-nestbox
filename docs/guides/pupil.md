@@ -17,6 +17,11 @@ Four languages on one page. Print in colour, A4 landscape.
 | 📖 | Reading aloud | Lecture à voix haute | Vorlesen | Virliesen |
 | ⭐ | Show my nest | Montrer mon nid | Mein Nest zeigen | Mäi Nascht weisen |
 | ☆ | Proud of this | J’en suis fier | Darauf bin ich stolz | Do sinn ech stolz drop |
+| 📝 | Work on the worksheet | Travailler sur la fiche | Am Arbeitsblatt arbeiten | Um Aarbechtsblat schaffen |
+| 🔤 | Label | Étiquette | Beschriftung | Beschrëftung |
+| 🎤 | Explain your thinking | Explique ta réflexion | Erkläre, wie du denkst | Erklär, wéi s du denks |
+| 😀 🙂 🤔 | Yes, I can · Nearly · Not yet | Oui, je sais · Presque · Pas encore | Ja, ich kann es · Fast · Noch nicht | Jo, ech kann et · Bal · Nach net |
+| 👣 | Next steps | Prochaines étapes | Nächste Schritte | Nächst Schrëtt |
 | 🌳 | Put the tablet down | Pose la tablette | Leg das Tablet weg | Leet den Tablet ewech |
 | 🐦 | Pip’s guide (a short video) | Le guide de Pip (une courte vidéo) | Pips Rundgang (ein kurzes Video) | Dem Pip säi Guide (e kuerze Video) |
 | 👋 | I’m finished | J’ai fini | Ich bin fertig | Ech si fäerdeg |
