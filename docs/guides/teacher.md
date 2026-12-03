@@ -280,6 +280,10 @@ Events are deleted 60 days after they end, meeting times 30 days after.
 - **🎯 Name picker:** picks a first name from the class (untick anyone who is away). By default everyone gets a turn before anyone is picked again.
 - **👥 Group maker:** random groups by group size or number of groups.
 
+## Today (1.12.0)
+
+Your home page shows what needs attention: how much work is waiting, your pupils, open tasks and this week's work; **Needs your review** (tap **✓ Approve** right there, or › to open it – work marked *Check first* needs a look at the families' choices); and **Due soon** with how many have handed in. On a phone, the bar at the bottom takes you to Classes, Calendar, Messages and Toolkit, and **More** holds the rest. Under each picture or recording, **♿ Describe for screen readers** adds a description and transcript. (Ideas from [Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev.)
+
 ## Saving time (1.9.0)
 
 - **💾 Comment bank:** in the feedback window, tick **Save to my comment bank** and the comment appears as a button next time; one tap fills it in (you can still change it). The ones you use most come first; type to filter. Also tick **Colleagues at this school may use it too** to share it (shared comments show 👥). Remove one of your own with ×.

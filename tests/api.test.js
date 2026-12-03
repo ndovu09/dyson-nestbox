@@ -2059,3 +2059,35 @@ test('1.11.0: vocabulary – lists, recordings, answers by skill, speaking, chec
   assert.equal(app.db.get('SELECT COUNT(*) AS n FROM files WHERE id = ?', rec.data.id).n, 0);
   await teacher.put(`/api/vocab/class/${classId}/settings`, { showText: 'auto', dailyList: '', standards: { listen: '' } });
 });
+
+// ---- 1.12.0 ----------------------------------------------------------------------------------
+test('1.12.0: the teacher "Today" page, picture descriptions, the colour setting and framing rules', async () => {
+  const td = await teacher.get('/api/teacher/today');
+  assert.equal(td.status, 200);
+  for (const k of ['toApprove', 'pupils', 'openTasks', 'workThisWeek']) assert.equal(typeof td.data.stats[k], 'number', k);
+  assert.ok(Array.isArray(td.data.due));
+  assert.equal((await test.f17.parent.get('/api/teacher/today')).status, 403);
+  // Descriptions: the teacher and the pupil who made it, not families or other teachers
+  const postId = test.f18.postId;
+  const d = await teacher.put(`/api/posts/${postId}/describe`, { altText: 'A green leaf with its roots', transcript: 'This is my plant.' });
+  assert.equal(d.status, 200);
+  assert.equal((await test.f17.pupil.put(`/api/posts/${postId}/describe`, { altText: 'My plant' })).data.altText, 'My plant');
+  assert.equal((await test.f17.parent.put(`/api/posts/${postId}/describe`, { altText: 'x' })).status, 404);
+  assert.equal((await test.sue.put(`/api/posts/${postId}/describe`, { altText: 'x' })).status, 404);
+  const seen = (await test.f17.parent.get('/api/posts')).data.posts.find((p) => p.id === postId);
+  assert.equal(seen.altText, 'My plant');
+  assert.equal(seen.transcript, 'This is my plant.');
+  // Colours follow the device unless chosen
+  const pia = test.f17.parent;
+  await pia.put('/api/me', { access: { theme: 'dark' } });
+  assert.equal((await pia.get('/api/me')).data.user.access.theme, 'dark');
+  await pia.put('/api/me', { access: { theme: 'purple' } });
+  assert.equal((await pia.get('/api/me')).data.user.access.theme, undefined);
+  // Pages may be framed only by this same site, and only for the accessibility check
+  const normal = await new Client().get('/');
+  assert.equal(normal.headers.get('x-frame-options'), 'DENY');
+  const check = await new Client().get('/?a11ycheck=1');
+  assert.equal(check.headers.get('x-frame-options'), 'SAMEORIGIN');
+  assert.match(check.headers.get('content-security-policy'), /frame-ancestors 'self'/);
+  assert.equal((await new Client().get('/api/me?a11ycheck=1')).headers.get('x-frame-options'), 'DENY');
+});

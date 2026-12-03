@@ -27,6 +27,10 @@ Everything about how Dyson Nestbox works, for the version running on this server
 - [Configuration (including email)](install/configuration.md) · [Updating](install/updating.md) · [Backups](install/backups.md)
 - School data: [importing people](admin/import.md) · [iSAMS](admin/isams.md) · [staff sign-in with Google or Microsoft](admin/staff-sign-in.md)
 
+## Thanks
+
+- [Thanks and credits](credits.md) – including **[Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev**, whose design and accessibility ideas shaped version 1.12.0.
+
 ## For developers
 
 - [Architecture](developers/architecture.md) · [HTTP API](developers/api.md) · [Practice apps](developers/practice-apps.md) · [Translating](developers/translating.md) · [Making a release](developers/releasing.md) · [Android app](developers/android-app.md) · [Google Play](developers/google-play.md)

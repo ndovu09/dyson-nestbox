@@ -67,7 +67,7 @@ export function staffForPupil(db, pupilId) {
 
 // Reading and accessibility settings saved with the account (1.0.0), so they follow a pupil
 // from one shared tablet to the next. Only these keys and values are accepted.
-const ACCESS = { font: ['', 'easy', 'dyslexic'], size: ['', 'large', 'xl'], contrast: [false, true], motion: ['', 'reduce'], autoRead: [false, true] };
+const ACCESS = { font: ['', 'easy', 'dyslexic'], size: ['', 'large', 'xl'], contrast: [false, true], motion: ['', 'reduce'], autoRead: [false, true], theme: ['', 'light', 'dark'] }; // theme (1.12.0): '' follows the device
 export function cleanAccess(v) {
   let o = v;
   if (typeof v === 'string') { try { o = JSON.parse(v || '{}'); } catch { o = {}; } }

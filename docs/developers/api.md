@@ -174,6 +174,13 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 | POST | `/api/admin/problems/:id/close` | Admin: `{ open? }` |
 | DELETE | `/api/admin/problems/:id` | Admin |
 
+## 1.12.0
+
+- `GET /api/teacher/today` (staff): `{ stats: { toApprove, pupils, openTasks, workThisWeek }, due: [{ id, title, classId, className, due, done, total }] }`
+- `PUT /api/posts/:id/describe` (staff who can see the pupil, or the pupil): `{ altText, transcript }`; posts include `altText` and `transcript`.
+- `access.theme` in `PUT /api/me`: `'' | 'light' | 'dark'`.
+- `GET /?a11ycheck=1` is the only page that may be framed (by the same site).
+
 ## Vocabulary (1.11.0)
 
 | Method | Path | Who |

@@ -80,7 +80,7 @@ export function setCookie(res, name, value, { maxAge, secure, httpOnly = true, s
   res.setHeader('Set-Cookie', prev ? [].concat(prev, c) : c);
 }
 
-export function securityHeaders(res, cfg) {
+export function securityHeaders(res, cfg, { sameOriginFrame = false } = {}) {
   res.setHeader('Content-Security-Policy', [
     "default-src 'self'",
     "img-src 'self' blob: data:",
@@ -91,7 +91,8 @@ export function securityHeaders(res, cfg) {
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
-    "frame-ancestors 'none'",
+    // 1.12.0: the accessibility check opens pages of this same site in a frame; nothing else may frame them.
+    sameOriginFrame ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
     "form-action 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",
@@ -101,7 +102,7 @@ export function securityHeaders(res, cfg) {
   res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), interest-cohort=(), browsing-topics=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Frame-Options', sameOriginFrame ? 'SAMEORIGIN' : 'DENY');
   if (cfg.secureCookies) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 }
 

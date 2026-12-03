@@ -17,7 +17,11 @@ export function applyAccess(a = currentAccess()) {
   b.toggle('text-large', a.size === 'large');
   b.toggle('text-xl', a.size === 'xl');
   b.toggle('reduce-motion', a.motion === 'reduce');
+  // 1.12.0: dark colours for the staff and parent look – chosen, or following the device's setting.
+  b.toggle('dark', a.theme === 'dark' || (!a.theme && darkQuery?.matches));
 }
+const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+darkQuery?.addEventListener?.('change', () => applyAccess());
 
 /** Form controls for the settings; calls onChange(newSettings) after every change. */
 export function accessForm(initial = {}, onChange, { pupil = false } = {}) {
@@ -36,6 +40,7 @@ export function accessForm(initial = {}, onChange, { pupil = false } = {}) {
     sel('font', [['', t('Normal')], ['easy', t('Easier to read (wider spacing, no italics)')], ['dyslexic', t('Dyslexia font (OpenDyslexic)')]], t('Letters')),
     sel('size', [['', t('Normal')], ['large', t('Large')], ['xl', t('Very large')]], t('Text size')),
     box('contrast', t('Higher contrast')),
+    pupil ? null : sel('theme', [['', t('Same as this device')], ['light', t('Light')], ['dark', t('Dark')]], t('Colours')),
     box('motion', t('Less movement (no animations)')),
     pupil ? box('autoRead', t('Read task instructions aloud automatically')) : null);
 }

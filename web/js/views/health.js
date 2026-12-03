@@ -38,7 +38,7 @@ export async function healthPage(main) {
   const grid = h('div', { class: 'health-grid' });
   for (const c of d.checks) {
     const [title, line, hint] = describe(c);
-    const card = h('div', { class: `card health ${c.status}` }, h('h3', null, ICON[c.status] || '', ' ', title), h('p', null, line), hint ? h('p', { class: 'small muted' }, hint) : null);
+    const card = h('div', { class: `card health ${c.status}` }, h('h2', { class: 'h3' }, ICON[c.status] || '', ' ', title), h('p', null, line), hint ? h('p', { class: 'small muted' }, hint) : null);
     if (c.key === 'restoreTest' && !state.me.demo) {
       const run = h('button', { class: 'btn small', type: 'button' }, '🧪 ', t('Run a restore test now'));
       run.addEventListener('click', busy(run, async () => {
@@ -50,7 +50,7 @@ export async function healthPage(main) {
     }
     grid.append(card);
   }
-  main.append(grid, h('p', null, h('a', { class: 'btn ghost', href: '#/device-check' }, '🩺 ', t('Check this device'))), h('p', { class: 'small muted' }, t('How to restore a backup on a new server: see “Backups” in the documentation.'), ' ', h('a', { href: '/docs/install/backups.md', target: '_blank', rel: 'noopener' }, t('Backups'))));
+  main.append(grid, h('p', { class: 'row wrap' }, h('a', { class: 'btn ghost', href: '#/device-check' }, '🩺 ', t('Check this device')), h('a', { class: 'btn ghost', href: '#/a11y-check' }, '♿ ', t('Accessibility check'))), h('p', { class: 'small muted' }, t('How to restore a backup on a new server: see “Backups” in the documentation.'), ' ', h('a', { href: '/docs/install/backups.md', target: '_blank', rel: 'noopener' }, t('Backups'))));
   // Problem reports
   const { problems } = await get('/api/admin/problems');
   main.append(h('h2', null, '🐞 ', t('Problem reports')));

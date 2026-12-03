@@ -66,6 +66,7 @@ export function postOut(db, p, { forParent = false, forStaff = false, school = n
     // 1.8.0: the pupil's own "I can…" rating, the task's "I can…", and the family's hearts and comments
     reflection: p.reflection ?? null,
     classWall: !!p.class_wall,
+    altText: p.alt_text || '', transcript: p.transcript || '', // 1.12.0
     ican: p.assignment_id ? JSON.parse(db.get('SELECT ican FROM assignments WHERE id = ?', p.assignment_id)?.ican || '{}') : {},
     hearts: db.get('SELECT COUNT(*) AS n FROM post_hearts WHERE post_id = ?', p.id).n,
     hearted: viewer ? !!db.get('SELECT 1 AS x FROM post_hearts WHERE post_id = ? AND user_id = ?', p.id, viewer.id) : false,
@@ -478,6 +479,19 @@ export function register(r, app) {
         return o;
       }),
     };
+  });
+  // 1.12.0: a description of a picture and the words of a recording, so the work can be followed with a
+  // screen reader (from Trellis by Aleksandar Gjorgjiev: drawing descriptions and transcripts).
+  // Staff who can see the pupil, and the pupil who made it, can write them.
+  r.put('/api/posts/:id/describe', async (ctx) => {
+    const u = requireUser(ctx);
+    const p = ctx.db.get('SELECT * FROM posts WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!p || !(isStaff(u) ? canSeePupil(ctx.db, u, p.pupil_id) : u.role === 'pupil' && p.pupil_id === u.id)) fail(404, 'not_found');
+    const b = await readJson(ctx.req);
+    const altText = String(b.altText ?? p.alt_text).trim().slice(0, 500);
+    const transcript = String(b.transcript ?? p.transcript).trim().slice(0, 4000);
+    ctx.db.run('UPDATE posts SET alt_text = ?, transcript = ? WHERE id = ?', altText, transcript, p.id);
+    return { altText, transcript };
   });
   r.post('/api/posts/:id/return', async (ctx) => {
     requireStaff(ctx);

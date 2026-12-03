@@ -14,20 +14,68 @@ import { saveToLibrary } from './library.js';
 import { practiceTab, practiceApps } from './practice.js';
 import { consentBadges, classConsentTab, pupilConsentModal } from './consent.js';
 
+// The staff home page: "Today" (1.12.0). What needs attention in four numbers, the work waiting
+// for approval (approve right here), the tasks due soon with how many have handed in, then the classes.
+// Layout inspired by the Trellis teacher dashboard by Aleksandar Gjorgjiev
+// (https://github.com/Pen-Tester-ORG/SafeTrellis) – written for Dyson Nestbox, no code copied.
 export async function dashboard(main) {
   const me = state.me;
   const classes = me.classes || [];
-  const pending = await get('/api/posts?status=pending&limit=100');
-  main.append(h('h1', null, t('Hello {name}', { name: me.user.firstName })));
-  if (pending.posts.length) main.append(h('a', { class: 'notice link-notice', href: classes[0] ? `#/class/${pending.posts[0].classId}/approvals` : '#/' }, '🥚 ', t('{n} pieces of work are waiting for you to look at.', { n: pending.posts.length })));
-  const shared = await get('/api/shared?count=1').catch(() => ({ count: 0 }));
-  const famComments = await get('/api/comments/pending?count=1').catch(() => ({ count: 0 }));
+  const [pending, today, shared, famComments] = await Promise.all([
+    get('/api/posts?status=pending&limit=100'),
+    get('/api/teacher/today').catch(() => null),
+    get('/api/shared?count=1').catch(() => ({ count: 0 })),
+    get('/api/comments/pending?count=1').catch(() => ({ count: 0 }))]);
+  const hour = new Date().getHours();
+  main.append(h('div', { class: 'page-head' },
+    h('p', { class: 'eyebrow' }, me.user.role === 'admin' ? t('School workspace') : t('Teacher workspace'), ' · ', fmtDate(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })),
+    h('h1', { class: 'display' }, hour < 12 ? t('Good morning, {name}', { name: me.user.firstName }) : hour < 18 ? t('Hello {name}', { name: me.user.firstName }) : t('Good evening, {name}', { name: me.user.firstName })),
+    h('p', { class: 'lead muted' }, pending.posts.length ? t('Here is what needs your attention today.') : t('Nothing is waiting for you. Enjoy your class!'))));
   if (famComments.count) main.append(h('p', { class: 'notice' }, '💬 ', t('{n} comment(s) from families are waiting in “To approve”.', { n: famComments.count })));
   if (shared.count) main.append(h('a', { class: 'notice link-notice', href: '#/shared' }, '👥 ', t('Colleagues have shared {n} piece(s) of work with you.', { n: shared.count })));
+  if (today) {
+    const firstPending = pending.posts[0];
+    const tile = (ico, label, n, sub, href, tone = '') => h(href ? 'a' : 'div', { class: 'stat-tile' + (tone ? ' ' + tone : ''), href: href || null },
+      h('div', { class: 'row between' }, h('span', { class: 'stat-label' }, label), h('span', { class: 'stat-ico', 'aria-hidden': 'true' }, ico)),
+      h('strong', { class: 'stat-num' }, String(n)), h('span', { class: 'small muted' }, sub));
+    main.append(h('div', { class: 'stat-tiles' },
+      tile('🥚', t('To approve'), today.stats.toApprove, t('Work waiting for you'), firstPending ? `#/class/${firstPending.classId}/approvals` : null, today.stats.toApprove ? 'attention' : ''),
+      tile('👧', t('Pupils'), today.stats.pupils, t('In {n} classes', { n: classes.length })),
+      tile('📝', t('Open tasks'), today.stats.openTasks, t('Not yet due')),
+      tile('🪺', t('Work this week'), today.stats.workThisWeek, t('Added in the last 7 days'))));
+    // Needs your review: approve right here, or open the class.
+    const review = h('section', { class: 'card stack small-gap' },
+      h('div', { class: 'row between wrap' }, h('div', null, h('h2', null, t('Needs your review')), h('p', { class: 'small muted' }, t('Approve here, or open the work to give feedback.'))),
+        firstPending ? h('a', { class: 'small', href: `#/class/${firstPending.classId}/approvals` }, t('All to approve'), ' →') : null),
+      pending.posts.length ? h('ul', { class: 'plain review-list' }, pending.posts.slice(0, 5).map((p) => {
+        const ok = h('button', { class: 'btn small', type: 'button', title: t('Approve') }, '✓ ', t('Approve'));
+        const li = h('li', { class: 'review-row' },
+          h('span', { class: 'avatar big-avatar', 'aria-hidden': 'true' }, p.pupil.avatar),
+          h('div', { class: 'grow' }, h('strong', null, p.assignment || (p.body ? p.body.slice(0, 60) : t('Work'))),
+            h('div', { class: 'small muted' }, p.pupil.name, ' · ', (classes.find((c) => c.id === p.classId) || {}).name || '', ' · ', fmtTime(p.createdAt))),
+          p.consent?.length ? h('span', { class: 'pill warn' }, t('Check first')) : ok,
+          h('a', { class: 'icon-btn', href: `#/class/${p.classId}/approvals`, 'aria-label': t('Open') }, '›'));
+        ok.addEventListener('click', busy(ok, async () => { await post(`/api/posts/${p.id}/approve`, {}); li.classList.add('done'); ok.replaceWith(h('span', { class: 'pill ok' }, '✓ ', t('Approved'))); }));
+        return li;
+      })) : h('div', { class: 'empty' }, t('Nothing waiting. 🎉'), ' ', classes[0] ? h('a', { href: `#/class/${classes[0].id}/tasks` }, t('Set a new task')) : null));
+    const dueCard = h('section', { class: 'card stack small-gap' },
+      h('div', null, h('h2', null, t('Due soon')), h('p', { class: 'small muted' }, t('Tasks due in the next two weeks, and how many have handed in.'))),
+      today.due.length ? h('ul', { class: 'plain due-list' }, today.due.map((d) => {
+        const days = Math.round((Date.parse(d.due) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000);
+        const bar = h('div', { class: 'progress' }, h('div', { class: 'progress-fill' }));
+        bar.firstChild.style.width = (d.total ? Math.round((d.done / d.total) * 100) : 0) + '%';
+        return h('li', { class: 'due-row' },
+          h('div', { class: 'row between wrap' }, h('a', { href: `#/task-overview/${d.id}` }, h('strong', null, d.title)),
+            h('span', { class: 'pill' + (days <= 1 ? ' warn' : '') }, days <= 0 ? t('Due today') : days === 1 ? t('Due tomorrow') : t('Due {date}', { date: fmtDate(d.due) }))),
+          h('div', { class: 'small muted' }, d.className), bar, h('div', { class: 'small muted right' }, t('{n} of {m} handed in', { n: d.done, m: d.total })));
+      })) : h('div', { class: 'empty' }, t('No tasks due in the next two weeks.'), ' ', classes[0] ? h('a', { href: `#/class/${classes[0].id}/tasks` }, t('Set a new task')) : null));
+    main.append(h('div', { class: 'today-grid' }, review, dueCard));
+  } else if (pending.posts.length) main.append(h('a', { class: 'notice link-notice', href: classes[0] ? `#/class/${pending.posts[0].classId}/approvals` : '#/' }, '🥚 ', t('{n} pieces of work are waiting for you to look at.', { n: pending.posts.length })));
+  main.append(h('h2', { class: 'section-title' }, t('Your classes')));
   if (!classes.length) main.append(h('div', { class: 'empty' }, me.user.role === 'admin' ? [t('No classes yet.'), ' ', h('a', { href: '#/admin/classes' }, t('Create a class'))] : t('You are not in any classes yet. Ask your school admin.')));
   main.append(h('div', { class: 'card-grid' }, classes.map((c) => {
     const n = pending.posts.filter((p) => p.classId === c.id).length;
-    return h('a', { class: 'card class-card', href: `#/class/${c.id}` }, h('span', { class: 'class-icon' }, '🪺'), h('strong', null, c.name), c.yearGroup ? h('span', { class: 'small muted' }, t('Year {y}', { y: c.yearGroup })) : null, n ? h('span', { class: 'badge' }, n) : null);
+    return h('a', { class: 'card class-card', href: `#/class/${c.id}` }, h('span', { class: 'class-icon' }, '🪺'), h('strong', null, c.name), c.yearGroup ? h('span', { class: 'small muted' }, t('Year {y}', { y: c.yearGroup })) : null, n ? h('span', { class: 'pill warn' }, '● ', t('{n} to approve', { n })) : null);
   })));
 }
 
@@ -143,7 +191,7 @@ async function tasksTab(body, classId, d) {
     }
     go(`/class/${classId}/tasks?t=${Date.now()}`);
   };
-  const row = (a, extra) => h('div', { class: 'card row between' + (a.availableFrom && a.availableFrom > today ? ' planned' : '') },
+  const row = (a, extra) => h('div', { class: 'card row between wrap task-row' + (a.availableFrom && a.availableFrom > today ? ' planned' : '') },
     h('div', null, h('strong', null, a.title),
       h('div', { class: 'small muted' },
         a.availableFrom && a.availableFrom > today ? h('span', { class: 'planned-tag' }, '🗓 ', t('Pupils see it from {date}', { date: fmtDate(a.availableFrom) }), ' · ') : null,

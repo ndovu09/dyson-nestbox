@@ -160,6 +160,10 @@ Ideas, translations, bug reports and code are welcome — see [CONTRIBUTING.md](
 
 **Never put pupil data in an issue, screenshot or pull request.** Use the demo.
 
+## Thanks
+
+Version 1.12.0 takes design and accessibility ideas – the teacher's **Today** page, the phone bottom bar, dark mode, the built-in accessibility check, picture descriptions and transcripts, and our writing style – from **[Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev**, rewritten for Dyson Nestbox. See [all credits](docs/credits.md).
+
 ## Licence
 
 Copyright © 2026 the Dyson Nestbox contributors.

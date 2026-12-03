@@ -2,10 +2,41 @@
 // (with a reminder to their families), and how pupils rated themselves against "I can…".
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
-import { requireStaff, requireClass, pupilName } from '../perms.js';
+import { requireStaff, requireClass, pupilName, staffClassIds } from '../perms.js';
 import { notifyParentsOfPupil } from '../notify.js';
 
 export function register(r, app) {
+  // 1.12.0: the teacher's "Today" page – what needs attention, in numbers, and the tasks due soon.
+  // (Layout idea from the Trellis teacher dashboard by Aleksandar Gjorgjiev.)
+  r.get('/api/teacher/today', (ctx) => {
+    const u = requireStaff(ctx);
+    const ids = staffClassIds(ctx.db, u);
+    const q = (sql, ...a) => (ids.length ? ctx.db.get(sql.replace('$IDS', `(${ids.map(() => '?').join(',')})`), ...ids, ...a) : { n: 0 });
+    const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+    const today = new Date().toISOString().slice(0, 10);
+    const in14 = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    const due = ids.length ? ctx.db.all(`SELECT a.*, c.name AS class_name FROM assignments a JOIN classes c ON c.id = a.class_id
+      WHERE a.class_id IN (${ids.map(() => '?').join(',')}) AND a.due_date IS NOT NULL AND a.due_date >= ? AND a.due_date <= ?
+      AND (a.available_from IS NULL OR a.available_from <= ?) ORDER BY a.due_date, a.id LIMIT 6`, ...ids, today, in14, today) : [];
+    const pupilsOf = (a) => {
+      const chosen = ctx.db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id);
+      return chosen.length ? chosen : ctx.db.all("SELECT cp.pupil_id FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.status = 'active'", a.class_id).map((x) => x.pupil_id);
+    };
+    return {
+      stats: {
+        toApprove: q("SELECT COUNT(*) AS n FROM posts WHERE class_id IN $IDS AND status = 'pending'").n,
+        pupils: q("SELECT COUNT(DISTINCT cp.pupil_id) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id IN $IDS AND u.status = 'active'").n,
+        openTasks: q('SELECT COUNT(*) AS n FROM assignments WHERE class_id IN $IDS AND (due_date IS NULL OR due_date >= ?) AND (available_from IS NULL OR available_from <= ?)', today, today).n,
+        workThisWeek: q('SELECT COUNT(*) AS n FROM posts WHERE class_id IN $IDS AND created_at >= ?', weekAgo).n,
+      },
+      due: due.map((a) => {
+        const pupils = pupilsOf(a);
+        const done = pupils.length ? ctx.db.get(`SELECT COUNT(DISTINCT pupil_id) AS n FROM posts WHERE assignment_id = ? AND pupil_id IN (${pupils.map(() => '?').join(',')})`, a.id, ...pupils).n : 0;
+        return { id: a.id, title: a.title, classId: a.class_id, className: a.class_name, due: a.due_date, done, total: pupils.length };
+      }),
+    };
+  });
+
   // ---- Comment bank --------------------------------------------------------------------
   const bankOut = (c, u) => ({ id: c.id, body: c.body, nextStep: !!c.next_step, shared: !!c.shared, mine: c.owner_id === u.id, uses: c.uses });
   r.get('/api/comment-bank', (ctx) => {

@@ -2,6 +2,14 @@
 
 Every account can choose how Dyson Nestbox looks and reads. The settings are saved with the account, not on the device, so a pupil gets the same settings on any shared tablet as soon as they sign in.
 
+## Dark mode and descriptions (1.12.0)
+
+- **Colours:** *Settings → Accessibility → Colours* – light, dark, or the same as your device. (Staff and parents; pupils keep the bright look.)
+- **♿ Describe for screen readers:** teachers (and the pupil who made it) can add what a picture shows and the words of a recording. Screen readers read the description instead of "image".
+- **♿ Accessibility check:** admins find it in *Admin → Health*. It checks the main pages automatically; a person still checks keyboard use and screen readers ([review checklist](../review/accessibility.md)).
+
+These ideas come from [Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev ([credits](../credits.md)).
+
 ## The settings
 
 | Setting | What it does |

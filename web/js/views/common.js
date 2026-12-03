@@ -88,14 +88,49 @@ export function postCard(p, { onChange, showPupil = true, staff = false, parent 
     p.assignment ? h('div', { class: 'small task-label' }, '📝 ', p.assignment) : null,
     p.body ? h('p', { class: 'post-body' }, p.body) : null,
     h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing ? markedPicture(f, marks) : mediaEl(f)))),
+    describeLine(p, { canEdit: staff || (canStar && me?.role === 'pupil') }),
     reflectionLine(p, { canChange: canStar && me?.role === 'pupil' }),
     fb,
     familyCorner(p, { parent, staff, onChange, wall }));
+  // 1.12.0: pictures get their description as alternative text for screen readers
+  if (p.altText) for (const img of card.querySelectorAll('.post-media img')) img.alt = p.altText;
   if (staff) card.append(staffActions(p, onChange));
   if (parent || staff) {
     card.append(h('div', { class: 'row end small-gap' }, h('button', { class: 'linklike small', type: 'button', onclick: () => reportConcern({ pupilId: p.pupil.id, postId: p.id }) }, '⚑ ', t('Report a concern'))));
   }
   return card;
+}
+
+// ---- Picture descriptions and transcripts (1.12.0) ---------------------------------------------
+// So work can be followed with a screen reader: what a picture shows, and the words of a recording.
+// Idea from Trellis by Aleksandar Gjorgjiev (https://github.com/Pen-Tester-ORG/SafeTrellis).
+function describeLine(p, { canEdit }) {
+  const hasPic = p.files.some((f) => f.mime.startsWith('image/'));
+  const hasSound = p.files.some((f) => /^(audio|video)\//.test(f.mime));
+  if (!hasPic && !hasSound) return null;
+  const box = h('div', { class: 'describe' });
+  const draw = () => box.replaceChildren(
+    p.altText ? h('p', { class: 'small muted' }, h('span', { class: 'sr-hint' }, '🖼️ ', t('Picture description'), ': '), p.altText) : null,
+    p.transcript ? h('details', { class: 'small' }, h('summary', null, '📝 ', t('Transcript')), h('p', { class: 'pre' }, p.transcript)) : null,
+    canEdit ? h('button', { class: 'linklike small', type: 'button', onclick: edit }, '♿ ', p.altText || p.transcript ? t('Change the description') : t('Describe for screen readers')) : null);
+  const edit = () => {
+    const alt = h('textarea', { rows: 2, maxlength: 500 }, p.altText || '');
+    const tr = h('textarea', { rows: 4, maxlength: 4000 }, p.transcript || '');
+    const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+    const close = modal(t('Describe for screen readers'), [
+      h('p', { class: 'small muted' }, t('Some children and parents use a screen reader, which reads the page aloud. A short description lets them follow pictures and recordings too.')),
+      hasPic ? field(t('What does the picture show?'), alt, t('One or two short sentences, e.g. “A drawing of a red tractor in a field, with the sun above.”')) : null,
+      hasSound ? field(t('Transcript: the words in the recording or video'), tr) : null,
+      h('div', { class: 'row end' }, save)]);
+    save.addEventListener('click', busy(save, async () => {
+      const r = await api('PUT', `/api/posts/${p.id}/describe`, { altText: hasPic ? alt.value : p.altText, transcript: hasSound ? tr.value : p.transcript });
+      p.altText = r.altText; p.transcript = r.transcript; close(); toast(t('Saved.')); draw();
+      const card = box.closest('.post');
+      if (card) for (const img of card.querySelectorAll('.post-media img')) img.alt = p.altText || '';
+    }));
+  };
+  draw();
+  return box;
 }
 
 // ---- "I can…" (1.8.0) ------------------------------------------------------------
@@ -819,7 +854,7 @@ export function reportConcern({ pupilId, postId } = {}) {
 // ---- Settings -----------------------------------------------------------------
 export async function settings(main) {
   const me = state.me.user;
-  const lang = h('select', null, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === me.lang }, n)));
+  const lang = h('select', { 'aria-label': t('Language') }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === me.lang }, n)));
   lang.addEventListener('change', async () => { await api('PUT', '/api/me', { lang: lang.value }); await setLang(lang.value); await refreshMe(); go('/settings?t=' + Date.now()); });
   const reading = accessForm(me.access || {}, async (a) => {
     me.access = a; applyAccess(a);
@@ -835,7 +870,7 @@ export async function settings(main) {
       h('div', null, h('button', { class: 'btn', type: 'button', onclick: () => import('./health.js').then((m) => m.sendFeedback()) }, '✉️ ', t('Send an idea or feedback')))));
   }
   if (me.role !== 'pupil') {
-    const digest = h('select', null, [['instant', t('Straight away')], ['daily', t('Once a day')], ['weekly', t('Once a week (Friday)')], ['none', t('Never')]].map(([v, l]) => h('option', { value: v, selected: v === me.digest }, l)));
+    const digest = h('select', { 'aria-label': t('Email updates') }, [['instant', t('Straight away')], ['daily', t('Once a day')], ['weekly', t('Once a week (Friday)')], ['none', t('Never')]].map(([v, l]) => h('option', { value: v, selected: v === me.digest }, l)));
     digest.addEventListener('change', async () => { await api('PUT', '/api/me', { digest: digest.value }); toast(t('Saved.')); });
     const weekly = me.role === 'parent' ? (() => {
       // 1.9.0: Friday summary; a picture of the best work only if the family turns it on.

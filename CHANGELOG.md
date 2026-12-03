@@ -2,6 +2,23 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.12.0] – 2026-12-03
+
+Design and accessibility ideas in this version come from **[Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev** – thank you! They are written again in Dyson Nestbox's own code; see [credits](docs/credits.md).
+
+### Added
+- **Today** – a new home page for teachers and admins: four numbers (to approve, pupils, open tasks, work this week), *Needs your review* with **Approve** right on the page, *Due soon* with how many have handed in, then the classes.
+- **Phone bottom bar** for staff and parents: the four most used places and *More* at the bottom of the screen.
+- **Dark mode** for staff and parents: *Settings → Accessibility → Colours* (light, dark, or the same as the device). Pupils keep the bright look.
+- **♿ Accessibility check** (*Admin → Health*, or `#/a11y-check`): opens the main pages for your role at 320 px and 1280 px and checks reflow, text alternatives, names of buttons and links, labels, contrast, target size, headings, page language and duplicate ids (WCAG 2.2). Needs no extra software; nothing is sent. All issues it found on the teacher, parent and admin pages, light and dark, are fixed.
+- **♿ Describe for screen readers** on pupils' work: a picture description (used as its text alternative) and a transcript of recordings and videos, by the teacher or the pupil.
+- **Writing style** guide (`docs/developers/writing-style.md`) and **credits** (`docs/credits.md`).
+
+### Changed
+- A calmer look: serif display titles, small labels above titles, status pills; tabs now wrap onto a second line instead of scrolling sideways (so *Admin → Health* is easy to find).
+- Pages may be shown in a frame only by the same site, and only for the accessibility check; everything else still refuses framing.
+- A gentler message in times-tables practice ("Any you miss come back at the end").
+
 ## [1.11.0] – 2026-12-02
 
 ### Added – more learning in “Bonjour, Pip !”

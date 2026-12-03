@@ -793,7 +793,9 @@ const ADDED_COLUMNS = [
   ['feedback', 'next_step', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: feedback that is a next step (families see it)
   ['announcements', 'kind', "TEXT NOT NULL DEFAULT 'news'"], // 1.8.0: 'news' or 'story' (with photos/videos)
   ['announcements', 'no_children', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: the teacher said no child can be seen
-  ['posts', 'class_wall', 'INTEGER NOT NULL DEFAULT 0'], // 1.9.0: shown on the class wall (classmates may comment)
+  ['posts', 'class_wall', 'INTEGER NOT NULL DEFAULT 0'],
+  ['posts', 'alt_text', "TEXT NOT NULL DEFAULT ''"], // 1.12.0: what a picture or drawing shows, for screen readers (idea from Trellis by Aleksandar Gjorgjiev)
+  ['posts', 'transcript', "TEXT NOT NULL DEFAULT ''"], // 1.12.0: the words of a recording or video // 1.9.0: shown on the class wall (classmates may comment)
   ['users', 'weekly_summary', 'INTEGER NOT NULL DEFAULT 1'], // 1.9.0: Friday summary email for families
   ['users', 'weekly_picture', 'INTEGER NOT NULL DEFAULT 0'], // 1.9.0: …with a picture of the best work (opt-in)
 ];

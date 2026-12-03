@@ -126,6 +126,7 @@ route('/admin/audit', byRole({ admin: admin.audit }));
 route('/admin/letter', byRole({ admin: letter.letterPage }));
 route('/admin/health', byRole({ admin: health.healthPage }));
 route('/device-check', devicecheck.deviceCheckPage);
+route('/a11y-check', (main, params) => import('./views/a11ycheck.js').then((m) => m.a11yCheckPage(main, params))); // 1.12.0
 route('/platform', byRole({ platform: admin.platform }));
 
 function navLinks() {
@@ -144,6 +145,25 @@ function navLinks() {
   if (r === 'admin') out.push(L('#/admin', 'admin', t('Admin')));
   out.push(L('#/settings', 'settings', t('Settings')));
   return out;
+}
+
+function bottomBar(r) {
+  const here = ('#' + currentPath()).split('?')[0];
+  const want = r === 'parent' ? ['#/', '#/news', '#/calendar', '#/messages'] : r === 'platform' ? ['#/platform', '#/admin/updates'] : ['#/', '#/calendar', state.me.user.canMessageParents || r === 'admin' ? '#/messages' : '#/news', r === 'admin' ? '#/admin' : '#/toolkit'];
+  const all = navLinks();
+  const items = want.map((href) => all.find((a) => a.getAttribute('href') === href)).filter(Boolean).map((a) => {
+    const b = a.cloneNode(true);
+    b.className = 'bottom-link' + (a.classList.contains('on') ? ' on' : '');
+    return b;
+  });
+  const shown = new Set(want);
+  const rest = all.filter((a) => !shown.has(a.getAttribute('href')));
+  const more = h('button', { class: 'bottom-link', type: 'button', 'aria-expanded': 'false', 'aria-haspopup': 'true' }, icon('more'), h('span', null, t('More')));
+  const sheet = h('div', { class: 'bottom-sheet hidden', role: 'menu' }, rest.map((a) => { const c = a.cloneNode(true); c.className = 'sheet-link' + (a.classList.contains('on') ? ' on' : ''); c.setAttribute('role', 'menuitem'); return c; }));
+  more.addEventListener('click', () => { const open = sheet.classList.toggle('hidden') === false; more.setAttribute('aria-expanded', String(open)); });
+  sheet.addEventListener('click', () => { sheet.classList.add('hidden'); more.setAttribute('aria-expanded', 'false'); });
+  if (rest.some((a) => a.classList.contains('on'))) more.classList.add('on');
+  return h('nav', { class: 'bottom-bar', 'aria-label': t('Quick menu') }, sheet, ...items, rest.length ? more : null);
 }
 
 // Staff who are also parents at the school (1.7.0): one tap between the staff and parent views.
@@ -233,7 +253,11 @@ function frame() {
     source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2',
     // A quiet link to support the project, only on the public pages (never for pupils or inside the app).
     !r && !inApp && state.publicInfo?.donateUrl && !/^\/(c|h)\//.test(currentPath()) ? [' · ', h('a', { href: state.publicInfo.donateUrl, target: '_blank', rel: 'noopener noreferrer', class: 'donate-link' }, '♥ ', t('Support this project'))] : null);
-  app.replaceChildren(skip, header, ...banners.filter(Boolean), main, footer || '');
+  // 1.12.0: on phones, the most used places sit in a bar at the bottom of the screen, with "More" for
+  // the rest (idea from the Trellis phone layout by Aleksandar Gjorgjiev).
+  const bottom = r && r !== 'pupil' ? bottomBar(r) : null;
+  document.body.classList.toggle('has-bottom-bar', !!bottom);
+  app.replaceChildren(skip, header, ...banners.filter(Boolean), main, footer || '', bottom || '');
   return main;
 }
 

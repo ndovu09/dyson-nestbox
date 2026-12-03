@@ -213,7 +213,7 @@ const GAMES = {
     const retried = new Set();
     const nest = h('div', { class: 'tt-nest', 'aria-live': 'polite' });
     const box = h('div', { class: 'tt-box calm' });
-    stage.replaceChildren(h('p', { class: 'small muted center' }, t('Take your time. Wrong answers come back at the end.')), nest, box);
+    stage.replaceChildren(h('p', { class: 'small muted center' }, t('Take your time. Any you miss come back at the end.')), nest, box);
     let eggs = 0;
     const drawNest = () => nest.replaceChildren(h('span', { class: 'tt-eggs' }, '🥚'.repeat(eggs) || ' '), h('span', { class: 'small muted' }, ` ${eggs} / ${N}`));
     drawNest();
