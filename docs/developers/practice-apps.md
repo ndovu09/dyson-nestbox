@@ -1,14 +1,16 @@
 # Practice apps
 
-Practice apps are small learning games that run **inside Dyson Nestbox from the school's own server**: no outside site is opened, and pupils' progress is saved to their Nestbox account. Version 0.3.0 includes two:
+Practice apps are small learning games that run **inside Dyson Nestbox from the school's own server**: no outside site is opened, and pupils' progress is saved to their Nestbox account. These come with Dyson Nestbox:
 
 | Folder | App | Origin |
 |---|---|---|
 | `web/apps/type/` | **Dyson-Fereday Typing** — 250 touch-typing levels, boss battles, trophies, six keyboard layouts | `ndovu.org.uk/type/` v6.1 |
 | `web/apps/french/` | **Bonjour, Pip !** (1.10.0) — French words in pictures: listen and tap, picture cards with spaced repetition, falling-words typing with accent keys | written for Dyson Nestbox |
 | `web/apps/luxembourgish/` | **Moien, Hong!** — Luxembourgish for 7–10-year-olds: games, culture cards, certificates | `ndovu.org.uk/luxembourgish/` v1 |
+| `web/apps/data/` | **Dyson-Mills Data** (1.14.0) — bar, line and pie charts, tally charts, pictograms and branching databases; *📥 Add to my nest* turns a chart into work for the teacher to approve | `ndovu.org.uk/data/` v2.4 |
+| `web/apps/maths/` | **Number Nest** (1.13.0) — maths manipulatives (place value blocks and counters, ten frames, bead string, number line, bar model, fraction wall, hundred square, rods, euro coins, clock) and one-minute number-fact challenges | written for Dyson Nestbox; ideas from MathsBot and White Rose Maths (see [credits](../credits.md)) |
 
-Pupils see a tile for each app on their home screen. Teachers see each pupil's progress under **Class → 🎮 Practice**. Progress goes into the end-of-year Hatch pack and is deleted with the pupil's other data.
+Pupils see a tile for each app on their home screen. Teachers see each pupil's progress under **Class → 🎮 Practice**, and can open any app themselves with **Open on the board** (1.13.0) – useful for Number Nest on the interactive whiteboard (⛶ full screen, A+ larger). An app can open straight at one tool with `?tool=` and in a language with `?lang=`, for example `/apps/maths/index.html?tool=pv&lang=fr`. Progress goes into the end-of-year Hatch pack and is deleted with the pupil's other data.
 
 ## How an app is put together
 
@@ -44,6 +46,7 @@ web/apps/<id>/
 | `storageKeys` | Browser-storage keys (prefixes) the app uses. Nestbox **deletes them when the pupil taps “I’m finished”**, so the next child on a shared tablet starts clean |
 | `summaryLabels` | Names for the summary values shown to teachers |
 | `markbook` | (1.10.0) Which `summaryLabels` keys appear as columns in the class mark book (default: the first three) |
+| `maxStateKb` | (1.14.0) Room for progress, 64–512 KB (default 64). For apps that keep small pictures, like Dyson-Mills Data |
 | `allowMedia` | Other sites (https origins) the app may play sound or video from. Leave empty unless essential: pupils' devices contact these sites directly. Listed on the public “What Dyson Nestbox stores” page |
 
 ## Security rules for apps

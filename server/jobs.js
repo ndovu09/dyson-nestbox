@@ -2,6 +2,7 @@
 // pack reminders, nightly backups, year end and roster sync.
 // SPDX-License-Identifier: EUPL-1.2
 import { sendQueued } from './notify.js';
+import { pushPending } from './webpush.js';
 import { sweep, sendReminders, backup, runYearEnd } from './lifecycle.js';
 import { loadRoster } from './routes/admin.js';
 import { computePlan, applyPlan } from './roster/sync.js';
@@ -26,6 +27,7 @@ export function startJobs(app) {
       const day = d.toISOString().slice(0, 10);
       const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       await sendQueued(app, 'instant', d);
+      await pushPending(app, d); // 1.13.0: Web Push
       if (hm >= DIGEST_TIME) {
         await once('daily:' + day, () => sendQueued(app, 'daily', d));
         if (d.getDay() === 5) await once('weekly:' + day, () => sendQueued(app, 'weekly', d));

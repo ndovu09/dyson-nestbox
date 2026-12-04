@@ -48,7 +48,10 @@ export async function practiceTab(body, classId) {
     const keys = [...new Set([...Object.keys(a.summaryLabels || {}), ...d.pupils.flatMap((p) => Object.keys(p.summary || {}))])].slice(0, 8);
     const label = (k) => { const l = a.summaryLabels?.[k]; return typeof l === 'object' ? l[state.lang] || l.en || k : l || k; };
     body.append(h('div', { class: 'card stack' },
-      h('h2', { class: 'row' }, a.iconUrl ? h('img', { src: a.iconUrl, alt: '', class: 'app-icon-sm' }) : a.icon, ' ', appName(a)),
+      h('div', { class: 'row wrap between' },
+        h('h2', { class: 'row' }, a.iconUrl ? h('img', { src: a.iconUrl, alt: '', class: 'app-icon-sm' }) : a.icon, ' ', appName(a)),
+        // 1.13.0: teachers can open an app themselves, for example the maths tools on the board.
+        h('a', { class: 'btn small', href: `${a.url}?lang=${encodeURIComponent(state.lang)}`, target: '_blank', rel: 'noopener' }, t('Open on the board'))),
       h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
         h('thead', null, h('tr', null, h('th', null, t('Pupil')), keys.map((k) => h('th', null, label(k))), h('th', null, t('Last practised')))),
         h('tbody', null, d.pupils.map((p) => h('tr', null,

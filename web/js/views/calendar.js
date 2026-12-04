@@ -19,9 +19,15 @@ export async function calendarPage(main) {
   main.append(h('div', { class: 'row between wrap' }, h('h1', null, '📅 ', t('Calendar')),
     h('div', { class: 'row wrap' },
       staff ? h('button', { class: 'btn primary', type: 'button', onclick: () => editEvent(null) }, '＋ ', t('New event')) : null,
-      staff ? h('button', { class: 'btn ghost', type: 'button', onclick: offerMeetings }, '🤝 ', t('Offer meeting times')) : null,
+      staff ? h('button', { class: 'btn ghost', type: 'button', onclick: () => offerMeetings(meetings) }, '🤝 ', t('Offer meeting times')) : null,
+      meetings.canPlanEvenings ? h('button', { class: 'btn ghost', type: 'button', onclick: () => planEvening(meetings) }, '🌙 ', t('Plan a parents’ evening')) : null,
       h('button', { class: 'btn ghost', type: 'button', onclick: phoneCalendar }, '📲 ', t('Add to my phone’s calendar')))));
   main.append(meetingsPart(meetings, staff));
+  if (!staff) {
+    const notes = (await get('/api/meetings/notes').catch(() => ({ notes: [] }))).notes;
+    if (notes.length) main.append(h('details', { class: 'card stack small-gap' }, h('summary', null, h('strong', null, '📝 ', t('Summaries from your meetings ({n})', { n: notes.length }))),
+      notes.map((n) => h('div', { class: 'stack small-gap' }, h('p', { class: 'small muted' }, `${fmtDate(n.met.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' })} · ${n.teacher} · ${n.pupil}`), h('p', { class: 'pre' }, n.shared)))));
+  }
   const upcoming = events.filter((e) => dayOf(e.end || e.start) >= today);
   if (!upcoming.length) { main.append(h('div', { class: 'empty' }, t('Nothing in the calendar yet.'))); return; }
   let month = '';
@@ -147,73 +153,288 @@ function editEvent(e) {
   }));
 }
 
-// ---- Parent meetings ------------------------------------------------------------------
-function meetingsPart({ slots, children }, staff) {
-  if (!slots.length) return null;
+// ---- Parent meetings and parents' evenings (1.8.0, 1.14.0) -----------------------------------------
+const MODE_ICON = { in_person: '🏫', video: '📹', both: '🏫📹' };
+const modeText = (m) => ({ in_person: t('In person'), video: t('Video call'), both: t('In person or video call') }[m] || t('In person'));
+const LANG_NAMES = { en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtzebuergesch', pt: 'Português', it: 'Italiano' };
+const dayText = (d) => fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' });
+const joinable = (s) => s.call && Date.now() >= Date.parse(s.call.opensUtc) - 10 * 60000 && Date.now() <= Date.parse(s.call.endsUtc);
+
+function meetingsPart(m, staff) {
+  const { slots, children, evenings = [], waitlist = [] } = m;
+  if (!slots.length && !evenings.length && !waitlist.length) return null;
   const box = h('div', { class: 'card stack small-gap meetings' }, h('h2', null, '🤝 ', t('Parent meetings')));
+  // Parents' evenings first
+  for (const ev of evenings) {
+    const line = h('div', { class: 'notice stack small-gap' },
+      h('strong', null, '🌙 ', ev.title, ' – ', dayText(ev.day), `, ${ev.from}–${ev.to}`),
+      h('div', { class: 'small' }, MODE_ICON[ev.mode], ' ', modeText(ev.mode), ev.place ? ' · 📍 ' + ev.place : '', ' · ', t('{n} minutes each', { n: ev.minutes })),
+      ev.notYet ? h('div', { class: 'small' }, '⏳ ', t('Booking opens on {date}.', { date: dayText(ev.opensOn) }))
+        : !ev.open ? h('div', { class: 'small' }, t('Booking has closed.'))
+          : ev.closesOn ? h('div', { class: 'small muted' }, t('Book by {date}.', { date: dayText(ev.closesOn) })) : null,
+      h('div', { class: 'row wrap' },
+        !staff && ev.open && children.length ? h('button', { class: 'btn primary small', type: 'button', onclick: () => bookAll(ev, m) }, '✨ ', t('Book all my child’s teachers')) : null,
+        staff ? h('a', { class: 'btn ghost small', href: `#/meetings/evening/${ev.id}` }, '📋 ', m.canPlanEvenings ? t('Overview') : t('My schedule')) : null));
+    box.append(line);
+  }
+  // Families: their bookings, with the video call button
+  if (!staff) {
+    for (const s of slots.filter((x) => x.mine)) box.append(myMeeting(s));
+    for (const w of waitlist) box.append(h('div', { class: 'row between wrap small' }, h('span', null, '⏳ ', t('On the waiting list for {name}', { name: w.teacher }), w.told ? ' – ' + t('a time is free now') : ''),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { await api('DELETE', `/api/meetings/waitlist/${w.id}`); reload(); } }, t('Leave the list'))));
+  } else if (waitlist.length) {
+    box.append(h('details', null, h('summary', null, '⏳ ', t('Waiting list ({n})', { n: waitlist.length })),
+      h('ul', null, waitlist.map((w) => h('li', null, `${w.pupil} – ${w.parent}`, w.told ? ` (${t('told about a free time')})` : '')))));
+  }
+  // The times, by teacher (and class)
   const groups = new Map();
-  for (const s of slots) { const k = `${s.staffId}:${s.classId}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
+  for (const s of slots) { const k = `${s.staffId}:${s.eveningId || 'c' + s.classId}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
   for (const list of groups.values()) {
     const first = list[0];
-    const kids = children.filter((c) => c.classIds.includes(first.classId));
-    const mineList = list.filter((s) => s.mine);
-    const kidsLeft = kids.filter((k) => !mineList.some((s) => s.pupilId === k.id));
-    box.append(h('h3', null, first.teacher, ' · ', first.className));
-    if (!staff) for (const booked of mineList) box.append(h('div', { class: 'notice row between wrap' }, h('span', null, '✅ ', t('Your meeting: {when}', { when: `${fmtDate(dayOf(booked.start), { weekday: 'long', day: 'numeric', month: 'long' })}, ${timeOf(booked.start)}` }), booked.pupil ? ` (${booked.pupil})` : '', booked.place ? ' · 📍 ' + booked.place : ''),
-      appCan('addToCalendar') ? calendarButton({ title: `${t('Parent meeting')}: ${booked.teacher}${booked.pupil ? ' – ' + booked.pupil : ''}`, place: booked.place, details: '', startUtc: booked.startUtc, endUtc: new Date(Date.parse(booked.startUtc) + booked.minutes * 60000).toISOString(), allDay: false }, null) : null));
+    const kids = staff ? [] : children.filter((c) => list.some((s) => (s.forPupils || []).includes(c.id)));
+    const kidsLeft = kids.filter((k) => !slots.some((s) => s.mine && s.staffId === first.staffId && s.pupilId === k.id));
+    const anyFree = list.some((s) => s.free);
+    const det = h('details', { class: 'slot-group', open: staff ? null : (kidsLeft.length && anyFree ? true : null) },
+      h('summary', null, h('strong', null, first.teacher), first.className ? ' · ' + first.className : first.scope === 'school' ? ' · ' + t('Whole school') : '',
+        ' ', h('span', { class: 'small muted' }, staff ? t('{n} of {t} booked', { n: list.filter((s) => !s.free).length, t: list.length }) : anyFree ? t('times free') : t('all taken'))));
     let day = '';
     const wrap = h('div', { class: 'stack small-gap' });
     for (const s of list) {
-      if (dayOf(s.start) !== day) { day = dayOf(s.start); wrap.append(h('p', { class: 'strong' }, fmtDate(day, { weekday: 'long', day: 'numeric', month: 'long' }), s.place ? h('span', { class: 'small muted' }, ' · 📍 ', s.place) : null)); }
+      if (s.start.slice(0, 10) !== day) { day = s.start.slice(0, 10); wrap.append(h('p', { class: 'strong' }, dayText(day), s.place ? h('span', { class: 'small muted' }, ' · 📍 ', s.place) : null)); }
       wrap.append(slotRow(s, staff, kidsLeft));
     }
-    box.append(wrap);
+    if (!staff && !anyFree && kidsLeft.length && !waitlist.some((w) => w.staffId === first.staffId)) {
+      wrap.append(h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+        const pupilId = await pickChild(kidsLeft); if (!pupilId) return;
+        await post('/api/meetings/waitlist', { staffId: first.staffId, pupilId }); toast(t('You are on the waiting list. We will tell you if a time becomes free.')); reload();
+      } }, '⏳ ', t('Join the waiting list')));
+    }
+    det.append(wrap);
+    box.append(det);
   }
   return box;
 }
+
+/** Notes during or after a meeting (1.15.0): private notes for staff, and a summary the family can receive. */
+export function notesEditor(slotId, { onSaved } = {}) {
+  const priv = h('textarea', { rows: 5, maxlength: 5000, placeholder: t('What was said, what to follow up…') });
+  const shared = h('textarea', { rows: 3, maxlength: 2000, placeholder: t('For example: we agreed to read together 10 minutes a day.') });
+  const send = h('input', { type: 'checkbox' });
+  const sentNote = h('p', { class: 'small muted' });
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save notes'));
+  const box = h('div', { class: 'stack small-gap meet-notes' },
+    h('label', { class: 'field' }, h('span', null, '🔒 ', t('My notes (only staff see them)')), priv),
+    h('label', { class: 'field' }, h('span', null, '👪 ', t('Summary for the family (optional)')), shared),
+    h('label', { class: 'check' }, send, ' ', t('Send the summary to the family now')), sentNote, h('div', { class: 'row end' }, save));
+  get(`/api/meetings/slots/${slotId}/notes`).then((n) => {
+    priv.value = n.private; shared.value = n.shared;
+    if (n.sharedAt) sentNote.textContent = t('Summary sent on {date}.', { date: fmtDate(n.sharedAt, { day: 'numeric', month: 'long' }) });
+  }).catch(() => {});
+  save.addEventListener('click', busy(save, async () => {
+    const r = await api('PUT', `/api/meetings/slots/${slotId}/notes`, { private: priv.value, shared: shared.value, send: send.checked });
+    toast(r.sent ? t('Saved. The family has been sent the summary.') : t('Saved.'));
+    if (r.sent) { send.checked = false; sentNote.textContent = t('Summary sent on {date}.', { date: fmtDate(new Date().toISOString(), { day: 'numeric', month: 'long' }) }); }
+    onSaved?.();
+  }));
+  return box;
+}
+const notesButton = (s) => h('button', { class: 'btn ghost small', type: 'button', onclick: () => modal(`📝 ${t('Notes')}: ${s.pupil || ''} – ${timeOf(s.start)}`, [
+  h('p', { class: 'small muted' }, t('Meetings are not recorded. Write what matters here, during or after the meeting.')), notesEditor(s.id)], { wide: true }) }, '📝 ', s.hasNotes ? '✓' : t('Notes'));
+
+function myMeeting(s) {
+  const when = `${dayText(s.start.slice(0, 10))}, ${timeOf(s.start)}`;
+  const video = s.call;
+  return h('div', { class: 'notice row between wrap' },
+    h('span', null, '✅ ', t('Your meeting: {when}', { when }), ` – ${s.teacher}`, s.pupil ? ` (${s.pupil})` : '', video ? ' · 📹 ' + t('Video call') : s.place ? ' · 📍 ' + s.place : ''),
+    h('span', { class: 'row wrap' },
+      video ? h('a', { class: 'btn small ' + (joinable(s) ? 'primary' : 'ghost'), href: `#/meet/${s.id}` }, '📹 ', t('Join the video call')) : null,
+      appCan('addToCalendar') ? calendarButton({ title: `${t('Parent meeting')}: ${s.teacher}${s.pupil ? ' – ' + s.pupil : ''}`, place: video ? 'Dyson Nestbox' : s.place, details: '', startUtc: s.startUtc, endUtc: new Date(Date.parse(s.startUtc) + s.minutes * 60000).toISOString(), allDay: false }, null) : null));
+}
+
+function pickChild(kids) {
+  if (kids.length === 1) return Promise.resolve(kids[0].id);
+  return new Promise((res) => {
+    const close = modal(t('Which child is this meeting about?'), h('div', { class: 'stack' }, kids.map((k) => h('button', { class: 'btn ghost', type: 'button', onclick: () => { res(k.id); close(); } }, k.name))), { onClose: () => res(null) });
+  });
+}
+
+/** Language, what to talk about and (if both are offered) in person or video – asked when booking. */
+function bookingQuestions(mode, video) {
+  const lang = h('select', null, h('option', { value: '' }, t('No preference')), Object.entries(LANG_NAMES).map(([k, v]) => h('option', { value: k, selected: k === state.lang && k !== 'en' ? true : null }, v)));
+  const note = h('textarea', { maxlength: 300, rows: 2, placeholder: t('for example: reading at home, friendships, homework') });
+  const how = mode === 'both' && video ? h('select', null, h('option', { value: 'in_person' }, '🏫 ', t('In person')), h('option', { value: 'video' }, '📹 ', t('Video call'))) : null;
+  const els = [how ? field(t('How would you like to meet?'), how) : null, field(t('Language you would like to speak (optional)'), lang), field(t('What would you like to talk about? (optional, only the teacher sees it)'), note)];
+  return { els, read: () => ({ lang: lang.value || null, note: note.value, mode: how ? how.value : undefined }) };
+}
+
 function slotRow(s, staff, kids) {
-  const label = h('span', { class: 'slot-time' }, timeOf(s.start), ` (${s.minutes} min)`);
+  const label = h('span', { class: 'slot-time' }, timeOf(s.start), ` (${s.minutes} min)`, s.mode !== 'in_person' ? ' ' + MODE_ICON[s.mode] : '');
   if (staff) {
-    return h('div', { class: 'row between wrap slot-row' + (s.free ? '' : ' taken') }, h('span', null, label, ' ', s.free ? h('span', { class: 'muted' }, t('free')) : h('strong', null, s.pupil || '', ' – ', s.bookedBy || '')),
-      s.canManage ? h('div', { class: 'row' },
-        !s.free ? h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Cancel this booking? The family is told.'))) { await post(`/api/meetings/slots/${s.id}/cancel`, {}); reload(); } } }, t('Cancel booking')) : null,
-        h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Delete'), onclick: async () => { if (await confirmBox(s.free ? t('Delete this time?') : t('Delete this time? The family is told.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/meetings/slots/${s.id}`); reload(); } } }, '🗑')) : null);
+    return h('div', { class: 'row between wrap slot-row' + (s.free ? '' : ' taken') },
+      h('span', null, label, ' ', s.free ? h('span', { class: 'muted' }, t('free')) : h('strong', null, s.pupil || '', ' – ', s.bookedBy || ''),
+        !s.free && s.bookedMode === 'video' ? ' 📹' : '', s.lang ? h('span', { class: 'tag' }, s.lang.toUpperCase()) : null,
+        s.note ? h('div', { class: 'small muted' }, '💬 ', s.note) : null),
+      h('div', { class: 'row' },
+        s.call && s.call.canJoin ? h('a', { class: 'btn small ' + (joinable(s) ? 'primary' : 'ghost'), href: `#/meet/${s.id}` }, '📹 ', t('Start the video call')) : null,
+        s.canManage && !s.free ? notesButton(s) : null,
+        s.canManage && !s.free ? h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Cancel this booking? The family is told.'))) { await post(`/api/meetings/slots/${s.id}/cancel`, {}); reload(); } } }, t('Cancel booking')) : null,
+        s.canManage ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Delete'), onclick: async () => { if (await confirmBox(s.free ? t('Delete this time?') : t('Delete this time? The family is told.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/meetings/slots/${s.id}`); reload(); } } }, '🗑') : null));
   }
-  if (s.mine) return h('div', { class: 'row between slot-row mine' }, h('span', null, label, ' ✅ ', s.pupil || ''),
+  if (s.mine) return h('div', { class: 'row between slot-row mine' }, h('span', null, label, ' ✅ ', s.pupil || '', s.bookedMode === 'video' ? ' 📹' : ''),
     h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Cancel your meeting?'))) { await post(`/api/meetings/slots/${s.id}/cancel`, {}); reload(); } } }, t('Cancel')));
   if (!s.free) return h('div', { class: 'row slot-row taken' }, label, ' ', h('span', { class: 'muted' }, t('taken')));
   const book = h('button', { class: 'btn primary small', type: 'button', disabled: !kids.length }, t('Book'));
-  book.addEventListener('click', busy(book, async () => {
-    let pupilId = kids[0]?.id;
-    if (kids.length > 1) {
-      pupilId = await new Promise((res) => {
-        const close = modal(t('Which child is this meeting about?'), h('div', { class: 'stack' }, kids.map((k) => h('button', { class: 'btn ghost', type: 'button', onclick: () => { close(); res(k.id); } }, k.name))));
-      });
-    }
-    try { await post(`/api/meetings/slots/${s.id}/book`, { pupilId }); toast(t('Booked. The teacher has been told.')); reload(); }
-    catch (err) { toast(err.code === 'already_booked' ? t('You have already booked a time with this teacher. Cancel it first to choose another.') : err.code === 'slot_taken' ? t('Sorry, someone has just booked this time.') : errorText(err), 'error'); if (err.code === 'slot_taken') reload(); }
-  }));
+  book.addEventListener('click', async () => {
+    const pupilId = await pickChild(kids.filter((k) => (s.forPupils || []).includes(k.id)));
+    if (!pupilId) return;
+    const q = bookingQuestions(s.mode, true);
+    const ok = h('button', { class: 'btn primary', type: 'button' }, t('Book this time'));
+    const close = modal(`${t('Book')}: ${dayText(s.start.slice(0, 10))}, ${timeOf(s.start)} – ${s.teacher}`, [...q.els, h('div', { class: 'row end' }, ok)]);
+    ok.addEventListener('click', busy(ok, async () => {
+      try { await post(`/api/meetings/slots/${s.id}/book`, { pupilId, ...q.read() }); close(); toast(t('Booked. The teacher has been told.')); reload(); }
+      catch (err) { toast(err.code === 'already_booked' ? t('You have already booked a time with this teacher. Cancel it first to choose another.') : err.code === 'slot_taken' ? t('Sorry, someone has just booked this time.') : err.code === 'booking_closed' ? t('Booking has closed.') : errorText(err), 'error'); if (err.code === 'slot_taken') { close(); reload(); } }
+    }));
+  });
   return h('div', { class: 'row between slot-row' }, label, book);
 }
-function offerMeetings() {
+
+/** "Book all my child's teachers": Nestbox finds the shortest run of times. */
+async function bookAll(ev, m) {
+  const pupilId = await pickChild(m.children);
+  if (!pupilId) return;
+  const teachers = [...new Map(m.slots.filter((s) => s.eveningId === ev.id && (s.forPupils || []).includes(pupilId)).map((s) => [s.staffId, s.teacher])).entries()];
+  if (!teachers.length) { toast(t('There are no times for this child in this evening.'), 'error'); return; }
+  const boxes = teachers.map(([id, name]) => { const c = h('input', { type: 'checkbox', checked: true, value: id }); return { c, el: h('label', { class: 'check' }, c, ' ', name) }; });
+  const q = bookingQuestions(ev.mode, m.video?.available);
+  const go2 = h('button', { class: 'btn primary', type: 'button' }, '✨ ', t('Find the times and book'));
+  const close = modal(`${ev.title} – ${dayText(ev.day)}`, [
+    h('p', null, t('Choose the teachers. Nestbox finds the shortest set of free times, with {n} minutes between meetings.', { n: ev.gap })),
+    h('div', { class: 'stack small-gap' }, boxes.map((b) => b.el)), ...q.els, h('div', { class: 'row end' }, go2)]);
+  go2.addEventListener('click', busy(go2, async () => {
+    const staffIds = boxes.filter((b) => b.c.checked).map((b) => Number(b.c.value));
+    if (!staffIds.length) return;
+    try {
+      const r = await post(`/api/meetings/evenings/${ev.id}/autobook`, { pupilId, staffIds, ...q.read() });
+      close();
+      const names = (id) => teachers.find(([x]) => x === id)?.[1] || '';
+      modal(t('Your meetings'), [
+        r.booked.length ? h('ul', null, r.booked.map((s) => h('li', null, `${timeOf(s.start)} – ${s.teacher}`, s.call ? ' 📹' : s.place ? ` · 📍 ${s.place}` : ''))) : h('p', null, t('Nothing new was booked.')),
+        r.already.length ? h('p', { class: 'small muted' }, t('Already booked: {list}', { list: r.already.map(names).join(', ') })) : null,
+        r.full.length ? h('p', { class: 'notice' }, t('No free times left with: {list}. You can join their waiting list.', { list: r.full.map(names).join(', ') })) : null], { onClose: () => reload() });
+    } catch (err) { toast(err.code === 'no_plan' ? t('These teachers have no free times that fit together. Try fewer teachers, or book times one by one.') : errorText(err), 'error'); }
+  }));
+}
+
+function offerMeetings(m) {
   const sel = h('select', null, (state.me.classes || []).map((c) => h('option', { value: c.id }, c.name)));
   const date = h('input', { type: 'date', required: true, min: new Date().toLocaleDateString('sv') });
   const from = h('input', { type: 'time', value: '15:30' });
   const to = h('input', { type: 'time', value: '18:00' });
   const minutes = h('input', { type: 'number', min: 5, max: 60, value: 10, class: 'narrow-input' });
   const gap = h('input', { type: 'number', min: 0, max: 30, value: 0, class: 'narrow-input' });
-  const place = h('input', { maxlength: 200, placeholder: t('for example: Classroom 2, or a video call') });
+  const mode = modeSelect(m);
+  const place = h('input', { maxlength: 200, placeholder: t('for example: Classroom 2') });
   const save = h('button', { class: 'btn primary', type: 'button' }, t('Offer these times'));
   const close = modal(t('Offer meeting times'), [
     h('p', null, t('Families of the class book one time each. They see which times are free, never who booked the others.')),
     field(t('Class'), sel), field(t('Day'), date), h('div', { class: 'row wrap' }, field(t('From'), from), field(t('Until'), to)),
-    h('div', { class: 'row wrap' }, field(t('Minutes each'), minutes), field(t('Break between (minutes)'), gap)), field(t('Place (optional)'), place),
+    h('div', { class: 'row wrap' }, field(t('Minutes each'), minutes), field(t('Break between (minutes)'), gap)), field(t('How'), mode), field(t('Place (optional)'), place),
     h('div', { class: 'row end' }, save)]);
   save.addEventListener('click', busy(save, async () => {
     if (!date.value) { toast(t('Please choose a day.'), 'error'); return; }
-    const r = await post('/api/meetings/slots', { classId: Number(sel.value), date: date.value, from: from.value, to: to.value, minutes: Number(minutes.value), gap: Number(gap.value), place: place.value });
+    const r = await post('/api/meetings/slots', { classId: Number(sel.value), date: date.value, from: from.value, to: to.value, minutes: Number(minutes.value), gap: Number(gap.value), place: place.value, mode: mode.value });
     close(); toast(t('{n} times offered. Families have been told.', { n: r.created })); reload();
   }));
+}
+function modeSelect(m) {
+  const sel = h('select', null, h('option', { value: 'in_person' }, '🏫 ', t('In person')),
+    m.video?.available ? [h('option', { value: 'video' }, '📹 ', t('Video call')), h('option', { value: 'both' }, '🏫📹 ', t('In person or video call – the family chooses'))] : null);
+  return sel;
+}
+
+/** Admins: a parents' evening for the whole school. */
+function planEvening(m) {
+  const title = h('input', { maxlength: 120, value: t('Parents’ evening') });
+  const day = h('input', { type: 'date', min: new Date().toLocaleDateString('sv') });
+  const from = h('input', { type: 'time', value: '16:00' });
+  const to = h('input', { type: 'time', value: '19:00' });
+  const minutes = h('input', { type: 'number', min: 5, max: 60, value: 10, class: 'narrow-input' });
+  const gap = h('input', { type: 'number', min: 0, max: 30, value: 2, class: 'narrow-input' });
+  const mode = modeSelect(m);
+  const place = h('input', { maxlength: 200, placeholder: t('for example: each teacher’s classroom') });
+  const opens = h('input', { type: 'date', value: new Date().toLocaleDateString('sv') });
+  const closes = h('input', { type: 'date' });
+  const people = (m.staff || []).map((x) => {
+    const c = h('input', { type: 'checkbox', value: x.id, checked: x.classes.length > 0 });
+    return { c, el: h('label', { class: 'check' }, c, ' ', x.name, ' ', h('span', { class: 'small muted' }, x.classes.length ? x.classes.join(', ') : t('whole school'))) };
+  });
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Plan the evening'));
+  const close = modal('🌙 ' + t('Plan a parents’ evening'), [
+    h('p', null, t('Class teachers meet the families of their own classes. Staff without a class (for example the head teacher or a SENCo) can be booked by every family.')),
+    field(t('Title'), title), field(t('Day'), day), h('div', { class: 'row wrap' }, field(t('From'), from), field(t('Until'), to)),
+    h('div', { class: 'row wrap' }, field(t('Minutes each'), minutes), field(t('Break between meetings (minutes)'), gap)), field(t('How'), mode), field(t('Place (optional)'), place),
+    h('div', { class: 'row wrap' }, field(t('Booking opens'), opens), field(t('Booking closes (optional)'), closes)),
+    h('fieldset', { class: 'stack small-gap' }, h('legend', null, t('Who takes part')), people.map((p) => p.el)),
+    h('div', { class: 'row end' }, save)], { wide: true });
+  save.addEventListener('click', busy(save, async () => {
+    const staff = people.filter((p) => p.c.checked).map((p) => Number(p.c.value));
+    if (!day.value || !title.value.trim() || !staff.length) { toast(t('Please add a title, a day and at least one person.'), 'error'); return; }
+    const r = await post('/api/meetings/evenings', { title: title.value, day: day.value, from: from.value, to: to.value, minutes: Number(minutes.value), gap: Number(gap.value), mode: mode.value, place: place.value, opensOn: opens.value || null, closesOn: closes.value || null, staff });
+    close(); toast(t('{n} times offered. Families have been told.', { n: r.created })); go(`/meetings/evening/${r.id}`);
+  }));
+}
+
+/** Staff: one evening – every teacher (admins) or one's own schedule, printable, with moves and substitution. */
+export async function eveningPage(main, { id }) {
+  let d;
+  try { d = await get(`/api/meetings/evenings/${id}`); } catch { return go('/calendar'); }
+  const ev = d.evening;
+  const reloadHere = () => go(`/meetings/evening/${id}?t=${Date.now()}`);
+  main.append(h('div', { class: 'row between wrap' },
+    h('div', null, h('p', { class: 'eyebrow' }, '🌙 ', t('Parents’ evening')), h('h1', null, ev.title), h('p', null, dayText(ev.day), `, ${ev.from}–${ev.to} · ${MODE_ICON[ev.mode]} ${modeText(ev.mode)}`)),
+    h('div', { class: 'row wrap no-print' },
+      h('a', { class: 'btn ghost', href: '#/calendar' }, '← ', t('Calendar')),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => window.print() }, '🖨 ', t('Print')),
+      d.canManage ? h('button', { class: 'btn ghost danger-text', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this parents’ evening? Families who booked are told.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/meetings/evenings/${id}`); go('/calendar'); } } }, '🗑 ', t('Delete')) : null)));
+  if (d.canManage) {
+    const tiles = h('div', { class: 'stat-tiles' },
+      h('div', { class: 'stat-tile' }, h('span', { class: 'eyebrow' }, t('Booked')), h('strong', null, String(d.teachers.reduce((a, x) => a + x.booked, 0))), h('span', { class: 'small muted' }, t('of {n} times', { n: d.teachers.reduce((a, x) => a + x.total, 0) }))),
+      h('div', { class: 'stat-tile' }, h('span', { class: 'eyebrow' }, t('Teachers')), h('strong', null, String(d.teachers.length))));
+    main.append(tiles);
+  }
+  if (!d.teachers.length) { main.append(h('div', { class: 'empty' }, t('No times in this evening for you.'))); return; }
+  for (const tch of d.teachers) {
+    const freeOthers = (s) => tch.slots.filter((x) => x.free && x.id !== s.id);
+    const card = h('div', { class: 'card stack small-gap' }, h('div', { class: 'row between wrap' }, h('h2', null, tch.teacher, ' ', h('span', { class: 'pill' }, t('{n} of {t} booked', { n: tch.booked, t: tch.total }))),
+      d.canManage ? h('button', { class: 'btn ghost small no-print', type: 'button', onclick: () => substitute(tch) }, '🔁 ', t('Hand over to a colleague')) : null));
+    const table = h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, t('Time')), h('th', null, t('Pupil')), h('th', null, t('Family')), h('th', null, t('Notes')), h('th', { class: 'no-print' }, ''))),
+      h('tbody', null, tch.slots.map((s) => h('tr', null,
+        h('td', null, timeOf(s.start), s.bookedMode === 'video' ? ' 📹' : ''),
+        h('td', null, s.pupil || h('span', { class: 'muted' }, t('free'))),
+        h('td', null, s.bookedBy || ''),
+        h('td', null, s.lang ? h('span', { class: 'tag' }, s.lang.toUpperCase()) : '', s.note ? ' ' + s.note : ''),
+        h('td', { class: 'no-print' }, h('div', { class: 'row' },
+          s.call && s.call.canJoin ? h('a', { class: 'btn small primary', href: `#/meet/${s.id}` }, '📹') : null,
+          !s.free && s.canManage ? notesButton(s) : null,
+          !s.free && s.canManage && freeOthers(s).length ? h('button', { class: 'btn ghost small', type: 'button', onclick: () => moveBooking(s, freeOthers(s)) }, t('Move')) : null))))));
+    card.append(h('div', { class: 'table-wrap' }, table));
+    main.append(card);
+  }
+  function moveBooking(s, free) {
+    const sel = h('select', null, free.map((x) => h('option', { value: x.id }, timeOf(x.start))));
+    const ok = h('button', { class: 'btn primary', type: 'button' }, t('Move'));
+    const close = modal(t('Move this meeting'), [h('p', null, `${s.pupil} – ${timeOf(s.start)}`), field(t('New time'), sel), h('p', { class: 'small muted' }, t('The family is told.')), h('div', { class: 'row end' }, ok)]);
+    ok.addEventListener('click', busy(ok, async () => { await post(`/api/meetings/slots/${s.id}/move`, { to: Number(sel.value) }); close(); toast(t('Moved. The family has been told.')); reloadHere(); }));
+  }
+  function substitute(tch) {
+    const sel = h('select', null, d.staff.filter((x) => x.id !== tch.staffId).map((x) => h('option', { value: x.id }, x.name)));
+    const ok = h('button', { class: 'btn primary', type: 'button' }, t('Hand over'));
+    const close = modal(t('Hand over to a colleague'), [h('p', null, t('All of {name}’s times in this evening move to the colleague you choose. Families who booked are told.', { name: tch.teacher })), field(t('Colleague'), sel), h('div', { class: 'row end' }, ok)]);
+    ok.addEventListener('click', busy(ok, async () => {
+      try { await post(`/api/meetings/evenings/${id}/substitute`, { from: tch.staffId, to: Number(sel.value) }); close(); toast(t('Done. Families have been told.')); reloadHere(); }
+      catch (err) { toast(err.code === 'clash' ? t('That colleague already has times in this evening.') : errorText(err), 'error'); }
+    }));
+  }
 }
 
 // ---- Private calendar link ----------------------------------------------------------------

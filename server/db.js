@@ -473,6 +473,50 @@ CREATE TABLE IF NOT EXISTS meeting_slots (
   booked_at TEXT
 );
 CREATE INDEX IF NOT EXISTS meeting_slots_class ON meeting_slots(class_id, starts_at);
+-- 1.14.0: parents' evenings for the whole school (an admin sets the day, the times and who takes part),
+-- and a waiting list for teachers whose times are all taken.
+CREATE TABLE IF NOT EXISTS meeting_evenings (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  day TEXT NOT NULL,
+  from_hm TEXT NOT NULL,
+  to_hm TEXT NOT NULL,
+  minutes INTEGER NOT NULL DEFAULT 10,
+  gap INTEGER NOT NULL DEFAULT 0,
+  mode TEXT NOT NULL DEFAULT 'in_person',
+  place TEXT NOT NULL DEFAULT '',
+  opens_on TEXT,
+  closes_on TEXT,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+-- 1.15.0: a teacher's notes after a parent meeting: private notes (staff only) and an optional summary that is
+-- sent to the family. Kept for a year after the meeting, or until the child's data is deleted.
+CREATE TABLE IF NOT EXISTS meeting_notes (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  slot_id INTEGER,
+  staff_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  met_at TEXT NOT NULL,
+  private_text TEXT NOT NULL DEFAULT '',
+  shared_text TEXT NOT NULL DEFAULT '',
+  shared_at TEXT,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (slot_id)
+);
+CREATE TABLE IF NOT EXISTS meeting_waitlist (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  staff_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  parent_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  evening_id INTEGER REFERENCES meeting_evenings(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  told_at TEXT,
+  UNIQUE (staff_id, pupil_id)
+);
 CREATE TABLE IF NOT EXISTS calendar_feeds (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -712,6 +756,18 @@ CREATE TABLE IF NOT EXISTS app_news_tokens (
   last_used TEXT
 );
 
+-- Web Push (1.13.0): browsers and iPhone/iPad Home Screen apps that asked for notifications. Only the push
+-- service's address for that browser is kept; pushes are sent empty, so no content goes to the push service.
+CREATE TABLE IF NOT EXISTS push_subs (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_push TEXT,
+  pending INTEGER NOT NULL DEFAULT 0,
+  fails INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS outbox (
   id INTEGER PRIMARY KEY,
   school_id INTEGER REFERENCES schools(id) ON DELETE CASCADE,
@@ -737,6 +793,7 @@ export const STORES = [
   { item: 'practice_progress', fields: ['level', 'scores', 'badges'], why: 'practice_why', kept: 'kept_until_pack_expiry' },
   { item: 'pupil_sign_in', fields: ['picture_password (hashed)', 'pin (hashed)', 'home_code'], why: 'sign_in_why', kept: 'kept_with_pupil' },
   { item: 'app_news', fields: ['a random key for this phone (stored as a hash)', 'when it was made and last used'], why: 'app_news_why', kept: 'app_news_kept' },
+  { item: 'web_push', fields: ['the push address of this browser (from Apple, Google, Mozilla or Microsoft)', 'when the last notification was sent'], why: 'web_push_why', kept: 'web_push_kept' },
   { item: 'consent', fields: ['each parent’s answers', 'parent account or paper form', 'date', 'who recorded a paper form'], why: 'consent_why', kept: 'kept_with_pupil' },
   { item: 'reading_settings', fields: ['easier font', 'larger text', 'higher contrast', 'less movement', 'read aloud automatically'], why: 'reading_settings_why', kept: 'kept_with_account' },
   { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children', 'Friday summary choices'], why: 'parents_why', kept: 'kept_with_last_child' },
@@ -744,7 +801,7 @@ export const STORES = [
   { item: 'messages', fields: ['messages', 'announcements'], why: 'messages_why', kept: 'kept_message_retention' },
   { item: 'class_story', fields: ['class photos and videos', 'which children can be seen', 'hearts from families (count)'], why: 'class_story_why', kept: 'kept_message_retention' },
   { item: 'family_comments', fields: ['hearts on a child’s work', 'comments from the child’s family and classmates (1.9.0)', 'which teacher approved a comment'], why: 'family_comments_why', kept: 'kept_until_pack_expiry' },
-  { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings'], why: 'calendar_why', kept: 'calendar_kept' },
+  { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings (with the language and note a family chose)', 'waiting lists for parent meetings', 'the teacher’s notes after a meeting (private) and the summary sent to the family'], why: 'calendar_why', kept: 'calendar_kept' },
   { item: 'comment_bank', fields: ['saved feedback comments of each teacher'], why: 'comment_bank_why', kept: 'comment_bank_kept' },
   { item: 'seen_by', fields: ['which family has opened which news item'], why: 'seen_by_why', kept: 'kept_message_retention' },
   { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
@@ -762,6 +819,14 @@ function clean(params) {
 // Columns added after 0.1.0. On start, any that an existing database lacks are added,
 // so updating never needs manual SQL. Only ever append to this list.
 const ADDED_COLUMNS = [
+  // 1.14.0: parents' evenings – which evening, who may book (one class, any class of this teacher, the whole
+  // school), in person or by video, and what the family chose and wrote when booking.
+  ['meeting_slots', 'evening_id', 'INTEGER'],
+  ['meeting_slots', 'scope', "TEXT NOT NULL DEFAULT 'class'"],
+  ['meeting_slots', 'mode', "TEXT NOT NULL DEFAULT 'in_person'"],
+  ['meeting_slots', 'booked_mode', 'TEXT'],
+  ['meeting_slots', 'lang', 'TEXT'],
+  ['meeting_slots', 'note', 'TEXT'],
   ['schools', 'theme', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: school colours (JSON)
   ['schools', 'logo', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: logo version stamp
   ['schools', 'standards_off', "TEXT NOT NULL DEFAULT '[]'"], // 0.5.0: curriculum frameworks switched off

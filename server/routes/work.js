@@ -277,6 +277,25 @@ export function register(r, app) {
     return app.files.save(ctx, { buffer, purpose, name: ctx.query.name || '' });
   });
 
+  // ---- Captured on a phone (1.15.0) -------------------------------------------------
+  // The Android and iPhone apps can take photos and recordings with no connection and upload them later. They
+  // arrive as ordinary uploads that are not in a post yet; the person then chooses the child and adds them to the
+  // nest on the website. Only the person who uploaded them sees them; unused ones are deleted after 7 days.
+  r.get('/api/files/waiting', (ctx) => {
+    const u = requireUser(ctx, ['pupil', 'parent', 'admin', 'teacher', 'support', 'specialist']);
+    const rows = ctx.db.all(`SELECT id, purpose, mime, size, name, created_at FROM files f WHERE owner_id = ? AND purpose IN ('post_photo','post_audio','post_video')
+      AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-7 days') AND NOT EXISTS (SELECT 1 FROM post_files pf WHERE pf.file_id = f.id) AND name LIKE 'capture-%' ORDER BY created_at DESC LIMIT 100`, u.id);
+    return { files: rows.map((f) => ({ id: f.id, kind: f.purpose.slice(5), mime: f.mime, size: f.size, name: f.name, createdAt: f.created_at, url: `/files/${f.id}` })) };
+  });
+  r.del('/api/files/:id', (ctx) => {
+    const u = requireUser(ctx);
+    const f = ctx.db.get('SELECT * FROM files WHERE id = ? AND owner_id = ?', String(ctx.params.id), u.id);
+    if (!f || !f.purpose.startsWith('post_') || ctx.db.get('SELECT 1 AS x FROM post_files WHERE file_id = ?', f.id)) fail(404, 'not_found');
+    app.files.removePaths([f.path]);
+    ctx.db.run('DELETE FROM files WHERE id = ?', f.id);
+    return { ok: true };
+  });
+
   // ---- Posts -------------------------------------------------------------------
   r.post('/api/posts', async (ctx) => {
     const u = requireUser(ctx, ['pupil', 'parent', 'admin', 'teacher', 'support', 'specialist']);

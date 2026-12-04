@@ -51,4 +51,20 @@
     <string name="no_calendar_app">Auf diesem Handy wurde keine Kalender-App gefunden.</string>
     <string name="no_calendar_subscribe_app">Auf diesem Handy gibt es keine App, die einem Kalender-Link folgen kann. Installieren Sie ICSx⁵ (kostenlos) oder fügen Sie den Link in Google Kalender am Computer hinzu: Weitere Kalender → Per URL.</string>
     <string name="preparing_print">Das Journal wird zum Drucken vorbereitet…</string>
+    <string name="menu_capture">Jetzt aufnehmen, später hinzufügen</string>
+    <string name="capture_title">Jetzt aufnehmen, später hinzufügen</string>
+    <string name="capture_intro">Machen Sie Fotos oder Tonaufnahmen auch ohne Internet. Sie bleiben nur in dieser App und werden an die Schule geschickt, sobald Sie online sind. Wählen Sie dann auf der Website unter „Auf diesem Telefon aufgenommen“, für wen sie sind.</string>
+    <string name="capture_sign_in_first">Melden Sie sich einmal in dieser App bei Ihrer Schule an (mit Internet). Danach können Sie auch ohne Verbindung aufnehmen.</string>
+    <string name="capture_photo">Foto aufnehmen</string>
+    <string name="capture_record">Ton aufnehmen</string>
+    <string name="capture_stop">Stopp</string>
+    <string name="capture_waiting">Wartet auf das Senden: %1$d</string>
+    <string name="capture_send_now">Jetzt senden</string>
+    <string name="capture_status_waiting">Wird gesendet, wenn Sie online und angemeldet sind</string>
+    <string name="capture_err_voice">Nicht gesendet: Die Familie hat Sprachaufnahmen nicht erlaubt. Sie können es löschen.</string>
+    <string name="capture_err_other">Nicht gesendet (%1$s). Sie können es löschen.</string>
+    <string name="capture_delete">Löschen</string>
+    <string name="capture_after">Nichts wird in den Fotos oder Sicherungen des Telefons gespeichert. Nach dem Senden wird es von diesem Telefon gelöscht.</string>
+    <string name="capture_sent">%1$d an die Schule gesendet. Wählen Sie auf der Website, für wen.</string>
+    <string name="capture_not_sent">Noch nicht gesendet: Prüfen Sie die Internetverbindung und ob Sie angemeldet sind.</string>
 </resources>

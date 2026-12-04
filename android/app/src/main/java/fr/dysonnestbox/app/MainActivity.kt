@@ -49,6 +49,19 @@ class MainActivity : ComponentActivity() {
     /** A school waiting for "Is this your school?" – and the page to open once confirmed. */
     var confirm by mutableStateOf<Pair<School, String>?>(null)
     var showAbout by mutableStateOf(false)
+    // "Capture now, add later" (1.3.0, see Capture.kt)
+    val captures by lazy { CaptureStore(this) }
+    var showCapture by mutableStateOf(false)
+    var captureList by mutableStateOf<List<Captured>>(emptyList())
+    var recording by mutableStateOf(false)
+    private val recorder by lazy { VoiceRecorder(this) }
+    private var pendingPhoto: java.io.File? = null
+    private val photoLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val f = pendingPhoto; pendingPhoto = null
+        val origin = currentOrigin(); val user = origin?.let { captures.userFor(it) }
+        if (ok && f != null && f.length() > 0 && origin != null && user != null) captures.add(origin, user, "photo", f) else f?.delete()
+        refreshCaptures(); uploadCaptures()
+    }
     var schools by mutableStateOf<List<School>>(emptyList())
     /** A video playing full screen (handed over by the page), shown above everything else. */
     var fullscreenView by mutableStateOf<View?>(null)
@@ -122,6 +135,56 @@ class MainActivity : ComponentActivity() {
 
     fun flushOutbox() {
         web?.webView?.evaluateJavascript("window.nestboxFlushOutbox && window.nestboxFlushOutbox()", null)
+        uploadCaptures()
+    }
+
+    // ---- Capture now, add later (1.3.0) ------------------------------------------------------------------
+    fun refreshCaptures() { captureList = captures.all() }
+    fun openCapture() { refreshCaptures(); showCapture = true }
+    fun closeCapture() { if (recording) stopCaptureRecording(); showCapture = false }
+
+    fun takeCapturePhoto() {
+        val origin = currentOrigin() ?: return
+        if (captures.userFor(origin) == null) return
+        val go = {
+            val f = captures.newFile("jpg")
+            pendingPhoto = f
+            runCatching { photoLauncher.launch(androidx.core.content.FileProvider.getUriForFile(this, "${packageName}.files", f)) }
+                .onFailure { pendingPhoto = null; f.delete() }
+        }
+        // The app declares the camera permission, so Android asks for it before another app may take the photo.
+        if (granted(Manifest.permission.CAMERA)) go()
+        else askPermissions(arrayOf(Manifest.permission.CAMERA)) { g -> if (g[Manifest.permission.CAMERA] == true) go() else toast(R.string.camera_denied) }
+    }
+
+    fun startCaptureRecording() {
+        val go = {
+            runCatching { recorder.start(captures.newFile("m4a")); recording = true }.onFailure { toast(R.string.mic_denied) }
+        }
+        if (granted(Manifest.permission.RECORD_AUDIO)) go()
+        else askPermissions(arrayOf(Manifest.permission.RECORD_AUDIO)) { g -> if (g[Manifest.permission.RECORD_AUDIO] == true) go() else toast(R.string.mic_denied) }
+    }
+
+    fun stopCaptureRecording() {
+        recording = false
+        val f = recorder.stop() ?: return
+        val origin = currentOrigin(); val user = origin?.let { captures.userFor(it) }
+        if (origin != null && user != null) captures.add(origin, user, "audio", f) else f.delete()
+        refreshCaptures(); uploadCaptures()
+    }
+
+    fun deleteCapture(c: Captured) { captures.remove(c); refreshCaptures() }
+
+    /** Sends what was captured, when online and the same person is signed in; the website then shows it. */
+    fun uploadCaptures(manual: Boolean = false) {
+        val origin = currentOrigin() ?: return
+        if (captures.forOrigin(origin).isEmpty()) return
+        lifecycleScope.launch {
+            val n = CaptureUpload.run(captures, origin)
+            refreshCaptures()
+            if (n > 0) web?.webView?.evaluateJavascript("window.nestboxCaptured && window.nestboxCaptured($n)", null)
+            if (manual) toast(if (n > 0) getString(R.string.capture_sent, n) else getString(R.string.capture_not_sent))
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -159,7 +222,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         networkCallback?.let { cb -> runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } }
-        if (isFinishing && managed.sharedTablet) CookieManager.getInstance().removeAllCookies(null)
+        if (recording) runCatching { recorder.stop() }
+        if (isFinishing && managed.sharedTablet) {
+            CookieManager.getInstance().removeAllCookies(null)
+            store.all().forEach { captures.setUser(it.origin, null) } // nobody stays signed in; captures wait for their owner
+        }
         web?.destroy()
         printView?.destroy(); printView = null
         super.onDestroy()
@@ -345,9 +412,9 @@ class MainActivity : ComponentActivity() {
         web?.webView?.evaluateJavascript("window.__nestboxSpeechDone && window.__nestboxSpeechDone($id, $error)", null)
     }
 
-    private fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+    internal fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
 
-    private fun askPermissions(perms: Array<String>, then: (Map<String, Boolean>) -> Unit) {
+    internal fun askPermissions(perms: Array<String>, then: (Map<String, Boolean>) -> Unit) {
         permissionCallback = then
         permissionLauncher.launch(perms)
     }

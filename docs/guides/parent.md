@@ -68,6 +68,10 @@ If your child has two parents with parental authority, each of you answers. If y
 
 - Open an event to **reply** (yes, no or maybe, and how many people) or to **offer help** where helpers are wanted. You get a reminder the day before, and a message if it is cancelled.
 - **🤝 Parent meetings:** when the teacher offers meeting times, they appear at the top of the calendar. Tap **Book** on a free time (if you have two children in the class, choose which child it is about). You can cancel and choose another time. Other families cannot see which time you booked.
+- **🌙 Parents' evenings (1.14.0):** when the school plans a parents' evening, it appears at the top with the day and when booking opens. **✨ Book all my child's teachers** finds the shortest run of free times for you. You can say which language you would like to speak and what you would like to talk about (only the teacher sees it). If a teacher's times are all taken, **Join the waiting list** – you are told when a time becomes free.
+- **📹 Video meetings:** if the school offers video, you can choose it when booking. A few minutes before the time, open the Calendar and tap **Join the video call** (on a phone, tablet or computer – nothing to install). The call goes straight between you and the teacher, is not recorded, and ends at the booked time.
+- **📝 Summaries:** meetings are not recorded. The teacher may send you a short summary afterwards (what you agreed, what happens next); you find it under **📝 Summaries from your meetings** in the Calendar.
+- **📷 Capture now, add later (Android and iPhone apps):** take a photo or record something your child made, even without internet. It is sent when you are online, then choose your child under **📥 Captured on this phone** and add it to their nest.
 - **📲 Add to my phone's calendar** makes a private link for Google Calendar, Apple Calendar or Outlook, which then shows school events and your meetings by itself. Keep it private; you can stop it at any time. Each event also has **Add to my calendar**.
 
 ## Signing in at home with your child

@@ -2,6 +2,64 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.15.0] – 2026-12-04
+
+### Added – meeting notes instead of recordings
+- Meetings are **never recorded** (recording a private conversation needs both people's consent, and children's details are often discussed). Instead, the teacher has **📝 Notes** on every booked meeting – during the video call, on the finish screen, in their schedule and in the parents' evening overview:
+  - **My notes** – only staff who teach the child see them.
+  - **Summary for the family** (optional) – sent by notification and e-mail when the teacher ticks *Send the summary to the family now*; families find it under *Calendar → 📝 Summaries from your meetings*.
+- Notes are deleted 365 days after the meeting.
+- Reminder of the time limits already in place: video calls open 5 minutes before, a clock warns 2 minutes before the end, the call ends at the booked end time, and booking closes on the evening's closing date.
+
+### Added – capture now, add later (Android app 1.3.0, iPhone app)
+- **📷 Capture now, add later** in the Android and iPhone apps: take a photo or record sound (up to 5 minutes) with no connection, for example on a school trip. It stays inside the app (not in the phone's photos, not in backups) and is sent to the school as soon as the phone is online and the same person is signed in – never to someone else's account. It is then deleted from the phone.
+- The website shows **📥 Captured on this phone** (`#/captured`): choose who each photo or recording is for, add a few words and add it to their nest (staff: consent is checked as usual; families: to their own child). Anything not added within 7 days is deleted.
+- New endpoints: `GET /api/files/waiting`, `DELETE /api/files/:id` (own unattached uploads only).
+- No names, journals or pupil lists are stored on the phone.
+- Server note: after updating, families with Android app 1.2.0 are told a newer app exists. Publish app 1.3.0 at the same time, or set `ANDROID_APP_LATEST_CODE=5` until it is out.
+
+## [1.14.0] – 2026-12-04
+
+### Added – parents' evenings and video meetings
+- **🌙 Parents' evenings** (admins, *Calendar → Plan a parents' evening*): the day, the hours, minutes per meeting, a break for walking between rooms, in person / video / the family chooses, when booking opens and closes, and who takes part. Class teachers meet the families of their own classes; staff without a class (head teacher, SENCo…) can be booked by every family. Families are told.
+- **✨ Book all my child's teachers:** Nestbox finds the shortest run of free times with the break between them.
+- **Language and notes when booking:** families can say which language they would like to speak (EN/FR/DE/LB/PT/IT) and what they would like to talk about – only the teacher sees it.
+- **⏳ Waiting lists:** when a teacher's times are all taken; the first family is told when a time becomes free.
+- **📋 Overview and schedules:** every teacher's bookings with languages and notes, **Move** a booking, **🔁 Hand over to a colleague** (substitution, families told), **🖨 Print**. Teachers see their own schedule.
+- **📹 Video meetings in the browser and the apps** (WebRTC, nothing to install): straight between the two devices, end-to-end encrypted, never recorded; the school's server only passes on set-up messages, in memory. Opens 5 minutes before, a clock shows the time left, ends at the booked end time. Mute, camera off, sound only. Day-before reminders and calendar links point to the call.
+- **Your own STUN/TURN server:** `deploy/setup-turn.sh` installs coturn on the same server and prints `MEETING_STUN`, `MEETING_TURN` and `MEETING_TURN_SECRET` (short-lived credentials per call). No outside service is used; without it the video option stays hidden.
+
+### Added – Dyson-Mills Data
+- **📊 Dyson-Mills Data** (from ndovu.org.uk/data, version 2.4) is now a practice app: bar, line and pie charts, tally charts, pictograms and branching databases, in EN/FR/DE/LB. Work is saved to the pupil's account, **📥 Add to my nest** turns a chart, pictogram or tree into work for the teacher to approve, and the mark book shows branching-database questions and levels and pictures added. Teachers also have it in **Toolkit → 📊 Data tools** for the board.
+- Practice apps may ask for more room for progress (`maxStateKb`, up to 512 KB).
+
+### Changed – working offline
+- Practice progress that cannot be saved (no connection) is kept on the device and sent the next time the same pupil opens the app online (never given to another child).
+- Large saves no longer use `keepalive` (browsers limit it to 64 KB).
+- Documented what works offline in the Android app, the iPhone app and the Home Screen web app, with a recommendation (native offline photo and recording capture next; no copies of journals on phones). See `docs/developers/ios-app.md`.
+- `.idea/` (Android Studio settings) is no longer kept in the repository.
+
+## [1.13.0] – 2026-12-04
+
+Ideas for the maths tools come from **[MathsBot](https://mathsbot.com/manipulativeMenu) by Jonathan Hall** and the **[White Rose Maths](https://whiteroseeducation.com)** digital tools and 1-Minute Maths. No code or content was copied; see [credits](docs/credits.md).
+
+### Added
+- **🥝 Number Nest** – maths you can touch, as a practice app for pupils and a set of tools for the board (*Class → 🎮 Practice → Open on the board*; ⛶ full screen and A+ for larger):
+  - **Place value** – base-ten blocks (proportional units, rods, flats and cubes) or place value counters with up to two decimal places; tap a piece to exchange it for ten smaller ones, group ten into one; the number in digits and in words; *Make a number* challenges.
+  - **Ten frames** (one or two, red and yellow counters, "3 more to make 10") and a **bead string** (rekenrek, two rows of ten).
+  - **Number line** with any start, end and step, jumps drawn as arcs with their size, and numbers that can be hidden (empty number line).
+  - **Bar model** – part–whole and comparison, drawn to scale, with "?" for the unknown.
+  - **Fraction wall** (halves to twelfths) with fraction, decimal or percent labels; **hundred square** with multiples, hidden numbers and 0–99; **number rods** in the usual colours; **euro coins and notes** with *Make this amount* and "fewest coins"; a **clock** with a draggable minute hand and 12/24-hour time.
+  - **One-minute challenges** – 22 sets: how many (dice and ten frames), bonds to 10, 20 and 100, adding and subtracting within 10 and 20, doubles and halves, each times table, mixed tables and division facts. On-screen keypad, a **💡 hint** that shows the calculation as a ten frame or an array, the facts to look at again, and a personal best (no leaderboards).
+  - The **mark book** shows number-fact sets secure, accuracy over 7 days and best score; *Practice* also shows facts to work on and minutes.
+  - Numbers in words in all six languages (French 70–99 and Luxembourgish to be checked by native speakers).
+- **🔔 Web Push** – notifications in browsers on computers and Android, and on **iPhone and iPad** when Dyson Nestbox is on the Home Screen (iOS 16.4+): *Settings → Notifications in this browser*. The push is sent **empty**; the device asks the school's server what to show (a count and the school's name). Never for pupils, held during staff quiet hours, at most one every 5 minutes, turned off at sign-out. On an iPhone in Safari, Settings explains how to add it to the Home Screen first. No library: VAPID signing in Node's own crypto, the key derived from `SECRET_KEY`. `WEB_PUSH=false` turns it off.
+- **📱 iPhone and iPad app** (`ios/`, version 1.0.0) – Swift and SwiftUI, built on GitHub's Macs with no Mac of our own (`.github/workflows/ios.yml`, XcodeGen). QR set-up, several schools, the school's colours, notifications without a push service, add to calendar, printing, downloads with the share sheet, camera and microphone for the journal. It offers the same `window.NestboxApp` functions as the Android app, plus `platform()`. See [the iPhone app docs](docs/developers/ios-app.md). Not yet compiled or tested.
+- **Open on the board** for teachers next to each practice app.
+
+### Changed
+- The device check and the notification text know about the iPhone app.
+
 ## [1.12.0] – 2026-12-03
 
 Design and accessibility ideas in this version come from **[Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev** – thank you! They are written again in Dyson Nestbox's own code; see [credits](docs/credits.md).

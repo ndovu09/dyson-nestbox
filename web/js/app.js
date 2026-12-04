@@ -29,6 +29,8 @@ import * as android from './views/android.js';
 import * as letter from './views/letter.js';
 import * as toolkit from './views/toolkit.js';
 import * as calendar from './views/calendar.js';
+import * as meet from './views/meet.js';
+import { capturedPage, capturedBanner, refreshCaptured } from './views/captured.js';
 import * as health from './views/health.js';
 import * as devicecheck from './views/devicecheck.js';
 import { applyAccess, startBreakReminder, stopBreakReminder } from './access.js';
@@ -110,6 +112,9 @@ route('/packs', byRole({ parent: parent.packs }));
 route('/toolkit', byRole({ staff: toolkit.toolkitPage }));
 route('/calendar', byRole({ staff: calendar.calendarPage, parent: calendar.calendarPage }));
 route('/calendar/:id', byRole({ staff: calendar.eventPage, parent: calendar.eventPage }));
+route('/meetings/evening/:id', byRole({ staff: calendar.eveningPage })); // 1.14.0: parents' evenings
+route('/meet/:id', byRole({ staff: meet.meetPage, parent: meet.meetPage })); // 1.14.0: video meetings
+route('/captured', byRole({ staff: capturedPage, parent: capturedPage, pupil: capturedPage })); // 1.15.0: captured in the app
 route('/consent/:id', byRole({ parent: consent.parentChoices }));
 // Admin
 route('/admin', byRole({ admin: admin.overview }));
@@ -237,7 +242,7 @@ function frame() {
       h('div', { class: 'top-right' }, viewSwitch(), langSel, menuBtn), nav);
   }
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
-  const banners = [demoBanner(), state.me?.switchView?.to === 'staff' ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
+  const banners = [demoBanner(), state.me?.switchView?.to === 'staff' ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me ? capturedBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
   const help = helpUrl(r);
   const version = state.me?.version || state.publicInfo?.version;
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;
@@ -271,7 +276,13 @@ setRenderer(async (handler, params) => {
   if (state.me?.user?.role === 'pupil') startBreakReminder(state.me.school?.breakMinutes || 0); else stopBreakReminder();
   const main = frame();
   // Someone new signed in: show and send the work they saved on this device while offline.
-  if ((state.me?.user?.id || null) !== outboxUser) { outboxUser = state.me?.user?.id || null; if (outboxUser) refreshOutbox().then(() => flushOutbox()).catch(() => {}); }
+  if ((state.me?.user?.id || null) !== outboxUser) {
+    outboxUser = state.me?.user?.id || null;
+    if (outboxUser) refreshOutbox().then(() => flushOutbox()).catch(() => {});
+    // 1.15.0: the phone app keeps photos captured offline for the person signed in now, and shows what arrived.
+    try { if (window.NestboxApp?.setUser) window.NestboxApp.setUser(outboxUser && !state.me?.demo ? String(outboxUser) : ''); } catch {}
+    if (outboxUser) refreshCaptured().catch(() => {});
+  }
   if (!handler) { main.append(h('div', { class: 'empty' }, t('Page not found.'), ' ', h('a', { href: '#/' }, t('Home')))); return; }
   // Parents answer the school's questions first (1.2.0); settings, help and the privacy page stay open.
   const todo = state.me?.user?.role === 'parent' ? state.me.consentNeeded || [] : [];

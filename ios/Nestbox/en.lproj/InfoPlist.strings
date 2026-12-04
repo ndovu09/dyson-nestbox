@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Used to scan your school's QR code and to take photos and videos for your learning journal.";
+"NSMicrophoneUsageDescription" = "Used to record voice notes and videos for your learning journal.";
+"NSCalendarsUsageDescription" = "Used to add school events to your calendar.";
+"NSPhotoLibraryAddUsageDescription" = "Lets you save photos from the school to your library.";

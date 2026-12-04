@@ -339,14 +339,18 @@ export function sweep(app, db = app.db) {
     const ev = db.run('DELETE FROM events WHERE school_id = ? AND COALESCE(ends_at, starts_at) <= ?', s.id, addDays(t, -60));
     count(s.id, 'calendar events', Number(ev.changes));
     db.run('DELETE FROM meeting_slots WHERE school_id = ? AND starts_at <= ?', s.id, addDays(t, -30));
+    db.run('DELETE FROM meeting_evenings WHERE school_id = ? AND day <= ?', s.id, addDays(t, -30)); // 1.14.0
+    db.run('DELETE FROM meeting_waitlist WHERE school_id = ? AND created_at <= ?', s.id, addDays(t, -60));
+    db.run('DELETE FROM meeting_notes WHERE school_id = ? AND met_at <= ?', s.id, addDays(t, -365)); // 1.15.0
     // 1.9.0: problem reports – 90 days after they are closed, at most one year
     db.run("DELETE FROM problem_reports WHERE school_id = ? AND ((status = 'closed' AND closed_at <= ?) OR created_at <= ?)", s.id, addDays(t, -90), addDays(t, -365));
   }
   // Calendar links nobody has used for 180 days
   db.run('DELETE FROM calendar_feeds WHERE COALESCE(last_used, created_at) <= ?', addDays(t, -180));
-  // Orphaned files (for example a draft upload that was never posted) after 2 days.
+  // Orphaned files (for example a draft upload that was never posted) after 2 days; photos and recordings
+  // captured in the phone apps (named capture-…) wait 7 days for their owner to add them to a nest (1.15.0).
   const orphans = db.all(`SELECT id, path, school_id FROM files f WHERE created_at <= ? AND purpose LIKE 'post_%'
-      AND NOT EXISTS (SELECT 1 FROM post_files pf WHERE pf.file_id = f.id)`, addDays(t, -2));
+      AND NOT EXISTS (SELECT 1 FROM post_files pf WHERE pf.file_id = f.id) AND (name NOT LIKE 'capture-%' OR created_at <= ?)`, addDays(t, -2), addDays(t, -7));
   if (orphans.length) {
     app.files.removePaths(orphans.map((o) => o.path));
     for (const o of orphans) db.run('DELETE FROM files WHERE id = ?', o.id);
@@ -374,6 +378,7 @@ export function sweep(app, db = app.db) {
   db.run('DELETE FROM outbox WHERE sent_at IS NOT NULL AND sent_at <= ?', addDays(t, -30));
   // Phone-notification keys not used for 90 days (the phone was lost, reset or the app removed).
   db.run('DELETE FROM app_news_tokens WHERE COALESCE(last_used, created_at) <= ?', addDays(t, -90));
+  db.run("DELETE FROM push_subs WHERE user_id IN (SELECT id FROM users WHERE status NOT IN ('active','leaving'))"); // 1.13.0
   db.run('DELETE FROM audit WHERE created_at <= ?', addDays(t, -365));
   db.run('DELETE FROM deletion_log WHERE created_at <= ?', addDays(t, -730));
   // Emails written to the outbox folder (when no SMTP server is set) after 14 days.

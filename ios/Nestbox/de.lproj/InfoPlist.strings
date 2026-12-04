@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Zum Scannen des QR-Codes der Schule und für Fotos und Videos im Lerntagebuch.";
+"NSMicrophoneUsageDescription" = "Zum Aufnehmen von Sprachnachrichten und Videos für das Lerntagebuch.";
+"NSCalendarsUsageDescription" = "Zum Eintragen von Schulterminen in Ihren Kalender.";
+"NSPhotoLibraryAddUsageDescription" = "Damit Sie Fotos der Schule in Ihrer Mediathek sichern können.";

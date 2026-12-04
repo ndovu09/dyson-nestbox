@@ -13,8 +13,8 @@ android {
         applicationId = "fr.dysonnestbox.app"
         minSdk = 26          // Android 8.0 – most school and family tablets still in use
         targetSdk = 36          // Android 16: required by Google Play for new apps from 31 August 2026
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.3.0"
         // The in-app test (src/androidTest, android/test-in-emulator.sh). Not part of the built app.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The server the app connects to until the user picks another one.

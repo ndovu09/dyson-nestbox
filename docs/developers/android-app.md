@@ -145,6 +145,10 @@ Work the school refuses (for example, parents have not agreed yet) is **kept wit
 
 The page has to be open to send: Android does not let a web page upload while the app is closed. In practice the work goes the next time anyone opens the app with a connection.
 
+## Capture now, add later (app 1.3.0, website 1.15.0)
+
+**Menu → 📷 Capture now, add later** (also on the offline screen) takes photos (`TakePicture` into a `FileProvider` path) and records sound (`MediaRecorder`, AAC, up to 5 minutes) with no connection. Files stay in `filesDir/capture` (not the gallery, excluded from backups), tagged with the school and the signed-in user id the website gave through `NestboxApp.setUser(id)`. They are uploaded with the WebView's cookies when the network returns, only if `/api/me` is still the same user, and then deleted from the phone; the website lists them under **📥 Captured on this phone** to add to a nest. See `docs/developers/ios-app.md` for the full design, which the iPhone app shares.
+
 ## Full-screen video (1.4.0)
 
 The video's full-screen button hands the video to the app (`onShowCustomView`), which shows it over everything and hides the system bars. Back, or the video's own button, returns to the page.

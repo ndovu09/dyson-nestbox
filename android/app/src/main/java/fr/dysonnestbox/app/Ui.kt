@@ -73,12 +73,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import coil.compose.AsyncImage
 
-private val Cream = Color(0xFFFFF4DE)
-private val Wood = Color(0xFF7E4828)
-private val WoodDark = Color(0xFF5C3219)
-private val Ink = Color(0xFF3B2414)
+internal val Cream = Color(0xFFFFF4DE)
+internal val Wood = Color(0xFF7E4828)
+internal val WoodDark = Color(0xFF5C3219)
+internal val Ink = Color(0xFF3B2414)
 
-private fun hex(s: String?, fallback: Color): Color =
+internal fun hex(s: String?, fallback: Color): Color =
     s?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: fallback
 
 @Composable
@@ -92,6 +92,7 @@ fun NestboxRoot(a: MainActivity) {
                 Screen.Schools -> SchoolsScreen(a)
                 Screen.Web -> WebScreen(a)
             }
+            if (a.showCapture) CaptureScreen(a)
             a.fullscreenView?.let { v -> Fullscreen(a, v) }
             a.confirm?.let { (school, target) -> ConfirmDialog(a, school, target) }
             if (a.showAbout) AboutDialog(a)
@@ -244,6 +245,7 @@ fun WebScreen(a: MainActivity) {
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.menu), tint = Color.White) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text("📷 " + stringResource(R.string.menu_capture)) }, onClick = { menu = false; a.openCapture() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_scan)) }, onClick = { menu = false; a.startQrScan() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_reload)) }, onClick = { menu = false; a.reload() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_browser)) }, onClick = {
@@ -274,6 +276,8 @@ private fun Offline(a: MainActivity, school: School) {
         Text(stringResource(R.string.offline_title, school.name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = Ink)
         Text(stringResource(R.string.offline_text), textAlign = TextAlign.Center, color = Ink)
         Button(onClick = { a.reload() }, colors = ButtonDefaults.buttonColors(containerColor = Wood)) { Text(stringResource(R.string.retry)) }
+        // 1.3.0: no connection is no reason to miss the moment – photos and recordings are sent later.
+        OutlinedButton(onClick = { a.openCapture() }) { Text("📷 " + stringResource(R.string.menu_capture)) }
         if (!a.managed.lockServer) TextButton(onClick = { a.showSchools() }) { Text(stringResource(R.string.menu_schools)) }
     }
 }

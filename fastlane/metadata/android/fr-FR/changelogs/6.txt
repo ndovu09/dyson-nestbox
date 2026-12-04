@@ -1,0 +1,1 @@
+Capturer maintenant, ajouter plus tard : prenez des photos et enregistrez du son même sans internet (menu → Capturer maintenant). Elles restent dans l’app et sont envoyées à l’école dès que vous êtes en ligne ; choisissez ensuite pour qui dans Nestbox.

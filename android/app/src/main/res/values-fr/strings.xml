@@ -51,4 +51,20 @@
     <string name="no_calendar_app">Aucune application de calendrier n’a été trouvée sur ce téléphone.</string>
     <string name="no_calendar_subscribe_app">Ce téléphone n’a pas d’application capable de suivre un lien de calendrier. Installez ICSx⁵ (gratuit), ou ajoutez le lien dans Google Agenda sur un ordinateur : Autres agendas → À partir de l’URL.</string>
     <string name="preparing_print">Préparation du journal pour l’impression…</string>
+    <string name="menu_capture">Capturer maintenant, ajouter plus tard</string>
+    <string name="capture_title">Capturer maintenant, ajouter plus tard</string>
+    <string name="capture_intro">Prenez des photos ou enregistrez du son même sans internet. Elles restent seulement dans cette app et sont envoyées à l’école dès que vous êtes en ligne. Choisissez ensuite pour qui sur le site, sous « Capturé sur ce téléphone ».</string>
+    <string name="capture_sign_in_first">Connectez-vous une fois à votre école dans cette app (avec internet). Ensuite, vous pourrez capturer sans connexion.</string>
+    <string name="capture_photo">Prendre une photo</string>
+    <string name="capture_record">Enregistrer</string>
+    <string name="capture_stop">Arrêter</string>
+    <string name="capture_waiting">En attente d’envoi : %1$d</string>
+    <string name="capture_send_now">Envoyer maintenant</string>
+    <string name="capture_status_waiting">Envoyé quand vous êtes en ligne et connecté</string>
+    <string name="capture_err_voice">Non envoyé : la famille n’a pas accepté les enregistrements de la voix. Vous pouvez le supprimer.</string>
+    <string name="capture_err_other">Non envoyé (%1$s). Vous pouvez le supprimer.</string>
+    <string name="capture_delete">Supprimer</string>
+    <string name="capture_after">Rien n’est gardé dans les photos ni les sauvegardes du téléphone. Une fois envoyé, c’est effacé de ce téléphone.</string>
+    <string name="capture_sent">%1$d envoyé(s) à l’école. Choisissez pour qui sur le site.</string>
+    <string name="capture_not_sent">Pas encore envoyé : vérifiez la connexion internet et que vous êtes connecté.</string>
 </resources>

@@ -51,4 +51,20 @@
     <string name="no_calendar_app">Op dësem Handy gouf keng Kalenner-App fonnt.</string>
     <string name="no_calendar_subscribe_app">Op dësem Handy gëtt et keng App, déi engem Kalenner-Link nogoe kann. Installéiert ICSx⁵ (gratis), oder setzt de Link a Google Kalenner um Computer derbäi: Aner Kalenneren → Iwwer URL.</string>
     <string name="preparing_print">De Journal gëtt fir den Drock virbereet…</string>
+    <string name="menu_capture">Elo ophuelen, méi spéit derbäisetzen</string>
+    <string name="capture_title">Elo ophuelen, méi spéit derbäisetzen</string>
+    <string name="capture_intro">Maacht Fotoen oder Tounopnamen och ouni Internet. Si bleiwen nëmmen an dëser App a ginn un d’Schoul geschéckt, soubal Dir online sidd. Wielt dann op der Websäit ënner „Op dësem Telefon opgeholl“, fir wien se sinn.</string>
+    <string name="capture_sign_in_first">Mellt Iech eemol an dëser App bei Ärer Schoul un (mat Internet). Duerno kënnt Dir och ouni Verbindung ophuelen.</string>
+    <string name="capture_photo">Foto maachen</string>
+    <string name="capture_record">Toun ophuelen</string>
+    <string name="capture_stop">Stopp</string>
+    <string name="capture_waiting">Waart op d’Schécken: %1$d</string>
+    <string name="capture_send_now">Elo schécken</string>
+    <string name="capture_status_waiting">Gëtt geschéckt, wann Dir online an ugemellt sidd</string>
+    <string name="capture_err_voice">Net geschéckt: D’Famill huet Stëmmopnamen net erlaabt. Dir kënnt et läschen.</string>
+    <string name="capture_err_other">Net geschéckt (%1$s). Dir kënnt et läschen.</string>
+    <string name="capture_delete">Läschen</string>
+    <string name="capture_after">Näischt gëtt an de Fotoen oder de Backups vum Telefon gespäichert. Nom Schécken gëtt et vun dësem Telefon geläscht.</string>
+    <string name="capture_sent">%1$d un d’Schoul geschéckt. Wielt op der Websäit, fir wien.</string>
+    <string name="capture_not_sent">Nach net geschéckt: Kuckt d’Internetverbindung no an ob Dir ugemellt sidd.</string>
 </resources>

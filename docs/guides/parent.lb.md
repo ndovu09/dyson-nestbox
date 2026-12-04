@@ -70,6 +70,9 @@ Huet Äert Kand zwee Elteren mat elterlecher Autoritéit, äntwert all eenzelt. 
 
 - Maacht en Event op, fir ze **äntweren** (jo, nee oder vläicht, a wéi vill Leit) oder **Hëllef unzebidden**, wann Hëllef gesicht gëtt. Dir kritt den Dag virdrun eng Erënnerung, an e Message, wann en ofgesot gëtt.
 - **🤝 Elteregespréicher:** Wann d’Léierpersoun Rendez-vousen ubitt, stinn se uewen am Kalenner. Tippt bei engem fräien Termin op **Reservéieren** (wann Dir zwee Kanner an der Klass hutt, wielt, ëm wéi eent et geet). Dir kënnt ofsoen an en aneren Termin wielen. Aner Famillen gesinn net, wéi en Termin Dir reservéiert hutt.
+- **📹 Videogespréicher:** Wann d’Schoul Video ubitt, kënnt Dir et beim Buche wielen. E puer Minutten virdrun, maacht de Kalenner op an tippt op **Beim Videogespréich matmaachen** (Telefon, Tablet oder Computer – näischt ze installéieren). D’Gespréich leeft direkt tëscht Iech an der Léierpersoun, gëtt net opgeholl an hält zur gebuchter Zäit op.
+- **📝 Resuméen:** Gespréicher ginn net opgeholl. D’Léierpersoun kann Iech duerno e kuerze Resumé schécken (wat ofgemaach gouf, wéi et weidergeet); Dir fannt en am Kalenner ënner **📝 Resuméen vun Äre Gespréicher**.
+- **📷 Elo ophuelen, méi spéit derbäisetzen (Android- an iPhone-App):** Maacht eng Foto oder eng Opnam vun deem, wat Äert Kand gemaach huet, och ouni Internet. Et gëtt geschéckt, soubal Dir online sidd; wielt dann ënner **📥 Op dësem Telefon opgeholl** Äert Kand a setzt et an säi Nascht.
 - **📲 An de Kalenner vu mengem Handy** mécht e private Link fir Google Kalenner, Apple Kalenner oder Outlook, déi dann d’Schoulevenementer an Är Gespréicher vu selwer weisen. Haalt e privat; Dir kënnt en ëmmer ausschalten. All Event huet och **A mäi Kalenner**.
 
 ## Doheem mat Ärem Kand umellen

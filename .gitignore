@@ -5,3 +5,6 @@ node_modules/
 *.sqlite-*
 *.eml
 .DS_Store
+# Android Studio / IntelliJ settings (1.14.0: keep them out of the repository)
+.idea/
+*.iml

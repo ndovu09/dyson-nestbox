@@ -46,6 +46,8 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 |---|---|---|
 | POST | `/api/files?purpose=…&name=…` | Raw body upload. Purposes: `post_photo`, `post_drawing`, `post_audio`, `post_video`, `post_file`, `feedback_audio`, `instruction_audio`, `instruction_image`, `library_video`, `quiz_voice`, `spelling_audio`, `annotation_image`, `reading_audio`, `story_photo`, `story_video` (allowed set depends on role) |
 | GET | `/files/:id` | Anyone allowed to see it; supports `Range` |
+| GET | `/api/files/waiting` | Own unattached uploads named `capture-*` from the last 7 days (photos and recordings from the apps' *Capture now, add later*) → `{ files: [{ id, kind, mime, size, name, createdAt, url }] }` (1.15.0) |
+| DELETE | `/api/files/:id` | Own unattached post upload (1.15.0) |
 | GET/POST | `/api/posts` | List (`classId`, `pupilId`, `status`) / create `{ kind, body, fileIds, assignmentId?, pupilId?, reflection? }` (`reflection` 0–2, pupils only). Posts include `reflection`, `ican`, `hearts`, `hearted`, `comments` (1.8.0) |
 | POST | `/api/posts/:id/approve` · `/return` · `/feedback` | Staff; approve takes `{ consentConfirmed }` when a consent check is needed; feedback takes `nextStep: true` (1.8.0) |
 | POST | `/api/posts/:id/reflection` | Pupil, own work: `{ value: 0 \| 1 \| 2 \| null }` (1.8.0) |
@@ -138,9 +140,19 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 | POST/PUT/DELETE | `/api/events[/:id]` | Staff (school-wide: admin; editing: author or admin): `{ classId?, title, body?, place?, start, end?, allDay?, rsvp?, slots?: [{ label, need }], notify? }` |
 | POST | `/api/events/:id/reply` · `/api/events/:id/signup` | `{ answer: 'yes' \| 'no' \| 'maybe', people? }` · `{ slot, on? }` (409 `slot_full`) |
 | GET | `/api/events/:id/ics` | iCalendar file (UTC times) |
-| GET | `/api/meetings` | Upcoming meeting times; families see `free`/`mine` only |
+| GET | `/api/meetings` | Upcoming meeting times, parents' evenings, waiting list, `video.available`; families see `free`/`mine` only (and `forPupils`) |
+| POST | `/api/meetings/evenings` | Admins (1.14.0): `{ title, day, from, to, minutes, gap, mode: in_person\|video\|both, place?, opensOn?, closesOn?, staff: [ids] }` |
+| GET · DELETE | `/api/meetings/evenings/:id` | Staff overview (own times; admins all) · admins delete (families told) |
+| POST | `/api/meetings/evenings/:id/autobook` | Parents `{ pupilId, staffIds, mode?, lang?, note? }` → `{ booked, full, already }` (shortest run of times) |
+| POST | `/api/meetings/evenings/:id/substitute` | Admins `{ from, to }` (409 `clash`) |
+| POST | `/api/meetings/slots/:id/move` | Staff `{ to }` – the family is told |
+| POST · DELETE | `/api/meetings/waitlist` · `/:id` | Parents `{ staffId, pupilId }` |
+| GET | `/api/meetings/slots/:id/call` | The teacher or the family: times, `iceServers` (STUN, short-lived TURN credentials) |
+| POST · GET | `/api/meetings/slots/:id/signal` | WebRTC set-up `{ kind: hello\|offer\|answer\|ice\|bye, data }`; GET `?since=n` long-polls 20 s. Kept in memory only, only in the call window |
+| GET · PUT | `/api/meetings/slots/:id/notes` | The teacher of the meeting (or an admin): `{ private, shared, send }` – `send: true` sends `shared` to the family (1.15.0) |
+| GET | `/api/meetings/notes` | Parents: summaries sent for their children. Staff: `?pupilId=` all notes for a pupil they teach (1.15.0) |
 | POST | `/api/meetings/slots` | Staff: `{ classId, date, from, to, minutes?, gap?, place?, notify? }` (up to 60 times) |
-| POST | `/api/meetings/slots/:id/book` · `/cancel` | Parents `{ pupilId }` (409 `already_booked` / `slot_taken`); cancel: the booker or the teacher |
+| POST | `/api/meetings/slots/:id/book` · `/cancel` | Parents `{ pupilId, mode?, lang?, note? }` (409 `already_booked` / `slot_taken`); cancel: the booker or the teacher |
 | DELETE | `/api/meetings/slots/:id` | The teacher or an admin |
 | GET/POST/DELETE | `/api/calendar/feed` | Status / make a new private link (returns `url`, `webcal`; only a hash is stored) / stop it |
 | GET | `/cal/:token.ics` | The private calendar feed (no sign-in) |

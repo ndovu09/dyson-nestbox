@@ -211,9 +211,10 @@ export function toast(msg, kind = 'ok') {
   box.appendChild(el);
   setTimeout(() => el.remove(), kind === 'error' ? 6000 : 3500);
 }
-export function modal(title, content, { wide = false } = {}) {
+export function modal(title, content, { wide = false, onClose = null } = {}) {
   const dlg = h('dialog', { class: 'modal' + (wide ? ' wide' : ''), 'aria-label': title });
-  const close = () => { dlg.close(); dlg.remove(); };
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; dlg.close(); dlg.remove(); onClose?.(); };
   dlg.append(
     h('div', { class: 'modal-head' }, h('h2', null, title), h('button', { class: 'icon-btn', onclick: close, 'aria-label': t('Close') }, '✕')),
     h('div', { class: 'modal-body' }, content),

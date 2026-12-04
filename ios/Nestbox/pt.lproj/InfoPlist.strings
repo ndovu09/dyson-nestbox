@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Usada para ler o código QR da escola e tirar fotografias e vídeos para o diário de aprendizagem.";
+"NSMicrophoneUsageDescription" = "Usado para gravar mensagens de voz e vídeos para o diário de aprendizagem.";
+"NSCalendarsUsageDescription" = "Usado para adicionar eventos da escola ao seu calendário.";
+"NSPhotoLibraryAddUsageDescription" = "Permite guardar fotografias da escola na sua fototeca.";

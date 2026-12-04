@@ -81,6 +81,17 @@ export function loadConfig(overrides = {}) {
     })(),
     donateUrl,
     feedbackEmail,
+    // 1.14.0: video meetings. STUN/TURN servers help two browsers find each other; without them video calls only
+    // work when teacher and family are on the same network, so the video option stays hidden. No third-party
+    // server is used by default: see deploy/setup-turn.sh to run your own (coturn).
+    meetingIce: {
+      stun: String(env.MEETING_STUN || '').split(',').map((s) => s.trim()).filter((s) => /^stuns?:[a-z0-9.-]+(:\d+)?$/i.test(s)).slice(0, 4),
+      turn: String(env.MEETING_TURN || '').split(',').map((s) => s.trim()).filter((s) => /^turns?:[a-z0-9.-]+(:\d+)?(\?transport=(udp|tcp))?$/i.test(s)).slice(0, 4),
+      turnSecret: String(env.MEETING_TURN_SECRET || ''),
+    },
+    // 1.13.0: extra push-service hosts allowed for Web Push (the big four are built in), and a switch to turn it off.
+    pushHosts: String(overrides.pushHosts ?? env.PUSH_HOSTS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z0-9.-]+$/.test(s)),
+    webPush: (overrides.webPush ?? env.WEB_PUSH ?? 'true') !== 'false' && (overrides.webPush ?? env.WEB_PUSH) !== false,
     webUpdates: bool(overrides.webUpdates ?? env.WEB_UPDATES, false),
     updateRepo: updateRepo.replace(/\/$/, ''),
     version: pkg.version || '0.0.0',

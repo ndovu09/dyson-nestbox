@@ -31,6 +31,8 @@ export function loadApps(appsDir) {
         summaryLabels: m.summaryLabels && typeof m.summaryLabels === 'object' ? m.summaryLabels : {},
         // 1.10.0: which summary fields the class mark book shows (default: the first three).
         markbook: Array.isArray(m.markbook) ? m.markbook.map(String).slice(0, 8) : null,
+        // 1.14.0: apps that keep pictures in their progress (Dyson-Mills Data) may ask for more room, up to 512 KB.
+        maxState: Math.max(MAX_STATE, Math.min(512, Number(m.maxStateKb) || 0) * 1024),
         // Optional picture for the pupil's tile (a file inside the app folder).
         iconImage: typeof m.iconImage === 'string' && !m.iconImage.includes('..') && fs.existsSync(path.join(appsDir, d.name, m.iconImage)) ? m.iconImage.replace(/^\/+/, '') : null,
         // Other sites the app may play sound or video from (https origins only), e.g. lod.lu
@@ -73,7 +75,7 @@ export function register(r, app) {
     const a = requireApp(ctx.params.app);
     if (u.role !== 'pupil') return { pupil: false, state: null };
     const row = ctx.db.get('SELECT state, updated_at FROM practice_progress WHERE pupil_id = ? AND app = ?', u.id, a.id);
-    return { pupil: true, name: u.first_name, lang: u.lang, state: row ? JSON.parse(row.state) : null, updatedAt: row?.updated_at || null };
+    return { pupil: true, pupilId: u.id, name: u.first_name, lang: u.lang, state: row ? JSON.parse(row.state) : null, updatedAt: row?.updated_at || null };
   });
 
   r.put('/api/practice/:app/progress', async (ctx) => {
@@ -82,7 +84,7 @@ export function register(r, app) {
     if (!app.limiter.hit('practice:' + u.id, 240, 10 * 60000)) fail(429, 'too_many_attempts');
     const b = await readJson(ctx.req);
     const state = JSON.stringify(b.state ?? null);
-    if (state.length > MAX_STATE) fail(413, 'too_large');
+    if (state.length > (a.maxState || MAX_STATE)) fail(413, 'too_large');
     const summary = JSON.stringify(cleanSummary(b.summary));
     ctx.db.run(`INSERT INTO practice_progress(pupil_id, app, state, summary, updated_at) VALUES (?,?,?,?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
       ON CONFLICT(pupil_id, app) DO UPDATE SET state = excluded.state, summary = excluded.summary, updated_at = excluded.updated_at`, u.id, a.id, state, summary);

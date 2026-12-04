@@ -7,6 +7,7 @@ const supported = () => {
   if (!inApp || !window.NestboxApp?.enableNotifications || !state.me?.user || state.me.user.role === 'pupil' || state.me.demo) return false;
   try { return window.NestboxApp.notificationsAvailable?.() !== false; } catch { return false; } // not on shared tablets
 };
+const ios = () => { try { return window.NestboxApp.platform?.() === 'ios'; } catch { return false; } }; // the iPhone app (1.13.0)
 const enabled = () => { try { return !!window.NestboxApp.notificationsEnabled(); } catch { return false; } };
 
 async function turnOn() {
@@ -31,7 +32,9 @@ export function notificationsCard() {
   });
   return h('div', { class: 'card stack' }, h('h2', null, '🔔 ', t('Notifications on this phone')),
     h('label', { class: 'check' }, box, ' ', t('Tell me when there is something new')),
-    h('p', { class: 'small muted' }, t('The app asks the school’s server about every 30 minutes. The notification only says how many new things there are – never names, pictures or messages. No Google or other push service is used.')));
+    h('p', { class: 'small muted' }, ios()
+      ? t('The app asks the school’s server from time to time – iOS decides when, usually every hour or so. The notification only says how many new things there are – never names, pictures or messages. No push service is used.')
+      : t('The app asks the school’s server about every 30 minutes. The notification only says how many new things there are – never names, pictures or messages. No Google or other push service is used.')));
 }
 
 /** A one-time suggestion at the top of a parent's page. */

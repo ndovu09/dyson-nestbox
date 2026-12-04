@@ -68,6 +68,9 @@ Hat Ihr Kind zwei Elternteile mit elterlicher Sorge, antwortet jeder von Ihnen. 
 
 - Öffnen Sie einen Termin, um zu **antworten** (ja, nein oder vielleicht, und wie viele Personen) oder **Hilfe anzubieten**, wenn Helfer gesucht werden. Sie bekommen am Vortag eine Erinnerung und eine Nachricht, falls er abgesagt wird.
 - **🤝 Elterngespräche:** Bietet die Lehrkraft Gesprächstermine an, erscheinen sie oben im Kalender. Tippen Sie bei einem freien Termin auf **Buchen** (haben Sie zwei Kinder in der Klasse, wählen Sie, um welches es geht). Sie können absagen und einen anderen Termin wählen. Andere Familien sehen nicht, welchen Termin Sie gebucht haben.
+- **📹 Videogespräche:** Bietet die Schule Video an, können Sie es bei der Buchung wählen. Öffnen Sie einige Minuten vorher den Kalender und tippen Sie auf **Am Videogespräch teilnehmen** (Telefon, Tablet oder Computer – nichts zu installieren). Das Gespräch läuft direkt zwischen Ihnen und der Lehrkraft, wird nicht aufgezeichnet und endet zur gebuchten Zeit.
+- **📝 Zusammenfassungen:** Gespräche werden nicht aufgezeichnet. Die Lehrkraft kann Ihnen danach eine kurze Zusammenfassung schicken (was vereinbart wurde, wie es weitergeht); Sie finden sie im Kalender unter **📝 Zusammenfassungen Ihrer Gespräche**.
+- **📷 Jetzt aufnehmen, später hinzufügen (Android- und iPhone-App):** Fotografieren oder nehmen Sie auf, was Ihr Kind gemacht hat, auch ohne Internet. Es wird gesendet, sobald Sie online sind; wählen Sie dann unter **📥 Auf diesem Telefon aufgenommen** Ihr Kind und fügen Sie es seinem Nest hinzu.
 - **📲 In den Kalender meines Handys** erstellt einen privaten Link für Google Kalender, Apple Kalender oder Outlook, die dann Schultermine und Ihre Gespräche von selbst anzeigen. Halten Sie ihn privat; Sie können ihn jederzeit abschalten. Jeder Termin hat außerdem **In meinen Kalender**.
 
 ## Zu Hause gemeinsam mit Ihrem Kind anmelden

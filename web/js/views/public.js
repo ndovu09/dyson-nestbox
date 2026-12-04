@@ -368,6 +368,7 @@ const STORE_TEXT = () => ({
   pupil_sign_in: t('Pupil sign-in'), sign_in_why: t('So pupils can sign in without an email address.'),
   reading: t('Reading aloud recordings'), reading_why: t('So the teacher can listen to each pupil reading and follow their progress. A person listens; nothing is scored automatically.'),
   app_news: t('Notifications on a phone'), app_news_why: t('So the Android app can show “new things at your school” without any push service.'), app_news_kept: t('Until notifications are turned off, or 90 days unused'),
+  web_push: t('Notifications in a browser'), web_push_why: t('So a browser or iPhone Home Screen app can show “new things at your school”. The push message itself is empty: the push service never sees names or content.'), web_push_kept: t('Until notifications are turned off or the browser stops accepting them'),
   consent: t('Parents’ choices'), consent_why: t('So the school can show which parent agreed to what, and when, and only does what families allowed.'),
   reading_settings: t('Reading and seeing settings'), reading_settings_why: t('So text size, font, contrast and read-aloud work the same on every tablet.'),
   kept_with_account: t('Deleted with the account'),

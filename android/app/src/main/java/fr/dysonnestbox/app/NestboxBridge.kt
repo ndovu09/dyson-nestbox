@@ -37,6 +37,27 @@ class NestboxBridge(private val activity: MainActivity) {
         if (trusted()) main.post { activity.showSchools() }
     }
 
+    // ---- Capture now, add later (app 1.3.0, website 1.15.0; see Capture.kt) ---------------------------------
+    /** The website says who is signed in (a number, or "" after signing out), so captures go to the right person. */
+    @JavascriptInterface
+    fun setUser(id: String) {
+        val o = activity.currentOrigin() ?: return
+        if (!trusted() || id.length > 20 || (id.isNotEmpty() && !id.all { it.isDigit() })) return
+        activity.captures.setUser(o, id.ifEmpty { null })
+        if (id.isNotEmpty()) main.post { activity.uploadCaptures() }
+    }
+
+    @JavascriptInterface
+    fun openCapture() {
+        if (trusted()) main.post { activity.openCapture() }
+    }
+
+    @JavascriptInterface
+    fun capturesWaiting(): Int {
+        val o = activity.currentOrigin() ?: return 0
+        return if (trusted()) activity.captures.forOrigin(o).size else 0
+    }
+
     // ---- Phone notifications (see News.kt) -------------------------------------------------------------
     /** False on shared classroom tablets: notifications belong to one person's phone. */
     @JavascriptInterface

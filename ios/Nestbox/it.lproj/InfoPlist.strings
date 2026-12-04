@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Serve per scansionare il codice QR della scuola e per scattare foto e video per il diario di apprendimento.";
+"NSMicrophoneUsageDescription" = "Serve per registrare messaggi vocali e video per il diario di apprendimento.";
+"NSCalendarsUsageDescription" = "Serve per aggiungere gli eventi della scuola al tuo calendario.";
+"NSPhotoLibraryAddUsageDescription" = "Permette di salvare le foto della scuola nella tua libreria.";

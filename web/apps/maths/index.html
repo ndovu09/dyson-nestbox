@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Number Nest – maths you can touch</title>
+<!--
+  "Number Nest" (Dyson Nestbox 1.13.0): virtual maths manipulatives and one-minute number-fact challenges.
+  The choice of tools follows what primary teachers use every day and what two well-known free collections offer:
+  MathsBot's manipulatives by Jonathan Hall (https://mathsbot.com/manipulativeMenu) and the White Rose Maths
+  digital tools and 1-Minute Maths (https://whiteroseeducation.com). No code, pictures or questions were copied
+  from either; everything here was written for Nestbox. See docs/credits.md.
+  Works on the board (zoom and full screen) and on pupils' tablets. Inside Nestbox, a pupil's one-minute results
+  are saved to their account and appear in the class mark book; nothing is sent anywhere else.
+  SPDX-License-Identifier: EUPL-1.2
+-->
+<style>
+:root{--bg:#eef6ec;--ink:#17212b;--soft:#4d5b68;--blue:#1e4fd6;--red:#d92c2c;--yel:#f2b705;--green:#1f7a3d;--card:#fff;--line:#cfdccb;--u:10px;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:'OpenDyslexic';src:url('/fonts/OpenDyslexic-Regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Comic Relief';src:url('/fonts/ComicRelief-Regular.ttf') format('truetype');font-display:swap}
+body.dys{font-family:'OpenDyslexic','Comic Relief',Verdana,sans-serif;letter-spacing:.03em}
+body.big{font-size:24px;--u:14px}body.huge{font-size:30px;--u:18px}
+h1,h2,h3{margin:0 0 .3em;line-height:1.15}h2{font-size:1.4em}h3{font-size:1.1em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:8px 14px;background:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.15);font-weight:700}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blue);color:#fff}
+input,select{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;min-height:44px}
+input[type=number]{width:6em}
+.primary{background:var(--blue);color:#fff}.ok{background:var(--green);color:#fff}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:var(--green);color:#fff}
+.top b{font-size:1.1em}.top button{min-height:40px;padding:4px 12px;background:#fff;color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:14px 12px 40px}
+.muted{color:var(--soft)}.small{font-size:.85em}.center{text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.c{justify-content:center}.row.sb{justify-content:space-between}
+.card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 2px 0 rgba(0,0,0,.08);margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;min-height:110px;text-align:center}
+.tile .e{font-size:40px;line-height:1}.tile small{font-weight:400;color:var(--soft)}
+.big-num{font-size:2.2em;font-weight:800;text-align:center}
+.words{text-align:center;color:var(--soft);font-size:1.05em;min-height:1.4em}
+.ok-msg{color:var(--green);font-weight:800;text-align:center;min-height:1.4em}
+.scroll{overflow-x:auto;padding-bottom:6px}
+/* Place value mat */
+.mat{display:flex;gap:6px;align-items:stretch;min-width:max-content}
+.col{display:flex;flex-direction:column;gap:6px;width:calc(var(--u)*14);min-width:120px;background:#f7faf5;border:2px solid var(--line);border-radius:14px;padding:6px}
+.col.dec{background:#fdf7ea}
+.col h3{text-align:center;font-size:.85em;margin:0}
+.pile{flex:1;min-height:calc(var(--u)*24);display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:3px;padding:4px}
+.col .digit{text-align:center;font-size:1.8em;font-weight:800}.col .digit.over{color:var(--red)}
+.col .ctl{display:flex;gap:4px;justify-content:center}.col .ctl button{min-width:44px;padding:4px 8px}
+.unit{width:var(--u);height:var(--u);background:#f2b705;border:1px solid #a87d00}
+.rod{width:var(--u);height:calc(var(--u)*10);border:1px solid #1d5f86;background:repeating-linear-gradient(to bottom,#4fa3d6 0 calc(var(--u) - 1px),#1d5f86 calc(var(--u) - 1px) var(--u))}
+.flat{width:calc(var(--u)*10);height:calc(var(--u)*10);border:1px solid #1f6b35;background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--u) - 1px),#1f6b35 calc(var(--u) - 1px) var(--u)),repeating-linear-gradient(to right,#5bbf73 0 calc(var(--u) - 1px),#1f6b35 calc(var(--u) - 1px) var(--u))}
+.cube{width:calc(var(--u)*10);height:calc(var(--u)*10);border:1px solid #7a2f6e;background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--u) - 1px),#7a2f6e calc(var(--u) - 1px) var(--u)),repeating-linear-gradient(to right,#c66bb6 0 calc(var(--u) - 1px),#7a2f6e calc(var(--u) - 1px) var(--u));box-shadow:4px -4px 0 #a2489a,8px -8px 0 #7a2f6e;margin:8px 8px 0 0}
+.piece{cursor:pointer}.piece:hover{filter:brightness(1.1)}
+.counter{width:calc(var(--u)*4.2);height:calc(var(--u)*4.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--u)*1.3);color:#fff;border:2px solid rgba(0,0,0,.25)}
+.c1000{background:#7a2f6e}.c100{background:#1f7a3d}.c10{background:#1d5f86}.c1{background:#d92c2c}.c01{background:#b86e00}.c001{background:#555}
+/* Frames and beads */
+.frame{display:inline-grid;grid-template-columns:repeat(5,calc(var(--u)*6));border:3px solid var(--ink);background:#fff;margin:6px}
+.frame .cell{width:calc(var(--u)*6);height:calc(var(--u)*6);border:1px solid #9aa6b2;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;border-radius:0;box-shadow:none;padding:0;min-height:0}
+.dot{width:78%;height:78%;border-radius:50%;border:2px solid rgba(0,0,0,.25)}.dot.r{background:var(--red)}.dot.y{background:var(--yel)}
+.rek{display:flex;flex-direction:column;gap:14px;padding:12px;background:#f7faf5;border-radius:14px}
+.wire{position:relative;height:calc(var(--u)*5);border-top:4px solid #66737f;margin-top:calc(var(--u)*2.5)}
+.bead{position:absolute;top:calc(var(--u)*-2.6);width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;cursor:pointer;border:2px solid rgba(0,0,0,.3);transition:left .2s;padding:0;min-height:0;box-shadow:none}
+.bead.r{background:var(--red)}.bead.w{background:#fff}
+@media (prefers-reduced-motion:reduce){.bead{transition:none}}
+/* Fractions */
+.fwall{display:flex;flex-direction:column;gap:3px}
+.frow{display:flex;gap:3px}
+.fcell{flex:1;min-height:calc(var(--u)*4.6);border-radius:6px;padding:0;font-size:.8em;font-weight:700;background:#fff;border:2px solid #8e9aa6;box-shadow:none}
+.fcell.on{color:#fff}
+/* Hundred square */
+.hsq{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:calc(var(--u)*62)}
+.hsq button{min-height:calc(var(--u)*5.5);padding:0;border-radius:8px;box-shadow:none;border:1px solid #b6c2cd;font-size:.9em}
+.hsq button.on{background:var(--yel)}.hsq button.mul{background:#bfe3c8}.hsq button.hid{color:transparent}
+/* Rods */
+.track{display:flex;align-items:center;gap:6px;min-height:calc(var(--u)*5)}
+.rods{display:flex;gap:0}
+.crod{height:calc(var(--u)*4.4);border:1px solid rgba(0,0,0,.4);border-radius:4px;cursor:pointer;padding:0;min-height:0;box-shadow:none;font-size:.75em}
+.r1{background:#f4f4f4}.r2{background:#e2242f;color:#fff}.r3{background:#7ccf5a}.r4{background:#c64fb5;color:#fff}.r5{background:#f6d32d}.r6{background:#1e7a39;color:#fff}.r7{background:#222;color:#fff}.r8{background:#8b5a2b;color:#fff}.r9{background:#2266cc;color:#fff}.r10{background:#f08a24}
+.track.sel{outline:3px dashed var(--blue);border-radius:6px}
+/* Money */
+.tray{display:flex;flex-wrap:wrap;gap:6px;min-height:90px;align-items:center;padding:8px;background:#f7faf5;border-radius:14px}
+.coin{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;padding:0;box-shadow:0 2px 0 rgba(0,0,0,.25);border:3px solid rgba(0,0,0,.2)}
+.cu{background:#c87533;color:#fff}.cg{background:#e6c34a}.cb{background:radial-gradient(#e6c34a 55%,#c9ccd1 56%)}.cs{background:radial-gradient(#c9ccd1 55%,#e6c34a 56%)}
+.note{border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;padding:0 10px;height:calc(var(--u)*5.5);min-width:calc(var(--u)*10);box-shadow:0 2px 0 rgba(0,0,0,.25);border:2px solid rgba(0,0,0,.2)}
+.n5{background:#b8b8b0}.n10{background:#e08a8a}.n20{background:#8ab4e0}.n50{background:#f0b060}
+/* Number line and bar model, drawn in SVG */
+svg text{font-family:inherit}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;height:calc(var(--u)*6);border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.bar span{display:flex;align-items:center;justify-content:center;border-right:2px solid var(--ink);font-weight:800;background:#cfe8ff;overflow:hidden}
+.bar span:last-child{border-right:0}.bar span.q{background:#fff3c4}
+.whole{display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:6px;height:calc(var(--u)*6);font-weight:800;background:#e6f4e6}
+/* Clock */
+.clock svg{max-width:min(80vw,calc(var(--u)*40));touch-action:none}
+.clock .hand{cursor:grab}
+/* One-minute challenge */
+.q{font-size:2.6em;font-weight:800;text-align:center;margin:6px 0}
+.timer{height:12px;border-radius:6px;background:#dfe7dc;overflow:hidden}.timer i{display:block;height:100%;background:var(--green);transition:width 1s linear}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:10px auto}
+.pad button{min-height:62px;font-size:1.4em}
+.answer{display:block;margin:0 auto;width:6em;text-align:center;font-size:2em;font-weight:800}
+.fb{text-align:center;font-weight:800;min-height:1.5em}.fb.good{color:var(--green)}.fb.bad{color:var(--red)}
+.dots{display:inline-grid;grid-template-columns:repeat(var(--cols),calc(var(--u)*2.4));gap:4px;margin:6px}
+.dots i{width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);border-radius:50%;background:var(--blue)}
+.dice{display:inline-grid;grid-template-columns:repeat(3,calc(var(--u)*3));grid-template-rows:repeat(3,calc(var(--u)*3));gap:6px;padding:10px;border:3px solid var(--ink);border-radius:16px;background:#fff;margin:4px}
+.dice i{border-radius:50%;background:var(--ink)}
+table.res{border-collapse:collapse;margin:0 auto}table.res td,table.res th{padding:4px 10px;border-bottom:1px solid var(--line);text-align:left}
+.notice{background:#fff7d6;border-radius:14px;padding:10px 14px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="top">
+  <b><span aria-hidden="true">🥝</span> <span id="title">Number Nest</span></b>
+  <span class="row">
+    <button id="home" type="button" hidden>🏠</button>
+    <button id="smaller" type="button" aria-label="Smaller">A−</button>
+    <button id="bigger" type="button" aria-label="Bigger">A+</button>
+    <button id="full" type="button" aria-label="Full screen">⛶</button>
+    <button id="finish" type="button">🐔 Nestbox</button>
+  </span>
+</div>
+<main class="wrap" id="main" aria-live="polite"></main>
+<script src="/js/nestbox-bridge.js"></script>
+<script>
+"use strict";
+// ---- Interface text: [en, fr, de, lb, pt, it] --------------------------------------------------------------
+const LANGS = ["en", "fr", "de", "lb", "pt", "it"];
+const S = {
+  title: ["Number Nest", "Le nid des nombres", "Zahlennest", "Zuelennascht", "Ninho dos números", "Nido dei numeri"],
+  tools: ["Maths you can touch", "Les maths à toucher", "Mathe zum Anfassen", "Mathé fir unzepaken", "Matemática para tocar", "Matematica da toccare"],
+  minute: ["One-minute challenges", "Défis d'une minute", "Ein-Minuten-Aufgaben", "Eng-Minutt-Defien", "Desafios de um minuto", "Sfide di un minuto"],
+  minuteHelp: ["Answer as many as you can in one minute. Beat your own best!", "Réponds au plus de calculs possible en une minute. Bats ton record !", "Rechne in einer Minute so viele Aufgaben wie möglich. Schlag deinen Rekord!", "Rechen an enger Minutt esou vill Aufgaben wéi méiglech. Schlo däi Rekord!", "Responde ao maior número possível num minuto. Bate o teu recorde!", "Rispondi a più domande possibile in un minuto. Batti il tuo record!"],
+  pv: ["Place value", "Valeur de position", "Stellenwerte", "Stellewäert", "Valor posicional", "Valore posizionale"],
+  pvSub: ["Base-ten blocks and counters", "Blocs base dix et jetons", "Dienes-Material und Plättchen", "Dienes-Bléck a Jetongen", "Blocos e fichas", "Blocchi e gettoni"],
+  frames: ["Ten frames and beads", "Cadres de dix et boulier", "Zehnerfeld und Rechenrahmen", "Zéngerfeld a Rechenrumm", "Molduras de dez e contas", "Cornici del dieci e perle"],
+  framesSub: ["Counters, bonds and a bead string", "Jetons, compléments et boulier", "Plättchen, Zerlegungen, Perlen", "Jetongen, Zerleeungen, Pärelen", "Fichas, pares e contas", "Gettoni, coppie e perle"],
+  line: ["Number line", "Droite numérique", "Zahlenstrahl", "Zuelestrahl", "Reta numérica", "Linea dei numeri"],
+  lineSub: ["Jumps and empty lines", "Sauts et droites vides", "Sprünge und leere Strahlen", "Spréng an eidel Strahlen", "Saltos e retas vazias", "Salti e linee vuote"],
+  bar: ["Bar model", "Modèle en barres", "Balkenmodell", "Balkemodell", "Modelo de barras", "Modello a barre"],
+  barSub: ["Part–whole and compare", "Partie-tout et comparaison", "Teil-Ganzes und Vergleich", "Deel-Ganzt a Vergläich", "Parte-todo e comparação", "Parte-tutto e confronto"],
+  frac: ["Fraction wall", "Mur des fractions", "Bruchwand", "Bréchmauer", "Parede de frações", "Muro delle frazioni"],
+  fracSub: ["Equal parts side by side", "Parts égales côte à côte", "Gleiche Teile nebeneinander", "Gläich Deeler nieftenee", "Partes iguais lado a lado", "Parti uguali affiancate"],
+  hsq: ["Hundred square", "Tableau de cent", "Hundertertafel", "Honnerterfeld", "Quadro de cem", "Tabella del cento"],
+  hsqSub: ["Patterns and multiples", "Motifs et multiples", "Muster und Vielfache", "Mustere a Villfacher", "Padrões e múltiplos", "Schemi e multipli"],
+  rods: ["Number rods", "Réglettes", "Rechenstäbe", "Rechestäb", "Barras numéricas", "Regoli"],
+  rodsSub: ["Build trains, compare lengths", "Trains et longueurs", "Züge bauen, Längen vergleichen", "Zich bauen, Längte vergläichen", "Comboios e comprimentos", "Treni e lunghezze"],
+  money: ["Euro coins", "Pièces en euros", "Euromünzen", "Euromënzen", "Moedas em euros", "Monete in euro"],
+  moneySub: ["Make and count amounts", "Faire et compter des sommes", "Beträge legen und zählen", "Beträg leeën an zielen", "Fazer e contar quantias", "Formare e contare somme"],
+  clock: ["Clock", "Horloge", "Uhr", "Auer", "Relógio", "Orologio"],
+  clockSub: ["Move the hands", "Bouge les aiguilles", "Bewege die Zeiger", "Beweeg d'Zeeger", "Move os ponteiros", "Muovi le lancette"],
+  blocks: ["Blocks", "Blocs", "Blöcke", "Bléck", "Blocos", "Blocchi"],
+  counters: ["Counters", "Jetons", "Plättchen", "Jetongen", "Fichas", "Gettoni"],
+  columns: ["Columns", "Colonnes", "Spalten", "Kolonnen", "Colunas", "Colonne"],
+  decimals: ["Decimals", "Décimales", "Dezimalen", "Dezimalen", "Decimais", "Decimali"],
+  clear: ["Clear", "Effacer", "Leeren", "Eidel maachen", "Limpar", "Cancella"],
+  group: ["Make 1 {x}", "Faire 1 {x}", "1 {x} bilden", "1 {x} maachen", "Fazer 1 {x}", "Fai 1 {x}"],
+  tapBreak: ["Tap a piece to change it into ten of the next smaller one. When a column has ten or more, group them.", "Touche une pièce pour l'échanger contre dix plus petites. Quand une colonne en a dix ou plus, regroupe-les.", "Tippe auf ein Teil, um es in zehn kleinere zu tauschen. Hat eine Spalte zehn oder mehr, bündle sie.", "Tipp op e Stéck, fir et an zéng méi kleng ëmzetauschen. Huet eng Kolonn zéng oder méi, gruppéier se.", "Toca numa peça para a trocar por dez mais pequenas. Quando uma coluna tiver dez ou mais, agrupa-as.", "Tocca un pezzo per cambiarlo in dieci più piccoli. Quando una colonna ne ha dieci o più, raggruppali."],
+  show: ["Show the number", "Montrer le nombre", "Zahl zeigen", "Zuel weisen", "Mostrar o número", "Mostra il numero"],
+  showWords: ["Words", "En lettres", "In Worten", "A Wierder", "Por extenso", "In lettere"],
+  make: ["Make a number", "Fais un nombre", "Leg eine Zahl", "Leeë eng Zuel", "Faz um número", "Forma un numero"],
+  makeThis: ["Make {n}", "Fais {n}", "Lege {n}", "Leeë {n}", "Faz {n}", "Forma {n}"],
+  solution: ["Show me", "Montre-moi", "Zeig es mir", "Weis et mir", "Mostra-me", "Mostrami"],
+  done: ["Yes! That's it.", "Oui ! C'est bien ça.", "Ja! Genau.", "Jo! Genee.", "Sim! É isso.", "Sì! Esatto."],
+  pvNames: [["thousands", "hundreds", "tens", "ones", "tenths", "hundredths"], ["milliers", "centaines", "dizaines", "unités", "dixièmes", "centièmes"], ["Tausender", "Hunderter", "Zehner", "Einer", "Zehntel", "Hundertstel"], ["Dausender", "Honnerter", "Zéngter", "Eenter", "Zéngtel", "Honnertstel"], ["milhares", "centenas", "dezenas", "unidades", "décimas", "centésimas"], ["migliaia", "centinaia", "decine", "unità", "decimi", "centesimi"]],
+  pvOne: [["thousand", "hundred", "ten", "one", "tenth", "hundredth"], ["millier", "centaine", "dizaine", "unité", "dixième", "centième"], ["Tausender", "Hunderter", "Zehner", "Einer", "Zehntel", "Hundertstel"], ["Dausender", "Honnerter", "Zéngter", "Eenter", "Zéngtel", "Honnertstel"], ["milhar", "centena", "dezena", "unidade", "décima", "centésima"], ["migliaio", "centinaio", "decina", "unità", "decimo", "centesimo"]],
+  tenFrame: ["Ten frames", "Cadres de dix", "Zehnerfelder", "Zéngerfelder", "Molduras de dez", "Cornici del dieci"],
+  beads: ["Bead string", "Boulier", "Rechenrahmen", "Rechenrumm", "Colar de contas", "Collana di perle"],
+  frameN: ["Frames", "Cadres", "Felder", "Felder", "Molduras", "Cornici"],
+  red: ["Red", "Rouge", "Rot", "Rout", "Vermelho", "Rosso"],
+  yellow: ["Yellow", "Jaune", "Gelb", "Giel", "Amarelo", "Giallo"],
+  toTen: ["{n} more to make {t}", "Encore {n} pour faire {t}", "Noch {n} bis {t}", "Nach {n} bis {t}", "Faltam {n} para {t}", "Mancano {n} per fare {t}"],
+  tapBead: ["Tap a bead to slide it and the ones next to it across.", "Touche une perle pour la glisser avec ses voisines.", "Tippe auf eine Perle, um sie mit ihren Nachbarn zu schieben.", "Tipp op eng Pärel, fir se mat hiren Noperen ze réckelen.", "Toca numa conta para a deslizar com as vizinhas.", "Tocca una perla per farla scorrere con le vicine."],
+  from: ["From", "De", "Von", "Vun", "De", "Da"], to: ["to", "à", "bis", "bis", "a", "a"], step: ["step", "pas", "Schritt", "Schrëtt", "passo", "passo"],
+  labels: ["Numbers", "Nombres", "Zahlen", "Zuelen", "Números", "Numeri"],
+  all: ["All", "Tous", "Alle", "All", "Todos", "Tutti"], ends: ["Ends only", "Les bouts", "Nur Enden", "Just d'Enner", "Só as pontas", "Solo estremi"], none: ["None", "Aucun", "Keine", "Keng", "Nenhum", "Nessuno"],
+  tapLine: ["Tap two points to draw a jump. Tap a number to show or hide it.", "Touche deux points pour dessiner un saut. Touche un nombre pour l'afficher ou le cacher.", "Tippe auf zwei Punkte für einen Sprung. Tippe auf eine Zahl, um sie zu zeigen oder zu verstecken.", "Tipp op zwee Punkten fir e Sprong. Tipp op eng Zuel, fir se ze weisen oder ze verstoppen.", "Toca em dois pontos para desenhar um salto. Toca num número para o mostrar ou esconder.", "Tocca due punti per disegnare un salto. Tocca un numero per mostrarlo o nasconderlo."],
+  partWhole: ["Part–whole", "Partie-tout", "Teil-Ganzes", "Deel-Ganzt", "Parte-todo", "Parte-tutto"], compare: ["Compare", "Comparer", "Vergleichen", "Vergläichen", "Comparar", "Confrontare"],
+  whole: ["Whole", "Tout", "Ganzes", "Ganzt", "Todo", "Tutto"], parts: ["Parts", "Parties", "Teile", "Deeler", "Partes", "Parti"],
+  barHelp: ["Type numbers, or ? for the part you are looking for. Separate parts with commas.", "Écris des nombres, ou ? pour la partie cherchée. Sépare les parties par des virgules.", "Schreib Zahlen oder ? für den gesuchten Teil. Trenne die Teile mit Kommas.", "Schreif Zuelen oder ? fir den Deel, deen s du sichs. Trenn d'Deeler mat Kommaen.", "Escreve números, ou ? para a parte que procuras. Separa as partes com vírgulas.", "Scrivi numeri, o ? per la parte che cerchi. Separa le parti con virgole."],
+  difference: ["difference", "différence", "Unterschied", "Ënnerscheed", "diferença", "differenza"],
+  fracLabel: ["Labels", "Étiquettes", "Beschriftung", "Beschrëftung", "Etiquetas", "Etichette"],
+  fraction: ["Fractions", "Fractions", "Brüche", "Bréch", "Frações", "Frazioni"], decimal: ["Decimals", "Décimaux", "Dezimalzahlen", "Dezimalzuelen", "Decimais", "Decimali"], percent: ["Percent", "Pourcentages", "Prozent", "Prozent", "Percentagens", "Percentuali"],
+  shaded: ["Shaded", "Colorié", "Gefärbt", "Faarweg", "Pintado", "Colorato"],
+  multiples: ["Multiples of", "Multiples de", "Vielfache von", "Villfacher vun", "Múltiplos de", "Multipli di"],
+  hide: ["Hide numbers", "Cacher les nombres", "Zahlen verstecken", "Zuelen verstoppen", "Esconder números", "Nascondi i numeri"],
+  startZero: ["Start at 0", "Commencer à 0", "Bei 0 anfangen", "Bei 0 ufänken", "Começar no 0", "Inizia da 0"],
+  rodHelp: ["Tap a rod to add it to the chosen train. Tap a rod in a train to take it away.", "Touche une réglette pour l'ajouter au train choisi. Touche une réglette du train pour l'enlever.", "Tippe auf einen Stab, um ihn an den gewählten Zug zu hängen. Tippe im Zug darauf, um ihn wegzunehmen.", "Tipp op e Stab, fir en un de gewielten Zuch ze hänken. Tipp am Zuch drop, fir en ewechzehuelen.", "Toca numa barra para a juntar ao comboio escolhido. Toca numa barra do comboio para a tirar.", "Tocca un regolo per aggiungerlo al treno scelto. Tocca un regolo del treno per toglierlo."],
+  train: ["Train {n}", "Train {n}", "Zug {n}", "Zuch {n}", "Comboio {n}", "Treno {n}"], addTrain: ["Another train", "Un autre train", "Noch ein Zug", "Nach en Zuch", "Outro comboio", "Un altro treno"],
+  total: ["Total", "Total", "Summe", "Total", "Total", "Totale"],
+  moneyHelp: ["Tap coins and notes to put them on the table. Tap one on the table to take it back.", "Touche les pièces et billets pour les poser. Touche-en un sur la table pour le reprendre.", "Tippe auf Münzen und Scheine, um sie hinzulegen. Tippe auf dem Tisch darauf, um sie zurückzunehmen.", "Tipp op Mënzen a Scheiner, fir se drop ze leeën. Tipp um Dësch drop, fir se zeréckzehuelen.", "Toca nas moedas e notas para as pôr na mesa. Toca numa da mesa para a tirar.", "Tocca monete e banconote per metterle sul tavolo. Toccane una sul tavolo per riprenderla."],
+  fewest: ["Fewest coins and notes: {n}", "Le moins de pièces et billets : {n}", "Am wenigsten Münzen und Scheine: {n}", "Mannst Mënzen a Scheiner: {n}", "Menos moedas e notas: {n}", "Il minor numero di monete e banconote: {n}"],
+  digital: ["24-hour", "24 heures", "24 Stunden", "24 Stonnen", "24 horas", "24 ore"],
+  random: ["New time", "Nouvelle heure", "Neue Uhrzeit", "Nei Zäit", "Nova hora", "Nuova ora"],
+  setThis: ["Set the clock to {t}", "Mets l'horloge à {t}", "Stell die Uhr auf {t}", "Stell d'Auer op {t}", "Acerta o relógio para as {t}", "Metti l'orologio alle {t}"],
+  dragHands: ["Drag the long hand. The short hand follows.", "Fais glisser la grande aiguille. La petite suit.", "Zieh den langen Zeiger. Der kurze folgt.", "Zéi de laange Zeeger. De kuerze geet mat.", "Arrasta o ponteiro grande. O pequeno acompanha.", "Trascina la lancetta lunga. La corta la segue."],
+  start: ["Start", "Commencer", "Los", "Lass", "Começar", "Inizia"],
+  best: ["Best: {n}", "Record : {n}", "Rekord: {n}", "Rekord: {n}", "Recorde: {n}", "Record: {n}"],
+  secure: ["secure", "acquis", "sicher", "sécher", "dominado", "sicuro"],
+  check: ["Check", "Vérifier", "Prüfen", "Préiwen", "Verificar", "Controlla"],
+  skip: ["Skip", "Passer", "Weiter", "Weider", "Passar", "Salta"],
+  hint: ["Hint", "Indice", "Tipp", "Tipp", "Dica", "Aiuto"],
+  score: ["{n} right in one minute", "{n} bonnes réponses en une minute", "{n} richtig in einer Minute", "{n} richteg an enger Minutt", "{n} certas num minuto", "{n} giuste in un minuto"],
+  newBest: ["A new best!", "Nouveau record !", "Neuer Rekord!", "Neie Rekord!", "Novo recorde!", "Nuovo record!"],
+  wrongs: ["Let's look at these again", "Revoyons ceux-ci", "Die schauen wir noch einmal an", "Déi kucke mer nach eng Kéier", "Vamos ver estas outra vez", "Rivediamo questi"],
+  again: ["Again", "Encore", "Nochmal", "Nach eng Kéier", "Outra vez", "Ancora"],
+  back: ["Back", "Retour", "Zurück", "Zeréck", "Voltar", "Indietro"],
+  saved: ["Saved in your Nestbox.", "Enregistré dans ton Nestbox.", "In deinem Nestbox gespeichert.", "An dengem Nestbox gespäichert.", "Guardado no teu Nestbox.", "Salvato nel tuo Nestbox."],
+  local: ["Your results are kept in this browser only.", "Tes résultats restent dans ce navigateur.", "Deine Ergebnisse bleiben nur in diesem Browser.", "Deng Resultater bleiwen nëmmen an dësem Browser.", "Os teus resultados ficam só neste navegador.", "I tuoi risultati restano solo in questo browser."],
+  teacher: ["Teachers: press ⛶ and A+ to use the tools on the board.", "Enseignants : appuyez sur ⛶ et A+ pour utiliser les outils au tableau.", "Lehrkräfte: Mit ⛶ und A+ lassen sich die Werkzeuge an der Tafel nutzen.", "Enseignanten: Mat ⛶ an A+ kënnt dir d'Geschir un der Tafel benotzen.", "Professores: carreguem em ⛶ e A+ para usar as ferramentas no quadro.", "Insegnanti: premete ⛶ e A+ per usare gli strumenti alla lavagna."],
+  howMany: ["How many?", "Combien ?", "Wie viele?", "Wéivill?", "Quantos?", "Quanti?"],
+  enough: ["Great work today! A few minutes every day works best.", "Super travail aujourd'hui ! Quelques minutes chaque jour, c'est le mieux.", "Toll gemacht heute! Jeden Tag ein paar Minuten ist am besten.", "Super geschafft haut! All Dag e puer Minutten ass am beschten.", "Ótimo trabalho hoje! Uns minutos por dia é o melhor.", "Ottimo lavoro oggi! Pochi minuti ogni giorno è il modo migliore."],
+};
+let LANG = (navigator.language || "en").slice(0, 2);
+if (!LANGS.includes(LANG)) LANG = "en";
+const LI = () => Math.max(0, LANGS.indexOf(LANG));
+const tx = (k, v = {}) => { let s = S[k][LI()] ?? S[k][0]; for (const [a, b] of Object.entries(v)) s = s.replace("{" + a + "}", b); return s; };
+const LOCALE = { en: "en-GB", fr: "fr-FR", de: "de-DE", lb: "lb-LU", pt: "pt-PT", it: "it-IT" };
+const fmt = (n, d) => { try { return Number(n).toLocaleString(LOCALE[LANG], d === undefined ? { maximumFractionDigits: 2 } : { minimumFractionDigits: d, maximumFractionDigits: d }); } catch (e) { return String(n); } };
+
+// ---- Numbers in words, 0–9999, in the six languages -----------------------------------------------------------
+const NW = {
+  en(n) {
+    const u = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+    const t = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    const two = (x) => (x < 20 ? u[x] : t[x / 10 | 0] + (x % 10 ? "-" + u[x % 10] : ""));
+    const three = (x) => { const h = x / 100 | 0, r = x % 100; return h ? u[h] + " hundred" + (r ? " and " + two(r) : "") : two(r); };
+    if (n < 1000) return three(n);
+    const th = n / 1000 | 0, r = n % 1000;
+    return u[th] + " thousand" + (r ? (r < 100 ? " and " : " ") + three(r) : "");
+  },
+  fr(n) {
+    const u = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize"];
+    const t = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante"];
+    const two = (x) => {
+      if (x < 17) return u[x];
+      if (x < 20) return "dix-" + u[x - 10];
+      if (x < 70) { const k = t[x / 10 | 0], r = x % 10; return r === 0 ? k : r === 1 ? k + " et un" : k + "-" + u[r]; }
+      if (x < 80) return x === 71 ? "soixante et onze" : "soixante-" + two(x - 60);
+      return x === 80 ? "quatre-vingts" : "quatre-vingt-" + two(x - 80);
+    };
+    const three = (x) => { const h = x / 100 | 0, r = x % 100; if (!h) return two(r); const c = h === 1 ? "cent" : u[h] + " cent" + (r ? "" : "s"); return r ? c + " " + two(r) : c; };
+    if (n < 1000) return three(n);
+    const th = n / 1000 | 0, r = n % 1000;
+    return (th === 1 ? "mille" : u[th] + " mille") + (r ? " " + three(r) : "");
+  },
+  de(n) {
+    const u = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"];
+    const t = ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"];
+    const one = (x) => (x === 1 ? "ein" : u[x]);
+    const two = (x) => (x < 20 ? u[x] : (x % 10 ? one(x % 10) + "und" : "") + t[x / 10 | 0]);
+    const three = (x) => { const h = x / 100 | 0, r = x % 100; return h ? one(h) + "hundert" + (r ? two(r) : "") : two(r); };
+    if (n < 1000) return three(n);
+    const th = n / 1000 | 0, r = n % 1000;
+    return one(th) + "tausend" + (r ? three(r) : "");
+  },
+  lb(n) { // to be checked by a native speaker (see docs/developers/translations.md)
+    const u = ["null", "eent", "zwee", "dräi", "véier", "fënnef", "sechs", "siwen", "aacht", "néng", "zéng", "eelef", "zwielef", "dräizéng", "véierzéng", "fofzéng", "siechzéng", "siwwenzéng", "uechtzéng", "nonzéng"];
+    const t = ["", "", "zwanzeg", "drësseg", "véierzeg", "fofzeg", "sechzeg", "siwwenzeg", "achtzeg", "nonzeg"];
+    const two = (x) => { if (x < 20) return u[x]; const k = t[x / 10 | 0], r = x % 10; if (!r) return k; return (r === 1 ? "een" : u[r]) + (/^[aeiouäëéödhntz]/.test(k) ? "an" : "a") + k; };
+    const three = (x) => { const h = x / 100 | 0, r = x % 100; return h ? (h === 1 ? "" : u[h]) + "honnert" + (r ? two(r) : "") : two(r); };
+    if (n < 1000) return three(n);
+    const th = n / 1000 | 0, r = n % 1000;
+    return (th === 1 ? "" : u[th]) + "dausend" + (r ? three(r) : "");
+  },
+  pt(n) {
+    const u = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "catorze", "quinze", "dezasseis", "dezassete", "dezoito", "dezanove"];
+    const t = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"];
+    const H = ["", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos", "setecentos", "oitocentos", "novecentos"];
+    const two = (x) => (x < 20 ? u[x] : t[x / 10 | 0] + (x % 10 ? " e " + u[x % 10] : ""));
+    const three = (x) => { const h = x / 100 | 0, r = x % 100; if (h === 1 && !r) return "cem"; return h ? H[h] + (r ? " e " + two(r) : "") : two(r); };
+    if (n < 1000) return three(n);
+    const th = n / 1000 | 0, r = n % 1000;
+    return (th === 1 ? "mil" : u[th] + " mil") + (r ? (r < 100 || r % 100 === 0 ? " e " : " ") + three(r) : "");
+  },
+  it(n) {
+    const u = ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove"];
+    const t = ["", "", "venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"];
+    const two = (x) => { if (x < 20) return u[x]; let k = t[x / 10 | 0]; const r = x % 10; if (!r) return k; if (r === 1 || r === 8) k = k.slice(0, -1); return k + (r === 3 ? "tré" : u[r]); };
+    const three = (x) => { const h = x / 100 | 0, r = x % 100; return h ? (h === 1 ? "" : u[h]) + "cento" + (r ? two(r) : "") : two(r); };
+    if (n < 1000) return three(n);
+    const th = n / 1000 | 0, r = n % 1000;
+    return (th === 1 ? "mille" : u[th] + "mila") + (r ? three(r) : "");
+  },
+};
+const words = (n) => (Number.isInteger(n) && n >= 0 && n < 10000 ? (NW[LANG] || NW.en)(n) : "");
+
+// ---- Small DOM helper -------------------------------------------------------------------------------------
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "on") for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f);
+    else if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k === "text") e.textContent = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : String(c));
+  return e;
+}
+const $ = (s) => document.querySelector(s);
+const put = (box, ...xs) => box.replaceChildren(...xs.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false));
+const main = $("#main");
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function screen(titleKey, ...content) {
+  $("#home").hidden = false;
+  put(main, el("h2", null, tx(titleKey)), ...content);
+  window.scrollTo(0, 0);
+}
+const seg = (opts, cur, onPick, label) => el("div", { class: "row", role: "group", "aria-label": label || null },
+  opts.map(([v, text]) => el("button", { type: "button", "aria-pressed": String(v === cur), on: { click: (e) => { for (const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed", String(b === e.currentTarget)); onPick(v); } } }, text)));
+const STATE = { pv: null, frames: null, line: null, bar: null, frac: null, hsq: null, rods: null, money: null, clock: null };
+
+// ---- Place value: base-ten blocks and counters -------------------------------------------------------------
+const PV = [1000, 100, 10, 1, 0.1, 0.01];
+function placeValue() {
+  const s = STATE.pv ||= { n: [0, 0, 0, 0, 0, 0], style: "blocks", cols: 3, dec: 0, words: true, target: null };
+  const first = 4 - s.cols, last = s.style === "counters" ? 3 + s.dec : 3;
+  const value = () => Math.round(s.n.reduce((a, c, i) => a + c * PV[i], 0) * 100) / 100;
+  const names = S.pvNames[LI()], ones = S.pvOne[LI()];
+  const piece = (i) => {
+    if (s.style === "counters") return el("span", { class: "counter c" + String(PV[i]).replace(".", "") }, fmt(PV[i]));
+    return el("span", { class: ["cube", "flat", "rod", "unit"][i] });
+  };
+  const draw = () => {
+    const cols = [];
+    for (let i = first; i <= last; i++) {
+      const canBreak = i < last, canGroup = i > first && s.n[i] >= 10;
+      cols.push(el("div", { class: "col" + (i > 3 ? " dec" : "") },
+        el("h3", null, names[i]),
+        el("div", { class: "pile" }, Array.from({ length: s.n[i] }, () => {
+          const p = piece(i);
+          p.classList.add("piece");
+          p.setAttribute("role", "button"); p.setAttribute("tabindex", "0"); p.setAttribute("aria-label", `1 ${ones[i]}`);
+          const act = () => { if (!canBreak || s.n[i + 1] > 40) return; s.n[i]--; s.n[i + 1] += 10; draw(); };
+          p.addEventListener("click", act); p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+          return p;
+        })),
+        el("div", { class: "digit" + (s.n[i] > 9 ? " over" : "") }, s.n[i]),
+        el("div", { class: "ctl" },
+          el("button", { type: "button", "aria-label": `− 1 ${ones[i]}`, on: { click: () => { if (s.n[i] > 0) { s.n[i]--; draw(); } } } }, "−"),
+          el("button", { type: "button", "aria-label": `+ 1 ${ones[i]}`, on: { click: () => { if (s.n[i] < 40) { s.n[i]++; draw(); } } } }, "+")),
+        canGroup ? el("button", { type: "button", class: "ok small", on: { click: () => { s.n[i] -= 10; s.n[i - 1]++; draw(); } } }, tx("group", { x: ones[i - 1] })) : null));
+    }
+    const v = value();
+    const hit = s.target !== null && Math.abs(v - s.target) < 0.001;
+    put(box, 
+      el("div", { class: "scroll" }, el("div", { class: "mat" }, cols)),
+      el("div", { class: "big-num", "aria-live": "polite" }, s.words === "hide" ? "?" : fmt(v)),
+      el("div", { class: "words" }, s.words === true ? words(v) : ""),
+      s.target !== null ? el("div", { class: "ok-msg" }, hit ? "✅ " + tx("done") : tx("makeThis", { n: fmt(s.target) })) : null);
+  };
+  const box = el("div", { class: "card" });
+  const reset = () => { s.n = [0, 0, 0, 0, 0, 0]; s.target = null; };
+  const controls = el("div", { class: "card stack" },
+    el("div", { class: "row" },
+      seg([["blocks", "🧊 " + tx("blocks")], ["counters", "🔴 " + tx("counters")]], s.style, (v) => { s.style = v; if (v === "blocks") s.n[4] = s.n[5] = 0; placeValue(); }),
+      el("label", { class: "row" }, tx("columns"), " ", (() => { const sel = el("select", { on: { change: (e) => { s.cols = +e.target.value; for (let i = 0; i < 4 - s.cols; i++) s.n[i] = 0; placeValue(); } } }, [1, 2, 3, 4].map((c) => el("option", { value: c, selected: c === s.cols }, c))); return sel; })()),
+      s.style === "counters" ? el("label", { class: "row" }, tx("decimals"), " ", el("select", { on: { change: (e) => { s.dec = +e.target.value; if (s.dec < 2) s.n[5] = 0; if (s.dec < 1) s.n[4] = 0; placeValue(); } } }, [0, 1, 2].map((c) => el("option", { value: c, selected: c === s.dec }, c)))) : null),
+    el("div", { class: "row" },
+      seg([[true, tx("showWords")], [false, "123"], ["hide", "?"]], s.words, (v) => { s.words = v; draw(); }, tx("show")),
+      el("button", { type: "button", on: { click: () => {
+        s.n = [0, 0, 0, 0, 0, 0];
+        let t = 0; for (let i = first; i <= last; i++) t += rnd(i === first ? 1 : 0, 9) * PV[i];
+        s.target = Math.round(t * 100) / 100; draw();
+      } } }, "🎯 ", tx("make")),
+      el("button", { type: "button", on: { click: () => { if (s.target === null) return; let r = Math.round(s.target * 100); s.n = PV.map((p) => { const k = Math.round(p * 100), c = Math.floor(r / k); r -= c * k; return c; }); draw(); } } }, tx("solution")),
+      el("button", { type: "button", on: { click: () => { reset(); draw(); } } }, "🧹 ", tx("clear"))),
+    el("p", { class: "small muted" }, tx("tapBreak")));
+  screen("pv", controls, box);
+  draw();
+}
+
+// ---- Ten frames and a bead string -------------------------------------------------------------------------------
+function frames() {
+  const s = STATE.frames ||= { mode: "frame", frames: 1, cells: Array(20).fill(0), beads: [0, 0] };
+  const draw = () => {
+    if (s.mode === "frame") {
+      const cells = s.cells.slice(0, s.frames * 10);
+      const r = cells.filter((c) => c === 1).length, y = cells.filter((c) => c === 2).length, tot = r + y, cap = s.frames * 10;
+      put(box, 
+        el("div", { class: "row c" }, Array.from({ length: s.frames }, (_, f) => el("div", { class: "frame", role: "group" },
+          Array.from({ length: 10 }, (_, k) => {
+            const i = f * 10 + k, c = s.cells[i];
+            return el("button", { type: "button", class: "cell", "aria-label": `${i + 1}: ${c === 1 ? tx("red") : c === 2 ? tx("yellow") : "–"}`, on: { click: () => { s.cells[i] = (c + 1) % 3; draw(); } } }, c ? el("span", { class: "dot " + (c === 1 ? "r" : "y") }) : "");
+          })))),
+        el("div", { class: "big-num" }, y ? `${r} + ${y} = ${tot}` : tot),
+        el("div", { class: "words" }, tot < cap ? tx("toTen", { n: cap - tot, t: cap }) : "✅ " + cap));
+    } else {
+      const total = s.beads[0] + s.beads[1];
+      put(box, el("div", { class: "rek" }, [0, 1].map((row) => el("div", { class: "wire" }, Array.from({ length: 10 }, (_, k) => {
+        const moved = k < s.beads[row];
+        const left = moved ? `calc(var(--u) * ${k * 5.2})` : `calc(100% - var(--u) * ${(10 - k) * 5.2})`;
+        return el("button", { type: "button", class: "bead " + (k < 5 ? "r" : "w"), style: `left:${left}`, "aria-label": `${row + 1}.${k + 1}`, on: { click: () => { s.beads[row] = moved ? k : k + 1; draw(); } } });
+      })))),
+      el("div", { class: "big-num" }, s.beads[1] ? `${s.beads[0]} + ${s.beads[1]} = ${total}` : total),
+      el("div", { class: "words" }, words(total)));
+    }
+  };
+  const box = el("div", { class: "card" });
+  const set = (c) => { const n = s.frames * 10; for (let i = 0; i < n; i++) if (!s.cells[i]) { s.cells[i] = c; break; } draw(); };
+  screen("frames",
+    el("div", { class: "card stack" },
+      seg([["frame", "🔟 " + tx("tenFrame")], ["beads", "📿 " + tx("beads")]], s.mode, (v) => { s.mode = v; frames(); }),
+      s.mode === "frame" ? el("div", { class: "row" },
+        el("label", { class: "row" }, tx("frameN"), " ", el("select", { on: { change: (e) => { s.frames = +e.target.value; draw(); } } }, [1, 2].map((c) => el("option", { value: c, selected: c === s.frames }, c)))),
+        el("button", { type: "button", on: { click: () => set(1) } }, "+ ", el("span", { class: "dot r", style: "display:inline-block;width:1em;height:1em" }), " ", tx("red")),
+        el("button", { type: "button", on: { click: () => set(2) } }, "+ ", el("span", { class: "dot y", style: "display:inline-block;width:1em;height:1em" }), " ", tx("yellow")),
+        el("button", { type: "button", on: { click: () => { s.cells.fill(0); draw(); } } }, "🧹 ", tx("clear"))) :
+        el("div", { class: "row" }, el("p", { class: "small muted" }, tx("tapBead")), el("button", { type: "button", on: { click: () => { s.beads = [0, 0]; draw(); } } }, "🧹 ", tx("clear")))),
+    box);
+  draw();
+}
+
+// ---- Number line --------------------------------------------------------------------------------------------
+function numberLine() {
+  const s = STATE.line ||= { from: 0, to: 20, step: 1, labels: "all", hidden: {}, jumps: [], pick: null };
+  const NS = "http://www.w3.org/2000/svg";
+  const sv = (tag, a = {}, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
+  const draw = () => {
+    const pts = [];
+    for (let v = s.from, i = 0; v <= s.to + 1e-9 && i < 101; v = Math.round((v + s.step) * 1000) / 1000, i++) pts.push(v);
+    const W = 1000, x = (v) => 40 + ((v - s.from) / (s.to - s.from || 1)) * (W - 80);
+    const svg = sv("svg", { viewBox: `0 0 ${W} 230`, width: "100%", role: "img", "aria-label": `${tx("line")} ${fmt(s.from)}–${fmt(s.to)}` });
+    svg.append(sv("line", { x1: 20, y1: 150, x2: W - 20, y2: 150, stroke: "#17212b", "stroke-width": 4 }));
+    s.jumps.forEach(([a, b], k) => {
+      const xa = x(a), xb = x(b), mid = (xa + xb) / 2, hgt = Math.min(110, 30 + Math.abs(xb - xa) / 3);
+      svg.append(sv("path", { d: `M${xa} 146 Q${mid} ${146 - hgt * 1.6} ${xb} 146`, fill: "none", stroke: k % 2 ? "#d92c2c" : "#1e4fd6", "stroke-width": 4 }));
+      const d = Math.round((b - a) * 1000) / 1000;
+      svg.append(sv("text", { x: mid, y: 140 - hgt * 0.8 - 6, "text-anchor": "middle", "font-size": 28, "font-weight": 800, fill: k % 2 ? "#d92c2c" : "#1e4fd6" }, (d > 0 ? "+" : "−") + fmt(Math.abs(d))));
+    });
+    pts.forEach((v, i) => {
+      const g = sv("g", { tabindex: 0, role: "button", "aria-label": fmt(v), style: "cursor:pointer" });
+      const show = s.labels === "all" ? !s.hidden[v] : s.labels === "ends" ? (i === 0 || i === pts.length - 1 || s.hidden[v] === false) : s.hidden[v] === false;
+      g.append(sv("rect", { x: x(v) - 14, y: 120, width: 28, height: 100, fill: "transparent" }));
+      g.append(sv("line", { x1: x(v), y1: 132, x2: x(v), y2: 168, stroke: "#17212b", "stroke-width": 3 }));
+      if (s.pick === v) g.append(sv("circle", { cx: x(v), cy: 150, r: 10, fill: "#f2b705" }));
+      if (show && pts.length <= 41) g.append(sv("text", { x: x(v), y: 200, "text-anchor": "middle", "font-size": pts.length > 21 ? 18 : 26 }, fmt(v)));
+      else if (show) g.append(sv("text", { x: x(v), y: 200, "text-anchor": "middle", "font-size": 16 }, i % 5 === 0 ? fmt(v) : ""));
+      const act = () => {
+        if (s.pick === null) s.pick = v;
+        else if (s.pick === v) { s.hidden[v] = s.labels === "all" ? !s.hidden[v] : s.hidden[v] === false ? undefined : false; s.pick = null; }
+        else { s.jumps.push([s.pick, v]); s.pick = null; }
+        draw();
+      };
+      g.addEventListener("click", act); g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+      svg.append(g);
+    });
+    put(box, svg, el("div", { class: "words" }, s.jumps.length ? s.jumps.map(([a, b]) => `${fmt(a)} → ${fmt(b)}`).join("   ") : ""));
+  };
+  const num = (k, min) => el("input", { type: "number", value: s[k], step: "any", min: min ?? null, "aria-label": tx(k), on: { change: (e) => { const v = Number(e.target.value); if (Number.isFinite(v)) s[k] = v; if (s.step <= 0) s.step = 1; if (s.to <= s.from) s.to = s.from + s.step * 10; s.jumps = []; s.pick = null; draw(); } } });
+  const box = el("div", { class: "card" });
+  screen("line",
+    el("div", { class: "card stack" },
+      el("div", { class: "row" }, tx("from"), " ", num("from"), " ", tx("to"), " ", num("to"), " ", tx("step"), " ", num("step", 0)),
+      el("div", { class: "row" }, tx("labels"), ": ", seg([["all", tx("all")], ["ends", tx("ends")], ["none", tx("none")]], s.labels, (v) => { s.labels = v; s.hidden = {}; numberLine(); }),
+        el("button", { type: "button", on: { click: () => { s.jumps = []; s.pick = null; s.hidden = {}; draw(); } } }, "🧹 ", tx("clear"))),
+      el("p", { class: "small muted" }, tx("tapLine"))),
+    box);
+  draw();
+}
+
+// ---- Bar model ----------------------------------------------------------------------------------------------
+function barModel() {
+  const s = STATE.bar ||= { mode: "pw", whole: "10", parts: "6, ?", a: "12", b: "7" };
+  const parse = (t) => String(t).split(/[,;]+/).map((x) => x.trim()).filter(Boolean).slice(0, 8).map((x) => (x === "?" ? null : Number(x.replace(",", ".")))).filter((x) => x === null || Number.isFinite(x));
+  const draw = () => {
+    if (s.mode === "pw") {
+      const parts = parse(s.parts), whole = s.whole.trim() === "?" ? null : Number(s.whole.replace(",", "."));
+      const known = parts.filter((p) => p !== null).reduce((a, b) => a + b, 0), unknown = parts.filter((p) => p === null).length;
+      let W = whole !== null && Number.isFinite(whole) ? whole : known + (unknown ? Math.max(1, known / Math.max(1, parts.length - unknown)) * unknown : 0);
+      const fill = unknown ? Math.max(0, (W - known) / unknown) : 0;
+      const sizes = parts.map((p) => (p === null ? fill || 1 : p));
+      const sum = sizes.reduce((a, b) => a + b, 0) || 1;
+      put(box, el("div", { class: "bars" },
+        el("div", { class: "whole" }, whole === null || !Number.isFinite(whole) ? "?" : fmt(whole)),
+        el("div", { class: "bar" }, parts.map((p, i) => el("span", { class: p === null ? "q" : "", style: `flex:${sizes[i] / sum}` }, p === null ? "?" : fmt(p))))));
+    } else {
+      const a = s.a.trim() === "?" ? null : Number(s.a.replace(",", ".")), b = s.b.trim() === "?" ? null : Number(s.b.replace(",", "."));
+      const A = a ?? (b ?? 1) * 1.4, B = b ?? (a ?? 1) * 0.6, M = Math.max(A, B, 1);
+      const lab = (v) => (v === null ? "?" : fmt(v));
+      put(box, el("div", { class: "bars" },
+        el("div", { class: "row" }, el("b", null, "A"), el("div", { class: "bar", style: `width:${(A / M) * 90}%` }, el("span", { class: a === null ? "q" : "", style: "flex:1" }, lab(a)))),
+        el("div", { class: "row" }, el("b", null, "B"), el("div", { class: "bar", style: `width:${(B / M) * 90}%` }, el("span", { class: b === null ? "q" : "", style: "flex:1" }, lab(b)))),
+        el("div", { class: "words" }, tx("difference"), ": ", a !== null && b !== null ? fmt(Math.abs(a - b)) : "?")));
+    }
+  };
+  const inp = (k, w) => el("input", { type: "text", value: s[k], inputmode: "text", style: `width:${w}em`, "aria-label": k, on: { input: (e) => { s[k] = e.target.value; draw(); } } });
+  const box = el("div", { class: "card" });
+  screen("bar",
+    el("div", { class: "card stack" },
+      seg([["pw", tx("partWhole")], ["cmp", tx("compare")]], s.mode, (v) => { s.mode = v; barModel(); }),
+      s.mode === "pw" ? el("div", { class: "row" }, tx("whole"), " ", inp("whole", 5), " ", tx("parts"), " ", inp("parts", 10)) : el("div", { class: "row" }, "A ", inp("a", 5), " B ", inp("b", 5)),
+      el("p", { class: "small muted" }, tx("barHelp"))),
+    box);
+  draw();
+}
+
+// ---- Fraction wall -----------------------------------------------------------------------------------------
+const DENS = [1, 2, 3, 4, 5, 6, 8, 10, 12];
+const FCOL = { 1: "#d92c2c", 2: "#f08a24", 3: "#c9a000", 4: "#1f7a3d", 5: "#1d8a8a", 6: "#1e4fd6", 8: "#6b3fc9", 10: "#b0368f", 12: "#5a6570" };
+function fractionWall() {
+  const s = STATE.frac ||= { on: {}, label: "f" };
+  const lab = (d) => s.label === "f" ? (d === 1 ? "1" : `1/${d}`) : s.label === "d" ? fmt(Math.round(1000 / d) / 1000) : s.label === "p" ? fmt(Math.round(1000 / d) / 10) + "%" : "";
+  const draw = () => {
+    put(box, el("div", { class: "fwall" }, DENS.map((d) => {
+      const n = Array.from({ length: d }, (_, i) => s.on[d + ":" + i]).filter(Boolean).length;
+      return el("div", { class: "row", style: "flex-wrap:nowrap" },
+        el("div", { class: "frow", style: "flex:1" }, Array.from({ length: d }, (_, i) => {
+          const on = !!s.on[d + ":" + i];
+          return el("button", { type: "button", class: "fcell" + (on ? " on" : ""), style: on ? `background:${FCOL[d]};border-color:${FCOL[d]}` : `border-color:${FCOL[d]}`, "aria-pressed": String(on), "aria-label": `1/${d}`, on: { click: () => { s.on[d + ":" + i] = !on; draw(); } } }, lab(d));
+        })),
+        el("b", { style: "width:3.5em;text-align:right" }, n ? `${n}/${d}` : ""));
+    })));
+  };
+  const box = el("div", { class: "card" });
+  screen("frac",
+    el("div", { class: "card row" }, tx("fracLabel"), ": ", seg([["f", tx("fraction")], ["d", tx("decimal")], ["p", tx("percent")], ["", tx("none")]], s.label, (v) => { s.label = v; fractionWall(); }),
+      el("button", { type: "button", on: { click: () => { s.on = {}; draw(); } } }, "🧹 ", tx("clear"))),
+    box);
+  draw();
+}
+
+// ---- Hundred square ------------------------------------------------------------------------------------------
+function hundredSquare() {
+  const s = STATE.hsq ||= { on: {}, mul: 0, hide: false, zero: false, shown: {} };
+  const draw = () => {
+    const start = s.zero ? 0 : 1;
+    put(box, el("div", { class: "hsq" }, Array.from({ length: 100 }, (_, i) => {
+      const n = start + i, on = !!s.on[n], mul = s.mul && n % s.mul === 0 && n > 0, hid = s.hide && !s.shown[n];
+      return el("button", { type: "button", class: (on ? "on " : mul ? "mul " : "") + (hid ? "hid" : ""), "aria-label": hid ? "?" : String(n), "aria-pressed": String(on), on: { click: () => { if (s.hide && !s.shown[n]) s.shown[n] = true; else s.on[n] = !on; draw(); } } }, String(n));
+    })));
+  };
+  const box = el("div", { class: "card" });
+  screen("hsq",
+    el("div", { class: "card stack" },
+      el("div", { class: "row" }, tx("multiples"), " ", el("select", { on: { change: (e) => { s.mul = +e.target.value; draw(); } } }, [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => el("option", { value: m, selected: m === s.mul }, m || "–")))),
+      el("div", { class: "row" },
+        el("label", { class: "row" }, el("input", { type: "checkbox", checked: s.hide, on: { change: (e) => { s.hide = e.target.checked; s.shown = {}; draw(); } } }), " ", tx("hide")),
+        el("label", { class: "row" }, el("input", { type: "checkbox", checked: s.zero, on: { change: (e) => { s.zero = e.target.checked; s.on = {}; draw(); } } }), " ", tx("startZero")),
+        el("button", { type: "button", on: { click: () => { s.on = {}; s.shown = {}; s.mul = 0; hundredSquare(); } } }, "🧹 ", tx("clear")))),
+    box);
+  draw();
+}
+
+// ---- Number rods (Cuisenaire-style colours) -------------------------------------------------------------------
+function rods() {
+  const s = STATE.rods ||= { trains: [[10], []], sel: 1 };
+  const rodEl = (n, on) => el("button", { type: "button", class: "crod r" + n, style: `width:calc(var(--u) * ${n * 4.4})`, "aria-label": String(n), on }, n);
+  const draw = () => {
+    put(box, ...s.trains.map((tr, k) => {
+      const len = tr.reduce((a, b) => a + b, 0);
+      return el("div", { class: "track" + (k === s.sel ? " sel" : ""), on: { click: (e) => { if (e.target.classList.contains("crod")) return; s.sel = k; draw(); } } },
+        el("button", { type: "button", class: "small", "aria-pressed": String(k === s.sel), on: { click: () => { s.sel = k; draw(); } } }, tx("train", { n: k + 1 })),
+        el("div", { class: "rods" }, tr.map((n, i) => rodEl(n, { click: () => { tr.splice(i, 1); draw(); } }))),
+        el("b", null, len ? "= " + len : ""));
+    }));
+  };
+  const box = el("div", { class: "card stack" });
+  screen("rods",
+    el("div", { class: "card stack" },
+      el("div", { class: "row" }, Array.from({ length: 10 }, (_, i) => rodEl(i + 1, { click: () => { const tr = s.trains[s.sel]; if (tr.reduce((a, b) => a + b, 0) + i + 1 <= 30) { tr.push(i + 1); draw(); } } }))),
+      el("div", { class: "row" },
+        el("button", { type: "button", on: { click: () => { if (s.trains.length < 8) { s.trains.push([]); s.sel = s.trains.length - 1; draw(); } } } }, "➕ ", tx("addTrain")),
+        el("button", { type: "button", on: { click: () => { s.trains = [[10], []]; s.sel = 1; draw(); } } }, "🧹 ", tx("clear"))),
+      el("p", { class: "small muted" }, tx("rodHelp"))),
+    box);
+  draw();
+}
+
+// ---- Euro coins and notes ------------------------------------------------------------------------------------
+const MONEY = [[1, "cu", "1c"], [2, "cu", "2c"], [5, "cu", "5c"], [10, "cg", "10c"], [20, "cg", "20c"], [50, "cg", "50c"], [100, "cb", "1€"], [200, "cs", "2€"], [500, "n5", "5€"], [1000, "n10", "10€"], [2000, "n20", "20€"], [5000, "n50", "50€"]];
+const euros = (c) => fmt(c / 100, c % 100 ? 2 : 0) + " €";
+function fewest(c) { let n = 0; for (const [v] of [...MONEY].reverse()) { n += Math.floor(c / v); c %= v; } return n; }
+function money() {
+  const s = STATE.money ||= { tray: [], target: null };
+  const item = (m, on) => {
+    const [v, cls, label] = m;
+    if (v >= 500) return el("button", { type: "button", class: "note " + cls, "aria-label": label, on }, label);
+    const size = { 1: 3.4, 2: 3.8, 5: 4.2, 10: 4, 20: 4.4, 50: 4.8, 100: 4.6, 200: 5.2 }[v];
+    return el("button", { type: "button", class: "coin " + cls, style: `width:calc(var(--u) * ${size});height:calc(var(--u) * ${size});font-size:calc(var(--u) * ${size / 3.4})`, "aria-label": label, on }, label);
+  };
+  const draw = () => {
+    const tot = s.tray.reduce((a, b) => a + b, 0), hit = s.target !== null && tot === s.target;
+    put(box, 
+      el("div", { class: "tray", "aria-label": tx("total") }, s.tray.map((v, i) => item(MONEY.find((m) => m[0] === v), { click: () => { s.tray.splice(i, 1); draw(); } }))),
+      el("div", { class: "big-num" }, euros(tot)),
+      s.target !== null ? el("div", { class: "ok-msg" }, hit ? "✅ " + tx("done") + (s.tray.length > fewest(tot) ? " " + tx("fewest", { n: fewest(tot) }) : " 🌟") : tx("makeThis", { n: euros(s.target) })) : null);
+  };
+  const box = el("div", { class: "card" });
+  screen("money",
+    el("div", { class: "card stack" },
+      el("div", { class: "row" }, MONEY.map((m) => item(m, { click: () => { if (s.tray.length < 60) { s.tray.push(m[0]); draw(); } } }))),
+      el("div", { class: "row" },
+        el("button", { type: "button", on: { click: () => { s.tray = []; s.target = rnd(1, 4) === 1 ? rnd(1, 99) : rnd(1, 40) * 5 + (rnd(0, 1) ? 100 * rnd(1, 9) : 0); draw(); } } }, "🎯 ", tx("make")),
+        el("button", { type: "button", on: { click: () => { s.tray = []; s.target = null; draw(); } } }, "🧹 ", tx("clear"))),
+      el("p", { class: "small muted" }, tx("moneyHelp"))),
+    box);
+  draw();
+}
+
+// ---- Clock ---------------------------------------------------------------------------------------------------
+function clock() {
+  const s = STATE.clock ||= { min: 3 * 60 + 15, h24: false, target: null };
+  const NS = "http://www.w3.org/2000/svg";
+  const sv = (tag, a = {}, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
+  const pad = (n) => String(n).padStart(2, "0");
+  const timeText = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return s.h24 ? `${pad(h)}:${pad(mm)}` : `${h % 12 || 12}:${pad(mm)}`; };
+  const svg = sv("svg", { viewBox: "0 0 300 300", width: "100%", role: "img" });
+  const face = () => {
+    svg.replaceChildren(sv("circle", { cx: 150, cy: 150, r: 140, fill: "#fff", stroke: "#17212b", "stroke-width": 6 }));
+    for (let i = 0; i < 60; i++) { const a = (i * 6 * Math.PI) / 180, r1 = i % 5 ? 128 : 118; svg.append(sv("line", { x1: 150 + Math.sin(a) * r1, y1: 150 - Math.cos(a) * r1, x2: 150 + Math.sin(a) * 134, y2: 150 - Math.cos(a) * 134, stroke: "#17212b", "stroke-width": i % 5 ? 2 : 4 })); }
+    for (let i = 1; i <= 12; i++) { const a = (i * 30 * Math.PI) / 180; svg.append(sv("text", { x: 150 + Math.sin(a) * 98, y: 160 - Math.cos(a) * 98, "text-anchor": "middle", "font-size": 28, "font-weight": 700 }, i)); }
+    const m = s.min % 60, h = (s.min / 60) % 12;
+    const hand = (deg, len, w, col, cls) => sv("line", { class: cls, x1: 150, y1: 150, x2: 150 + Math.sin((deg * Math.PI) / 180) * len, y2: 150 - Math.cos((deg * Math.PI) / 180) * len, stroke: col, "stroke-width": w, "stroke-linecap": "round" });
+    svg.append(hand(h * 30, 70, 10, "#17212b", ""), hand(m * 6, 112, 7, "#d92c2c", "hand"), sv("circle", { cx: 150, cy: 150, r: 8, fill: "#17212b" }));
+    svg.setAttribute("aria-label", timeText(s.min));
+    digital.textContent = timeText(s.min);
+    status.textContent = s.target !== null ? ((s.h24 ? s.min === s.target : s.min % 720 === s.target % 720) ? "✅ " + tx("done") : tx("setThis", { t: timeText(s.target) })) : "";
+  };
+  // Dragging the minute hand; going past 12 moves the hour on or back.
+  let dragging = false, lastM = null;
+  const angleAt = (e) => { const r = svg.getBoundingClientRect(); const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360; };
+  svg.addEventListener("pointerdown", (e) => { dragging = true; lastM = null; svg.setPointerCapture(e.pointerId); move(e); });
+  svg.addEventListener("pointermove", (e) => { if (dragging) move(e); });
+  svg.addEventListener("pointerup", () => { dragging = false; });
+  function move(e) {
+    const m = Math.round(angleAt(e) / 6) % 60, cur = s.min % 60;
+    let d = m - cur; if (d > 30) d -= 60; if (d < -30) d += 60;
+    s.min = (s.min + d + 1440) % 1440; face();
+  }
+  svg.setAttribute("tabindex", "0");
+  svg.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowUp: 5, ArrowLeft: -1, ArrowDown: -5 }[e.key]; if (d) { e.preventDefault(); s.min = (s.min + d + 1440) % 1440; face(); } });
+  const digital = el("div", { class: "big-num" }), status = el("div", { class: "ok-msg" });
+  screen("clock",
+    el("div", { class: "card row" },
+      el("label", { class: "row" }, el("input", { type: "checkbox", checked: s.h24, on: { change: (e) => { s.h24 = e.target.checked; face(); } } }), " ", tx("digital")),
+      el("button", { type: "button", on: { click: () => { s.target = rnd(0, 47) * 15 + (rnd(0, 2) ? 0 : rnd(0, 2) * 5); if (s.h24 && rnd(0, 1)) s.target += 720; face(); } } }, "🎯 ", tx("random")),
+      el("button", { type: "button", on: { click: () => { s.min += 60; s.min %= 1440; face(); } } }, "+1 h"),
+      el("p", { class: "small muted" }, tx("dragHands"))),
+    el("div", { class: "card clock center" }, svg, digital, status));
+  face();
+}
+
+// ---- One-minute number-fact challenges ---------------------------------------------------------------------
+// Each set makes a question { q, a, hint } where hint draws a picture of the calculation.
+const tf = (a, b) => ({ type: "frames", a, b });
+const SETS = [
+  { id: "subitise", e: "🎲", name: ["How many? (1–10)", "Combien ? (1–10)", "Wie viele? (1–10)", "Wéivill? (1–10)", "Quantos? (1–10)", "Quanti? (1–10)"], make: () => { const n = rnd(1, 10); return { q: null, pic: { type: rnd(0, 1) && n <= 6 ? "dice" : "frames", a: n, b: 0 }, a: n }; } },
+  { id: "bonds10", e: "🔟", name: ["Number bonds to 10", "Compléments à 10", "Zerlegungen der 10", "Zerleeunge vun 10", "Pares do 10", "Amici del 10"], make: () => { const a = rnd(0, 10); return { q: `${a} + ? = 10`, a: 10 - a, hint: tf(a, 10 - a) }; } },
+  { id: "add10", e: "➕", name: ["Add within 10", "Additions jusqu'à 10", "Plus bis 10", "Plus bis 10", "Somas até 10", "Addizioni entro il 10"], make: () => { const a = rnd(0, 10), b = rnd(0, 10 - a); return { q: `${a} + ${b}`, a: a + b, hint: tf(a, b) }; } },
+  { id: "sub10", e: "➖", name: ["Subtract within 10", "Soustractions jusqu'à 10", "Minus bis 10", "Minus bis 10", "Subtrações até 10", "Sottrazioni entro il 10"], make: () => { const a = rnd(1, 10), b = rnd(0, a); return { q: `${a} − ${b}`, a: a - b, hint: tf(a - b, b) }; } },
+  { id: "bonds20", e: "🎯", name: ["Number bonds to 20", "Compléments à 20", "Zerlegungen der 20", "Zerleeunge vun 20", "Pares do 20", "Amici del 20"], make: () => { const a = rnd(0, 20); return { q: `${a} + ? = 20`, a: 20 - a, hint: tf(a, 20 - a) }; } },
+  { id: "add20", e: "➕", name: ["Add within 20", "Additions jusqu'à 20", "Plus bis 20", "Plus bis 20", "Somas até 20", "Addizioni entro il 20"], make: () => { const a = rnd(2, 15), b = rnd(1, 20 - a); return { q: `${a} + ${b}`, a: a + b, hint: tf(a, b) }; } },
+  { id: "sub20", e: "➖", name: ["Subtract within 20", "Soustractions jusqu'à 20", "Minus bis 20", "Minus bis 20", "Subtrações até 20", "Sottrazioni entro il 20"], make: () => { const a = rnd(10, 20), b = rnd(1, a); return { q: `${a} − ${b}`, a: a - b, hint: tf(a - b, b) }; } },
+  { id: "doubles", e: "👯", name: ["Doubles and halves", "Doubles et moitiés", "Verdoppeln und Halbieren", "Duebelen an Hallefen", "Dobros e metades", "Doppi e metà"], make: () => { const a = rnd(1, 20); return rnd(0, 1) ? { q: `${a} + ${a}`, a: 2 * a, hint: a <= 10 ? tf(a, a) : null } : { q: `${2 * a} ÷ 2`, a, hint: a <= 10 ? tf(a, a) : null }; } },
+  { id: "bonds100", e: "💯", name: ["Bonds to 100", "Compléments à 100", "Ergänzen bis 100", "Ergänzen bis 100", "Pares do 100", "Complementi a 100"], make: () => { const a = rnd(0, 1) ? rnd(0, 10) * 10 : rnd(1, 99); return { q: `${a} + ? = 100`, a: 100 - a }; } },
+  ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => ({ id: "x" + n, e: "✖️", name: Array(6).fill(`× ${n}`), make: () => { const k = rnd(0, 12); return rnd(0, 1) ? { q: `${k} × ${n}`, a: k * n, hint: { type: "array", a: k, b: n } } : { q: `${n} × ${k}`, a: k * n, hint: { type: "array", a: n, b: k } }; } })),
+  { id: "xmix", e: "🔀", name: ["Mixed tables", "Tables mélangées", "Gemischtes Einmaleins", "Gemëschten Eemol", "Tabuadas misturadas", "Tabelline miste"], make: () => { const a = rnd(2, 12), b = rnd(2, 12); return { q: `${a} × ${b}`, a: a * b, hint: { type: "array", a, b } }; } },
+  { id: "div", e: "➗", name: ["Division facts", "Divisions", "Geteilt-Aufgaben", "Gedeelt-Aufgaben", "Divisões", "Divisioni"], make: () => { const a = rnd(2, 12), b = rnd(1, 12); return { q: `${a * b} ÷ ${a}`, a: b, hint: { type: "array", a, b } }; } },
+];
+const SET = (id) => SETS.find((x) => x.id === id);
+const setName = (x) => x.name[LI()] || x.name[0];
+const MASTER = { score: 15, acc: 90 };
+
+function picture(p) {
+  if (!p) return null;
+  if (p.type === "dice") {
+    const spots = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[p.a];
+    return el("div", { class: "dice", role: "img", "aria-label": tx("howMany") }, Array.from({ length: 9 }, (_, i) => el("i", { style: spots.includes(i) ? "" : "visibility:hidden" })));
+  }
+  if (p.type === "frames") {
+    const total = p.a + p.b, n = total > 10 ? 2 : 1;
+    return el("div", { class: "row c", role: "img", "aria-label": `${p.a} + ${p.b}` }, Array.from({ length: n }, (_, f) => el("div", { class: "frame" }, Array.from({ length: 10 }, (_, k) => {
+      const i = f * 10 + k;
+      return el("span", { class: "cell" }, i < p.a ? el("span", { class: "dot r" }) : i < total ? el("span", { class: "dot y" }) : "");
+    }))));
+  }
+  if (p.type === "array" && p.a && p.b) return el("div", { class: "center" }, el("div", { class: "dots", style: `--cols:${p.b}`, role: "img", "aria-label": `${p.a} × ${p.b}` }, Array.from({ length: p.a * p.b }, () => el("i"))));
+  return null;
+}
+
+// Progress, kept with the pupil inside Nestbox (or in this browser outside it).
+const KEY = "numberNest.v1";
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+let nb = null, st = fresh();
+function fresh() { return { v: 1, sets: {}, runs: [], miss: {}, time: {} }; }
+function clean(s) {
+  const o = fresh();
+  if (!s || typeof s !== "object") return o;
+  for (const [k, v] of Object.entries(s.sets || {})) if (SET(k) && v && typeof v === "object") o.sets[k] = { best: v.best | 0, last: v.last | 0, n: v.n | 0, secure: !!v.secure };
+  o.runs = (Array.isArray(s.runs) ? s.runs : []).filter((r) => r && SET(r.s)).slice(-60).map((r) => ({ s: r.s, d: r.d | 0, ok: r.ok | 0, bad: r.bad | 0 }));
+  for (const [k, v] of Object.entries(s.miss || {})) if (typeof k === "string" && k.length < 20) o.miss[k] = v | 0;
+  for (const [d, sec] of Object.entries(s.time || {})) if (+d > today() - 31) o.time[d] = sec | 0;
+  return o;
+}
+function summary() {
+  const week = st.runs.filter((r) => r.d > today() - 7);
+  const ok = week.reduce((a, r) => a + r.ok, 0), all = week.reduce((a, r) => a + r.ok + r.bad, 0);
+  const secs = Object.entries(st.time).filter(([d]) => +d > today() - 7).reduce((a, [, v]) => a + v, 0);
+  const out = {
+    mastered: Object.values(st.sets).filter((x) => x.secure).length,
+    practised: Object.keys(st.sets).length,
+    best: Math.max(0, ...Object.values(st.sets).map((x) => x.best)),
+    minutes7: Math.round(secs / 60),
+  };
+  if (all) out.accuracy = Math.round((ok / all) * 100);
+  const review = Object.entries(st.miss).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k).join(", ");
+  if (review) out.review = review.slice(0, 80);
+  return out;
+}
+function save() {
+  if (nb) nb.saveSoon(st, summary());
+  else try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+}
+let tick = Date.now(), playing = false;
+setInterval(() => {
+  const now = Date.now(), s = Math.min(30, Math.round((now - tick) / 1000)); tick = now;
+  if (document.hidden || !playing) return;
+  st.time[today()] = (st.time[today()] || 0) + s;
+}, 5000);
+
+function minuteHome() {
+  return el("div", { class: "card" },
+    el("h2", null, "⏱️ ", tx("minute")),
+    el("p", { class: "muted" }, tx("minuteHelp")),
+    el("div", { class: "tiles" }, SETS.map((x) => {
+      const p = st.sets[x.id];
+      return el("button", { type: "button", class: "tile", on: { click: () => challenge(x) } },
+        el("span", { class: "e", "aria-hidden": "true" }, x.e), setName(x),
+        p ? el("small", null, tx("best", { n: p.best }), p.secure ? " ⭐ " + tx("secure") : "") : null);
+    })));
+}
+
+function challenge(set) {
+  playing = true;
+  $("#home").hidden = false;
+  let ok = 0, bad = 0, cur = null, last = "", ended = false;
+  const wrong = [];
+  const END = Date.now() + 60000;
+  const bar = el("i", { style: "width:100%" }), qEl = el("div", { class: "q", "aria-live": "polite" }), picEl = el("div"), fbEl = el("div", { class: "fb", role: "status" });
+  const input = el("input", { class: "answer", type: "text", inputmode: "numeric", autocomplete: "off", "aria-label": tx("howMany") });
+  const next = () => {
+    let k = 0;
+    do { cur = set.make(); k++; } while (k < 5 && (cur.q || "") + cur.a === last);
+    last = (cur.q || "") + cur.a;
+    qEl.textContent = cur.q || tx("howMany");
+    put(picEl, cur.pic ? picture(cur.pic) : "");
+    input.value = ""; input.focus();
+  };
+  const submit = () => {
+    if (ended || input.value.trim() === "") return;
+    const v = Number(input.value.trim().replace(",", "."));
+    const key = cur.q ? cur.q.replace(" + ? = ", "+?=") : "•" + cur.a;
+    if (v === cur.a) { ok++; fbEl.textContent = "✔"; fbEl.className = "fb good"; }
+    else { bad++; wrong.push([cur.q || "🎲", cur.a, v]); if (cur.q) st.miss[key] = (st.miss[key] || 0) + 1; fbEl.textContent = `✘ ${cur.a}`; fbEl.className = "fb bad"; }
+    if (v === cur.a && st.miss[key]) st.miss[key] = Math.max(0, st.miss[key] - 1);
+    next();
+  };
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+  const pad = el("div", { class: "pad" }, ["7", "8", "9", "4", "5", "6", "1", "2", "3", "⌫", "0", "✔"].map((k) => el("button", { type: "button", class: k === "✔" ? "ok" : "", "aria-label": k === "⌫" ? "Delete" : k === "✔" ? tx("check") : k, on: { mousedown: (e) => e.preventDefault(), click: () => {
+    if (k === "✔") submit(); else if (k === "⌫") input.value = input.value.slice(0, -1); else if (input.value.length < 4) input.value += k;
+  } } }, k)));
+  const hintBtn = el("button", { type: "button", on: { click: () => { if (cur.hint) put(picEl, picture(cur.hint)); input.focus(); } } }, "💡 ", tx("hint"));
+  put(main, el("div", { class: "card" },
+    el("div", { class: "row sb" }, el("h2", null, set.e, " ", setName(set)), el("b", { "aria-live": "off" }, "✔ ", el("span", { id: "okn" }, "0"))),
+    el("div", { class: "timer" }, bar), qEl, picEl, input, fbEl,
+    el("div", { class: "row c" }, set.id === "subitise" ? null : hintBtn, el("button", { type: "button", on: { click: () => { bad++; wrong.push([cur.q || "🎲", cur.a, "–"]); next(); } } }, tx("skip"))),
+    pad));
+  next();
+  const timer = setInterval(() => {
+    const left = Math.max(0, END - Date.now());
+    bar.style.width = (left / 600) + "%";
+    const okn = $("#okn"); if (okn) okn.textContent = ok;
+    if (left <= 0 || !document.body.contains(input)) { clearInterval(timer); if (document.body.contains(input)) finish(); }
+  }, 250);
+  function finish() {
+    ended = true; playing = false;
+    const p = st.sets[set.id] ||= { best: 0, last: 0, n: 0, secure: false };
+    const prev = p.best, acc = ok + bad ? Math.round((ok / (ok + bad)) * 100) : 0;
+    p.best = Math.max(p.best, ok); p.last = ok; p.n++;
+    if (ok >= MASTER.score && acc >= MASTER.acc) p.secure = true;
+    st.runs.push({ s: set.id, d: today(), ok, bad }); st.runs = st.runs.slice(-60);
+    save();
+    const runsToday = st.runs.filter((r) => r.d === today()).length;
+    put(main, el("div", { class: "card center" },
+      el("h2", null, set.e, " ", setName(set)),
+      el("div", { class: "big-num" }, tx("score", { n: ok })),
+      ok > prev && p.n > 1 ? el("p", { class: "ok-msg" }, "🌟 ", tx("newBest")) : el("p", { class: "muted" }, tx("best", { n: p.best })),
+      wrong.length ? el("div", null, el("h3", null, tx("wrongs")), el("table", { class: "res" }, el("tbody", null, wrong.slice(0, 10).map(([q, a]) => el("tr", null, el("td", null, q), el("td", null, el("b", null, a))))))) : null,
+      runsToday >= 6 ? el("p", { class: "notice" }, tx("enough")) : null,
+      el("p", { class: "small muted" }, nb ? tx("saved") : tx("local")),
+      el("div", { class: "row c" }, el("button", { type: "button", class: "primary", on: { click: () => challenge(set) } }, "🔁 ", tx("again")), el("button", { type: "button", on: { click: homeScreen } }, tx("back")))));
+  }
+}
+
+// ---- Home ---------------------------------------------------------------------------------------------------
+const TOOLS = [["pv", "🧊", placeValue], ["frames", "🔟", frames], ["line", "📏", numberLine], ["bar", "📊", barModel], ["frac", "🍰", fractionWall], ["hsq", "💯", hundredSquare], ["rods", "🚂", rods], ["money", "💶", money], ["clock", "🕒", clock]];
+function homeScreen() {
+  playing = false;
+  $("#home").hidden = true;
+  put(main, 
+    el("div", { class: "card" },
+      el("div", { class: "row" }, el("img", { src: "kiwi.svg", alt: "", width: 72, height: 72 }), el("div", null, el("h1", null, tx("title")), el("p", { class: "muted", style: "margin:0" }, tx("tools")))),
+      el("div", { class: "tiles", style: "margin-top:10px" }, TOOLS.map(([k, e, f]) => el("button", { type: "button", class: "tile", on: { click: f } }, el("span", { class: "e", "aria-hidden": "true" }, e), tx(k), el("small", null, tx(k + "Sub"))))),
+      nb ? null : el("p", { class: "small muted" }, tx("teacher"))),
+    minuteHome());
+  document.title = tx("title");
+  $("#title").textContent = tx("title");
+}
+
+// ---- Start --------------------------------------------------------------------------------------------------
+$("#home").addEventListener("click", homeScreen);
+$("#finish").addEventListener("click", () => { save(); if (nb) nb.finish(); else location.href = "/#/"; });
+const SIZES = ["", "big", "huge"];
+let size = 0;
+const setSize = (d) => { document.body.classList.remove("big", "huge"); size = Math.max(0, Math.min(2, size + d)); if (SIZES[size]) document.body.classList.add(SIZES[size]); try { localStorage.setItem("numberNest.size", size); } catch (e) {} };
+$("#smaller").addEventListener("click", () => setSize(-1));
+$("#bigger").addEventListener("click", () => setSize(1));
+$("#full").addEventListener("click", () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
+if (!document.fullscreenEnabled) $("#full").hidden = true;
+(async function start() {
+  try { if (window.parent.document.body.classList.contains("dysfont")) document.body.classList.add("dys"); } catch (e) {}
+  try { size = Math.max(0, Math.min(2, Number(localStorage.getItem("numberNest.size")) || 0)); setSize(0); } catch (e) {}
+  try { nb = window.Nestbox ? await Nestbox.connect("maths") : null; } catch (e) { nb = null; }
+  if (nb && nb.pupil) { LANG = LANGS.includes(nb.lang) ? nb.lang : LANG; st = clean(await nb.load()); }
+  else {
+    nb = null;
+    if (window.parent !== window) $("#finish").hidden = true; // shown inside the teacher's toolkit
+    try { const pl = window.parent !== window ? window.parent.document.documentElement.lang : document.documentElement.lang; if (LANGS.includes(pl)) LANG = pl; } catch (e) {}
+    try { st = clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { st = fresh(); }
+  }
+  try { const q = new URLSearchParams(location.search).get("lang"); if (LANGS.includes(q)) LANG = q; } catch (e) {}
+  document.documentElement.lang = LANG;
+  const open = new URLSearchParams(location.search).get("tool");
+  const tool = TOOLS.find(([k]) => k === open);
+  if (tool) tool[2](); else homeScreen();
+  window.__numberNest = { summary, words, sets: SETS.length, tools: TOOLS.length }; // for tests
+})();
+document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+</script>
+</body>
+</html>

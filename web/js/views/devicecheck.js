@@ -62,7 +62,9 @@ async function runChecks({ mic }) {
   add('offline', sw ? 'ok' : 'warn', sw ? 'service worker' : t('Not available: Dyson Nestbox will not open without internet.'));
   // 8. The Android app's own functions
   if (inApp) {
-    const fns = ['appVersion', 'addToCalendar', 'printPage', 'speak', 'openExternal'];
+    // The iPhone app (1.13.0) uses the browser's own speech, so it has no 'speak'.
+    const ios = appCan('platform') && window.NestboxApp.platform() === 'ios';
+    const fns = ['appVersion', 'addToCalendar', 'printPage', ...(ios ? [] : ['speak']), 'openExternal'];
     const missing = fns.filter((f) => !appCan(f));
     add('app', missing.length ? 'warn' : 'ok', `app ${appCan('appVersion') ? window.NestboxApp.appVersion() : '?'}${missing.length ? ' – ' + t('missing: {list}', { list: missing.join(', ') }) : ''}`);
   }

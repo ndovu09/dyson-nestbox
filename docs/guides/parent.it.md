@@ -69,6 +69,9 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 
 - Apri un evento per **rispondere** (sì, no o forse, e quante persone) o per **offrire aiuto** quando servono aiutanti. Ricevi un promemoria il giorno prima e un messaggio se viene annullato.
 - **🤝 Colloqui con i genitori:** quando l’insegnante propone degli orari, compaiono in cima al calendario. Tocca **Prenota** su un orario libero (se hai due figli nella classe, scegli di quale si parla). Puoi annullare e scegliere un altro orario. Le altre famiglie non vedono quale orario hai prenotato.
+- **📹 Colloqui in video:** se la scuola offre il video, puoi sceglierlo al momento della prenotazione. Qualche minuto prima, apri il Calendario e tocca **Partecipa alla videochiamata** (telefono, tablet o computer – niente da installare). La chiamata va direttamente tra te e l’insegnante, non viene registrata e termina all’ora prenotata.
+- **📝 Riepiloghi:** i colloqui non vengono registrati. L’insegnante può inviarti poi un breve riepilogo (cosa è stato concordato, i prossimi passi); lo trovi nel Calendario in **📝 Riepiloghi dei tuoi colloqui**.
+- **📷 Cattura ora, aggiungi dopo (app Android e iPhone):** scatta una foto o registra qualcosa che tuo figlio ha fatto, anche senza internet. Viene inviato appena sei online; poi scegli tuo figlio in **📥 Catturato su questo telefono** e aggiungilo al suo nido.
 - **📲 Aggiungi al calendario del mio telefono** crea un link privato per Google Calendar, Calendario Apple o Outlook, che poi mostra da solo gli eventi della scuola e i tuoi colloqui. Tienilo privato; puoi disattivarlo in qualsiasi momento. Ogni evento ha anche **Aggiungi al mio calendario**.
 
 ## Accedere da casa con tuo figlio

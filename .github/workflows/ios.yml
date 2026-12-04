@@ -1,0 +1,71 @@
+# Builds the iPhone/iPad app on a GitHub-hosted Mac (free for public repositories), so no Mac of our own is needed.
+#  - Every push to main that changes ios/: a quick check that the app still compiles (no signing, no upload).
+#  - A tag like ios-v1.0.0: a signed build uploaded to App Store Connect, where it appears in TestFlight.
+# Secrets needed for uploads (GitHub → Settings → Secrets and variables → Actions):
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the whole .p8 file), APPLE_TEAM_ID
+# See docs/developers/ios-app.md. This runs only on GitHub (the Codeberg mirror source skips it).
+# SPDX-License-Identifier: EUPL-1.2
+name: iOS app
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+    tags: ['ios-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.server_url == 'https://github.com'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Check that it compiles
+        if: ${{ !startsWith(github.ref, 'refs/tags/ios-v') }}
+        run: |
+          xcodebuild -project ios/Nestbox.xcodeproj -scheme Nestbox -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 \
+            || { grep -E 'error:' build.log | sort -u | head -n 60; tail -n 80 build.log; exit 1; }
+          grep -E 'warning:' build.log | sort -u | head -n 40 || true
+          echo "Compiled ✓"
+
+      - name: Build, sign and upload to TestFlight
+        if: ${{ startsWith(github.ref, 'refs/tags/ios-v') }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAG: ${{ github.ref_name }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then echo "::error::The secret $v is missing (see docs/developers/ios-app.md)"; exit 1; fi
+          done
+          VERSION="${TAG#ios-v}"
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" ios/Support/ExportOptions.plist
+          xcodebuild -project ios/Nestbox.xcodeproj -scheme Nestbox -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Nestbox.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            "${AUTH[@]}" archive > archive.log 2>&1 \
+            || { grep -E 'error:' archive.log | sort -u | head -n 60; tail -n 80 archive.log; exit 1; }
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Nestbox.xcarchive" \
+            -exportOptionsPlist ios/Support/ExportOptions.plist -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}" > export.log 2>&1 \
+            || { tail -n 80 export.log; exit 1; }
+          rm -f "$KEY"
+          echo "Uploaded version $VERSION (build $BUILD). It appears in App Store Connect → TestFlight after Apple's processing (usually 5–30 minutes)." >> "$GITHUB_STEP_SUMMARY"

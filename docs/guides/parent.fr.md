@@ -68,6 +68,9 @@ Si votre enfant a deux parents qui exercent l’autorité parentale, chacun rép
 
 - Ouvrez un événement pour **répondre** (oui, non ou peut-être, et combien de personnes) ou **proposer votre aide** quand des volontaires sont recherchés. Vous recevez un rappel la veille, et un message en cas d’annulation.
 - **🤝 Rencontres avec les parents :** quand l’enseignant propose des créneaux, ils apparaissent en haut du calendrier. Touchez **Réserver** sur un créneau libre (si vous avez deux enfants dans la classe, choisissez lequel). Vous pouvez annuler et choisir un autre créneau. Les autres familles ne voient pas quel créneau vous avez réservé.
+- **📹 Rendez-vous en vidéo :** si l’école propose la vidéo, vous pouvez la choisir en réservant. Quelques minutes avant l’heure, ouvrez le Calendrier et touchez **Rejoindre l’appel vidéo** (téléphone, tablette ou ordinateur – rien à installer). L’appel passe directement entre vous et l’enseignant, n’est pas enregistré et se termine à l’heure réservée.
+- **📝 Comptes rendus :** les rendez-vous ne sont pas enregistrés. L’enseignant peut vous envoyer ensuite un court compte rendu (ce qui a été convenu, la suite) ; vous le trouvez sous **📝 Comptes rendus de vos rendez-vous** dans le Calendrier.
+- **📷 Capturer maintenant, ajouter plus tard (applications Android et iPhone) :** prenez une photo ou enregistrez ce que votre enfant a fait, même sans internet. C’est envoyé dès que vous êtes en ligne ; choisissez ensuite votre enfant sous **📥 Pris sur ce téléphone** et ajoutez-le à son nid.
 - **📲 Ajouter au calendrier de mon téléphone** crée un lien privé pour Google Agenda, Calendrier Apple ou Outlook, qui affiche alors tout seul les événements de l’école et vos rencontres. Gardez-le privé ; vous pouvez le désactiver à tout moment. Chaque événement a aussi **Ajouter à mon calendrier**.
 
 ## Se connecter à la maison avec votre enfant

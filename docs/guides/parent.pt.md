@@ -68,6 +68,9 @@ Se o seu filho tiver dois pais com autoridade parental, cada um responde. Se as 
 
 - Abra um evento para **responder** (sim, não ou talvez, e quantas pessoas) ou para **oferecer ajuda** quando se procuram voluntários. Recebe um lembrete na véspera e uma mensagem se for cancelado.
 - **🤝 Reuniões com os pais:** quando o professor propõe horários, aparecem no topo do calendário. Toque em **Reservar** num horário livre (se tiver dois filhos na turma, escolha a que criança diz respeito). Pode cancelar e escolher outro horário. As outras famílias não veem que horário reservou.
+- **📹 Reuniões por vídeo:** se a escola oferecer vídeo, pode escolhê-lo ao reservar. Alguns minutos antes, abra o Calendário e toque em **Entrar na videochamada** (telemóvel, tablet ou computador – nada a instalar). A chamada liga-o diretamente ao professor, não é gravada e termina à hora reservada.
+- **📝 Resumos:** as reuniões não são gravadas. O professor pode enviar-lhe depois um pequeno resumo (o que foi combinado, o que se segue); encontra-o no Calendário em **📝 Resumos das suas reuniões**.
+- **📷 Captar agora, juntar depois (apps Android e iPhone):** tire uma fotografia ou grave algo que o seu filho fez, mesmo sem internet. É enviado quando estiver online; depois escolha o seu filho em **📥 Captado neste telemóvel** e adicione-o ao ninho dele.
 - **📲 Adicionar ao calendário do meu telemóvel** cria uma ligação privada para o Google Calendar, o Calendário da Apple ou o Outlook, que mostram depois sozinhos os eventos da escola e as suas reuniões. Mantenha-a privada; pode desativá-la a qualquer momento. Cada evento também tem **Adicionar ao meu calendário**.
 
 ## Entrar em casa com o seu filho

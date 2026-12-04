@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Sert à scanner le code QR de l'école et à prendre des photos et vidéos pour le journal d'apprentissage.";
+"NSMicrophoneUsageDescription" = "Sert à enregistrer des messages vocaux et des vidéos pour le journal d'apprentissage.";
+"NSCalendarsUsageDescription" = "Sert à ajouter les événements de l'école à votre calendrier.";
+"NSPhotoLibraryAddUsageDescription" = "Permet d'enregistrer des photos de l'école dans votre photothèque.";

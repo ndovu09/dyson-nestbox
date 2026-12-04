@@ -17,7 +17,18 @@ Dyson Nestbox is free software (EUPL-1.2) made by James Dyson ([Codeberg: ndovu0
 
 Thank you, Aleksandar. Have a look at his project: <https://github.com/Pen-Tester-ORG/SafeTrellis>.
 
+## Maths tools – MathsBot and White Rose Maths
+
+The choice of tools in **Number Nest** (1.13.0, `web/apps/maths/`) follows two collections that many primary teachers use every day:
+
+- **[MathsBot](https://mathsbot.com/manipulativeMenu)** by **Jonathan Hall** – free virtual manipulatives such as Dienes blocks, place value counters, ten frames, the rekenrek, Cuisenaire rods, the fraction wall, coins and the hundred square.
+- **[White Rose Maths](https://whiteroseeducation.com)** digital tools and **1-Minute Maths** – bar models, number lines and short timed number-fact practice with a hint that shows the calculation in a picture.
+
+Both are proprietary, so **no code, pictures, questions or text were copied**: Number Nest was written for Dyson Nestbox from scratch, in six languages, with euro coins and results that go to the class mark book. Thank you to both for showing what works in classrooms.
+
 ## Other free software and content
+
+- **XcodeGen** by Yonas Kolb (MIT) – makes the iOS Xcode project from `ios/project.yml` during the build on GitHub; nothing of it is in the app.
 
 - **OpenDyslexic** by Abbie Gonzalez and **Comic Relief** – fonts under the SIL Open Font License 1.1 (see `web/fonts/README.md`).
 - **GCompris**, **Tux Typing** and **Anki** – the ideas behind the three games in "Bonjour, Pip !" (listen and tap, falling words, spaced repetition). No code is used from them.

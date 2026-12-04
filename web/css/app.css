@@ -312,6 +312,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: flex; flex-directio
 /* Practice apps */
 main:has(.app-page) { max-width: none; padding: 0; }
 .app-page { display: block; }
+.toolkit-maths { display: block; width: 100%; height: calc(var(--vh, 1vh) * 78); border: 0; border-radius: 12px; background: var(--paper); }
+.toolkit-stage:fullscreen .toolkit-maths { height: 100vh; border-radius: 0; }
 .practice-frame { display: block; width: 100%; height: calc(var(--vh, 1vh) * 100 - 64px); border: 0; background: var(--paper); }
 .card.stack.spell-stage > .btn { align-self: center; }
 
@@ -924,3 +926,17 @@ h2.h3 { font-size: 1rem; font-weight: 650; }
 .task-row > .row { flex-wrap: wrap; }
 .break { overflow-wrap: anywhere; }
 .table a { display: inline-block; padding: 3px 0; }
+
+/* 1.14.0: parents' evenings and video meetings */
+.slot-group summary { cursor: pointer; padding: 6px 0; }
+.meet-stage { position: relative; background: #111; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; max-height: calc(var(--vh, 1vh) * 70); margin: 0 auto; width: 100%; max-width: 900px; }
+.meet-remote { width: 100%; height: 100%; object-fit: contain; background: #111; display: block; }
+.meet-local { position: absolute; right: 12px; bottom: 12px; width: 28%; max-width: 220px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 2px solid #fff; background: #333; transform: scaleX(-1); }
+.meet-controls { justify-content: center; margin-top: 12px; }
+.meet-status { font-weight: 600; }
+.meet-clock.warn { background: var(--warn-bg); color: var(--ink); }
+@media print { .bottom-bar { display: none !important; } }
+
+/* 1.15.0: captured on this phone; meeting notes */
+.captured-img { max-width: 100%; max-height: 320px; border-radius: 12px; object-fit: contain; background: var(--cream); }
+.meet-notes textarea { width: 100%; }

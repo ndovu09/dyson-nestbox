@@ -35,7 +35,7 @@ export function localToUtc(local, tz = TZ) {
 export function zoneDay(n = 0, tz = TZ) {
   return new Intl.DateTimeFormat('sv', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + n * 86400000));
 }
-const addMinutes = (local, mins) => {
+export const addMinutes = (local, mins) => {
   const d = new Date(local.slice(0, 16) + ':00Z'); d.setUTCMinutes(d.getUTCMinutes() + mins);
   return d.toISOString().slice(0, 16);
 };
@@ -199,88 +199,7 @@ export function register(r, app) {
     ctx.res.end(body);
   });
 
-  // ---- Parent meetings ---------------------------------------------------------------------
-  // A teacher offers times for one class; each family books one time per teacher and child.
-  // Families see only "free" or "yours", never who booked the other times.
-  const slotOut = (db, s, u) => {
-    const staff = isStaff(u);
-    const teacher = db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
-    const pupil = s.pupil_id ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id) : null;
-    const parent = s.booked_by ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.booked_by) : null;
-    return {
-      id: s.id, start: s.starts_at, minutes: s.minutes, startUtc: localToUtc(s.starts_at).toISOString(), place: s.place, classId: s.class_id, teacher: fullName(teacher), staffId: s.staff_id,
-      free: !s.booked_by, mine: s.booked_by === u.id, pupilId: s.booked_by === u.id ? s.pupil_id : undefined, canManage: staff && (s.staff_id === u.id || u.role === 'admin'),
-      bookedBy: staff || s.booked_by === u.id ? (parent ? fullName(parent) : null) : undefined,
-      pupil: staff || s.booked_by === u.id ? (pupil ? pupilName(pupil) : null) : undefined,
-    };
-  };
-  r.get('/api/meetings', (ctx) => {
-    const u = requireUser(ctx, ['parent', ...STAFF]);
-    const ids = classIdsFor(ctx.db, u);
-    const today = zoneDay();
-    const rows = isStaff(u) && u.role !== 'admin'
-      ? ctx.db.all(`SELECT * FROM meeting_slots WHERE school_id = ? AND (staff_id = ? OR class_id IN ${inList(ids)}) AND starts_at >= ? ORDER BY starts_at LIMIT 500`, u.school_id, u.id, ...ids, today)
-      : ctx.db.all(`SELECT * FROM meeting_slots WHERE school_id = ? AND class_id IN ${inList(ids)} AND starts_at >= ? ORDER BY starts_at LIMIT 500`, u.school_id, ...ids, today);
-    const classes = Object.fromEntries(ctx.db.all(`SELECT id, name FROM classes WHERE id IN ${inList(ids)}`, ...ids).map((c) => [c.id, c.name]));
-    const kids = u.role === 'parent' ? childIds(ctx.db, u.id).map((id) => ({ id, classIds: pupilClassIds(ctx.db, id), name: pupilName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', id)) })) : [];
-    return { slots: rows.map((s) => ({ ...slotOut(ctx.db, s, u), className: classes[s.class_id] || '' })), children: kids };
-  });
-  r.post('/api/meetings/slots', async (ctx) => {
-    const u = requireStaff(ctx);
-    const b = await readJson(ctx.req);
-    const c = requireClass(ctx, b.classId);
-    if (!isLocal(b.date) || !isHm(b.from) || !isHm(b.to)) fail(400, 'missing_fields');
-    const minutes = Math.max(5, Math.min(60, Math.round(Number(b.minutes) || 10)));
-    const gap = Math.max(0, Math.min(30, Math.round(Number(b.gap) || 0)));
-    const out = [];
-    for (let at = `${b.date.slice(0, 10)}T${b.from}`; addMinutes(at, minutes) <= `${b.date.slice(0, 10)}T${b.to}` && out.length < 60; at = addMinutes(at, minutes + gap)) out.push(at);
-    if (!out.length) fail(400, 'bad_dates');
-    const place = String(b.place || '').slice(0, 200);
-    ctx.db.tx(() => { for (const at of out) ctx.db.run('INSERT INTO meeting_slots(school_id, staff_id, class_id, starts_at, minutes, place) VALUES (?,?,?,?,?,?)', u.school_id, u.id, c.id, at, minutes, place); });
-    if (b.notify !== false) for (const p of audience(ctx.db, u.school_id, c.id)) queue(ctx.db, u.school_id, p.id, 'meetings_open', { from: fullName(u), date: b.date.slice(0, 10) });
-    app.audit(ctx, 'meeting_slots_added', `${out.length} in ${c.id}`);
-    return { created: out.length };
-  });
-  const requireSlot = (ctx) => {
-    const u = requireUser(ctx, ['parent', ...STAFF]);
-    const s = ctx.db.get('SELECT * FROM meeting_slots WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
-    if (!s || !(classIdsFor(ctx.db, u).includes(s.class_id) || s.staff_id === u.id || u.role === 'admin')) fail(404, 'not_found');
-    return { u, s };
-  };
-  r.del('/api/meetings/slots/:id', (ctx) => {
-    const { u, s } = requireSlot(ctx);
-    if (!isStaff(u) || (s.staff_id !== u.id && u.role !== 'admin')) fail(403, 'forbidden');
-    ctx.db.run('DELETE FROM meeting_slots WHERE id = ?', s.id);
-    if (s.booked_by) queue(ctx.db, u.school_id, s.booked_by, 'meeting_cancelled', { date: when(s.starts_at), from: fullName(u) });
-    return { ok: true };
-  });
-  r.post('/api/meetings/slots/:id/book', async (ctx) => {
-    const { u, s } = requireSlot(ctx);
-    if (u.role !== 'parent') fail(403, 'forbidden');
-    const b = await readJson(ctx.req);
-    const pupilId = Number(b.pupilId);
-    if (!childIds(ctx.db, u.id).includes(pupilId) || !pupilClassIds(ctx.db, pupilId).includes(s.class_id)) fail(400, 'bad_pupil');
-    if (s.starts_at < zoneDay()) fail(400, 'too_late');
-    ctx.db.tx(() => {
-      const again = ctx.db.get('SELECT id FROM meeting_slots WHERE staff_id = ? AND class_id = ? AND pupil_id = ? AND starts_at >= ? AND id != ?', s.staff_id, s.class_id, pupilId, zoneDay(), s.id);
-      if (again) fail(409, 'already_booked');
-      const r2 = ctx.db.run('UPDATE meeting_slots SET booked_by = ?, pupil_id = ?, booked_at = ? WHERE id = ? AND booked_by IS NULL', u.id, pupilId, new Date().toISOString(), s.id);
-      if (!r2.changes) fail(409, 'slot_taken');
-    });
-    const pupil = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', pupilId);
-    queue(ctx.db, u.school_id, s.staff_id, 'meeting_booked', { from: fullName(u), pupil: pupilName(pupil), date: when(s.starts_at) });
-    return { slot: slotOut(ctx.db, ctx.db.get('SELECT * FROM meeting_slots WHERE id = ?', s.id), u) };
-  });
-  r.post('/api/meetings/slots/:id/cancel', (ctx) => {
-    const { u, s } = requireSlot(ctx);
-    const staffSide = isStaff(u) && (s.staff_id === u.id || u.role === 'admin');
-    if (s.booked_by !== u.id && !staffSide) fail(403, 'forbidden');
-    if (!s.booked_by) return { ok: true };
-    ctx.db.run('UPDATE meeting_slots SET booked_by = NULL, pupil_id = NULL, booked_at = NULL WHERE id = ?', s.id);
-    if (staffSide && s.booked_by !== u.id) queue(ctx.db, u.school_id, s.booked_by, 'meeting_cancelled', { date: when(s.starts_at), from: fullName(u) });
-    else queue(ctx.db, u.school_id, s.staff_id, 'meeting_cancelled', { date: when(s.starts_at), from: fullName(u) });
-    return { ok: true };
-  });
+  // Parent meetings and parents' evenings: see meetings.js (1.14.0).
 
   // ---- Private calendar link -----------------------------------------------------------------
   // A secret address a phone's calendar app can subscribe to. Only a hash is stored; making a
@@ -319,7 +238,8 @@ export function register(r, app) {
       .map((s) => {
         const teacher = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
         const pupil = s.pupil_id ? ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id) : null;
-        return { uid: `meeting-${s.id}`, title: `🤝 ${fullName(teacher)}${pupil ? ' – ' + pupilName(pupil) : ''}`, place: s.place, start: s.starts_at, end: addMinutes(s.starts_at, s.minutes) };
+        const video = (s.booked_mode || s.mode) === 'video'; // 1.14.0: video meetings link straight to the call
+        return { uid: `meeting-${s.id}`, title: `${video ? '📹' : '🤝'} ${fullName(teacher)}${pupil ? ' – ' + pupilName(pupil) : ''}`, place: video ? 'Dyson Nestbox' : s.place, body: video ? `${app.cfg.baseUrl}/#/meet/${s.id}` : '', start: s.starts_at, end: addMinutes(s.starts_at, s.minutes) };
       });
     ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
     ctx.res.end(icsCalendar(school?.name || 'Dyson Nestbox', [...events, ...meetings], host()));
@@ -335,6 +255,6 @@ export function calendarReminders(db) {
   }
   for (const s of db.all('SELECT * FROM meeting_slots WHERE booked_by IS NOT NULL AND substr(starts_at, 1, 10) = ?', tomorrow)) {
     const teacher = db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
-    queue(db, s.school_id, s.booked_by, 'meeting_reminder', { date: when(s.starts_at), from: fullName(teacher) });
+    queue(db, s.school_id, s.booked_by, (s.booked_mode || s.mode) === 'video' ? 'meeting_reminder_video' : 'meeting_reminder', { date: when(s.starts_at), from: fullName(teacher) });
   }
 }

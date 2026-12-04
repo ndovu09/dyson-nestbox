@@ -1,0 +1,24 @@
+{
+  "name": { "en": "Number Nest", "fr": "Le nid des nombres", "de": "Zahlennest", "lb": "Zuelennascht", "pt": "Ninho dos números", "it": "Nido dei numeri" },
+  "description": {
+    "en": "Maths you can touch: base-ten blocks, place-value counters, ten frames, a bead string, number lines, bar models, fraction walls, a hundred square, rods, euro coins and a clock – plus one-minute number-fact challenges.",
+    "fr": "Les maths à toucher : blocs base dix, jetons de numération, cadres de dix, boulier, droites numériques, modèles en barres, mur des fractions, tableau de cent, réglettes, pièces en euros et horloge – et des défis d'une minute.",
+    "de": "Mathe zum Anfassen: Dienes-Material, Stellenwert-Plättchen, Zehnerfelder, Rechenrahmen, Zahlenstrahl, Balkenmodelle, Bruchwand, Hundertertafel, Rechenstäbe, Euromünzen und Uhr – dazu Ein-Minuten-Aufgaben.",
+    "lb": "Mathé fir unzepaken: Dienes-Bléck, Stellewäert-Jetongen, Zéngerfelder, Rechenrumm, Zuelestrahl, Balkemodeller, Bréchmauer, Honnerterfeld, Rechestäb, Euromënzen an eng Auer – plus Eng-Minutt-Defien.",
+    "pt": "Matemática para tocar: blocos de base dez, fichas de valor posicional, molduras de dez, colar de contas, retas numéricas, modelos de barras, parede de frações, quadro de cem, barras, moedas em euros e relógio – e desafios de um minuto.",
+    "it": "Matematica da toccare: blocchi in base dieci, gettoni del valore posizionale, cornici del dieci, collana di perle, linee dei numeri, modelli a barre, muro delle frazioni, tabella del cento, regoli, monete in euro e orologio – più sfide di un minuto."
+  },
+  "icon": "🔢",
+  "iconImage": "kiwi.svg",
+  "entry": "index.html",
+  "storageKeys": ["numberNest."],
+  "markbook": ["mastered", "accuracy", "best"],
+  "summaryLabels": {
+    "mastered": { "en": "Number-fact sets secure", "fr": "Séries de faits numériques acquises", "de": "Sichere Aufgabenreihen", "lb": "Sécher Aufgabereien", "pt": "Conjuntos de factos dominados", "it": "Serie di fatti numerici sicure" },
+    "accuracy": { "en": "Number facts right, 7 days (%)", "fr": "Faits numériques justes, 7 jours (%)", "de": "Richtige Aufgaben, 7 Tage (%)", "lb": "Richteg Aufgaben, 7 Deeg (%)", "pt": "Factos certos, 7 dias (%)", "it": "Fatti numerici giusti, 7 giorni (%)" },
+    "best": { "en": "Best one-minute score", "fr": "Meilleur score en une minute", "de": "Bestes Ein-Minuten-Ergebnis", "lb": "Bescht Eng-Minutt-Resultat", "pt": "Melhor resultado num minuto", "it": "Miglior punteggio in un minuto" },
+    "practised": { "en": "Fact sets practised", "fr": "Séries pratiquées", "de": "Geübte Aufgabenreihen", "lb": "Geüübt Aufgabereien", "pt": "Conjuntos praticados", "it": "Serie praticate" },
+    "minutes7": { "en": "Maths minutes (7 days)", "fr": "Minutes de maths (7 jours)", "de": "Minuten Mathe (7 Tage)", "lb": "Minutte Mathé (7 Deeg)", "pt": "Minutos de matemática (7 dias)", "it": "Minuti di matematica (7 giorni)" },
+    "review": { "en": "Facts to work on", "fr": "Faits à retravailler", "de": "Aufgaben zum Üben", "lb": "Aufgaben fir ze üben", "pt": "Factos a rever", "it": "Fatti da ripassare" }
+  }
+}

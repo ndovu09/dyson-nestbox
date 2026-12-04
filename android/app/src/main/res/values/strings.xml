@@ -59,4 +59,20 @@
     <string name="no_calendar_app">No calendar app was found on this phone.</string>
     <string name="no_calendar_subscribe_app">This phone has no app that can follow a calendar link. Install ICSx⁵ (free), or add the link in Google Calendar on a computer: Other calendars → From URL.</string>
     <string name="preparing_print">Getting the journal ready to print…</string>
+    <string name="menu_capture">Capture now, add later</string>
+    <string name="capture_title">Capture now, add later</string>
+    <string name="capture_intro">Take photos or record sound even without internet. They stay only in this app and are sent to the school as soon as you are online. Then choose who each one is for on the website, under “Captured on this phone”.</string>
+    <string name="capture_sign_in_first">Sign in to your school in this app once (with internet). After that you can capture without a connection.</string>
+    <string name="capture_photo">Take a photo</string>
+    <string name="capture_record">Record</string>
+    <string name="capture_stop">Stop</string>
+    <string name="capture_waiting">Waiting to be sent: %1$d</string>
+    <string name="capture_send_now">Send now</string>
+    <string name="capture_status_waiting">Sent when you are online and signed in</string>
+    <string name="capture_err_voice">Not sent: the family has not agreed to voice recordings. You can delete it.</string>
+    <string name="capture_err_other">Not sent (%1$s). You can delete it.</string>
+    <string name="capture_delete">Delete</string>
+    <string name="capture_after">Nothing is saved in the phone’s photos or backups. Once sent, it is deleted from this phone.</string>
+    <string name="capture_sent">%1$d sent to the school. Choose who they are for on the website.</string>
+    <string name="capture_not_sent">Not sent yet: check the internet connection and that you are signed in.</string>
 </resources>

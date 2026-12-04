@@ -261,6 +261,10 @@ Upload a short video (yours, or one you have permission to share). It plays insi
   - The parent always sees who joined, who it was passed to and who left.
   - **❗ Urgent**: parents can mark a message urgent. It goes to the top of your list in red, and everyone from the school in the conversation gets an email straight away, also in quiet hours (the email says only that there is an urgent message, not what it says). Replying, or **✓ Mark urgent message as dealt with** (for example after a phone call), clears it. Admins see how many urgent messages are waiting on the admin overview. Parents are reminded to phone the school for emergencies.
 
+## Photos and recordings captured offline (1.15.0)
+
+In the Android or iPhone app, **Menu → 📷 Capture now, add later** takes photos and records sound with no connection – on a trip, in the playground, in the forest. They stay inside the app (not in your phone's photos) and are sent to the school when you are back online, under your own name only. Then open **📥 Captured on this phone** in Nestbox (a banner tells you), choose the pupil, add a few words and **Add to the nest** – the usual consent check applies. Anything not added within 7 days is deleted.
+
 ## Calendar and parent meetings
 
 **📅 Calendar** in the menu lists what is coming up for your classes and the whole school.
@@ -269,7 +273,22 @@ Upload a short video (yours, or one you have permission to share). It plays insi
 - **🤝 Offer meeting times:** choose a class, a day, from–until, minutes each and an optional break and place. Each family books one time per child with you; they see which times are free, never who booked the others. You get a message for each booking and cancellation, and both of you get a reminder the day before. Delete a time or cancel a booking from the list (the family is told).
 - **📲 Add to my phone's calendar:** makes a private link your phone's calendar app can subscribe to. Anyone with the link can see your school calendar, so keep it to yourself; making a new link stops the old one, and *Stop my link* turns it off. Each event also has **Add to my calendar** for a single entry.
 
-Events are deleted 60 days after they end, meeting times 30 days after.
+- **📹 Video meetings (1.14.0):** under *How*, choose *Video call* or *the family chooses*. Families who choose video get a **Join the video call** button; you get **Start the video call** next to their name. The call opens 5 minutes before the time and ends at the booked end time, with a clock in the corner. It runs straight between your device and theirs, in the browser or the app; it is not recorded and the school's server never sees the picture or sound. (Your school must set up a STUN/TURN server first – the video option stays hidden until then.)
+- **📝 Meeting notes (1.15.0):** meetings are never recorded. Instead, every booked meeting has **📝 Notes** – in the video call, on its finish screen, in your list of times and in the parents' evening overview. *My notes* are only for staff who teach the child. *Summary for the family* is optional; tick **Send the summary to the family now** and the family gets it by notification and e-mail (keep it short: what you agreed, what happens next). Notes are deleted after a year.
+- **Language and notes:** families can say which language they would like to speak and what they would like to talk about. You see both next to their booking.
+- **Waiting list:** when all your times are taken, families can join your waiting list. The first family on it is told as soon as a time becomes free.
+
+### Parents' evenings (admins)
+
+**🌙 Plan a parents' evening** (admins, in the Calendar) sets up the whole school at once: the day, the hours, minutes per meeting, a break for walking between rooms, in person / video / the family chooses, when booking opens and closes, and who takes part. Class teachers meet the families of their own classes; staff without a class (the head teacher, a SENCo…) can be booked by every family. Families are told.
+
+- Families can **✨ Book all my child's teachers**: Nestbox finds the shortest run of free times with the break between them.
+- **📋 Overview** shows every teacher's times, bookings, languages and notes. **Move** a booking to another free time, or **🔁 Hand over to a colleague** when someone is ill: all their times move, and families are told. **🖨 Print** gives each teacher their schedule.
+- Teachers see **📋 My schedule** for their own times.
+
+Ideas for this came from commercial parents' evening systems (online booking, automatic shortest schedules, breaks, waiting lists, video appointments in the browser, substitution); everything was written for Dyson Nestbox.
+
+Events are deleted 60 days after they end, meeting times and parents' evenings 30 days after.
 
 ## Classroom toolkit
 

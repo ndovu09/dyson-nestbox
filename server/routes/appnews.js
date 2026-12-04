@@ -6,6 +6,8 @@ import crypto from 'node:crypto';
 import { fail, sendJson, readJson } from '../http.js';
 import { requireUser } from '../perms.js';
 import { inQuietHours } from '../notify.js';
+import { allowedEndpoint, vapidKeys, MAX_SUBS } from '../webpush.js';
+import { tr } from '../mail.js';
 
 const hash = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
 const MAX_KEYS = 5; // phones per person
@@ -48,5 +50,54 @@ export function register(r, app) {
     const quiet = row.role !== 'parent' && school ? inQuietHours(school) : false;
     sendJson(ctx.res, 200, { count, quiet, now: new Date().toISOString() });
     return undefined;
+  });
+
+  // ---- Web Push (1.13.0): the same idea for browsers and iPhone/iPad Home Screen apps -------------------------
+  const pushAvailable = (ctx, u) => app.cfg.webPush && !ctx.demo && u.role !== 'pupil';
+  r.get('/api/push/key', (ctx) => {
+    const u = requireUser(ctx);
+    if (!pushAvailable(ctx, u)) return { available: false };
+    app.vapid ||= vapidKeys(app.cfg.secret);
+    return { available: true, publicKey: app.vapid.publicKey };
+  });
+
+  r.post('/api/push/subscribe', async (ctx) => {
+    const u = requireUser(ctx, ['parent', 'teacher', 'admin', 'support', 'specialist']);
+    if (!pushAvailable(ctx, u)) fail(403, 'not_available_in_demo');
+    const b = await readJson(ctx.req);
+    const endpoint = String(b?.endpoint || '');
+    if (!allowedEndpoint(endpoint, app.cfg.pushHosts)) fail(400, 'push_service_not_allowed');
+    // One browser belongs to whoever signed in last on it.
+    ctx.db.run('DELETE FROM push_subs WHERE endpoint = ?', endpoint);
+    ctx.db.run('INSERT INTO push_subs(user_id, endpoint) VALUES (?,?)', u.id, endpoint);
+    ctx.db.run(`DELETE FROM push_subs WHERE user_id = ? AND id NOT IN (SELECT id FROM push_subs WHERE user_id = ? ORDER BY id DESC LIMIT ${MAX_SUBS})`, u.id, u.id);
+    app.audit(ctx, 'push_notifications_on', '');
+    return { ok: true };
+  });
+
+  r.post('/api/push/unsubscribe', async (ctx) => {
+    const u = requireUser(ctx);
+    const b = await readJson(ctx.req).catch(() => ({}));
+    if (b?.endpoint) ctx.db.run('DELETE FROM push_subs WHERE user_id = ? AND endpoint = ?', u.id, String(b.endpoint));
+    else ctx.db.run('DELETE FROM push_subs WHERE user_id = ?', u.id);
+    app.audit(ctx, 'push_notifications_off', '');
+    return { ok: true };
+  });
+
+  // The service worker's question after an (empty) push: what should the notification say? Authorised by the
+  // browser's own push address, which only that browser and the push service know. Answers with a count only.
+  r.post('/api/push/news', async (ctx) => {
+    if (!app.limiter.hit('pushnews:' + (ctx.ip || ''), 120, 60 * 60000)) fail(429, 'too_many_requests');
+    const b = await readJson(ctx.req).catch(() => ({}));
+    const row = ctx.db.get(`SELECT s.id, s.pending, u.lang, u.school_id, u.status FROM push_subs s JOIN users u ON u.id = s.user_id WHERE s.endpoint = ?`, String(b?.endpoint || ''));
+    if (!row || !['active', 'leaving'].includes(row.status)) fail(404, 'not_found');
+    const school = ctx.db.get('SELECT name FROM schools WHERE id = ?', row.school_id);
+    const n = row.pending | 0;
+    return {
+      count: n,
+      title: school?.name || 'Dyson Nestbox',
+      body: n > 1 ? tr(row.lang, 'push_body', { n }) : n === 1 ? tr(row.lang, 'push_body_one') : tr(row.lang, 'push_body_none'),
+      url: '/',
+    };
   });
 }

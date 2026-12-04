@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, toast, query } from '../core.js';
 
-const TOOLS = () => [['timer', '⏱', t('Timer')], ['noise', '🔊', t('Noise meter')], ['picker', '🎯', t('Name picker')], ['groups', '👥', t('Group maker')]];
+const TOOLS = () => [['timer', '⏱', t('Timer')], ['noise', '🔊', t('Noise meter')], ['picker', '🎯', t('Name picker')], ['groups', '👥', t('Group maker')], ['maths', '🥝', t('Maths tools')], ['data', '📊', t('Data tools')]];
 let cleanup = null;
 
 export async function toolkitPage(main) {
@@ -23,7 +23,7 @@ export async function toolkitPage(main) {
     h('p', { class: 'small muted' }, t('For the board or a tablet. Nothing here is saved or sent; the noise meter only measures how loud it is and records nothing.')),
     h('nav', { class: 'tabs', 'aria-label': t('Tools') }, TOOLS().map(([k, icon, label]) => h('a', { class: 'tab' + (k === tool ? ' on' : ''), href: `#/toolkit?class=${classId}&tool=${k}`, 'aria-current': k === tool ? 'page' : null }, icon, ' ', label))),
     stage);
-  const run = { timer: timerTool, noise: noiseTool, picker: pickerTool, groups: groupTool }[tool] || timerTool;
+  const run = { timer: timerTool, noise: noiseTool, picker: pickerTool, groups: groupTool, maths: mathsTool, data: dataTool }[tool] || timerTool;
   cleanup = run(stage, pupils);
   // Stop the microphone and timers when leaving the page.
   const leave = () => { cleanup?.(); cleanup = null; window.removeEventListener('hashchange', leave); };
@@ -189,5 +189,18 @@ function groupTool(stage, pupils) {
     out.replaceChildren(...lists.map((g, i) => h('div', { class: 'card tk-group' }, h('h3', null, t('Group {n}', { n: i + 1 })), h('ul', null, g.map((x) => h('li', null, `${x.avatar} ${x.name}`.trim()))))));
   };
   stage.append(h('div', { class: 'stack' }, h('div', { class: 'row wrap center-row' }, mode, n, h('button', { class: 'btn primary big', type: 'button', onclick: make }, '🔀 ', t('Make groups'))), out), panel.el, extra);
+  return null;
+}
+
+// ---- Maths tools (1.13.0): Number Nest's manipulatives on the board ------------------------------
+function mathsTool(stage) {
+  stage.append(h('iframe', { class: 'toolkit-maths', src: `/apps/maths/index.html?lang=${encodeURIComponent(state.lang)}`, title: t('Maths tools'), allow: 'fullscreen' }));
+  return null;
+}
+
+// 1.14.0: Dyson-Mills Data (charts, pictograms, branching databases) on the board. For teachers it keeps work in
+// this browser only, as on its own website.
+function dataTool(stage) {
+  stage.append(h('iframe', { class: 'toolkit-maths', src: `/apps/data/index.html?lang=${encodeURIComponent(['en', 'fr', 'de', 'lb'].includes(state.lang) ? state.lang : 'en')}`, title: t('Data tools'), allow: 'fullscreen' }));
   return null;
 }

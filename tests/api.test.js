@@ -2091,3 +2091,202 @@ test('1.12.0: the teacher "Today" page, picture descriptions, the colour setting
   assert.match(check.headers.get('content-security-policy'), /frame-ancestors 'self'/);
   assert.equal((await new Client().get('/api/me?a11ycheck=1')).headers.get('x-frame-options'), 'DENY');
 });
+
+// ---- 1.13.0 ----------------------------------------------------------------------------------
+import { pushPending, allowedEndpoint, vapidKeys } from '../server/webpush.js';
+
+test('1.13.0: Web Push – empty pushes to real push services only, a count from the server, clean turn-off', async () => {
+  const pia = test.f17.parent;
+  const key = await pia.get('/api/push/key');
+  assert.equal(key.data.available, true);
+  assert.equal(Buffer.from(key.data.publicKey, 'base64url').length, 65, 'an uncompressed P-256 public key');
+  assert.equal(key.data.publicKey, vapidKeys(app.cfg.secret).publicKey, 'derived from SECRET_KEY, nothing stored');
+  assert.equal((await test.f17.pupil.get('/api/push/key')).data.available, false, 'never for pupils');
+  assert.equal((await test.f17.pupil.post('/api/push/subscribe', { endpoint: 'https://fcm.googleapis.com/fcm/send/abc' })).status, 403);
+  for (const bad of ['http://fcm.googleapis.com/x', 'https://evil.example/push', 'https://user:pw@fcm.googleapis.com/x', 'https://fcm.googleapis.com.evil.example/x', 'not a url']) {
+    assert.equal(allowedEndpoint(bad), false, bad);
+    assert.equal((await pia.post('/api/push/subscribe', { endpoint: bad })).status, 400, bad);
+  }
+  assert.ok(allowedEndpoint('https://web.push.apple.com/QGx'));
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/test-' + crypto.randomBytes(8).toString('hex');
+  assert.equal((await pia.post('/api/push/subscribe', { endpoint })).status, 200);
+  // Something new for Pia, then the job sends one empty push
+  const calls = [];
+  app.pushFetch = async (url, opts) => { calls.push({ url, opts }); return { status: 201 }; };
+  const piaId = app.db.get("SELECT id FROM users WHERE email = 'pia17@home.lu'").id;
+  app.db.run("UPDATE push_subs SET created_at = '2020-01-01T00:00:00.000Z' WHERE endpoint = ?", endpoint);
+  app.db.run("INSERT INTO outbox(school_id, user_id, kind, payload) SELECT school_id, id, 'announcement', '{}' FROM users WHERE id = ?", piaId);
+  const now = new Date();
+  assert.ok(await pushPending(app, now) >= 1);
+  const call = calls.find((c) => c.url === endpoint);
+  assert.ok(call, 'pushed to the browser’s push service');
+  assert.equal(call.opts.body, undefined, 'the push carries no content');
+  const m = /^vapid t=([^,]+), k=(.+)$/.exec(call.opts.headers.Authorization);
+  assert.ok(m, 'VAPID authorisation');
+  const [h64, b64, s64] = m[1].split('.');
+  const claims = JSON.parse(Buffer.from(b64, 'base64url'));
+  assert.equal(claims.aud, 'https://fcm.googleapis.com');
+  const raw = Buffer.from(m[2], 'base64url');
+  const pub = crypto.createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: raw.subarray(1, 33).toString('base64url'), y: raw.subarray(33).toString('base64url') }, format: 'jwk' });
+  assert.ok(crypto.verify('sha256', Buffer.from(h64 + '.' + b64), { key: pub, dsaEncoding: 'ieee-p1363' }, Buffer.from(s64, 'base64url')), 'signature checks out');
+  // The service worker asks what to show: a count and the school's name only, without a session
+  const news = await new Client().post('/api/push/news', { endpoint });
+  assert.equal(news.status, 200);
+  assert.deepEqual(Object.keys(news.data).sort(), ['body', 'count', 'title', 'url']);
+  assert.ok(news.data.count >= 1);
+  assert.equal((await new Client().post('/api/push/news', { endpoint: endpoint + 'x' })).status, 404);
+  // Not again straight away; a push service that says "gone" ends the subscription
+  calls.length = 0;
+  app.db.run("INSERT INTO outbox(school_id, user_id, kind, payload) SELECT school_id, id, 'announcement', '{}' FROM users WHERE id = ?", piaId);
+  await pushPending(app, now);
+  assert.equal(calls.filter((c) => c.url === endpoint).length, 0, 'at most one notification every few minutes');
+  app.pushFetch = async (url) => ({ status: url === endpoint ? 410 : 201 });
+  await pushPending(app, new Date(now.getTime() + 10 * 60000));
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM push_subs WHERE endpoint = ?', endpoint).n, 0, 'gone');
+  // Turning off
+  await pia.post('/api/push/subscribe', { endpoint });
+  assert.equal((await pia.post('/api/push/unsubscribe', { endpoint })).status, 200);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM push_subs WHERE endpoint = ?', endpoint).n, 0);
+  delete app.pushFetch;
+});
+
+test('1.13.0: "Number Nest" maths tools – bundled, open for teachers, results in the mark book', async () => {
+  const { pupil, pupilId } = test.f17;
+  const maths = (await pupil.get('/api/practice/apps')).data.apps.find((a) => a.id === 'maths');
+  assert.ok(maths, 'bundled');
+  assert.equal((await teacher.get('/apps/maths/index.html')).status, 200, 'teachers can open it on the board');
+  for (const lang of ['en', 'fr', 'de', 'lb', 'pt', 'it']) assert.ok(maths.name[lang] && maths.description[lang], lang);
+  const summary = { mastered: 2, accuracy: 94, best: 21, practised: 3, minutes7: 12, review: '7 × 8, 6 × 7' };
+  assert.equal((await pupil.put('/api/practice/maths/progress', { state: { v: 1, sets: {} }, summary })).status, 200);
+  const mb = (await teacher.get(`/api/markbook/${test.classA}`)).data;
+  assert.deepEqual(mb.apps.find((x) => x.id === 'maths').markbook, ['mastered', 'accuracy', 'best']);
+  assert.equal(mb.pupils.find((p) => p.id === pupilId).practice.maths.summary.best, 21);
+});
+
+// ---- 1.14.0 ----------------------------------------------------------------------------------
+import { shortestPlan } from '../server/routes/meetings.js';
+
+test('1.14.0: shortest run of meetings with several teachers', () => {
+  const mk = (id, staff, at, minutes = 10) => ({ id, staff_id: staff, starts_at: `2026-12-10T${at}`, minutes });
+  const a = { id: 1, slots: [mk(1, 1, '16:00'), mk(2, 1, '17:00')] };
+  const b = { id: 2, slots: [mk(3, 2, '16:30'), mk(4, 2, '17:10')] };
+  assert.deepEqual(shortestPlan([a, b]).map((s) => s.id), [2, 4], '17:00 then 17:10 is shorter than 16:00 then 16:30');
+  assert.deepEqual(shortestPlan([a, b], 5).map((s) => s.id), [1, 3], 'with a 5-minute break, 17:00→17:10 no longer fits');
+  assert.deepEqual(shortestPlan([]), []);
+});
+
+test("1.14.0: parents' evenings – planning, book them all, waiting list, moving, substitution and video set-up", async () => {
+  const { zoneDay } = await import('../server/routes/calendar.js');
+  const pia = test.f17.parent, pupilId = test.f17.pupilId;
+  const ids = { tom: app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id, ann: app.db.get("SELECT id FROM users WHERE email = 'ann@school.lu'").id };
+  const sueId = app.db.get("SELECT id FROM users WHERE role = 'teacher' AND id NOT IN (?) AND status = 'active' ORDER BY id DESC LIMIT 1", ids.tom).id;
+  const m0 = (await admin.get('/api/meetings')).data;
+  assert.equal(m0.video.available, false, 'no STUN/TURN set: video is hidden');
+  assert.ok(m0.staff.some((x) => x.id === ids.tom));
+  const day = zoneDay(4);
+  const base = { title: 'Winter parents’ evening', day, from: '16:00', to: '17:00', minutes: 10, gap: 0, opensOn: zoneDay(), staff: [ids.tom, ids.ann] };
+  assert.equal((await admin.post('/api/meetings/evenings', { ...base, mode: 'video' })).data.error, 'video_not_available');
+  assert.equal((await teacher.post('/api/meetings/evenings', { ...base, mode: 'in_person' })).status, 403, 'admins only');
+  app.cfg.meetingIce.stun.push('stun:turn.school.lu:3478');
+  const ev = await admin.post('/api/meetings/evenings', { ...base, mode: 'both' });
+  assert.equal(ev.status, 200);
+  assert.equal(ev.data.created, 12, 'six times for each of two people');
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'evening_open'"), 'families told');
+  // The family sees the class teacher (own class) and the admin (whole school), and books both in one go
+  const fam = (await pia.get('/api/meetings')).data;
+  const evSlots = fam.slots.filter((s) => s.eveningId === ev.data.id);
+  assert.equal(evSlots.length, 12);
+  assert.ok(evSlots.every((s) => s.forPupils.includes(pupilId)));
+  assert.equal(evSlots.find((s) => s.staffId === ids.ann).scope, 'school');
+  const ab = await pia.post(`/api/meetings/evenings/${ev.data.id}/autobook`, { pupilId, staffIds: [ids.tom, ids.ann], mode: 'video', lang: 'pt', note: 'Reading at home' });
+  assert.equal(ab.status, 200);
+  assert.equal(ab.data.booked.length, 2);
+  const [first, second] = ab.data.booked.sort((x, y) => x.start.localeCompare(y.start));
+  assert.equal(second.start.slice(11), first.start.slice(11, 14) + String(Number(first.start.slice(14)) + 10).padStart(2, '0'), 'back to back');
+  assert.equal(first.bookedMode, 'video');
+  assert.ok(first.call, 'a video call is set up');
+  const tomView = (await teacher.get(`/api/meetings/evenings/${ev.data.id}`)).data;
+  const booked = tomView.teachers[0].slots.find((s) => !s.free);
+  assert.equal(booked.note, 'Reading at home');
+  assert.equal(booked.lang, 'pt');
+  assert.equal(tomView.teachers.length, 1, 'a teacher sees only their own times');
+  assert.equal((await admin.get(`/api/meetings/evenings/${ev.data.id}`)).data.teachers.length, 2);
+  // Waiting list: told when a time with that teacher becomes free
+  assert.equal((await pia.post('/api/meetings/waitlist', { staffId: ids.tom, pupilId })).status, 200);
+  assert.equal((await teacher.get('/api/meetings')).data.waitlist.length, 1, 'the teacher sees the waiting list');
+  const tomBooked = ab.data.booked.find((s) => s.staffId === ids.tom);
+  assert.equal((await pia.post(`/api/meetings/slots/${tomBooked.id}/cancel`)).status, 200);
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'meeting_waitlist_free'"));
+  // Moving a booking (admin) and handing a teacher's evening to a colleague
+  const annSlots = (await admin.get(`/api/meetings/evenings/${ev.data.id}`)).data.teachers.find((x) => x.staffId === ids.ann).slots;
+  const annBooked = annSlots.find((s) => !s.free), annFree = annSlots.find((s) => s.free);
+  assert.equal((await admin.post(`/api/meetings/slots/${annBooked.id}/move`, { to: annFree.id })).status, 200);
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'meeting_moved'"));
+  assert.equal((await admin.post(`/api/meetings/evenings/${ev.data.id}/substitute`, { from: ids.tom, to: ids.ann })).data.error, 'clash');
+  assert.equal((await admin.post(`/api/meetings/evenings/${ev.data.id}/substitute`, { from: ids.tom, to: sueId })).data.moved, 6);
+  // Video calls: only the two people, only in the time window; set-up messages pass between them
+  const callInfo = await pia.get(`/api/meetings/slots/${annFree.id}/call`);
+  assert.equal(callInfo.status, 200);
+  assert.equal(callInfo.data.role, 'guest');
+  assert.equal(callInfo.data.iceServers[0].urls[0], 'stun:turn.school.lu:3478');
+  assert.equal((await otherParent.get(`/api/meetings/slots/${annFree.id}/call`)).status, 404);
+  assert.equal((await pia.post(`/api/meetings/slots/${annFree.id}/signal`, { kind: 'hello', data: { sid: 'x' } })).data.error, 'call_closed', 'not before the meeting');
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Luxembourg', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+  if (hour >= 1 && hour <= 22) {
+    const hhmm = (d) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+    const now = (await teacher.post('/api/meetings/slots', { classId: test.classA, date: zoneDay(), from: hhmm(new Date(Date.now() - 120000)), to: hhmm(new Date(Date.now() + 28 * 60000)), minutes: 30, mode: 'video' })).data;
+    assert.equal(now.created, 1);
+    const live = app.db.get("SELECT id FROM meeting_slots WHERE mode = 'video' AND evening_id IS NULL ORDER BY id DESC LIMIT 1").id;
+    await pia.post(`/api/meetings/slots/${tomBooked.id}/cancel`).catch(() => {});
+    app.db.run('DELETE FROM meeting_slots WHERE staff_id = ? AND pupil_id = ? AND id != ?', ids.tom, pupilId, live);
+    assert.equal((await pia.post(`/api/meetings/slots/${live}/book`, { pupilId })).status, 200);
+    assert.equal((await pia.post(`/api/meetings/slots/${live}/signal`, { kind: 'hello', data: { sid: 'fam1' } })).status, 200);
+    const got = await teacher.get(`/api/meetings/slots/${live}/signal?since=0`);
+    assert.equal(got.data.msgs[0].kind, 'hello');
+    assert.equal(got.data.msgs[0].data.sid, 'fam1');
+    assert.equal((await pia.post(`/api/meetings/slots/${live}/signal`, { kind: 'evil' })).status, 400);
+  }
+  // Deleting the evening tells the families who booked
+  assert.equal((await admin.del(`/api/meetings/evenings/${ev.data.id}`)).status, 200);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM meeting_slots WHERE evening_id = ?', ev.data.id).n, 0);
+  app.cfg.meetingIce.stun.length = 0;
+});
+
+// ---- 1.15.0 ----------------------------------------------------------------------------------
+test('1.15.0: notes after a meeting – private for staff, a summary the family receives', async () => {
+  const { zoneDay } = await import('../server/routes/calendar.js');
+  const pia = test.f17.parent, pupilId = test.f17.pupilId;
+  await teacher.post('/api/meetings/slots', { classId: test.classA, date: zoneDay(9), from: '15:00', to: '15:10', minutes: 10 });
+  const slot = (await pia.get('/api/meetings')).data.slots.find((s) => s.start.startsWith(zoneDay(9)) && s.free);
+  app.db.run('DELETE FROM meeting_slots WHERE evening_id IS NULL AND staff_id = (SELECT staff_id FROM meeting_slots WHERE id = ?) AND pupil_id = ? AND id != ?', slot.id, pupilId, slot.id);
+  assert.equal((await pia.post(`/api/meetings/slots/${slot.id}/book`, { pupilId })).status, 200);
+  assert.equal((await pia.put(`/api/meetings/slots/${slot.id}/notes`, { private: 'x' })).status, 403, 'families cannot write notes');
+  const saved = await teacher.put(`/api/meetings/slots/${slot.id}/notes`, { private: 'Worried about reading at home', shared: 'We agreed: 10 minutes of reading a day.', send: true });
+  assert.equal(saved.data.sent, true);
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'meeting_summary'"), 'family told');
+  const fam = (await pia.get('/api/meetings/notes')).data.notes;
+  assert.equal(fam[0].shared, 'We agreed: 10 minutes of reading a day.');
+  assert.equal(fam[0].private, undefined, 'private notes never reach families');
+  const staff = (await teacher.get(`/api/meetings/notes?pupilId=${pupilId}`)).data.notes;
+  assert.equal(staff[0].private, 'Worried about reading at home');
+  assert.equal((await otherParent.get(`/api/meetings/notes?pupilId=${pupilId}`)).data.notes.length, 0, 'other families see only their own');
+  assert.equal((await teacher.get('/api/meetings')).data.slots.find((s) => s.id === slot.id).hasNotes, true);
+});
+
+test('1.15.0: photos captured in the app wait for their owner, then go into a nest', async () => {
+  const { pupil } = test.f17;
+  const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
+  const rawNamed = (c, purpose, buf, name) => c.req('POST', `/api/files?purpose=${purpose}&name=${name}`, undefined, { raw: buf, headers: { 'Content-Type': 'application/octet-stream' } });
+  const up = await rawNamed(pupil, 'post_photo', jpeg, 'capture-20261204-101500.jpg');
+  assert.equal(up.status, 200);
+  const other = await rawNamed(pupil, 'post_photo', jpeg, 'IMG_1.jpg');
+  const w = (await pupil.get('/api/files/waiting')).data.files;
+  assert.ok(w.some((f) => f.id === up.data.id), 'captured photos are listed');
+  assert.ok(!w.some((f) => f.id === other.data.id), 'ordinary draft uploads are not');
+  assert.equal((await teacher.get('/api/files/waiting')).data.files.some((f) => f.id === up.data.id), false, 'only the owner sees them');
+  assert.equal((await teacher.del(`/api/files/${up.data.id}`)).status, 404);
+  const posted = await pupil.post('/api/posts', { kind: 'photo', body: 'From the trip', fileIds: [up.data.id] });
+  assert.equal(posted.status, 200);
+  assert.ok(!(await pupil.get('/api/files/waiting')).data.files.some((f) => f.id === up.data.id), 'gone once in the nest');
+  assert.equal((await pupil.del(`/api/files/${other.data.id}`)).status, 200);
+});

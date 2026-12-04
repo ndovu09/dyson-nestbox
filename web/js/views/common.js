@@ -9,6 +9,7 @@ import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
 import { refreshOutbox, outboxBeforeSignOut } from '../outbox.js';
 import { notificationsCard } from '../appnotify.js';
+import { webPushCard, pushSignedOut } from '../webpush.js';
 import { androidCard } from './android.js';
 import { qrSvg } from '../qr.js';
 import { refreshMe } from './public.js';
@@ -862,7 +863,7 @@ export async function settings(main) {
   }, { pupil: me.role === 'pupil' });
   main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
     h('div', { class: 'card stack' }, h('h2', null, t('Accessibility: reading and seeing')), h('p', { class: 'small muted' }, t('Dyslexia font, easier spacing, larger text, higher contrast and less movement. Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
-    notificationsCard() || '', androidCard() || '');
+    notificationsCard() || webPushCard() || '', androidCard() || '');
   if (me.role !== 'pupil' && state.me.feedbackEmail) {
     // 1.10.0: ideas and feedback go to the people who develop Dyson Nestbox (FEEDBACK_EMAIL).
     main.append(h('div', { class: 'card stack' }, h('h2', null, '💡 ', t('Ideas and feedback')),
@@ -927,6 +928,8 @@ export async function signOut() {
   let newsKey = '';
   try { newsKey = window.NestboxApp?.signedOut?.() || ''; } catch {}
   if (newsKey) await post('/api/app/news-token/delete', { token: newsKey }).catch(() => {});
+  await pushSignedOut().catch(() => {}); // 1.13.0: this browser's notifications stop too
+  try { window.NestboxApp?.setUser?.(''); } catch {} // 1.15.0: the app stops capturing for this person
   await post('/api/logout').catch(() => {});
   state.me = null;
   try { sessionStorage.clear(); } catch {}
