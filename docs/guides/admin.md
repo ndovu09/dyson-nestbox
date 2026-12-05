@@ -148,6 +148,10 @@ Choose the language and date, add who signs it and anything else you need, then 
 - **Problem reports:** parents and staff can use **🐞 Report a problem** at the bottom of every page. The report goes to the school's admins only (you get an email that there is one, not what it says), with the technical details the person was shown before sending: version, page, screen size, browser, language and recent error messages. Nothing is sent outside the school's server. **Mark as solved** when it is dealt with; solved reports are deleted after 90 days and all reports after 12 months.
 - **Check this device** (`#/device-check`, linked from the report window) tests whether a phone or tablet can do everything Dyson Nestbox needs: screen height, pop-ups, drawing, voice recording, uploads, calendar, storage and working offline. Nothing is kept.
 
+## 6e. Pupil view (1.17.0)
+
+Every member of staff with a class, admins included, can press **🧒 Pupil view** to see a class as its pupils do, through the class's **sample pupil** (🧪). It has no family, no sign-in pictures or card, never appears on the class QR code, in **Pupils**, in parents' choices or in the counts, and is left out of roster imports and the end of the year. It is deleted with its class. Its work appears in the class's approval list, mark book and class nest so teachers can test tasks; families never see it. Switching is written to the activity log.
+
 ## 7. The end of the school year
 
 **Admin → Data and year end**

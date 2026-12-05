@@ -51,7 +51,7 @@ export function startJobs(app) {
               const { roster, source } = await loadRoster(app, db, r.school_id, {});
               const plan = computePlan(app, db, school, roster, source);
               // Safety check: never remove more than a quarter of pupils automatically.
-              const pupils = db.get("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active'", school.id).n;
+              const pupils = db.get("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active' AND is_sample = 0", school.id).n;
               if (plan.pupils.leave.length > Math.max(5, pupils * 0.25)) {
                 db.run('UPDATE roster_sources SET last_run = ?, last_result = ? WHERE school_id = ?', new Date().toISOString(), JSON.stringify({ error: 'too_many_leavers_needs_manual_review', leavers: plan.pupils.leave.length }), school.id);
                 continue;

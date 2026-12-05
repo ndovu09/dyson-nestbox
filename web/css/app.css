@@ -958,3 +958,6 @@ h2.h3 { font-size: 1rem; font-weight: 650; }
 .feature-row { align-items: flex-start; padding: 4px 0; }
 .feature-row input { margin-top: 4px; flex: none; }
 .block { display: block; }
+/* 1.16.5: pupil view banner for staff */
+.pupil-preview { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; background: #efedff; border-color: #b9b0f5; color: #2d2560; }
+.pupil-preview .row { gap: 8px; }

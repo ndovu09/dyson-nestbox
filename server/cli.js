@@ -65,7 +65,7 @@ switch (cmd) {
   case 'stats': {
     const n = (sql) => app.db.get(sql).n;
     console.log({
-      schools: n('SELECT COUNT(*) AS n FROM schools'), pupils: n("SELECT COUNT(*) AS n FROM users WHERE role = 'pupil'"),
+      schools: n('SELECT COUNT(*) AS n FROM schools'), pupils: n("SELECT COUNT(*) AS n FROM users WHERE role = 'pupil' AND is_sample = 0"),
       staff: n("SELECT COUNT(*) AS n FROM users WHERE role IN ('admin','teacher','support','specialist')"), parents: n("SELECT COUNT(*) AS n FROM users WHERE role = 'parent'"),
       files: n('SELECT COUNT(*) AS n FROM files'), bytes: n('SELECT COALESCE(SUM(size),0) AS n FROM files'),
     });

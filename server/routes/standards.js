@@ -255,11 +255,11 @@ export function register(r, app) {
     if (!fw) return { frameworks: [], classes, rows: [] };
     const keys = new Set(fw.standards.map((x) => x.key));
     const latest = ctx.db.all(`SELECT m.pupil_id, m.standard, m.level, cp.class_id FROM standard_marks m
-      JOIN users u ON u.id = m.pupil_id AND u.status = 'active'
+      JOIN users u ON u.id = m.pupil_id AND u.status = 'active' AND u.is_sample = 0
       JOIN class_pupils cp ON cp.pupil_id = m.pupil_id
       WHERE m.school_id = ? AND m.standard LIKE ? AND m.id = (SELECT m2.id FROM standard_marks m2 WHERE m2.pupil_id = m.pupil_id AND m2.standard = m.standard ORDER BY m2.marked_at DESC, m2.id DESC LIMIT 1)`,
     u.school_id, fw.key + ':%').filter((x) => keys.has(x.standard));
-    const sizes = Object.fromEntries(classes.map((c) => [c.id, ctx.db.get("SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.status = 'active'", c.id).n]));
+    const sizes = Object.fromEntries(classes.map((c) => [c.id, ctx.db.get("SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0", c.id).n]));
     const table = new Map();
     for (const m of latest) {
       if (!table.has(m.standard)) table.set(m.standard, {});

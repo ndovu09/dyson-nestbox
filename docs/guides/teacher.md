@@ -23,6 +23,16 @@ Anything they add goes into **every child’s nest** as a separate copy, marked 
 
 If the class QR code is ever shared outside school, choose **Make a new class code** — the old one stops working straight away. If a pupil’s pictures are known by others, open the pupil and choose **New pictures**.
 
+## Pupil view: see your class as a pupil does (1.17.0)
+
+Press **🧒 Pupil view** at the top of the page or on your class page. You become the class's **sample pupil** (🧪) and see exactly what your pupils see: their tasks, quizzes, spelling, practice apps and their own nest. Anything the sample pupil adds goes to your **To approve** list like any pupil's work, so you can try a whole task from both sides.
+
+- **🏫 Back to staff view** in the purple bar, or **👋 I'm finished**, takes you straight back. You stay signed in.
+- **🧹 Start again** deletes everything the sample pupil has done and gives you an empty one.
+- While you are in the pupil view you have no staff powers.
+- The sample pupil has no family, no sign-in pictures and no card. Pupils never see it on the class QR code, and it does not count in the school's figures or at the end of the year. Each class has its own, shared by all its staff.
+- Admins can use it for any class.
+
 ## Parents’ choices
 
 Parents decide whether their child may use Dyson Nestbox, whether photos and videos of their child may be kept, whether their child’s voice may be recorded, and whether other families may see photos of their child. Dyson Nestbox enforces their answers. The **🛡️ Parents’ choices** tab on your class page shows them for every pupil:

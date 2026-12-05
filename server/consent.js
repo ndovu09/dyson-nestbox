@@ -49,6 +49,11 @@ export function latestAnswers(db, school, pupilId) {
 export function consentState(db, school, pupilId) {
   const items = consentItems(school);
   const required = !!school?.consent_required;
+  // 1.16.5: the sample pupil of the "Pupil view" has no family and is only seen by staff.
+  if (db.get('SELECT is_sample FROM users WHERE id = ?', pupilId)?.is_sample) {
+    const yes = Object.fromEntries(ALL_ITEMS.map((i) => [i, 'yes']));
+    return { items, required, state: yes, allowed: Object.fromEntries(ALL_ITEMS.map((i) => [i, true])), counted: [], sample: true };
+  }
   const parents = linkedParents(db, pupilId);
   const responsible = parents.filter((p) => p.responsible);
   const counted = latestAnswers(db, school, pupilId).filter((r) => r.source !== 'online' || responsible.some((p) => p.id === r.parent_id))

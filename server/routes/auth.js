@@ -7,7 +7,7 @@ import {
   encryptText, decryptText,
 } from '../security.js';
 import { now, addMinutes, addDays, STORES, NEVER_STORED } from '../db.js';
-import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess } from '../perms.js';
+import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess, accessibleClass } from '../perms.js';
 import { compose, tr } from '../mail.js';
 import { queue } from '../notify.js';
 import { featuresOff } from '../features.js';
@@ -15,6 +15,7 @@ import { ipInNetworks } from '../http.js';
 import * as oidc from '../oidc.js';
 import { parseTheme, logoUrl } from './branding.js';
 import { consentState, unanswered } from '../consent.js';
+import { erasePupil } from '../lifecycle.js';
 
 const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it']; // people's languages (1.9.0: Portuguese, 1.10.0: Italian)
 export const PICTURES = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
@@ -125,8 +126,11 @@ export async function meInfo(ctx) {
   }
   if (user.role === 'platform') out.mustSetupTotp = !user.totp_enabled;
   // Staff who are also parents here (1.7.0): offer the other view.
-  if (ctx.realRole) out.switchView = { to: 'staff', role: ctx.realRole };
+  if (ctx.realRole) out.switchView = { to: 'staff', role: ctx.realRole, ...(ctx.pupilPreview ? { from: 'pupil' } : {}) };
   else if (isStaff(user) && !ctx.demo && db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', user.id)) out.switchView = { to: 'parent' };
+  if (ctx.pupilPreview) out.preview = { as: 'pupil', ...ctx.pupilPreview };
+  // 1.16.5: staff with classes can look at a class as a pupil sees it.
+  if (isStaff(user) && !ctx.demo && out.classes?.length) out.pupilView = true;
   return out;
 }
 
@@ -195,6 +199,11 @@ export function register(r, app) {
   }, { noDemo: true });
 
   r.post('/api/logout', (ctx) => {
+    // 1.16.5: "I'm finished" in the pupil view goes back to the staff account instead of signing out.
+    if (ctx.pupilPreview) {
+      ctx.db.run("UPDATE sessions SET acting_role = '', acting_pupil = NULL WHERE id = ?", ctx.sessionId);
+      return { ok: true, backToStaff: true };
+    }
     if (ctx.demo) app.demos.end(ctx.demo.id);
     app.endSession(ctx);
     return { ok: true };
@@ -221,14 +230,30 @@ export function register(r, app) {
   r.post('/api/me/view', async (ctx) => {
     requireUser(ctx);
     if (!ctx.sessionId) fail(400, 'not_available_in_demo');
-    const real = ctx.db.get('SELECT * FROM users WHERE id = ?', ctx.user.id);
+    const real = ctx.db.get('SELECT * FROM users WHERE id = ?', ctx.realUser?.id || ctx.user.id);
     const b = await readJson(ctx.req);
     if (!isStaff(real)) fail(403, 'forbidden');
     if (b.as === 'parent') {
       if (!ctx.db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', real.id)) fail(400, 'not_a_parent');
-      ctx.db.run("UPDATE sessions SET acting_role = 'parent' WHERE id = ?", ctx.sessionId);
-    } else ctx.db.run("UPDATE sessions SET acting_role = '' WHERE id = ?", ctx.sessionId);
-    app.audit(ctx, 'view_switched', b.as === 'parent' ? 'parent' : 'staff');
+      ctx.db.run("UPDATE sessions SET acting_role = 'parent', acting_pupil = NULL WHERE id = ?", ctx.sessionId);
+    } else if (b.as === 'pupil') {
+      // 1.16.5: each class has one sample pupil, made the first time someone opens its pupil view. It has no
+      // family and no sign-in pictures, cannot be picked on the class QR code, and its work goes to the class's
+      // approval list like any pupil's, so staff can try everything.
+      const c = accessibleClass(ctx.db, real, b.classId);
+      if (!c || c.archived) fail(404, 'class_not_found');
+      let sample = ctx.db.get('SELECT u.id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.is_sample = 1 AND u.status = \'active\'', c.id);
+      // "Start again": the sample pupil and all its work are deleted, and a new one is made.
+      if (sample && b.reset) { erasePupil(app, ctx.db, sample.id); sample = null; }
+      if (!sample) {
+        const name = String(b.name || 'Sample pupil').replace(/[<>]/g, '').trim().slice(0, 40) || 'Sample pupil';
+        const id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, avatar, lang, is_sample) VALUES (?, 'pupil', ?, '🧪', ?, 1)", real.school_id, name, real.lang || 'en');
+        ctx.db.run('INSERT INTO class_pupils(class_id, pupil_id) VALUES (?,?)', c.id, id);
+        sample = { id };
+      }
+      ctx.db.run("UPDATE sessions SET acting_role = 'pupil', acting_pupil = ? WHERE id = ?", sample.id, ctx.sessionId);
+    } else ctx.db.run("UPDATE sessions SET acting_role = '', acting_pupil = NULL WHERE id = ?", ctx.sessionId);
+    app.audit(ctx, 'view_switched', ['parent', 'pupil'].includes(b.as) ? b.as : 'staff');
     return { ok: true };
   }, { noDemo: true });
 
@@ -363,7 +388,7 @@ export function register(r, app) {
   r.get('/api/class-code/:token', (ctx) => {
     if (!app.limiter.hit('code:' + ctx.ip, 60, 60000)) fail(429, 'too_many_attempts');
     const c = classByToken(ctx);
-    const pupils = ctx.db.all("SELECT u.id, u.first_name, u.last_name, u.avatar FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name", c.id);
+    const pupils = ctx.db.all("SELECT u.id, u.first_name, u.last_name, u.avatar FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name", c.id);
     return { className: c.name, mode: c.sign_in_mode, pictures: PICTURES, pupils: pupils.map((p) => ({ id: p.id, name: pupilName(p), avatar: p.avatar })) };
   });
 
@@ -410,7 +435,7 @@ export function register(r, app) {
     if (!app.limiter.hit('pupil:' + ctx.ip, 60, 10 * 60000)) fail(429, 'too_many_attempts');
     const c = classByToken(ctx);
     const b = await readJson(ctx.req);
-    const pupil = ctx.db.get("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.id = ? AND u.status = 'active'", c.id, Number(b.pupilId));
+    const pupil = ctx.db.get("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.id = ? AND u.status = 'active' AND u.is_sample = 0", c.id, Number(b.pupilId));
     if (!pupil) fail(404, 'pupil_not_found');
     const out = pupilLogin(ctx, pupil, c.sign_in_mode, b, c);
     if (ctx.demo) { ctx.demo.userId = pupil.id; }
@@ -427,7 +452,7 @@ export function register(r, app) {
     const c = classByToken(ctx);
     if (!ctx.db.get('SELECT 1 AS x FROM class_pupils WHERE class_id = ? AND pupil_id = ?', c.id, me.id)) fail(403, 'forbidden');
     const b = await readJson(ctx.req);
-    const pupil = ctx.db.get("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.id = ? AND u.status = 'active'", c.id, Number(b.pupilId));
+    const pupil = ctx.db.get("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.id = ? AND u.status = 'active' AND u.is_sample = 0", c.id, Number(b.pupilId));
     if (!pupil || pupil.id === me.id) fail(404, 'pupil_not_found');
     const partners = (ctx.partnerIds || []).filter((id) => id !== pupil.id);
     if (partners.length >= MAX_PARTNERS) fail(400, 'group_full');

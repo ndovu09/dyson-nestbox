@@ -96,7 +96,7 @@ export function register(r, app) {
     const u = admin(ctx);
     const c = (sql, ...p) => ctx.db.get(sql, ...p).n;
     return {
-      pupils: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active'", u.school_id),
+      pupils: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active' AND is_sample = 0", u.school_id),
       staff: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist') AND status != 'left'", u.school_id),
       parents: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND (role = 'parent' OR id IN (SELECT parent_id FROM parent_links))", u.school_id),
       classes: c('SELECT COUNT(*) AS n FROM classes WHERE school_id = ? AND archived = 0', u.school_id),
@@ -113,7 +113,7 @@ export function register(r, app) {
   r.get('/api/admin/users', (ctx) => {
     const u = admin(ctx);
     const role = ctx.query.role;
-    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist')" : role === 'pupil' ? "role = 'pupil'" : role === 'parent' ? "(role = 'parent' OR id IN (SELECT parent_id FROM parent_links))" : '1=1';
+    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist')" : role === 'pupil' ? "role = 'pupil' AND is_sample = 0" : role === 'parent' ? "(role = 'parent' OR id IN (SELECT parent_id FROM parent_links))" : '1=1';
     const rows = ctx.db.all(`SELECT * FROM users WHERE school_id = ? AND ${where} ORDER BY first_name, last_name`, u.school_id);
     return { users: rows.map((x) => userRow(ctx.db, x)) };
   });
@@ -283,7 +283,7 @@ export function register(r, app) {
     return {
       classes: rows.map((c) => ({
         id: c.id, name: c.name, yearGroup: c.year_group, archived: !!c.archived, signInMode: c.sign_in_mode, approvalRequired: !!c.approval_required, fromRoster: !!c.ext_id,
-        pupils: ctx.db.get('SELECT COUNT(*) AS n FROM class_pupils WHERE class_id = ?', c.id).n,
+        pupils: ctx.db.get('SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.is_sample = 0', c.id).n,
         staff: ctx.db.all('SELECT u.id, u.first_name, u.last_name, u.role FROM class_staff s JOIN users u ON u.id = s.user_id WHERE s.class_id = ?', c.id).map((s) => ({ id: s.id, name: fullName(s), role: s.role })),
       })),
     };
@@ -312,7 +312,7 @@ export function register(r, app) {
       for (const sid of b.staffIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role IN ('admin','teacher','support','specialist')", Number(sid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO class_staff(class_id, user_id) VALUES (?,?)', c.id, Number(sid));
     }
     if (b.pupilIds) {
-      ctx.db.run('DELETE FROM class_pupils WHERE class_id = ?', c.id);
+      ctx.db.run('DELETE FROM class_pupils WHERE class_id = ? AND pupil_id NOT IN (SELECT id FROM users WHERE is_sample = 1)', c.id); // 1.16.5: keep the sample pupil
       for (const pid of b.pupilIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO class_pupils(class_id, pupil_id) VALUES (?,?)', c.id, Number(pid));
     }
     app.audit(ctx, 'class_updated', c.id);
@@ -322,7 +322,9 @@ export function register(r, app) {
     const u = admin(ctx);
     const c = ctx.db.get('SELECT * FROM classes WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
     if (!c) fail(404, 'not_found');
-    if (ctx.db.get('SELECT COUNT(*) AS n FROM class_pupils WHERE class_id = ?', c.id).n) fail(400, 'class_not_empty');
+    if (ctx.db.get('SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.is_sample = 0', c.id).n) fail(400, 'class_not_empty');
+    // 1.16.5: the class's sample pupil (pupil view) goes with it
+    for (const s of ctx.db.all('SELECT u.id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.is_sample = 1', c.id)) erasePupil(app, ctx.db, s.id);
     ctx.db.run('DELETE FROM classes WHERE id = ?', c.id);
     app.audit(ctx, 'class_deleted', c.id);
     return { ok: true };

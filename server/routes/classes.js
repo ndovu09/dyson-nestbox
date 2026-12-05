@@ -20,7 +20,7 @@ export function register(r, app) {
         qrUrl: `${cfg.baseUrl}/#/c/${c.qr_token}`, qrToken: c.qr_token,
       },
       pupils: pupils.map((p) => ({
-        id: p.id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, consent: (({ state, allowed }) => ({ state, allowed }))(consentState(ctx.db, ctx.school, p.id)), access: cleanAccess(p.access),
+        id: p.id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, sample: !!p.is_sample, consent: (({ state, allowed }) => ({ state, allowed }))(consentState(ctx.db, ctx.school, p.id)), access: cleanAccess(p.access),
         locked: !!(p.locked_until && Date.parse(p.locked_until) > Date.now()),
         pending: ctx.db.get("SELECT COUNT(*) AS n FROM posts WHERE pupil_id = ? AND status = 'pending'", p.id).n,
         posts: ctx.db.get('SELECT COUNT(*) AS n FROM posts WHERE pupil_id = ?', p.id).n,
@@ -68,7 +68,7 @@ export function register(r, app) {
   // Printable sign-in cards: picture password (or PIN) and personal home code.
   r.get('/api/classes/:id/cards', (ctx) => {
     const c = requireClass(ctx, ctx.params.id);
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name", c.id);
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name", c.id);
     app.audit(ctx, 'sign_in_cards_viewed', c.id);
     return {
       className: c.name, mode: c.sign_in_mode, pictures: PICTURES,

@@ -2461,3 +2461,48 @@ test('1.16.3: web addresses without broken accents; only the server operator cha
   await admin.put('/api/admin/settings', { name: 'École Test' });
   cli('school-address', 'ecole-test', String(school.id));
 });
+
+test('1.16.5: pupil view – staff see a class through its sample pupil and come back', async () => {
+  const me = (await teacher.get('/api/me')).data;
+  assert.equal(me.pupilView, true);
+  const cls = me.classes.find((c) => c.id === classId) || me.classes[0];
+  assert.equal((await teacher.post('/api/me/view', { as: 'pupil', classId: 99999 })).status, 404, 'only classes they teach');
+  assert.equal((await teacher.post('/api/me/view', { as: 'pupil', classId: cls.id, name: 'Élève test' })).status, 200);
+  const asPupil = (await teacher.get('/api/me')).data;
+  assert.equal(asPupil.user.role, 'pupil');
+  assert.equal(asPupil.user.firstName, 'Élève test');
+  assert.deepEqual(asPupil.preview, { as: 'pupil', classId: cls.id, className: cls.name });
+  assert.equal(asPupil.consent.photos, true, 'the sample pupil has no family, so nothing waits for consent');
+  const sampleId = asPupil.user.id;
+  // No staff powers meanwhile
+  assert.equal((await teacher.get(`/api/classes/${cls.id}`)).status, 403);
+  // Work goes to the approval list like any pupil's
+  const work = await teacher.post('/api/posts', { kind: 'text', body: 'Trying it out' });
+  assert.equal(work.status, 200, JSON.stringify(work.data));
+  // "I'm finished" goes back to the staff account instead of signing out
+  const out = await teacher.post('/api/logout');
+  assert.equal(out.data.backToStaff, true);
+  const back = (await teacher.get('/api/me')).data;
+  assert.equal(back.user.role, 'teacher');
+  const pending = (await teacher.get(`/api/posts?classId=${cls.id}&status=pending`)).data.posts;
+  assert.ok(pending.some((p) => p.body === 'Trying it out'));
+  // The sample pupil is in the class for staff, but nowhere pupils or families pick from
+  const c = (await teacher.get(`/api/classes/${cls.id}`)).data;
+  assert.ok(c.pupils.some((p) => p.id === sampleId && p.sample));
+  assert.ok(!(await new Client().get(`/api/class-code/${c.class.qrToken}`)).data.pupils.some((p) => p.id === sampleId));
+  assert.ok(!(await teacher.get(`/api/classes/${cls.id}/cards`)).data.cards.some((p) => p.id === sampleId));
+  assert.ok(!(await admin.get('/api/admin/users?role=pupil')).data.users?.some((p) => p.id === sampleId));
+  // The same sample pupil next time; "Start again" makes a new, empty one
+  await teacher.post('/api/me/view', { as: 'pupil', classId: cls.id });
+  assert.equal((await teacher.get('/api/me')).data.user.id, sampleId);
+  await teacher.post('/api/me/view', { as: 'pupil', classId: cls.id, reset: true });
+  const fresh = (await teacher.get('/api/me')).data.user.id;
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM posts WHERE pupil_id = ?', fresh).n, 0, 'the old one and its work are gone');
+  assert.equal(app.db.get("SELECT COUNT(*) AS n FROM posts WHERE body = 'Trying it out'").n, 0);
+  await teacher.post('/api/me/view', { as: 'staff' });
+  assert.equal((await teacher.get('/api/me')).data.user.role, 'teacher');
+  // A session cannot be pointed at a real pupil
+  app.db.run("UPDATE sessions SET acting_role = 'pupil', acting_pupil = ?", pupilId);
+  assert.equal((await teacher.get('/api/me')).data.user.role, 'teacher');
+  app.db.run("UPDATE sessions SET acting_role = '', acting_pupil = NULL");
+});

@@ -919,7 +919,38 @@ function twoFactorCard(me) {
   return card;
 }
 
+// 1.16.5: staff see a class as a pupil does, through the class's sample pupil, and come back with one tap.
+export async function enterPupilView(classId, { reset = false } = {}) {
+  await post('/api/me/view', { as: 'pupil', classId, reset, name: t('Sample pupil') });
+  clearPracticeStorage();
+  state.practiceApps = null;
+  await refreshMe();
+  go('/');
+}
+export async function leavePupilView() {
+  await post('/api/me/view', { as: 'staff' });
+  clearPracticeStorage();
+  state.practiceApps = null;
+  await refreshMe();
+  go('/');
+}
+/** Staff: choose a class (if there are several) and open its pupil view. */
+export function pupilViewDialog() {
+  const classes = state.me?.classes || [];
+  if (classes.length === 1) return enterPupilView(classes[0].id).catch((e) => toast(errorText(e), 'error'));
+  const close = modal(t('Pupil view'), h('div', { class: 'stack' },
+    h('p', null, t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.')),
+    h('p', { class: 'small muted' }, t('Which class?')),
+    h('div', { class: 'row wrap' }, classes.map((c) => {
+      const b = h('button', { class: 'btn', type: 'button' }, c.name);
+      b.addEventListener('click', busy(b, async () => { await enterPupilView(c.id); close(); }));
+      return b;
+    }))));
+}
+
 export async function signOut() {
+  // 1.16.5: in the pupil view, "I'm finished" goes back to the staff account.
+  if (state.me?.preview) { await leavePupilView().catch((e) => toast(errorText(e), 'error')); return; }
   // Work saved offline is sent first; anything still waiting stays on the device for next time (1.4.0).
   if (!(await outboxBeforeSignOut())) return;
   if (state.me?.user?.role === 'pupil') { await practiceApps().catch(() => {}); clearPracticeStorage(); }

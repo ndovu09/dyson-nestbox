@@ -2,7 +2,7 @@
 // Caches only the app itself (HTML, CSS, JS, icons, translations) so it opens offline.
 // It never caches pupil data: /api, /files and /pack requests always go to the server.
 // SPDX-License-Identifier: EUPL-1.2
-const VERSION = 'nestbox-v1.16.4';
+const VERSION = 'nestbox-v1.17.0';
 const SHELL = ['/', '/index.html', '/css/app.css', '/js/app.js', '/js/core.js', '/js/qr.js', '/js/media.js', '/js/theme.js', '/js/icons.js',
   '/js/views/public.js', '/js/views/common.js', '/js/views/pupil.js', '/js/views/teacher.js', '/js/views/parent.js', '/js/views/admin.js', '/js/views/spelling.js', '/js/views/times.js', '/js/views/markbook.js', '/js/views/library.js', '/js/views/export.js', '/js/views/updates.js', '/js/views/practice.js', '/js/nestbox-bridge.js',
   '/js/speak.js', '/js/access.js', '/js/annotate.js', '/js/views/reading.js', '/js/views/live.js', '/js/views/showcase.js', '/js/views/consent.js', '/js/views/guide.js', '/js/views/android.js', '/js/views/letter.js', '/js/views/toolkit.js', '/js/views/calendar.js', '/js/views/health.js', '/js/views/devicecheck.js', '/js/views/vocab.js', '/js/views/a11ycheck.js', '/js/letter-text.js', '/js/app-speech.js', '/js/outbox.js', '/js/appnotify.js', '/js/webpush.js', '/js/views/meet.js', '/js/views/captured.js', '/guides/guides.json', '/guides/pip.svg',

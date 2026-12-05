@@ -81,7 +81,7 @@ export function register(r, app) {
   r.get('/api/consent/class/:classId', (ctx) => {
     requireStaff(ctx);
     const c = requireClass(ctx, ctx.params.classId);
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name", c.id);
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name", c.id);
     const cache = new Map();
     const rows = pupils.map((p) => {
       const st = consentState(ctx.db, ctx.school, p.id);
@@ -110,7 +110,7 @@ export function register(r, app) {
     admin(ctx);
     const classes = ctx.db.all('SELECT * FROM classes WHERE school_id = ? AND archived = 0 ORDER BY name', ctx.user.school_id);
     const out = classes.map((c) => {
-      const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name, u.last_name", c.id);
+      const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", c.id);
       const rows = pupils.map((p) => ({ id: p.id, name: pupilName(p), fullName: fullName(p), ...(({ state, allowed }) => ({ state, allowed }))(consentState(ctx.db, ctx.school, p.id)) }));
       const counts = Object.fromEntries(ALL_ITEMS.map((i) => [i, rows.filter((x) => x.allowed[i]).length]));
       return { id: c.id, name: c.name, total: rows.length, counts, waiting: rows.filter((x) => (ctx.school.consent_required ? x.state.account : x.state.photos) === 'waiting').length, pupils: rows };

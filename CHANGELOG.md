@@ -2,10 +2,19 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.16.4] – 2026-12-05
+## [1.17.0] – 2026-12-05
+
+### Added
+- **🧒 Pupil view:** teachers, other staff and admins can see a class exactly as its pupils do, through the class's sample pupil (🧪), and come back with one tap (**🏫 Back to staff view** or **👋 I'm finished**). The sample pupil's work goes to the class's approval list like any pupil's, so tasks can be tried from both sides; **🧹 Start again** empties it. It has no family, no sign-in pictures or card, never appears on the class QR code, in the admin's pupil list, in parents' choices, counts, roster imports or the year end, and is deleted with its class. No staff powers while in the pupil view. Translated into all six languages.
+
+## [1.16.5] – 2026-12-05
 
 ### Fixed
 - **Dyson-Mills Data was missing from releases:** `.gitignore` ignored every folder called `data`, including `web/apps/data`, so servers installed from git showed “Not found” under Toolkit → Data tools and had no Data app for pupils. Only the top-level `/data/` folder is ignored now.
+
+## [1.16.4] – 2026-12-05
+
+### Fixed
 - Web addresses made from school names with accents are now clean (`École Pöhl` → `ecole-pohl`, was `e-cole-po-hl`). Existing addresses are not changed.
 - Command-line tools stop with an error code when a command fails.
 

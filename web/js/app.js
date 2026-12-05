@@ -1,6 +1,6 @@
 // Dyson Nestbox web app: start-up, page frame and routes.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, UI_LANGS, api, currentPath, inApp, openOutside, featureOn } from './core.js';
+import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, UI_LANGS, api, currentPath, inApp, openOutside, featureOn, confirmBox } from './core.js';
 import * as pub from './views/public.js';
 import * as common from './views/common.js';
 import * as pupil from './views/pupil.js';
@@ -178,7 +178,11 @@ function bottomBar(r) {
 // Staff who are also parents at the school (1.7.0): one tap between the staff and parent views.
 function viewSwitch() {
   const sv = state.me?.switchView;
-  if (!sv) return null;
+  if (!sv) {
+    // 1.16.5: staff can open the pupil view of one of their classes.
+    if (!state.me?.pupilView) return null;
+    return h('button', { class: 'btn small view-switch', type: 'button', title: t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.'), onclick: () => common.pupilViewDialog() }, '🧒 ' + t('Pupil view'));
+  }
   const b = h('button', { class: 'btn small view-switch', type: 'button', title: sv.to === 'parent' ? t('See your own children as a parent') : t('Back to your staff account') },
     sv.to === 'parent' ? '👪 ' + t('Parent view') : '🏫 ' + t('Staff view'));
   b.addEventListener('click', async () => {
@@ -187,6 +191,22 @@ function viewSwitch() {
     catch (e) { toast(errorText(e), 'error'); b.disabled = false; }
   });
   return b;
+}
+
+// 1.16.5: shown while a member of staff looks at a class through its sample pupil.
+function pupilViewBanner() {
+  const p = state.me?.preview;
+  if (!p) return null;
+  const back = h('button', { class: 'btn small primary', type: 'button' }, '🏫 ', t('Back to staff view'));
+  back.addEventListener('click', async () => { back.disabled = true; try { await common.leavePupilView(); } catch (e) { toast(errorText(e), 'error'); back.disabled = false; } });
+  const fresh = h('button', { class: 'btn small', type: 'button' }, '🧹 ', t('Start again'));
+  fresh.addEventListener('click', async () => {
+    if (!(await confirmBox(t('Delete everything the sample pupil has done and start with an empty one?'), { danger: true, ok: t('Start again') }))) return;
+    try { await common.enterPupilView(p.classId, { reset: true }); toast(t('The sample pupil is empty again.')); } catch (e) { toast(errorText(e), 'error'); }
+  });
+  return h('div', { class: 'notice view-banner pupil-preview', role: 'status' },
+    h('span', null, '🧪 ', t('Pupil view of {class}: you are the sample pupil and see what pupils see. Its work goes to the class’s approval list; families never see it.', { class: p.className })),
+    h('span', { class: 'row wrap' }, back, fresh));
 }
 
 function demoBanner() {
@@ -246,7 +266,7 @@ function frame() {
       h('div', { class: 'top-right' }, viewSwitch(), langSel, menuBtn), nav);
   }
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
-  const banners = [demoBanner(), state.me?.switchView?.to === 'staff' ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me ? capturedBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
+  const banners = [demoBanner(), pupilViewBanner(), state.me?.switchView?.to === 'staff' && !state.me?.preview ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me ? capturedBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
   const help = helpUrl(r);
   const version = state.me?.version || state.publicInfo?.version;
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;

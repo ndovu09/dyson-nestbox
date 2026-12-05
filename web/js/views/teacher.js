@@ -1,9 +1,9 @@
 // Staff screens: classes, approvals, pupils and sign-in cards, tasks, quizzes,
 // videos and concerns.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn } from '../core.js';
+import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
 import { qrSvg } from '../qr.js';
-import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog } from './common.js';
+import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog, enterPupilView } from './common.js';
 import { readingTab, readingChart } from './reading.js';
 import { accessForm } from '../access.js';
 import { audioRecorder, pickFile, imageToJpeg, progressBar } from '../media.js';
@@ -94,6 +94,8 @@ export async function classPage(main, { id, tab = 'approvals' }) {
       h('div', { class: 'row wrap' },
         h('a', { class: 'btn ghost', href: `#/class/${id}/cards` }, '🔳 ', t('Class QR and sign-in cards')),
         h('a', { class: 'btn ghost', href: `#/live/${id}` }, '📺 ', t('Live class practice')),
+        state.me?.pupilView ? h('button', { class: 'btn ghost', type: 'button', title: t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.'),
+          onclick: () => enterPupilView(id).catch((e) => toast(errorText(e), 'error')) }, '🧒 ', t('Pupil view')) : null,
         featureOn('toolkit') ? h('a', { class: 'btn ghost', href: `#/toolkit?class=${id}` }, '🧰 ', t('Toolkit')) : null,
         featureOn('class_wall') ? h('a', { class: 'btn ghost', href: `#/wall?class=${id}` }, '🧱 ', t('Class wall')) : null,
         featureOn('news') ? h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')) : null)),

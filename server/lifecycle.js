@@ -295,7 +295,7 @@ export function eraseUser(app, db, userId) {
 export async function runYearEnd(app, db, school, { demoFiles, packDir, sendEmail = true } = {}) {
   let n = 0;
   if (!school.carry_over) {
-    const pupils = db.all("SELECT * FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active'", school.id);
+    const pupils = db.all("SELECT * FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active' AND is_sample = 0", school.id);
     for (const p of pupils) { await startLeaving(app, db, p, { demoFiles, packDir, sendEmail }); n++; }
   }
   db.run('DELETE FROM announcements WHERE school_id = ?', school.id);

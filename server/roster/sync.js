@@ -24,7 +24,7 @@ export function computePlan(app, db, school, roster, source, opts = {}) {
   }
   const classExt = (key) => extId(cfg, source, 'class', key);
 
-  const pupils = db.all("SELECT * FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active'", school.id);
+  const pupils = db.all("SELECT * FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active' AND is_sample = 0", school.id);
   const pupilByExt = new Map(pupils.filter((p) => p.ext_id).map((p) => [p.ext_id, p]));
   const seenPupils = new Set();
   for (const p of roster.pupils) {

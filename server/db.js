@@ -854,6 +854,9 @@ const ADDED_COLUMNS = [
   ['assignments', 'available_from', 'TEXT'], // 1.7.0: hidden from pupils and parents before this day (repeats)
   ['assignments', 'series_key', 'TEXT'], // 1.7.0: copies made together (several classes, repeats)
   ['sessions', 'acting_role', "TEXT NOT NULL DEFAULT ''"], // 1.7.0: 'parent' when a staff member uses the parent view
+  // 1.16.5: staff can look at a class through the eyes of a sample pupil ("Pupil view")
+  ['users', 'is_sample', 'INTEGER NOT NULL DEFAULT 0'],
+  ['sessions', 'acting_pupil', 'INTEGER'],
   ['assignments', 'worksheet', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: pupils draw, label and talk on the task's picture
   ['assignments', 'ican', "TEXT NOT NULL DEFAULT '{}'"], // 1.8.0: "I can…" statement per language (JSON)
   ['posts', 'reflection', 'INTEGER'], // 1.8.0: pupil's own rating against "I can…": 2 yes, 1 nearly, 0 not yet

@@ -36,6 +36,7 @@ import * as healthRoutes from './routes/health.js';
 import * as teachingRoutes from './routes/teaching.js';
 import * as vocabRoutes from './routes/vocab.js';
 import { consentState } from './consent.js';
+import { accessibleClass } from './perms.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const WEB_ROOT = path.resolve(here, '..', 'web');
@@ -58,7 +59,7 @@ export function createApp(cfg, deps = {}) {
   app.router = new Router();
 
   app.audit = (ctx, action, target = '') => {
-    ctx.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', ctx.user?.school_id ?? null, ctx.user?.id ?? null, action, String(target));
+    ctx.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', ctx.user?.school_id ?? null, ctx.realUser?.id ?? ctx.user?.id ?? null, action, String(target));
   };
 
   app.createSession = (ctx, user, { kind = 'full', returnToken = false } = {}) => {
@@ -112,6 +113,18 @@ export function createApp(cfg, deps = {}) {
       && app.db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', user.id)) {
       ctx.user = { ...user, role: 'parent' };
       ctx.realRole = user.role;
+    }
+    // 1.16.5: staff can see a class as a pupil does, through that class's sample pupil. Meanwhile
+    // they are that pupil, with none of their staff powers, until they switch back.
+    if (s.acting_role === 'pupil' && s.acting_pupil && ['admin', 'teacher', 'support', 'specialist'].includes(user.role)) {
+      const sample = app.db.get("SELECT * FROM users WHERE id = ? AND role = 'pupil' AND is_sample = 1 AND status = 'active' AND school_id = ?", s.acting_pupil, user.school_id);
+      const cls = sample && app.db.get('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ? AND c.archived = 0', sample.id);
+      if (cls && accessibleClass(app.db, user, cls.id)) {
+        ctx.user = sample;
+        ctx.realRole = user.role;
+        ctx.realUser = user;
+        ctx.pupilPreview = { classId: cls.id, className: cls.name };
+      }
     }
     ctx.sessionId = id;
     ctx.sessionKind = s.kind;
