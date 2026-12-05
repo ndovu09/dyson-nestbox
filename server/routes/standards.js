@@ -62,7 +62,7 @@ export function register(r, app) {
   const linked = (db, assignmentId) => db.all('SELECT standard FROM assignment_standards WHERE assignment_id = ? ORDER BY position', assignmentId).map((x) => x.standard);
   const targetsOf = (db, a) => {
     const t = db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id);
-    return db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name, u.last_name", a.class_id)
+    return db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", a.class_id)
       .filter((p) => !t.length || t.includes(p.id));
   };
   const requireTask = (ctx) => {
@@ -186,7 +186,7 @@ export function register(r, app) {
       pupilIds: ctx.db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id) }));
     const taskIds = tasks.map((x) => x.id);
     const keys = new Set(tasks.flatMap((x) => x.standards));
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name, u.last_name", c.id).map((p) => {
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", c.id).map((p) => {
       const marks = {};
       for (const m of ctx.db.all(`SELECT assignment_id, standard, level FROM standard_marks WHERE pupil_id = ? AND assignment_id IN ${inList(taskIds)}`, p.id, ...taskIds)) {
         (marks[m.assignment_id] ||= {})[m.standard] = m.level;

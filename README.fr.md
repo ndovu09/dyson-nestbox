@@ -48,7 +48,7 @@ docker compose up -d
 docker compose logs nestbox # affiche le code d’installation unique
 ```
 
-Ouvrez `https://votre-domaine/#/setup`, saisissez le code et créez l’école et le premier compte administrateur. Les guides détaillés (systemd, Raspberry Pi, Synology, YunoHost, VPS au Luxembourg et en France, réseau d’école sans domaine public, sauvegardes) se trouvent dans [docs/install](docs/install/) (en anglais).
+Ouvrez `https://votre-domaine/#/setup`, saisissez le code et créez l’école et le premier compte administrateur. **Nouveau serveur ?** Suivez le [guide d’installation complet](docs/install/complete-guide.md) (en anglais) : d’un serveur vide à une école prête, étape par étape. Les autres guides détaillés (systemd, Raspberry Pi, Synology, YunoHost, VPS au Luxembourg et en France, réseau d’école sans domaine public, sauvegardes) se trouvent dans [docs/install](docs/install/) (en anglais).
 
 ## Premières étapes
 

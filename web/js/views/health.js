@@ -26,6 +26,8 @@ function describe(c) {
     case 'updates': return [t('Updates'), v.signed ? t('Only releases signed by the project are installed.') : t('Releases are not checked for a signature.'),
       v.signed ? '' : v.web ? t('Updates from the admin page stay off until /etc/dyson-nestbox/allowed_signers exists. See “Signed releases” in the guide to updating.') : t('Recommended: add /etc/dyson-nestbox/allowed_signers so only signed releases are installed (see “Signed releases” in the guide to updating).')];
     case 'version': return [t('Version'), `Dyson Nestbox ${v.version} · Node.js ${v.node}` + (v.androidApp ? ` · ${t('Android app')} ${v.androidApp.versionName}` : ''), t('Running since {when}', { when: fmtTime(v.startedAt) })];
+    case 'video': return [t('Videos'), !v.ffmpeg ? t('ffmpeg is not installed: video uploads are refused.') : v.font ? t('Videos are prepared on this server, with titles.') : t('Videos work, but titles cannot be drawn on them: no font found.'),
+      !v.ffmpeg ? t('On the server: apt install -y ffmpeg fonts-dejavu-core') : v.font ? '' : t('On the server: apt install -y fonts-dejavu-core')];
     case 'problems': return [t('Problem reports'), v.open ? t('{n} open', { n: v.open }) : t('None open'), ''];
     default: return [c.key, JSON.stringify(v), ''];
   }

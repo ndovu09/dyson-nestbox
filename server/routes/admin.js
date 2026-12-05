@@ -98,7 +98,7 @@ export function register(r, app) {
     return {
       pupils: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active' AND is_sample = 0", u.school_id),
       staff: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist') AND status != 'left'", u.school_id),
-      parents: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND (role = 'parent' OR id IN (SELECT parent_id FROM parent_links))", u.school_id),
+      parents: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND (role = 'parent' OR id IN (SELECT parent_id FROM parent_links)) AND is_sample = 0", u.school_id),
       classes: c('SELECT COUNT(*) AS n FROM classes WHERE school_id = ? AND archived = 0', u.school_id),
       pending: c("SELECT COUNT(*) AS n FROM posts WHERE school_id = ? AND status = 'pending'", u.school_id),
       urgent: c('SELECT COUNT(*) AS n FROM threads WHERE school_id = ? AND urgent_open = 1', u.school_id),
@@ -113,7 +113,7 @@ export function register(r, app) {
   r.get('/api/admin/users', (ctx) => {
     const u = admin(ctx);
     const role = ctx.query.role;
-    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist')" : role === 'pupil' ? "role = 'pupil' AND is_sample = 0" : role === 'parent' ? "(role = 'parent' OR id IN (SELECT parent_id FROM parent_links))" : '1=1';
+    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist')" : role === 'pupil' ? "role = 'pupil' AND is_sample = 0" : role === 'parent' ? "(role = 'parent' OR id IN (SELECT parent_id FROM parent_links)) AND is_sample = 0" : 'is_sample = 0';
     const rows = ctx.db.all(`SELECT * FROM users WHERE school_id = ? AND ${where} ORDER BY first_name, last_name`, u.school_id);
     return { users: rows.map((x) => userRow(ctx.db, x)) };
   });
@@ -324,7 +324,7 @@ export function register(r, app) {
     if (!c) fail(404, 'not_found');
     if (ctx.db.get('SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.is_sample = 0', c.id).n) fail(400, 'class_not_empty');
     // 1.16.5: the class's sample pupil (pupil view) goes with it
-    for (const s of ctx.db.all('SELECT u.id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.is_sample = 1', c.id)) erasePupil(app, ctx.db, s.id);
+    for (const s of ctx.db.all('SELECT u.id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.is_sample = 1', c.id)) app.eraseSample(s.id);
     ctx.db.run('DELETE FROM classes WHERE id = ?', c.id);
     app.audit(ctx, 'class_deleted', c.id);
     return { ok: true };

@@ -106,6 +106,19 @@ export function runFfmpeg(cfg, args, timeoutMs = 10 * 60 * 1000) {
   });
 }
 
+// 1.18.0: a video's title, drawn over its first four seconds. The text is read from a file, so nothing in it
+// is interpreted by ffmpeg. A system font is used when one is found.
+const FONTS = ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf',
+  '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'];
+/** The font used for video titles, or null (Admin → Health says to install fonts-dejavu-core). */
+export const titleFont = () => FONTS.find((p) => { try { return fs.existsSync(p); } catch { return false; } }) || null;
+function titleFilter(textFile) {
+  // Inside '…' everything is literal for ffmpeg; a path with a quote in it gets no title rather than a broken command.
+  const font = titleFont();
+  if (textFile.includes("'") || font?.includes("'")) return 'null';
+  return `drawtext=${font ? `fontfile='${font}':` : ''}textfile='${textFile}':expansion=none:fontcolor=white:fontsize=h/12:box=1:boxcolor=black@0.55:boxborderw=24:x=(w-text_w)/2:y=h-text_h-h/8:enable='lt(t,4)'`;
+}
+
 let ffmpegAvailable;
 export async function hasFfmpeg(cfg) {
   if (ffmpegAvailable === undefined) ffmpegAvailable = await runFfmpeg(cfg, ['-version'], 10000);
@@ -139,7 +152,7 @@ export class FileStore {
     return n;
   }
 
-  async save(ctx, { buffer, purpose, name = '' }) {
+  async save(ctx, { buffer, purpose, name = '', edit = null, keepFull = false }) {
     const kind = kindForPurpose(purpose);
     if (!kind) throw new HttpError(400, 'bad_purpose');
     const limitMb = kind === 'video' ? this.app.cfg.maxVideoMb : this.app.cfg.maxUploadMb;
@@ -173,24 +186,75 @@ export class FileStore {
     const needsProcessing = !ctx.demo && (kind === 'video' || kind === 'audio') && (await hasFfmpeg(this.app.cfg));
     ctx.db.run('INSERT INTO files(id, school_id, owner_id, purpose, mime, size, name, path, processing) VALUES (?,?,?,?,?,?,?,?,?)',
       id, schoolId, ctx.user.id, purpose, mime, buffer.length, String(name).slice(0, 120), filePath, needsProcessing ? 1 : 0);
-    if (needsProcessing) this.process(ctx.db, id, kind).catch(() => {});
-    return { id, mime, size: buffer.length };
+    if (needsProcessing) this.process(ctx.db, id, kind, { edit: kind === 'video' ? edit : null, keepFull: kind === 'video' && keepFull }).catch(() => {});
+    return { id, mime, size: buffer.length, processing: needsProcessing };
+  }
+
+  /** 1.18.0: stores a full-quality picture next to a file (for the yearbook), without its metadata. */
+  saveFull(ctx, file, buffer) {
+    let mime = sniff(buffer);
+    if (!['image/jpeg', 'image/png'].includes(mime)) throw new HttpError(415, 'file_type_not_allowed');
+    if (mime === 'image/jpeg') buffer = stripJpeg(buffer);
+    if (mime === 'image/png') buffer = stripPng(buffer);
+    if (file.path.startsWith('mem:')) return { ok: true, demo: true }; // the demo keeps nothing
+    const full = file.path + '.full';
+    if (this.encrypt) writeEncrypted(this.key, full, buffer);
+    else fs.writeFileSync(full, buffer, { mode: 0o600 });
+    ctx.db.run('UPDATE files SET full_size = ?, full_mime = ? WHERE id = ?', buffer.length, mime, file.id);
+    return { ok: true, size: buffer.length };
+  }
+
+  /** Removes a file's full-quality copy (for example when a family says no to the yearbook). */
+  dropFull(db, file) {
+    try { fs.unlinkSync(file.path + '.full'); } catch {}
+    db.run('UPDATE files SET full_size = NULL, full_mime = NULL WHERE id = ?', file.id);
+  }
+
+  /** Opens the full-quality copy if there is one, otherwise the file itself. */
+  openBest(file) {
+    if (file.full_size && fs.existsSync(file.path + '.full')) return { source: this.open(file.path + '.full'), mime: file.full_mime || file.mime, full: true };
+    if (fs.existsSync(file.path)) return { source: this.open(file.path), mime: file.mime, full: false };
+    return null;
   }
 
   // Re-encode audio and video: removes metadata (including location), limits length and size.
-  async process(db, id, kind) {
+  // 1.18.0: videos can be trimmed and get a title for their first seconds; a full-quality copy can be kept
+  // next to the file (<path>.full) for the yearbook.
+  async process(db, id, kind, { edit = null, keepFull = false } = {}) {
     const f = db.get('SELECT * FROM files WHERE id = ?', id);
     if (!f) return;
     const out = f.path + (kind === 'video' ? '.mp4' : '.m4a');
     // ffmpeg needs the plain file: decrypt to a private temporary file, deleted straight after.
     const input = f.path + '.in';
     try { decryptToFile(this.key, f.path, input); } catch { db.run('UPDATE files SET processing = 0 WHERE id = ?', id); return; }
-    const max = String(kind === 'video' && f.purpose === 'library_video' ? 3600 : this.app.cfg.videoMaxSeconds * (kind === 'audio' ? 5 : 1));
-    const args = kind === 'video'
-      ? ['-y', '-i', input, '-map_metadata', '-1', '-map_chapters', '-1', '-t', max, '-vf', "scale='min(1280,iw)':-2", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out]
-      : ['-y', '-i', input, '-map_metadata', '-1', '-vn', '-t', max, '-c:a', 'aac', '-b:a', '96k', out];
-    const ok = await runFfmpeg(this.app.cfg, args);
+    const maxSec = kind === 'video' && f.purpose === 'library_video' ? 3600 : this.app.cfg.videoMaxSeconds * (kind === 'audio' ? 5 : 1);
+    const start = edit?.start > 0 ? edit.start : 0;
+    const len = Math.min(maxSec, edit?.end > start ? edit.end - start : maxSec);
+    const cut = [...(start ? ['-ss', start.toFixed(2)] : []), '-i', input, '-t', len.toFixed(2)];
+    const titleFile = edit?.title ? f.path + '.title.txt' : null;
+    if (titleFile) fs.writeFileSync(titleFile, edit.title, { mode: 0o600 });
+    const videoArgs = (scale, crf, abr, dest, withTitle) => ['-y', ...cut, '-map_metadata', '-1', '-map_chapters', '-1',
+      '-vf', [scale ? "scale='min(1280,iw)':-2" : 'scale=trunc(iw/2)*2:trunc(ih/2)*2', ...(withTitle ? [titleFilter(titleFile)] : [])].join(','),
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', crf, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', abr, '-movflags', '+faststart', dest];
+    // A title needs ffmpeg's text drawing; if this ffmpeg cannot, the video is made without it.
+    const encode = async (scale, crf, abr, dest) => (titleFile && (await runFfmpeg(this.app.cfg, videoArgs(scale, crf, abr, dest, true)))) || runFfmpeg(this.app.cfg, videoArgs(scale, crf, abr, dest, false));
+    let ok;
+    if (kind === 'video') {
+      ok = await encode(true, '26', '96k', out);
+      if (ok && keepFull) {
+        const full = f.path + '.full.mp4';
+        if (await encode(false, '18', '192k', full)) {
+          try {
+            const size = fs.statSync(full).size;
+            this.seal(full);
+            fs.renameSync(full, f.path + '.full');
+            db.run('UPDATE files SET full_size = ?, full_mime = ? WHERE id = ?', size, 'video/mp4', id);
+          } catch { try { fs.unlinkSync(full); } catch {} }
+        } else { try { fs.unlinkSync(full); } catch {} }
+      }
+    } else ok = await runFfmpeg(this.app.cfg, ['-y', '-i', input, '-map_metadata', '-1', '-vn', '-t', String(maxSec), '-c:a', 'aac', '-b:a', '96k', out]);
     try { fs.unlinkSync(input); } catch {}
+    if (titleFile) try { fs.unlinkSync(titleFile); } catch {}
     try {
       if (ok && fs.existsSync(out)) {
         const plainSize = fs.statSync(out).size;
@@ -231,17 +295,20 @@ export class FileStore {
       filePath = path.join(dir, id);
       fs.copyFileSync(f.path, filePath);
       fs.chmodSync(filePath, 0o600);
+      if (f.full_size && fs.existsSync(f.path + '.full')) { fs.copyFileSync(f.path + '.full', filePath + '.full'); fs.chmodSync(filePath + '.full', 0o600); }
     }
-    ctx.db.run('INSERT INTO files(id, school_id, owner_id, purpose, mime, size, name, path) VALUES (?,?,?,?,?,?,?,?)', id, f.school_id, ownerId, purpose, f.mime, f.size, f.name, filePath);
+    ctx.db.run('INSERT INTO files(id, school_id, owner_id, purpose, mime, size, name, path, full_size, full_mime) VALUES (?,?,?,?,?,?,?,?,?,?)', id, f.school_id, ownerId, purpose, f.mime, f.size, f.name, filePath,
+      filePath.startsWith('mem:') ? null : f.full_size ?? null, filePath.startsWith('mem:') ? null : f.full_mime ?? null);
     return id;
   }
 
-  // Delete files from disk. Call before deleting the database rows.
+  // Delete files from disk. Call before deleting the database rows. A full-quality copy (1.18.0) goes too.
   removePaths(paths) {
     let n = 0;
     for (const p of paths) {
       if (!p || p.startsWith('mem:')) continue;
       try { fs.unlinkSync(p); n++; } catch {}
+      try { fs.unlinkSync(p + '.full'); } catch {}
     }
     return n;
   }

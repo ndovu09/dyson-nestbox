@@ -13,6 +13,7 @@ import { standardInfo } from './routes/standards.js';
 import { feedbackFileIds, parsePins } from './routes/work.js';
 import { esc } from './markdown.js';
 import { postIssues } from './consent.js';
+import { sweepFullCopies } from './routes/yearbook.js';
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'application/pdf': 'pdf', 'image/svg+xml': 'svg' };
 
@@ -373,6 +374,7 @@ export function sweep(app, db = app.db) {
     app.files.removePaths(unused.map((o) => o.path));
     for (const o of unused) db.run('DELETE FROM files WHERE id = ?', o.id);
   }
+  sweepFullCopies(app, db); // 1.18.0: no full-quality copies without the family's yearbook choice
   db.run('DELETE FROM sessions WHERE expires_at <= ?', t);
   db.run('DELETE FROM tokens WHERE expires_at <= ? OR (used = 1 AND expires_at <= ?)', addDays(t, -1), t);
   db.run('DELETE FROM outbox WHERE sent_at IS NOT NULL AND sent_at <= ?', addDays(t, -30));

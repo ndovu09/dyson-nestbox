@@ -15,7 +15,7 @@ import { ipInNetworks } from '../http.js';
 import * as oidc from '../oidc.js';
 import { parseTheme, logoUrl } from './branding.js';
 import { consentState, unanswered } from '../consent.js';
-import { erasePupil } from '../lifecycle.js';
+import { erasePupil, eraseUser } from '../lifecycle.js';
 
 const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it']; // people's languages (1.9.0: Portuguese, 1.10.0: Italian)
 export const PICTURES = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
@@ -107,7 +107,7 @@ export async function meInfo(ctx) {
     out.children = childIds(db, user.id).map((id) => {
       const p = db.get('SELECT * FROM users WHERE id = ?', id);
       const classes = db.all('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ?', id);
-      return { id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, classes, status: p.status, consentToDo: unanswered(db, ctx.school, user.id, id).length > 0 };
+      return { id, name: pupilName(p), firstName: p.first_name, avatar: p.avatar, classes, status: p.status, sample: !!p.is_sample, consentToDo: !p.is_sample && unanswered(db, ctx.school, user.id, id).length > 0 };
     });
     // Parents' choices still to answer: the app shows the choices screen first (1.2.0).
     out.consentNeeded = out.children.filter((c) => c.consentToDo && c.status === 'active').map((c) => c.id);
@@ -126,9 +126,9 @@ export async function meInfo(ctx) {
   }
   if (user.role === 'platform') out.mustSetupTotp = !user.totp_enabled;
   // Staff who are also parents here (1.7.0): offer the other view.
-  if (ctx.realRole) out.switchView = { to: 'staff', role: ctx.realRole, ...(ctx.pupilPreview ? { from: 'pupil' } : {}) };
+  if (ctx.realRole) out.switchView = { to: 'staff', role: ctx.realRole, ...(ctx.pupilPreview ? { from: ctx.pupilPreview.as } : {}) };
   else if (isStaff(user) && !ctx.demo && db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', user.id)) out.switchView = { to: 'parent' };
-  if (ctx.pupilPreview) out.preview = { as: 'pupil', ...ctx.pupilPreview };
+  if (ctx.pupilPreview) out.preview = { ...ctx.pupilPreview };
   // 1.16.5: staff with classes can look at a class as a pupil sees it.
   if (isStaff(user) && !ctx.demo && out.classes?.length) out.pupilView = true;
   return out;
@@ -199,7 +199,7 @@ export function register(r, app) {
   }, { noDemo: true });
 
   r.post('/api/logout', (ctx) => {
-    // 1.16.5: "I'm finished" in the pupil view goes back to the staff account instead of signing out.
+    // 1.16.5: "I'm finished" in the pupil view (and signing out in the family view) goes back to the staff account.
     if (ctx.pupilPreview) {
       ctx.db.run("UPDATE sessions SET acting_role = '', acting_pupil = NULL WHERE id = ?", ctx.sessionId);
       return { ok: true, backToStaff: true };
@@ -226,6 +226,13 @@ export function register(r, app) {
     return { ok: true };
   });
 
+  // A sample pupil and its sample family go together (1.18.0).
+  function eraseSample(pupilId) {
+    for (const p of app.db.all("SELECT u.id FROM users u JOIN parent_links l ON l.parent_id = u.id WHERE l.pupil_id = ? AND u.is_sample = 1", pupilId)) eraseUser(app, app.db, p.id);
+    erasePupil(app, app.db, pupilId);
+  }
+  app.eraseSample = eraseSample;
+
   // Switch between the staff view and the parent view (1.7.0) without signing out.
   r.post('/api/me/view', async (ctx) => {
     requireUser(ctx);
@@ -236,24 +243,36 @@ export function register(r, app) {
     if (b.as === 'parent') {
       if (!ctx.db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', real.id)) fail(400, 'not_a_parent');
       ctx.db.run("UPDATE sessions SET acting_role = 'parent', acting_pupil = NULL WHERE id = ?", ctx.sessionId);
-    } else if (b.as === 'pupil') {
+    } else if (b.as === 'pupil' || b.as === 'family') {
       // 1.16.5: each class has one sample pupil, made the first time someone opens its pupil view. It has no
       // family and no sign-in pictures, cannot be picked on the class QR code, and its work goes to the class's
       // approval list like any pupil's, so staff can try everything.
+      // 1.18.0: the "Family view" adds a sample parent of that sample pupil (no email, never on any list), so
+      // staff see what families see: the sample pupil's approved work, the class story and announcements.
       const c = accessibleClass(ctx.db, real, b.classId);
       if (!c || c.archived) fail(404, 'class_not_found');
+      const clean = (v, d) => String(v || d).replace(/[<>]/g, '').trim().slice(0, 40) || d;
       let sample = ctx.db.get('SELECT u.id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.is_sample = 1 AND u.status = \'active\'', c.id);
-      // "Start again": the sample pupil and all its work are deleted, and a new one is made.
-      if (sample && b.reset) { erasePupil(app, ctx.db, sample.id); sample = null; }
+      // "Start again": the sample pupil, its sample family and all its work are deleted, and new ones are made.
+      if (sample && b.reset) { eraseSample(sample.id); sample = null; }
       if (!sample) {
-        const name = String(b.name || 'Sample pupil').replace(/[<>]/g, '').trim().slice(0, 40) || 'Sample pupil';
-        const id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, avatar, lang, is_sample) VALUES (?, 'pupil', ?, '🧪', ?, 1)", real.school_id, name, real.lang || 'en');
+        const id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, avatar, lang, is_sample) VALUES (?, 'pupil', ?, '🧪', ?, 1)", real.school_id, clean(b.name, 'Sample pupil'), real.lang || 'en');
         ctx.db.run('INSERT INTO class_pupils(class_id, pupil_id) VALUES (?,?)', c.id, id);
         sample = { id };
       }
-      ctx.db.run("UPDATE sessions SET acting_role = 'pupil', acting_pupil = ? WHERE id = ?", sample.id, ctx.sessionId);
+      let actAs = sample.id;
+      if (b.as === 'family') {
+        let fam = ctx.db.get("SELECT u.id FROM users u JOIN parent_links l ON l.parent_id = u.id WHERE l.pupil_id = ? AND u.is_sample = 1 AND u.role = 'parent'", sample.id);
+        if (!fam) {
+          const id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, avatar, lang, is_sample, digest) VALUES (?, 'parent', ?, '🧪', ?, 1, 'none')", real.school_id, clean(b.familyName, 'Sample family'), real.lang || 'en');
+          ctx.db.run('INSERT INTO parent_links(parent_id, pupil_id, responsible) VALUES (?,?,1)', id, sample.id);
+          fam = { id };
+        }
+        actAs = fam.id;
+      }
+      ctx.db.run('UPDATE sessions SET acting_role = ?, acting_pupil = ? WHERE id = ?', b.as, actAs, ctx.sessionId);
     } else ctx.db.run("UPDATE sessions SET acting_role = '', acting_pupil = NULL WHERE id = ?", ctx.sessionId);
-    app.audit(ctx, 'view_switched', ['parent', 'pupil'].includes(b.as) ? b.as : 'staff');
+    app.audit(ctx, 'view_switched', ['parent', 'pupil', 'family'].includes(b.as) ? b.as : 'staff');
     return { ok: true };
   }, { noDemo: true });
 

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
-  upload, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn } from '../core.js';
+  upload, uploadTo, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn } from '../core.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
 import { refreshOutbox, outboxBeforeSignOut } from '../outbox.js';
@@ -86,6 +86,7 @@ export function postCard(p, { onChange, showPupil = true, staff = false, parent 
       !parent ? h('span', { class: `tag st-${p.status}` }, STATUS()[p.status]) : null),
     staff ? issueNotice(p.consent) : null,
     p.assignment ? h('div', { class: 'small task-label' }, '📝 ', p.assignment) : null,
+    p.title ? h('h3', { class: 'post-title' }, p.title) : null,
     p.body ? h('p', { class: 'post-body' }, p.body) : null,
     h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing ? markedPicture(f, marks) : mediaEl(f)))),
     describeLine(p, { canEdit: staff || (canStar && me?.role === 'pupil') }),
@@ -299,6 +300,20 @@ function staffActions(p, onChange) {
     }));
     row.append(wall);
   }
+  // 1.18.0: photos and videos can be chosen for the school yearbook (only with the family's yearbook choice).
+  if (featureOn('yearbook') && p.status === 'approved' && !p.staffOnly && p.files.some((f) => /^(image|video)\//.test(f.mime))) {
+    const yb = h('button', { class: 'btn ghost', type: 'button', 'aria-pressed': String(!!p.yearbook) }, p.yearbook ? '📚 ' + t('In the yearbook') : '📚 ' + t('For the yearbook'));
+    yb.addEventListener('click', busy(yb, async () => {
+      try {
+        const r = await post(`/api/posts/${p.id}/yearbook`, { on: !p.yearbook });
+        p.yearbook = r.yearbook;
+        yb.textContent = p.yearbook ? '📚 ' + t('In the yearbook') : '📚 ' + t('For the yearbook');
+        yb.setAttribute('aria-pressed', String(!!p.yearbook));
+        toast(p.yearbook ? t('Chosen for the yearbook.') : t('Taken out of the yearbook.'));
+      } catch (e) { if (e.code === 'yearbook_consent') toast(t('This family has not agreed to the yearbook, so this cannot go in it.'), 'error'); else throw e; }
+    }));
+    row.append(yb);
+  }
   if (p.files.some((f) => f.mime.startsWith('image/'))) row.append(h('button', { class: 'btn ghost', type: 'button', onclick: () => markUp(p, onChange) }, '✏️ ', t('Mark up')));
   const more = h('button', { class: 'btn ghost', type: 'button' }, p.staffOnly ? '🔓 ' + t('Show to family') : '🔒 ' + t('Staff only'));
   more.addEventListener('click', busy(more, async () => { await api('PATCH', `/api/posts/${p.id}`, { staffOnly: !p.staffOnly }); onChange?.(); }));
@@ -423,6 +438,8 @@ export function addWork(main, { assignmentId = null, assignment = null, pupilId 
       h('div', { class: 'kind-grid' }, KIND_INFO().filter((k) => voiceOk() || !['audio', 'video'].includes(k.kind)).map((k) => h('button', { class: 'kind-btn', type: 'button', onclick: () => capture(k) }, h('span', { class: 'kind-icon' }, k.icon), h('span', null, k.label)))));
   };
   const partners = state.me?.user?.role === 'pupil' ? state.me.partners || [] : [];
+  // 1.18.0: keep a full-quality copy for the yearbook? Pupils: only with their family's yearbook choice.
+  const keepFull = () => featureOn('yearbook') && (state.me?.user?.role !== 'pupil' || !!state.me.consent?.yearbook);
   // Parents' choices (1.2.0): no recordings without the voice choice; a gentle reminder about photos.
   const pupilConsent = state.me?.user?.role === 'pupil' ? state.me.consent || {} : null;
   const voiceOk = () => !pupilConsent || pupilConsent.voice;
@@ -432,7 +449,7 @@ export function addWork(main, { assignmentId = null, assignment = null, pupilId 
     const caption = h('textarea', { rows: k.kind === 'text' ? 6 : 2, placeholder: k.kind === 'text' ? t('Write here…') : t('Say something about your work (optional)'), maxlength: 5000 });
     const prog = progressBar();
     prog.el.classList.add('hidden');
-    let getBlob = null, preview = null, purpose = null, name = '', thinking = null, reflection = null;
+    let getBlob = null, preview = null, purpose = null, name = '', thinking = null, reflection = null, videoEdit = null, fullBlob = null;
     const ican = state.me?.user?.role === 'pupil' ? icanText(assignment?.ican) : '';
     const reflect = ican ? h('div', { class: 'card stack small-gap reflect-ask' }, h('p', { class: 'big-text' }, '🎯 ', t('I can {what}', { what: ican })),
       h('p', { class: 'small muted' }, t('How did it go?')), reflectButtons(null, (v) => { reflection = v; })) : null;
@@ -441,13 +458,17 @@ export function addWork(main, { assignmentId = null, assignment = null, pupilId 
       if (!f) return;
       const blob = await imageToJpeg(f);
       getBlob = async () => blob; purpose = 'post_photo'; name = 'photo.jpg';
+      // 1.18.0: a full-quality copy for the yearbook, only when the family agreed (the server checks again)
+      if (keepFull()) fullBlob = () => imageToJpeg(f, 6000, 0.92).catch(() => null);
       preview = h('img', { src: URL.createObjectURL(blob), class: 'post-img', alt: '' });
     } else if (k.kind === 'video') {
       const f = await pickFile('video/*', 'environment');
       if (!f) return;
       if (f.size > 300 * 1024 * 1024) { toast(errorText({ code: 'too_large' }), 'error'); return; }
       getBlob = async () => f; purpose = 'post_video'; name = 'video';
-      preview = h('video', { src: URL.createObjectURL(f), controls: true, playsinline: true, class: 'safe-video' });
+      // 1.18.0: trim the start and end, and an optional title shown over the first seconds
+      videoEdit = videoEditor(f);
+      preview = videoEdit.el;
     } else if (k.kind === 'file') {
       const f = await pickFile('application/pdf,image/*');
       if (!f) return;
@@ -482,10 +503,17 @@ export function addWork(main, { assignmentId = null, assignment = null, pupilId 
       if (!blob && !caption.value.trim()) { toast(t('Please write something first.'), 'error'); return; }
       if (thinking) { thinking.stop(); await new Promise((r) => setTimeout(r, 300)); }
       const voice = thinking?.getBlob() || null;
-      const body = { kind: k.kind, body: caption.value, assignmentId, pupilId, ...(reflection !== null ? { reflection } : {}) };
+      const edits = videoEdit?.values() || null;
+      const extra = edits ? { trimStart: edits.start, trimEnd: edits.end, title: edits.title, full: keepFull() ? 1 : 0 } : {};
+      const body = { kind: k.kind, body: caption.value, assignmentId, pupilId, ...(edits?.title ? { title: edits.title } : {}), ...(reflection !== null ? { reflection } : {}) };
       try {
         const fileIds = [];
-        if (blob) { prog.el.classList.remove('hidden'); fileIds.push((await upload(purpose, blob, name, prog.set)).id); }
+        if (blob) {
+          prog.el.classList.remove('hidden');
+          const up = await upload(purpose, blob, name, prog.set, extra);
+          fileIds.push(up.id);
+          if (fullBlob) { const big = await fullBlob(); if (big) await uploadTo(`/api/files/${up.id}/full`, big).catch(() => {}); }
+        }
         if (voice) fileIds.push((await upload('post_audio', voice, 'thinking', prog.set)).id);
         const r = await withConsentCheck((extra) => post('/api/posts', { ...body, fileIds, ...extra }));
         if (!r) return;
@@ -493,7 +521,7 @@ export function addWork(main, { assignmentId = null, assignment = null, pupilId 
         onDone?.(r.post);
       } catch (e) {
         if (e.code === 'offline' && state.me?.user) {
-          await saveDraft({ userId: state.me.user.id, post: body, files: [...(blob ? [{ purpose, blob, name }] : []), ...(voice ? [{ purpose: 'post_audio', blob: voice, name: 'thinking' }] : [])] });
+          await saveDraft({ userId: state.me.user.id, post: body, files: [...(blob ? [{ purpose, blob, name, extra }] : []), ...(voice ? [{ purpose: 'post_audio', blob: voice, name: 'thinking' }] : [])] });
           refreshOutbox();
           toast(t('You are offline. Your work is saved on this device and will be sent when you are back online.'));
           onDone?.(null);
@@ -506,6 +534,56 @@ export function addWork(main, { assignmentId = null, assignment = null, pupilId 
   chooser();
   main.append(area);
 }
+// ---- Video trimming and title (1.18.0) ----------------------------------------------
+// The pupil chooses where the video starts and ends and can add a short title. Nothing is cut on the device:
+// the server does it when it prepares the video, so the original never leaves its usual path.
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+export function videoEditor(file) {
+  const video = h('video', { src: URL.createObjectURL(file), controls: true, playsinline: true, preload: 'metadata', class: 'safe-video' });
+  let dur = 0, start = 0, end = 0;
+  const startIn = h('input', { type: 'range', min: 0, max: 0, step: 0.1, value: 0, 'aria-label': t('Start') });
+  const endIn = h('input', { type: 'range', min: 0, max: 0, step: 0.1, value: 0, 'aria-label': t('End') });
+  const startLbl = h('output', null, '0:00'), endLbl = h('output', null, '0:00'), lenLbl = h('span', { class: 'small muted' });
+  const title = h('input', { type: 'text', maxlength: 60, placeholder: t('For example: My volcano experiment'), autocomplete: 'off' });
+  const titlePreview = h('div', { class: 'video-title-preview hidden', 'aria-hidden': 'true' });
+  const paint = () => {
+    startIn.value = start; endIn.value = end;
+    startLbl.textContent = clock(start); endLbl.textContent = clock(end);
+    lenLbl.textContent = t('Length: {time}', { time: clock(Math.max(0, end - start)) });
+  };
+  video.addEventListener('loadedmetadata', () => {
+    dur = Number.isFinite(video.duration) ? video.duration : 0;
+    end = dur; startIn.max = endIn.max = String(dur); paint();
+  });
+  startIn.addEventListener('input', () => { start = Math.min(Number(startIn.value), Math.max(0, end - 0.5)); video.currentTime = start; paint(); });
+  endIn.addEventListener('input', () => { end = Math.max(Number(endIn.value), start + 0.5); video.currentTime = Math.max(start, end - 0.5); paint(); });
+  // While playing, the preview keeps to the chosen part.
+  video.addEventListener('timeupdate', () => {
+    if (end && video.currentTime > end) { video.pause(); video.currentTime = start; }
+    else if (video.currentTime < start - 0.3) video.currentTime = start;
+    const showTitle = title.value.trim() && video.currentTime - start < 4;
+    titlePreview.textContent = title.value.trim();
+    titlePreview.classList.toggle('hidden', !showTitle);
+  });
+  title.addEventListener('input', () => { titlePreview.textContent = title.value.trim(); titlePreview.classList.toggle('hidden', !title.value.trim()); });
+  const here = (which) => h('button', { class: 'btn small', type: 'button', onclick: () => {
+    if (which === 'start') start = Math.min(video.currentTime, Math.max(0, end - 0.5)); else end = Math.max(video.currentTime, start + 0.5);
+    paint();
+  } }, which === 'start' ? '⏮ ' + t('Start here') : '⏭ ' + t('End here'));
+  const el = h('div', { class: 'stack video-editor' },
+    h('div', { class: 'video-wrap' }, video, titlePreview),
+    h('details', { class: 'card stack small-gap', open: true }, h('summary', null, '✂️ ', t('Trim the video')),
+      h('p', { class: 'small muted' }, t('Play the video and press “Start here” and “End here”, or move the sliders.')),
+      h('div', { class: 'trim-row' }, h('label', null, t('Start'), ' ', startLbl), startIn, here('start')),
+      h('div', { class: 'trim-row' }, h('label', null, t('End'), ' ', endLbl), endIn, here('end')),
+      lenLbl),
+    field('🏷️ ' + t('Title (optional)'), title, t('Shown over the first seconds of the video.')));
+  return {
+    el,
+    values: () => ({ start: start > 0.05 ? Math.round(start * 10) / 10 : 0, end: dur && end < dur - 0.05 ? Math.round(end * 10) / 10 : 0, title: title.value.trim() }),
+  };
+}
+
 function celebrate(status, copies = 0) {
   const msg = copies ? t('Sent to everyone’s nest!') : status === 'approved' ? t('Your work is in your nest!') : t('Sent! Your teacher will look at it soon.');
   const box = h('div', { class: 'celebrate', role: 'status' }, h('div', { class: 'egg' }, '🥚'), h('p', null, msg));
@@ -920,36 +998,71 @@ function twoFactorCard(me) {
 }
 
 // 1.16.5: staff see a class as a pupil does, through the class's sample pupil, and come back with one tap.
-export async function enterPupilView(classId, { reset = false } = {}) {
-  await post('/api/me/view', { as: 'pupil', classId, reset, name: t('Sample pupil') });
+export async function enterPupilView(classId, { reset = false, then = '/', board = false, as = 'pupil' } = {}) {
+  await post('/api/me/view', { as, classId, reset, name: t('Sample pupil'), familyName: t('Sample family') });
   clearPracticeStorage();
   state.practiceApps = null;
+  try { board ? sessionStorage.setItem('nestbox.board', '1') : sessionStorage.removeItem('nestbox.board'); } catch {}
   await refreshMe();
-  go('/');
+  go(then);
+}
+/** 1.18.0: "Try it as a pupil" – opens the pupil view of the class straight on this task, quiz or list. */
+export function tryAsPupil(classId, path) {
+  if (!state.me?.pupilView || !classId) return null;
+  const b = h('button', { class: 'btn ghost', type: 'button', title: t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.') }, '🧒 ', t('Try it as a pupil'));
+  b.addEventListener('click', busy(b, () => enterPupilView(Number(classId), { then: path })));
+  return h('div', { class: 'row end try-pupil' }, b);
 }
 export async function leavePupilView() {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); sessionStorage.removeItem('nestbox.board'); } catch {}
   await post('/api/me/view', { as: 'staff' });
   clearPracticeStorage();
   state.practiceApps = null;
   await refreshMe();
   go('/');
 }
+/** 1.18.0: full screen first (browsers only allow it straight after a tap), then the pupil view. */
+export async function boardPupilView(classId) {
+  try { await document.documentElement.requestFullscreen?.(); } catch {}
+  return enterPupilView(classId, { board: true });
+}
+/** The three ways in, for one class: as a pupil, as its family, or as a pupil on the board. */
+export function previewButtons(classId, { small = false } = {}) {
+  const cls = 'btn ' + (small ? 'small' : 'ghost');
+  const mk = (label, fn, title) => {
+    const b = h('button', { class: cls, type: 'button', title }, label);
+    b.addEventListener('click', async () => { b.disabled = true; try { await fn(); } catch (e) { toast(errorText(e), 'error'); b.disabled = false; } });
+    return b;
+  };
+  return [
+    mk('🧒 ' + t('Pupil view'), () => enterPupilView(classId), t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.')),
+    mk('👪 ' + t('Family view'), () => enterPupilView(classId, { as: 'family' }), t('See what a family of this class sees, with the sample pupil’s sample family.')),
+    mk('📺 ' + t('On the board'), () => boardPupilView(classId), t('The pupil view in full screen, to show the class how something works.')),
+  ];
+}
 /** Staff: choose a class (if there are several) and open its pupil view. */
 export function pupilViewDialog() {
   const classes = state.me?.classes || [];
   if (classes.length === 1) return enterPupilView(classes[0].id).catch((e) => toast(errorText(e), 'error'));
-  const close = modal(t('Pupil view'), h('div', { class: 'stack' },
+  modal(t('Pupil view'), h('div', { class: 'stack' },
     h('p', null, t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.')),
     h('p', { class: 'small muted' }, t('Which class?')),
-    h('div', { class: 'row wrap' }, classes.map((c) => {
-      const b = h('button', { class: 'btn', type: 'button' }, c.name);
-      b.addEventListener('click', busy(b, async () => { await enterPupilView(c.id); close(); }));
-      return b;
-    }))));
+    h('div', { class: 'stack small-gap' }, classes.map((c) => h('div', { class: 'row between wrap card' }, h('strong', null, c.name), h('div', { class: 'row wrap' }, previewButtons(c.id, { small: true })))))));
+}
+/** Settings of the sample pupil (or family): language and reading settings, to try what a child will see. */
+export function sampleSettings() {
+  const lang = h('select', { 'aria-label': t('Language') }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
+  lang.addEventListener('change', async () => { await api('PUT', '/api/me', { lang: lang.value }); await setLang(lang.value); await refreshMe(); go(location.hash.slice(1) || '/'); });
+  const saved = h('span', { class: 'small muted', 'aria-live': 'polite' });
+  const pupilSide = state.me?.user?.role === 'pupil';
+  modal(t('Settings of the sample'), h('div', { class: 'stack' },
+    field(t('Language'), lang),
+    pupilSide ? h('div', { class: 'stack small-gap' }, h('strong', null, '👓 ', t('Reading and seeing settings')),
+      accessForm(state.me.user.access || {}, async (a) => { await api('PUT', '/api/me', { access: a }); await refreshMe(); applyAccess(); saved.textContent = t('Saved.'); }, { pupil: true }), saved) : null));
 }
 
 export async function signOut() {
-  // 1.16.5: in the pupil view, "I'm finished" goes back to the staff account.
+  // 1.16.5: in the pupil view (1.18.0: and the family view), "I'm finished" / sign out goes back to the staff account.
   if (state.me?.preview) { await leavePupilView().catch((e) => toast(errorText(e), 'error')); return; }
   // Work saved offline is sent first; anything still waiting stays on the device for next time (1.4.0).
   if (!(await outboxBeforeSignOut())) return;

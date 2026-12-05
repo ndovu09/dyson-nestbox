@@ -21,9 +21,13 @@ export const ITEM_TEXT = (item, name) => ({
     icon: '👥', title: t('Photos of {name} seen by other families in the class', { name }),
     detail: t('For example group work that also goes into classmates’ nests. Never public and never outside the class. Every parent with parental responsibility has to agree.'),
   },
+  yearbook: {
+    icon: '📚', title: t('Photos and videos of {name} in the printed school yearbook', { name }),
+    detail: t('The school keeps a full-quality copy of photos and videos in which {name} can be seen, and may choose some for the yearbook that every family receives. If you say no, no full-quality copies are kept. Every parent with parental responsibility has to agree.', { name }),
+  },
 }[item]);
 
-const SHORT = () => ({ account: t('Use Nestbox'), photos: t('Photos'), voice: t('Voice'), share: t('Other families') });
+const SHORT = () => ({ account: t('Use Nestbox'), photos: t('Photos'), voice: t('Voice'), share: t('Other families'), yearbook: t('Yearbook') });
 export const STATE_TEXT = () => ({
   yes: ['✓', t('Allowed')], no: ['✕', t('Not allowed')], waiting: ['⏳', t('No answer yet (counts as no)')],
   disagree: ['⚠️', t('Parents gave different answers (counts as no)')], partial: ['½', t('Waiting for the other parent (counts as no)')],
@@ -82,7 +86,7 @@ export async function parentChoices(main, { id }) {
   const draw = () => {
     cards.replaceChildren(...d.items.map((item) => {
       const txt = ITEM_TEXT(item, name);
-      const blocked = (d.required && item !== 'account' && answers.account === 0) || (item === 'share' && answers.photos !== 1);
+      const blocked = (d.required && item !== 'account' && answers.account === 0) || ((item === 'share' || item === 'yearbook') && answers.photos !== 1);
       if (blocked && answers[item] === 1) answers[item] = 0;
       const radio = (val, label) => h('label', { class: 'consent-choice' + (answers[item] === val ? ' on' : '') },
         h('input', { type: 'radio', name: 'c-' + item, value: String(val), checked: answers[item] === val, disabled: !d.canAnswer || (blocked && val === 1),
@@ -91,7 +95,7 @@ export async function parentChoices(main, { id }) {
       return h('fieldset', { class: 'card consent-card' + (blocked ? ' muted' : '') },
         h('legend', null, txt.icon, ' ', txt.title),
         h('p', null, txt.detail),
-        blocked && item === 'share' ? h('p', { class: 'small muted' }, t('Only possible if you agree to photos above.')) : null,
+        blocked && (item === 'share' || item === 'yearbook') ? h('p', { class: 'small muted' }, t('Only possible if you agree to photos above.')) : null,
         h('div', { class: 'row wrap' }, radio(1, t('Yes, I agree')), radio(0, t('No'))),
         h('p', { class: 'small muted' }, t('At the moment:'), ' ', ico, ' ', now));
     }));

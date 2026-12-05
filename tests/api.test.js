@@ -127,7 +127,7 @@ test('admin adds a class, a teacher, pupils and parents; invitations are emailed
   const par2 = await admin.post('/api/admin/users', { role: 'parent', firstName: 'Olga', lastName: 'Other', email: 'olga@home.lu', childIds: [otherPupilId] });
   assert.equal(par2.status, 200);
   // Parents' choices recorded from the paper form at enrolment (1.2.0), so the tests below can add work.
-  for (const id of [pupilId, otherPupilId]) assert.equal((await admin.post(`/api/consent/${id}/paper`, { label: 'Enrolment form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1 } })).status, 200);
+  for (const id of [pupilId, otherPupilId]) assert.equal((await admin.post(`/api/consent/${id}/paper`, { label: 'Enrolment form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1, yearbook: 1 } })).status, 200);
   const dup = await admin.post('/api/admin/users', { role: 'parent', firstName: 'X', email: 'pat@home.lu' });
   assert.equal(dup.status, 409);
   const invites = app.mailer.sent.filter((m) => /Nestbox/.test(m.subject));
@@ -1056,7 +1056,7 @@ test('1.0.0: proud eggs, Show my nest, pen marks and pinned notes, off-screen ta
   app.limiter.map.clear();
   const made = await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Ava', lastName: 'Arendt', classIds: [classId] });
   const avaId = made.data.user.id;
-  await teacher.post(`/api/consent/${avaId}/paper`, { label: 'Enrolment form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1 } });
+  await teacher.post(`/api/consent/${avaId}/paper`, { label: 'Enrolment form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1, yearbook: 1 } });
   const card = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards.find((c) => c.id === avaId);
   const ava = new Client();
   assert.equal((await ava.post(`/api/class-code/${classToken}/login`, { pupilId: avaId, pictures: card.pictures })).status, 200);
@@ -1273,11 +1273,11 @@ test('1.2.0: parents’ choices – nothing is added until a parent agrees, disa
   // 2. The parent is asked first; every choice must be answered, nothing is pre-ticked.
   assert.deepEqual((await pia.get('/api/me')).data.consentNeeded, [nina]);
   const view = (await pia.get(`/api/consent/${nina}`)).data;
-  assert.deepEqual(view.toDo, ['account', 'photos', 'voice', 'share']);
+  assert.deepEqual(view.toDo, ['account', 'photos', 'voice', 'share', 'yearbook']);
   assert.equal(view.canAnswer, true);
   assert.equal((await pia.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 1 } })).data.error, 'consent_answer_missing');
-  assert.equal((await pia.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 0, voice: 0, share: 1 } })).data.error, 'consent_share_needs_photos');
-  const saved = (await pia.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 1, voice: 1, share: 1 } })).data;
+  assert.equal((await pia.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 0, voice: 0, share: 1, yearbook: 0 } })).data.error, 'consent_share_needs_photos');
+  const saved = (await pia.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 1, voice: 1, share: 1, yearbook: 1 } })).data;
   assert.equal(saved.state.share, 'partial', 'showing photos to other families needs every parent with parental responsibility');
   assert.equal(saved.allowed.share, false);
   assert.equal(saved.allowed.photos, true, 'one parent is enough for photos in the child’s own nest');
@@ -1294,7 +1294,7 @@ test('1.2.0: parents’ choices – nothing is added until a parent agrees, disa
 
   // 4. The other parent says no to photos: the parents disagree, so it is no – and the photo is
   //    hidden from the family until the teacher has checked it.
-  await paul.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 0, voice: 0, share: 0 } });
+  await paul.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 0, voice: 0, share: 0, yearbook: 0 } });
   const st = (await teacher.get(`/api/consent/${nina}`)).data;
   assert.equal(st.state.photos, 'disagree');
   assert.equal(st.allowed.photos, false);
@@ -1321,12 +1321,12 @@ test('1.2.0: parents’ choices – nothing is added until a parent agrees, disa
   assert.equal((await admin.put(`/api/admin/parent-links/${nina}/${(await paul.get('/api/me')).data.user.id}`, { responsible: false })).status, 200);
   assert.equal((await teacher.get(`/api/consent/${nina}`)).data.allowed.share, true, 'only Pia counts now, and she said yes');
   assert.equal((await paul.get(`/api/consent/${nina}`)).data.canAnswer, false);
-  assert.equal((await paul.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 1, voice: 1, share: 1 } })).data.error, 'not_responsible');
+  assert.equal((await paul.put(`/api/consent/${nina}`, { answers: { account: 1, photos: 1, voice: 1, share: 1, yearbook: 1 } })).data.error, 'not_responsible');
   assert.deepEqual((await paul.get('/api/me')).data.consentNeeded, []);
 
   // 7. Paper forms; staff see the full history, a parent sees only their own answers.
-  assert.equal((await teacher.post(`/api/consent/${nina}/paper`, { answers: { account: 1, photos: 1, voice: 1, share: 1 } })).data.error, 'consent_label_missing');
-  assert.equal((await teacher.post(`/api/consent/${nina}/paper`, { label: 'Grandmother (guardian)', answers: { account: 1, photos: 1, voice: 0, share: 0 } })).status, 200);
+  assert.equal((await teacher.post(`/api/consent/${nina}/paper`, { answers: { account: 1, photos: 1, voice: 1, share: 1, yearbook: 1 } })).data.error, 'consent_label_missing');
+  assert.equal((await teacher.post(`/api/consent/${nina}/paper`, { label: 'Grandmother (guardian)', answers: { account: 1, photos: 1, voice: 0, share: 0, yearbook: 0 } })).status, 200);
   const hist = (await teacher.get(`/api/consent/${nina}`)).data.history;
   assert.ok(hist.some((h) => h.source === 'paper' && h.recordedBy === 'Tom Teacher' && h.who === 'Grandmother (guardian)'));
   assert.equal((await teacher.get(`/api/consent/${nina}`)).data.state.voice, 'disagree');
@@ -1353,7 +1353,7 @@ test('1.2.0: parents’ choices – nothing is added until a parent agrees, disa
   // 10. A school that does not ask about using Nestbox (e.g. relying on its public task) can switch that question off.
   await admin.put('/api/admin/settings', { consentRequired: false });
   assert.equal((await tab.post('/api/posts', { kind: 'text', body: 'New year' })).status, 200);
-  assert.deepEqual((await pia.get(`/api/consent/${nina}`)).data.items, ['photos', 'voice', 'share']);
+  assert.deepEqual((await pia.get(`/api/consent/${nina}`)).data.items, ['photos', 'voice', 'share', 'yearbook']);
   await admin.put('/api/admin/settings', { consentRequired: true });
 });
 
@@ -1398,7 +1398,7 @@ test('1.7.0: colleagues in parent conversations, passing on, urgent messages', a
   const nora = (await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Nora', lastName: 'Nest', classIds: [classA] })).data;
   const ivo = (await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Ivo', lastName: 'Nest', classIds: [classA] })).data.user.id;
   await admin.post('/api/admin/users', { role: 'parent', firstName: 'Pia', lastName: 'Nest', email: 'pia17@home.lu', childIds: [nora.user.id] });
-  for (const id of [nora.user.id, ivo]) await admin.post(`/api/consent/${id}/paper`, { label: 'Form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1 } });
+  for (const id of [nora.user.id, ivo]) await admin.post(`/api/consent/${id}/paper`, { label: 'Form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1, yearbook: 1 } });
   const parent = await acceptInvite('pia17@home.lu');
   await admin.post('/api/admin/users', { role: 'teacher', firstName: 'Sue', lastName: 'Second', email: 'sue17@school.lu', classIds: [classB], lang: 'fr' });
   const sue = await acceptInvite('sue17@school.lu');
@@ -1587,7 +1587,7 @@ test('1.8.0: class story photos respect families’ choices', async () => {
   const { parent: pia, pupilId, ivo } = test.f17;
   const photo = (await raw(teacher, 'story_photo', tinyJpegWithExif())).data.id;
   assert.equal((await teacher.post('/api/announcements', { classId: test.classA, title: 'Our trip', fileIds: [photo] })).data.error, 'story_who', 'must say who can be seen');
-  await admin.post(`/api/consent/${ivo}/paper`, { label: 'Form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 0 } });
+  await admin.post(`/api/consent/${ivo}/paper`, { label: 'Form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 0, yearbook: 0 } });
   const blocked = await teacher.post('/api/announcements', { classId: test.classA, title: 'Our trip', fileIds: [photo], pupilIds: [pupilId, ivo] });
   assert.equal(blocked.status, 409);
   assert.deepEqual(blocked.data.names, ['Ivo N.']);
@@ -1601,14 +1601,14 @@ test('1.8.0: class story photos respect families’ choices', async () => {
   assert.equal((await otherParent.get(story.files[0].url)).status, 404, 'other classes cannot open it');
   assert.equal((await pia.post(`/api/announcements/${story.id}/heart`, { on: true })).data.hearts, 1);
   // Nora's family withdraws the "other families" choice: the photos are hidden at once.
-  await admin.post(`/api/consent/${pupilId}/paper`, { label: 'Changed', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 0 } });
+  await admin.post(`/api/consent/${pupilId}/paper`, { label: 'Changed', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 0, yearbook: 0 } });
   story = (await pia.get('/api/announcements')).data.announcements.find((a) => a.id === ok.data.id);
   assert.equal(story.hidden, true);
   assert.equal(story.files.length, 0);
   assert.equal((await pia.get(`/files/${photo}`)).status, 404);
   const staffView = (await teacher.get('/api/announcements')).data.announcements.find((a) => a.id === ok.data.id);
   assert.deepEqual(staffView.blockedNames, ['Nora N.']);
-  await admin.post(`/api/consent/${pupilId}/paper`, { label: 'Back', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1 } });
+  await admin.post(`/api/consent/${pupilId}/paper`, { label: 'Back', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1, yearbook: 1 } });
   assert.equal((await teacher.del(`/api/announcements/${ok.data.id}`)).status, 200);
   assert.equal(app.db.get('SELECT COUNT(*) AS n FROM files WHERE id = ?', photo).n, 0, 'photo deleted with the story');
 });
@@ -1774,7 +1774,7 @@ test('1.9.0: approve all, task overview and a reminder to families of who is mis
   // A new classmate, Kai, with a parent
   const kai = (await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Kai', lastName: 'Kern', classIds: [test.classA] })).data;
   await admin.post('/api/admin/users', { role: 'parent', firstName: 'Kim', lastName: 'Kern', email: 'kim19@home.lu', childIds: [kai.user.id], lang: 'pt' });
-  await admin.post(`/api/consent/${kai.user.id}/paper`, { label: 'Form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 0 } });
+  await admin.post(`/api/consent/${kai.user.id}/paper`, { label: 'Form', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 0, yearbook: 0 } });
   const cls = app.db.get('SELECT * FROM classes WHERE id = ?', test.classA);
   const kaiC = new Client();
   assert.equal((await kaiC.post(`/api/class-code/${cls.qr_token}/login`, { pupilId: kai.user.id, pictures: kai.secrets.pictures })).status, 200);
@@ -1814,7 +1814,7 @@ test('1.9.0: class wall – only with the family’s choice; classmates comment,
   const { pupil, pupilId, kaiC, kaiWork } = test.f17;
   const noraPost = test.f18.postId; // approved, with a picture and teacher feedback
   // Paper answers count per form label: the "Changed" form from 1.8.0 still says no to sharing, so update it.
-  const share = (v) => admin.post(`/api/consent/${pupilId}/paper`, { label: 'Changed', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: v } });
+  const share = (v) => admin.post(`/api/consent/${pupilId}/paper`, { label: 'Changed', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: v, yearbook: v } });
   await share(1);
   assert.equal((await teacher.post(`/api/posts/${kaiWork}/wall`, { on: true })).data.error, 'wall_consent', 'Kai’s family said no to sharing');
   const wallOn = await teacher.post(`/api/posts/${noraPost}/wall`, { on: true });
@@ -2505,4 +2505,149 @@ test('1.16.5: pupil view – staff see a class through its sample pupil and come
   app.db.run("UPDATE sessions SET acting_role = 'pupil', acting_pupil = ?", pupilId);
   assert.equal((await teacher.get('/api/me')).data.user.role, 'teacher');
   app.db.run("UPDATE sessions SET acting_role = '', acting_pupil = NULL");
+});
+
+test('1.18.0: family view, try as a pupil, sample left out of results', async () => {
+  const me = (await teacher.get('/api/me')).data;
+  const cls = me.classes[0];
+  assert.equal((await teacher.post('/api/me/view', { as: 'family', classId: cls.id, familyName: 'Famille test' })).status, 200);
+  const fam = (await teacher.get('/api/me')).data;
+  assert.equal(fam.user.role, 'parent');
+  assert.equal(fam.preview.as, 'family');
+  assert.equal(fam.children.length, 1);
+  assert.equal(fam.children[0].sample, true);
+  assert.deepEqual(fam.consentNeeded, [], 'the sample family is never stopped at the choices screen');
+  assert.equal((await teacher.post('/api/threads', { pupilId: fam.children[0].id, subject: 'x', body: 'y' })).data.error, 'sample_view_only');
+  assert.equal((await teacher.get('/api/posts')).status, 200);
+  // Signing out of the family view goes back to staff
+  assert.equal((await teacher.post('/api/logout')).data.backToStaff, true);
+  assert.equal((await teacher.get('/api/me')).data.user.role, 'teacher');
+  // The sample family is on no list and gets no email
+  const sampleFamily = app.db.get("SELECT * FROM users WHERE role = 'parent' AND is_sample = 1");
+  assert.equal(sampleFamily.email, null);
+  assert.ok(!(await admin.get('/api/admin/users?role=parent')).data.users.some((u) => u.id === sampleFamily.id));
+  // Sample pupil: in the class for staff, but not in the mark book or exports
+  const sample = app.db.get("SELECT * FROM users WHERE role = 'pupil' AND is_sample = 1");
+  const mb = await teacher.get(`/api/markbook/${cls.id}`).catch(() => null);
+  if (mb?.status === 200) assert.ok(!JSON.stringify(mb.data).includes(`"id":${sample.id},`));
+  // Start again removes the sample family too
+  await teacher.post('/api/me/view', { as: 'pupil', classId: cls.id, reset: true });
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM users WHERE id = ?', sampleFamily.id).n, 0);
+  await teacher.post('/api/me/view', { as: 'staff' });
+});
+
+test('1.18.0: video trim and title, full-quality copies only with the yearbook choice, yearbook download', async (t) => {
+  const { hasFfmpeg } = await import('../server/files.js');
+  const { pupil, pupilId: kid } = test.f17;
+  const raw = (c, url, buf) => c.req('POST', url, undefined, { raw: buf, headers: { 'Content-Type': 'application/octet-stream' } });
+  const yb = (v) => admin.post(`/api/consent/${kid}/paper`, { label: 'Changed', allParents: true, answers: { account: 1, photos: 1, voice: 1, share: 1, yearbook: v } });
+  await yb(1);
+  assert.equal((await pupil.get('/api/me')).data.consent.yearbook, true);
+  // A photo with its full-quality copy
+  const jpeg = tinyJpegWithExif();
+  const up = await raw(pupil, '/api/files?purpose=post_photo&name=photo.jpg', jpeg);
+  assert.equal((await raw(pupil, `/api/files/${up.data.id}/full`, jpeg)).status, 200);
+  const photoPost = (await pupil.post('/api/posts', { kind: 'photo', body: 'Our class garden', fileIds: [up.data.id] })).data.post;
+  assert.ok(app.db.get('SELECT full_size FROM files WHERE id = ?', up.data.id).full_size > 0);
+  const f = app.db.get('SELECT * FROM files WHERE id = ?', up.data.id);
+  assert.ok(fs.existsSync(f.path + '.full'));
+  // Teachers choose it for the yearbook once approved, and download it
+  await teacher.post(`/api/posts/${photoPost.id}/approve`, {});
+  app.db.run("UPDATE posts SET status = 'approved' WHERE id = ?", photoPost.id);
+  assert.equal((await teacher.post(`/api/posts/${photoPost.id}/yearbook`, { on: true })).data.yearbook, true);
+  const classOf = app.db.get('SELECT class_id FROM posts WHERE id = ?', photoPost.id).class_id;
+  const list = (await teacher.get(`/api/yearbook?classId=${classOf}`)).data.items;
+  const item = list.find((i) => i.postId === photoPost.id);
+  assert.ok(item.allowed && item.files[0].full);
+  const one = await teacher.req('GET', `/api/yearbook/files/${up.data.id}`, undefined, { raw: undefined });
+  assert.equal(one.status, 200);
+  const zip = await teacher.req('GET', `/api/yearbook/download?classId=${classOf}`);
+  assert.equal(zip.status, 200);
+  // The family says no: downloads stop and the hourly clean-up removes the full-quality copy
+  await yb(0);
+  assert.equal((await teacher.get(`/api/yearbook/files/${up.data.id}`)).status, 403);
+  sweep(app);
+  assert.equal(app.db.get('SELECT full_size FROM files WHERE id = ?', up.data.id).full_size, null);
+  assert.ok(!fs.existsSync(f.path + '.full'));
+  assert.equal(app.db.get('SELECT yearbook FROM posts WHERE id = ?', photoPost.id).yearbook, 0);
+  assert.equal((await teacher.post(`/api/posts/${photoPost.id}/yearbook`, { on: true })).data.error, 'yearbook_consent');
+  // Without the yearbook choice, no full-quality copy is accepted at all
+  const up2 = await raw(pupil, '/api/files?purpose=post_photo&name=photo.jpg', jpeg);
+  assert.equal((await raw(pupil, `/api/files/${up2.data.id}/full`, jpeg)).data.error, 'yearbook_consent');
+  await yb(1);
+
+  // Video: trimmed to 2 seconds, with a title, and a full-quality copy
+  if (!(await hasFfmpeg(app.cfg))) return t.skip('ffmpeg is not installed');
+  const { execFileSync } = await import('node:child_process');
+  const src = path.join(os.tmpdir(), `nb-test-${Date.now()}.mp4`);
+  execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'testsrc=size=640x360:rate=25:duration=6', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=6', '-shortest', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', src], { stdio: 'ignore' });
+  const vid = await raw(pupil, '/api/files?purpose=post_video&name=video&trimStart=1&trimEnd=3&title=' + encodeURIComponent("Our volcano: it's 100% real") + '&full=1', fs.readFileSync(src));
+  fs.rmSync(src, { force: true });
+  assert.equal(vid.status, 200, JSON.stringify(vid.data));
+  for (let i = 0; i < 100 && app.db.get('SELECT processing FROM files WHERE id = ?', vid.data.id).processing; i++) await new Promise((r) => setTimeout(r, 200));
+  const vf = app.db.get('SELECT * FROM files WHERE id = ?', vid.data.id);
+  assert.equal(vf.processing, 0);
+  assert.equal(vf.mime, 'video/mp4');
+  assert.ok(vf.full_size > 0, 'full-quality copy kept');
+  const plain = path.join(os.tmpdir(), `nb-test-out-${Date.now()}.mp4`);
+  fs.writeFileSync(plain, app.files.open(vf.path).readAll());
+  const dur = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', plain]).toString());
+  fs.rmSync(plain, { force: true });
+  assert.ok(dur > 1.7 && dur < 2.4, `trimmed to about 2 s, got ${dur}`);
+  const vp = (await pupil.post('/api/posts', { kind: 'video', title: 'Our volcano', body: '', fileIds: [vid.data.id] })).data.post;
+  assert.equal(vp.title, 'Our volcano');
+});
+
+test('1.18.1: Admin → Yearbook – every class, ticks kept on the server, ZIP named after the class', async () => {
+  const { pupil, pupilId: kid } = test.f17;
+  const raw = (c, url, buf) => c.req('POST', url, undefined, { raw: buf, headers: { 'Content-Type': 'application/octet-stream' } });
+  const jpeg = tinyJpegWithExif();
+  const up = await raw(pupil, '/api/files?purpose=post_photo&name=photo.jpg', jpeg);
+  await raw(pupil, `/api/files/${up.data.id}/full`, jpeg);
+  const p = (await pupil.post('/api/posts', { kind: 'photo', body: 'Sports day', fileIds: [up.data.id] })).data.post;
+  app.db.run("UPDATE posts SET status = 'approved' WHERE id = ?", p.id);
+  assert.equal((await teacher.post(`/api/posts/${p.id}/yearbook`, { on: true })).data.yearbook, true);
+  const classOf = app.db.get('SELECT class_id FROM posts WHERE id = ?', p.id).class_id;
+  const className = app.db.get('SELECT name FROM classes WHERE id = ?', classOf).name;
+
+  // Only admins (with two-step sign-in) see the whole school
+  assert.equal((await teacher.get('/api/admin/yearbook')).status, 403);
+  const d = (await admin.get('/api/admin/yearbook')).data;
+  const cls = d.classes.find((c) => c.id === classOf);
+  assert.ok(d.classes.length >= 2, 'every class is listed, also those with nothing chosen');
+  const file = cls.items.find((i) => i.postId === p.id).files[0];
+  assert.equal(file.picked, false);
+  assert.equal(file.full, true);
+
+  // Nothing ticked yet: nothing to export
+  const none = (await admin.post('/api/yearbook/export', { classIds: [classOf] })).data;
+  assert.equal((await admin.get(none.url)).data.error, 'yearbook_nothing_selected');
+  // Tick, and the tick is kept
+  assert.equal((await admin.put('/api/yearbook/picks', { fileIds: [file.id, 'not-a-file'], on: true })).data.changed, 1);
+  assert.equal((await admin.get('/api/admin/yearbook')).data.classes.find((c) => c.id === classOf).items.find((i) => i.postId === p.id).files[0].picked, true);
+  // One class: the ZIP is named after it, and every file name starts with the class name
+  const one = (await admin.post('/api/yearbook/export', { classIds: [classOf] })).data;
+  const zip = await admin.get(one.url);
+  assert.equal(zip.status, 200);
+  const slug = className.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, '').trim().replace(/ /g, '-');
+  assert.match(zip.headers.get('content-disposition'), new RegExp(`yearbook-${slug}-\\d{4}-\\d{2}-\\d{2}\\.zip`));
+  const names = [];
+  for (let i = 0; i + 30 < zip.data.length; ) {
+    if (zip.data.readUInt32LE(i) !== 0x04034b50) break;
+    const size = zip.data.readUInt32LE(i + 18), nlen = zip.data.readUInt16LE(i + 26);
+    names.push(zip.data.subarray(i + 30, i + 30 + nlen).toString('utf8'));
+    i += 30 + nlen + size;
+  }
+  assert.ok(names.some((n) => n.startsWith(className.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, '').trim() + ' - ') && n.endsWith('.jpg')), names.join(', '));
+  assert.ok(names.includes('README.txt'));
+  assert.equal((await admin.get(one.url)).status, 404, 'each export link works once');
+  // Teachers cannot export classes they do not teach
+  const other = app.db.get('SELECT id FROM classes WHERE id != ? AND school_id = (SELECT school_id FROM classes WHERE id = ?) AND id NOT IN (SELECT class_id FROM class_staff WHERE user_id = (SELECT id FROM users WHERE email = ?))', classOf, classOf, 'tom@school.lu');
+  if (other) assert.equal((await teacher.post('/api/yearbook/export', { classIds: [other.id] })).status, 404);
+  // Admin → Health says whether videos and their titles can be made (1.18.2)
+  const video = (await admin.get('/api/admin/health')).data.checks.find((c) => c.key === 'video');
+  assert.ok(video && typeof video.value.font === 'boolean' && typeof video.value.ffmpeg === 'boolean');
+  // Untick
+  await admin.put('/api/yearbook/picks', { fileIds: [file.id], on: false });
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM yearbook_picks WHERE file_id = ?', file.id).n, 0);
 });

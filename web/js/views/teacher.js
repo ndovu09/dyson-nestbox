@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
 import { qrSvg } from '../qr.js';
-import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog, enterPupilView } from './common.js';
+import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog, tryAsPupil, previewButtons } from './common.js';
 import { readingTab, readingChart } from './reading.js';
 import { accessForm } from '../access.js';
 import { audioRecorder, pickFile, imageToJpeg, progressBar } from '../media.js';
@@ -94,10 +94,10 @@ export async function classPage(main, { id, tab = 'approvals' }) {
       h('div', { class: 'row wrap' },
         h('a', { class: 'btn ghost', href: `#/class/${id}/cards` }, '🔳 ', t('Class QR and sign-in cards')),
         h('a', { class: 'btn ghost', href: `#/live/${id}` }, '📺 ', t('Live class practice')),
-        state.me?.pupilView ? h('button', { class: 'btn ghost', type: 'button', title: t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.'),
-          onclick: () => enterPupilView(id).catch((e) => toast(errorText(e), 'error')) }, '🧒 ', t('Pupil view')) : null,
+        state.me?.pupilView ? previewButtons(Number(id)) : null,
         featureOn('toolkit') ? h('a', { class: 'btn ghost', href: `#/toolkit?class=${id}` }, '🧰 ', t('Toolkit')) : null,
         featureOn('class_wall') ? h('a', { class: 'btn ghost', href: `#/wall?class=${id}` }, '🧱 ', t('Class wall')) : null,
+        featureOn('yearbook') ? h('a', { class: 'btn ghost', href: `#/yearbook/${id}` }, '📚 ', t('Yearbook')) : null,
         featureOn('news') ? h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')) : null)),
     h('nav', { class: 'tabs', 'aria-label': t('Class sections') }, TABS(apps.length > 0).map(([k, label]) => h('a', { href: `#/class/${id}/${k}`, class: 'tab' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null }, ...tabLabel(label), k === 'approvals' && d.pending ? h('span', { class: 'badge' }, d.pending) : null))));
   const body = h('div', { class: 'stack' });
@@ -136,10 +136,10 @@ export async function classPage(main, { id, tab = 'approvals' }) {
   }
   if (tab === 'pupils') {
     body.append(h('p', { class: 'small muted' }, t('Tap a pupil to see their nest or add work for them.')),
-      h('div', { class: 'name-grid' }, d.pupils.map((p) => h('a', { class: 'name-btn', href: `#/pupil/${p.id}?class=${id}` },
+      h('div', { class: 'name-grid' }, d.pupils.map((p) => h('a', { class: 'name-btn' + (p.sample ? ' sample-row' : ''), href: `#/pupil/${p.id}?class=${id}`, title: p.sample ? t('The sample pupil of the pupil view. Not counted in results.') : null },
         h('span', { class: 'avatar' }, p.avatar), h('span', null, p.name),
         p.pending ? h('span', { class: 'badge' }, p.pending) : null, p.locked ? h('span', { class: 'tag' }, '🔒') : null,
-        consentBadges(p.consent)))));
+        p.sample ? null : consentBadges(p.consent)))));
   }
   if (tab === 'tasks') await tasksTab(body, id, d);
   if (tab === 'spelling') await spellingTab(body, id);
@@ -226,6 +226,7 @@ export async function taskEdit(main, { id }) {
   let a = null;
   if (!isNew) a = (await get(`/api/assignments?classId=${classId}`)).assignments.find((x) => String(x.id) === id);
   const cls = await get(`/api/classes/${classId}`);
+  if (!isNew) main.append(tryAsPupil(classId, `/task/${id}`));
   const title = h('input', { name: 'title', required: true, maxlength: 200, value: a?.title || '' });
   let langTab = state.lang;
   const ins = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 5, maxlength: 5000, lang: l, value: a?.instructions?.[l] || '' })]));
@@ -333,6 +334,7 @@ export async function quizEdit(main, { id }) {
   const classId = query().class;
   const isNew = id === 'new';
   const existing = isNew ? null : (await get(`/api/quizzes/${id}`)).quiz;
+  if (!isNew) main.append(tryAsPupil(classId, `/quiz/${id}`));
   const questions = existing ? existing.questions : [{ type: 'choice', prompt: '', options: ['', ''], answer: 0, points: 1 }];
   const title = h('input', { required: true, maxlength: 200, value: existing?.title || '' });
   const attempts = h('input', { type: 'number', min: 1, max: 10, value: existing?.maxAttempts || 3 });
@@ -404,10 +406,10 @@ function questionEditor(q, i, all, repaint) {
 export async function quizResults(main, { id }) {
   const classId = query().class;
   const d = await get(`/api/quizzes/${id}/results`);
-  main.append(h('a', { class: 'btn ghost', href: `#/class/${classId}/quizzes` }, '← ', t('Quizzes')), h('h1', null, d.title),
+  main.append(h('div', { class: 'row between wrap' }, h('a', { class: 'btn ghost', href: `#/class/${classId}/quizzes` }, '← ', t('Quizzes')), tryAsPupil(classId, `/quiz/${id}`)), h('h1', null, d.title),
     d.attempts.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
       h('thead', null, h('tr', null, h('th', null, t('Pupil')), h('th', null, t('Score')), h('th', null, t('When')), h('th', null, t('Spoken answers')))),
-      h('tbody', null, d.attempts.map((a) => h('tr', null, h('td', null, a.avatar, ' ', a.pupil), h('td', null, `${a.score} / ${a.max}`), h('td', null, fmtTime(a.at)),
+      h('tbody', null, d.attempts.map((a) => h('tr', { class: a.sample ? 'sample-row' : null }, h('td', null, a.avatar, ' ', a.pupil, a.sample ? h('span', { class: 'small muted' }, ' · ', t('sample, not counted')) : null), h('td', null, `${a.score} / ${a.max}`), h('td', null, fmtTime(a.at)),
         h('td', null, a.voice.map((v) => h('audio', { src: v.url, controls: true, preload: 'none' })))))))) : h('div', { class: 'empty' }, t('No tries yet.')));
 }
 
@@ -505,7 +507,7 @@ export async function concerns(main) {
 export async function taskOverview(main, { id }) {
   const d = await get(`/api/assignments/${id}/overview`);
   const { task, pupils, counts, reflection } = d;
-  const back = h('a', { class: 'btn ghost', href: `#/class/${task.classId}/tasks` }, '← ', t('Tasks'));
+  const back = h('div', { class: 'row between wrap' }, h('a', { class: 'btn ghost', href: `#/class/${task.classId}/tasks` }, '← ', t('Tasks')), tryAsPupil(task.classId, `/task/${id}`));
   const pct = (n) => (counts.total ? Math.round((n / counts.total) * 100) : 0);
   main.append(back, h('h1', null, '📋 ', task.title),
     task.dueDate ? h('p', { class: 'small muted' }, t('Due {date}', { date: fmtDate(task.dueDate) }), task.overdue ? ' · ⏰ ' + t('overdue') : '') : null,
@@ -551,4 +553,27 @@ export async function taskOverview(main, { id }) {
     reflection.none ? h('p', { class: 'small muted' }, t('{n} pupils handed in without rating themselves.', { n: reflection.none })) : null,
     h('div', { class: 'row wrap' }, h('a', { class: 'btn ghost', href: `#/class/${task.classId}/markbook` }, '📒 ', t('Mark book')),
       h('a', { class: 'btn ghost', href: `#/class/${task.classId}/approvals` }, '🥚 ', t('To approve')))));
+}
+
+// ---- School yearbook (1.18.0) ------------------------------------------------------------
+// Work chosen with "📚 For the yearbook", in full quality where the school kept a copy. Only children whose
+// families agreed are included; the choice is checked again at every download.
+export async function yearbookPage(main, { classId }) {
+  const d = await get(`/api/yearbook?classId=${classId}`);
+  const ok = d.items.filter((i) => i.allowed);
+  const mb = (n) => `${Math.max(0.1, n / 1048576).toFixed(1)} MB`;
+  main.append(
+    h('a', { class: 'btn ghost', href: `#/class/${classId}` }, '← ', d.class.name),
+    h('h1', null, '📚 ', t('Yearbook'), ' – ', d.class.name),
+    h('p', { class: 'small muted' }, t('Choose work with “📚 For the yearbook” on any approved photo or video. Only children whose families agreed to the yearbook can be chosen; files are in full quality when the school kept a copy.')),
+    ok.length ? h('div', { class: 'row wrap' }, h('a', { class: 'btn primary', href: `/api/yearbook/download?classId=${classId}`, download: '' }, '⬇️ ', t('Download all ({n})', { n: ok.length })),
+      h('span', { class: 'small muted' }, t('Use these files only for the yearbook, and delete them when it is printed.'))) : null,
+    d.items.length ? h('div', { class: 'yearbook-grid' }, d.items.map((i) => h('div', { class: 'card stack small-gap' + (i.allowed ? '' : ' sample-row') },
+      h('div', { class: 'row between' }, h('strong', null, i.avatar, ' ', i.pupil), h('span', { class: 'small muted' }, fmtDate(i.at))),
+      i.title ? h('div', null, i.title) : null,
+      h('div', { class: 'yearbook-thumbs' }, i.files.map((f) => f.mime.startsWith('image/') ? h('img', { src: f.url, alt: '', loading: 'lazy' }) : h('video', { src: f.url, preload: 'metadata', muted: true, playsinline: true }))),
+      i.allowed ? h('div', { class: 'row wrap small-gap' }, i.files.map((f, n) => h('a', { class: 'btn small', href: `/api/yearbook/files/${f.id}`, download: '' },
+        '⬇️ ', i.files.length > 1 ? `${n + 1} · ` : '', f.full ? t('Full quality') : t('Normal quality'), ` (${mb(f.size)})`)))
+        : h('p', { class: 'small' }, '⚠️ ', t('The family has not (or no longer) agreed to the yearbook. This is not downloaded.')))))
+      : h('div', { class: 'empty' }, t('Nothing chosen for the yearbook yet.')));
 }

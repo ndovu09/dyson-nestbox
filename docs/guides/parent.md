@@ -28,7 +28,7 @@ When you open the app, scan the QR code from the school’s letter or type the s
 
 ## Your choices
 
-The first time you sign in, Dyson Nestbox asks **what you agree to** for each child: using Dyson Nestbox for school work, photos and videos in which your child can be seen, recordings of your child’s voice, and whether other families in the class may see photos of your child (for example group work). Answer each question with Yes or No; **no answer counts as no**. Change your answers at any time with **🛡️ Choices for {child}** on your child’s page – saying no is as easy as saying yes, and has no effect on your child at school.
+The first time you sign in, Dyson Nestbox asks **what you agree to** for each child: using Dyson Nestbox for school work, photos and videos in which your child can be seen, recordings of your child’s voice, whether other families in the class may see photos of your child (for example group work), and – if your school makes a yearbook – whether photos and videos of your child may be printed in the school yearbook (only then does the school keep full-quality copies; every parent with parental responsibility has to agree). Answer each question with Yes or No; **no answer counts as no**. Change your answers at any time with **🛡️ Choices for {child}** on your child’s page – saying no is as easy as saying yes, and has no effect on your child at school.
 
 If your child has two parents with parental authority, each of you answers. If your answers differ, the school treats it as **no** until you agree (Luxembourg Civil Code, art. 372-1). For photos seen by other families, both of you must say yes. You see your own answers and the result, but not the other parent’s answers.
 

@@ -517,6 +517,13 @@ CREATE TABLE IF NOT EXISTS meeting_waitlist (
   told_at TEXT,
   UNIQUE (staff_id, pupil_id)
 );
+-- 1.18.1: the admin's selection for the yearbook (kept until the file is deleted)
+CREATE TABLE IF NOT EXISTS yearbook_picks (
+  file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  picked_by INTEGER,
+  picked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 CREATE TABLE IF NOT EXISTS calendar_feeds (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -783,7 +790,7 @@ CREATE TABLE IF NOT EXISTS outbox (
 // public "What Dyson Nestbox stores" page. Keep it in step with the schema above.
 export const STORES = [
   { item: 'pupil_name', fields: ['first_name', 'last_name (initial only)', 'avatar', 'year_group', 'class'], why: 'pupil_name_why', kept: 'kept_until_pack_expiry' },
-  { item: 'pupil_work', fields: ['photos', 'drawings', 'voice', 'video', 'writing', 'files', 'stars the pupil chose', 'classmates it was made with', 'how the pupil rated it against “I can…”'], why: 'pupil_work_why', kept: 'kept_until_pack_expiry' },
+  { item: 'pupil_work', fields: ['photos', 'drawings', 'voice', 'video', 'writing', 'files', 'stars the pupil chose', 'classmates it was made with', 'how the pupil rated it against “I can…”', 'a video’s title and trim', 'full-quality copies of photos and videos, only with the family’s yearbook choice'], why: 'pupil_work_why', kept: 'kept_until_pack_expiry' },
   { item: 'feedback', fields: ['text', 'voice', 'stickers', 'pen marks on work', 'pinned notes', 'next steps'], why: 'feedback_why', kept: 'kept_until_pack_expiry' },
   { item: 'reading', fields: ['recording of reading aloud', 'words read wrongly', 'words a minute', 'teacher note'], why: 'reading_why', kept: 'kept_until_pack_expiry' },
   { item: 'quiz_results', fields: ['answers', 'score'], why: 'quiz_why', kept: 'kept_until_pack_expiry' },
@@ -857,6 +864,11 @@ const ADDED_COLUMNS = [
   // 1.16.5: staff can look at a class through the eyes of a sample pupil ("Pupil view")
   ['users', 'is_sample', 'INTEGER NOT NULL DEFAULT 0'],
   ['sessions', 'acting_pupil', 'INTEGER'],
+  // 1.18.0: a video title, pieces marked for the yearbook, and full-quality copies (kept next to the file as <path>.full)
+  ['posts', 'title', "TEXT NOT NULL DEFAULT ''"],
+  ['posts', 'yearbook', 'INTEGER NOT NULL DEFAULT 0'],
+  ['files', 'full_size', 'INTEGER'],
+  ['files', 'full_mime', 'TEXT'],
   ['assignments', 'worksheet', 'INTEGER NOT NULL DEFAULT 0'], // 1.8.0: pupils draw, label and talk on the task's picture
   ['assignments', 'ican', "TEXT NOT NULL DEFAULT '{}'"], // 1.8.0: "I can…" statement per language (JSON)
   ['posts', 'reflection', 'INTEGER'], // 1.8.0: pupil's own rating against "I can…": 2 yes, 1 nearly, 0 not yet

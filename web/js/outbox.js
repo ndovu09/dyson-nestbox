@@ -52,7 +52,7 @@ export async function flushOutbox({ loud = false } = {}) {
       if (d.error && !loud) continue; // refused before: only retried when someone presses Send now
       try {
         const fileIds = [];
-        for (const f of d.files || []) fileIds.push((await upload(f.purpose, f.blob, f.name)).id);
+        for (const f of d.files || []) fileIds.push((await upload(f.purpose, f.blob, f.name, null, f.extra || {})).id);
         await post('/api/posts', { ...d.post, fileIds });
         await removeDraft(d.id);
         sent++;

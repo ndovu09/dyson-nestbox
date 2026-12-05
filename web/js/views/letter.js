@@ -3,7 +3,7 @@
 // the data is stored, what is kept and for how long, who sees what, parents' choices and rights, and
 // how to get started (website, Android app, QR code). Nothing is sent anywhere: it is printed.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, state, UI_LANGS as LANGS } from '../core.js';
+import { h, t, get, state, UI_LANGS as LANGS, featureOn } from '../core.js';
 import { adminNav, needs2fa } from './admin.js';
 import { LETTER, fill } from '../letter-text.js';
 import { qrSvg } from '../qr.js';
@@ -66,7 +66,7 @@ export async function letterPage(main) {
       section(L.whereH, para(L.where)),
       section(L.whatH, h('ul', null, L.what.map((x) => h('li', null, x))), para(L.never)),
       section(L.whoH, h('p', null, L.who, s.approvalDefault ? L.whoApproval : '', L.whoShare)),
-      section(L.choicesH, para(L.choices), h('ol', null, L.q.map((x) => h('li', null, x))), para(L.choicesRule)),
+      section(L.choicesH, para(L.choices), h('ol', null, [...L.q, ...(featureOn('yearbook') ? [L.qYearbook] : [])].map((x) => h('li', null, x))), para(L.choicesRule)),
       section(L.keptH, para(s.carryOver ? L.keptCarry : L.kept)),
       section(L.rightsH, para(L.rights)),
       section(L.startH,

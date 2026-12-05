@@ -11,6 +11,7 @@ import { requireUser, requireAdmin, fullName } from '../perms.js';
 import { queue } from '../notify.js';
 import { latestDbBackup, restoreTest } from '../backup.js';
 import { isEncryptedFile } from '../filecrypt.js';
+import { hasFfmpeg, titleFont } from '../files.js';
 
 const json = (s) => { try { return JSON.parse(s || 'null'); } catch { return null; } };
 const started = new Date().toISOString();
@@ -22,7 +23,7 @@ export function register(r, app) {
     return u;
   };
 
-  r.get('/api/admin/health', (ctx) => {
+  r.get('/api/admin/health', async (ctx) => {
     const u = adminOnly(ctx);
     const { cfg } = app;
     const db = ctx.db;
@@ -69,6 +70,10 @@ export function register(r, app) {
     const signed = fs.existsSync(signers);
     add('updates', signed ? 'ok' : cfg.webUpdates ? 'warn' : 'ok', { signed, web: !!cfg.webUpdates });
     // Versions and reports
+    // 1.18.2: videos need ffmpeg; titles on videos need a font (fonts-dejavu-core)
+    const ff = ctx.demo ? true : await hasFfmpeg(cfg);
+    const font = titleFont();
+    add('video', !ff ? 'warn' : font ? 'ok' : 'warn', { ffmpeg: ff, font: !!font });
     add('version', 'ok', { version: cfg.version, node: process.versions.node, startedAt: started, androidApp: cfg.androidLatest });
     const open = db.get("SELECT COUNT(*) AS n FROM problem_reports WHERE school_id = ? AND status = 'open'", u.school_id).n;
     add('problems', open ? 'warn' : 'ok', { open });

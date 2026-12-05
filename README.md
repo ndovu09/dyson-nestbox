@@ -57,6 +57,8 @@ In the demo, the pupil pictures are 🐔 🐮 🐶.
 
 You need a computer that stays on (a school server, an old PC, a Raspberry Pi 4/5, a NAS or a VPS) and, for use outside school, a domain name.
 
+**New server? Follow the [complete installation guide](docs/install/complete-guide.md)** – one page from an empty Debian/Ubuntu server to a school ready for its first class: system, signed release, settings, HTTPS, email (with SPF/DKIM/DMARC), video meetings, legal notice, updates, off-site backups, the school's own set-up and a final checklist. The short versions below are for people who know their way around.
+
 ### Quickest: Docker with automatic HTTPS
 
 ```bash
@@ -72,8 +74,8 @@ Open `https://your-domain/#/setup`, enter the setup code and create the school a
 ### Without Docker
 
 ```bash
-# Node.js 22.13 or newer, and ffmpeg for videos
-sudo apt install ffmpeg
+# Node.js 22.13 or newer, and ffmpeg and a font for videos and their titles
+sudo apt install ffmpeg fonts-dejavu-core
 git clone https://codeberg.org/ndovu09/dyson-nestbox.git /opt/dyson-nestbox
 cd /opt/dyson-nestbox
 npm test                    # optional: runs the test suite

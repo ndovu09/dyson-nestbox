@@ -20,12 +20,12 @@ export function register(r, app) {
       AND (a.available_from IS NULL OR a.available_from <= ?) ORDER BY a.due_date, a.id LIMIT 6`, ...ids, today, in14, today) : [];
     const pupilsOf = (a) => {
       const chosen = ctx.db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id);
-      return chosen.length ? chosen : ctx.db.all("SELECT cp.pupil_id FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.status = 'active'", a.class_id).map((x) => x.pupil_id);
+      return chosen.length ? chosen : ctx.db.all("SELECT cp.pupil_id FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0", a.class_id).map((x) => x.pupil_id);
     };
     return {
       stats: {
         toApprove: q("SELECT COUNT(*) AS n FROM posts WHERE class_id IN $IDS AND status = 'pending'").n,
-        pupils: q("SELECT COUNT(DISTINCT cp.pupil_id) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id IN $IDS AND u.status = 'active'").n,
+        pupils: q("SELECT COUNT(DISTINCT cp.pupil_id) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id IN $IDS AND u.status = 'active' AND u.is_sample = 0").n,
         openTasks: q('SELECT COUNT(*) AS n FROM assignments WHERE class_id IN $IDS AND (due_date IS NULL OR due_date >= ?) AND (available_from IS NULL OR available_from <= ?)', today, today).n,
         workThisWeek: q('SELECT COUNT(*) AS n FROM posts WHERE class_id IN $IDS AND created_at >= ?', weekAgo).n,
       },
@@ -78,7 +78,7 @@ export function register(r, app) {
   r.get('/api/assignments/:id/overview', (ctx) => {
     const { a } = requireTask(ctx);
     const only = ctx.db.all('SELECT pupil_id FROM assignment_pupils WHERE assignment_id = ?', a.id).map((x) => x.pupil_id);
-    let pupils = ctx.db.all("SELECT u.id, u.first_name, u.last_name, u.avatar FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name", a.class_id);
+    let pupils = ctx.db.all("SELECT u.id, u.first_name, u.last_name, u.avatar FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name", a.class_id);
     if (only.length) pupils = pupils.filter((p) => only.includes(p.id));
     const today = new Date().toISOString().slice(0, 10);
     const out = pupils.map((p) => {

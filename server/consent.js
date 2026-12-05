@@ -13,11 +13,13 @@
 //   parental responsibility that the school has on record must say yes (or the school records a
 //   paper form signed by all of them).
 // SPDX-License-Identifier: EUPL-1.2
+import { featureOn } from './features.js';
 
-export const CONSENT_WORDING = '2026-12';
-export const ALL_ITEMS = ['account', 'photos', 'voice', 'share'];
+export const CONSENT_WORDING = '2026-12b'; // 1.18.0: yearbook question added
+export const ALL_ITEMS = ['account', 'photos', 'voice', 'share', 'yearbook'];
 
-export const consentItems = (school) => (school?.consent_required ? ALL_ITEMS : ALL_ITEMS.filter((i) => i !== 'account'));
+// 1.18.0: the yearbook question is only asked when the school uses the yearbook feature.
+export const consentItems = (school) => ALL_ITEMS.filter((i) => (i !== 'account' || school?.consent_required) && (i !== 'yearbook' || featureOn(school, 'yearbook')));
 
 function parseAnswers(s) {
   try {
@@ -65,7 +67,9 @@ export function consentState(db, school, pupilId) {
     if (no.length && yes.length) state[item] = 'disagree';
     else if (no.length) state[item] = 'no';
     else if (!yes.length) state[item] = 'waiting';
-    else if (item === 'share' && !yes.some((r) => r.all_parents) && !responsible.every((p) => yes.some((r) => r.parent_id === p.id))) state[item] = 'partial';
+    // Showing a child to other families, or printing them in the yearbook, is not an everyday act: every parent
+    // with parental responsibility must agree (or a paper form signed by all of them).
+    else if ((item === 'share' || item === 'yearbook') && !yes.some((r) => r.all_parents) && !responsible.every((p) => yes.some((r) => r.parent_id === p.id))) state[item] = 'partial';
     else state[item] = 'yes';
   }
   const allowed = {};
@@ -73,6 +77,7 @@ export function consentState(db, school, pupilId) {
   allowed.photos = allowed.account && state.photos === 'yes';
   allowed.voice = allowed.account && state.voice === 'yes';
   allowed.share = allowed.photos && state.share === 'yes';
+  allowed.yearbook = allowed.photos && state.yearbook === 'yes' && items.includes('yearbook');
   return { items, required, state, allowed, counted };
 }
 
@@ -93,7 +98,8 @@ export function recordConsent(db, school, pupilId, { answers, source, parentId =
     clean[i] = answers[i] === 1 || answers[i] === true ? 1 : 0;
   }
   if (clean.share && !clean.photos) return { error: 'consent_share_needs_photos' };
-  if (school.consent_required && !clean.account) { clean.photos = 0; clean.voice = 0; clean.share = 0; }
+  if (clean.yearbook && !clean.photos) return { error: 'consent_share_needs_photos' };
+  if (school.consent_required && !clean.account) { clean.photos = 0; clean.voice = 0; clean.share = 0; if ('yearbook' in clean) clean.yearbook = 0; }
   const responder = parentId ? `parent:${parentId}` : `paper:${String(label).trim().toLowerCase().slice(0, 60) || 'form'}`;
   db.run('INSERT INTO consent_records(school_id, pupil_id, round, responder, parent_id, label, all_parents, source, answers, recorded_by, wording) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
     school.id, pupilId, school.consent_round || 1, responder, parentId, String(label).slice(0, 80), allParents ? 1 : 0, source, JSON.stringify(clean), recordedBy, CONSENT_WORDING);

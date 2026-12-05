@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText } from '../core.js';
 import { audioRecorder } from '../media.js';
+import { tryAsPupil } from './common.js';
 import { voiceFor as findVoice } from '../speak.js';
 
 const SPEECH = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', lb: 'lb-LU' };
@@ -116,6 +117,7 @@ export async function spellingEdit(main, { id }) {
   const classId = query().class;
   const isNew = id === 'new';
   const [cls, existing] = await Promise.all([get(`/api/classes/${classId}`), isNew ? null : get(`/api/spelling/${id}`).then((r) => r.list)]);
+  if (!isNew) main.append(tryAsPupil(classId, `/spelling/${id}`));
   const thisWeek = weekStart();
   const title = h('input', { required: true, maxlength: 120, value: existing?.title || t('Spelling – week of {date}', { date: fmtDate(thisWeek) }) });
   const lang = h('select', null, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: (existing?.lang || 'en') === c }, n)));
@@ -201,6 +203,7 @@ export async function spellingEdit(main, { id }) {
 export async function spellingResults(main, { id }) {
   const classId = query().class;
   const d = await get(`/api/spelling/${id}/results`);
+  main.append(tryAsPupil(classId, `/spelling/${id}`));
   const l = d.list;
   const wordById = new Map(l.words.map((w) => [w.id, w.word]));
   main.append(h('a', { class: 'btn ghost', href: `#/class/${classId}/spelling` }, '← ', t('Spelling')),

@@ -277,7 +277,7 @@ export function register(r, app) {
     requireStaff(ctx);
     const c = requireClass(ctx, ctx.params.classId);
     const lists = ctx.db.all('SELECT * FROM vocab_lists WHERE school_id = ? AND (class_id = ? OR class_id IS NULL) ORDER BY created_at DESC', c.school_id, c.id).map((l) => listOut(ctx.db, l));
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name, u.last_name", c.id);
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", c.id);
     const checks = ctx.db.all('SELECT * FROM vocab_checks WHERE class_id = ? ORDER BY created_at', c.id);
     const settings = settingsOf(ctx.db, c.id);
     return {
@@ -296,7 +296,7 @@ export function register(r, app) {
     const c = requireClass(ctx, ctx.params.classId);
     const list = String(ctx.query.list || 'b:animaux');
     const words = wordsOfList(ctx.db, c.school_id, list);
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name", c.id);
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name", c.id);
     return {
       list, words,
       pupils: pupils.map((p) => {

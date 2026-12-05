@@ -34,7 +34,7 @@ Choose **Debian 12/13 or Ubuntu 24.04**. Enable the provider’s disk encryption
    apt install -y unattended-upgrades && dpkg-reconfigure -plow unattended-upgrades
    ```
 
-4. Install with [Docker](docker.md) (simplest) or [systemd](systemd.md).
+4. Install with the **[complete installation guide](complete-guide.md)** (systemd, step by step), or with [Docker](docker.md).
 5. Set up [backups](backups.md) to a **different** provider or location, encrypted.
 
 ## Hosting for several schools

@@ -3,6 +3,7 @@
 // server. Each question keeps only the fact, right or wrong, and how long it took.
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, confirmBox, fmtDate, query, errorText } from '../core.js';
+import { tryAsPupil } from './common.js';
 
 // ---- Ranks (right answers a minute in Sprint or Hen race; same as the server) ----------
 const RANKS = () => [
@@ -541,6 +542,7 @@ export async function timesEdit(main, { id }) {
   const classId = query().class;
   const isNew = id === 'new';
   const [cls, existing] = await Promise.all([get(`/api/classes/${classId}`), isNew ? null : get(`/api/times/${id}`).then((r) => r.set)]);
+  if (!isNew) main.append(tryAsPupil(classId, `/times/${id}`));
   const thisWeek = weekStart();
   let tables = existing?.tables || [];
   const title = h('input', { required: true, maxlength: 120, value: existing?.title || '' });
@@ -586,6 +588,7 @@ export async function timesEdit(main, { id }) {
 export async function timesResults(main, { id }) {
   const classId = query().class;
   const d = await get(`/api/times/${id}/results`);
+  main.append(tryAsPupil(classId, `/times/${id}`));
   const s = d.set;
   const tricky = trickiest(d.cells);
   main.append(h('a', { class: 'btn ghost', href: `#/class/${classId}/times` }, '← ', t('Times tables')),

@@ -61,7 +61,14 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 | GET/POST | `/api/posts/:id/shares` · `/api/posts/:id/share` | Staff who can see the work: list, or tag colleagues `{ userIds, note }` (1.7.0) |
 | DELETE | `/api/posts/:id/share/:userId` | The sharer, the colleague, or an admin |
 | GET | `/api/shared` | Work shared with me (`?count=1` for the number); `GET /api/staff-list` lists colleagues |
-| POST | `/api/me/view` | `{ as: 'parent' \| 'pupil' \| 'staff', classId?, reset?, name? }` – staff linked to their own children switch view in the same session (1.7.0); `pupil` (1.17.0) acts as the class's sample pupil (`users.is_sample`, made on first use, `reset: true` = empty again). `/api/me` then has `preview: { as, classId, className }`; staff with classes get `pupilView: true`. `POST /api/logout` in the pupil view returns to staff (`backToStaff: true`). |
+| POST | `/api/me/view` | `{ as: 'parent' \| 'pupil' \| 'staff', classId?, reset?, name? }` – staff linked to their own children switch view in the same session (1.7.0); `pupil` (1.17.0) acts as the class's sample pupil (`users.is_sample`, made on first use, `reset: true` = empty again). `/api/me` then has `preview: { as, classId, className }`; staff with classes get `pupilView: true`. `POST /api/logout` in the pupil view returns to staff (`backToStaff: true`). 1.18.0: `as: 'family'` (sample parent; `/api/threads` and `/api/meetings` writes answer `403 sample_view_only`). |
+| POST | `/api/files?purpose=post_video&trimStart=&trimEnd=&title=&full=1` | 1.18.0: trim (seconds), title (≤ 60 characters, drawn over the first 4 s) and a full-quality copy when the yearbook choice allows it |
+| POST | `/api/files/:id/full` | 1.18.0: the full-quality picture for a photo just uploaded (raw body; `403 yearbook_consent` without the choice) |
+| POST | `/api/posts/:id/yearbook` | `{ on }` – staff choose approved work with photos or videos for the yearbook |
+| GET | `/api/admin/yearbook` | 1.18.1: admins (two-step sign-in) – every class with its chosen work and `picked` per file |
+| PUT | `/api/yearbook/picks` | `{ fileIds, on }` – the admin's (or a teacher's) ticks, kept in `yearbook_picks` |
+| POST | `/api/yearbook/export` | `{ classIds, picked: true }` → `{ url }`: a one-time link (10 minutes, same user) to a ZIP named after the class, or with a folder per class |
+| GET | `/api/yearbook?classId=` · `/api/yearbook/files/:fileId` · `/api/yearbook/download?classId=` | 1.18.0: the yearbook list, one file in full quality, everything as a ZIP (up to 1.5 GB) |
 | GET | `/api/showcase?pupilId=` | *Show my nest*: starred approved work, or the newest work if nothing is starred |
 | POST | `/api/posts/:id/annotate` | Staff: `{ targetFileId, overlayFileId?, pins: [{ x, y, text?, audioFileId? }] }` (x, y from 0 to 1) |
 | DELETE | `/api/feedback/:id` | Staff (author or admin): removes feedback and its files |

@@ -182,7 +182,7 @@ export function register(r, app) {
     requireStaff(ctx);
     const s = requireSet(ctx, ctx.params.id, { write: true });
     const t = targets(ctx.db, s.id);
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name, u.last_name", s.class_id)
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", s.class_id)
       .filter((p) => !t.length || t.includes(p.id));
     const cells = {};
     const rows = pupils.map((p) => {
@@ -199,7 +199,7 @@ export function register(r, app) {
     requireStaff(ctx);
     const c = requireClass(ctx, ctx.params.classId);
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name, u.last_name", c.id);
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", c.id);
     const cells = {};
     const rows = pupils.map((p) => {
       const a = ctx.db.get('SELECT COUNT(*) AS games, COALESCE(SUM(total),0) AS q, COALESCE(SUM(correct),0) AS c, MAX(created_at) AS last FROM times_attempts WHERE pupil_id = ? AND created_at >= ?', p.id, since);

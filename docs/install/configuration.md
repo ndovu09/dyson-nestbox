@@ -22,7 +22,7 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `MAX_UPLOAD_MB` | `50` | Largest photo/audio/document upload. |
 | `MAX_VIDEO_MB` | `300` | Largest video upload. |
 | `VIDEO_MAX_SECONDS` | `120` | Pupil and feedback videos are cut to this length when re-encoded (voice recordings to 5×, teacher library videos to 1 hour). |
-| `FFMPEG_PATH` | `ffmpeg` | Path to ffmpeg. Without ffmpeg, video uploads are refused (their metadata could not be removed) and audio is stored as recorded. |
+| `FFMPEG_PATH` | `ffmpeg` | Path to ffmpeg. Without ffmpeg, video uploads are refused (their metadata could not be removed) and audio is stored as recorded. Titles on videos (1.18.0) also need a font: install `fonts-dejavu-core` (Debian/Ubuntu; `font-dejavu` on Alpine, already in the Docker image). Without it, videos are made without their title. **Admin → Health → Videos** shows both. |
 | `CLAMAV_HOST`, `CLAMAV_PORT` | – , `3310` | Scan uploads with a ClamAV daemon. Infected files are refused. |
 | `BACKUP_DIR` | `DATA_DIR/backups` | Where nightly encrypted backups go: the database, and (1.9.0) an encrypted copy of every uploaded file under `files/`. Copy this folder to another place. |
 | `BACKUP_DAYS` | `30` | How long backups are kept. |

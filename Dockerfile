@@ -4,7 +4,7 @@ FROM node:22-alpine
 
 # ffmpeg: re-encodes uploaded videos and removes their metadata (location, device).
 # tzdata: jobs such as email digests and year end run on local school time.
-RUN apk add --no-cache ffmpeg tzdata && addgroup -S nestbox && adduser -S nestbox -G nestbox
+RUN apk add --no-cache ffmpeg font-dejavu tzdata && addgroup -S nestbox && adduser -S nestbox -G nestbox
 
 ENV NODE_ENV=production \
     TZ=Europe/Luxembourg \

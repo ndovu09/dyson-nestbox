@@ -50,7 +50,7 @@ docker compose up -d
 docker compose logs nestbox # weist den eemolegen Installatiounscode
 ```
 
-Maacht `https://är-domain/#/setup` op, gitt de Code an an erstellt d’Schoul an den éischten Administrateurskont. Méi detailléiert Uleedungen (systemd, Raspberry Pi, Synology, YunoHost, VPS zu Lëtzebuerg an a Frankräich, Schoulnetz ouni ëffentlech Domain, Sécherungen) stinn an [docs/install](docs/install/) (op Englesch).
+Maacht `https://är-domain/#/setup` op, gitt de Code an an erstellt d’Schoul an den éischten Administrateurskont. **Neie Server?** Suivéiert déi [komplett Installatiounsuleedung](docs/install/complete-guide.md) (op Englesch): Schrëtt fir Schrëtt vum eidele Server bis zur Schoul, déi prett ass. Aner detailléiert Uleedungen (systemd, Raspberry Pi, Synology, YunoHost, VPS zu Lëtzebuerg an a Frankräich, Schoulnetz ouni ëffentlech Domain, Sécherungen) stinn an [docs/install](docs/install/) (op Englesch).
 
 ## Déi éischt Schrëtt
 

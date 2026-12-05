@@ -31,6 +31,7 @@ export const FEATURES = [
   { key: 'journal', group: 'staff' },
   { key: 'toolkit', group: 'staff' },
   { key: 'capture', group: 'staff' },
+  { key: 'yearbook', group: 'staff' }, // 1.18.0: full-quality copies for the school yearbook, and the parents' choice for it
 ];
 const KEYS = new Set(FEATURES.map((f) => f.key));
 export const isFeatureKey = (k) => KEYS.has(k) || /^app:[a-z0-9-]{1,40}$/.test(String(k));
@@ -58,6 +59,7 @@ const RULES = [
   ['videos', '*', /^\/api\/videos(\/|$)/],
   ['practice', '*', /^\/api\/practice\/(?!apps$)/],
   ['class_wall', '*', /^\/api\/(class-wall|posts\/\d+\/wall)$/],
+  ['yearbook', '*', /^\/api\/((admin\/)?yearbook(\/|$)|posts\/\d+\/yearbook$|files\/[A-Za-z0-9_-]+\/full$)/],
   ['group_work', '*', /^\/api\/class-code\/[^/]+\/partner$/],
   ['library', '*', /^\/api\/library(\/|$)/],
   ['journal', '*', /^\/api\/pupils\/\d+\/book$/],

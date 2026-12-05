@@ -54,6 +54,7 @@ route('/legal', pub.legalNotice);
 route('/guide/:kind', guide.guidePage);
 route('/android', android.androidPage);
 route('/task-overview/:id', byRole({ staff: teacher.taskOverview }));
+route('/yearbook/:classId', byRole({ staff: teacher.yearbookPage }));
 route('/wall', byRole({ pupil: common.wallPage, admin: common.wallPage, teacher: common.wallPage, support: common.wallPage, specialist: common.wallPage }));
 route('/shared', byRole({ admin: common.sharedWithMe, teacher: common.sharedWithMe, support: common.sharedWithMe, specialist: common.sharedWithMe }));
 route('/c/:token', pub.classCode);
@@ -124,6 +125,7 @@ route('/admin/classes', byRole({ admin: admin.classes }));
 route('/admin/import', byRole({ admin: admin.importPage }));
 route('/admin/settings', byRole({ admin: admin.settingsPage }));
 route('/admin/features', byRole({ admin: admin.featuresPage }));
+route('/admin/yearbook', byRole({ admin: admin.yearbookAdmin }));
 route('/admin/updates', byRole({ admin: (m, p) => updates.updatesPage(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }), platform: (m, p) => updates.updatesPage(m, p) }));
 route('/admin/curriculum', byRole({ admin: (m, p) => markbook.adminCurriculum(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }) }));
 route('/admin/competences', byRole({ admin: admin.competences }));
@@ -193,20 +195,35 @@ function viewSwitch() {
   return b;
 }
 
-// 1.16.5: shown while a member of staff looks at a class through its sample pupil.
+// 1.16.5: shown while a member of staff looks at a class through its sample pupil (1.18.0: or its sample family).
 function pupilViewBanner() {
   const p = state.me?.preview;
   if (!p) return null;
-  const back = h('button', { class: 'btn small primary', type: 'button' }, '🏫 ', t('Back to staff view'));
-  back.addEventListener('click', async () => { back.disabled = true; try { await common.leavePupilView(); } catch (e) { toast(errorText(e), 'error'); back.disabled = false; } });
-  const fresh = h('button', { class: 'btn small', type: 'button' }, '🧹 ', t('Start again'));
-  fresh.addEventListener('click', async () => {
+  const act = (label, fn, cls = 'btn small') => {
+    const b = h('button', { class: cls, type: 'button' }, label);
+    b.addEventListener('click', async () => { b.disabled = true; try { await fn(); } catch (e) { toast(errorText(e), 'error'); b.disabled = false; } });
+    return b;
+  };
+  const back = act('🏫 ' + t('Back to staff view'), () => common.leavePupilView(), 'btn small primary');
+  let board = false;
+  try { board = sessionStorage.getItem('nestbox.board') === '1'; } catch {}
+  // On the board only a small way back stays on screen.
+  if (board && p.as === 'pupil') return h('div', { class: 'pupil-preview board', role: 'status' }, back);
+  const other = p.as === 'family'
+    ? act('🧒 ' + t('Pupil view'), () => common.enterPupilView(p.classId))
+    : act('👪 ' + t('Family view'), () => common.enterPupilView(p.classId, { as: 'family' }));
+  const settings = act('⚙️ ' + t('Settings'), async () => common.sampleSettings());
+  const fresh = act('🧹 ' + t('Start again'), async () => {
     if (!(await confirmBox(t('Delete everything the sample pupil has done and start with an empty one?'), { danger: true, ok: t('Start again') }))) return;
-    try { await common.enterPupilView(p.classId, { reset: true }); toast(t('The sample pupil is empty again.')); } catch (e) { toast(errorText(e), 'error'); }
+    await common.enterPupilView(p.classId, { reset: true, as: p.as });
+    toast(t('The sample pupil is empty again.'));
   });
+  const text = p.as === 'family'
+    ? t('Family view of {class}: you are the sample pupil’s sample family and see what families see. You can look around, but not send messages or book meetings.', { class: p.className })
+    : t('Pupil view of {class}: you are the sample pupil and see what pupils see. Its work goes to the class’s approval list; families never see it.', { class: p.className });
   return h('div', { class: 'notice view-banner pupil-preview', role: 'status' },
-    h('span', null, '🧪 ', t('Pupil view of {class}: you are the sample pupil and see what pupils see. Its work goes to the class’s approval list; families never see it.', { class: p.className })),
-    h('span', { class: 'row wrap' }, back, fresh));
+    h('span', null, p.as === 'family' ? '👪 ' : '🧪 ', text),
+    h('span', { class: 'row wrap' }, back, other, settings, fresh));
 }
 
 function demoBanner() {

@@ -41,7 +41,7 @@ The log shows:
   Open https://nestbox.myschool.lu/#/setup and enter this setup code: 7Gk2…
 ```
 
-Open that address, enter the code, and create the school and the first admin. Then follow [First steps after installing](../../README.md#first-steps-after-installing).
+Open that address, enter the code, and create the school and the first admin. Then continue with steps 8–16 of the [complete installation guide](complete-guide.md) (email, video meetings, legal notice, backups, the school's set-up and the final checklist); with Docker, settings go in `.env` and you restart with `docker compose up -d`.
 
 Caddy (included in `compose.yml`) gets and renews a free HTTPS certificate from Let’s Encrypt automatically.
 

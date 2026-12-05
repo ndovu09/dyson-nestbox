@@ -173,7 +173,7 @@ export function register(r, app) {
     requireStaff(ctx);
     const l = requireList(ctx, ctx.params.id, { write: true });
     const t = targets(ctx.db, l.id);
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name, u.last_name", l.class_id)
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", l.class_id)
       .filter((p) => !t.length || t.includes(p.id));
     const list = words(ctx.db, l.id);
     const missed = new Map(list.map((w) => [w.id, 0]));

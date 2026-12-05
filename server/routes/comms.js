@@ -30,8 +30,8 @@ export function register(r, app) {
   // ---- "Seen by" (1.9.0): how many families have opened a news item. Staff see numbers, never names.
   function seenBy(db, a) {
     const families = a.class_id
-      ? db.get('SELECT COUNT(DISTINCT l.parent_id) AS n FROM parent_links l JOIN class_pupils cp ON cp.pupil_id = l.pupil_id WHERE cp.class_id = ?', a.class_id).n
-      : db.get("SELECT COUNT(DISTINCT l.parent_id) AS n FROM parent_links l JOIN users u ON u.id = l.parent_id WHERE u.school_id = ? AND u.status = 'active'", a.school_id).n;
+      ? db.get('SELECT COUNT(DISTINCT l.parent_id) AS n FROM parent_links l JOIN class_pupils cp ON cp.pupil_id = l.pupil_id JOIN users u ON u.id = l.parent_id WHERE cp.class_id = ? AND u.is_sample = 0', a.class_id).n
+      : db.get("SELECT COUNT(DISTINCT l.parent_id) AS n FROM parent_links l JOIN users u ON u.id = l.parent_id WHERE u.school_id = ? AND u.status = 'active' AND u.is_sample = 0", a.school_id).n;
     const seen = db.get('SELECT COUNT(*) AS n FROM announcement_views WHERE announcement_id = ?', a.id).n;
     return { seen: Math.min(seen, families), families };
   }
@@ -142,7 +142,7 @@ export function register(r, app) {
     }
     if (!u.can_message_parents && u.role !== 'admin') return { pupils: [] };
     const ids = staffClassIds(ctx.db, u);
-    const pupils = ctx.db.all(`SELECT DISTINCT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id IN ${inList(ids)} AND u.status IN ('active','leaving') ORDER BY u.first_name`, ...ids);
+    const pupils = ctx.db.all(`SELECT DISTINCT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id IN ${inList(ids)} AND u.status IN ('active','leaving') AND u.is_sample = 0 ORDER BY u.first_name`, ...ids);
     return {
       pupils: pupils.map((p) => ({
         id: p.id, name: pupilName(p), avatar: p.avatar,

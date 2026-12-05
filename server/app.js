@@ -35,6 +35,7 @@ import * as calendarRoutes from './routes/calendar.js';
 import * as healthRoutes from './routes/health.js';
 import * as teachingRoutes from './routes/teaching.js';
 import * as vocabRoutes from './routes/vocab.js';
+import * as yearbookRoutes from './routes/yearbook.js';
 import { consentState } from './consent.js';
 import { accessibleClass } from './perms.js';
 
@@ -116,14 +117,17 @@ export function createApp(cfg, deps = {}) {
     }
     // 1.16.5: staff can see a class as a pupil does, through that class's sample pupil. Meanwhile
     // they are that pupil, with none of their staff powers, until they switch back.
-    if (s.acting_role === 'pupil' && s.acting_pupil && ['admin', 'teacher', 'support', 'specialist'].includes(user.role)) {
-      const sample = app.db.get("SELECT * FROM users WHERE id = ? AND role = 'pupil' AND is_sample = 1 AND status = 'active' AND school_id = ?", s.acting_pupil, user.school_id);
-      const cls = sample && app.db.get('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ? AND c.archived = 0', sample.id);
+    // 1.18.0: the same for families, through the sample pupil's sample parent ("Family view").
+    if ((s.acting_role === 'pupil' || s.acting_role === 'family') && s.acting_pupil && ['admin', 'teacher', 'support', 'specialist'].includes(user.role)) {
+      const role = s.acting_role === 'family' ? 'parent' : 'pupil';
+      const sample = app.db.get('SELECT * FROM users WHERE id = ? AND role = ? AND is_sample = 1 AND status = \'active\' AND school_id = ?', s.acting_pupil, role, user.school_id);
+      const childId = sample && (role === 'pupil' ? sample.id : app.db.get('SELECT l.pupil_id AS id FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ? AND u.is_sample = 1', sample.id)?.id);
+      const cls = childId && app.db.get('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ? AND c.archived = 0', childId);
       if (cls && accessibleClass(app.db, user, cls.id)) {
         ctx.user = sample;
         ctx.realRole = user.role;
         ctx.realUser = user;
-        ctx.pupilPreview = { classId: cls.id, className: cls.name };
+        ctx.pupilPreview = { as: s.acting_role, classId: cls.id, className: cls.name };
       }
     }
     ctx.sessionId = id;
@@ -141,7 +145,7 @@ export function createApp(cfg, deps = {}) {
       "SELECT 1 AS x FROM users u JOIN class_pupils a ON a.pupil_id = u.id JOIN class_pupils b ON b.class_id = a.class_id AND b.pupil_id = ? WHERE u.id = ? AND u.status = 'active' AND u.role = 'pupil'", user.id, id));
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes]) mod.register(app.router, app);
 
   const PUPIL_ALWAYS = ['/api/logout', '/api/class-code', '/api/home-code', '/api/demo', '/api/me'];
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');
@@ -164,6 +168,8 @@ export function createApp(cfg, deps = {}) {
         // they do is saved – no work, answers, recordings or scores.
         if (unsafe && ctx.user?.role === 'pupil' && !PUPIL_ALWAYS.some((x) => p === x || p.startsWith(x + '/'))
           && !consentState(ctx.db, ctx.school, ctx.user.id).allowed.account) fail(403, 'consent_needed');
+        // 1.18.0: the sample family can look at everything but not write to real staff or take real meeting times.
+        if (unsafe && ctx.pupilPreview?.as === 'family' && /^\/api\/(threads|meetings)(\/|$)/.test(p)) fail(403, 'sample_view_only');
         // 1.16.2: features the school's admin switched off are refused here, whatever page or app asks.
         const off = ctx.school && blockedFeature(ctx.school, req.method, p);
         if (off) fail(403, 'feature_off', { feature: off });

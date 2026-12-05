@@ -26,6 +26,7 @@
 | 1–4 | [Art. 6(1)(e) public task under [education law]] / [Art. 6(1)(b) enrolment contract and Art. 6(1)(f) legitimate interest] |
 | Security and audit log | Art. 6(1)(c)/(e)/(f) and Art. 32 |
 | Photos visible to other families | Art. 6(1)(a) consent of the parents |
+| Full-quality photos and videos for the printed school yearbook (1.18.0) | Art. 6(1)(a) consent of every parent with parental responsibility; copies removed within an hour of a withdrawal |
 | Parent meetings, video calls, meeting notes and summaries | Same as purposes 1–4 (the school's task / contract and legitimate interest in working with families) |
 | Notifications on a phone or in a browser | Art. 6(1)(a) – each person turns them on themselves and can turn them off |
 | Safeguarding concerns | Art. 6(1)(e)/(c) and, where relevant, Art. 9(2)(g) with national child-protection law |

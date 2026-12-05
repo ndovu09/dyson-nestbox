@@ -99,7 +99,7 @@ export function register(r, app) {
     requireStaff(ctx);
     const a = requireApp(ctx.params.app);
     const c = requireClass(ctx, ctx.params.classId);
-    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' ORDER BY u.first_name, u.last_name", c.id);
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", c.id);
     return {
       app: appOut(a),
       pupils: pupils.map((p) => {

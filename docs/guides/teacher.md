@@ -32,6 +32,25 @@ Press **🧒 Pupil view** at the top of the page or on your class page. You beco
 - While you are in the pupil view you have no staff powers.
 - The sample pupil has no family, no sign-in pictures and no card. Pupils never see it on the class QR code, and it does not count in the school's figures or at the end of the year. Each class has its own, shared by all its staff.
 - Admins can use it for any class.
+- **👪 Family view** (1.18.0): see what a family of the class sees – the sample pupil's approved work, the class story, news and the calendar – as the sample pupil's sample family. You can look around but not send messages or book meetings. Switch between the two views from the purple bar.
+- **📺 On the board** (1.18.0): the pupil view in full screen, with only a small **Back to staff view** button in the corner, to show the class how to hand in work.
+- **🧒 Try it as a pupil** (1.18.0) on a task, quiz, spelling list or times-tables set (in its editor or results page) opens the pupil view straight on it.
+- **⚙️ Settings** in the purple bar: the sample pupil's language and reading settings (dyslexia font, text size, read aloud…), to check what a particular child will see.
+- The sample pupil is shown greyed in **Pupils** and is left out of the mark book, report notes, exports, task overviews, spelling, times-tables, vocabulary and practice results. Quiz results show its tries greyed, marked “sample, not counted”.
+
+## Videos: trimming and a title (1.18.0)
+
+When a pupil (or you, or a family) adds a video, they can **✂️ trim** it – press **Start here** and **End here** while it plays, or move the sliders – and add a short **title** that is shown over its first four seconds. The server cuts the video and draws the title when it prepares it (it needs ffmpeg, which video already needs). The title is also shown above the video in the nest.
+
+## The school yearbook (1.18.0)
+
+If your school uses it (**Admin → Features → School yearbook**), families are asked one more question: may photos and videos of their child be printed in the school yearbook? Every parent with parental responsibility has to say yes. Only then does Dyson Nestbox keep a **full-quality copy** of the photos and videos in which the child can be seen (normally they are made smaller).
+
+- On any approved photo or video, press **📚 For the yearbook**. It is refused if the family has not agreed.
+- Your school's admin puts the yearbook together in **Admin → Yearbook**, from everything teachers chose in every class.
+- **📚 Yearbook** on the class page lists what was chosen. Download each file (in full quality when there is a copy) or **⬇️ Download all** as a ZIP.
+- If a family later says no, the full-quality copies are deleted within the hour and the work drops out of the yearbook list. Downloads are checked against the family's choice every time and noted in the activity log.
+- Use the files only for the yearbook, and delete your downloaded copies once it is printed.
 
 ## Parents’ choices
 

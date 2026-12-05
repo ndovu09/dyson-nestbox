@@ -112,10 +112,16 @@ export const get = (u) => api('GET', u);
 export const post = (u, b = {}) => api('POST', u, b);
 
 // Upload a Blob as the raw request body, with progress.
-export function upload(purpose, blob, name = '', onProgress) {
+export function upload(purpose, blob, name = '', onProgress, extra = {}) {
+  // 1.18.0: extra settings travel with the upload (a video's trim and title, keeping a full-quality copy)
+  const more = Object.entries(extra || {}).filter(([, v]) => v !== '' && v !== null && v !== undefined && v !== 0).map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('');
+  return uploadTo(`/api/files?purpose=${encodeURIComponent(purpose)}&name=${encodeURIComponent(name)}${more}`, blob, onProgress);
+}
+/** Sends a file to an address and returns the JSON answer. */
+export function uploadTo(url, blob, onProgress) {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
-    x.open('POST', `/api/files?purpose=${encodeURIComponent(purpose)}&name=${encodeURIComponent(name)}`);
+    x.open('POST', url);
     x.setRequestHeader('X-Nestbox', '1');
     x.setRequestHeader('Content-Type', 'application/octet-stream');
     if (onProgress) x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
@@ -134,6 +140,11 @@ export function errorText(e) {
   const map = {
     offline: t('You seem to be offline. Please try again when you are connected.'),
     feature_off: t('Your school has switched this off.'),
+    yearbook_nothing_selected: t('Nothing is selected for the yearbook in these classes.'),
+    yearbook_consent: t('This family has not agreed to the yearbook, so this cannot go in it.'),
+    yearbook_not_approved: t('Only approved work that families can see can go in the yearbook.'),
+    yearbook_no_media: t('Only photos and videos can go in the yearbook.'),
+    sample_view_only: t('In the family view you can look around, but not send messages or book meetings.'),
     video_unavailable: t('Videos cannot be added on this server yet. Ask the administrator to install ffmpeg.'),
     logo_bad_type: t('Please use a PNG, JPEG or WebP image.'),
     bad_colour: t('Please choose a valid colour.'),

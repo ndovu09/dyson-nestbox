@@ -53,9 +53,9 @@ export function register(r, app) {
       if (!fw.has(s.framework)) fw.set(s.framework, { key: s.framework, name: fwName(ctx.db, u.school_id, s.framework, lang), strands: new Map() });
       fw.get(s.framework).strands.set(s.strand, { key: `${s.framework}|${s.strand}`, name: strandName(s.strand, lang) || '—' });
     }
-    const pupils = ctx.db.all(`SELECT DISTINCT u.id, u.first_name, u.last_name, u.ext_id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id IN ${inList(chosen)} AND u.status = 'active' ORDER BY u.last_name, u.first_name`, ...chosen);
+    const pupils = ctx.db.all(`SELECT DISTINCT u.id, u.first_name, u.last_name, u.ext_id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id IN ${inList(chosen)} AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.last_name, u.first_name`, ...chosen);
     return {
-      classes: classes.map((c) => ({ id: c.id, name: c.name, yearGroup: c.year_group, pupils: ctx.db.get("SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.status = 'active'", c.id).n })),
+      classes: classes.map((c) => ({ id: c.id, name: c.name, yearGroup: c.year_group, pupils: ctx.db.get("SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0", c.id).n })),
       tasks, frameworks: [...fw.values()].map((f) => ({ ...f, strands: [...f.strands.values()] })),
       pupils: pupils.map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}`.trim(), schoolId: !!p.ext_id })),
       apps: [...(app.practiceApps?.values() || [])].map((a) => ({ id: a.id, name: a.name })),
@@ -101,7 +101,7 @@ export function register(r, app) {
         .map((a) => ({ ...a, stds: ctx.db.all('SELECT standard FROM assignment_standards WHERE assignment_id = ? ORDER BY position', a.id).map((x) => x.standard).filter(stdOk) }))
         .filter((a) => a.stds.length);
       const pupils = ctx.db.all(`SELECT u.*, GROUP_CONCAT(c.name, ', ') AS class_names, MIN(c.year_group) AS cy FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id JOIN classes c ON c.id = cp.class_id
-        WHERE cp.class_id IN ${inList(cids)} AND u.status = 'active' GROUP BY u.id ORDER BY u.last_name, u.first_name`, ...cids).filter((p) => !pupilIds || pupilIds.has(p.id));
+        WHERE cp.class_id IN ${inList(cids)} AND u.status = 'active' AND u.is_sample = 0 GROUP BY u.id ORDER BY u.last_name, u.first_name`, ...cids).filter((p) => !pupilIds || pupilIds.has(p.id));
       const tIds = tasks.map((a) => a.id);
       const marks = inc.standards ? ctx.db.all(`SELECT * FROM standard_marks WHERE assignment_id IN ${inList(tIds)} ORDER BY marked_at`, ...tIds).filter((m) => dateOk(m.marked_at) && stdOk(m.standard)) : [];
       const byPupil = new Map();

@@ -2,6 +2,39 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.18.3] – 2026-12-05
+
+### Added
+- **Complete installation guide** (`docs/install/complete-guide.md`): one page from an empty Debian/Ubuntu server to a school ready for its first class – system preparation (time zone, swap, automatic updates, SSH), packages, installing a **signed release** and checking the key's fingerprint, the settings file with a generated `SECRET_KEY`, the service, Caddy and the firewall, email with SPF/DKIM/DMARC, video meetings (coturn and ports), the legal notice, the first admin and two-step sign-in, the Health page, updates from the admin page, off-site backups with restic and the restore test, the school's own set-up, phones and tablets, a final checklist and troubleshooting. Linked from the READMEs (EN, FR, DE, LB), the documentation index and the other install guides.
+
+### Fixed
+- The fingerprint check of the release key in the updating guide now works with the `allowed_signers` format.
+
+## [1.18.2] – 2026-12-05
+
+### Changed
+- New installs get the font for video titles: `fonts-dejavu-core` in the install guide and README, `font-dejavu` in the Docker image; the updating guide tells existing servers to install it once.
+- **Admin → Health → Videos** shows whether ffmpeg and the title font are installed, with the command to fix it.
+
+## [1.18.1] – 2026-12-05
+
+### Added
+- **Admin → Yearbook:** every class as a 📁 folder with the photos and videos its teachers chose for the yearbook. The admin ticks the ones to use (ticks are saved, per class *Select all / Select none*) and exports one class – a ZIP named after the class, e.g. `yearbook-Wren-Class-2026-12-05.zip` – or everything ticked, with a folder per class. File names start with the class and the child's name. Only children whose families agreed; exports are logged. Translated into all six languages.
+
+## [1.18.0] – 2026-12-05
+
+### Added
+- **👪 Family view:** staff see what a family of the class sees, as the sample pupil's sample family (no email, never on any list, cannot send messages or book meetings).
+- **📺 Pupil view on the board:** full screen, with only a small way back in the corner.
+- **🧒 Try it as a pupil** on tasks, quizzes, spelling lists and times-tables sets (editors and results) opens the pupil view straight on it.
+- **⚙️ Settings of the sample:** language and reading settings of the sample pupil, from the pupil view's bar.
+- **✂️ Video trimming and titles:** when adding a video, pupils (and staff and families) choose where it starts and ends and can add a title shown over its first four seconds; the server cuts it and draws the title (text read from a file, never interpreted). The title also shows above the video.
+- **📚 School yearbook:** a new parents' choice – photos and videos of the child in the printed school yearbook – that every parent with parental responsibility must agree to. Only then is a full-quality copy of photos (full resolution) and videos (not made smaller) kept next to the normal one. Staff choose work with **📚 For the yearbook** and download it from the class's **📚 Yearbook** page, one by one or as a ZIP; the choice is checked at every download, and full-quality copies are deleted within an hour of a no. Feature switch **School yearbook** (when off, families are not asked). Letter to parents, paper form, privacy notices (EN, FR, DE, LB), record of processing and parent guides (6 languages) updated.
+
+### Changed
+- The sample pupil is left out of the mark book, report notes, exports (including iSAMS), task overviews, the Today page, spelling, times-tables, vocabulary and practice results, and "seen by" counts; quiz results show its tries greyed.
+- Parents are asked the yearbook question the next time they sign in (consent wording `2026-12b`); their other answers stay.
+
 ## [1.17.0] – 2026-12-05
 
 ### Added

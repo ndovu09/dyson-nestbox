@@ -28,6 +28,16 @@ curl -s http://127.0.0.1:8080/api/health       # shows the version now running (
 sudo rm -rf /opt/dyson-nestbox-old
 ```
 
+### Updating to 1.18 or later: one extra package
+
+Pupils' videos can have a title (1.18.0), drawn by ffmpeg with a font. Install it once on the server:
+
+```bash
+sudo apt install -y fonts-dejavu-core
+```
+
+Without it everything works, but videos are made without their title. **Admin → Health → Videos** shows whether ffmpeg and the font are there.
+
 ## Updating from the admin page (no SSH)
 
 On a systemd install from git, run this **once** on the server as root (`sudo` in front if you are not root):
@@ -62,7 +72,7 @@ Every server release tag (`v1.16.1` and later) is signed with the project's SSH 
    mkdir -p /etc/dyson-nestbox
    cp /opt/dyson-nestbox/deploy/allowed_signers /etc/dyson-nestbox/allowed_signers
    chmod 644 /etc/dyson-nestbox/allowed_signers
-   ssh-keygen -lf /etc/dyson-nestbox/allowed_signers   # shows the fingerprint to compare
+   grep -o 'ssh-ed25519 [A-Za-z0-9+/=]*' /etc/dyson-nestbox/allowed_signers | ssh-keygen -lf /dev/stdin   # the fingerprint to compare
    ```
 
 From then on, `deploy/update.sh` checks the signature of the release it installs and stops if it is missing or wrong (`git verify-tag` with that file). Updates from the admin page **require** this file. **Admin → Health → Updates** shows whether releases are checked. If the project ever changes its key, it announces the new key in a release signed with the old one; replace the file by hand.

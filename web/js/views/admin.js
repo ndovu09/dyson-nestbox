@@ -1,6 +1,6 @@
 // School admin and platform owner screens.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, UI_LANGS, errorText, ApiError, render, inApp } from '../core.js';
+import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, UI_LANGS, errorText, ApiError, render, inApp, featureOn } from '../core.js';
 import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } from '../theme.js';
 import { refreshMe, publicInfo, linkifiedText } from './public.js';
 import { howLink } from './common.js';
@@ -12,7 +12,7 @@ const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: 
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
-  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['features', t('Features')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ['letter', t('Letter to parents')], ['updates', t('Updates')], ['health', t('Health')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
+  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['features', t('Features')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ...(featureOn('yearbook') ? [['yearbook', t('Yearbook')]] : []), ['letter', t('Letter to parents')], ['updates', t('Updates')], ['health', t('Health')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
 }
 export function needs2fa(main, e) {
@@ -700,6 +700,7 @@ const FEATURE_TEXT = () => ({
   journal: ['📖 ' + t('Printable journal'), ''],
   toolkit: ['🧰 ' + t('Classroom toolkit'), t('Timer, noise meter, name picker, groups, maths and data tools.')],
   capture: ['📷 ' + t('Photos and recordings from the phone apps'), t('“Capture now, add later” in the Android and iPhone apps.')],
+  yearbook: ['📚 ' + t('School yearbook'), t('Full-quality photos and videos for the yearbook, only for children whose families agreed. When this is off, families are not asked.')],
 });
 export async function featuresPage(main) {
   main.append(h('h1', null, t('School admin')), adminNav('features'));
@@ -731,4 +732,79 @@ export async function featuresPage(main) {
     group(t('Tools for staff'), byGroup('staff')),
     h('p', { class: 'small muted' }, t('Other switches are in School settings (approval, parents’ choices, sign-in) and Curriculum (frameworks).')),
     save);
+}
+
+// ---- Admin → Yearbook (1.18.1) ------------------------------------------------------------
+// Every class, with the photos and videos its teachers chose "for the yearbook". The admin ticks the ones to use
+// (the ticks are kept on the server, so this can be done over several days) and exports them as a ZIP: one class
+// (the ZIP is named after it) or all ticked classes (a folder per class). Only children whose families agreed.
+export async function yearbookAdmin(main) {
+  main.append(h('h1', null, t('School admin')), adminNav('yearbook'));
+  let d;
+  try { d = await get('/api/admin/yearbook'); } catch (e) { return needs2fa(main, e); }
+  const allFiles = (c) => c.items.filter((i) => i.allowed).flatMap((i) => i.files);
+  const pickedIn = (c) => allFiles(c).filter((f) => f.picked);
+  const total = h('strong');
+  const exportAll = h('button', { class: 'btn primary', type: 'button' });
+  const paintTotals = () => {
+    const n = d.classes.reduce((s, c) => s + pickedIn(c).length, 0);
+    const k = d.classes.filter((c) => pickedIn(c).length).length;
+    total.textContent = t('{n} selected in {k} classes', { n, k });
+    exportAll.replaceChildren('⬇️ ', t('Export everything selected ({n})', { n }));
+    exportAll.disabled = !n;
+  };
+  const doExport = async (classIds, btn) => {
+    btn.disabled = true;
+    try { const r = await post('/api/yearbook/export', { classIds, picked: true }); location.href = r.url; toast(t('Your ZIP file is being prepared. Large ones can take a minute.')); }
+    catch (e) { toast(errorText(e), 'error'); }
+    finally { setTimeout(() => { btn.disabled = false; }, 3000); }
+  };
+  exportAll.addEventListener('click', () => doExport(d.classes.filter((c) => pickedIn(c).length).map((c) => c.id), exportAll));
+  const setPicks = async (files, on) => {
+    await api('PUT', '/api/yearbook/picks', { fileIds: files.map((f) => f.id), on });
+    for (const f of files) f.picked = on;
+  };
+  const mb = (n) => `${Math.max(0.1, n / 1048576).toFixed(1)} MB`;
+
+  const classBlock = (c) => {
+    const body = h('div', { class: 'stack' });
+    const count = h('span', { class: 'small muted' });
+    const exp = h('button', { class: 'btn small primary', type: 'button' });
+    const paint = () => {
+      const chosen = allFiles(c).length, picked = pickedIn(c).length;
+      count.textContent = chosen ? t('{n} chosen by teachers · {m} selected', { n: chosen, m: picked }) : t('Nothing chosen for the yearbook yet.');
+      exp.replaceChildren('⬇️ ', t('Export {class} ({n})', { class: c.name, n: picked }));
+      exp.disabled = !picked;
+      paintTotals();
+    };
+    exp.addEventListener('click', () => doExport([c.id], exp));
+    const tiles = c.items.flatMap((i) => i.files.map((f) => {
+      const box = h('input', { type: 'checkbox', checked: !!f.picked, disabled: !i.allowed, 'aria-label': `${i.pupil} – ${i.title || fmtDate(i.at)}` });
+      const tile = h('label', { class: 'yb-tile' + (f.picked ? ' on' : '') + (i.allowed ? '' : ' sample-row') },
+        f.mime.startsWith('image/') ? h('img', { src: f.url, alt: '', loading: 'lazy' }) : h('video', { src: f.url, preload: 'metadata', muted: true, playsinline: true }),
+        h('span', { class: 'yb-check' }, box),
+        h('span', { class: 'yb-cap' }, h('strong', null, i.avatar, ' ', i.pupil), i.title ? h('span', null, i.title) : null,
+          h('span', { class: 'small muted' }, f.mime.startsWith('video/') ? '🎬 ' : '📷 ', f.full ? t('Full quality') : t('Normal quality'), ` · ${mb(f.size)}`),
+          i.allowed ? null : h('span', { class: 'small' }, '⚠️ ', t('The family has not (or no longer) agreed to the yearbook. This is not downloaded.'))));
+      box.addEventListener('change', async () => {
+        try { await setPicks([f], box.checked); tile.classList.toggle('on', box.checked); paint(); }
+        catch (e) { box.checked = !box.checked; toast(errorText(e), 'error'); }
+      });
+      return tile;
+    }));
+    const all = h('button', { class: 'btn small', type: 'button' }, t('Select all'));
+    const none = h('button', { class: 'btn small', type: 'button' }, t('Select none'));
+    all.addEventListener('click', busy(all, async () => { await setPicks(allFiles(c), true); body.querySelectorAll('.yb-tile:not(.sample-row) input').forEach((x) => { x.checked = true; x.closest('.yb-tile').classList.add('on'); }); paint(); }));
+    none.addEventListener('click', busy(none, async () => { await setPicks(allFiles(c), false); body.querySelectorAll('.yb-tile input').forEach((x) => { x.checked = false; x.closest('.yb-tile').classList.remove('on'); }); paint(); }));
+    if (tiles.length) body.append(h('div', { class: 'row wrap' }, all, none, exp), h('div', { class: 'yb-grid' }, tiles));
+    else body.append(h('p', { class: 'small muted' }, t('Teachers choose work with “📚 For the yearbook” on approved photos and videos.')));
+    paint();
+    return h('details', { class: 'card yb-class', open: tiles.length > 0 }, h('summary', null, h('span', { class: 'yb-folder' }, '📁 '), h('strong', null, c.name), ' ', count), body);
+  };
+
+  main.append(
+    h('p', { class: 'small muted' }, t('Tick the photos and videos you want for the yearbook, then export one class or everything you ticked. Each class is a folder in the ZIP file, and every file name starts with the class name. Only children whose families agreed to the yearbook are included; your ticks are kept until you change them.')),
+    h('div', { class: 'row between wrap card' }, total, exportAll),
+    d.classes.length ? h('div', { class: 'stack' }, d.classes.map(classBlock)) : h('div', { class: 'empty' }, t('No classes yet.')));
+  paintTotals();
 }

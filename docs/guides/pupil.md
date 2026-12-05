@@ -16,6 +16,7 @@ Four languages on one page. Print in colour, A4 landscape.
 | 🔊 | Read it to me | Lis-le-moi | Lies es mir vor | Liest et mir vir |
 | 📖 | Reading aloud | Lecture à voix haute | Vorlesen | Virliesen |
 | ⭐ | Show my nest | Montrer mon nid | Mein Nest zeigen | Mäi Nascht weisen |
+| ✂️ | Trim the video · Start here · End here · Title | Couper la vidéo · Début ici · Fin ici · Titre | Video kürzen · Hier beginnen · Hier enden · Titel | De Video kierzen · Hei ufänken · Hei ophalen · Titel |
 | ☆ | Proud of this | J’en suis fier | Darauf bin ich stolz | Do sinn ech stolz drop |
 | 📝 | Work on the worksheet | Travailler sur la fiche | Am Arbeitsblatt arbeiten | Um Aarbechtsblat schaffen |
 | 🔤 | Label | Étiquette | Beschriftung | Beschrëftung |

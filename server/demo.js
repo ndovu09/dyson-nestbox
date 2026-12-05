@@ -41,11 +41,11 @@ function seed(db, files, video, secret) {
   // 1.2.0 parents' choices: Pat answered online for Mia and Leo; the others are paper forms. Lina's
   // family has not answered yet, and Zoe's family does not want photos shown to other families.
   const school = db.get('SELECT * FROM schools WHERE id = ?', sid);
-  const yes = { account: 1, photos: 1, voice: 1, share: 1 };
+  const yes = { account: 1, photos: 1, voice: 1, share: 1, yearbook: 1 };
   for (const id of [mia, leo]) recordConsent(db, school, id, { answers: yes, source: 'online', parentId: parent });
   ids.forEach((id, i) => {
     if ([mia, leo].includes(id) || kids[i][0] === 'Lina') return;
-    recordConsent(db, school, id, { answers: kids[i][0] === 'Zoe' ? { ...yes, share: 0 } : yes, source: 'paper', label: 'Enrolment form', allParents: true, recordedBy: teacher });
+    recordConsent(db, school, id, { answers: kids[i][0] === 'Zoe' ? { ...yes, share: 0, yearbook: 0 } : yes, source: 'paper', label: 'Enrolment form', allParents: true, recordedBy: teacher });
   });
 
   const a1 = db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions, due_date) VALUES (?,?,?,?,?,?)', sid, c1, teacher, 'Draw your favourite animal',

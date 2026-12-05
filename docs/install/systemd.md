@@ -2,11 +2,13 @@
 
 Works on Debian 12/13, Ubuntu 24.04, Raspberry Pi OS (64-bit) and most other distributions.
 
-## 1. Install Node.js 22 and ffmpeg
+> This page is the short version. For a new server, follow the **[complete installation guide](complete-guide.md)**: it adds the signed release, the secret key, email DNS, video meetings, the legal notice, updates from the admin page, off-site backups and the school's set-up.
+
+## 1. Install Node.js 22, ffmpeg and a font
 
 ```bash
 sudo apt update
-sudo apt install -y ffmpeg git curl
+sudo apt install -y ffmpeg fonts-dejavu-core git curl   # the font is for titles on pupils' videos
 # Node.js 22 from NodeSource (or your distribution, if it ships 22.13+):
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs

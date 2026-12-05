@@ -11,6 +11,7 @@ import { notifyParentsOfPupil, queue } from '../notify.js';
 import { hmac, randomToken } from '../security.js';
 import { standardExists } from './standards.js';
 import { consentState, postIssues, issuesOut } from '../consent.js';
+import { yearbookAllowed, checkFullCopies } from './yearbook.js';
 
 // The school's calendar day (the server runs in the school's time zone), as YYYY-MM-DD.
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -53,7 +54,8 @@ export function postOut(db, p, { forParent = false, forStaff = false, school = n
   const author = p.author_id ? db.get('SELECT role, first_name, last_name FROM users WHERE id = ?', p.author_id) : null;
   const files = filesForPost(db, p.id);
   return {
-    id: p.id, kind: p.kind, body: p.body, status: p.status, staffOnly: !!p.staff_only, createdAt: p.created_at, starred: !!p.starred,
+    id: p.id, kind: p.kind, body: p.body, title: p.title || '', status: p.status, staffOnly: !!p.staff_only, createdAt: p.created_at, starred: !!p.starred,
+    yearbook: forStaff ? !!p.yearbook : undefined, // 1.18.0
     pupil: { id: p.pupil_id, name: pupilName(pupil), avatar: pupil?.avatar },
     classId: p.class_id, assignmentId: p.assignment_id,
     assignment: p.assignment_id ? db.get('SELECT title FROM assignments WHERE id = ?', p.assignment_id)?.title : null,
@@ -275,7 +277,18 @@ export function register(r, app) {
     const limit = (purpose.includes('video') ? cfg.maxVideoMb : cfg.maxUploadMb) * 1024 * 1024;
     const buffer = await readBody(ctx.req, limit);
     if (!buffer.length) fail(400, 'empty_file');
-    return app.files.save(ctx, { buffer, purpose, name: ctx.query.name || '' });
+    // 1.18.0: a video can be trimmed and get a short title (drawn over its first seconds), and a full-quality
+    // copy is kept for the yearbook when the school uses it and the family agreed (checked again when posted).
+    let edit = null, keepFull = false;
+    if (purpose === 'post_video') {
+      const num = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.min(Number(v), 3600) : 0);
+      const start = num(ctx.query.trimStart), end = num(ctx.query.trimEnd);
+      const title = String(ctx.query.title || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60);
+      edit = { start, end: end > start ? end : 0, title };
+      keepFull = ctx.query.full === '1' && (u.role !== 'pupil' || [u.id, ...(ctx.partnerIds || [])].every((id) => yearbookAllowed(ctx.db, ctx.school, id)))
+        && featureOn(ctx.school, 'yearbook');
+    }
+    return app.files.save(ctx, { buffer, purpose, name: ctx.query.name || '', edit, keepFull });
   });
 
   // ---- Captured on a phone (1.15.0) -------------------------------------------------
@@ -303,6 +316,7 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const kind = KINDS.includes(b.kind) ? b.kind : 'text';
     const body = String(b.body || '').slice(0, 5000);
+    const postTitle = String(b.title || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60); // 1.18.0: a video's title
     const fileIds = Array.isArray(b.fileIds) ? b.fileIds.slice(0, 10).map(String) : [];
     if (!body && !fileIds.length) fail(400, 'empty_post');
     if (u.role === 'parent' && !featureOn(ctx.school, 'family_posts')) fail(403, 'feature_off', { feature: 'family_posts' }); // 1.16.2
@@ -355,9 +369,9 @@ export function register(r, app) {
       } else status = 'pending'; // pupils and parents: the teacher checks it first
     }
     const id = ctx.db.tx(() => {
-      const pid = ctx.db.insert('INSERT INTO posts(school_id, pupil_id, class_id, assignment_id, author_id, kind, body, status, staff_only, approved_by, approved_at, consent_ok) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+      const pid = ctx.db.insert('INSERT INTO posts(school_id, pupil_id, class_id, assignment_id, author_id, kind, body, status, staff_only, approved_by, approved_at, consent_ok, title) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
         u.school_id, pupilId, classId, assignmentId, u.id, authorKind === 'home' ? 'home' : kind, body, status, isStaff(u) && !!b.staffOnly,
-        status === 'approved' ? u.id : null, status === 'approved' ? new Date().toISOString() : null, JSON.stringify(consentOk));
+        status === 'approved' ? u.id : null, status === 'approved' ? new Date().toISOString() : null, JSON.stringify(consentOk), postTitle);
       fileIds.forEach((fid, i) => ctx.db.run('INSERT INTO post_files(post_id, file_id, position) VALUES (?,?,?)', pid, fid, i));
       if (u.role === 'pupil' && [0, 1, 2].includes(b.reflection)) ctx.db.run('UPDATE posts SET reflection = ? WHERE id = ?', b.reflection, pid);
       return pid;
@@ -375,13 +389,15 @@ export function register(r, app) {
         const pStatus = pCls && !pCls.approval_required && !imageIssues(partnerId).length ? 'approved' : 'pending';
         const copies = fileIds.map((fid) => app.files.copy(ctx, fid, ctx.db.get('SELECT purpose FROM files WHERE id = ?', fid).purpose, partnerId)).filter(Boolean);
         ctx.db.tx(() => {
-          const pid = ctx.db.insert('INSERT INTO posts(school_id, pupil_id, class_id, assignment_id, author_id, kind, body, status, approved_by, approved_at, group_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-            u.school_id, partnerId, pClass, assignmentId && pClasses.includes(classId) ? assignmentId : null, partnerId, kind, body, pStatus, null, pStatus === 'approved' ? new Date().toISOString() : null, key);
+          const pid = ctx.db.insert('INSERT INTO posts(school_id, pupil_id, class_id, assignment_id, author_id, kind, body, status, approved_by, approved_at, group_key, title) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+            u.school_id, partnerId, pClass, assignmentId && pClasses.includes(classId) ? assignmentId : null, partnerId, kind, body, pStatus, null, pStatus === 'approved' ? new Date().toISOString() : null, key, postTitle);
           copies.forEach((fid, i) => ctx.db.run('INSERT INTO post_files(post_id, file_id, position) VALUES (?,?,?)', pid, fid, i));
+          checkFullCopies(app, ctx.db, ctx.school, pid);
         });
         if (pStatus === 'approved') { const pu = ctx.db.get('SELECT * FROM users WHERE id = ?', partnerId); notifyParentsOfPupil(ctx.db, pu, 'work', { pupil: pu.first_name }); }
       }
     }
+    checkFullCopies(app, ctx.db, ctx.school, id);
     const post = ctx.db.get('SELECT * FROM posts WHERE id = ?', id);
     if (status === 'approved' && !post.staff_only) notifyParentsOfPupil(ctx.db, ctx.db.get('SELECT * FROM users WHERE id = ?', pupilId), 'work', { pupil: ctx.db.get('SELECT first_name FROM users WHERE id = ?', pupilId).first_name });
     return { post: postOut(ctx.db, post, { forStaff: isStaff(u), school: ctx.school, viewer: u }), copies: together.length };
@@ -1008,11 +1024,11 @@ export function register(r, app) {
     requireStaff(ctx);
     const q = ctx.db.get('SELECT * FROM quizzes WHERE id = ? AND school_id = ?', Number(ctx.params.id), ctx.user.school_id);
     if (!q || !accessibleClass(ctx.db, ctx.user, q.class_id)) fail(404, 'not_found');
-    const rows = ctx.db.all('SELECT a.*, u.first_name, u.last_name, u.avatar FROM quiz_attempts a JOIN users u ON u.id = a.pupil_id WHERE a.quiz_id = ? ORDER BY u.first_name, a.id', q.id);
+    const rows = ctx.db.all('SELECT a.*, u.first_name, u.last_name, u.avatar, u.is_sample FROM quiz_attempts a JOIN users u ON u.id = a.pupil_id WHERE a.quiz_id = ? ORDER BY u.is_sample, u.first_name, a.id', q.id);
     return {
       title: q.title,
       attempts: rows.map((a) => ({
-        id: a.id, pupil: pupilName(a), avatar: a.avatar, score: a.score, max: a.max, at: a.created_at,
+        id: a.id, pupil: pupilName(a), avatar: a.avatar, score: a.score, max: a.max, at: a.created_at, sample: !!a.is_sample, // 1.18.0: shown greyed, never counted
         voice: ctx.db.all('SELECT file_id, question FROM attempt_files WHERE attempt_id = ?', a.id).map((v) => ({ question: v.question, url: `/files/${v.file_id}` })),
       })),
     };
