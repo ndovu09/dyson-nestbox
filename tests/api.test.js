@@ -231,6 +231,7 @@ test('pupil picture guessing is capped per day, and a teacher can unlock', async
     status = (await c.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: wrong })).status;
   }
   assert.equal(status, 429, 'blocked after 20 wrong tries');
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'pupil_locked'"), '1.16.1: the class staff are told');
   const right = await c.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: leo.pictures });
   assert.equal(right.status, 429, 'even the right pictures are refused while blocked');
   assert.equal((await teacher.post(`/api/classes/${classId}/pupils/${otherPupilId}/unlock`)).status, 200);
@@ -1952,7 +1953,9 @@ test('1.10.0: Italian for families', async () => {
 
 test('1.10.0: "Bonjour, Pip !" French practice saves to the pupil and shows in the class mark book', async () => {
   const { pupil, pupilId } = test.f17;
-  const apps = (await pupil.get('/api/practice/apps')).data.apps;
+  const appsRes = await pupil.get('/api/practice/apps');
+  assert.equal(appsRes.status, 200, JSON.stringify(appsRes.data));
+  const apps = appsRes.data.apps;
   const fr = apps.find((a) => a.id === 'french');
   assert.ok(fr, 'bundled');
   assert.equal(fr.url, '/apps/french/index.html');
@@ -2377,4 +2380,69 @@ test('1.16.0: no double bookings across teachers, a confirmation with a calendar
   assert.equal((await parent.post(url, { kind: 'hello', sid: 'famyyy8' })).status, 200);
   app.db.run("DELETE FROM parent_links WHERE pupil_id = ? AND parent_id IN (SELECT id FROM users WHERE email IN ('olga@home.lu','pat@home.lu'))", pupilId);
   app.cfg.meetingIce.stun.length = 0;
+});
+
+// ---- 1.16.1 ----------------------------------------------------------------------------------
+test('1.16.1: client address from the right of X-Forwarded-For, legal notice, relay-only calls, Play button', async () => {
+  const { clientIp } = await import('../server/http.js');
+  const req = { headers: { 'x-forwarded-for': '6.6.6.6, 203.0.113.9' }, socket: { remoteAddress: '127.0.0.1' } };
+  assert.equal(clientIp(req, { trustProxy: true, proxyHops: 1 }), '203.0.113.9', 'a client cannot choose its address');
+  assert.equal(clientIp(req, { trustProxy: true, proxyHops: 2 }), '6.6.6.6');
+  assert.equal(clientIp(req, { trustProxy: false }), '127.0.0.1');
+  // Legal notice: hidden until the host is set; anonymous when no publisher is set
+  const keep = { ...app.cfg.legal };
+  assert.equal((await new Client().get('/api/public/legal')).status, 404);
+  Object.assign(app.cfg.legal, { hostName: 'Scaleway SAS', hostAddress: '8 rue de la Ville-l’Évêque, 75008 Paris', hostPhone: '+33 1 73 50 20 00' });
+  const anon = (await new Client().get('/api/public/legal')).data;
+  assert.equal(anon.anonymous, true);
+  assert.equal(anon.hostName, 'Scaleway SAS');
+  Object.assign(app.cfg.legal, { publisher: 'James Dyson', director: 'James Dyson', email: 'j.dyson@orange.fr' });
+  const named = (await new Client().get('/api/public/legal')).data;
+  assert.equal(named.anonymous, false);
+  assert.equal(named.contact, 'j.dyson@orange.fr');
+  assert.equal((await new Client().get('/api/public/school')).data.legal, true);
+  Object.assign(app.cfg.legal, keep);
+  // The Google Play button is shown by default (testers find the app there)
+  assert.equal(app.cfg.androidApp.playUrl, 'https://play.google.com/store/apps/details?id=fr.dysonnestbox.app');
+  // Relay-only video calls: the browser is told to use only the school's TURN relay
+  const ice = app.cfg.meetingIce;
+  const keepIce = { stun: [...ice.stun], turn: [...ice.turn], turnSecret: ice.turnSecret, relayOnly: ice.relayOnly };
+  Object.assign(ice, { turn: ['turn:turn.school.lu:3478?transport=udp'], turnSecret: 'x'.repeat(32), relayOnly: 'families' });
+  const pia = test.f17.parent, pupilId = test.f17.pupilId;
+  const tomId = app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id;
+  const piaId = app.db.get("SELECT id FROM users WHERE email = 'pia17@home.lu'").id;
+  const live = app.db.run("INSERT INTO meeting_slots(school_id, staff_id, class_id, starts_at, minutes, mode, booked_by, pupil_id, booked_mode, booked_at) VALUES ((SELECT school_id FROM users WHERE id = ?), ?, ?, '2099-01-01T10:00', 10, 'video', ?, ?, 'video', 'x')",
+    tomId, tomId, test.classA, piaId, pupilId).lastInsertRowid;
+  assert.equal((await pia.get(`/api/meetings/slots/${live}/call`)).data.iceTransportPolicy, 'relay', 'families: relay only');
+  assert.equal((await teacher.get(`/api/meetings/slots/${live}/call`)).data.iceTransportPolicy, 'all');
+  ice.relayOnly = 'all';
+  assert.equal((await teacher.get(`/api/meetings/slots/${live}/call`)).data.iceTransportPolicy, 'relay');
+  Object.assign(ice, keepIce);
+  assert.equal((await teacher.get(`/api/meetings/slots/${live}/call`)).data.iceTransportPolicy, 'all', 'no TURN server: direct');
+  app.db.run('DELETE FROM meeting_slots WHERE id = ?', live);
+});
+
+test('1.16.2: the admin switches features off and on – menus, the server and practice apps follow', async () => {
+  const settings = (await admin.get('/api/admin/settings')).data;
+  assert.ok(settings.features.list.some((f) => f.key === 'messages'));
+  assert.ok(settings.features.apps.some((a) => a.key === 'app:type'));
+  assert.equal((await admin.put('/api/admin/settings', { featuresOff: ['messages', 'app:type', 'not-a-feature'] })).status, 200);
+  assert.deepEqual((await admin.get('/api/admin/settings')).data.features.off.sort(), ['app:type', 'messages'], 'unknown keys are dropped');
+  assert.deepEqual((await parent.get('/api/me')).data.school.featuresOff.sort(), ['app:type', 'messages']);
+  const refused = await parent.get('/api/threads');
+  assert.equal(refused.status, 403);
+  assert.equal(refused.data.error, 'feature_off');
+  assert.equal(refused.data.feature, 'messages');
+  const appsRes = await teacher.get('/api/practice/apps');
+  assert.equal(appsRes.status, 200, JSON.stringify(appsRes.data));
+  const apps = appsRes.data.apps;
+  assert.ok(!apps.some((a) => a.id === 'type'), 'the switched-off app is not listed');
+  assert.equal((await teacher.get('/api/practice/type/progress')).status, 403, 'the server refuses it too');
+  await admin.put('/api/admin/settings', { featuresOff: ['practice'] });
+  assert.equal((await teacher.get('/api/practice/apps')).data.apps.length, 0);
+  // Everything back, nothing lost
+  await admin.put('/api/admin/settings', { featuresOff: [] });
+  assert.equal((await parent.get('/api/threads')).status, 200);
+  assert.ok((await teacher.get('/api/practice/apps')).data.apps.some((a) => a.id === 'type'));
+  assert.ok(app.db.get("SELECT 1 FROM audit WHERE action = 'features_changed'"));
 });

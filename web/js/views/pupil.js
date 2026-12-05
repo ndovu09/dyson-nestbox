@@ -1,6 +1,6 @@
 // Pupil screens: big buttons, few words, pictures everywhere.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, state, go, fmtDate } from '../core.js';
+import { h, t, get, state, go, fmtDate, featureOn } from '../core.js';
 import { postCard, addWork, quizPlayer, safeVideo, mediaEl, nextStepsCard, icanText } from './common.js';
 import { practiceApps, appName } from './practice.js';
 import { readable, stopSpeaking } from '../speak.js';
@@ -22,10 +22,10 @@ export async function home(main) {
       !state.me.consent || state.me.consent.account ? tile('#/add', '🥚', t('Add to my nest'), null, 'tile-main') : null,
       tile('#/tasks', '📝', t('My tasks'), d.todo ? String(d.todo) : null),
       tile('#/nest', '🪺', t('My nest'), d.newFeedback ? '💬' : null),
-      tile('#/quizzes', '❓', t('Quizzes'), d.quizzes ? String(d.quizzes) : null),
-      tile('#/videos', '🎬', t('Videos'), null),
+      featureOn('quizzes') ? tile('#/quizzes', '❓', t('Quizzes'), d.quizzes ? String(d.quizzes) : null) : null,
+      featureOn('videos') ? tile('#/videos', '🎬', t('Videos'), null) : null,
       sp.lists.length ? tile('#/spelling', '🐝', t('Spelling'), spellingToDo ? String(spellingToDo) : null) : null,
-      tile('#/times', '✖️', t('Times tables'), tt.sets.filter((s) => !s.played).length ? String(tt.sets.filter((s) => !s.played).length) : null),
+      !featureOn('times') ? null : tile('#/times', '✖️', t('Times tables'), tt.sets.filter((s) => !s.played).length ? String(tt.sets.filter((s) => !s.played).length) : null),
       rd.passages.length ? tile('#/reading', '📖', t('Reading aloud'), readingToDo ? String(readingToDo) : null) : null,
       tile('#/show', '⭐', t('Show my nest'), null),
       wall.posts.length ? tile('#/wall', '🧱', t('Class wall'), null) : null,

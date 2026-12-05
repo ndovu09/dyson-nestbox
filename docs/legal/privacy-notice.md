@@ -51,7 +51,7 @@ The live, complete list is always available on the page **“What Dyson Nestbox 
 - **Notifications:** browsers and phones receive an empty signal through their maker's push service (Apple, Google, Mozilla or Microsoft), then ask the school's server what is new; the push service never sees any content or names.
 - **Meeting notes:** private notes are seen only by staff who teach the child; the summary is seen by the child's parents once the teacher sends it.
 
-We do not sell or share data with anyone else, and nothing is transferred outside the EU [unless: describe].
+We do not sell or share data with anyone else. The service itself runs in the EU. Two optional features involve companies based outside the EU: **notifications** on a phone or in a browser go through the push service of the device's maker (Apple, Google, Mozilla or Microsoft), which receives only an empty signal and a technical address – never names or content; and [if enabled] **staff sign-in** with Google or Microsoft. These companies are certified under the EU–US Data Privacy Framework (European Commission adequacy decision of 10 July 2023, GDPR art. 45). [Add any other transfer.] **Video calls** go through the school's own relay server [if MEETING_RELAY_ONLY is on], so participants do not see each other's internet (IP) address.
 
 ## How long we keep it
 

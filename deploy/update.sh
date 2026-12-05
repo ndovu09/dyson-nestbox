@@ -5,11 +5,16 @@
 #   sudo /opt/dyson-nestbox/deploy/update.sh          # newest release (tag); leave out sudo if you are root
 #   sudo /opt/dyson-nestbox/deploy/update.sh v0.2.0   # a specific release
 #
+# 1.16.1: releases are signed. If /etc/dyson-nestbox/allowed_signers exists (see docs/install/updating.md,
+# "Signed releases"), only a release tag signed by a key listed there is installed. Published release tags are
+# never changed: if one was moved on the code host, the update stops.
+#
 # SPDX-License-Identifier: EUPL-1.2
 set -eu
 
 APP_DIR=${APP_DIR:-/opt/dyson-nestbox}
 ENV_FILE=${ENV_FILE:-/etc/dyson-nestbox.env}
+SIGNERS=${SIGNERS:-/etc/dyson-nestbox/allowed_signers}
 SERVICE=${SERVICE:-nestbox}
 PORT=$(grep -E '^PORT=' "$ENV_FILE" 2>/dev/null | cut -d= -f2 || true)
 PORT=${PORT:-8080}
@@ -37,9 +42,36 @@ echo "1/4  Backing up the database…"
 cli backup
 
 echo "2/4  Fetching updates…"
-git fetch --quiet --tags --force origin   # --force: take a tag that was moved on Codeberg
+ERR=$(mktemp); VER=$(mktemp)
+trap 'rm -f "$ERR" "$VER"' EXIT
+git fetch --quiet origin main
+# Only server release tags (vX.Y.Z), and never a tag that changed after it was published.
+if ! git fetch --quiet origin 'refs/tags/v*:refs/tags/v*' 2>"$ERR"; then
+  if grep -q 'would clobber' "$ERR"; then
+    echo "Stop: a release tag was changed on the code host after it was published:"; grep 'would clobber' "$ERR"
+    echo "Published releases must never change. Ask the project (or, if you moved it yourself, see docs/install/updating.md)."
+    exit 1
+  fi
+  cat "$ERR"
+fi
 OLD=$(git rev-parse HEAD)
-TARGET=${1:-$(git describe --tags --abbrev=0 origin/main 2>/dev/null || echo origin/main)}
+TARGET=${1:-$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)}
+[ -n "$TARGET" ] || { echo "No release found."; exit 1; }
+case "$TARGET" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "Not a release name: $TARGET"; exit 1 ;; esac
+if [ -f "$SIGNERS" ]; then
+  if git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$SIGNERS" verify-tag "$TARGET" 2>"$VER"; then
+    echo "     Signature checked: $(grep -o 'Good "git" signature for [^ ]*' "$VER" | head -n 1)"
+  else
+    cat "$VER"
+    echo "Stop: release $TARGET is not signed by a key in $SIGNERS."
+    exit 1
+  fi
+elif [ "${REQUIRE_SIGNED:-0}" = 1 ]; then
+  echo "Stop: $SIGNERS is missing, so the release cannot be checked. See docs/install/updating.md (Signed releases)."
+  exit 1
+else
+  echo "     Note: releases are not checked, because $SIGNERS does not exist. See docs/install/updating.md (Signed releases)."
+fi
 if [ "$(git rev-parse "$TARGET^{commit}")" = "$OLD" ]; then
   echo "Already up to date ($TARGET)."
   exit 0

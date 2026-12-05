@@ -1,6 +1,7 @@
 // Work routes: uploads, pupil posts ("eggs"), approval, feedback, assignments,
 // quizzes and the safe video library.
 // SPDX-License-Identifier: EUPL-1.2
+import { featureOn } from '../features.js';
 import { fail, readJson, readBody } from '../http.js';
 import {
   requireUser, requireStaff, requireClass, accessibleClass, canSeePupil, requirePupilAccess, isStaff, staffClassIds,
@@ -304,6 +305,7 @@ export function register(r, app) {
     const body = String(b.body || '').slice(0, 5000);
     const fileIds = Array.isArray(b.fileIds) ? b.fileIds.slice(0, 10).map(String) : [];
     if (!body && !fileIds.length) fail(400, 'empty_post');
+    if (u.role === 'parent' && !featureOn(ctx.school, 'family_posts')) fail(403, 'feature_off', { feature: 'family_posts' }); // 1.16.2
     for (const fid of fileIds) {
       const f = ctx.db.get('SELECT * FROM files WHERE id = ?', fid);
       if (!f || f.owner_id !== u.id || !f.purpose.startsWith('post_') || ctx.db.get('SELECT 1 AS x FROM post_files WHERE file_id = ?', fid)) fail(400, 'bad_file');

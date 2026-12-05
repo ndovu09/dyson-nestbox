@@ -6,7 +6,7 @@ This is the checklist for putting Dyson Nestbox (`fr.dysonnestbox.app`) on Googl
 
 - **Target Android 16.** New apps on Play must target Android 16 (API level 36). App **1.1.2** does (`targetSdk = 36`); 1.1.1 does not, so Play needs 1.1.2 or later.
 - **Personal developer account?** New personal accounts must run a **closed test with at least 12 testers, opted in for 14 days in a row**, before they can apply to publish. Organisation accounts (which need a D-U-N-S number) are exempt. Plan the testers early – colleagues and parents with Android phones.
-- **A public contact email** for the store listing and privacy policy (replace `[your-public-contact-email]` in `docs/legal/android-app-privacy.md`).
+- **A public contact email** for the store listing and privacy policy (j.dyson@orange.fr, as in `docs/legal/android-app-privacy.md`).
 - **Server on 1.5.0 or later**, so these addresses work:
   - privacy policy: `https://dyson-nestbox.fr/docs/legal/android-app-privacy.md`
   - demo for Google's reviewers: the **Try the demo** buttons on `https://dyson-nestbox.fr` (`DEMO_ENABLED` must not be `false`).

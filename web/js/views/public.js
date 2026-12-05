@@ -48,6 +48,7 @@ function transparencyStrip(info) {
   return h('nav', { class: 'transparency', 'aria-label': t('Transparency') },
     h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, '📘 ', t('How Dyson Nestbox works')),
     h('a', { href: '#/privacy' }, '🔍 ', t('What Dyson Nestbox stores')),
+    info.legal ? h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')) : null,
     info.sourceUrl ? h('a', { href: info.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, '🧩 ', t('Source code')) : null,
     h('a', { href: '/docs/CHANGELOG.md', target: '_blank', rel: 'noopener' }, '🏷 ', t('Version {v}', { v: info.version || '' })));
 }
@@ -430,4 +431,23 @@ export async function privacy(main) {
       d.sourceUrl ? h('li', null, h('a', { href: d.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, t('Source code (EUPL-1.2)')), d.version ? ' · ' + t('Version {v}', { v: d.version }) : '') : null),
     h('h2', null, t('Your rights')),
     h('p', null, t('You can ask the school for a copy of your data, to correct it or to delete it (GDPR articles 15 to 21). In Luxembourg, you can also contact the CNPD (cnpd.lu).')));
+}
+
+/** 1.16.1: the legal notice of this installation (French LCEN art. 1-1, "mentions légales"), from the server settings. */
+export async function legalNotice(main) {
+  let L;
+  try { L = await get('/api/public/legal'); } catch { main.append(h('div', { class: 'empty' }, t('This installation has no legal notice.'))); return; }
+  const row = (label, ...v) => (v.some(Boolean) ? h('div', { class: 'stack small-gap' }, h('strong', null, label), ...v.filter(Boolean).map((x) => h('span', null, x))) : null);
+  main.append(h('div', { class: 'card stack' },
+    h('h1', null, '⚖️ ', t('Legal notice')),
+    h('p', { class: 'muted small' }, L.baseUrl),
+    L.anonymous
+      ? h('p', null, t('This service is published on a non-professional basis. As the law allows, the publisher’s identity has been given to the host and is not shown here.'))
+      : row(t('Publisher'), L.publisher, L.address, L.phone ? '☎ ' + L.phone : ''),
+    L.anonymous ? null : row(t('Director of publication'), L.director),
+    L.contact ? row(t('Contact'), h('a', { href: 'mailto:' + L.contact }, L.contact)) : null,
+    row(t('Host'), L.hostName, L.hostAddress, L.hostPhone ? '☎ ' + L.hostPhone : ''),
+    L.operator ? row(t('School and data controller'), L.school, L.operator !== L.school ? L.operator : '') : null,
+    h('p', { class: 'small' }, t('Software: Dyson Nestbox, free software under the European Union Public Licence (EUPL-1.2).'), ' ',
+      h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ', h('a', { href: '/docs/legal/terms.md', target: '_blank', rel: 'noopener' }, t('Terms of use')))));
 }

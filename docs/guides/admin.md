@@ -75,6 +75,19 @@ Pupils are shown to other people as first name and initial (e.g. “Mia M.”).
 
 The typing game and *Moien, Hong!* (Luxembourgish) are included and appear for every pupil. *Moien, Hong!* plays native-speaker recordings straight from **lod.lu**, the State's Luxembourgish dictionary; this is listed on the public “What Dyson Nestbox stores” page. If your school does not want pupils' devices to contact lod.lu, ask the server operator to remove `"https://lod.lu"` from `web/apps/luxembourgish/app.json` (the games then work without sound). Mention it in your privacy notice if you keep it. See [practice apps](../developers/practice-apps.md).
 
+### Features: switch off what your school does not use (1.16.2)
+
+**Admin → Features** lists everything that can be switched off, in four groups:
+
+- **Families and communication:** news and class story, messages, calendar events, parent meetings and parents' evenings, video calls, learning from home, hearts and comments from families, notifications in the browser, the Friday summary email.
+- **Learning:** quizzes, weekly spelling, times tables, reading aloud, vocabulary, videos, all practice apps, the class wall, working together on one tablet.
+- **Practice apps:** each bundled app on its own (data, French, Luxembourgish, maths, typing).
+- **Tools for staff:** the shared task library, the printable journal, the classroom toolkit, photos and recordings from the phone apps.
+
+Untick a feature and press **Save**: it disappears from menus and pages for everyone in the school, and the server refuses it too (a family's old link or an app shows “Your school has switched this off.”). Nothing is deleted – tick it again and everything is back as it was. Changes are written to the activity log.
+
+Other switches stay where they were: approval of work, parents' choices and sign-in methods in **School settings**, frameworks in **Curriculum**, and anything the server operator sets (email, video relay, Android app links) in the server's settings.
+
 ## 4. Classes
 
 **Admin → Classes** to create classes, add staff and choose how pupils sign in: 3 pictures (default), 4-number PIN, or no password (only for the youngest pupils on school-owned devices). Teachers can then print sign-in cards from their class page.

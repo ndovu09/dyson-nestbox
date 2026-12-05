@@ -22,6 +22,7 @@ import {
   requireUser, requireStaff, requireAdmin, requireClass, isStaff, staffClassIds, childIds, pupilClassIds, pupilName, fullName, STAFF,
 } from '../perms.js';
 import { queue } from '../notify.js';
+import { featureOn } from '../features.js';
 import { localToUtc, zoneDay, addMinutes, icsCalendar, icsHost, meetingEvent } from './calendar.js';
 
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
@@ -36,7 +37,8 @@ const guestsOf = (s) => String(s.call_guests || '').split(',').filter(Boolean).m
 
 export function register(r, app) {
   const ice = app.cfg.meetingIce || { stun: [], turn: [], turnSecret: '' };
-  const videoAvailable = () => ice.stun.length > 0 || (ice.turn.length > 0 && !!ice.turnSecret);
+  // 1.16.2: also off when the school's admin switched video calls off
+  const videoAvailable = (school = null) => (ice.stun.length > 0 || (ice.turn.length > 0 && !!ice.turnSecret)) && (!school || featureOn(school, 'video'));
 
   // ---- Who may see and book which times ---------------------------------------------------------------
   const parentClassIds = (db, u) => [...new Set(childIds(db, u.id).flatMap((k) => pupilClassIds(db, k)))];
@@ -134,7 +136,7 @@ export function register(r, app) {
         .map((w) => ({ id: w.id, staffId: w.staff_id, pupil: pupilName(w), parent: fullName({ first_name: w.pf, last_name: w.pl }), since: w.created_at, told: !!w.told_at }));
     const staffList = u.role === 'admin' ? db.all("SELECT id, first_name, last_name, role FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist') AND status = 'active' ORDER BY first_name, last_name", u.school_id)
       .map((x) => ({ id: x.id, name: fullName(x), role: x.role, classes: db.all('SELECT c.name FROM classes c JOIN class_staff s ON s.class_id = c.id WHERE s.user_id = ? AND c.archived = 0', x.id).map((c) => c.name) })) : undefined;
-    return { slots, children: kids, evenings: evenings.map((e) => eveningOut(e, today)), waitlist, video: { available: videoAvailable() }, canPlanEvenings: u.role === 'admin', staff: staffList };
+    return { slots, children: kids, evenings: evenings.map((e) => eveningOut(e, today)), waitlist, video: { available: videoAvailable(ctx.school) }, canPlanEvenings: u.role === 'admin', staff: staffList };
   });
 
   // ---- Offering times (a teacher, for one class) ----------------------------------------------------------
@@ -143,9 +145,9 @@ export function register(r, app) {
     for (let at = `${day}T${from}`; addMinutes(at, minutes) <= `${day}T${to}` && out.length < 60; at = addMinutes(at, minutes + gap)) out.push(at);
     return out;
   };
-  const cleanMode = (m) => {
+  const cleanMode = (m, school = null) => {
     const mode = MODES.includes(m) ? m : 'in_person';
-    if (mode !== 'in_person' && !videoAvailable()) fail(400, 'video_not_available');
+    if (mode !== 'in_person' && !videoAvailable(school)) fail(400, 'video_not_available');
     return mode;
   };
   const familiesOfSchool = (db, schoolId) => db.all("SELECT DISTINCT u.id FROM users u JOIN parent_links l ON l.parent_id = u.id WHERE u.school_id = ? AND u.status = 'active'", schoolId);
@@ -158,7 +160,7 @@ export function register(r, app) {
     if (!isDay(String(b.date || '').slice(0, 10)) || !isHm(b.from) || !isHm(b.to)) fail(400, 'missing_fields');
     const minutes = Math.max(5, Math.min(60, Math.round(Number(b.minutes) || 10)));
     const gap = Math.max(0, Math.min(30, Math.round(Number(b.gap) || 0)));
-    const mode = cleanMode(b.mode);
+    const mode = cleanMode(b.mode, ctx.school);
     const out = timesBetween(b.date.slice(0, 10), b.from, b.to, minutes, gap);
     if (!out.length) fail(400, 'bad_dates');
     const place = String(b.place || '').slice(0, 200);
@@ -191,9 +193,9 @@ export function register(r, app) {
   });
 
   // ---- Booking ---------------------------------------------------------------------------------------------
-  const cleanBooking = (b, s) => {
+  const cleanBooking = (b, s, school = null) => {
     let mode = s.mode === 'both' ? (b.mode === 'video' ? 'video' : 'in_person') : s.mode || 'in_person';
-    if (mode === 'video' && !videoAvailable()) mode = 'in_person';
+    if (mode === 'video' && !videoAvailable(school)) mode = 'in_person';
     return { mode, lang: LANGS.includes(b.lang) ? b.lang : null, note: String(b.note || '').trim().slice(0, 300) || null };
   };
   // 1.16.0: nobody is in two meetings at once – the same parent, or the same child, with another teacher.
@@ -239,7 +241,7 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const pupilId = Number(b.pupilId);
     checkBookable(ctx.db, u, s, pupilId);
-    ctx.db.tx(() => bookOne(ctx.db, u, s, pupilId, cleanBooking(b, s)));
+    ctx.db.tx(() => bookOne(ctx.db, u, s, pupilId, cleanBooking(b, s, ctx.school)));
     const pupil = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', pupilId);
     queue(ctx.db, u.school_id, s.staff_id, 'meeting_booked', { from: fullName(u), pupil: pupilName(pupil), date: when(s.starts_at) });
     confirmBooking(ctx.db, s.id);
@@ -402,7 +404,7 @@ export function register(r, app) {
     if (b.day < zoneDay()) fail(400, 'bad_dates');
     const minutes = Math.max(5, Math.min(60, Math.round(Number(b.minutes) || 10)));
     const gap = Math.max(0, Math.min(30, Math.round(Number(b.gap) || 0)));
-    const mode = cleanMode(b.mode);
+    const mode = cleanMode(b.mode, ctx.school);
     const opensOn = isDay(b.opensOn) ? b.opensOn : zoneDay();
     const closesOn = isDay(b.closesOn) ? b.closesOn : null;
     const staffIds = [...new Set((Array.isArray(b.staff) ? b.staff : []).map(Number))].slice(0, 80);
@@ -492,7 +494,7 @@ export function register(r, app) {
     const full = todo.filter((l) => !l.slots.length).map((l) => l.id);
     const plan = shortestPlan(todo.filter((l) => l.slots.length), ev.gap);
     if (!plan.length && todo.length && !full.length) fail(409, 'no_plan');
-    const opts = cleanBooking(b, { mode: ev.mode });
+    const opts = cleanBooking(b, { mode: ev.mode }, ctx.school);
     db.tx(() => { for (const s of plan) bookOne(db, u, s, pupilId, ev.mode === 'both' ? opts : { ...opts, mode: ev.mode }); });
     const pupil = db.get('SELECT first_name, last_name FROM users WHERE id = ?', pupilId);
     for (const s of plan) { queue(db, u.school_id, s.staff_id, 'meeting_booked', { from: fullName(u), pupil: pupilName(pupil), date: when(s.starts_at) }); confirmBooking(db, s.id); }
@@ -540,7 +542,9 @@ export function register(r, app) {
     return {
       role, other: role === 'host' ? family : role === 'family' ? teacher : `${teacher} · ${family}`, pupil: pupil ? pupilName(pupil) : '', start: s.starts_at, minutes: s.minutes,
       opensUtc: new Date(times.opens).toISOString(), startUtc: new Date(times.start).toISOString(), endsUtc: new Date(times.ends).toISOString(), now: new Date().toISOString(),
-      iceServers: iceServers(u), video: videoAvailable(), lang: s.lang || null, note: role === 'host' ? s.note || null : undefined,
+      iceServers: iceServers(u), video: videoAvailable(ctx.school),
+      // 1.16.1: relay-only calls hide each person's IP address from the others (the school's own TURN server)
+      iceTransportPolicy: ice.turn.length && ice.turnSecret && (ice.relayOnly === 'all' || (ice.relayOnly === 'families' && role === 'family')) ? 'relay' : 'all', lang: s.lang || null, note: role === 'host' ? s.note || null : undefined,
       guests: guestsOf(s).map((id) => ({ id, name: nameOf(ctx.db, id) })), maxPeople: MAX_PEOPLE,
     };
   });

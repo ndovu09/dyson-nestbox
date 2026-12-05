@@ -23,6 +23,8 @@ function describe(c) {
     case 'email': return [t('Email'), !v.configured ? t('No mail server set up: emails are saved in the data folder instead of being sent.') : v.lastSent ? t('Last email sent {when}', { when: fmtTime(v.lastSent) }) : t('No email sent yet.'),
       [v.lastError ? t('Last error {when}: {msg}', { when: fmtTime(v.lastError.at), msg: v.lastError.message }) : '', v.stuck ? t('{n} notifications have been waiting for more than two days.', { n: v.stuck }) : ''].filter(Boolean).join(' ')];
     case 'jobs': return [t('Background jobs'), v.enabled ? (v.lastRun ? t('Last run {when}', { when: fmtTime(v.lastRun) }) : t('Not run yet.')) : t('Turned off (JOBS_ENABLED=false): no emails, clean-up or backups.'), ''];
+    case 'updates': return [t('Updates'), v.signed ? t('Only releases signed by the project are installed.') : t('Releases are not checked for a signature.'),
+      v.signed ? '' : v.web ? t('Updates from the admin page stay off until /etc/dyson-nestbox/allowed_signers exists. See “Signed releases” in the guide to updating.') : t('Recommended: add /etc/dyson-nestbox/allowed_signers so only signed releases are installed (see “Signed releases” in the guide to updating).')];
     case 'version': return [t('Version'), `Dyson Nestbox ${v.version} · Node.js ${v.node}` + (v.androidApp ? ` · ${t('Android app')} ${v.androidApp.versionName}` : ''), t('Running since {when}', { when: fmtTime(v.startedAt) })];
     case 'problems': return [t('Problem reports'), v.open ? t('{n} open', { n: v.open }) : t('None open'), ''];
     default: return [c.key, JSON.stringify(v), ''];

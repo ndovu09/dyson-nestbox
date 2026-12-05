@@ -24,6 +24,8 @@ window.addEventListener('unhandledrejection', (e) => { ERRORS.push('promise: ' +
 export const recentErrors = () => [...ERRORS];
 
 /** Does the Android app offer this? (Older app versions do not have every function.) */
+/** 1.16.2: is a feature switched on for this school (by its admin)? Everything is on unless switched off. */
+export const featureOn = (key) => !(state.me?.school?.featuresOff || []).includes(key);
 export const appCan = (name) => inApp && typeof window.NestboxApp?.[name] === 'function';
 
 // Screen height for the stylesheet (--vh = 1% of it). Inside the Android app's WebView the CSS unit
@@ -131,6 +133,7 @@ export function errorText(e) {
   const code = e?.code || e?.message || 'error';
   const map = {
     offline: t('You seem to be offline. Please try again when you are connected.'),
+    feature_off: t('Your school has switched this off.'),
     video_unavailable: t('Videos cannot be added on this server yet. Ask the administrator to install ffmpeg.'),
     logo_bad_type: t('Please use a PNG, JPEG or WebP image.'),
     bad_colour: t('Please choose a valid colour.'),

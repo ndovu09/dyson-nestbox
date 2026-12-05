@@ -51,7 +51,7 @@ Déi komplett an aktuell Lëscht fannt Dir ëmmer op der Säit **„Wat Dyson Ne
 - **Notifikatiounen:** Browseren an Telefone kréien iwwer de Push-Service vun hirem Hiersteller (Apple, Google, Mozilla oder Microsoft) e eidelt Signal a froen dann de Server vun der Schoul, wat nei ass; de Push-Service gesäit ni Inhalter oder Nimm.
 - **Notizen zu Gespréicher:** Privat Notizen gesäit just d’Personal, dat d’Kand ënnerriicht; de Resumé gesinn d’Elteren vum Kand, soubal d’Léierpersoun en schéckt.
 
-Mir verkafen d’Donnéeën net a ginn se kengem anere weider; näischt gëtt ausserhalb vun der EU transferéiert [ausser: uginn].
+Mir verkafen d’Donnéeën net a ginn se kengem anere weider. De Service selwer leeft an der EU. Zwou fräiwëlleg Funktioune betreffen Entreprisen ausserhalb vun der EU: **Notifikatiounen** um Telefon oder am Browser ginn iwwer de Push-Service vum Hiersteller vum Apparat (Apple, Google, Mozilla oder Microsoft), deen nëmmen en eidelt Signal an eng technesch Adress kritt – ni Nimm oder Inhalter; an [wann ageschalt] d’**Umeldung vum Personal** mat Google oder Microsoft. Dës Entreprisë sinn nom EU-US Data Privacy Framework zertifiéiert (Adequatiounsdecisioun vun der Europäescher Kommissioun vum 10. Juli 2023, Art. 45 DSGVO). [Aner Transferten uginn.] **Videogespréicher** ginn iwwer de Relay-Server vun der Schoul [wann MEETING_RELAY_ONLY ageschalt ass], sou datt d’Participanten d’Internet-(IP-)Adress vun deenen aneren net gesinn.
 
 ## Wéi laang mir se halen
 

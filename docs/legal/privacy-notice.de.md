@@ -51,7 +51,7 @@ Die vollständige, aktuelle Liste finden Sie jederzeit auf der Seite **„Was Dy
 - **Benachrichtigungen:** Browser und Telefone erhalten über den Push-Dienst ihres Herstellers (Apple, Google, Mozilla oder Microsoft) ein leeres Signal und fragen dann den Server der Schule, was neu ist; der Push-Dienst sieht nie Inhalte oder Namen.
 - **Gesprächsnotizen:** Private Notizen sieht nur das Personal, das das Kind unterrichtet; die Zusammenfassung sehen die Eltern des Kindes, sobald die Lehrkraft sie sendet.
 
-Wir verkaufen keine Daten und geben sie an niemanden sonst weiter; nichts wird außerhalb der EU übermittelt [außer: angeben].
+Wir verkaufen keine Daten und geben sie an niemanden sonst weiter. Der Dienst selbst läuft in der EU. Zwei freiwillige Funktionen betreffen Unternehmen außerhalb der EU: **Benachrichtigungen** auf dem Telefon oder im Browser laufen über den Push-Dienst des Geräteherstellers (Apple, Google, Mozilla oder Microsoft), der nur ein leeres Signal und eine technische Adresse erhält – nie Namen oder Inhalte; und [falls eingeschaltet] die **Anmeldung des Personals** mit Google oder Microsoft. Diese Unternehmen sind nach dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss der Europäischen Kommission vom 10. Juli 2023, Art. 45 DSGVO). [Weitere Übermittlungen angeben.] **Videogespräche** laufen über den eigenen Relay-Server der Schule [wenn MEETING_RELAY_ONLY eingeschaltet ist], sodass die Teilnehmenden die Internet-(IP-)Adresse der anderen nicht sehen.
 
 ## Speicherdauer
 

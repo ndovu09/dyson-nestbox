@@ -4,7 +4,8 @@
 // unit running as root (deploy/nestbox-update.path) notices the file and runs
 // deploy/web-update.sh, which only accepts a newer release tag from the project's own
 // repository and then runs deploy/update.sh (backup → install → restart → check → roll back
-// on failure). Progress is written to DATA_DIR/update-status.json.
+// on failure). Progress is written to /var/lib/dyson-nestbox-update/update-status.json (1.16.1: a folder
+// only root can change; before 1.16.1 it was DATA_DIR) and releases must be signed (see deploy/update.sh).
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,8 +34,10 @@ export function changesSince(md, current) {
 export function register(r, app) {
   const cfg = app.cfg;
   const reqFile = path.join(cfg.dataDir, 'update-request');
-  const statusFile = path.join(cfg.dataDir, 'update-status.json');
-  const logFile = path.join(cfg.dataDir, 'update.log');
+  const updateDir = process.env.UPDATE_DIR || '/var/lib/dyson-nestbox-update';
+  const pick = (name) => { const a = path.join(updateDir, name); return fs.existsSync(a) ? a : path.join(cfg.dataDir, name); };
+  const statusFile = { toString: () => pick('update-status.json') };
+  const logFile = { toString: () => pick('update.log') };
   let cache = null;
 
   // Single school: its admins (with two-step sign-in). Several schools: the platform owner only.
@@ -45,10 +48,10 @@ export function register(r, app) {
   };
   const readStatus = () => {
     let status = null;
-    try { status = JSON.parse(fs.readFileSync(statusFile, 'utf8')); } catch {}
+    try { status = JSON.parse(fs.readFileSync(String(statusFile), 'utf8')); } catch {}
     if (fs.existsSync(reqFile)) status = { ...(status || {}), state: 'queued' };
     let log = '';
-    try { log = fs.readFileSync(logFile, 'utf8').split('\n').slice(-40).join('\n'); } catch {}
+    try { log = fs.readFileSync(String(logFile), 'utf8').split('\n').slice(-40).join('\n'); } catch {}
     return status ? { ...status, log } : null;
   };
 

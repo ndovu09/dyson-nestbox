@@ -1,6 +1,6 @@
 // Parent screens: each child's approved work, learning from home, tasks and Hatch packs.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, state, go, fmtDate, query } from '../core.js';
+import { h, t, get, state, go, fmtDate, query, featureOn } from '../core.js';
 import { postCard, addWork, nextStepsCard, bookDialog } from './common.js';
 import { parentSpelling } from './spelling.js';
 import { parentTimes } from './times.js';
@@ -21,7 +21,7 @@ export async function feed(main, params = {}) {
       h('div', { class: 'row wrap' },
         h('a', { class: 'btn ghost', href: `#/consent/${child.id}` }, '🛡️ ', t('Choices for {name}', { name: child.firstName })),
         h('button', { class: 'btn ghost', type: 'button', onclick: () => bookDialog(child.id, child.firstName) }, '📖 ', t('Printable journal')),
-        child.status === 'active' ? h('a', { class: 'btn ghost', href: `#/home-learning/${child.id}` }, '🏠 ', t('Add learning from home')) : null)),
+        child.status === 'active' && featureOn('family_posts') ? h('a', { class: 'btn ghost', href: `#/home-learning/${child.id}` }, '🏠 ', t('Add learning from home')) : null)),
     child.status === 'leaving' ? h('a', { class: 'notice link-notice', href: '#/packs' }, '🐣 ', t('The school year has ended. Download {name}’s Hatch pack before it is deleted.', { name: child.firstName })) : null,
     daysLeft !== null && daysLeft >= 0 && daysLeft <= 14 && child.status === 'active' ? h('p', { class: 'notice' }, t('The school year ends on {date}. You will then get a link to download everything.', { date: fmtDate(s.yearEnd) })) : null,
     assignments.filter((a) => !a.done).length ? h('details', { class: 'card' }, h('summary', null, '📝 ', t('Tasks to do: {n}', { n: assignments.filter((a) => !a.done).length })),

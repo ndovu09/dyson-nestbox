@@ -36,7 +36,7 @@ Camera and microphone (to take photos, videos and voice recordings for school wo
 
 ## Deleting your account and data
 
-Accounts are created by schools, not in the app. To delete your account or your child's data, ask the school (its contact details are in its privacy notice, linked on its sign-in page); school admins can delete accounts on the school-admin pages. Pupils' work is deleted at the end of the school year anyway, after families have had the chance to download it as a Hatch pack. For dyson-nestbox.fr, write to j.dyson@orange.fr. To delete what the app keeps on your phone, uninstall it.
+Accounts are created by schools, not in the app. To delete your account or your child's data, ask the school (its contact details are in its privacy notice, linked on its sign-in page); school admins can delete accounts on the school-admin pages. Pupils' work is deleted at the end of the school year anyway, after families have had the chance to download it as a Hatch pack. For dyson-nestbox.fr, write to j.dyson@orange.fr. To delete what the app keeps on your phone, uninstall it. Step by step, with what is kept and for how long: [Deleting your account and data](delete-your-data.md).
 
 ## Children
 

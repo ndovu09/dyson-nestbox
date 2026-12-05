@@ -64,6 +64,10 @@ export function register(r, app) {
     // Background jobs
     const lastSweep = db.get("SELECT value FROM meta WHERE key LIKE 'job:sweep:%' ORDER BY value DESC LIMIT 1")?.value || null;
     add('jobs', !cfg.jobsEnabled ? 'bad' : !lastSweep || Date.now() - Date.parse(lastSweep) > 3 * 3600000 ? 'warn' : 'ok', { enabled: cfg.jobsEnabled, lastRun: lastSweep });
+    // 1.16.1: are updates checked against the project's signing key?
+    const signers = process.env.ALLOWED_SIGNERS_FILE || '/etc/dyson-nestbox/allowed_signers';
+    const signed = fs.existsSync(signers);
+    add('updates', signed ? 'ok' : cfg.webUpdates ? 'warn' : 'ok', { signed, web: !!cfg.webUpdates });
     // Versions and reports
     add('version', 'ok', { version: cfg.version, node: process.versions.node, startedAt: started, androidApp: cfg.androidLatest });
     const open = db.get("SELECT COUNT(*) AS n FROM problem_reports WHERE school_id = ? AND status = 'open'", u.school_id).n;

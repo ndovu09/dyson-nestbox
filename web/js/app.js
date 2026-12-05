@@ -1,6 +1,6 @@
 // Dyson Nestbox web app: start-up, page frame and routes.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, UI_LANGS, api, currentPath, inApp, openOutside } from './core.js';
+import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, UI_LANGS, api, currentPath, inApp, openOutside, featureOn } from './core.js';
 import * as pub from './views/public.js';
 import * as common from './views/common.js';
 import * as pupil from './views/pupil.js';
@@ -50,6 +50,7 @@ route('/', byRole({ public: pub.landing, pupil: pupil.home, staff: teacher.dashb
 route('/login', pub.landing);
 route('/setup', pub.setup);
 route('/privacy', pub.privacy);
+route('/legal', pub.legalNotice);
 route('/guide/:kind', guide.guidePage);
 route('/android', android.androidPage);
 route('/task-overview/:id', byRole({ staff: teacher.taskOverview }));
@@ -109,7 +110,7 @@ route('/news', byRole({ staff: common.announcements, parent: common.announcement
 route('/child/:id', byRole({ parent: parent.feed }));
 route('/home-learning/:id', byRole({ parent: parent.homeLearning }));
 route('/packs', byRole({ parent: parent.packs }));
-route('/toolkit', byRole({ staff: toolkit.toolkitPage }));
+route('/toolkit', byRole({ staff: (main, p) => (featureOn('toolkit') ? toolkit.toolkitPage(main, p) : go('/')) }));
 route('/calendar', byRole({ staff: calendar.calendarPage, parent: calendar.calendarPage }));
 route('/calendar/:id', byRole({ staff: calendar.eventPage, parent: calendar.eventPage }));
 route('/meetings/evening/:id', byRole({ staff: calendar.eveningPage })); // 1.14.0: parents' evenings
@@ -122,6 +123,7 @@ route('/admin/people/:role', byRole({ admin: admin.people }));
 route('/admin/classes', byRole({ admin: admin.classes }));
 route('/admin/import', byRole({ admin: admin.importPage }));
 route('/admin/settings', byRole({ admin: admin.settingsPage }));
+route('/admin/features', byRole({ admin: admin.featuresPage }));
 route('/admin/updates', byRole({ admin: (m, p) => updates.updatesPage(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }), platform: (m, p) => updates.updatesPage(m, p) }));
 route('/admin/curriculum', byRole({ admin: (m, p) => markbook.adminCurriculum(m, { ...p, nav: admin.adminNav, needs2fa: admin.needs2fa }) }));
 route('/admin/competences', byRole({ admin: admin.competences }));
@@ -143,9 +145,11 @@ function navLinks() {
   };
   if (!r) return [];
   if (r === 'platform') return [L('#/platform', 'schools', t('Schools')), L('#/admin/updates', 'updates', t('Updates')), L('#/settings', 'settings', t('Settings'))];
-  if (r === 'parent') return [L('#/', 'home', t('Nest')), L('#/news', 'news', t('News')), L('#/calendar', 'calendar', t('Calendar')), L('#/messages', 'messages', t('Messages')), L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))];
-  const out = [L('#/', 'classes', t('Classes')), L('#/library', 'library', t('Library')), L('#/news', 'news', t('News')), L('#/calendar', 'calendar', t('Calendar')), L('#/toolkit', 'toolkit', t('Toolkit'))];
-  if (state.me.user.canMessageParents || r === 'admin') out.push(L('#/messages', 'messages', t('Messages')));
+  // 1.16.2: features switched off by the school's admin are left out
+  const cal = featureOn('calendar') || featureOn('meetings');
+  if (r === 'parent') return [L('#/', 'home', t('Nest')), featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('messages') ? L('#/messages', 'messages', t('Messages')) : null, L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))].filter(Boolean);
+  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Library')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
+  if ((state.me.user.canMessageParents || r === 'admin') && featureOn('messages')) out.push(L('#/messages', 'messages', t('Messages')));
   if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', 'concerns', t('Concerns')));
   if (r === 'admin') out.push(L('#/admin', 'admin', t('Admin')));
   out.push(L('#/settings', 'settings', t('Settings')));
@@ -253,6 +257,7 @@ function frame() {
     h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox works')), ' · ',
     android.androidLinks() && !/^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/android' }, '📱 ', t('Android app')), ' · '] : null,
     h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
+    state.me?.legal || state.publicInfo?.legal ? [h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')), ' · '] : null,
     r && r !== 'pupil' && !state.me?.demo ? [h('a', { href: '#/report', onclick: (e) => { e.preventDefault(); health.reportProblem(); } }, '🐞 ', t('Report a problem')), ' · '] : null,
     health.feedbackEmail() ? [h('a', { href: '#/feedback', onclick: (e) => { e.preventDefault(); health.sendFeedback(); } }, '💡 ', t('Ideas and feedback')), ' · '] : null,
     source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2',
@@ -286,7 +291,7 @@ setRenderer(async (handler, params) => {
   if (!handler) { main.append(h('div', { class: 'empty' }, t('Page not found.'), ' ', h('a', { href: '#/' }, t('Home')))); return; }
   // Parents answer the school's questions first (1.2.0); settings, help and the privacy page stay open.
   const todo = state.me?.user?.role === 'parent' ? state.me.consentNeeded || [] : [];
-  if (todo.length && !/^\/(consent|settings|privacy|guide|android)/.test(currentPath())) return go(`/consent/${todo[0]}`);
+  if (todo.length && !/^\/(consent|settings|privacy|legal|guide|android)/.test(currentPath())) return go(`/consent/${todo[0]}`);
   // In the Android app, pages built for a big screen and a keyboard (building tasks and quizzes, the library,
   // exports, report notes, sign-in cards to print, school admin) offer to open in the browser instead (1.3.0).
   if (inApp && WEB_FIRST.some((re) => re.test(currentPath())) && !appStayHere.has(currentPath().split('?')[0])) {

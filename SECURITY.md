@@ -6,9 +6,21 @@ Dyson Nestbox holds children’s work and family contact details, so we treat se
 
 **Please do not open a public issue.** Instead:
 
-Email the maintainers at **security@YOUR-DOMAIN** (replace with the project's real security address before publishing). Encrypt your message if you can; ask for a key in a first, short email.
+Email the maintainer, James Dyson, at **j.dyson@orange.fr** with “Security” in the subject. Encrypt your message if you can; ask for a key in a first, short email.
+
+Schools that run their own server name their own contact in `/.well-known/security.txt` (setting `SECURITY_CONTACT`); for problems in the software itself, write to the address above.
 
 Please include the version (`/api/health`), steps to reproduce and the impact you expect. **Use the demo or a test install — never real pupil data.** If you accidentally obtained personal data, tell us, do not keep it, and do not share it.
+
+## Release signing key (1.16.1)
+
+Server releases from 1.16.1 on are tags signed with the project's SSH key, listed in [`deploy/allowed_signers`](deploy/allowed_signers). Its fingerprint is:
+
+```
+256 SHA256:croTeZdqPXD4BZXp3QPnVWmMwqOVg1Zrv4HNWqZvHLM Dyson Nestbox releases (ED25519)
+```
+
+Servers can refuse anything not signed with it – see [docs/install/updating.md](docs/install/updating.md#signed-releases-1161).
 
 ## What happens next
 

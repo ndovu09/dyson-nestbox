@@ -1,7 +1,7 @@
 // Calendar (1.8.0): school and class events, replies, helpers' sign-ups, parent meetings and a
 // private link for the phone's calendar.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, errorText, field, busy, modal, confirmBox, fmtDate, appCan } from '../core.js';
+import { h, t, api, get, post, state, go, toast, errorText, field, busy, modal, confirmBox, fmtDate, appCan, featureOn } from '../core.js';
 import { isStaffRole } from './common.js';
 
 const dayOf = (s) => String(s || '').slice(0, 10);
@@ -15,18 +15,22 @@ const reload = (path = '/calendar') => go(`${path}?t=${Date.now()}`);
 
 export async function calendarPage(main) {
   const staff = isStaffRole(state.me.user.role);
-  const [{ events, today }, meetings] = await Promise.all([get('/api/events'), get('/api/meetings')]);
+  // 1.16.2: events and parent meetings can each be switched off by the school
+  const noMeetings = { slots: [], children: [], evenings: [], waitlist: [], video: { available: false } };
+  const [{ events, today }, meetings] = await Promise.all([
+    featureOn('calendar') ? get('/api/events') : { events: [], today: new Date().toISOString().slice(0, 10) },
+    featureOn('meetings') ? get('/api/meetings') : noMeetings]);
   main.append(h('div', { class: 'row between wrap' }, h('h1', null, '📅 ', t('Calendar')),
     h('div', { class: 'row wrap' },
-      staff ? h('button', { class: 'btn primary', type: 'button', onclick: () => editEvent(null) }, '＋ ', t('New event')) : null,
-      staff ? h('button', { class: 'btn ghost', type: 'button', onclick: () => offerMeetings(meetings) }, '🤝 ', t('Offer meeting times')) : null,
+      staff && featureOn('calendar') ? h('button', { class: 'btn primary', type: 'button', onclick: () => editEvent(null) }, '＋ ', t('New event')) : null,
+      staff && featureOn('meetings') ? h('button', { class: 'btn ghost', type: 'button', onclick: () => offerMeetings(meetings) }, '🤝 ', t('Offer meeting times')) : null,
       meetings.canPlanEvenings ? h('button', { class: 'btn ghost', type: 'button', onclick: () => planEvening(meetings) }, '🌙 ', t('Plan a parents’ evening')) : null,
-      h('button', { class: 'btn ghost', type: 'button', onclick: phoneCalendar }, '📲 ', t('Add to my phone’s calendar')))));
+      featureOn('calendar') ? h('button', { class: 'btn ghost', type: 'button', onclick: phoneCalendar }, '📲 ', t('Add to my phone’s calendar')) : null)));
   // 1.16.0: the meetings keep themselves up to date while the page is open
   const holder = h('div', null, meetingsPart(meetings, staff));
   main.append(holder);
-  keepFresh(holder, '/api/meetings', meetings, (d) => holder.replaceChildren(...[meetingsPart(d, staff)].filter(Boolean)));
-  if (!staff) {
+  if (featureOn('meetings')) keepFresh(holder, '/api/meetings', meetings, (d) => holder.replaceChildren(...[meetingsPart(d, staff)].filter(Boolean)));
+  if (!staff && featureOn('meetings')) {
     const notes = (await get('/api/meetings/notes').catch(() => ({ notes: [] }))).notes;
     if (notes.length) main.append(h('details', { class: 'card stack small-gap' }, h('summary', null, h('strong', null, '📝 ', t('Summaries from your meetings ({n})', { n: notes.length }))),
       notes.map((n) => h('div', { class: 'stack small-gap' }, h('p', { class: 'small muted' }, `${fmtDate(n.met.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' })} · ${n.teacher} · ${n.pupil}`), h('p', { class: 'pre' }, n.shared)))));

@@ -150,7 +150,7 @@ export async function meetPage(main, { id }) {
   function newPc(p) {
     p.pc?.close();
     p.connected = false; p.ice.length = 0;
-    const pc = new RTCPeerConnection({ iceServers: info.iceServers || [] });
+    const pc = new RTCPeerConnection({ iceServers: info.iceServers || [], iceTransportPolicy: info.iceTransportPolicy === 'relay' ? 'relay' : 'all' });
     const ms = new MediaStream();
     p.video.srcObject = ms;
     pc.ontrack = (e) => { ms.addTrack(e.track); p.video.play?.().catch(() => {}); };

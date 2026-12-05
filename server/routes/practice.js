@@ -2,6 +2,7 @@
 // static files in APPS_DIR (default web/apps) with an app.json describing it. Apps run
 // from this server, never from outside, and save progress through /js/nestbox-bridge.js.
 // SPDX-License-Identifier: EUPL-1.2
+import { featureOn } from '../features.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fail, readJson } from '../http.js';
@@ -67,7 +68,9 @@ export function register(r, app) {
 
   r.get('/api/practice/apps', (ctx) => {
     requireUser(ctx);
-    return { apps: [...app.practiceApps.values()].map(appOut) };
+    // 1.16.2: the school's admin can switch off all practice apps, or single ones
+    if (ctx.school && !featureOn(ctx.school, 'practice')) return { apps: [] };
+    return { apps: [...app.practiceApps.values()].filter((a) => !ctx.school || featureOn(ctx.school, 'app:' + a.id)).map(appOut) };
   });
 
   r.get('/api/practice/:app/progress', (ctx) => {

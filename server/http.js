@@ -190,7 +190,12 @@ export function sendFileRange(req, res, { filePath, buffer, source, mime, name, 
 }
 
 export function clientIp(req, cfg) {
-  if (cfg.trustProxy && req.headers['x-forwarded-for']) return String(req.headers['x-forwarded-for']).split(',')[0].trim();
+  if (cfg.trustProxy && req.headers['x-forwarded-for']) {
+    // 1.16.1: the right-most entries were added by our own proxies; anything to their left came from the client.
+    const list = String(req.headers['x-forwarded-for']).split(',').map((x) => x.trim()).filter(Boolean);
+    const ip = list[Math.max(0, list.length - (cfg.proxyHops || 1))];
+    if (ip) return ip;
+  }
   return req.socket.remoteAddress || '';
 }
 

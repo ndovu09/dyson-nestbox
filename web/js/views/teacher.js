@@ -1,7 +1,7 @@
 // Staff screens: classes, approvals, pupils and sign-in cards, tasks, quizzes,
 // videos and concerns.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query } from '../core.js';
+import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn } from '../core.js';
 import { qrSvg } from '../qr.js';
 import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog } from './common.js';
 import { readingTab, readingChart } from './reading.js';
@@ -81,7 +81,9 @@ export async function dashboard(main) {
 
 // Tab labels start with an emoji; it is shown to pupils' playful look only (hidden in the formal look).
 const tabLabel = (label) => { const m = /^(\S+)\s(.*)$/u.exec(label); return m && /\p{Extended_Pictographic}/u.test(m[1]) ? [h('span', { class: 'tab-ico', 'aria-hidden': 'true' }, m[1]), ' ', m[2]] : [label]; };
-const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['reading', '📖 ' + t('Reading aloud')], ['markbook', '📒 ' + t('Mark book')], ['vocab', '🗣️ ' + t('Vocabulary')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['consent', '🛡️ ' + t('Parents’ choices')], ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean);
+// 1.16.2: sections of features the school switched off are left out
+const FEATURE_OF_TAB = { spelling: 'spelling', times: 'times', reading: 'reading', vocab: 'vocab', quizzes: 'quizzes', videos: 'videos', practice: 'practice' };
+const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['reading', '📖 ' + t('Reading aloud')], ['markbook', '📒 ' + t('Mark book')], ['vocab', '🗣️ ' + t('Vocabulary')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['consent', '🛡️ ' + t('Parents’ choices')], ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean).filter(([k]) => !FEATURE_OF_TAB[k] || featureOn(FEATURE_OF_TAB[k]));
 
 export async function classPage(main, { id, tab = 'approvals' }) {
   const [d, apps] = await Promise.all([get(`/api/classes/${id}`), practiceApps()]);
@@ -92,9 +94,9 @@ export async function classPage(main, { id, tab = 'approvals' }) {
       h('div', { class: 'row wrap' },
         h('a', { class: 'btn ghost', href: `#/class/${id}/cards` }, '🔳 ', t('Class QR and sign-in cards')),
         h('a', { class: 'btn ghost', href: `#/live/${id}` }, '📺 ', t('Live class practice')),
-        h('a', { class: 'btn ghost', href: `#/toolkit?class=${id}` }, '🧰 ', t('Toolkit')),
-        h('a', { class: 'btn ghost', href: `#/wall?class=${id}` }, '🧱 ', t('Class wall')),
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')))),
+        featureOn('toolkit') ? h('a', { class: 'btn ghost', href: `#/toolkit?class=${id}` }, '🧰 ', t('Toolkit')) : null,
+        featureOn('class_wall') ? h('a', { class: 'btn ghost', href: `#/wall?class=${id}` }, '🧱 ', t('Class wall')) : null,
+        featureOn('news') ? h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')) : null)),
     h('nav', { class: 'tabs', 'aria-label': t('Class sections') }, TABS(apps.length > 0).map(([k, label]) => h('a', { href: `#/class/${id}/${k}`, class: 'tab' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null }, ...tabLabel(label), k === 'approvals' && d.pending ? h('span', { class: 'badge' }, d.pending) : null))));
   const body = h('div', { class: 'stack' });
   main.append(body);
@@ -469,7 +471,7 @@ export async function pupilPage(main, { id }) {
         h('button', { class: 'btn primary', type: 'button', onclick: () => { area.replaceChildren(); addWork(area, { pupilId: Number(id), title: t('Add work for this pupil'), onDone: reload }); area.scrollIntoView(); } }, '📷 ', t('Add work for this pupil')),
         h('a', { class: 'btn ghost', href: `#/show/${id}?class=${classId}` }, '⭐ ', t('Show my nest')),
         h('a', { class: 'btn ghost', href: `#/report/${id}?class=${classId}` }, '📒 ', t('Report notes')),
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => bookDialog(Number(id), name || t('Pupil')) }, '📖 ', t('Printable journal')),
+        featureOn('journal') ? h('button', { class: 'btn ghost', type: 'button', onclick: () => bookDialog(Number(id), name || t('Pupil')) }, '📖 ', t('Printable journal')) : null,
         h('button', { class: 'btn ghost', type: 'button', onclick: () => pupilConsentModal(Number(id), reload) }, '🛡️ ', t('Parents’ choices'), ' ', consentBadges(info?.consent)),
         h('button', { class: 'btn ghost', type: 'button', onclick: async () => { await post(`/api/classes/${classId}/pupils/${id}/unlock`); toast(t('Unlocked.')); } }, '🔓 ', t('Unlock sign-in')))),
     area);

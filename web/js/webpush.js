@@ -2,7 +2,7 @@
 // Dyson Nestbox has been added to the Home Screen (iOS 16.4 or later). Inside the Android app, appnotify.js is
 // used instead. The push message is empty; see server/webpush.js.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, get, post, toast, inApp } from './core.js';
+import { h, t, state, get, post, toast, inApp, featureOn } from './core.js';
 
 const hasApi = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

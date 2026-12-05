@@ -10,6 +10,8 @@ import crypto from 'node:crypto';
 
 export const T = {
   en: {
+    n_pupil_locked: '{pupil} ({class}) tried the wrong sign-in pictures too often today and is locked until tomorrow. You can unlock them or give new pictures on the pupil’s page.',
+    n_class_code_guessing: 'Several pupils in {class} reached the limit of wrong picture tries today. Someone may be guessing with a photo of the class QR code: please renew the class code (Class → Class QR and sign-in cards) and check whether the code is limited to the school network.',
     n_meeting_confirmed: 'Booked: your meeting with {from} about {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Booked: your video meeting with {from} about {pupil}, {date}. On the day, open the calendar in Dyson Nestbox a few minutes before and press “Join the video call”.',
     n_meeting_invite: '{from} has invited you to a video meeting about {pupil} at {date}. Open the calendar in Dyson Nestbox a few minutes before and press “Join the video call”.',
@@ -78,6 +80,8 @@ export const T = {
     footer: 'Sent by Dyson Nestbox for {school}. Change your email settings in the app.',
   },
   fr: {
+    n_pupil_locked: '{pupil} ({class}) s’est trompé trop souvent d’images de connexion aujourd’hui et est bloqué jusqu’à demain. Vous pouvez le débloquer ou lui donner de nouvelles images sur la page de l’élève.',
+    n_class_code_guessing: 'Plusieurs élèves de {class} ont atteint aujourd’hui la limite d’essais d’images erronés. Quelqu’un essaie peut-être de deviner avec une photo du code QR de la classe : renouvelez le code de la classe (Classe → Code QR de la classe et cartes de connexion) et vérifiez qu’il est limité au réseau de l’école.',
     n_meeting_confirmed: 'Réservé : votre rencontre avec {from} au sujet de {pupil}, le {date}{where}.',
     n_meeting_confirmed_video: 'Réservé : votre rencontre en vidéo avec {from} au sujet de {pupil}, le {date}. Le jour même, ouvrez le calendrier de Dyson Nestbox quelques minutes avant et appuyez sur « Rejoindre l’appel vidéo ».',
     n_meeting_invite: '{from} vous invite à une rencontre en vidéo au sujet de {pupil} le {date}. Ouvrez le calendrier de Dyson Nestbox quelques minutes avant et appuyez sur « Rejoindre l’appel vidéo ».',
@@ -146,6 +150,8 @@ export const T = {
     footer: 'Envoyé par Dyson Nestbox pour {school}. Modifiez vos préférences e-mail dans l’application.',
   },
   de: {
+    n_pupil_locked: '{pupil} ({class}) hat heute zu oft falsche Anmeldebilder gewählt und ist bis morgen gesperrt. Sie können das Kind auf seiner Seite entsperren oder ihm neue Bilder geben.',
+    n_class_code_guessing: 'Mehrere Kinder der {class} haben heute die Grenze für falsche Bildversuche erreicht. Vielleicht versucht jemand, mit einem Foto des Klassen-QR-Codes zu raten: Bitte erneuern Sie den Klassencode (Klasse → Klassen-QR-Code und Anmeldekarten) und prüfen Sie, ob er auf das Schulnetz beschränkt ist.',
     n_meeting_confirmed: 'Gebucht: Ihr Gespräch mit {from} über {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Gebucht: Ihr Videogespräch mit {from} über {pupil}, {date}. Öffnen Sie am Tag einige Minuten vorher den Kalender in Dyson Nestbox und tippen Sie auf „Am Videogespräch teilnehmen“.',
     n_meeting_invite: '{from} lädt Sie zu einem Videogespräch über {pupil} am {date} ein. Öffnen Sie einige Minuten vorher den Kalender in Dyson Nestbox und tippen Sie auf „Am Videogespräch teilnehmen“.',
@@ -214,6 +220,8 @@ export const T = {
     footer: 'Gesendet von Dyson Nestbox für {school}. E-Mail-Einstellungen ändern Sie in der App.',
   },
   lb: {
+    n_pupil_locked: '{pupil} ({class}) huet haut ze dacks déi falsch Umeldebiller gewielt an ass bis muer gespaart. Dir kënnt d’Kand op senger Säit entspären oder him nei Biller ginn.',
+    n_class_code_guessing: 'E puer Kanner aus der {class} hunn haut d’Limitt fir falsch Billerversich erreecht. Vläicht probéiert een, mat enger Foto vum QR-Code vun der Klass ze roden: erneiert w.e.g. de Code vun der Klass (Klass → QR-Code vun der Klass an Umeldekaarten) a kuckt, ob en op d’Schoulnetz limitéiert ass.',
     n_meeting_confirmed: 'Gebucht: Äert Gespréich mat {from} iwwer {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Gebucht: Äert Videogespréich mat {from} iwwer {pupil}, {date}. Maacht um Dag e puer Minutten virdrun de Kalenner an Dyson Nestbox op an tippt op „Beim Videogespréich matmaachen“.',
     n_meeting_invite: '{from} invitéiert Iech op e Videogespréich iwwer {pupil} den {date}. Maacht e puer Minutten virdrun de Kalenner an Dyson Nestbox op an tippt op „Beim Videogespréich matmaachen“.',
@@ -282,6 +290,8 @@ export const T = {
     footer: "Geschéckt vun Dyson Nestbox fir {school}. D'E-Mail-Astellunge kënnt Dir an der App änneren.",
   },
   pt: {
+    n_pupil_locked: '{pupil} ({class}) escolheu as imagens de entrada erradas demasiadas vezes hoje e está bloqueado até amanhã. Pode desbloqueá-lo ou dar-lhe novas imagens na página do aluno.',
+    n_class_code_guessing: 'Vários alunos de {class} atingiram hoje o limite de tentativas erradas de imagens. Alguém pode estar a tentar adivinhar com uma fotografia do código QR da turma: renove o código da turma (Turma → Código QR da turma e cartões de entrada) e verifique se está limitado à rede da escola.',
     n_meeting_confirmed: 'Reservado: a sua reunião com {from} sobre {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Reservado: a sua reunião por vídeo com {from} sobre {pupil}, {date}. No dia, abra o calendário do Dyson Nestbox alguns minutos antes e toque em “Entrar na videochamada”.',
     n_meeting_invite: '{from} convidou-o para uma reunião por vídeo sobre {pupil} às {date}. Abra o calendário do Dyson Nestbox alguns minutos antes e toque em “Entrar na videochamada”.',
@@ -350,6 +360,8 @@ export const T = {
     footer: 'Enviado pelo Dyson Nestbox para {school}. Altere as definições de e-mail na aplicação.',
   },
   it: {
+    n_pupil_locked: '{pupil} ({class}) ha scelto troppe volte le immagini di accesso sbagliate oggi ed è bloccato fino a domani. Potete sbloccarlo o dargli nuove immagini nella pagina dell’alunno.',
+    n_class_code_guessing: 'Diversi alunni di {class} hanno raggiunto oggi il limite di tentativi sbagliati con le immagini. Qualcuno potrebbe provare a indovinare con una foto del codice QR della classe: rinnovate il codice della classe (Classe → Codice QR della classe e schede di accesso) e verificate che sia limitato alla rete della scuola.',
     n_meeting_confirmed: 'Prenotato: il vostro incontro con {from} su {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Prenotato: il vostro incontro in video con {from} su {pupil}, {date}. Il giorno stesso, aprite il calendario di Dyson Nestbox qualche minuto prima e toccate “Partecipa alla videochiamata”.',
     n_meeting_invite: '{from} vi ha invitato a un incontro in video su {pupil} il {date}. Aprite il calendario di Dyson Nestbox qualche minuto prima e toccate “Partecipa alla videochiamata”.',

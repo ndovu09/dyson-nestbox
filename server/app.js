@@ -1,5 +1,6 @@
 // The Dyson Nestbox application: request pipeline, sessions and route registration.
 // SPDX-License-Identifier: EUPL-1.2
+import { blockedFeature } from './features.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -150,6 +151,9 @@ export function createApp(cfg, deps = {}) {
         // they do is saved – no work, answers, recordings or scores.
         if (unsafe && ctx.user?.role === 'pupil' && !PUPIL_ALWAYS.some((x) => p === x || p.startsWith(x + '/'))
           && !consentState(ctx.db, ctx.school, ctx.user.id).allowed.account) fail(403, 'consent_needed');
+        // 1.16.2: features the school's admin switched off are refused here, whatever page or app asks.
+        const off = ctx.school && blockedFeature(ctx.school, req.method, p);
+        if (off) fail(403, 'feature_off', { feature: off });
         ctx.params = route.params;
         const out = await route.handler(ctx);
         if (out !== undefined && !res.headersSent) sendJson(res, 200, out);

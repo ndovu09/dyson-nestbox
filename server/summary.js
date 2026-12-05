@@ -3,6 +3,7 @@
 // A picture of the best work is only included when the family turned that on themselves, because a
 // picture in an email leaves Dyson Nestbox (it then sits in the family's mailbox).
 // SPDX-License-Identifier: EUPL-1.2
+import { featureOn } from './features.js';
 import { compose, tr } from './mail.js';
 import { postIssues, consentState } from './consent.js';
 import { childIds } from './notify.js';
@@ -16,7 +17,7 @@ export async function sendWeeklySummaries(app, at = new Date()) {
   const parents = db.all("SELECT * FROM users WHERE role = 'parent' AND status = 'active' AND email IS NOT NULL AND weekly_summary = 1 AND digest != 'none'");
   for (const u of parents) {
     const school = db.get('SELECT * FROM schools WHERE id = ?', u.school_id);
-    if (!school) continue;
+    if (!school || !featureOn(school, 'weekly_summary')) continue; // 1.16.2: the admin can switch the summary off
     const lines = [];
     let image = null;
     for (const kid of childIds(db, u.id)) {

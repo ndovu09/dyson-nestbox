@@ -51,7 +51,7 @@ La liste complète et à jour se trouve sur la page **« Ce que Dyson Nestbox en
 - **Notifications :** navigateurs et téléphones reçoivent un signal vide via le service de leur fabricant (Apple, Google, Mozilla ou Microsoft), puis demandent au serveur de l’école ce qui est nouveau ; le service ne voit jamais de contenu ni de noms.
 - **Notes de rendez-vous :** les notes privées ne sont vues que par le personnel qui enseigne à l’enfant ; le compte rendu est vu par les parents une fois envoyé par l’enseignant.
 
-Nous ne vendons ni ne partageons les données avec qui que ce soit d’autre, et rien n’est transféré hors de l’UE [sauf : préciser].
+Nous ne vendons ni ne partageons les données avec qui que ce soit d’autre. Le service lui-même fonctionne dans l’UE. Deux fonctions facultatives font intervenir des entreprises établies hors de l’UE : les **notifications** sur un téléphone ou dans un navigateur passent par le service du fabricant de l’appareil (Apple, Google, Mozilla ou Microsoft), qui ne reçoit qu’un signal vide et une adresse technique – jamais de noms ni de contenu ; et [si activée] la **connexion du personnel** avec Google ou Microsoft. Ces entreprises sont certifiées dans le cadre du Data Privacy Framework UE–États-Unis (décision d’adéquation de la Commission européenne du 10 juillet 2023, art. 45 RGPD). [Ajoutez tout autre transfert.] Les **appels vidéo** passent par le serveur relais de l’école [si MEETING_RELAY_ONLY est activé], de sorte que les participants ne voient pas l’adresse internet (IP) des autres.
 
 ## Durée de conservation
 

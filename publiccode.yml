@@ -5,11 +5,13 @@ publiccodeYmlVersion: "0.4"
 name: Dyson Nestbox
 url: "https://codeberg.org/ndovu09/dyson-nestbox"
 landingURL: "https://dyson-nestbox.fr"
-softwareVersion: "1.16.0"
-releaseDate: "2026-12-02"
+softwareVersion: "1.16.2"
+releaseDate: "2026-12-05"
 logo: web/icons/logo.svg
 platforms:
   - web
+  - android
+  - ios
 categories:
   - e-learning
   - learning-management-system
@@ -26,83 +28,111 @@ intendedAudience:
 description:
   en:
     localisedName: Dyson Nestbox
-    shortDescription: A privacy-first digital portfolio for primary schools, self-hosted by each school, in English, French, German and Luxembourgish.
+    shortDescription: A privacy-first class portfolio for primary schools, self-hosted by each school, in six languages including Luxembourgish.
     longDescription: >
       Dyson Nestbox is a free, open-source alternative to commercial class portfolio platforms.
       Pupils aged 4–12 sign in with a class QR code and three pictures and add their work (photos,
       drawings, voice, video, writing) to their "nest". Teachers approve and comment on work, set tasks,
-      quizzes, spelling and times-tables practice, mark progress against curriculum standards
+      worksheets and quizzes, run practice apps (spelling, times tables, typing, Luxembourgish, French,
+      vocabulary, hands-on maths and data handling), mark progress against curriculum standards
       (including the Luxembourg plan d'études 2026) and write report notes. Parents see only their own
-      children's approved work, receive announcements and messages, and choose what is allowed
-      (photos, voice recordings, sharing with other families); the software enforces those choices.
+      children's approved work, receive announcements, messages and notifications, reply to calendar
+      events and book parent meetings or a whole parents' evening, in person or as a video call that
+      runs directly between the devices and is never recorded. Parents choose what is allowed
+      (photos, voice recordings, sharing with other families) and the software enforces those choices.
       Each school runs its own server in the EU: no adverts, no tracking, no dates of birth or
-      addresses, automatic deletion at the end of the year after families download a "Hatch pack" of
-      their child's work. It is written for Node.js with no outside libraries, includes a DPIA,
-      record of processing and privacy notices, and is documented in four languages.
+      addresses, files encrypted at rest, and automatic deletion after families download a "Hatch pack"
+      of their child's work. It is written for Node.js with no outside libraries, has Android and iPhone
+      apps, includes a DPIA, record of processing and privacy notices, and works in six languages.
     documentation: "https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/docs/index.md"
     features:
       - Pupil sign-in with a class QR code and picture passwords
       - Digital portfolio with teacher approval and feedback
       - Parents' consent choices, recorded and enforced
-      - Curriculum standards and mark book (plan d'études 2026)
-      - Spelling, times tables, quizzes and reading-aloud log
-      - Interface and guides in English, French, German and Luxembourgish
-      - End-of-year export for families and automatic deletion
+      - Curriculum standards, mark book and iSAMS export (plan d'études 2026)
+      - Practice apps for spelling, times tables, typing, languages, maths and data
+      - Calendar, parent meetings and parents' evenings, with peer-to-peer video calls and no recording
+      - Messages, announcements, e-mail and push notifications with no content in the push
+      - Android and iPhone apps, including offline photo and sound capture
+      - Interface in English, French, German, Luxembourgish, Portuguese and Italian
+      - End-of-year export for families, encryption at rest and automatic deletion
   fr:
     localisedName: Dyson Nestbox
-    shortDescription: Un portfolio numérique respectueux de la vie privée pour l'école fondamentale, hébergé par chaque école, en quatre langues.
+    shortDescription: Un portfolio de classe respectueux de la vie privée pour l'école fondamentale, hébergé par chaque école, en six langues.
     longDescription: >
       Dyson Nestbox est une alternative libre et gratuite aux plateformes commerciales de portfolio
       de classe. Les élèves de 4 à 12 ans se connectent avec le code QR de la classe et trois images et
       ajoutent leurs travaux (photos, dessins, voix, vidéos, textes) dans leur « nid ». Les enseignants
-      valident et commentent les travaux, donnent des tâches, des quiz, de l'orthographe et des tables
-      de multiplication, suivent les progrès selon le plan d'études 2026 et rédigent des notes de
-      bulletin. Les parents ne voient que les travaux validés de leurs enfants et choisissent ce qui est
-      permis (photos, voix, partage avec d'autres familles) ; le logiciel applique ces choix. Chaque
-      école héberge son propre serveur dans l'UE : pas de publicité, pas de suivi, suppression
-      automatique en fin d'année après le téléchargement du « Hatch pack » par les familles.
+      valident et commentent les travaux, donnent des tâches, des fiches et des quiz, proposent des
+      applications d'entraînement (orthographe, tables de multiplication, dactylographie, luxembourgeois,
+      français, vocabulaire, mathématiques à manipuler, données), suivent les progrès selon le plan
+      d'études 2026 et rédigent des notes de bulletin. Les parents ne voient que les travaux validés de
+      leurs enfants, reçoivent messages et notifications et réservent les rendez-vous ou la soirée des
+      parents, sur place ou en appel vidéo direct entre les appareils, jamais enregistré. Ils choisissent
+      ce qui est permis (photos, voix, partage avec d'autres familles) ; le logiciel applique ces choix.
+      Chaque école héberge son propre serveur dans l'UE : pas de publicité, pas de suivi, fichiers
+      chiffrés, suppression automatique après le téléchargement du « Hatch pack » par les familles.
+      Applications Android et iPhone ; interface en six langues.
     features:
       - Connexion des élèves par code QR et images
       - Portfolio numérique avec validation et commentaires
       - Choix des parents recueillis et appliqués
-      - Plan d'études 2026 et carnet de notes
-      - Interface et guides en quatre langues
+      - Plan d'études 2026, carnet de notes et export iSAMS
+      - Applications d'entraînement (orthographe, tables, langues, mathématiques)
+      - Calendrier, rendez-vous et soirées des parents, appels vidéo sans enregistrement
+      - Applications Android et iPhone
+      - Interface en six langues
   de:
     localisedName: Dyson Nestbox
-    shortDescription: Ein datenschutzfreundliches digitales Portfolio für Grundschulen, von jeder Schule selbst betrieben, in vier Sprachen.
+    shortDescription: Ein datenschutzfreundliches Klassenportfolio für Grundschulen, von jeder Schule selbst betrieben, in sechs Sprachen.
     longDescription: >
       Dyson Nestbox ist eine freie, kostenlose Alternative zu kommerziellen Klassenportfolio-Plattformen.
       Kinder von 4 bis 12 Jahren melden sich mit dem QR-Code der Klasse und drei Bildern an und legen
       ihre Arbeiten (Fotos, Zeichnungen, Sprache, Videos, Texte) in ihr „Nest“. Lehrkräfte geben
-      Arbeiten frei und kommentieren sie, stellen Aufgaben, Quiz, Rechtschreib- und Einmaleins-Übungen,
-      verfolgen Fortschritte nach dem plan d'études 2026 und schreiben Zeugnisnotizen. Eltern sehen nur
-      die freigegebenen Arbeiten ihrer Kinder und entscheiden, was erlaubt ist (Fotos, Sprachaufnahmen,
-      Teilen mit anderen Familien); die Software setzt das durch. Jede Schule betreibt ihren eigenen
-      Server in der EU: keine Werbung, kein Tracking, automatische Löschung am Schuljahresende.
+      Arbeiten frei und kommentieren sie, stellen Aufgaben, Arbeitsblätter und Quiz, nutzen Übungs-Apps
+      (Rechtschreibung, Einmaleins, Tastaturschreiben, Luxemburgisch, Französisch, Wortschatz,
+      Mathematik zum Anfassen, Daten), verfolgen Fortschritte nach dem plan d'études 2026 und schreiben
+      Zeugnisnotizen. Eltern sehen nur die freigegebenen Arbeiten ihrer Kinder, erhalten Nachrichten und
+      Benachrichtigungen und buchen Elterngespräche oder den Elternabend, vor Ort oder als
+      Videogespräch direkt zwischen den Geräten, das nie aufgezeichnet wird. Sie entscheiden, was
+      erlaubt ist (Fotos, Sprachaufnahmen, Teilen mit anderen Familien); die Software setzt das durch.
+      Jede Schule betreibt ihren eigenen Server in der EU: keine Werbung, kein Tracking, verschlüsselte
+      Dateien, automatische Löschung am Schuljahresende. Apps für Android und iPhone; Oberfläche in
+      sechs Sprachen.
     features:
       - Anmeldung der Kinder mit QR-Code und Bildern
       - Digitales Portfolio mit Freigabe und Rückmeldung
       - Entscheidungen der Eltern erfasst und durchgesetzt
-      - Plan d'études 2026 und Notenbuch
-      - Oberfläche und Anleitungen in vier Sprachen
+      - Plan d'études 2026, Notenbuch und iSAMS-Export
+      - Übungs-Apps (Rechtschreibung, Einmaleins, Sprachen, Mathematik)
+      - Kalender, Elterngespräche und Elternabende, Videogespräche ohne Aufzeichnung
+      - Apps für Android und iPhone
+      - Oberfläche in sechs Sprachen
   lb:
     localisedName: Dyson Nestbox
-    shortDescription: En dateschutzfrëndlechen digitale Portfolio fir d'Grondschoul, vun all Schoul selwer bedriwwen, a véier Sproochen.
+    shortDescription: En dateschutzfrëndleche Klasseportfolio fir d'Grondschoul, vun all Schoul selwer bedriwwen, a sechs Sproochen.
     longDescription: >
       Dyson Nestbox ass eng fräi, gratis Alternativ zu kommerzielle Klasseportfolio-Plattformen. Kanner
       vu 4 bis 12 Joer mellen sech mam QR-Code vun der Klass an dräi Biller un a leeën hir Aarbechten
-      (Fotoen, Zeechnungen, Stëmm, Videoen, Texter) an hiert „Nascht“. D'Enseignante ginn d'Aarbechte
-      fräi a kommentéieren se, ginn Aufgaben, Quizzen, Wierder- an Eemol-Eens-Übungen, verfollegen de
-      Fortschrëtt nom plan d'études 2026 a schreiwen Notizen fir de Bulletin. D'Elteren gesinn nëmmen
-      déi fräiginn Aarbechte vun hire Kanner an entscheeden, wat erlaabt ass (Fotoen, Stëmm, Deele mat
-      anere Familljen); d'Software setzt dat ëm. All Schoul bedreift hiren eegene Server an der EU:
-      keng Reklamm, keen Tracking, automatescht Läschen um Enn vum Schouljoer.
+      (Fotoen, Zeechnungen, Stëmm, Videoen, Texter) an hiert „Nascht“. D'Léierpersoune ginn d'Aarbechte
+      fräi a kommentéieren se, ginn Aufgaben, Aarbechtsblieder a Quizzer, benotzen Übungsappen
+      (Rechtschreiwung, Eemol-Eens, Tippen, Lëtzebuergesch, Franséisch, Wuertschatz, Mathé fir
+      unzepaken, Donnéeën), verfollegen de Fortschrëtt nom plan d'études 2026 a schreiwen Notizen fir de
+      Bulletin. D'Elteren gesinn nëmmen déi fräiginn Aarbechte vun hire Kanner, kréie Messagen an
+      Notifikatiounen a buchen Elterengespréicher oder den Elterenowend, an der Schoul oder als
+      Videogespréich direkt tëscht den Apparater, dat ni opgeholl gëtt. Si entscheeden, wat erlaabt ass
+      (Fotoen, Stëmm, Deele mat anere Famillen); d'Software setzt dat ëm. All Schoul bedreift hiren
+      eegene Server an der EU: keng Reklamm, keen Tracking, verschlësselt Fichieren, automatescht
+      Läschen um Enn vum Schouljoer. Appe fir Android an iPhone; Interface a sechs Sproochen.
     features:
       - Umeldung vun de Kanner mat QR-Code a Biller
       - Digitale Portfolio mat Fräigab a Feedback
       - Choixe vun den Elteren erfaasst an ëmgesat
-      - Plan d'études 2026 a Notebuch
-      - Interface a Guiden a véier Sproochen
+      - Plan d'études 2026, Notebuch an iSAMS-Export
+      - Übungsappen (Rechtschreiwung, Eemol-Eens, Sproochen, Mathé)
+      - Kalenner, Elterengespréicher an Elterenowender, Videogespréicher ouni Opnam
+      - Appe fir Android an iPhone
+      - Interface a sechs Sproochen
 
 legal:
   license: EUPL-1.2
@@ -122,6 +152,8 @@ localisation:
     - fr
     - de
     - lb
+    - pt
+    - it
 
 dependsOn:
   open:

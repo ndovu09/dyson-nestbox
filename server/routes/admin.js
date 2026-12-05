@@ -1,6 +1,7 @@
 // School admin and platform owner routes: people, classes, settings, imports,
 // roster sync, audit log, concerns, and schools (online multi-school version).
 // SPDX-License-Identifier: EUPL-1.2
+import { FEATURES, featuresOff, isFeatureKey } from '../features.js';
 import { fail, readJson } from '../http.js';
 import { requireUser, requireAdmin, STAFF, pupilName, fullName } from '../perms.js';
 import { hashPicture, encryptText, decryptText, randomToken, hashSecret } from '../security.js';
@@ -339,7 +340,9 @@ export function register(r, app) {
   r.get('/api/admin/settings', (ctx) => {
     admin(ctx);
     const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id);
-    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info) };
+    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
+      // 1.16.2: features the admin can switch on and off, with the practice apps installed on this server
+      features: { off: [...featuresOff(s)], list: FEATURES, apps: [...(app.practiceApps?.values() || [])].map((x) => ({ key: 'app:' + x.id, name: x.name, icon: x.icon })) } };
   });
   r.put('/api/admin/settings', async (ctx) => {
     const u = admin(ctx);
@@ -358,6 +361,11 @@ export function register(r, app) {
       if (k === 'year_end' && val && val > new Date().toISOString().slice(0, 10)) ctx.db.run("UPDATE schools SET year_state = 'open' WHERE id = ?", u.school_id);
     }
     // Optional text about this installation on the front page (plain text, links are made clickable).
+    if (Array.isArray(b.featuresOff)) {
+      const off = [...new Set(b.featuresOff.map(String).filter(isFeatureKey))].slice(0, 100);
+      ctx.db.run('UPDATE schools SET features_off = ? WHERE id = ?', JSON.stringify(off), u.school_id);
+      app.audit(ctx, 'features_changed', off.join(',') || 'all on');
+    }
     if (b.frontInfo !== undefined) ctx.db.run('UPDATE schools SET front_info = ? WHERE id = ?', JSON.stringify(parseFrontInfo(JSON.stringify(b.frontInfo || {}))), u.school_id);
     app.audit(ctx, 'settings_changed', '');
     return { ok: true };

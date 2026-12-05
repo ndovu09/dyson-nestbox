@@ -3,7 +3,7 @@
 // child, adds a few words and puts them in the nest. Only names never leave the server: the phone keeps only the
 // pictures and sounds until they are uploaded, then deletes them.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, state, toast, busy, go, fmtDate, inApp, appCan } from '../core.js';
+import { h, t, get, post, api, state, toast, busy, go, fmtDate, inApp, appCan, featureOn } from '../core.js';
 import { withConsentCheck } from './consent.js';
 import { isStaffRole } from './common.js';
 
@@ -13,7 +13,7 @@ const banner = h('a', { class: 'notice link-notice hidden', href: '#/captured' }
 /** "3 photos captured on this phone are waiting" – at the top of every page while there are some. */
 export function capturedBanner() { return banner; }
 export async function refreshCaptured() {
-  if (!state.me?.user || state.me.demo) { banner.classList.add('hidden'); return; }
+  if (!state.me?.user || state.me.demo || !featureOn('capture')) { banner.classList.add('hidden'); return; }
   const n = (await get('/api/files/waiting').catch(() => ({ files: [] }))).files.length;
   lastCount = n;
   banner.replaceChildren('📷 ', t('{n} photos or recordings captured on this phone are waiting to be added to a nest.', { n }));

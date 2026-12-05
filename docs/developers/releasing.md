@@ -48,13 +48,29 @@ When `main` has something worth releasing:
    - `0.3.0` — new features
 2. Update it in `package.json` (`"version"`) and `web/sw.js` (`VERSION`), so phones and tablets pick up the new app files.
 3. Add a section at the top of `CHANGELOG.md`: what was added, changed and fixed, and any data-protection impact.
-4. Commit, tag and push:
+4. Commit, tag **with a signature** and push (1.16.1):
 
    ```bash
    git commit -s -am "Release 0.3.0"
-   git tag -a v0.3.0 -m "Dyson Nestbox 0.3.0"
+   git tag -s v0.3.0 -m "Dyson Nestbox 0.3.0"
    git push && git push origin v0.3.0
    ```
+
+   **Never move or re-create a published tag** (no `git tag -f`, no `--force`). Servers refuse a release tag that changed. If something is wrong with a release, publish the next patch release (`0.3.1`) instead.
+
+   Signing set-up, once per laptop (an SSH key used only for signing, kept with the Android keystore and backed up offline):
+
+   ```bash
+   ssh-keygen -t ed25519 -f ~/Documents/keys/nestbox-release -C "Dyson Nestbox releases"
+   git config gpg.format ssh
+   git config user.signingkey ~/Documents/keys/nestbox-release.pub
+   git config tag.gpgSign true
+   echo "$(git config user.email) namespaces=\"git\" $(cat ~/Documents/keys/nestbox-release.pub)" > deploy/allowed_signers
+   ssh-keygen -lf ~/Documents/keys/nestbox-release.pub    # put this fingerprint in SECURITY.md and on your Codeberg profile
+   sed -i "s|^FINGERPRINT-NOT-YET-SET.*|$(ssh-keygen -lf ~/Documents/keys/nestbox-release.pub)|" SECURITY.md
+   ```
+
+   Commit `deploy/allowed_signers`. Add the same public key on Codeberg (Settings → SSH / GPG keys, *verify* it) so tags show as verified. Protect the Codeberg and GitHub accounts with two-factor sign-in.
 
 5. On Codeberg: **Releases → New release**, choose the tag, paste the changelog section. For security fixes, say so clearly at the top.
 

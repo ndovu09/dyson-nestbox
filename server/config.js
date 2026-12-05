@@ -60,7 +60,7 @@ export function loadConfig(overrides = {}) {
   // ANDROID_APP_PLAY_URL / ANDROID_APP_FDROID_URL (1.6.0): store pages, shown as buttons wherever the app is offered.
   // F-Droid stays hidden until the app is published there: then set ANDROID_APP_FDROID_URL=https://f-droid.org/packages/fr.dysonnestbox.app/
   const androidApp = {
-    playUrl: httpsOrEmpty(overrides.androidAppPlayUrl ?? env.ANDROID_APP_PLAY_URL ?? 'https://play.google.com/store/apps/details?id=fr.dysonnestbox.app'),
+    playUrl: httpsOrEmpty(overrides.androidAppPlayUrl ?? env.ANDROID_APP_PLAY_URL ?? 'https://play.google.com/store/apps/details?id=fr.dysonnestbox.app'), // shown for testers; set ANDROID_APP_PLAY_URL= to hide
     fdroidUrl: httpsOrEmpty(overrides.androidAppFdroidUrl ?? env.ANDROID_APP_FDROID_URL ?? ''),
     obtainiumUrl: httpsOrEmpty(overrides.androidAppObtainiumUrl ?? env.ANDROID_APP_OBTAINIUM_URL ?? DEFAULT_OBTAINIUM),
     downloadUrl: httpsOrEmpty(overrides.androidAppDownloadUrl ?? env.ANDROID_APP_DOWNLOAD_URL ?? 'https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app'),
@@ -88,6 +88,23 @@ export function loadConfig(overrides = {}) {
       stun: String(env.MEETING_STUN || '').split(',').map((s) => s.trim()).filter((s) => /^stuns?:[a-z0-9.-]+(:\d+)?$/i.test(s)).slice(0, 4),
       turn: String(env.MEETING_TURN || '').split(',').map((s) => s.trim()).filter((s) => /^turns?:[a-z0-9.-]+(:\d+)?(\?transport=(udp|tcp))?$/i.test(s)).slice(0, 4),
       turnSecret: String(env.MEETING_TURN_SECRET || ''),
+      // 1.16.1: send calls through the school's own TURN relay, so participants do not see each other's IP
+      // addresses: 'all' (default when a TURN server is set), 'families' (only parents' devices) or 'off'.
+      relayOnly: ['all', 'families', 'off'].includes(String(env.MEETING_RELAY_ONLY || '').toLowerCase())
+        ? String(env.MEETING_RELAY_ONLY).toLowerCase() : (env.MEETING_TURN && env.MEETING_TURN_SECRET ? 'all' : 'off'),
+    },
+    // 1.16.1: the legal notice (French LCEN art. 1-1, "mentions légales"), shown at #/legal when LEGAL_HOST_NAME is
+    // set. Leave the LEGAL_PUBLISHER_* settings empty to publish anonymously as a private person (art. 1-1 II):
+    // then only the host is named, and you must have given your identity to the host.
+    legal: {
+      publisher: String(env.LEGAL_PUBLISHER_NAME || '').slice(0, 200),
+      address: String(env.LEGAL_PUBLISHER_ADDRESS || '').slice(0, 300),
+      phone: String(env.LEGAL_PUBLISHER_PHONE || '').slice(0, 60),
+      director: String(env.LEGAL_PUBLICATION_DIRECTOR || env.LEGAL_PUBLISHER_NAME || '').slice(0, 200),
+      email: String(env.LEGAL_CONTACT_EMAIL || '').slice(0, 200),
+      hostName: String(env.LEGAL_HOST_NAME || '').slice(0, 200),
+      hostAddress: String(env.LEGAL_HOST_ADDRESS || '').slice(0, 300),
+      hostPhone: String(env.LEGAL_HOST_PHONE || '').slice(0, 60),
     },
     // 1.13.0: extra push-service hosts allowed for Web Push (the big four are built in), and a switch to turn it off.
     pushHosts: String(overrides.pushHosts ?? env.PUSH_HOSTS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z0-9.-]+$/.test(s)),
@@ -102,6 +119,9 @@ export function loadConfig(overrides = {}) {
     baseUrl,
     secureCookies: bool(env.SECURE_COOKIES, baseUrl.startsWith('https://')),
     trustProxy: bool(env.TRUST_PROXY, false),
+    // 1.16.1: how many proxies in front of the app add to X-Forwarded-For (Caddy or nginx alone: 1). The client's
+    // address is taken that many places from the right, never from the left (which the client can write itself).
+    proxyHops: Math.max(1, Math.min(5, int(env.TRUSTED_PROXY_HOPS, 1))),
     secret: Buffer.from(crypto.createHash('sha256').update(String(secret)).digest()),
     multiSchool: bool(overrides.multiSchool ?? env.MULTI_SCHOOL, false),
     demoEnabled: bool(overrides.demoEnabled ?? env.DEMO_ENABLED, true),

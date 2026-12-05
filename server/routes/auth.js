@@ -9,6 +9,8 @@ import {
 import { now, addMinutes, addDays, STORES, NEVER_STORED } from '../db.js';
 import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess } from '../perms.js';
 import { compose, tr } from '../mail.js';
+import { queue } from '../notify.js';
+import { featuresOff } from '../features.js';
 import { ipInNetworks } from '../http.js';
 import * as oidc from '../oidc.js';
 import { parseTheme, logoUrl } from './branding.js';
@@ -79,6 +81,7 @@ function schoolPublic(s) {
     yearEnd: s.year_end, downloadDays: s.download_days, yearState: s.year_state,
     theme: parseTheme(s.theme), logoUrl: logoUrl(s), breakMinutes: s.break_minutes || 0,
     frontInfo: front.enabled && Object.keys(front.text).length ? { title: front.title, text: front.text } : null,
+    featuresOff: [...featuresOff(s)], // 1.16.2
   };
 }
 
@@ -98,7 +101,7 @@ export function partnersOut(db, ids) {
 
 export async function meInfo(ctx) {
   const { db, user } = ctx;
-  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '' };
+  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '', legal: !!ctx.app.cfg.legal?.hostName };
   if (user.role === 'parent') {
     out.children = childIds(db, user.id).map((id) => {
       const p = db.get('SELECT * FROM users WHERE id = ?', id);
@@ -367,17 +370,38 @@ export function register(r, app) {
   // Picture passwords are small (3 of 9 pictures), so on top of the 5-minute lock-out
   // each pupil allows at most 20 wrong tries a day. Teachers can unlock or give new pictures.
   const PUPIL_DAILY_FAILURES = 20;
-  function checkPupilSecret(ctx, pupil, mode, b) {
+  // 1.16.1: when a pupil reaches the daily limit, the class's staff are told; when several pupils of one class do
+  // in a day, someone may be guessing with a photographed class QR code, so they are asked to renew it.
+  function tellLocked(ctx, pupil, cls) {
+    if (ctx.demo) return;
+    const classes = cls ? [cls] : ctx.db.all('SELECT c.* FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ? AND c.archived = 0', pupil.id);
+    for (const c of classes) {
+      const staff = ctx.db.all('SELECT user_id AS id FROM class_staff WHERE class_id = ?', c.id).map((x) => x.id);
+      app.limiter.hit('class-locks:' + c.id, 1000, 24 * 3600000);
+      const many = app.limiter.blocked('class-locks:' + c.id, 3) && !app.limiter.blocked('class-locks-told:' + c.id, 1);
+      if (many) app.limiter.hit('class-locks-told:' + c.id, 1, 24 * 3600000);
+      for (const id of staff) {
+        queue(ctx.db, pupil.school_id, id, 'pupil_locked', { pupil: pupilName(pupil), class: c.name });
+        if (many) queue(ctx.db, pupil.school_id, id, 'class_code_guessing', { class: c.name });
+      }
+      if (many) app.audit?.(ctx, 'class_code_guessing', String(c.id));
+    }
+  }
+  function checkPupilSecret(ctx, pupil, mode, b, cls = null) {
     checkLock(pupil);
     const dailyKey = `pupil-fail:${ctx.demo ? 'demo:' : ''}${pupil.id}`;
     if (app.limiter.blocked(dailyKey, PUPIL_DAILY_FAILURES)) fail(429, 'account_locked');
     let ok = mode === 'none';
     if (mode === 'picture') { const k = pictureKey(b.pictures); ok = !!k && !!pupil.picture_hash && verifySecret(k, pupil.picture_hash); }
     if (mode === 'pin') ok = /^\d{4}$/.test(String(b.pin || '')) && !!pupil.pin_hash && verifySecret(String(b.pin), pupil.pin_hash);
-    if (!ok) { app.limiter.hit(dailyKey, PUPIL_DAILY_FAILURES, 24 * 3600000); recordFailure(ctx.db, pupil, 5, 5); fail(401, 'try_again'); }
+    if (!ok) {
+      app.limiter.hit(dailyKey, PUPIL_DAILY_FAILURES, 24 * 3600000);
+      if (app.limiter.blocked(dailyKey, PUPIL_DAILY_FAILURES)) tellLocked(ctx, pupil, cls);
+      recordFailure(ctx.db, pupil, 5, 5); fail(401, 'try_again');
+    }
   }
-  function pupilLogin(ctx, pupil, mode, b) {
-    checkPupilSecret(ctx, pupil, mode, b);
+  function pupilLogin(ctx, pupil, mode, b, cls = null) {
+    checkPupilSecret(ctx, pupil, mode, b, cls);
     if (ctx.demo) { ctx.demo.partners = []; return { ok: true }; }
     const token = app.createSession(ctx, pupil, { kind: 'pupil', returnToken: b.client === 'app' });
     return b.client === 'app' ? { ok: true, token } : { ok: true };
@@ -388,7 +412,7 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const pupil = ctx.db.get("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.id = ? AND u.status = 'active'", c.id, Number(b.pupilId));
     if (!pupil) fail(404, 'pupil_not_found');
-    const out = pupilLogin(ctx, pupil, c.sign_in_mode, b);
+    const out = pupilLogin(ctx, pupil, c.sign_in_mode, b, c);
     if (ctx.demo) { ctx.demo.userId = pupil.id; }
     return out;
   });
@@ -407,7 +431,7 @@ export function register(r, app) {
     if (!pupil || pupil.id === me.id) fail(404, 'pupil_not_found');
     const partners = (ctx.partnerIds || []).filter((id) => id !== pupil.id);
     if (partners.length >= MAX_PARTNERS) fail(400, 'group_full');
-    checkPupilSecret(ctx, pupil, c.sign_in_mode, b);
+    checkPupilSecret(ctx, pupil, c.sign_in_mode, b, c);
     // A child whose parents have not agreed yet can't add work, so can't join a group either (1.2.0).
     if (!consentState(ctx.db, ctx.school, pupil.id).allowed.account) fail(403, 'consent_needed_partner', { name: pupil.first_name });
     partners.push(pupil.id);
@@ -473,6 +497,13 @@ export function register(r, app) {
     const prints = String(process.env.ANDROID_CERT_SHA256 || '').split(',').map((x) => x.trim().toUpperCase()).filter((x) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x));
     sendJson(ctx.res, 200, prints.length ? [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: process.env.ANDROID_PACKAGE || 'fr.dysonnestbox.app', sha256_cert_fingerprints: prints } }] : []);
   });
+  // 1.16.1: the legal notice ("mentions légales") of this installation, when the operator has filled it in.
+  r.get('/api/public/legal', (ctx) => {
+    const L = cfg.legal || {};
+    if (!L.hostName) fail(404, 'not_found');
+    const s = app.db.get('SELECT name, operator, contact_email FROM schools ORDER BY id LIMIT 1');
+    return { ...L, anonymous: !L.publisher, school: s?.name || '', operator: s?.operator || '', contact: L.email || s?.contact_email || '', baseUrl: cfg.baseUrl };
+  });
   r.get('/.well-known/security.txt', (ctx) => {
     const contact = process.env.SECURITY_CONTACT || 'mailto:security@' + new URL(cfg.baseUrl).hostname;
     const body = `Contact: ${contact}\nExpires: ${new Date(Date.now() + 180 * 86400000).toISOString()}\nPreferred-Languages: en, fr, de, lb\nPolicy: ${cfg.baseUrl}/docs/SECURITY.md\n`;
@@ -492,7 +523,7 @@ export function register(r, app) {
   r.get('/api/public/school', (ctx) => {
     const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
       : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
-    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool };
+    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!cfg.legal?.hostName };
   });
 
   oidc.register(r, app);

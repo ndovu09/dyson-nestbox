@@ -14,7 +14,7 @@ Tâches, portfolios d’élèves, quiz, vidéos sûres et communication avec les
 Dyson Nestbox est une alternative gratuite aux applications commerciales de portfolio de classe, conçue pour les écoles fondamentales au Luxembourg et dans le reste de l’UE. Une école peut l’installer sur son propre serveur, un Raspberry Pi ou un petit serveur virtuel (VPS) hébergé dans l’UE. Les données des élèves restent à l’école.
 
 - **Aucune bibliothèque externe.** Tout est écrit en Node.js 22 et en JavaScript pour navigateur : rien à `npm install`, aucune chaîne d’approvisionnement à auditer.
-- **Aucun suivi.** Pas de publicité, de statistiques, de polices, scripts ou CDN de tiers. Un seul cookie, pour rester connecté.
+- **Aucun suivi.** Pas de publicité, de statistiques, de polices, scripts ou CDN de tiers. Seulement le cookie qui vous garde connecté (et un pour la démo, si vous l’essayez).
 - **Minimisation des données.** Pas de date de naissance, d’adresse, de numéro de téléphone, de genre, de nationalité ni de photo de profil. Chaque donnée a une date de suppression.
 - **Six langues.** English, Français, Deutsch et Lëtzebuergesch partout – tâches, applications d’entraînement, programme et guides. Português et Italiano aussi pour l’interface, les e-mails, les guides des parents, la lettre aux parents et le Hatch pack.
 - **Licence :** [EUPL-1.2](LICENSE), la licence publique de l’Union européenne.

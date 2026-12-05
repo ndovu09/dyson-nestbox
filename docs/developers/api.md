@@ -215,7 +215,7 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 
 ## Admin (TOTP required)
 
-`GET /api/admin/competences?framework=` – counts per standard and class of pupils' latest level (no names). `PUT /api/admin/settings` also takes `breakMinutes` and `frontInfo: { enabled, title: { en… }, text: { en… } }`.
+`GET /api/admin/competences?framework=` – counts per standard and class of pupils' latest level (no names). `PUT /api/admin/settings` also takes `featuresOff: ['messages', 'app:type', …]` (1.16.2; unknown keys are dropped; `GET` returns `features: { off, list, apps }`, and `/api/me` gives `school.featuresOff`; a switched-off feature answers `403 { error: 'feature_off', feature }`), `breakMinutes` and `frontInfo: { enabled, title: { en… }, text: { en… } }`.
 
 
 `GET /api/admin/overview` · `GET/POST /api/admin/users` · `PATCH/DELETE /api/admin/users/:id` · `POST /api/admin/users/:id/invite|unlock|reset-2fa|leave` · `GET/POST /api/admin/classes` · `PATCH/DELETE /api/admin/classes/:id` · `GET/PUT /api/admin/settings` · `GET /api/admin/audit` · `GET /api/admin/concerns` · `PATCH /api/admin/concerns/:id` · `GET /api/admin/email-log` · `POST /api/admin/import/preview|apply` · `GET/PUT /api/admin/roster` · `GET /api/admin/data` · `POST /api/admin/year-end/run` · `GET /api/admin/packs/:id/download` · `GET /api/admin/export/:pupilId` · `POST /api/admin/backup`

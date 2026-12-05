@@ -40,13 +40,34 @@ After that, **Admin → Updates** shows the installed version, any newer release
 
 **How it stays safe:**
 - The website itself never runs as root and cannot change its own code. It only writes the chosen release name (for example `v0.6.0`) to `DATA_DIR/update-request`.
-- A small systemd unit running as root (`nestbox-update.path` → `nestbox-update.service` → `deploy/web-update.sh`) notices the request. It accepts only a release tag newer than the installed version that exists in the project's repository.
+- A small systemd unit running as root (`nestbox-update.path` → `nestbox-update.service` → `deploy/web-update.sh`) notices the request. It accepts only a release tag newer than the installed version that exists in the project's repository **and is signed by a key in `/etc/dyson-nestbox/allowed_signers`** (1.16.1 – see *Signed releases* below; without that file, updates from the admin page are refused).
+- Progress and the log are written to `/var/lib/dyson-nestbox-update/`, which only root can change (1.16.1), so the website's account cannot use them to reach root-owned files.
 - It then runs `deploy/update.sh` as usual: backup, install, restart, health check, and automatic rollback if the new version does not start.
 - Progress and the log appear on the Updates page. Only admins with two-step sign-in can start an update; with `MULTI_SCHOOL=true`, only the platform owner can.
 
 Settings:
 - `UPDATE_REPO` (default: `homepage` in package.json) is the project checked for releases.
 - `WEB_UPDATES=true` is set by the script. To turn the feature off, run `systemctl disable --now nestbox-update.path` and set `WEB_UPDATES=false`.
+
+## Signed releases (1.16.1)
+
+Every server release tag (`v1.16.1` and later) is signed with the project's SSH signing key, and a published release tag is never changed. Your server can check this before installing anything, so even someone who took over the project's Codeberg account could not push code onto your server.
+
+**Once, on the server (as root):**
+
+1. Compare the key in the project's [`deploy/allowed_signers`](../../deploy/allowed_signers) with the fingerprint published in `SECURITY.md` and on the project's Codeberg profile (two places, so a single compromised page is noticed).
+2. Install it where only root can change it:
+
+   ```sh
+   mkdir -p /etc/dyson-nestbox
+   cp /opt/dyson-nestbox/deploy/allowed_signers /etc/dyson-nestbox/allowed_signers
+   chmod 644 /etc/dyson-nestbox/allowed_signers
+   ssh-keygen -lf /etc/dyson-nestbox/allowed_signers   # shows the fingerprint to compare
+   ```
+
+From then on, `deploy/update.sh` checks the signature of the release it installs and stops if it is missing or wrong (`git verify-tag` with that file). Updates from the admin page **require** this file. **Admin → Health → Updates** shows whether releases are checked. If the project ever changes its key, it announces the new key in a release signed with the old one; replace the file by hand.
+
+If a release tag is moved on the code host after it was published, `update.sh` stops with *a release tag was changed*. That should never happen; tell the project. (If you moved a tag yourself on your own fork, run `git fetch --force origin 'refs/tags/v*:refs/tags/v*'` once.)
 
 ## Docker
 

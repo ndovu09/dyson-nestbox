@@ -2,6 +2,36 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.16.2] – 2026-12-05
+
+### Added
+- **Admin → Features:** the school's admin can switch off any part of Dyson Nestbox the school does not use – news and class story, messages, calendar events, parent meetings, video calls, learning from home, family hearts and comments, browser notifications, the Friday summary, quizzes, spelling, times tables, reading aloud, vocabulary, videos, practice apps (all, or one by one), the class wall, group work, the task library, the printable journal, the classroom toolkit and capture from the phone apps. A switched-off feature disappears from menus and pages, and the server refuses it (`403 feature_off`). Nothing is deleted; switching it back on restores everything. Translated into all six languages.
+
+### Changed
+- The **Google Play** button is shown again by default, so testers can find the app (`ANDROID_APP_PLAY_URL=` with nothing after it hides it).
+
+### Fixed
+- Headings of boxes such as the consent choices (“🥚 Using Dyson Nestbox for school work”) no longer run through the box's border on phones: long headings now wrap inside the box.
+
+## [1.16.1] – 2026-12-05
+
+Fixes from the weekly review of 5 December 2026.
+
+### Security
+- **Signed releases.** Server release tags are signed with the project's SSH key (`deploy/allowed_signers`, fingerprint in `SECURITY.md`). `deploy/update.sh` checks the signature with `git verify-tag` when `/etc/dyson-nestbox/allowed_signers` exists; **updates from the admin page now require it**. Published release tags are never moved: servers fetch only `v*` tags without `--force` and stop if one changed. **Admin → Health → Updates** shows whether releases are checked.
+- **The updater no longer writes as root into the app's data folder.** Status and log go to `/var/lib/dyson-nestbox-update` (root-owned); the request file is only read if it is an ordinary file (not a link).
+- **Client address:** with `TRUST_PROXY=true` the address is taken from the right of `X-Forwarded-For` (`TRUSTED_PROXY_HOPS`, default 1), so a client cannot choose its own address to get round sign-in limits or the school-network class codes. The nginx example now sets `X-Forwarded-For $remote_addr`.
+- **Picture passwords:** when a pupil reaches the daily limit of wrong tries, the class's staff are told; when three pupils of one class do in a day, they are asked to renew the class QR code (someone may be guessing with a photo of it).
+- **Video calls:** relay-only by default when a TURN server is set (`MEETING_RELAY_ONLY=all|families|off`), so nobody in a call sees another person's IP address. `setup-turn.sh` now also refuses IPv6 local addresses and TCP relays, and running it again keeps the secret.
+
+### Legal and accuracy
+- **⚖️ Legal notice** page (`#/legal`, French LCEN art. 1-1) from new settings `LEGAL_HOST_*` and `LEGAL_PUBLISHER_*` (anonymous publication supported), linked in the footer and on the sign-in page.
+- Contact details filled in: `SECURITY.md`, terms of use, delete-your-data page, Android app privacy policy and `publiccode.yml` (j.dyson@orange.fr).
+- Privacy notice (EN, FR, DE, LB), record of processing and DPIA: transfers outside the EU (push services, optional Google/Microsoft staff sign-in) under the EU–US Data Privacy Framework; DPIA risk 21 (IP addresses in video calls).
+- The **Google Play** button is off by default until the listing is public (`ANDROID_APP_PLAY_URL`).
+- iSAMS: the guide warns that iSAMS is reported to require client secrets for Batch API requests from 2 November 2026; the code comment no longer claims REST API support.
+- README: cookies described exactly (the demo uses a second one); `publiccode.yml` release date.
+
 ## [1.16.0] – 2026-12-05
 
 ### Added – meetings that run themselves

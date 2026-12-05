@@ -1,4 +1,5 @@
-// Roster sources: CSV files, iSAMS (Batch API or REST API) and OneRoster 1.1.
+// Roster sources: CSV files, iSAMS (Batch API only – the REST API is not built yet, see docs/admin/isams.md)
+// and OneRoster 1.1.
 // Each source is turned into the same small model, keeping only the fields
 // Dyson Nestbox needs. Everything else the source sends is dropped here.
 // SPDX-License-Identifier: EUPL-1.2

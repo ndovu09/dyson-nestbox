@@ -3,8 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
-  upload, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan,
-} from '../core.js';
+  upload, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn } from '../core.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
 import { refreshOutbox, outboxBeforeSignOut } from '../outbox.js';
@@ -166,6 +165,7 @@ export function reflectButtons(current, onPick) {
 // child and the rest of the family see them. Nobody outside the family sees them.
 function familyCorner(p, { parent, staff, onChange, wall }) {
   if (p.status !== 'approved' || p.staffOnly) return null;
+  if (parent && !featureOn('family_comments')) parent = false; // 1.16.2: switched off by the school
   const comments = p.comments || [];
   const pupilWall = wall && state.me?.user?.role === 'pupil' && p.pupil?.id !== state.me.user.id; // 1.9.0: classmates comment
   if (!parent && !pupilWall && !p.hearts && !comments.length) return null;
@@ -765,7 +765,7 @@ function storyPart(a) {
   if (a.hidden) out.push(h('p', { class: 'notice' }, '🛡️ ', staff ? t('The photos are hidden from families: a family has changed its choices for {names}. Delete this story or post it again without them.', { names: (a.blockedNames || []).join(', ') }) : t('The photos are not shown at the moment.')));
   if (a.files?.length) out.push(h('div', { class: 'story-media' + (a.hidden ? ' faded' : '') }, a.files.map((f) => mediaEl({ ...f, kind: f.mime.startsWith('video/') ? 'video' : 'photo' }))));
   if (staff) out.push(h('p', { class: 'small muted' }, '👀 ', a.noChildren ? t('No children can be seen.') : t('Children who can be seen: {names}', { names: (a.shownNames || []).join(', ') || '–' })));
-  if (a.canHeart) {
+  if (a.canHeart && featureOn('family_comments')) {
     const heart = h('button', { class: 'heart-btn' + (a.hearted ? ' on' : ''), type: 'button', 'aria-pressed': String(!!a.hearted), 'aria-label': t('Heart') }, a.hearted ? '❤️' : '🤍', ' ', String(a.hearts));
     heart.addEventListener('click', busy(heart, async () => {
       const r = await post(`/api/announcements/${a.id}/heart`, { on: !a.hearted });
@@ -863,7 +863,7 @@ export async function settings(main) {
   }, { pupil: me.role === 'pupil' });
   main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
     h('div', { class: 'card stack' }, h('h2', null, t('Accessibility: reading and seeing')), h('p', { class: 'small muted' }, t('Dyslexia font, easier spacing, larger text, higher contrast and less movement. Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
-    notificationsCard() || webPushCard() || '', androidCard() || '');
+    notificationsCard() || (featureOn('web_push') ? webPushCard() : null) || '', androidCard() || '');
   if (me.role !== 'pupil' && state.me.feedbackEmail) {
     // 1.10.0: ideas and feedback go to the people who develop Dyson Nestbox (FEEDBACK_EMAIL).
     main.append(h('div', { class: 'card stack' }, h('h2', null, '💡 ', t('Ideas and feedback')),

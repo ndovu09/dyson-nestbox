@@ -7,6 +7,7 @@
 // The VAPID signing key is derived from SECRET_KEY, so nothing extra is stored. Changing SECRET_KEY changes the
 // key, and browsers then need to turn notifications on again.
 // SPDX-License-Identifier: EUPL-1.2
+import { featureOn } from './features.js';
 import crypto from 'node:crypto';
 import { subKey } from './security.js';
 import { inQuietHours } from './notify.js';
@@ -77,6 +78,7 @@ export async function pushPending(app, date = new Date()) {
   for (const s of subs) {
     if (s.last_push && date - new Date(s.last_push) < MIN_GAP_MS) continue;
     const school = db.get('SELECT * FROM schools WHERE id = ?', s.school_id);
+    if (school && !featureOn(school, 'web_push')) continue; // 1.16.2: switched off by the school's admin
     if (s.role !== 'parent' && school && inQuietHours(school, date)) continue; // staff: after quiet hours
     const since = s.last_push || s.created_at;
     const count = db.get('SELECT COUNT(*) AS n FROM outbox WHERE user_id = ? AND created_at > ?', s.user_id, since).n;

@@ -3,6 +3,8 @@
 Dyson Nestbox can fill itself from **iSAMS**: pupils, their forms or teaching sets, staff and parent emails. The connection is **read-only and one-way** — Dyson Nestbox never writes anything back to iSAMS — and it only keeps the few fields it needs.
 
 > Status: built against the iSAMS Batch API’s documented JSON format and tested with sample data. Please test with a copy of your school’s data first, and tell us how it goes.
+>
+> **Important (December 2026):** other iSAMS partners report that, from **2 November 2026**, iSAMS only accepts Batch API requests that also send the key's **client secret**, and that the Batch API is being withdrawn in favour of the **REST API** (OAuth2). Dyson Nestbox 1.16.x still sends the Batch key alone, so the connection may fail with an authentication error. This has not yet been confirmed with iSAMS. Until a REST connector is released, use the **CSV export** from iSAMS (see [importing people](import.md)) if the connection fails.
 
 ## What is read, and what is kept
 

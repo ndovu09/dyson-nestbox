@@ -1,6 +1,6 @@
 # Dyson Nestbox – terms of use
 
-*For the Dyson Nestbox app (Android, `fr.dysonnestbox.app`) and website, by James Dyson · Contact: [your-public-contact-email] · 2 December 2026*
+*For the Dyson Nestbox app (Android, `fr.dysonnestbox.app`) and website, by James Dyson · Contact: j.dyson@orange.fr · 2 December 2026*
 
 [Français](#francais) · [Deutsch](#deutsch) · [Lëtzebuergesch](#letzebuergesch)
 

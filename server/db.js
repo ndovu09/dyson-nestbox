@@ -827,6 +827,7 @@ const ADDED_COLUMNS = [
   ['meeting_slots', 'booked_mode', 'TEXT'],
   ['meeting_slots', 'lang', 'TEXT'],
   ['meeting_slots', 'note', 'TEXT'],
+  ['schools', 'features_off', "TEXT NOT NULL DEFAULT '[]'"], // 1.16.2: features the admin switched off (JSON list)
   ['meeting_slots', 'call_guests', "TEXT NOT NULL DEFAULT ''"], // 1.16.0: colleagues invited to a video call (",3,7,")
   ['schools', 'theme', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: school colours (JSON)
   ['schools', 'logo', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: logo version stamp

@@ -16,7 +16,7 @@ Aufgaben, Portfolioen, Quizzer, sécher Videoen a Kommunikatioun mat den Elteren
 Dyson Nestbox ass eng gratis Alternativ zu kommerziellen Klassen-Portfolio-Apps, gemaach fir Grondschoulen zu Lëtzebuerg an am Rescht vun der EU. Eng Schoul kann et op hirem eegene Server, engem Raspberry Pi oder engem klenge VPS an der EU lafe loossen. D’Donnéeë vun de Kanner bleiwen an der Schoul.
 
 - **Keng extern Bibliothéiken.** Just Node.js 22 a JavaScript am Browser: näischt mat `npm install` ze installéieren, keng Liwwerketten ze kontrolléieren.
-- **Keen Tracking.** Keng Reklammen, keng Statistiken, keng Schrëften, Scripten oder CDNe vun Drëtten. Een eenzege Cookie, fir ugemellt ze bleiwen.
+- **Keen Tracking.** Keng Reklammen, keng Statistiken, keng Schrëften, Scripten oder CDNe vun Drëtten. Just de Cookie, fir ugemellt ze bleiwen (an een fir d’Demo, wann Dir se ausprobéiert).
 - **Sou wéineg Donnéeë wéi méiglech.** Keen Gebuertsdatum, keng Adress, keng Telefonsnummer, keen Geschlecht, keng Nationalitéit, keng Profilfotoen. All Element huet en Datum, wou et geläscht gëtt.
 - **Sechs Sproochen.** English, Français, Deutsch a Lëtzebuergesch iwwerall – Aufgaben, Übungsappen, Léierplang a Guiden. Português an Italiano och fir d’Interface, d’E-Mailen, d’Guide fir d’Elteren, de Bréif un d’Elteren an den Hatch-Pak.
 - **Lizenz:** [EUPL-1.2](LICENSE), d’Open-Source-Lizenz vun der Europäescher Unioun.

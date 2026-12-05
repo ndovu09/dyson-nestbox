@@ -18,7 +18,9 @@ if [ "$(id -u)" != "0" ]; then echo "Please run as root."; exit 1; fi
 apt-get update -qq
 apt-get install -y -qq coturn openssl >/dev/null
 
-SECRET=$(openssl rand -hex 32)
+# 1.16.1: running it again keeps the secret, so nothing changes in /etc/dyson-nestbox.env.
+OLD_SECRET=$(sed -n 's/^static-auth-secret=//p' /etc/turnserver.conf 2>/dev/null | head -n 1)
+SECRET=${OLD_SECRET:-$(openssl rand -hex 32)}
 cat > /etc/turnserver.conf <<EOF
 # Dyson Nestbox video meetings – written by deploy/setup-turn.sh
 listening-port=3478
@@ -33,6 +35,8 @@ max-port=49200
 total-quota=60
 stale-nonce=600
 no-multicast-peers
+# Only UDP relays (what video calls use); a TCP relay could reach other services on this server
+no-tcp-relay
 no-cli
 no-tlsv1
 no-tlsv1_1
@@ -45,6 +49,11 @@ denied-peer-ip=169.254.0.0-169.254.255.255
 denied-peer-ip=172.16.0.0-172.31.255.255
 denied-peer-ip=192.168.0.0-192.168.255.255
 denied-peer-ip=::1
+denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=::ffff:0.0.0.0-::ffff:255.255.255.255
+# The server's own public address is NOT denied: when both people use the relay (MEETING_RELAY_ONLY), the
+# call goes from one relay address on this server to another. ufw keeps the server's other ports closed.
 log-file=syslog
 simple-log
 EOF
@@ -61,7 +70,11 @@ if command -v ufw >/dev/null 2>&1; then
 fi
 
 echo
-echo "coturn is running. Add these lines to /etc/dyson-nestbox.env (keep the secret private):"
+if [ -n "$OLD_SECRET" ]; then
+  echo "coturn is running with the new settings. The secret has not changed: nothing to change in /etc/dyson-nestbox.env."
+  exit 0
+fi
+echo "coturn is running. Add these lines to /etc/dyson-nestbox.env (keep the secret private – never paste it into a chat or a ticket):"
 echo
 echo "MEETING_STUN=stun:$NAME:3478"
 echo "MEETING_TURN=turn:$NAME:3478?transport=udp,turn:$NAME:3478?transport=tcp"

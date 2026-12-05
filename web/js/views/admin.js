@@ -12,7 +12,7 @@ const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: 
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
-  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ['letter', t('Letter to parents')], ['updates', t('Updates')], ['health', t('Health')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
+  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['features', t('Features')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ['letter', t('Letter to parents')], ['updates', t('Updates')], ['health', t('Health')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
 }
 export function needs2fa(main, e) {
@@ -674,4 +674,61 @@ export async function platform(main) {
       const close = modal(t('Delete {name}?', { name: s.name }), [h('p', null, t('Everything for this school is deleted now, including files. Type the school name to confirm.')), inp, b]);
       b.addEventListener('click', busy(b, async () => { await api('DELETE', `/api/platform/schools/${s.id}`, { confirmName: inp.value }); close(); go('/platform?t=' + Date.now()); }));
     } }, '🗑')))));
+}
+
+// ---- Features (1.16.2): switch whole parts of Dyson Nestbox on and off for this school ------------------
+const FEATURE_TEXT = () => ({
+  news: ['📰 ' + t('News and class story'), t('Announcements and the class story for families.')],
+  messages: ['💬 ' + t('Messages'), t('Families and staff write to each other.')],
+  calendar: ['📅 ' + t('Calendar events'), t('School and class events, replies and helpers’ sign-ups.')],
+  meetings: ['🤝 ' + t('Parent meetings and parents’ evenings'), t('Families book times with teachers.')],
+  video: ['📹 ' + t('Video calls for meetings'), t('Needs a STUN/TURN server on this installation as well.')],
+  family_posts: ['🏠 ' + t('Learning from home'), t('Families add work their child did at home (teachers approve it first).')],
+  family_comments: ['❤️ ' + t('Hearts and comments from families'), t('On their own child’s work and on the class story. Teachers approve comments first.')],
+  web_push: ['🔔 ' + t('Notifications in the browser'), t('Empty pushes; the device then asks this server what is new.')],
+  weekly_summary: ['📬 ' + t('Friday summary email'), t('A short weekly summary for families who chose it.')],
+  quizzes: ['❓ ' + t('Quizzes'), ''],
+  spelling: ['🐝 ' + t('Weekly spelling'), ''],
+  times: ['✖️ ' + t('Times tables'), ''],
+  reading: ['📖 ' + t('Reading aloud'), t('Pupils record themselves reading; teachers listen and mark.')],
+  vocab: ['🗣️ ' + t('Vocabulary'), ''],
+  videos: ['🎬 ' + t('Videos'), t('Teacher-chosen videos for pupils.')],
+  practice: ['🎮 ' + t('Practice apps'), t('All practice apps. Single apps can be switched off below.')],
+  class_wall: ['🧱 ' + t('Class wall'), t('Work the teacher puts up for the whole class.')],
+  group_work: ['👥 ' + t('Working together on one tablet'), ''],
+  library: ['📚 ' + t('Shared task library'), ''],
+  journal: ['📖 ' + t('Printable journal'), ''],
+  toolkit: ['🧰 ' + t('Classroom toolkit'), t('Timer, noise meter, name picker, groups, maths and data tools.')],
+  capture: ['📷 ' + t('Photos and recordings from the phone apps'), t('“Capture now, add later” in the Android and iPhone apps.')],
+});
+export async function featuresPage(main) {
+  main.append(h('h1', null, t('School admin')), adminNav('features'));
+  let d;
+  try { d = await get('/api/admin/settings'); } catch (e) { return needs2fa(main, e); }
+  const off = new Set(d.features.off);
+  const text = FEATURE_TEXT();
+  const boxes = new Map();
+  const row = (key, label, note) => {
+    const cb = h('input', { type: 'checkbox', checked: !off.has(key) ? true : null });
+    boxes.set(key, cb);
+    return h('label', { class: 'check feature-row' }, cb, ' ', h('span', null, h('strong', null, label), note ? h('span', { class: 'small muted block' }, note) : null));
+  };
+  const group = (title, keys) => h('div', { class: 'card stack small-gap' }, h('h2', null, title), keys.map((k) => row(k, ...(text[k] || [k, '']))));
+  const byGroup = (g) => d.features.list.filter((f) => f.group === g).map((f) => f.key);
+  const save = h('button', { class: 'btn primary big', type: 'button' }, t('Save'));
+  save.addEventListener('click', busy(save, async () => {
+    const featuresOff = [...boxes].filter(([, cb]) => !cb.checked).map(([k]) => k);
+    await api('PUT', '/api/admin/settings', { featuresOff });
+    await refreshMe().catch(() => {});
+    toast(t('Saved.'));
+    render();
+  }));
+  main.append(
+    h('p', { class: 'muted' }, t('Untick what your school does not use. It disappears from menus and pages for everyone, and the server refuses it. Nothing is deleted: tick it again and everything is back.')),
+    group(t('Families and communication'), byGroup('families')),
+    group(t('Learning'), byGroup('learning')),
+    d.features.apps.length ? h('div', { class: 'card stack small-gap' }, h('h2', null, t('Practice apps')), d.features.apps.map((a) => row(a.key, `${a.icon || '🎮'} ${typeof a.name === 'object' ? a.name[state.lang] || a.name.en : a.name}`, ''))) : null,
+    group(t('Tools for staff'), byGroup('staff')),
+    h('p', { class: 'small muted' }, t('Other switches are in School settings (approval, parents’ choices, sign-in) and Curriculum (frameworks).')),
+    save);
 }

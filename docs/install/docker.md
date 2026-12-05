@@ -87,7 +87,7 @@ server {
     location / {
         proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;   # never pass on what the client sent
         proxy_set_header X-Forwarded-Proto https;
         proxy_read_timeout 900s;
     }

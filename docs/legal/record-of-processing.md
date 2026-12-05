@@ -55,7 +55,7 @@ No special categories of data are collected by design. Pupil work or messages ma
 
 ## 5. Transfers outside the EU/EEA
 
-[None.] / [Describe, with safeguards — e.g. Google/Microsoft sign-in metadata, EU–US Data Privacy Framework / SCCs.]
+Push services of Apple, Google, Mozilla or Microsoft (only for people who turn notifications on: an empty signal and the device's push address) and [if enabled] Google/Microsoft staff sign-in (sign-in metadata of staff only): EU–US Data Privacy Framework, adequacy decision of 10 July 2023 (GDPR art. 45). [Add any other transfer, with its safeguards.]
 
 ## 6. Retention
 

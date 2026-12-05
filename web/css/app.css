@@ -650,7 +650,11 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 
 /* Parents' choices (1.2.0) */
 .consent-card { border: 2px solid var(--line); }
-.consent-card legend { font-weight: 700; font-size: 1.1rem; padding: 0 6px; }
+/* 1.16.2: the heading sits inside the box (a long heading used to break through the border on phones) */
+fieldset { min-width: 0; }
+fieldset > legend { float: left; width: 100%; padding: 0; margin: 0 0 8px; line-height: 1.3; overflow-wrap: anywhere; }
+fieldset > legend + * { clear: both; }
+.consent-card legend { font-weight: 700; font-size: 1.1rem; }
 .consent-card.muted { opacity: .7; }
 .consent-choice { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--paper); }
 .consent-choice.on { border-color: var(--wood); background: var(--cream-2); font-weight: 700; }
@@ -949,3 +953,8 @@ h2.h3 { font-size: 1rem; font-weight: 650; }
 /* 1.15.0: captured on this phone; meeting notes */
 .captured-img { max-width: 100%; max-height: 320px; border-radius: 12px; object-fit: contain; background: var(--cream); }
 .meet-notes textarea { width: 100%; }
+
+/* 1.16.2: admin features page */
+.feature-row { align-items: flex-start; padding: 4px 0; }
+.feature-row input { margin-top: 4px; flex: none; }
+.block { display: block; }
