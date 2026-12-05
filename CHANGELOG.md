@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.16.3] – 2026-12-05
+
+### Fixed
+- The release signing key (`deploy/allowed_signers`) is now part of the release, so servers can check signed releases.
+
 ## [1.16.2] – 2026-12-05
 
 ### Added
