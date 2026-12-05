@@ -61,16 +61,27 @@ When `main` has something worth releasing:
    Signing set-up, once per laptop (an SSH key used only for signing, kept with the Android keystore and backed up offline):
 
    ```bash
+   mkdir -p ~/Documents/keys && chmod 700 ~/Documents/keys
    ssh-keygen -t ed25519 -f ~/Documents/keys/nestbox-release -C "Dyson Nestbox releases"
    git config gpg.format ssh
    git config user.signingkey ~/Documents/keys/nestbox-release.pub
    git config tag.gpgSign true
+   git config gpg.ssh.allowedSignersFile "$PWD/deploy/allowed_signers"   # so git verify-tag works on the laptop
    echo "$(git config user.email) namespaces=\"git\" $(cat ~/Documents/keys/nestbox-release.pub)" > deploy/allowed_signers
    ssh-keygen -lf ~/Documents/keys/nestbox-release.pub    # put this fingerprint in SECURITY.md and on your Codeberg profile
    sed -i "s|^FINGERPRINT-NOT-YET-SET.*|$(ssh-keygen -lf ~/Documents/keys/nestbox-release.pub)|" SECURITY.md
+   git add -f deploy/allowed_signers SECURITY.md
    ```
 
-   Commit `deploy/allowed_signers`. Add the same public key on Codeberg (Settings → SSH / GPG keys, *verify* it) so tags show as verified. Protect the Codeberg and GitHub accounts with two-factor sign-in.
+   Check that `deploy/allowed_signers` really is in the commit (`git ls-tree HEAD deploy/allowed_signers` prints a line) – servers copy it from there. Before signing, run `ssh-add ~/Documents/keys/nestbox-release` once per session: git then signs through the SSH agent, and you type the passphrase only once.
+
+   Add the same public key on Codeberg (Settings → SSH / GPG keys → Add key: the contents of the `.pub` file, not the fingerprint) and press *Verify*. The token is valid for about a minute, and the command must be signed in a file so the passphrase prompt works – use the word after `-n` that Codeberg shows (`codeberg.org` in December 2026):
+
+   ```bash
+   read -r -p "Token: " T; printf '%s' "$T" > /tmp/cb; ssh-keygen -Y sign -n codeberg.org -f ~/Documents/keys/nestbox-release /tmp/cb && cat /tmp/cb.sig; rm -f /tmp/cb /tmp/cb.sig
+   ```
+
+   Protect the Codeberg and GitHub accounts with two-factor sign-in.
 
 5. On Codeberg: **Releases → New release**, choose the tag, paste the changelog section. For security fixes, say so clearly at the top.
 

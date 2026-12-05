@@ -30,6 +30,12 @@ You look after your school’s Dyson Nestbox: people, classes, settings and the 
 | Screen-break reminder for pupils | Minutes of use after which pupils are invited to take a short break (0 = off). See below. |
 | Google Workspace domain / Microsoft Entra tenant ID | Turns on staff sign-in with those accounts (the server operator must add app keys too — see [staff sign-in](../admin/staff-sign-in.md)). |
 
+### School name and web address
+
+Admins can change the **School name** and **Run by** at any time in **Admin → School settings**. The new name shows straight away on the sign-in page, in emails, letters and Hatch packs.
+
+Each school also has a short **web address** (for example `chicken-school`). It is made from the name when the school is first set up, and it is used to pick the school at sign-in when one server hosts several schools, and in **Sign in with Google / Microsoft** links. Admins **cannot** change it, because links that use the old address would stop working. Renaming the school does not change it. Nobody sees it except in those links, so an old address is harmless. If you want it changed, ask the person who runs the server: they use `school-address` (see [command-line tools](../install/systemd.md#command-line-tools)).
+
 ### Logo and colours
 
 At the top of **School settings**, under **Logo and colours**:

@@ -23,6 +23,10 @@ const help = `Dyson Nestbox command-line tools
   sweep                      Run the deletion clean-up now
   reset-admin-2fa EMAIL      Turn off two-factor sign-in for an admin who lost their phone
   stats                      Show counts of schools, people and files
+  schools                    List the schools on this server: number, name, web address, run by
+  school-address ADDRESS [N] Change a school's web address (only the server operator can; admins
+                             change the name in Admin → School settings). N = the school's number
+                             from "schools"; not needed when the server has only one school
 `;
 
 if (cmd === 'restore') {
@@ -67,6 +71,26 @@ switch (cmd) {
     });
     break;
   }
+  case 'schools': {
+    for (const s of app.db.all('SELECT id, name, slug, operator FROM schools ORDER BY id')) console.log(`${s.id}  ${s.name}  (address: ${s.slug}, run by: ${s.operator})`);
+    break;
+  }
+  case 'school-address': {
+    // 1.16.3: the web address (slug) picks the school at sign-in and in Google/Microsoft sign-in links.
+    // Admins cannot change it, because old links would stop working; the server operator can.
+    const slug = String(args[0] || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    if (!slug) { console.error('Give the new address, e.g. school-address chicken-school'); process.exitCode = 1; break; }
+    const schools = app.db.all('SELECT id, name, slug FROM schools ORDER BY id');
+    const id = args[1] ? Number(args[1]) : (schools.length === 1 ? schools[0].id : 0);
+    const school = schools.find((s) => s.id === id);
+    if (!school) { console.error(schools.length > 1 ? 'This server has several schools: add the number from "schools".' : 'No such school.'); process.exitCode = 1; break; }
+    if (schools.some((s) => s.slug === slug && s.id !== id)) { console.error('Another school already uses', slug); process.exitCode = 1; break; }
+    app.db.run('UPDATE schools SET slug = ? WHERE id = ?', slug, id);
+    app.db.run('INSERT INTO audit(school_id, action, target) VALUES (?,?,?)', id, 'cli_school_address', `${school.slug} → ${slug}`);
+    console.log(`${school.name}: web address changed from "${school.slug}" to "${slug}".`);
+    console.log('Google or Microsoft sign-in buttons on other websites that use the old address must be updated.');
+    break;
+  }
   default: console.log(help);
 }
-process.exit(0);
+process.exit(process.exitCode || 0);

@@ -2,6 +2,15 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.16.4] – 2026-12-05
+
+### Fixed
+- Web addresses made from school names with accents are now clean (`École Pöhl` → `ecole-pohl`, was `e-cole-po-hl`). Existing addresses are not changed.
+- Command-line tools stop with an error code when a command fails.
+
+### Added
+- `nestbox-cli.sh schools` and `nestbox-cli.sh school-address ADDRESS [N]`: the server operator can change a school's web address (admins can rename the school but not its address). Documented in the admin guide and the install guides.
+
 ## [1.16.3] – 2026-12-05
 
 ### Fixed

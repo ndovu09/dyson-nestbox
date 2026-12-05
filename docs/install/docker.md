@@ -67,6 +67,8 @@ docker compose exec nestbox node server/cli.js stats   # counts of users, classe
 docker compose exec nestbox node server/cli.js backup  # backup now
 docker compose exec nestbox node server/cli.js setup-code       # new setup code (before setup only)
 docker compose exec nestbox node server/cli.js reset-admin-2fa you@school.lu
+docker compose exec nestbox node server/cli.js schools          # number, name, web address
+docker compose exec nestbox node server/cli.js school-address chicken-school   # change the web address (admins can't)
 ```
 
 ## Inside the school network only

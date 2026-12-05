@@ -465,7 +465,7 @@ export function register(r, app) {
     if (!ctx.user.totp_enabled) fail(403, 'two_factor_required');
     const b = await readJson(ctx.req);
     if (!b.name || !emailOk(b.adminEmail) || !b.adminFirstName) fail(400, 'missing_fields');
-    const slug = (b.slug || b.name).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    const slug = (b.slug || b.name).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
     if (ctx.db.get('SELECT 1 AS x FROM schools WHERE slug = ?', slug)) fail(409, 'slug_in_use');
     const lang = LANGS.includes(b.lang) ? b.lang : 'en';
     const sid = ctx.db.insert('INSERT INTO schools(name, slug, default_lang, operator) VALUES (?,?,?,?)', String(b.name).slice(0, 120), slug, lang, String(b.operator || b.name).slice(0, 120));

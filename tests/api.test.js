@@ -2446,3 +2446,18 @@ test('1.16.2: the admin switches features off and on – menus, the server and p
   assert.ok((await teacher.get('/api/practice/apps')).data.apps.some((a) => a.id === 'type'));
   assert.ok(app.db.get("SELECT 1 FROM audit WHERE action = 'features_changed'"));
 });
+
+test('1.16.3: web addresses without broken accents; only the server operator changes them', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const school = app.db.get("SELECT id, slug FROM schools WHERE name = 'École Test'");
+  assert.equal(school.slug, 'ecole-test', 'accents are dropped, not turned into dashes');
+  const cli = (...a) => execFileSync(process.execPath, ['--no-warnings', path.join(import.meta.dirname, '../server/cli.js'), ...a], { env: { ...process.env, DATA_DIR: dataDir }, encoding: 'utf8' });
+  assert.match(cli('schools'), /École Test {2}\(address: ecole-test/);
+  assert.match(cli('school-address', 'École Pöhl', String(school.id)), /changed from "ecole-test" to "ecole-pohl"/);
+  assert.equal(app.db.get('SELECT slug FROM schools WHERE id = ?', school.id).slug, 'ecole-pohl');
+  // Admins can rename the school but the address stays
+  await admin.put('/api/admin/settings', { name: 'École Test renamed', slug: 'hacked' });
+  assert.equal(app.db.get('SELECT slug FROM schools WHERE id = ?', school.id).slug, 'ecole-pohl');
+  await admin.put('/api/admin/settings', { name: 'École Test' });
+  cli('school-address', 'ecole-test', String(school.id));
+});

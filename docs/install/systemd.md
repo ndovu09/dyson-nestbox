@@ -81,6 +81,18 @@ Port 8080 should not be open to the network.
 /opt/dyson-nestbox/deploy/nestbox-cli.sh stats
 ```
 
-`nestbox-cli.sh` (1.9.0) reads `/etc/dyson-nestbox.env` safely and runs as the `nestbox` user. Commands: `stats`, `backup`, `restore-test`, `restore [file]` (stop the service first), `encrypt-files`, `decrypt-backup <in> <out>`, `sweep`, `setup-code`, `reset-admin-2fa <email>`.
+`nestbox-cli.sh` (1.9.0) reads `/etc/dyson-nestbox.env` safely and runs as the `nestbox` user. Commands: `stats`, `backup`, `restore-test`, `restore [file]` (stop the service first), `encrypt-files`, `decrypt-backup <in> <out>`, `sweep`, `setup-code`, `reset-admin-2fa <email>`, `schools`, `school-address <address> [number]`.
+
+### Changing a school's web address (1.16.3)
+
+A school's web address (its *slug*, e.g. `chicken-school`) picks the school at sign-in on a server with several schools and appears in Google/Microsoft sign-in links. It is made from the school's name at setup. School admins can rename the school in **Admin → School settings**, but they cannot change the web address – only the server operator can:
+
+```bash
+/opt/dyson-nestbox/deploy/nestbox-cli.sh schools                         # number, name, address, run by
+/opt/dyson-nestbox/deploy/nestbox-cli.sh school-address chicken-school   # one school on the server
+/opt/dyson-nestbox/deploy/nestbox-cli.sh school-address new-name 2       # several schools: add the number
+```
+
+Letters, spaces and accents are tidied up (`École Pöhl` → `ecole-pohl`); an address already used by another school is refused. The change is written to the school's activity log. There is no need to stop the service. If the school uses Google or Microsoft sign-in buttons on other websites (an intranet, say), update those links.
 
 Next: [backups](backups.md), [updating](updating.md), [hardening](../security/hardening.md).

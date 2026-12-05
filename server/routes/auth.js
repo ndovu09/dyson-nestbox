@@ -157,7 +157,7 @@ export function register(r, app) {
         user = app.db.get('SELECT * FROM users WHERE id = ?', id);
       } else {
         if (!b.schoolName) fail(400, 'missing_fields');
-        const slug = String(b.schoolName).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'school';
+        const slug = String(b.schoolName).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'school';
         const sid = app.db.insert('INSERT INTO schools(name, slug, default_lang, operator) VALUES (?,?,?,?)', b.schoolName, slug, lang, b.operator || b.schoolName);
         const id = app.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, password_hash, lang) VALUES (?,'admin',?,?,?,?,?)",
           sid, b.firstName, b.lastName || '', email, hashSecret(b.password), lang);
