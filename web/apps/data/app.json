@@ -1,0 +1,26 @@
+{
+  "name": { "en": "Dyson-Mills Data", "fr": "Dyson-Mills Data", "de": "Dyson-Mills Data", "lb": "Dyson-Mills Data", "pt": "Dyson-Mills Data", "it": "Dyson-Mills Data" },
+  "description": {
+    "en": "Bar, line and pie charts, tally charts, pictograms and branching databases – and add a picture of your work to your nest.",
+    "fr": "Diagrammes en barres, en ligne et circulaires, tableaux de comptage, pictogrammes et arbres de tri – et ajoute une image de ton travail à ton nid.",
+    "de": "Säulen-, Linien- und Kreisdiagramme, Strichlisten, Piktogramme und Entscheidungsbäume – und lege ein Bild deiner Arbeit in dein Nest.",
+    "lb": "Säulen-, Linnen- a Kreesdiagrammer, Stréchlëschten, Piktogrammer an Entscheedungsbeem – a lee e Bild vun denger Aarbecht an däi Nascht.",
+    "pt": "Gráficos de barras, de linhas e circulares, tabelas de contagem, pictogramas e árvores de decisão – e põe uma imagem do teu trabalho no teu ninho.",
+    "it": "Grafici a barre, a linee e a torta, tabelle di frequenza, pittogrammi e alberi di classificazione – e metti un'immagine del tuo lavoro nel tuo nido."
+  },
+  "icon": "📊",
+  "iconImage": "icon-192.png",
+  "entry": "index.html",
+  "storageKeys": ["dysonMillsDataV2", "dmDataLang"],
+  "maxStateKb": 512,
+  "markbook": ["questions", "depth", "saved"],
+  "summaryLabels": {
+    "questions": { "en": "Branching database: questions", "fr": "Arbre de tri : questions", "de": "Entscheidungsbaum: Fragen", "lb": "Entscheedungsbam: Froen", "pt": "Árvore de decisão: perguntas", "it": "Albero di classificazione: domande" },
+    "depth": { "en": "Branching database: levels", "fr": "Arbre de tri : niveaux", "de": "Entscheidungsbaum: Ebenen", "lb": "Entscheedungsbam: Niveauen", "pt": "Árvore de decisão: níveis", "it": "Albero di classificazione: livelli" },
+    "saved": { "en": "Data pictures added to nest", "fr": "Images de données ajoutées au nid", "de": "Datenbilder im Nest", "lb": "Datebiller am Nascht", "pt": "Imagens de dados no ninho", "it": "Immagini di dati nel nido" },
+    "answers": { "en": "Branching database: things sorted", "fr": "Arbre de tri : objets triés", "de": "Entscheidungsbaum: sortierte Dinge", "lb": "Entscheedungsbam: sortéiert Saachen", "pt": "Árvore de decisão: coisas ordenadas", "it": "Albero di classificazione: oggetti classificati" },
+    "chartRows": { "en": "Chart: rows of data", "fr": "Graphique : lignes de données", "de": "Diagramm: Datenzeilen", "lb": "Diagramm: Dateziilen", "pt": "Gráfico: linhas de dados", "it": "Grafico: righe di dati" },
+    "chartType": { "en": "Chart type", "fr": "Type de graphique", "de": "Diagrammart", "lb": "Aart vun Diagramm", "pt": "Tipo de gráfico", "it": "Tipo di grafico" },
+    "pictoRows": { "en": "Pictogram: rows", "fr": "Pictogramme : lignes", "de": "Piktogramm: Zeilen", "lb": "Piktogramm: Zeilen", "pt": "Pictograma: linhas", "it": "Pittogramma: righe" }
+  }
+}

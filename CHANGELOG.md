@@ -5,6 +5,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [1.16.4] – 2026-12-05
 
 ### Fixed
+- **Dyson-Mills Data was missing from releases:** `.gitignore` ignored every folder called `data`, including `web/apps/data`, so servers installed from git showed “Not found” under Toolkit → Data tools and had no Data app for pupils. Only the top-level `/data/` folder is ignored now.
 - Web addresses made from school names with accents are now clean (`École Pöhl` → `ecole-pohl`, was `e-cole-po-hl`). Existing addresses are not changed.
 - Command-line tools stop with an error code when a command fails.
 

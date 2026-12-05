@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dyson-Mills Data</title>
+    <meta name="description" content="Charts, tallies, pictograms and branching databases for primary pupils. Works offline; your work stays on your device.">
+
+    <!--
+      Dyson-Mills Data 2.4 (https://ndovu.org.uk/data/) inside Dyson Nestbox (1.14.0).
+      In Nestbox a pupil's work is saved to their own account on the school's server (not only on this device),
+      "📥 Add to my nest" puts a picture of a chart, pictogram or tree into the pupil's nest for the teacher to
+      approve, and teachers see a short summary in Practice and the mark book. Outside Nestbox it works as before.
+      SPDX-License-Identifier: EUPL-1.2
+    -->
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <style>
+        @font-face { font-family: 'OpenDyslexic'; src: url('/fonts/OpenDyslexic-Regular.woff2') format('woff2'); font-display: swap; }
+        body.in-nestbox { --font-dyslexia: 'OpenDyslexic', 'Comic Sans MS', 'Comic Sans', Verdana, sans-serif; }
+        body.in-nestbox .standalone-only { display: none !important; }
+        body:not(.in-nestbox) .nestbox-only { display: none !important; }
+    </style>
+
+    <!-- No external scripts, fonts or images: everything this page needs is in this file or in this folder. -->
+    <style>
+        :root {
+            --primary: #3b82f6; --primary-dark: #2563eb;
+            --pink: #ec4899; --green: #10b981; --orange: #f59e0b; --purple: #8b5cf6;
+            --bg-color: #f0f9ff; --surface: #ffffff;
+            --text-main: #334155; --text-light: #64748b;
+            --radius-lg: 16px; --radius-md: 12px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-float: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --font-main: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+            /* Comic Sans on Windows/Mac; iPads have no Comic Sans, so they get Verdana (also recommended by the British Dyslexia Association). */
+            --font-dyslexia: 'Comic Sans MS', 'Comic Sans', Verdana, 'Trebuchet MS', sans-serif;
+            --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-main); background: var(--bg-color); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; -webkit-text-size-adjust: 100%; }
+
+        body.dyslexia-mode, body.dyslexia-mode input, body.dyslexia-mode button, body.dyslexia-mode select { font-family: var(--font-dyslexia) !important; letter-spacing: 0.05em; word-spacing: 0.12em; line-height: 1.6; }
+
+        :focus-visible { outline: 3px solid var(--primary-dark); outline-offset: 2px; }
+
+        .container { width: 100%; max-width: 1400px; margin: 0 auto; padding: 1rem; padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+        .grid-layout { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        @media (min-width: 760px) { .grid-layout { grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); } }
+        .hidden { display: none !important; }
+
+        /* Header */
+        header { background: var(--surface); padding: 0.75rem 1.5rem; padding-top: max(0.75rem, env(safe-area-inset-top)); padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); box-shadow: var(--shadow); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; z-index: 10; }
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand img { width: 50px; height: 50px; border-radius: var(--radius-md); border: 2px solid #e2e8f0; object-fit: cover; }
+        .brand-title { font-size: 1.5rem; font-weight: 900; color: var(--primary); }
+        .brand-sub { font-size: 0.8rem; color: var(--text-light); }
+        .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .nick-chip { background: #e0e7ff; color: #4338ca; padding: 0.5rem 1rem; border-radius: 50px; font-weight: bold; border: 1px solid #c7d2fe; min-height: 44px; display: inline-flex; align-items: center; gap: 0.3rem; }
+
+        .lang-switch { display: inline-flex; border: 2px solid #cbd5e1; border-radius: var(--radius-md); overflow: hidden; background: white; }
+        .lang-btn { min-width: 44px; min-height: 44px; padding: 0 0.6rem; border: none; background: white; font-weight: bold; font-size: 0.9rem; color: var(--text-main); cursor: pointer; font-family: inherit; }
+        .lang-btn + .lang-btn { border-left: 2px solid #e2e8f0; }
+        .lang-btn[aria-pressed="true"] { background: var(--primary); color: white; }
+
+        /* Buttons & inputs */
+        .btn { min-height: 44px; padding: 0.55rem 1.1rem; border: none; border-radius: var(--radius-md); font-weight: bold; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.95rem; box-shadow: 0 4px 0 rgba(0,0,0,0.15); font-family: inherit; color: inherit; touch-action: manipulation; }
+        .btn:active { transform: translateY(4px); box-shadow: none; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-green { background: #059669; color: white; }
+        .btn-pink { background: #db2777; color: white; }
+        .btn-purple { background: #7c3aed; color: white; }
+        .btn-orange { background: #d97706; color: white; }
+        .btn-outline { background: white; color: var(--text-main); border: 2px solid #cbd5e1; }
+        .btn-outline[aria-pressed="true"] { background: #059669; color: white; border-color: #059669; }
+        .btn-icon { min-width: 44px; min-height: 44px; padding: 0.3rem; border-radius: 50%; background: #f1f5f9; cursor: pointer; border: none; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
+        .btn-icon:hover { background: #e2e8f0; }
+        .btn-icon.del { color: #dc2626; }
+        body.no-voice .speak-btn { display: none !important; }
+
+        input, select { padding: 0.55rem; border: 2px solid #e2e8f0; border-radius: var(--radius-md); font-family: inherit; font-size: 1rem; width: 100%; min-height: 44px; background: white; color: inherit; }
+        input:focus, select:focus { border-color: var(--primary); outline: none; }
+        .title-input { width: 100%; text-align: center; font-size: clamp(1.2rem, 2.6vw, 1.8rem); font-weight: bold; border: none; border-bottom: 3px dashed #cbd5e1; border-radius: 0; background: transparent; margin-bottom: 1.25rem; }
+
+        /* Toolbars */
+        .top-toolbar { display: flex; justify-content: center; align-items: center; gap: 0.75rem; padding: 0.75rem; flex-wrap: wrap; background: #e2e8f0; border-radius: var(--radius-lg); }
+        .nav-bar { display: flex; justify-content: center; gap: 0.75rem; padding: 0.5rem 1rem 1rem; flex-wrap: wrap; }
+        .nav-btn { font-size: 1.05rem; padding: 0.9rem 1.6rem; border-radius: 50px; opacity: 0.65; }
+        .nav-btn.active { opacity: 1; transform: scale(1.05); box-shadow: 0 6px 0 rgba(0,0,0,0.15); }
+
+        /* Sections */
+        main { flex: 1; }
+        .tool-section { display: none; background: var(--surface); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-float); margin-bottom: 2rem; border: 4px solid white; animation: fadeIn 0.3s ease-out; }
+        .tool-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        .data-panel { background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-lg); border: 2px solid #e2e8f0; }
+        .data-panel h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+        .data-row { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; background: white; padding: 0.4rem; border-radius: var(--radius-md); box-shadow: var(--shadow); }
+        .data-row input.num { width: 76px; flex: 0 0 76px; text-align: center; }
+        .data-row select { width: auto; flex: 0 0 auto; font-size: 1.4rem; padding: 0.1rem 0.2rem; font-family: var(--font-emoji); }
+        .swatch { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 18px; }
+        .export-area { background: white; padding: 1.5rem; border-radius: var(--radius-lg); border: 4px dashed #e2e8f0; min-height: 400px; display: flex; flex-direction: column; position: relative; min-width: 0; }
+        #canvas-wrapper { position: relative; width: 100%; height: clamp(320px, 52vh, 520px); }
+        #myChartCanvas { display: block; }
+
+        /* Tally */
+        .tally-row { display: flex; align-items: center; gap: 1rem; border-bottom: 2px dashed #e2e8f0; padding-bottom: 0.5rem; }
+        .tally-label { width: 130px; flex: 0 0 130px; font-weight: bold; font-size: 1.15rem; overflow-wrap: anywhere; }
+        .tally-container { font-size: 2rem; font-weight: bold; color: #1d4ed8; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; flex: 1; }
+        .tally-group { position: relative; display: inline-block; letter-spacing: 2px; font-family: Arial, sans-serif; }
+        .tally-strike::after { content: ''; position: absolute; top: 50%; left: -8%; width: 116%; height: 4px; background: var(--pink); transform: translateY(-50%) rotate(-20deg); border-radius: 2px; }
+        .tally-total { margin-left: auto; font-weight: bold; font-size: 1.5rem; color: #64748b; }
+        #tally-wrapper { display: flex; flex-direction: column; gap: 1rem; justify-content: center; flex: 1; }
+
+        /* Pictograms */
+        .picto-key { text-align: center; background: #f8fafc; padding: 0.5rem; border-radius: var(--radius-md); border: 2px dashed #cbd5e1; display: flex; justify-content: center; align-items: center; gap: 0.5rem; font-weight: bold; flex-wrap: wrap; }
+        .picto-key select { width: auto; font-weight: bold; color: #be185d; }
+        .picto-row { display: flex; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #f1f5f9; }
+        .picto-label { width: 30%; font-weight: bold; font-size: 1.15rem; text-align: right; padding-right: 1rem; border-right: 3px solid #cbd5e1; overflow-wrap: anywhere; }
+        .picto-icons { flex: 1; padding-left: 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+        .picto-emoji { font-size: 2.4rem; line-height: 1; font-family: var(--font-emoji); display: inline-block; }
+        /* Exactly the left half of one symbol */
+        .picto-half { -webkit-clip-path: inset(0 50% 0 0); clip-path: inset(0 50% 0 0); }
+        #pictoRenderArea { flex: 1; display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.25rem; }
+
+        /* Branching database */
+        .tree-container { display: flex; justify-content: flex-start; width: 100%; overflow-x: auto; padding: 1.5rem 1rem; min-height: 460px; -webkit-overflow-scrolling: touch; }
+        .tree-wrapper { min-width: max-content; margin: 0 auto; }
+        .tree-node-wrapper { display: flex; flex-direction: column; align-items: center; position: relative; min-width: max-content; }
+        .tree-box { background: var(--surface); padding: 0.75rem; border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 3px solid; width: 250px; text-align: center; position: relative; z-index: 2; }
+        .tree-box.question { border-color: var(--green); background: #ecfdf5; }
+        .tree-box.answer { border-color: var(--purple); background: #faf5ff; }
+        .tree-box-header { display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .tree-box-header .hdr-btns { display: flex; gap: 0.25rem; }
+        .tree-box input[type="text"] { background: transparent; border: none; border-bottom: 2px solid #cbd5e1; border-radius: 0; text-align: center; font-weight: bold; font-size: 1.05rem; padding: 0.2rem; margin-bottom: 0.4rem; }
+        .img-preview { width: 100%; height: 100px; object-fit: contain; border-radius: 8px; margin-bottom: 0.4rem; background: #f1f5f9; display: block; }
+        .node-actions { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+        .node-actions .btn { flex: 1; padding: 0.3rem; font-size: 0.8rem; }
+        .tree-children { display: flex; justify-content: center; position: relative; min-width: max-content; margin-top: 2.5rem; }
+        .tree-branch { display: flex; flex-direction: column; align-items: center; position: relative; padding: 2rem 0.75rem 0; }
+        .tree-box.question::after { content: ''; position: absolute; bottom: -2.5rem; left: 50%; transform: translateX(-50%); width: 3px; height: 2.5rem; background: #94a3b8; }
+        .tree-branch:first-child::before { content: ''; position: absolute; top: 0; left: 50%; right: 0; border-top: 3px solid #94a3b8; }
+        .tree-branch:last-child::before { content: ''; position: absolute; top: 0; left: 0; right: 50%; border-top: 3px solid #94a3b8; }
+        .tree-branch::after { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 3px; height: 2rem; background: #94a3b8; }
+        .branch-label { position: absolute; top: 0.45rem; left: 50%; transform: translateX(-50%); background: white; padding: 0.15rem 0.6rem; border-radius: 50px; font-size: 0.8rem; font-weight: bold; border: 2px solid #e2e8f0; z-index: 3; }
+        .label-yes { color: #047857; border-color: var(--green); }
+        .label-no { color: #be185d; border-color: var(--pink); }
+
+        .play-mode-card { max-width: 520px; margin: 1.5rem auto; background: white; padding: 2.5rem 1.5rem; border-radius: var(--radius-lg); border: 4px solid var(--orange); text-align: center; box-shadow: var(--shadow-float); }
+        .play-mode-card h2 { font-size: 1.9rem; color: #b45309; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+        .play-mode-img { max-width: 100%; height: 200px; object-fit: contain; margin-bottom: 1rem; border-radius: var(--radius-md); }
+        .play-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+        /* Floating action bar */
+        .fab-bar { position: sticky; bottom: 0; width: 100%; background: rgba(255,255,255,0.96); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); padding: 0.75rem 1rem; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; border-top: 2px solid #e2e8f0; z-index: 50; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); }
+        .fab-bar .btn { font-size: 1.05rem; padding: 0.7rem 1.6rem; }
+
+        /* Modal */
+        #customModalOverlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+        #customModalOverlay.active { opacity: 1; pointer-events: all; }
+        .modal-box { background: white; padding: 2rem; border-radius: var(--radius-lg); max-width: 420px; width: 90%; text-align: center; box-shadow: var(--shadow-float); transform: scale(0.9); transition: transform 0.2s; }
+        #customModalOverlay.active .modal-box { transform: scale(1); }
+        .modal-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem; color: var(--primary-dark); }
+        .modal-text { margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .modal-actions { display: flex; justify-content: center; gap: 1rem; }
+
+        .confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10000; }
+
+        /* Footer */
+        footer { background: #1e293b; color: #cbd5e1; text-align: center; padding: 2rem 1rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); font-size: 0.9rem; line-height: 1.6; }
+        footer strong { color: white; }
+        footer a { color: #93c5fd; }
+        footer .footer-actions { margin: 1rem 0; }
+        footer .btn-outline { background: transparent; color: #e2e8f0; border-color: #475569; box-shadow: none; }
+        footer .small { margin-top: 0.75rem; font-size: 0.78rem; opacity: 0.8; }
+
+        @media (max-width: 600px) {
+            .tool-section { padding: 1rem; }
+            .export-area { padding: 1rem; }
+            .title-input { font-size: 1.4rem; }
+            .nav-btn { padding: 0.75rem 1.1rem; font-size: 0.95rem; }
+            .brand-title { font-size: 1.25rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="customModalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-box">
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="modal-text" id="modalText"></div>
+            <div class="modal-actions" id="modalActions"></div>
+        </div>
+    </div>
+
+    <header>
+        <div class="brand">
+            <img src="icon-192.png" alt="" width="50" height="50">
+            <div>
+                <h1 class="brand-title">Dyson-Mills Data</h1>
+                <div class="brand-sub" data-i18n="tagline"></div>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="nick-chip"><span aria-hidden="true">👤</span> <span id="nicknameDisplay"></span></div>
+            <button type="button" id="btnNewName" class="btn btn-outline standalone-only" data-i18n-label="newName">🎲</button>
+            <button type="button" id="btnSave" class="btn btn-outline standalone-only" data-i18n="save"></button>
+            <input type="file" id="importFile" class="hidden" accept="application/json,.json">
+            <button type="button" id="btnLoad" class="btn btn-outline standalone-only" data-i18n="load"></button>
+            <button type="button" id="dyslexiaBtn" class="btn btn-outline" aria-pressed="false" data-i18n="clearFont"></button>
+            <div class="lang-switch" role="group" aria-label="Language / Langue / Sprache / Sprooch">
+                <button type="button" class="lang-btn" data-lang="en" lang="en" title="English">EN</button>
+                <button type="button" class="lang-btn" data-lang="fr" lang="fr" title="Français">FR</button>
+                <button type="button" class="lang-btn" data-lang="de" lang="de" title="Deutsch">DE</button>
+                <button type="button" class="lang-btn" data-lang="lb" lang="lb" title="Lëtzebuergesch">LB</button>
+            </div>
+            <button type="button" id="btnNestbox" class="btn btn-outline nestbox-only">🐔 Nestbox</button>
+        </div>
+    </header>
+
+    <div class="container" style="padding-bottom: 0;">
+        <div class="top-toolbar">
+            <strong data-i18n="templates"></strong>
+            <button type="button" class="btn btn-outline" data-template="minibeasts" data-i18n="tplMinibeasts"></button>
+            <button type="button" class="btn btn-outline" data-template="eyecolour" data-i18n="tplEyes"></button>
+            <button type="button" class="btn btn-outline" data-template="vehicles" data-i18n="tplVehicles"></button>
+        </div>
+    </div>
+
+    <nav class="nav-bar" role="tablist">
+        <button type="button" role="tab" id="nav-chart" data-tab="chart" class="btn btn-primary nav-btn active" data-i18n="tabChart"></button>
+        <button type="button" role="tab" id="nav-picto" data-tab="picto" class="btn btn-pink nav-btn" data-i18n="tabPicto"></button>
+        <button type="button" role="tab" id="nav-branch" data-tab="branch" class="btn btn-green nav-btn" data-i18n="tabBranch"></button>
+    </nav>
+
+    <main class="container">
+        <!-- CHARTS -->
+        <section id="section-chart" class="tool-section active" style="border-color: var(--primary);" role="tabpanel">
+            <div class="grid-layout">
+                <div class="data-panel">
+                    <h2 style="color: var(--primary-dark);" data-i18n="dataEntry"></h2>
+                    <select id="chartType" style="font-weight: bold; margin-bottom: 1rem;" data-i18n-label="chartTypeLabel">
+                        <option value="bar" data-i18n="typeBar"></option>
+                        <option value="line" data-i18n="typeLine"></option>
+                        <option value="pie" data-i18n="typePie"></option>
+                        <option value="tally" data-i18n="typeTally"></option>
+                    </select>
+                    <div id="chartDataContainer"></div>
+                    <button type="button" id="btnAddChartRow" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;" data-i18n="addRow"></button>
+                    <hr style="margin: 1.25rem 0; border: 1px solid #e2e8f0;">
+                    <h3 style="margin-bottom: 0.5rem; color: var(--text-light); font-size: 1rem;" data-i18n="autoGen"></h3>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button type="button" id="btnDice" class="btn btn-outline" style="flex: 1;" data-i18n="rollDice"></button>
+                        <button type="button" id="btnCoin" class="btn btn-outline" style="flex: 1;" data-i18n="flipCoin"></button>
+                    </div>
+                </div>
+                <div class="export-area">
+                    <input type="text" id="title-chart" class="title-input" style="color: var(--primary-dark);" maxlength="80" data-i18n-ph="chartTitlePh">
+                    <div id="canvas-wrapper"><canvas id="myChartCanvas" role="img"></canvas></div>
+                    <div id="tally-wrapper" class="hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PICTOGRAMS -->
+        <section id="section-picto" class="tool-section" style="border-color: var(--pink);" role="tabpanel">
+            <div class="grid-layout">
+                <div class="data-panel">
+                    <h2 style="color: #be185d;" data-i18n="pictoData"></h2>
+                    <div id="pictoDataContainer"></div>
+                    <button type="button" id="btnAddPictoRow" class="btn btn-pink" style="width: 100%; margin-top: 0.75rem;" data-i18n="addRow"></button>
+                </div>
+                <div class="export-area">
+                    <input type="text" id="title-picto" class="title-input" style="color: #be185d;" maxlength="80" data-i18n-ph="pictoTitlePh">
+                    <div class="picto-key">
+                        <span data-i18n="key"></span>
+                        <span>1 <span id="pictoKeyEmoji" class="picto-emoji" style="font-size: 1.6rem;"></span> =</span>
+                        <select id="pictoKeySelect" data-i18n-label="key">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                        </select>
+                    </div>
+                    <div id="pictoRenderArea"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BRANCHING DATABASE -->
+        <section id="section-branch" class="tool-section" style="border-color: var(--green);" role="tabpanel">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+                <p style="font-weight: bold;" data-i18n="branchIntro"></p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button type="button" id="btnPlayMode" class="btn btn-orange"></button>
+                    <button type="button" id="btnStartOver" class="btn btn-outline" data-i18n="startOver"></button>
+                </div>
+            </div>
+            <div class="export-area" style="min-height: 500px; padding: 1.5rem 0;">
+                <input type="text" id="title-branch" class="title-input" style="color: #047857; width: 80%; margin: 0 auto 1.5rem auto; display: block;" maxlength="80" data-i18n-ph="branchTitlePh">
+                <div id="branchRenderArea" class="tree-container"></div>
+                <div id="branchPlayArea" class="hidden">
+                    <div class="play-mode-card" id="playCard" aria-live="polite"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="fab-bar">
+        <button type="button" id="btnExportPNG" class="btn btn-purple" data-i18n="savePicture"></button>
+        <button type="button" id="btnExportCSV" class="btn btn-green" data-i18n="saveCsv"></button>
+        <button type="button" id="btnToNest" class="btn btn-orange nestbox-only" data-i18n="toNest"></button>
+    </div>
+
+    <footer>
+        <p class="standalone-only"><strong data-i18n="privacyHeading"></strong> <span data-i18n="privacyText"></span></p>
+        <p class="standalone-only"><a id="privacyLink" href="privacy.html" data-i18n="privacyLink"></a></p>
+        <p class="nestbox-only"><strong data-i18n="privacyHeading"></strong> <span data-i18n="nestboxPrivacy"></span></p>
+        <div class="footer-actions">
+            <button type="button" id="btnDeleteAll" class="btn btn-outline" data-i18n="deleteMyData"></button>
+        </div>
+        <p class="small">
+            <span data-i18n="curriculum"></span>
+            <a href="https://iste.org/standards/students" target="_blank" rel="noopener">ISTE Standards for Students</a> &bull;
+            <a href="https://csteachers.org/k-12-standards/" target="_blank" rel="noopener">CSTA K-12</a> &bull;
+            <a href="https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study" target="_blank" rel="noopener">National Curriculum in England (maths)</a> &bull;
+            <a href="https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study" target="_blank" rel="noopener">(science)</a>
+        </p>
+        <p class="small" id="versionLine"></p>
+    </footer>
+
+    <script src="/js/nestbox-bridge.js"></script>
+    <script>
+    'use strict';
+
+    // =====================================================================
+    // 0. CONSTANTS & TRANSLATIONS
+    // =====================================================================
+    const APP_VERSION = '2.4';
+    const LAST_UPDATED = '2026-11-25';
+    const STORAGE_KEY = 'dysonMillsDataV2';   // kept from v2.0–2.3 so pupils keep their work
+    const LANG_KEY = 'dmDataLang';             // shared with privacy.html
+    const LANGS = ['en', 'fr', 'de', 'lb'];
+    const LANG_TAG = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', lb: 'lb-LU' };
+
+    const I18N = {
+        en: {
+            tagline: 'Your work stays on this device',
+            newName: 'New nickname', save: '💾 Save', load: '📂 Open', clearFont: '🔤 Clear font',
+            templates: 'Teacher templates:', tplMinibeasts: '🕷️ Minibeasts', tplEyes: '👁️ Eye colours', tplVehicles: '🚗 Vehicles',
+            tabChart: '📊 Charts & tallies', tabPicto: '🍎 Pictograms', tabBranch: '🌳 Branching database',
+            dataEntry: 'Data entry', chartTypeLabel: 'Type of chart',
+            typeBar: '📊 Bar chart', typeLine: '📈 Line graph', typePie: '🍕 Pie chart', typeTally: '✍️ Tally chart',
+            addRow: '➕ Add row', autoGen: 'Make random data', rollDice: '🎲 Roll a dice 30 times', flipCoin: '🪙 Flip a coin 20 times',
+            side: 'Side {n}', heads: 'Heads', tails: 'Tails',
+            chartTitlePh: 'Name your chart!', namePh: 'Name', amount: 'Number', remove: 'Remove', newItem: 'New',
+            noData: 'Add some data to see your chart', allZero: 'All the numbers are 0',
+            limitTitle: 'Limit reached', max10: 'You can have up to 10 rows.', max8: 'You can have up to 8 rows.',
+            pictoData: 'Pictogram data', pictoTitlePh: 'Name your pictogram!', key: 'Key:', symbol: 'Symbol',
+            branchIntro: 'Sort things by asking yes/no questions!', play: '▶️ Play', stopPlay: '🛑 Stop playing', startOver: '🗑️ Start over',
+            branchTitlePh: 'Name your database!', question: 'Question', answer: 'Answer', yes: 'YES', no: 'NO',
+            typeQuestion: 'Type a question…', typeAnswer: 'Type an answer…', readAloud: '🔊 Read aloud', readAloudShort: 'Read aloud',
+            addPicture: '📷 Picture', removePicture: 'Remove picture', addQuestion: '➕ Question', removeQuestion: 'Remove this question',
+            newQuestion: 'New question?', yesItem: 'Yes item', noItem: 'No item', resetQuestion: 'Question?',
+            removeQuestionTitle: 'Remove question?', removeQuestionText: 'This removes the question and the branches below it. The first answer on the YES side is kept.',
+            isIt: 'Is it… {x}?', gotIt: '✅ Yes, that\'s it!', notIt: '❌ No, it\'s something else',
+            victoryTitle: 'Well done!', victoryText: 'The database sorted it correctly!',
+            oopsTitle: 'Not yet!', oopsText: 'The database needs another question to sort that. Try adding one!',
+            savePicture: '📸 Save picture', saveCsv: '📊 Save for Excel',
+            noticeTitle: 'Notice', exitPlayFirst: 'Stop playing first, then save a picture of your tree.',
+            csvOnly: 'Excel files are available for charts and pictograms.',
+            csvLabel: 'Name', csvValue: 'Value', csvCount: 'Number',
+            ok: 'OK', yesBtn: 'Yes', cancel: 'Cancel',
+            loadTemplateTitle: 'Load template?', loadTemplateText: 'This replaces your current data. Continue?',
+            startOverTitle: 'Start over?', startOverText: 'This deletes your tree. Are you sure?',
+            errorTitle: 'Oops', errorFile: 'That file is not a Dyson-Mills Data project.',
+            pictureError: 'The picture could not be made.', picOpenError: 'That picture could not be opened.',
+            storageFullTitle: 'Storage full', storageFull: 'Your work could not be saved on this device. Remove some pictures, or use 💾 Save to keep a copy.',
+            privacyHeading: '🔒 Privacy:', privacyText: 'Your work is saved only on this device and is never sent to us or anyone else. This page has no adverts, no tracking and no outside services. Like every website, our server records your IP address when the page loads.',
+            privacyLink: 'Read the privacy statement', deleteMyData: '🧹 Delete my work from this device',
+            deleteTitle: 'Delete everything?', deleteText: 'This deletes all your charts, pictograms, trees and pictures from this device. It cannot be undone. Use 💾 Save first if you want a copy.',
+            deletedTitle: 'Done', deletedText: 'Your work has been deleted from this device.',
+            curriculum: 'Curriculum links:', version: 'Version {v} • Last updated: {date}',
+            taglineNb: 'Saved in your Nestbox', toNest: '📥 Add to my nest', nestboxPrivacy: 'Your work is saved in your Nestbox, on your school\'s own server. Your teacher can see it.', sentToNest: 'It is in your nest! Your teacher will look at it.', sentTitle: 'Added', nestError: 'It could not be added to your nest. Try again later.', startAgain: '🧹 Start again'
+        },
+        fr: {
+            tagline: 'Ton travail reste sur cet appareil',
+            newName: 'Nouveau surnom', save: '💾 Enregistrer', load: '📂 Ouvrir', clearFont: '🔤 Police lisible',
+            templates: 'Modèles pour l\'enseignant :', tplMinibeasts: '🕷️ Petites bêtes', tplEyes: '👁️ Couleur des yeux', tplVehicles: '🚗 Véhicules',
+            tabChart: '📊 Graphiques et comptage', tabPicto: '🍎 Pictogrammes', tabBranch: '🌳 Arbre de tri',
+            dataEntry: 'Saisie des données', chartTypeLabel: 'Type de graphique',
+            typeBar: '📊 Diagramme en barres', typeLine: '📈 Graphique en ligne', typePie: '🍕 Diagramme circulaire', typeTally: '✍️ Tableau de comptage',
+            addRow: '➕ Ajouter une ligne', autoGen: 'Données au hasard', rollDice: '🎲 Lancer un dé 30 fois', flipCoin: '🪙 Lancer une pièce 20 fois',
+            side: 'Face {n}', heads: 'Face', tails: 'Pile',
+            chartTitlePh: 'Donne un titre à ton graphique !', namePh: 'Nom', amount: 'Nombre', remove: 'Supprimer', newItem: 'Nouveau',
+            noData: 'Ajoute des données pour voir ton graphique', allZero: 'Tous les nombres valent 0',
+            limitTitle: 'Limite atteinte', max10: 'Tu peux avoir 10 lignes au maximum.', max8: 'Tu peux avoir 8 lignes au maximum.',
+            pictoData: 'Données du pictogramme', pictoTitlePh: 'Donne un titre à ton pictogramme !', key: 'Légende :', symbol: 'Symbole',
+            branchIntro: 'Trie des objets en posant des questions oui/non !', play: '▶️ Jouer', stopPlay: '🛑 Arrêter de jouer', startOver: '🗑️ Recommencer',
+            branchTitlePh: 'Donne un titre à ton arbre !', question: 'Question', answer: 'Réponse', yes: 'OUI', no: 'NON',
+            typeQuestion: 'Écris une question…', typeAnswer: 'Écris une réponse…', readAloud: '🔊 Lire à voix haute', readAloudShort: 'Lire à voix haute',
+            addPicture: '📷 Image', removePicture: 'Retirer l\'image', addQuestion: '➕ Question', removeQuestion: 'Retirer cette question',
+            newQuestion: 'Nouvelle question ?', yesItem: 'Objet OUI', noItem: 'Objet NON', resetQuestion: 'Question ?',
+            removeQuestionTitle: 'Retirer la question ?', removeQuestionText: 'La question et les branches en dessous seront retirées. La première réponse du côté OUI est gardée.',
+            isIt: 'Est-ce… {x} ?', gotIt: '✅ Oui, c\'est ça !', notIt: '❌ Non, c\'est autre chose',
+            victoryTitle: 'Bravo !', victoryText: 'L\'arbre l\'a bien trié !',
+            oopsTitle: 'Pas encore !', oopsText: 'L\'arbre a besoin d\'une autre question pour trier ça. Ajoute-en une !',
+            savePicture: '📸 Enregistrer l\'image', saveCsv: '📊 Enregistrer pour Excel',
+            noticeTitle: 'Attention', exitPlayFirst: 'Arrête de jouer, puis enregistre une image de ton arbre.',
+            csvOnly: 'Le fichier Excel est disponible pour les graphiques et les pictogrammes.',
+            csvLabel: 'Nom', csvValue: 'Valeur', csvCount: 'Nombre',
+            ok: 'OK', yesBtn: 'Oui', cancel: 'Annuler',
+            loadTemplateTitle: 'Charger le modèle ?', loadTemplateText: 'Cela remplace tes données actuelles. Continuer ?',
+            startOverTitle: 'Recommencer ?', startOverText: 'Cela efface ton arbre. Tu es sûr ?',
+            errorTitle: 'Oups', errorFile: 'Ce fichier n\'est pas un projet Dyson-Mills Data.',
+            pictureError: 'L\'image n\'a pas pu être créée.', picOpenError: 'Cette image n\'a pas pu être ouverte.',
+            storageFullTitle: 'Mémoire pleine', storageFull: 'Ton travail n\'a pas pu être enregistré sur cet appareil. Retire quelques images, ou utilise 💾 Enregistrer pour en garder une copie.',
+            privacyHeading: '🔒 Confidentialité :', privacyText: 'Ton travail est enregistré uniquement sur cet appareil et n\'est jamais envoyé, ni à nous ni à personne d\'autre. Cette page n\'a ni publicité, ni pistage, ni service extérieur. Comme pour tout site web, notre serveur enregistre ton adresse IP quand la page se charge.',
+            privacyLink: 'Lire la déclaration de confidentialité', deleteMyData: '🧹 Effacer mon travail de cet appareil',
+            deleteTitle: 'Tout effacer ?', deleteText: 'Cela efface tous tes graphiques, pictogrammes, arbres et images de cet appareil. C\'est définitif. Utilise d\'abord 💾 Enregistrer si tu veux une copie.',
+            deletedTitle: 'C\'est fait', deletedText: 'Ton travail a été effacé de cet appareil.',
+            curriculum: 'Liens avec les programmes :', version: 'Version {v} • Mise à jour : {date}',
+            taglineNb: 'Enregistré dans ton Nestbox', toNest: '📥 Ajouter à mon nid', nestboxPrivacy: 'Ton travail est enregistré dans ton Nestbox, sur le serveur de ton école. Ton enseignant peut le voir.', sentToNest: 'C\'est dans ton nid ! Ton enseignant va le regarder.', sentTitle: 'Ajouté', nestError: 'Impossible de l\'ajouter à ton nid. Réessaie plus tard.', startAgain: '🧹 Recommencer'
+        },
+        de: {
+            tagline: 'Deine Arbeit bleibt auf diesem Gerät',
+            newName: 'Neuer Spitzname', save: '💾 Speichern', load: '📂 Öffnen', clearFont: '🔤 Klare Schrift',
+            templates: 'Vorlagen für Lehrkräfte:', tplMinibeasts: '🕷️ Krabbeltiere', tplEyes: '👁️ Augenfarben', tplVehicles: '🚗 Fahrzeuge',
+            tabChart: '📊 Diagramme & Strichlisten', tabPicto: '🍎 Piktogramme', tabBranch: '🌳 Entscheidungsbaum',
+            dataEntry: 'Daten eingeben', chartTypeLabel: 'Diagrammart',
+            typeBar: '📊 Säulendiagramm', typeLine: '📈 Liniendiagramm', typePie: '🍕 Kreisdiagramm', typeTally: '✍️ Strichliste',
+            addRow: '➕ Zeile hinzufügen', autoGen: 'Zufallsdaten', rollDice: '🎲 30-mal würfeln', flipCoin: '🪙 20-mal eine Münze werfen',
+            side: 'Seite {n}', heads: 'Kopf', tails: 'Zahl',
+            chartTitlePh: 'Gib deinem Diagramm einen Titel!', namePh: 'Name', amount: 'Anzahl', remove: 'Entfernen', newItem: 'Neu',
+            noData: 'Gib Daten ein, um dein Diagramm zu sehen', allZero: 'Alle Zahlen sind 0',
+            limitTitle: 'Grenze erreicht', max10: 'Du kannst höchstens 10 Zeilen haben.', max8: 'Du kannst höchstens 8 Zeilen haben.',
+            pictoData: 'Daten fürs Piktogramm', pictoTitlePh: 'Gib deinem Piktogramm einen Titel!', key: 'Legende:', symbol: 'Symbol',
+            branchIntro: 'Sortiere Dinge mit Ja/Nein-Fragen!', play: '▶️ Spielen', stopPlay: '🛑 Spiel beenden', startOver: '🗑️ Neu anfangen',
+            branchTitlePh: 'Gib deinem Baum einen Titel!', question: 'Frage', answer: 'Antwort', yes: 'JA', no: 'NEIN',
+            typeQuestion: 'Schreib eine Frage…', typeAnswer: 'Schreib eine Antwort…', readAloud: '🔊 Vorlesen', readAloudShort: 'Vorlesen',
+            addPicture: '📷 Bild', removePicture: 'Bild entfernen', addQuestion: '➕ Frage', removeQuestion: 'Diese Frage entfernen',
+            newQuestion: 'Neue Frage?', yesItem: 'JA-Ding', noItem: 'NEIN-Ding', resetQuestion: 'Frage?',
+            removeQuestionTitle: 'Frage entfernen?', removeQuestionText: 'Die Frage und die Zweige darunter werden entfernt. Die erste Antwort auf der JA-Seite bleibt.',
+            isIt: 'Ist es… {x}?', gotIt: '✅ Ja, genau!', notIt: '❌ Nein, etwas anderes',
+            victoryTitle: 'Super!', victoryText: 'Der Baum hat es richtig sortiert!',
+            oopsTitle: 'Noch nicht!', oopsText: 'Der Baum braucht noch eine Frage, um das zu sortieren. Füge eine hinzu!',
+            savePicture: '📸 Bild speichern', saveCsv: '📊 Für Excel speichern',
+            noticeTitle: 'Hinweis', exitPlayFirst: 'Beende zuerst das Spiel und speichere dann ein Bild von deinem Baum.',
+            csvOnly: 'Excel-Dateien gibt es für Diagramme und Piktogramme.',
+            csvLabel: 'Name', csvValue: 'Wert', csvCount: 'Anzahl',
+            ok: 'OK', yesBtn: 'Ja', cancel: 'Abbrechen',
+            loadTemplateTitle: 'Vorlage laden?', loadTemplateText: 'Das ersetzt deine aktuellen Daten. Weiter?',
+            startOverTitle: 'Neu anfangen?', startOverText: 'Das löscht deinen Baum. Bist du sicher?',
+            errorTitle: 'Hoppla', errorFile: 'Diese Datei ist kein Dyson-Mills-Data-Projekt.',
+            pictureError: 'Das Bild konnte nicht erstellt werden.', picOpenError: 'Dieses Bild konnte nicht geöffnet werden.',
+            storageFullTitle: 'Speicher voll', storageFull: 'Deine Arbeit konnte auf diesem Gerät nicht gespeichert werden. Entferne einige Bilder oder nutze 💾 Speichern für eine Kopie.',
+            privacyHeading: '🔒 Datenschutz:', privacyText: 'Deine Arbeit wird nur auf diesem Gerät gespeichert und nie an uns oder andere geschickt. Diese Seite hat keine Werbung, kein Tracking und keine fremden Dienste. Wie bei jeder Website speichert unser Server deine IP-Adresse, wenn die Seite geladen wird.',
+            privacyLink: 'Datenschutzerklärung lesen', deleteMyData: '🧹 Meine Arbeit von diesem Gerät löschen',
+            deleteTitle: 'Alles löschen?', deleteText: 'Das löscht alle deine Diagramme, Piktogramme, Bäume und Bilder von diesem Gerät. Das kann man nicht rückgängig machen. Nutze zuerst 💾 Speichern, wenn du eine Kopie willst.',
+            deletedTitle: 'Erledigt', deletedText: 'Deine Arbeit wurde von diesem Gerät gelöscht.',
+            curriculum: 'Lehrplanbezüge:', version: 'Version {v} • Aktualisiert: {date}',
+            taglineNb: 'In deinem Nestbox gespeichert', toNest: '📥 In mein Nest', nestboxPrivacy: 'Deine Arbeit wird in deinem Nestbox gespeichert, auf dem Server deiner Schule. Deine Lehrkraft kann sie sehen.', sentToNest: 'Es ist in deinem Nest! Deine Lehrkraft schaut es sich an.', sentTitle: 'Hinzugefügt', nestError: 'Es konnte nicht in dein Nest gelegt werden. Versuch es später noch einmal.', startAgain: '🧹 Neu anfangen'
+        },
+        lb: {
+            tagline: 'Deng Aarbecht bleift op dësem Apparat',
+            newName: 'Neie Spëtznumm', save: '💾 Späicheren', load: '📂 Opmaachen', clearFont: '🔤 Kloer Schrëft',
+            templates: 'Virlagen fir d\'Enseignanten:', tplMinibeasts: '🕷️ Kleng Déieren', tplEyes: '👁️ Aenfaarwen', tplVehicles: '🚗 Gefierer',
+            tabChart: '📊 Diagrammer & Stréchlëschten', tabPicto: '🍎 Piktogrammer', tabBranch: '🌳 Entscheedungsbam',
+            dataEntry: 'Donnéeën aginn', chartTypeLabel: 'Aart vun Diagramm',
+            typeBar: '📊 Säulendiagramm', typeLine: '📈 Linnendiagramm', typePie: '🍕 Kreesdiagramm', typeTally: '✍️ Stréchlëscht',
+            addRow: '➕ Zeil derbäisetzen', autoGen: 'Zoufallsdonnéeën', rollDice: '🎲 30 Mol wierfelen', flipCoin: '🪙 20 Mol eng Mënz geheien',
+            side: 'Säit {n}', heads: 'Kapp', tails: 'Zuel',
+            chartTitlePh: 'Gëff dengem Diagramm en Titel!', namePh: 'Numm', amount: 'Zuel', remove: 'Ewechhuelen', newItem: 'Nei',
+            noData: 'Gëff Donnéeën an, fir däin Diagramm ze gesinn', allZero: 'All d\'Zuelen sinn 0',
+            limitTitle: 'Limit erreecht', max10: 'Du kanns héchstens 10 Zeilen hunn.', max8: 'Du kanns héchstens 8 Zeilen hunn.',
+            pictoData: 'Donnéeë fir de Piktogramm', pictoTitlePh: 'Gëff dengem Piktogramm en Titel!', key: 'Legend:', symbol: 'Symbol',
+            branchIntro: 'Sortéier Saache mat Jo/Neen-Froen!', play: '▶️ Spillen', stopPlay: '🛑 Ophalen ze spillen', startOver: '🗑️ Nei ufänken',
+            branchTitlePh: 'Gëff dengem Bam en Titel!', question: 'Fro', answer: 'Äntwert', yes: 'JO', no: 'NEEN',
+            typeQuestion: 'Schreif eng Fro…', typeAnswer: 'Schreif eng Äntwert…', readAloud: '🔊 Virliesen', readAloudShort: 'Virliesen',
+            addPicture: '📷 Bild', removePicture: 'Bild ewechhuelen', addQuestion: '➕ Fro', removeQuestion: 'Dës Fro ewechhuelen',
+            newQuestion: 'Nei Fro?', yesItem: 'JO-Saach', noItem: 'NEEN-Saach', resetQuestion: 'Fro?',
+            removeQuestionTitle: 'Fro ewechhuelen?', removeQuestionText: 'D\'Fro an d\'Äscht drënner ginn ewechgeholl. Déi éischt Äntwert op der JO-Säit bleift.',
+            isIt: 'Ass et… {x}?', gotIt: '✅ Jo, genau!', notIt: '❌ Neen, eppes anescht',
+            victoryTitle: 'Super!', victoryText: 'De Bam huet et richteg sortéiert!',
+            oopsTitle: 'Nach net!', oopsText: 'De Bam brauch nach eng Fro, fir dat ze sortéieren. Setz eng derbäi!',
+            savePicture: '📸 Bild späicheren', saveCsv: '📊 Fir Excel späicheren',
+            noticeTitle: 'Hiweis', exitPlayFirst: 'Hal fir d\'éischt mam Spill op, an da späicher e Bild vun dengem Bam.',
+            csvOnly: 'Excel-Fichieren gëtt et fir Diagrammer a Piktogrammer.',
+            csvLabel: 'Numm', csvValue: 'Wäert', csvCount: 'Zuel',
+            ok: 'OK', yesBtn: 'Jo', cancel: 'Ofbriechen',
+            loadTemplateTitle: 'Virlag lueden?', loadTemplateText: 'Dat ersetzt deng aktuell Donnéeën. Weidermaachen?',
+            startOverTitle: 'Nei ufänken?', startOverText: 'Dat läscht däi Bam. Bass du sécher?',
+            errorTitle: 'Ups', errorFile: 'Dëse Fichier ass kee Dyson-Mills-Data-Projet.',
+            pictureError: 'D\'Bild konnt net gemaach ginn.', picOpenError: 'Dat Bild konnt net opgemaach ginn.',
+            storageFullTitle: 'Späicher voll', storageFull: 'Deng Aarbecht konnt net op dësem Apparat gespäichert ginn. Huel e puer Biller ewech, oder benotz 💾 Späicheren fir eng Kopie.',
+            privacyHeading: '🔒 Dateschutz:', privacyText: 'Deng Aarbecht gëtt just op dësem Apparat gespäichert a gëtt ni un eis oder un anerer geschéckt. Dës Säit huet keng Reklamm, keen Tracking a keng auswäerteg Servicer. Wéi bei all Websäit notéiert eise Server deng IP-Adress, wann d\'Säit gelueden gëtt.',
+            privacyLink: 'Dateschutzerklärung liesen', deleteMyData: '🧹 Meng Aarbecht vun dësem Apparat läschen',
+            deleteTitle: 'Alles läschen?', deleteText: 'Dat läscht all deng Diagrammer, Piktogrammer, Beem a Biller vun dësem Apparat. Dat kann een net réckgängeg maachen. Benotz fir d\'éischt 💾 Späicheren, wann s du eng Kopie wëlls.',
+            deletedTitle: 'Fäerdeg', deletedText: 'Deng Aarbecht gouf vun dësem Apparat geläscht.',
+            curriculum: 'Bezuch zum Léierplang:', version: 'Versioun {v} • Aktualiséiert: {date}',
+            taglineNb: 'An dengem Nestbox gespäichert', toNest: '📥 An mäin Nascht', nestboxPrivacy: 'Deng Aarbecht gëtt an dengem Nestbox gespäichert, um Server vun denger Schoul. Däin Enseignant kann se gesinn.', sentToNest: 'Et ass an dengem Nascht! Däin Enseignant kuckt et sech un.', sentTitle: 'Derbäigesat', nestError: 'Et konnt net an däi Nascht geluecht ginn. Probéier et méi spéit nach eng Kéier.', startAgain: '🧹 Nei ufänken'
+        }
+    };
+
+    // Default data, templates and nicknames in each language
+    const CONTENT = {
+        en: {
+            defaultChart: [['Dogs', 12], ['Cats', 8], ['Fish', 4]],
+            defaultPicto: [['🐔', 'Chickens', 5], ['🐶', 'Dogs', 3]],
+            defaultTree: ['Does it have 4 legs?', 'Dog', 'Bird'],
+            templates: {
+                minibeasts: { chart: [['Spider', 4], ['Bee', 8], ['Worm', 5]], picto: [['🕷️', 'Spider', 4], ['🐝', 'Bee', 8], ['🪱', 'Worm', 5]], tree: ['Does it have legs?', 'Spider', 'Worm'] },
+                eyecolour: { chart: [['Brown', 14], ['Blue', 10], ['Green', 3], ['Black', 2]], picto: [['🟫', 'Brown', 14], ['🟦', 'Blue', 10], ['🟩', 'Green', 3], ['⬛', 'Black', 2]] },
+                vehicles: { chart: [['Car', 20], ['Bus', 3], ['Bike', 8]], picto: [['🚗', 'Car', 20], ['🚌', 'Bus', 3], ['🚲', 'Bike', 8]] }
+            },
+            nick: (a, n) => a + n,
+            nickA: ['Super', 'Happy', 'Brave', 'Clever', 'Swift', 'Mighty', 'Cosmic', 'Magic', 'Flying'],
+            nickN: ['Dragon', 'Tiger', 'Panda', 'Dolphin', 'Eagle', 'Fox', 'Koala', 'Lion', 'Chicken']
+        },
+        fr: {
+            defaultChart: [['Chiens', 12], ['Chats', 8], ['Poissons', 4]],
+            defaultPicto: [['🐔', 'Poules', 5], ['🐶', 'Chiens', 3]],
+            defaultTree: ['Est-ce qu\'il a 4 pattes ?', 'Chien', 'Oiseau'],
+            templates: {
+                minibeasts: { chart: [['Araignée', 4], ['Abeille', 8], ['Ver de terre', 5]], picto: [['🕷️', 'Araignée', 4], ['🐝', 'Abeille', 8], ['🪱', 'Ver de terre', 5]], tree: ['Est-ce qu\'il a des pattes ?', 'Araignée', 'Ver de terre'] },
+                eyecolour: { chart: [['Marron', 14], ['Bleu', 10], ['Vert', 3], ['Noir', 2]], picto: [['🟫', 'Marron', 14], ['🟦', 'Bleu', 10], ['🟩', 'Vert', 3], ['⬛', 'Noir', 2]] },
+                vehicles: { chart: [['Voiture', 20], ['Bus', 3], ['Vélo', 8]], picto: [['🚗', 'Voiture', 20], ['🚌', 'Bus', 3], ['🚲', 'Vélo', 8]] }
+            },
+            nick: (a, n) => n + a,
+            nickA: ['Rapide', 'Magique', 'Cosmique', 'Super', 'Agile', 'Brave', 'Calme', 'Joyeux', 'Volant'],
+            nickN: ['Dragon', 'Tigre', 'Panda', 'Dauphin', 'Aigle', 'Renard', 'Koala', 'Lion', 'Poussin']
+        },
+        de: {
+            defaultChart: [['Hunde', 12], ['Katzen', 8], ['Fische', 4]],
+            defaultPicto: [['🐔', 'Hühner', 5], ['🐶', 'Hunde', 3]],
+            defaultTree: ['Hat es 4 Beine?', 'Hund', 'Vogel'],
+            templates: {
+                minibeasts: { chart: [['Spinne', 4], ['Biene', 8], ['Regenwurm', 5]], picto: [['🕷️', 'Spinne', 4], ['🐝', 'Biene', 8], ['🪱', 'Regenwurm', 5]], tree: ['Hat es Beine?', 'Spinne', 'Regenwurm'] },
+                eyecolour: { chart: [['Braun', 14], ['Blau', 10], ['Grün', 3], ['Schwarz', 2]], picto: [['🟫', 'Braun', 14], ['🟦', 'Blau', 10], ['🟩', 'Grün', 3], ['⬛', 'Schwarz', 2]] },
+                vehicles: { chart: [['Auto', 20], ['Bus', 3], ['Fahrrad', 8]], picto: [['🚗', 'Auto', 20], ['🚌', 'Bus', 3], ['🚲', 'Fahrrad', 8]] }
+            },
+            nick: (a, n) => a + n.toLowerCase(),
+            nickA: ['Super', 'Blitz', 'Zauber', 'Sternen', 'Turbo', 'Wunder', 'Raketen', 'Glitzer', 'Donner'],
+            nickN: ['Drache', 'Tiger', 'Panda', 'Delfin', 'Adler', 'Fuchs', 'Koala', 'Löwe', 'Huhn']
+        },
+        lb: {
+            defaultChart: [['Hënn', 12], ['Kazen', 8], ['Fësch', 4]],
+            defaultPicto: [['🐔', 'Hénger', 5], ['🐶', 'Hënn', 3]],
+            defaultTree: ['Huet et 4 Been?', 'Hond', 'Vugel'],
+            templates: {
+                minibeasts: { chart: [['Spann', 4], ['Bei', 8], ['Reewuerm', 5]], picto: [['🕷️', 'Spann', 4], ['🐝', 'Bei', 8], ['🪱', 'Reewuerm', 5]], tree: ['Huet et Been?', 'Spann', 'Reewuerm'] },
+                eyecolour: { chart: [['Brong', 14], ['Blo', 10], ['Gréng', 3], ['Schwaarz', 2]], picto: [['🟫', 'Brong', 14], ['🟦', 'Blo', 10], ['🟩', 'Gréng', 3], ['⬛', 'Schwaarz', 2]] },
+                vehicles: { chart: [['Auto', 20], ['Bus', 3], ['Vëlo', 8]], picto: [['🚗', 'Auto', 20], ['🚌', 'Bus', 3], ['🚲', 'Vëlo', 8]] }
+            },
+            nick: (a, n) => a + n.toLowerCase(),
+            nickA: ['Super', 'Blëtz', 'Zauber', 'Stären', 'Turbo', 'Wonner', 'Rakéiten', 'Glitzer', 'Donner'],
+            nickN: ['Draach', 'Tiger', 'Panda', 'Delfin', 'Adler', 'Fuuss', 'Koala', 'Léiw', 'Hong']
+        }
+    };
+
+    const EMOJIS = ['🍎','🍌','🍕','🚗','🚌','🚲','🚀','🐶','🐱','🐔','🕷️','🐞','🐝','🪱','👁️','🟦','🟫','🟩','⬛','⚽','⭐️'];
+    const PALETTE = ['#3b82f6','#ec4899','#10b981','#f59e0b','#8b5cf6','#14b8a6','#ef4444','#84cc16','#6366f1','#f97316'];
+    const TEXT_PALETTE = ['#1d4ed8','#be185d','#047857','#b45309','#6d28d9','#0f766e','#b91c1c','#4d7c0f','#4338ca','#c2410c'];
+    const TABS = ['chart', 'picto', 'branch'];
+
+    // =====================================================================
+    // 1. SMALL HELPERS
+    // =====================================================================
+    const $ = id => document.getElementById(id);
+    let lang = 'en';
+
+    function t(key, vars) {
+        let s = (I18N[lang] && I18N[lang][key]);
+        if (s == null) s = I18N.en[key];
+        if (s == null) return key;
+        if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
+        if (lang === 'fr') s = s.replace(/ ([?!:;])/g, ' $1');   // French spacing before ? ! : ;
+        return s;
+    }
+
+    // Build DOM safely: user text is always set as text, never as HTML.
+    function el(tag, attrs, children) {
+        const e = document.createElement(tag);
+        if (attrs) for (const [k, v] of Object.entries(attrs)) {
+            if (v == null || v === false) continue;
+            if (k === 'value') e.value = v;
+            else if (k === 'text') e.textContent = v;
+            else e.setAttribute(k, v === true ? '' : v);
+        }
+        if (children != null) (Array.isArray(children) ? children : [children]).forEach(c => {
+            if (c == null) return;
+            e.append(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+        });
+        return e;
+    }
+
+    function clampInt(v, min, max) {
+        let n = Math.round(Number(v));
+        if (!Number.isFinite(n)) n = min;
+        return Math.min(max, Math.max(min, n));
+    }
+    function str(v, max) { return (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max); }
+    function fmt(n) { try { return new Intl.NumberFormat(LANG_TAG[lang]).format(n); } catch (e) { return String(n); } }
+    function fmtDate(d) { try { return new Intl.DateTimeFormat(LANG_TAG[lang], { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } }
+    function reducedMotion() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    function currentFont() { return getComputedStyle(document.body).getPropertyValue(appState.dyslexiaMode ? '--font-dyslexia' : '--font-main').trim() || 'sans-serif'; }
+    let idCounter = 0;
+    function newId() { return 'n' + Date.now().toString(36) + (idCounter++).toString(36); }
+
+    const store = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { localStorage.setItem(k, v); },            // may throw (quota) – callers handle it
+        remove(k) { try { localStorage.removeItem(k); } catch (e) { } }
+    };
+
+    // =====================================================================
+    // 2. MODAL
+    // =====================================================================
+    let modalCancel = null;
+    function showModal(title, text, type, onDone) {
+        $('modalTitle').textContent = title;
+        $('modalText').textContent = text;
+        const actions = $('modalActions');
+        actions.textContent = '';
+        let focusBtn;
+        if (type === 'confirm') {
+            const no = el('button', { type: 'button', class: 'btn btn-outline' }, t('cancel'));
+            const yes = el('button', { type: 'button', class: 'btn btn-pink' }, t('yesBtn'));
+            no.addEventListener('click', () => { closeModal(); onDone && onDone(false); });
+            yes.addEventListener('click', () => { closeModal(); onDone && onDone(true); });
+            modalCancel = () => { closeModal(); onDone && onDone(false); };
+            actions.append(no, yes); focusBtn = yes;
+        } else {
+            const ok = el('button', { type: 'button', class: 'btn btn-primary' }, t('ok'));
+            ok.addEventListener('click', () => { closeModal(); onDone && onDone(); });
+            modalCancel = () => { closeModal(); onDone && onDone(); };
+            actions.append(ok); focusBtn = ok;
+        }
+        $('customModalOverlay').classList.add('active');
+        setTimeout(() => focusBtn.focus(), 50);
+    }
+    function closeModal() { $('customModalOverlay').classList.remove('active'); modalCancel = null; }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalCancel) modalCancel(); });
+
+    // =====================================================================
+    // 3. STATE
+    // =====================================================================
+    let appState = null;
+    let nb = null;                // Dyson Nestbox connection (pupil signed in), or null when used on its own
+    const NB_IMG_MAX = 240;      // smaller pictures in Nestbox, so the work fits in the pupil's account
+    let currentTab = 'chart';
+    let playModeActive = false;
+    let currentPlayNode = null;
+    let storageWarned = false;
+
+    function makeTree(tr) {
+        return { id: 'root', type: 'question', text: tr[0], yes: { id: newId(), type: 'answer', text: tr[1], img: '' }, no: { id: newId(), type: 'answer', text: tr[2], img: '' } };
+    }
+    function chartItemsFrom(list) { return list.map(x => ({ id: newId(), label: x[0], value: x[1] })); }
+    function pictoItemsFrom(list) { return list.map(x => ({ id: newId(), emoji: x[0], label: x[1], count: x[2] })); }
+
+    function makeDefaultState(l) {
+        const c = CONTENT[l] || CONTENT.en;
+        return {
+            nickname: '', dyslexiaMode: false, nestSaves: 0,
+            titles: { chart: '', picto: '', branch: '' },
+            chartData: { type: 'bar', items: chartItemsFrom(c.defaultChart) },
+            pictoKey: 2,
+            pictoData: pictoItemsFrom(c.defaultPicto),
+            branchData: makeTree(c.defaultTree)
+        };
+    }
+
+    // Validate anything loaded from storage or from a file, filling gaps with defaults.
+    function normaliseState(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+        const s = makeDefaultState(lang);
+        if (typeof raw.nickname === 'string') s.nickname = raw.nickname.slice(0, 40);
+        s.dyslexiaMode = !!raw.dyslexiaMode;
+        s.nestSaves = clampInt(raw.nestSaves || 0, 0, 9999);
+        if (raw.titles && typeof raw.titles === 'object') for (const k of TABS) if (typeof raw.titles[k] === 'string') s.titles[k] = raw.titles[k].slice(0, 80);
+        if (raw.chartData && typeof raw.chartData === 'object') {
+            if (['bar', 'line', 'pie', 'tally'].includes(raw.chartData.type)) s.chartData.type = raw.chartData.type;
+            if (Array.isArray(raw.chartData.items)) s.chartData.items = raw.chartData.items.slice(0, 10).filter(i => i && typeof i === 'object')
+                .map(i => ({ id: newId(), label: str(i.label, 40), value: clampInt(i.value, 0, 999) }));
+        }
+        if ([1, 2].includes(Number(raw.pictoKey))) s.pictoKey = Number(raw.pictoKey);
+        if (Array.isArray(raw.pictoData)) s.pictoData = raw.pictoData.slice(0, 8).filter(i => i && typeof i === 'object')
+            .map(i => ({ id: newId(), emoji: EMOJIS.includes(i.emoji) ? i.emoji : '⭐️', label: str(i.label, 40), count: clampInt(i.count, 0, 30) }));
+        const seen = new Set();
+        const tree = normaliseNode(raw.branchData, 0, seen);
+        if (tree) { tree.id = 'root'; s.branchData = tree; }
+        return s;
+    }
+    function normaliseNode(n, depth, seen) {
+        if (!n || typeof n !== 'object' || depth > 12) return null;
+        let id = typeof n.id === 'string' && n.id ? n.id.slice(0, 40) : newId();
+        if (seen.has(id)) id = newId();
+        seen.add(id);
+        if (n.type === 'question') {
+            const yes = normaliseNode(n.yes, depth + 1, seen), no = normaliseNode(n.no, depth + 1, seen);
+            if (yes && no) return { id, type: 'question', text: str(n.text, 120), yes, no };
+        }
+        const img = (typeof n.img === 'string' && n.img.length < 1500000 && /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(n.img)) ? n.img : '';
+        return { id, type: 'answer', text: str(n.text, 120), img };
+    }
+
+    // Returns false if the browser refused (storage full).
+    function treeStats(n, d = 0) {
+        if (!n || n.type !== 'question') return { q: 0, a: 1, depth: d, pics: n && n.img ? 1 : 0 };
+        const y = treeStats(n.yes, d + 1), x = treeStats(n.no, d + 1);
+        return { q: 1 + y.q + x.q, a: y.a + x.a, depth: Math.max(y.depth, x.depth), pics: y.pics + x.pics };
+    }
+    // What teachers see in Nestbox (Practice and the mark book).
+    function summary() {
+        const tr = treeStats(appState.branchData);
+        return { questions: tr.q, depth: tr.depth, saved: appState.nestSaves || 0, chartRows: appState.chartData.items.length, chartType: appState.chartData.type, pictoRows: appState.pictoData.length, answers: tr.a };
+    }
+    function saveState() {
+        if (nb) {
+            const json = JSON.stringify(appState);
+            if (json.length > 500000) { if (!storageWarned) { storageWarned = true; showModal(t('storageFullTitle'), t('storageFull'), 'alert'); } return false; }
+            storageWarned = false;
+            nb.saveSoon(JSON.parse(json), summary());
+            return true;
+        }
+        try { store.set(STORAGE_KEY, JSON.stringify(appState)); storageWarned = false; return true; }
+        catch (e) {
+            if (!storageWarned) { storageWarned = true; showModal(t('storageFullTitle'), t('storageFull'), 'alert'); }
+            return false;
+        }
+    }
+
+    function loadState(fromNestbox) {
+        let raw = null;
+        const saved = nb ? null : store.get(STORAGE_KEY);
+        if (nb) raw = fromNestbox;
+        else if (saved) { try { raw = JSON.parse(saved); } catch (e) { raw = null; } }
+        appState = normaliseState(raw) || makeDefaultState(lang);
+        if (nb && nb.name) appState.nickname = nb.name;
+        if (!appState.nickname) appState.nickname = makeNickname();
+        if (!nb) saveState();
+    }
+
+    // Signature of the data without ids, to tell whether the pupil has changed the starting data.
+    function dataSignature(s) {
+        const tree = n => n.type === 'question' ? [n.text, tree(n.yes), tree(n.no)] : [n.text, n.img];
+        return JSON.stringify([s.chartData.items.map(i => [i.label, i.value]), s.pictoData.map(i => [i.emoji, i.label, i.count]), tree(s.branchData), s.titles]);
+    }
+
+    // =====================================================================
+    // 4. LANGUAGE
+    // =====================================================================
+    function detectLang() {
+        const p = new URLSearchParams(location.search).get('lang');
+        if (p && LANGS.includes(p)) return p;
+        const s = store.get(LANG_KEY);
+        if (s && LANGS.includes(s)) return s;
+        for (const l of (navigator.languages || [navigator.language || 'en'])) {
+            const base = String(l).toLowerCase().slice(0, 2);
+            if (LANGS.includes(base)) return base;
+        }
+        return 'en';
+    }
+
+    function setLang(l) {
+        if (!LANGS.includes(l) || l === lang) return;
+        const pristine = dataSignature(appState) === dataSignature(makeDefaultState(lang));
+        lang = l;
+        try { store.set(LANG_KEY, l); } catch (e) { }
+        if (pristine) {  // starting data not touched yet: show it in the new language
+            const d = makeDefaultState(l);
+            appState.chartData.items = d.chartData.items; appState.pictoData = d.pictoData; appState.branchData = d.branchData;
+            saveState();
+        }
+        if (playModeActive) currentPlayNode = appState.branchData;
+        applyStaticTranslations();
+        updateVoiceAvailability();
+        renderActiveTab();
+    }
+
+    function applyStaticTranslations() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
+        document.querySelectorAll('[data-i18n-label]').forEach(e => { const v = t(e.dataset.i18nLabel); e.setAttribute('aria-label', v); e.title = v; });
+        document.querySelectorAll('.lang-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+        $('btnPlayMode').textContent = playModeActive ? t('stopPlay') : t('play');
+        $('privacyLink').href = 'privacy.html?lang=' + lang;
+        $('versionLine').textContent = t('version', { v: APP_VERSION, date: fmtDate(new Date(LAST_UPDATED + 'T12:00:00')) }) + (nb ? ' • Dyson Nestbox' : '');
+        if (nb) $('btnDeleteAll').textContent = t('startAgain');
+    }
+
+    // =====================================================================
+    // 5. READ ALOUD (only voices installed on the device, so no text leaves it)
+    // =====================================================================
+    function pickVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = speechSynthesis.getVoices().filter(v => v.localService);
+        const norm = s => String(s).toLowerCase().replace('_', '-');
+        const want = norm(LANG_TAG[lang]);
+        return voices.find(v => norm(v.lang) === want) || voices.find(v => norm(v.lang).startsWith(lang + '-') || norm(v.lang) === lang) || null;
+    }
+    function updateVoiceAvailability() { document.body.classList.toggle('no-voice', !pickVoice()); }
+    function speakText(text) {
+        const v = pickVoice();
+        if (!text || !v) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = v; u.lang = v.lang; u.rate = 0.9;
+        speechSynthesis.speak(u);
+    }
+    if ('speechSynthesis' in window) speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', updateVoiceAvailability);
+
+    // =====================================================================
+    // 6. GLOBAL FEATURES
+    // =====================================================================
+    function makeNickname() {
+        const c = CONTENT[lang] || CONTENT.en;
+        const r = a => a[Math.floor(Math.random() * a.length)];
+        return c.nick(r(c.nickA), r(c.nickN)) + (Math.floor(Math.random() * 99) + 1);
+    }
+    function generateNickname() {
+        appState.nickname = makeNickname();
+        $('nicknameDisplay').textContent = appState.nickname;
+        saveState();
+    }
+
+    function toggleDyslexiaMode() {
+        appState.dyslexiaMode = !appState.dyslexiaMode;
+        applyDyslexia();
+        saveState();
+        if (currentTab === 'chart') drawChartArea(false);
+    }
+    function applyDyslexia() {
+        document.body.classList.toggle('dyslexia-mode', appState.dyslexiaMode);
+        $('dyslexiaBtn').setAttribute('aria-pressed', String(appState.dyslexiaMode));
+    }
+
+    function safeFileName(s) { return (String(s).replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'DM_Data').slice(0, 60); }
+    function tabFileName() { return safeFileName(appState.nickname) + '_' + ({ chart: 'chart', picto: 'pictogram', branch: 'database' })[currentTab]; }
+
+    // iPad: open the share sheet (Save Image / Save to Files / Seesaw / Teams…). Desktop: normal download.
+    function deliverFile(blob, name) {
+        let file = null;
+        try { file = new File([blob], name, { type: blob.type }); } catch (e) { file = null; }
+        const touch = navigator.maxTouchPoints > 1 && window.matchMedia && matchMedia('(pointer: coarse)').matches;
+        if (touch && file && navigator.canShare && navigator.share) {
+            let ok = false;
+            try { ok = navigator.canShare({ files: [file] }); } catch (e) { ok = false; }
+            if (ok) {
+                navigator.share({ files: [file] })
+                    .then(() => triggerConfetti())
+                    .catch(err => { if (err && err.name !== 'AbortError') downloadBlob(blob, name); });
+                return;
+            }
+        }
+        downloadBlob(blob, name);
+        triggerConfetti();
+    }
+    function downloadBlob(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const a = el('a', { href: url, download: name });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+    function dataURLtoBlob(d) {
+        const [head, b64] = d.split(',');
+        const mime = (head.match(/:(.*?);/) || [, 'application/octet-stream'])[1];
+        const bin = atob(b64); const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+    }
+
+    function exportProjectJSON() {
+        saveState();
+        const data = Object.assign({ app: 'dyson-mills-data', version: APP_VERSION }, appState);
+        deliverFile(new Blob([JSON.stringify(data)], { type: 'application/json' }), safeFileName(appState.nickname) + '_DM_Data_Project.json');
+    }
+
+    function importProjectJSON(event) {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            let raw;
+            try { raw = JSON.parse(e.target.result); } catch (err) { raw = null; }
+            const looksRight = raw && typeof raw === 'object' && (raw.chartData || raw.pictoData || raw.branchData);
+            const loaded = looksRight ? normaliseState(raw) : null;
+            if (!loaded) return showModal(t('errorTitle'), t('errorFile'), 'alert');
+            if (!loaded.nickname) loaded.nickname = appState.nickname;
+            if (playModeActive) togglePlayMode();
+            appState = loaded;   // only replaced once the file has been checked
+            saveState();
+            applyStateToUI();
+            triggerConfetti();
+        };
+        reader.onerror = () => showModal(t('errorTitle'), t('errorFile'), 'alert');
+        reader.readAsText(file);
+    }
+
+    function deleteAllData() {
+        showModal(t('deleteTitle'), t('deleteText'), 'confirm', yes => {
+            if (!yes) return;
+            store.remove(STORAGE_KEY);
+            if (playModeActive) togglePlayMode();
+            appState = makeDefaultState(lang);
+            appState.nickname = nb && nb.name ? nb.name : makeNickname();
+            saveState();
+            applyStateToUI();
+            showModal(t('deletedTitle'), t('deletedText'), 'alert');
+        });
+    }
+
+    // Simple confetti (no outside library)
+    function triggerConfetti() {
+        if (reducedMotion()) return;
+        const c = el('canvas', { class: 'confetti-canvas', 'aria-hidden': 'true' });
+        document.body.append(c);
+        const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+        c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
+        const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+        const parts = Array.from({ length: 140 }, () => {
+            const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.4, sp = 7 + Math.random() * 9;
+            return { x: W / 2, y: H * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, s: 6 + Math.random() * 6, col: PALETTE[Math.floor(Math.random() * PALETTE.length)] };
+        });
+        const start = performance.now();
+        (function frame(now) {
+            const el2 = now - start;
+            ctx.clearRect(0, 0, W, H);
+            ctx.globalAlpha = Math.max(0, 1 - el2 / 2200);
+            for (const p of parts) {
+                p.vy += 0.3; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+            }
+            if (el2 < 2200) requestAnimationFrame(frame); else c.remove();
+        })(start);
+    }
+
+    // =====================================================================
+    // 7. TEMPLATES & NAVIGATION
+    // =====================================================================
+    function loadTemplate(type) {
+        showModal(t('loadTemplateTitle'), t('loadTemplateText'), 'confirm', yes => {
+            if (!yes) return;
+            const tpl = (CONTENT[lang] || CONTENT.en).templates[type];
+            appState.chartData.items = chartItemsFrom(tpl.chart);
+            appState.pictoData = pictoItemsFrom(tpl.picto);
+            if (tpl.tree) { if (playModeActive) togglePlayMode(); appState.branchData = makeTree(tpl.tree); }
+            saveState();
+            renderActiveTab();
+        });
+    }
+
+    function switchTab(tab) {
+        currentTab = tab;
+        TABS.forEach(x => {
+            $('section-' + x).classList.toggle('active', x === tab);
+            $('nav-' + x).classList.toggle('active', x === tab);
+            $('nav-' + x).setAttribute('aria-selected', String(x === tab));
+        });
+        renderActiveTab();
+    }
+    function renderActiveTab() {
+        if (currentTab === 'chart') renderChart();
+        if (currentTab === 'picto') renderPicto();
+        if (currentTab === 'branch') renderBranch();
+    }
+
+    function applyStateToUI() {
+        $('nicknameDisplay').textContent = appState.nickname;
+        for (const k of TABS) $('title-' + k).value = appState.titles[k];
+        $('chartType').value = appState.chartData.type;
+        $('pictoKeySelect').value = String(appState.pictoKey);
+        applyDyslexia();
+        applyStaticTranslations();
+        renderActiveTab();
+    }
+
+    // =====================================================================
+    // 8. CHARTS & TALLY
+    // =====================================================================
+    let chartAnim = 0;
+
+    function renderChart() {
+        const c = $('chartDataContainer');
+        c.textContent = '';
+        appState.chartData.items.forEach((item, idx) => {
+            const name = el('input', { type: 'text', value: item.label, maxlength: 40, placeholder: t('namePh'), 'aria-label': t('namePh') });
+            name.addEventListener('input', () => { item.label = name.value; saveState(); drawChartArea(false); });
+            const num = el('input', { type: 'number', class: 'num', inputmode: 'numeric', min: 0, max: 999, step: 1, value: item.value, 'aria-label': t('amount') });
+            num.addEventListener('input', () => { item.value = clampInt(num.value, 0, 999); saveState(); drawChartArea(false); });
+            num.addEventListener('change', () => { num.value = item.value; });
+            const del = el('button', { type: 'button', class: 'btn-icon del', 'aria-label': t('remove'), title: t('remove') }, '✖');
+            del.addEventListener('click', () => { appState.chartData.items.splice(idx, 1); saveState(); renderChart(); });
+            c.append(el('div', { class: 'data-row' }, [el('span', { class: 'swatch', style: 'background:' + PALETTE[idx % PALETTE.length] }), name, num, del]));
+        });
+        drawChartArea(true);
+    }
+
+    function addChartRow() {
+        if (appState.chartData.items.length >= 10) return showModal(t('limitTitle'), t('max10'), 'alert');
+        appState.chartData.items.push({ id: newId(), label: t('newItem'), value: 5 });
+        saveState(); renderChart();
+    }
+
+    function generateRandomData(type) {
+        if (type === 'dice') {
+            const rolls = [0, 0, 0, 0, 0, 0];
+            for (let i = 0; i < 30; i++) rolls[Math.floor(Math.random() * 6)]++;
+            appState.chartData.items = rolls.map((v, i) => ({ id: newId(), label: t('side', { n: i + 1 }), value: v }));
+        } else {
+            let heads = 0, tails = 0;
+            for (let i = 0; i < 20; i++) Math.random() < 0.5 ? heads++ : tails++;
+            appState.chartData.items = [{ id: newId(), label: t('heads'), value: heads }, { id: newId(), label: t('tails'), value: tails }];
+        }
+        saveState(); renderChart();
+    }
+
+    function chartData() {
+        const items = appState.chartData.items;
+        return { labels: items.map(i => i.label || '?'), values: items.map(i => i.value), colors: items.map((_, i) => PALETTE[i % PALETTE.length]) };
+    }
+
+    function drawChartArea(animate) {
+        const type = appState.chartData.type;
+        const cw = $('canvas-wrapper'), tw = $('tally-wrapper');
+        if (type === 'tally') { cw.classList.add('hidden'); tw.classList.remove('hidden'); renderTally(); return; }
+        tw.classList.add('hidden'); cw.classList.remove('hidden');
+        const canvas = $('myChartCanvas');
+        const w = cw.clientWidth, h = cw.clientHeight;
+        if (!w || !h) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        const d = chartData();
+        canvas.setAttribute('aria-label', (appState.titles.chart ? appState.titles.chart + ': ' : '') + d.labels.map((l, i) => l + ' ' + fmt(d.values[i])).join(', '));
+        const ctx = canvas.getContext('2d');
+        const font = currentFont();
+        const run = p => { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); drawChart(ctx, w, h, type, d, p, font); };
+        cancelAnimationFrame(chartAnim);
+        if (!animate || reducedMotion()) return run(1);
+        const start = performance.now();
+        const step = now => { const p = Math.min(1, (now - start) / 700); run(1 - Math.pow(1 - p, 3)); if (p < 1) chartAnim = requestAnimationFrame(step); };
+        chartAnim = requestAnimationFrame(step);
+    }
+
+    function niceStep(max) {
+        const raw = max / 5, mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+        for (const m of [1, 2, 5, 10]) if (m * mag >= raw) return Math.max(1, m * mag);
+        return Math.max(1, 10 * mag);
+    }
+    function fitText(ctx, text, maxW) {
+        if (ctx.measureText(text).width <= maxW) return text;
+        let s = text;
+        while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+        return s + '…';
+    }
+    function roundTopRect(ctx, x, y, w, h, r) {
+        r = Math.max(0, Math.min(r, w / 2, h));
+        ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h); ctx.closePath();
+    }
+
+    // Draws a bar, line or pie chart into ctx, inside a w×h box. p = animation progress 0..1.
+    function drawChart(ctx, w, h, type, d, p, font) {
+        const fs = Math.round(Math.max(13, Math.min(28, w / 40)));
+        ctx.textBaseline = 'middle';
+        if (!d.values.length) {
+            ctx.fillStyle = '#94a3b8'; ctx.font = `bold ${fs + 2}px ${font}`; ctx.textAlign = 'center';
+            ctx.fillText(t('noData'), w / 2, h / 2); return;
+        }
+        if (type === 'pie') return drawPie(ctx, w, h, d, p, font, fs);
+
+        const maxV = Math.max(1, ...d.values);
+        const step = niceStep(maxV), top = Math.ceil(maxV / step) * step;
+        ctx.font = `bold ${fs}px ${font}`;
+        let yLabelW = 0;
+        for (let v = 0; v <= top; v += step) yLabelW = Math.max(yLabelW, ctx.measureText(fmt(v)).width);
+        const left = yLabelW + 16, right = 12, topPad = fs * 1.8;
+        const n = d.values.length, plotW = w - left - right, slot = plotW / n;
+        const maxLabelW = Math.max(...d.labels.map(l => ctx.measureText(l).width));
+        const rotate = maxLabelW > slot - 8;
+        const bottom = rotate ? Math.min(h * 0.38, maxLabelW * 0.72 + fs * 1.4) : fs * 2.2;
+        const plotH = h - topPad - bottom;
+        const yOf = v => topPad + plotH - (v / top) * plotH;
+
+        // grid + y labels
+        ctx.lineWidth = 1; ctx.textAlign = 'right';
+        for (let v = 0; v <= top; v += step) {
+            const y = Math.round(yOf(v)) + 0.5;
+            ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(w - right, y); ctx.stroke();
+            ctx.fillStyle = '#64748b'; ctx.fillText(fmt(v), left - 8, y);
+        }
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(left, topPad - 4); ctx.lineTo(left, topPad + plotH); ctx.lineTo(w - right, topPad + plotH); ctx.stroke();
+
+        ctx.textAlign = 'center';
+        if (type === 'bar') {
+            d.values.forEach((v, i) => {
+                const bw = Math.min(slot * 0.7, 140), x = left + slot * i + (slot - bw) / 2;
+                const bh = (v / top) * plotH * p;
+                ctx.fillStyle = d.colors[i];
+                roundTopRect(ctx, x, topPad + plotH - bh, bw, bh, 8); ctx.fill();
+                ctx.globalAlpha = p; ctx.fillStyle = '#334155';
+                ctx.fillText(fmt(v), x + bw / 2, topPad + plotH - bh - fs * 0.7); ctx.globalAlpha = 1;
+            });
+        } else {
+            const pts = d.values.map((v, i) => [left + slot * i + slot / 2, topPad + plotH - (v / top) * plotH * p]);
+            ctx.strokeStyle = PALETTE[0]; ctx.lineWidth = Math.max(3, fs / 5); ctx.lineJoin = 'round';
+            ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+            pts.forEach(([x, y], i) => {
+                ctx.fillStyle = d.colors[i]; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(x, y, Math.max(6, fs / 2.6), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.globalAlpha = p; ctx.fillStyle = '#334155'; ctx.fillText(fmt(d.values[i]), x, y - fs * 1.1); ctx.globalAlpha = 1;
+            });
+        }
+        // x labels
+        ctx.fillStyle = '#334155'; ctx.font = `bold ${fs}px ${font}`;
+        d.labels.forEach((l, i) => {
+            const cx = left + slot * i + slot / 2;
+            if (!rotate) { ctx.textAlign = 'center'; ctx.fillText(l, cx, topPad + plotH + fs * 1.1); }
+            else {
+                ctx.save(); ctx.translate(cx, topPad + plotH + 10); ctx.rotate(-Math.PI / 4); ctx.textAlign = 'right';
+                ctx.fillText(fitText(ctx, l, (bottom - 10) / 0.72), 0, 0); ctx.restore();
+            }
+        });
+    }
+
+    function drawPie(ctx, w, h, d, p, font, fs) {
+        const total = d.values.reduce((a, b) => a + b, 0);
+        ctx.font = `bold ${fs}px ${font}`;
+        if (!total) { ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.fillText(t('allZero'), w / 2, h / 2); return; }
+        const sw = fs, rowH = fs * 1.9;
+        const entries = d.labels.map((l, i) => l + ' (' + fmt(d.values[i]) + ')');
+        const legendW = Math.min(w * 0.45, Math.max(...entries.map(e => ctx.measureText(e).width)) + sw + 16);
+        const side = w >= 520;
+        let cx, cy, r, lx, ly;
+        if (side) {
+            r = Math.min((w - legendW - 40) / 2, h / 2 - 10); cx = 10 + r + (w - legendW - 30 - 2 * r) / 2; cy = h / 2;
+            lx = w - legendW; ly = cy - (entries.length * rowH) / 2 + rowH / 2;
+        } else {
+            const legendH = entries.length * rowH;
+            r = Math.max(30, Math.min(w / 2 - 10, (h - legendH - 20) / 2)); cx = w / 2; cy = r + 6;
+            lx = Math.max(6, (w - legendW) / 2); ly = cy + r + 20 + rowH / 2;
+        }
+        let a = -Math.PI / 2;
+        const sweepAll = Math.PI * 2 * p;
+        d.values.forEach((v, i) => {
+            const sweep = (v / total) * sweepAll;
+            if (sweep <= 0) return;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a, a + sweep); ctx.closePath();
+            ctx.fillStyle = d.colors[i]; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+            if (p === 1 && v / total >= 0.06) {
+                const mid = a + sweep / 2;
+                ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+                ctx.strokeText(fmt(v), cx + Math.cos(mid) * r * 0.65, cy + Math.sin(mid) * r * 0.65);
+                ctx.fillText(fmt(v), cx + Math.cos(mid) * r * 0.65, cy + Math.sin(mid) * r * 0.65);
+            }
+            a += sweep;
+        });
+        ctx.textAlign = 'left';
+        entries.forEach((e, i) => {
+            const y = ly + i * rowH;
+            ctx.fillStyle = d.colors[i]; ctx.fillRect(lx, y - sw / 2, sw, sw);
+            ctx.fillStyle = '#334155'; ctx.fillText(fitText(ctx, e, legendW - sw - 10), lx + sw + 10, y);
+        });
+    }
+
+    function renderTally() {
+        const wrap = $('tally-wrapper');
+        wrap.textContent = '';
+        appState.chartData.items.forEach((item, idx) => {
+            const marks = el('div', { class: 'tally-container', role: 'img', 'aria-label': fmt(item.value) });
+            const fives = Math.floor(item.value / 5), rem = item.value % 5;
+            for (let i = 0; i < fives; i++) marks.append(el('span', { class: 'tally-group tally-strike', 'aria-hidden': 'true' }, '||||'));
+            if (rem) marks.append(el('span', { class: 'tally-group', 'aria-hidden': 'true' }, '|'.repeat(rem)));
+            wrap.append(el('div', { class: 'tally-row' }, [
+                el('div', { class: 'tally-label', style: 'color:' + TEXT_PALETTE[idx % TEXT_PALETTE.length] }, item.label || '?'),
+                marks,
+                el('div', { class: 'tally-total' }, fmt(item.value))
+            ]));
+        });
+    }
+
+    // =====================================================================
+    // 9. PICTOGRAMS
+    // =====================================================================
+    function renderPicto() {
+        const c = $('pictoDataContainer');
+        c.textContent = '';
+        appState.pictoData.forEach((item, idx) => {
+            const sel = el('select', { 'aria-label': t('symbol') }, EMOJIS.map(e => el('option', { value: e }, e)));
+            sel.value = item.emoji;
+            sel.addEventListener('change', () => { item.emoji = sel.value; saveState(); renderPictoOutput(); });
+            const name = el('input', { type: 'text', value: item.label, maxlength: 40, placeholder: t('namePh'), 'aria-label': t('namePh') });
+            name.addEventListener('input', () => { item.label = name.value; saveState(); renderPictoOutput(); });
+            const num = el('input', { type: 'number', class: 'num', inputmode: 'numeric', min: 0, max: 30, step: 1, value: item.count, 'aria-label': t('amount') });
+            num.addEventListener('input', () => { item.count = clampInt(num.value, 0, 30); saveState(); renderPictoOutput(); });
+            num.addEventListener('change', () => { num.value = item.count; });
+            const del = el('button', { type: 'button', class: 'btn-icon del', 'aria-label': t('remove'), title: t('remove') }, '✖');
+            del.addEventListener('click', () => { appState.pictoData.splice(idx, 1); saveState(); renderPicto(); });
+            c.append(el('div', { class: 'data-row' }, [sel, name, num, del]));
+        });
+        renderPictoOutput();
+    }
+
+    function renderPictoOutput() {
+        const out = $('pictoRenderArea');
+        out.textContent = '';
+        const k = appState.pictoKey;
+        $('pictoKeyEmoji').textContent = (appState.pictoData[0] && appState.pictoData[0].emoji) || '⭐️';
+        appState.pictoData.forEach(item => {
+            const icons = el('div', { class: 'picto-icons', role: 'img', 'aria-label': (item.label || '…') + ': ' + fmt(item.count) });
+            const full = k === 1 ? item.count : Math.floor(item.count / 2);
+            for (let i = 0; i < full; i++) icons.append(el('span', { class: 'picto-emoji', 'aria-hidden': 'true' }, item.emoji));
+            if (k === 2 && item.count % 2) icons.append(el('span', { class: 'picto-emoji picto-half', 'aria-hidden': 'true' }, item.emoji));
+            out.append(el('div', { class: 'picto-row' }, [el('div', { class: 'picto-label' }, item.label || '…'), icons]));
+        });
+    }
+
+    function addPictoRow() {
+        if (appState.pictoData.length >= 8) return showModal(t('limitTitle'), t('max8'), 'alert');
+        appState.pictoData.push({ id: newId(), emoji: '🐔', label: t('newItem'), count: 4 });
+        saveState(); renderPicto();
+    }
+
+    // =====================================================================
+    // 10. BRANCHING DATABASE
+    // =====================================================================
+    function firstAnswer(n) { return n.type === 'answer' ? n : firstAnswer(n.yes); }
+
+    function splitAnswer(node) {
+        const oldText = node.text, oldImg = node.img;
+        node.type = 'question'; node.text = t('newQuestion'); delete node.img;
+        node.yes = { id: newId(), type: 'answer', text: t('yesItem'), img: '' };
+        node.no = { id: newId(), type: 'answer', text: oldText || t('noItem'), img: oldImg || '' };
+        saveState(); renderBranch();
+    }
+
+    function removeQuestion(node) {
+        showModal(t('removeQuestionTitle'), t('removeQuestionText'), 'confirm', yes => {
+            if (!yes) return;
+            const keep = firstAnswer(node.yes);
+            node.type = 'answer'; node.text = keep.text; node.img = keep.img || '';
+            delete node.yes; delete node.no;
+            saveState(); renderBranch();
+        });
+    }
+
+    function setNodeImage(node, data) {
+        const old = node.img;
+        node.img = data;
+        if (!saveState()) node.img = old;   // storage full: keep things as they were (message already shown)
+        renderBranch();
+    }
+
+    // Shrink photos (iPad photos are several MB) before keeping them.
+    function handleImageFile(file, node) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const max = nb ? NB_IMG_MAX : 480, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+                const c = el('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+                const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+                ctx.drawImage(img, 0, 0, c.width, c.height);
+                setNodeImage(node, c.toDataURL('image/jpeg', nb ? 0.7 : 0.8));
+            } catch (e) { showModal(t('errorTitle'), t('picOpenError'), 'alert'); }
+            URL.revokeObjectURL(url);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); showModal(t('errorTitle'), t('picOpenError'), 'alert'); };
+        img.src = url;
+    }
+
+    function speakBtn(getText) {
+        const b = el('button', { type: 'button', class: 'btn-icon speak-btn', 'aria-label': t('readAloudShort'), title: t('readAloudShort') }, '🔊');
+        b.addEventListener('click', () => speakText(getText()));
+        return b;
+    }
+
+    function buildTreeEl(node) {
+        const wrap = el('div', { class: 'tree-node-wrapper' });
+        if (node.type === 'question') {
+            const input = el('input', { type: 'text', value: node.text, maxlength: 120, placeholder: t('typeQuestion'), 'aria-label': t('question') });
+            input.addEventListener('input', () => { node.text = input.value; saveState(); });
+            let rm = null;   // the top question can't be removed (use Start over instead)
+            if (node.id !== 'root') {
+                rm = el('button', { type: 'button', class: 'btn-icon', 'aria-label': t('removeQuestion'), title: t('removeQuestion') }, '↩️');
+                rm.addEventListener('click', () => removeQuestion(node));
+            }
+            wrap.append(el('div', { class: 'tree-box question' }, [
+                el('div', { class: 'tree-box-header' }, [el('span', null, t('question')), el('span', { class: 'hdr-btns' }, [speakBtn(() => node.text), rm])]),
+                input
+            ]));
+            wrap.append(el('div', { class: 'tree-children' }, [
+                el('div', { class: 'tree-branch' }, [el('span', { class: 'branch-label label-yes' }, t('yes')), buildTreeEl(node.yes)]),
+                el('div', { class: 'tree-branch' }, [el('span', { class: 'branch-label label-no' }, t('no')), buildTreeEl(node.no)])
+            ]));
+        } else {
+            const input = el('input', { type: 'text', value: node.text, maxlength: 120, placeholder: t('typeAnswer'), 'aria-label': t('answer') });
+            input.addEventListener('input', () => { node.text = input.value; saveState(); });
+            const file = el('input', { type: 'file', accept: 'image/*', class: 'hidden' });
+            file.addEventListener('change', () => { handleImageFile(file.files && file.files[0], node); file.value = ''; });
+            const picBtn = el('button', { type: 'button', class: 'btn btn-outline' }, t('addPicture'));
+            picBtn.addEventListener('click', () => file.click());
+            const splitBtn = el('button', { type: 'button', class: 'btn btn-primary' }, t('addQuestion'));
+            splitBtn.addEventListener('click', () => splitAnswer(node));
+            const hdrBtns = [speakBtn(() => node.text)];
+            if (node.img) {
+                const rmPic = el('button', { type: 'button', class: 'btn-icon del', 'aria-label': t('removePicture'), title: t('removePicture') }, '✖');
+                rmPic.addEventListener('click', () => setNodeImage(node, ''));
+                hdrBtns.push(rmPic);
+            }
+            wrap.append(el('div', { class: 'tree-box answer' }, [
+                el('div', { class: 'tree-box-header' }, [el('span', null, t('answer')), el('span', { class: 'hdr-btns' }, hdrBtns)]),
+                node.img ? el('img', { src: node.img, class: 'img-preview', alt: node.text, 'data-node': node.id }) : null,
+                input,
+                el('div', { class: 'node-actions' }, [file, picBtn, splitBtn])
+            ]));
+        }
+        return wrap;
+    }
+
+    function renderBranch() {
+        if (playModeActive) return renderPlayMode();
+        const area = $('branchRenderArea');
+        area.textContent = '';
+        area.append(el('div', { class: 'tree-wrapper' }, buildTreeEl(appState.branchData)));
+    }
+
+    function promptResetBranchingDB() {
+        showModal(t('startOverTitle'), t('startOverText'), 'confirm', yes => {
+            if (!yes) return;
+            if (playModeActive) togglePlayMode();
+            appState.branchData = makeTree([t('resetQuestion'), t('yesItem'), t('noItem')]);
+            saveState(); renderBranch();
+        });
+    }
+
+    function togglePlayMode() {
+        playModeActive = !playModeActive;
+        const btn = $('btnPlayMode');
+        btn.classList.toggle('btn-orange', !playModeActive);
+        btn.classList.toggle('btn-outline', playModeActive);
+        btn.textContent = playModeActive ? t('stopPlay') : t('play');
+        $('branchRenderArea').classList.toggle('hidden', playModeActive);
+        $('branchPlayArea').classList.toggle('hidden', !playModeActive);
+        currentPlayNode = appState.branchData;
+        renderBranch();
+    }
+
+    function renderPlayMode() {
+        const card = $('playCard');
+        card.textContent = '';
+        const n = currentPlayNode;
+        if (!n) return;
+        if (n.type === 'question') {
+            const yesB = el('button', { type: 'button', class: 'btn btn-green', style: 'font-size:1.5rem; padding:1rem 3rem;' }, t('yes'));
+            const noB = el('button', { type: 'button', class: 'btn btn-pink', style: 'font-size:1.5rem; padding:1rem 3rem;' }, t('no'));
+            yesB.addEventListener('click', () => { currentPlayNode = n.yes; renderPlayMode(); });
+            noB.addEventListener('click', () => { currentPlayNode = n.no; renderPlayMode(); });
+            const read = el('button', { type: 'button', class: 'btn btn-outline speak-btn', style: 'margin-top:1.5rem;' }, t('readAloud'));
+            read.addEventListener('click', () => speakText(n.text));
+            card.append(el('div', { style: 'font-size:4rem; margin-bottom:1rem;', 'aria-hidden': 'true' }, '🤔'), el('h2', null, n.text), el('div', { class: 'play-actions' }, [yesB, noB]), read);
+        } else {
+            const q = t('isIt', { x: n.text });
+            const good = el('button', { type: 'button', class: 'btn btn-green', style: 'font-size:1.15rem;' }, t('gotIt'));
+            const bad = el('button', { type: 'button', class: 'btn btn-pink', style: 'font-size:1.15rem;' }, t('notIt'));
+            good.addEventListener('click', () => { triggerConfetti(); showModal(t('victoryTitle'), t('victoryText'), 'alert', () => togglePlayMode()); });
+            bad.addEventListener('click', () => showModal(t('oopsTitle'), t('oopsText'), 'alert', () => togglePlayMode()));
+            const read = el('button', { type: 'button', class: 'btn btn-outline speak-btn', style: 'margin-top:1.5rem;' }, t('readAloud'));
+            read.addEventListener('click', () => speakText(q));
+            card.append(el('div', { style: 'font-size:4rem; margin-bottom:1rem;', 'aria-hidden': 'true' }, '🎉'), el('h2', { style: 'color:var(--primary-dark);' }, q),
+                n.img ? el('img', { src: n.img, class: 'play-mode-img', alt: n.text }) : null, el('div', { class: 'play-actions' }, [good, bad]), read);
+        }
+    }
+
+    // =====================================================================
+    // 11. EXPORTS (pictures are drawn directly, no screenshot library)
+    // =====================================================================
+    const EXPORT_MAX_PIXELS = 16000000;   // iPad canvas limit is ~16.7 million pixels
+
+    function exportCanvas(w, h, accent) {
+        const title = appState.titles[currentTab];
+        const titleH = title ? 110 : 30, footH = 60;
+        const W = Math.ceil(w), H = Math.ceil(h + titleH + footH);
+        const scale = Math.min(1, Math.sqrt(EXPORT_MAX_PIXELS / (W * H)));
+        const c = el('canvas'); c.width = Math.floor(W * scale); c.height = Math.floor(H * scale);
+        const ctx = c.getContext('2d'); ctx.scale(scale, scale);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+        const font = currentFont();
+        ctx.textBaseline = 'middle';
+        if (title) { ctx.fillStyle = accent; ctx.textAlign = 'center'; ctx.font = `bold 52px ${font}`; ctx.fillText(fitText(ctx, title, W - 80), W / 2, 60); }
+        ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right'; ctx.font = `20px ${font}`;
+        ctx.fillText(appState.nickname + ' • ' + fmtDate(new Date()) + ' • Dyson-Mills Data', W - 30, H - 30);
+        return { c, ctx, top: titleH, font, W };
+    }
+
+    function exportChartCanvas() {
+        const d = chartData();
+        if (appState.chartData.type === 'tally') {
+            const rowH = 90, W = 1600;
+            const { c, ctx, top, font } = exportCanvas(W, Math.max(1, d.values.length) * rowH + 40, '#1d4ed8');
+            d.values.forEach((v, i) => {
+                const y = top + 20 + i * rowH + rowH / 2;
+                ctx.textAlign = 'left'; ctx.font = `bold 30px ${font}`; ctx.fillStyle = TEXT_PALETTE[i % TEXT_PALETTE.length];
+                ctx.fillText(fitText(ctx, d.labels[i], 280), 40, y);
+                let x = 360; const markH = 50;
+                ctx.lineCap = 'round';
+                for (let g = 0; g < Math.ceil(v / 5); g++) {
+                    const inGroup = Math.min(5, v - g * 5);
+                    if (x > W - 200) break;
+                    ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 5;
+                    for (let m = 0; m < Math.min(4, inGroup); m++) { ctx.beginPath(); ctx.moveTo(x + m * 14, y - markH / 2); ctx.lineTo(x + m * 14, y + markH / 2); ctx.stroke(); }
+                    if (inGroup === 5) { ctx.strokeStyle = '#ec4899'; ctx.beginPath(); ctx.moveTo(x - 8, y + markH / 3); ctx.lineTo(x + 50, y - markH / 3); ctx.stroke(); }
+                    x += 80;
+                }
+                ctx.textAlign = 'right'; ctx.fillStyle = '#64748b'; ctx.font = `bold 36px ${font}`; ctx.fillText(fmt(v), W - 40, y);
+                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+                ctx.beginPath(); ctx.moveTo(40, y + rowH / 2); ctx.lineTo(W - 40, y + rowH / 2); ctx.stroke(); ctx.setLineDash([]);
+            });
+            return c;
+        }
+        const W = 1600, H = 900;
+        const { c, ctx, top, font } = exportCanvas(W, H, '#1d4ed8');
+        ctx.save(); ctx.translate(40, top); drawChart(ctx, W - 80, H, appState.chartData.type, d, 1, font); ctx.restore();
+        return c;
+    }
+
+    function exportPictoCanvas() {
+        const W = 1600, labelW = 380, size = 64, gap = 12, avail = W - labelW - 80;
+        const k = appState.pictoKey;
+        const probe = el('canvas').getContext('2d'); probe.font = `${size}px ${getComputedStyle(document.body).getPropertyValue('--font-emoji')}`;
+        const rows = appState.pictoData.map(item => {
+            const full = k === 1 ? item.count : Math.floor(item.count / 2), half = k === 2 && item.count % 2 === 1;
+            const ew = Math.max(size, probe.measureText(item.emoji).width), perLine = Math.max(1, Math.floor(avail / (ew + gap)));
+            const lines = Math.max(1, Math.ceil((full + (half ? 1 : 0)) / perLine));
+            return { item, full, half, ew, perLine, h: lines * (size + 20) + 20 };
+        });
+        const keyH = 90, total = keyH + rows.reduce((a, r) => a + r.h, 0);
+        const { c, ctx, top, font } = exportCanvas(W, total, '#be185d');
+        const emojiFont = `${size}px ${getComputedStyle(document.body).getPropertyValue('--font-emoji')}`;
+        const keyEmoji = (appState.pictoData[0] && appState.pictoData[0].emoji) || '⭐️';
+        ctx.textAlign = 'center'; ctx.fillStyle = '#334155'; ctx.font = `bold 34px ${font}`;
+        ctx.fillText(t('key') + ' 1 ' + keyEmoji + ' = ' + k, W / 2, top + 35);
+        let y = top + keyH;
+        rows.forEach(r => {
+            ctx.textAlign = 'right'; ctx.fillStyle = '#334155'; ctx.font = `bold 34px ${font}`;
+            ctx.fillText(fitText(ctx, r.item.label || '…', labelW - 60), labelW, y + size / 2 + 10);
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(labelW + 25, y); ctx.lineTo(labelW + 25, y + r.h - 10); ctx.stroke();
+            ctx.font = emojiFont; ctx.textAlign = 'left';
+            const n = r.full + (r.half ? 1 : 0);
+            for (let i = 0; i < n; i++) {
+                const x = labelW + 50 + (i % r.perLine) * (r.ew + gap), yy = y + 10 + Math.floor(i / r.perLine) * (size + 20) + size / 2;
+                if (r.half && i === n - 1) { ctx.save(); ctx.beginPath(); ctx.rect(x, yy - size, r.ew / 2, size * 2); ctx.clip(); ctx.fillText(r.item.emoji, x, yy); ctx.restore(); }
+                else ctx.fillText(r.item.emoji, x, yy);
+            }
+            y += r.h;
+            ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(40, y - 5); ctx.lineTo(W - 40, y - 5); ctx.stroke();
+        });
+        return c;
+    }
+
+    function wrapLines(ctx, text, maxW) {
+        const words = String(text || '…').split(/[ \t\r\n]+/), lines = [];   // not \s: keeps French non-breaking spaces (« ? ») together
+        let line = '';
+        for (let w of words) {
+            while (ctx.measureText(w).width > maxW && w.length > 1) {   // very long word: break it
+                let cut = w.length; while (cut > 1 && ctx.measureText(w.slice(0, cut)).width > maxW) cut--;
+                if (line) { lines.push(line); line = ''; }
+                lines.push(w.slice(0, cut)); w = w.slice(cut);
+            }
+            const test = line ? line + ' ' + w : w;
+            if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+        }
+        if (line) lines.push(line);
+        return lines;
+    }
+
+    function exportTreeCanvas() {
+        const BW = 280, GAPX = 40, GAPY = 110, PAD = 18, LINE = 34, HDR = 34, IMG = 150;
+        const probe = el('canvas').getContext('2d');
+        const font = currentFont();
+        probe.font = `bold 26px ${font}`;
+        const info = new Map();
+        const width = n => { const w = n.type === 'answer' ? BW + GAPX : width(n.yes) + width(n.no); info.set(n, Object.assign(info.get(n) || {}, { w })); return w; };
+        const W0 = width(appState.branchData);
+        let maxBottom = 0;
+        const place = (n, x0, y) => {
+            const i = info.get(n);
+            i.lines = wrapLines(probe, n.text, BW - 2 * PAD);
+            i.img = n.type === 'answer' && n.img ? document.querySelector(`img[data-node="${CSS.escape(n.id)}"]`) : null;
+            i.h = PAD * 2 + HDR + i.lines.length * LINE + (i.img && i.img.complete ? IMG + 10 : 0);
+            i.cx = x0 + i.w / 2; i.y = y;
+            maxBottom = Math.max(maxBottom, y + i.h);
+            if (n.type === 'question') { place(n.yes, x0, y + i.h + GAPY); place(n.no, x0 + info.get(n.yes).w, y + i.h + GAPY); }
+        };
+        place(appState.branchData, 0, 0);
+        const W = Math.max(900, W0 + 80), off = (W - W0) / 2;
+        const { c, ctx, top } = exportCanvas(W, maxBottom + 40, '#047857');
+        const pill = (txt, x, y, col) => {
+            ctx.font = `bold 20px ${font}`; const pw = ctx.measureText(txt).width + 28;
+            ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - pw / 2, y - 17, pw, 34, 17) : ctx.rect(x - pw / 2, y - 17, pw, 34); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.fillText(txt, x, y);
+        };
+        const draw = n => {
+            const i = info.get(n), x = off + i.cx - BW / 2, y = top + 20 + i.y;
+            if (n.type === 'question') {
+                const midY = y + i.h + GAPY / 2;
+                [[n.yes, t('yes'), '#047857'], [n.no, t('no'), '#be185d']].forEach(([ch, lab, col]) => {
+                    const ci = info.get(ch), cx = off + ci.cx, cy = top + 20 + ci.y;
+                    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.moveTo(off + i.cx, y + i.h); ctx.lineTo(off + i.cx, midY); ctx.lineTo(cx, midY); ctx.lineTo(cx, cy); ctx.stroke();
+                    draw(ch);
+                    pill(lab, cx, midY + (cy - midY) / 2, col);
+                });
+            }
+            const q = n.type === 'question';
+            ctx.fillStyle = q ? '#ecfdf5' : '#faf5ff'; ctx.strokeStyle = q ? '#10b981' : '#8b5cf6'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, BW, i.h, 16) : ctx.rect(x, y, BW, i.h); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#475569'; ctx.font = `bold 16px ${font}`; ctx.textAlign = 'center';
+            ctx.fillText((q ? t('question') : t('answer')).toUpperCase(), x + BW / 2, y + PAD + 10);
+            let ty = y + PAD + HDR;
+            if (i.img && i.img.complete && i.img.naturalWidth) {
+                const s = Math.min((BW - 2 * PAD) / i.img.naturalWidth, IMG / i.img.naturalHeight);
+                const iw = i.img.naturalWidth * s, ih = i.img.naturalHeight * s;
+                ctx.drawImage(i.img, x + (BW - iw) / 2, ty + (IMG - ih) / 2, iw, ih);
+                ty += IMG + 10;
+            }
+            ctx.fillStyle = '#1e293b'; ctx.font = `bold 26px ${font}`;
+            i.lines.forEach((l, k2) => ctx.fillText(l, x + BW / 2, ty + LINE / 2 + k2 * LINE));
+        };
+        draw(appState.branchData);
+        return c;
+    }
+
+    function exportPNG() {
+        if (playModeActive) return showModal(t('noticeTitle'), t('exitPlayFirst'), 'alert');
+        let canvas;
+        try { canvas = currentTab === 'chart' ? exportChartCanvas() : currentTab === 'picto' ? exportPictoCanvas() : exportTreeCanvas(); }
+        catch (e) { console.error(e); return showModal(t('errorTitle'), t('pictureError'), 'alert'); }
+        deliverFile(dataURLtoBlob(canvas.toDataURL('image/png')), tabFileName() + '.png');
+    }
+
+    // "Add to my nest": the picture becomes a piece of work in the pupil's nest (the teacher approves it as usual).
+    let sendingToNest = false;
+    async function addToNest() {
+        if (!nb || sendingToNest) return;
+        if (playModeActive) return showModal(t('noticeTitle'), t('exitPlayFirst'), 'alert');
+        let canvas;
+        try { canvas = currentTab === 'chart' ? exportChartCanvas() : currentTab === 'picto' ? exportPictoCanvas() : exportTreeCanvas(); }
+        catch (e) { return showModal(t('errorTitle'), t('pictureError'), 'alert'); }
+        sendingToNest = true;
+        const btn = $('btnToNest'); btn.disabled = true;
+        try {
+            const blob = dataURLtoBlob(canvas.toDataURL('image/png'));
+            const hasPhoto = currentTab === 'branch' && treeStats(appState.branchData).pics > 0;   // photos in the tree follow the family's photo choice
+            const hdr = { 'X-Nestbox': '1' };
+            const up = await fetch('/api/files?purpose=' + (hasPhoto ? 'post_photo' : 'post_drawing') + '&name=' + encodeURIComponent(tabFileName() + '.png'), { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'Content-Type': 'application/octet-stream' }, hdr), body: blob });
+            if (!up.ok) throw new Error('upload ' + up.status);
+            const f = await up.json();
+            const title = appState.titles[currentTab] || t({ chart: 'tabChart', picto: 'tabPicto', branch: 'tabBranch' }[currentTab]);
+            const post = await fetch('/api/posts', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr), body: JSON.stringify({ kind: hasPhoto ? 'photo' : 'drawing', body: '📊 ' + title, fileIds: [f.id] }) });
+            if (!post.ok) throw new Error('post ' + post.status);
+            appState.nestSaves = (appState.nestSaves || 0) + 1;
+            saveState();
+            triggerConfetti();
+            showModal(t('sentTitle'), t('sentToNest'), 'alert');
+        } catch (e) {
+            showModal(t('errorTitle'), t('nestError'), 'alert');
+        } finally { sendingToNest = false; btn.disabled = false; }
+    }
+
+    // Excel in French/German/Luxembourgish settings expects ";" between columns, English Excel expects ",".
+    function exportCSV() {
+        const sep = lang === 'en' ? ',' : ';';
+        const cell = s => { let v = String(s == null ? '' : s); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+        let rows;
+        if (currentTab === 'chart') rows = [[t('csvLabel'), t('csvValue')]].concat(appState.chartData.items.map(i => [i.label, i.value]));
+        else if (currentTab === 'picto') rows = [[t('symbol'), t('csvLabel'), t('csvCount')]].concat(appState.pictoData.map(i => [i.emoji, i.label, i.count]));
+        else return showModal(t('noticeTitle'), t('csvOnly'), 'alert');
+        const csv = rows.map(r => r.map((v, j) => (typeof v === 'number' ? String(v) : cell(v))).join(sep)).join('\r\n') + '\r\n';
+        deliverFile(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), tabFileName() + '.csv');
+    }
+
+    // =====================================================================
+    // 12. WIRING & START-UP
+    // =====================================================================
+    function wire() {
+        $('btnNewName').addEventListener('click', generateNickname);
+        $('btnSave').addEventListener('click', exportProjectJSON);
+        $('btnLoad').addEventListener('click', () => $('importFile').click());
+        $('importFile').addEventListener('change', importProjectJSON);
+        $('dyslexiaBtn').addEventListener('click', toggleDyslexiaMode);
+        document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+        document.querySelectorAll('[data-template]').forEach(b => b.addEventListener('click', () => loadTemplate(b.dataset.template)));
+        document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+        for (const k of TABS) $('title-' + k).addEventListener('input', e => { appState.titles[k] = e.target.value; saveState(); if (k === 'chart') drawChartArea(false); });
+        $('chartType').addEventListener('change', e => { appState.chartData.type = e.target.value; saveState(); drawChartArea(true); });
+        $('btnAddChartRow').addEventListener('click', addChartRow);
+        $('btnDice').addEventListener('click', () => generateRandomData('dice'));
+        $('btnCoin').addEventListener('click', () => generateRandomData('coin'));
+        $('btnAddPictoRow').addEventListener('click', addPictoRow);
+        $('pictoKeySelect').addEventListener('change', e => { appState.pictoKey = Number(e.target.value) === 1 ? 1 : 2; saveState(); renderPictoOutput(); });
+        $('btnPlayMode').addEventListener('click', togglePlayMode);
+        $('btnStartOver').addEventListener('click', promptResetBranchingDB);
+        $('btnExportPNG').addEventListener('click', exportPNG);
+        $('btnExportCSV').addEventListener('click', exportCSV);
+        $('btnDeleteAll').addEventListener('click', deleteAllData);
+        $('btnToNest').addEventListener('click', addToNest);
+        $('btnNestbox').addEventListener('click', () => { if (nb) { saveState(); nb.finish(); } });
+
+        let resizeQueued = false;
+        const onResize = () => { if (resizeQueued) return; resizeQueued = true; requestAnimationFrame(() => { resizeQueued = false; if (currentTab === 'chart') drawChartArea(false); }); };
+        if ('ResizeObserver' in window) new ResizeObserver(onResize).observe($('canvas-wrapper'));
+        else window.addEventListener('resize', onResize);
+    }
+
+    async function init() {
+        let saved = null;
+        try { nb = window.Nestbox ? await Nestbox.connect('data') : null; } catch (e) { nb = null; }
+        if (nb && nb.pupil) {
+            document.body.classList.add('in-nestbox');
+            document.querySelector('[data-i18n="tagline"]').dataset.i18n = 'taglineNb';
+            saved = await nb.load();
+        } else nb = null;
+        lang = detectLang();
+        if (nb && LANGS.includes(nb.lang)) lang = nb.lang;
+        loadState(saved);
+        if (nb) { try { if (window.parent.document.body.classList.contains('dysfont')) appState.dyslexiaMode = true; } catch (e) { } }
+        wire();
+        applyStateToUI();
+        updateVoiceAvailability();
+        if (nb) {
+            $('btnDeleteAll').textContent = t('startAgain');
+            document.addEventListener('visibilitychange', () => { if (document.hidden) saveState(); });
+        }
+        window.__dmData = { summary: () => appState && summary(), nestbox: () => !!nb };   // for tests
+    }
+    document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
