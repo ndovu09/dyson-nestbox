@@ -10,6 +10,10 @@ import crypto from 'node:crypto';
 
 export const T = {
   en: {
+    n_meeting_confirmed: 'Booked: your meeting with {from} about {pupil}, {date}{where}.',
+    n_meeting_confirmed_video: 'Booked: your video meeting with {from} about {pupil}, {date}. On the day, open the calendar in Dyson Nestbox a few minutes before and press “Join the video call”.',
+    n_meeting_invite: '{from} has invited you to a video meeting about {pupil} at {date}. Open the calendar in Dyson Nestbox a few minutes before and press “Join the video call”.',
+    ics_attached: 'To add it to your calendar, open the attached file (meeting.ics).',
     n_meeting_summary: '{from} has sent you a short summary of your meeting on {date}. You can read it in the calendar.',
     n_evening_open: 'Parents’ evening “{title}” on {date}: you can book your meetings in the calendar from {opens}.',
     n_meeting_moved: 'Your meeting at {was} has been moved to {date} with {from}.',
@@ -74,6 +78,10 @@ export const T = {
     footer: 'Sent by Dyson Nestbox for {school}. Change your email settings in the app.',
   },
   fr: {
+    n_meeting_confirmed: 'Réservé : votre rencontre avec {from} au sujet de {pupil}, le {date}{where}.',
+    n_meeting_confirmed_video: 'Réservé : votre rencontre en vidéo avec {from} au sujet de {pupil}, le {date}. Le jour même, ouvrez le calendrier de Dyson Nestbox quelques minutes avant et appuyez sur « Rejoindre l’appel vidéo ».',
+    n_meeting_invite: '{from} vous invite à une rencontre en vidéo au sujet de {pupil} le {date}. Ouvrez le calendrier de Dyson Nestbox quelques minutes avant et appuyez sur « Rejoindre l’appel vidéo ».',
+    ics_attached: 'Pour l’ajouter à votre calendrier, ouvrez le fichier joint (meeting.ics).',
     n_meeting_summary: '{from} vous a envoyé un court résumé de votre rencontre du {date}. Vous pouvez le lire dans le calendrier.',
     n_evening_open: 'Soirée des parents « {title} » le {date} : vous pouvez réserver vos rencontres dans le calendrier à partir du {opens}.',
     n_meeting_moved: 'Votre rencontre du {was} est déplacée au {date} avec {from}.',
@@ -138,6 +146,10 @@ export const T = {
     footer: 'Envoyé par Dyson Nestbox pour {school}. Modifiez vos préférences e-mail dans l’application.',
   },
   de: {
+    n_meeting_confirmed: 'Gebucht: Ihr Gespräch mit {from} über {pupil}, {date}{where}.',
+    n_meeting_confirmed_video: 'Gebucht: Ihr Videogespräch mit {from} über {pupil}, {date}. Öffnen Sie am Tag einige Minuten vorher den Kalender in Dyson Nestbox und tippen Sie auf „Am Videogespräch teilnehmen“.',
+    n_meeting_invite: '{from} lädt Sie zu einem Videogespräch über {pupil} am {date} ein. Öffnen Sie einige Minuten vorher den Kalender in Dyson Nestbox und tippen Sie auf „Am Videogespräch teilnehmen“.',
+    ics_attached: 'Um es Ihrem Kalender hinzuzufügen, öffnen Sie die angehängte Datei (meeting.ics).',
     n_meeting_summary: '{from} hat Ihnen eine kurze Zusammenfassung Ihres Gesprächs vom {date} geschickt. Sie finden sie im Kalender.',
     n_evening_open: 'Elternabend „{title}“ am {date}: Ab {opens} können Sie Ihre Gespräche im Kalender buchen.',
     n_meeting_moved: 'Ihr Gespräch am {was} wurde auf {date} mit {from} verlegt.',
@@ -202,6 +214,10 @@ export const T = {
     footer: 'Gesendet von Dyson Nestbox für {school}. E-Mail-Einstellungen ändern Sie in der App.',
   },
   lb: {
+    n_meeting_confirmed: 'Gebucht: Äert Gespréich mat {from} iwwer {pupil}, {date}{where}.',
+    n_meeting_confirmed_video: 'Gebucht: Äert Videogespréich mat {from} iwwer {pupil}, {date}. Maacht um Dag e puer Minutten virdrun de Kalenner an Dyson Nestbox op an tippt op „Beim Videogespréich matmaachen“.',
+    n_meeting_invite: '{from} invitéiert Iech op e Videogespréich iwwer {pupil} den {date}. Maacht e puer Minutten virdrun de Kalenner an Dyson Nestbox op an tippt op „Beim Videogespréich matmaachen“.',
+    ics_attached: 'Fir et an Äre Kalenner ze setzen, maacht d’ugehaange Datei op (meeting.ics).',
     n_meeting_summary: '{from} huet Iech e kuerze Resumé vun Ärem Gespréich vum {date} geschéckt. Dir fannt en am Kalenner.',
     n_evening_open: 'Elterenowend „{title}“ den {date}: Vum {opens} un kënnt Dir Är Gespréicher am Kalenner reservéieren.',
     n_meeting_moved: 'Äert Gespréich den {was} gouf op den {date} mat {from} verluecht.',
@@ -266,6 +282,10 @@ export const T = {
     footer: "Geschéckt vun Dyson Nestbox fir {school}. D'E-Mail-Astellunge kënnt Dir an der App änneren.",
   },
   pt: {
+    n_meeting_confirmed: 'Reservado: a sua reunião com {from} sobre {pupil}, {date}{where}.',
+    n_meeting_confirmed_video: 'Reservado: a sua reunião por vídeo com {from} sobre {pupil}, {date}. No dia, abra o calendário do Dyson Nestbox alguns minutos antes e toque em “Entrar na videochamada”.',
+    n_meeting_invite: '{from} convidou-o para uma reunião por vídeo sobre {pupil} às {date}. Abra o calendário do Dyson Nestbox alguns minutos antes e toque em “Entrar na videochamada”.',
+    ics_attached: 'Para a adicionar ao seu calendário, abra o ficheiro anexo (meeting.ics).',
     n_meeting_summary: '{from} enviou-lhe um pequeno resumo da sua reunião de {date}. Pode lê-lo no calendário.',
     n_evening_open: 'Reunião de pais “{title}” no dia {date}: pode marcar as suas reuniões no calendário a partir de {opens}.',
     n_meeting_moved: 'A sua reunião de {was} passou para {date} com {from}.',
@@ -330,6 +350,10 @@ export const T = {
     footer: 'Enviado pelo Dyson Nestbox para {school}. Altere as definições de e-mail na aplicação.',
   },
   it: {
+    n_meeting_confirmed: 'Prenotato: il vostro incontro con {from} su {pupil}, {date}{where}.',
+    n_meeting_confirmed_video: 'Prenotato: il vostro incontro in video con {from} su {pupil}, {date}. Il giorno stesso, aprite il calendario di Dyson Nestbox qualche minuto prima e toccate “Partecipa alla videochiamata”.',
+    n_meeting_invite: '{from} vi ha invitato a un incontro in video su {pupil} il {date}. Aprite il calendario di Dyson Nestbox qualche minuto prima e toccate “Partecipa alla videochiamata”.',
+    ics_attached: 'Per aggiungerlo al vostro calendario, aprite il file allegato (meeting.ics).',
     n_meeting_summary: '{from} vi ha inviato un breve riassunto del vostro incontro del {date}. Potete leggerlo nel calendario.',
     n_evening_open: 'Colloqui con i genitori “{title}” il {date}: potete prenotare i vostri incontri nel calendario dal {opens}.',
     n_meeting_moved: 'Il vostro incontro del {was} è stato spostato al {date} con {from}.',
@@ -432,15 +456,18 @@ function encodeHeader(s) {
 }
 function addressOnly(a) { const m = /<([^>]+)>/.exec(a); return m ? m[1] : a; }
 
-export function buildMime({ from, to, subject, text, html, images = [] }) {
+export function buildMime({ from, to, subject, text, html, images = [], attachments = [] }) {
   const boundary = 'nb' + crypto.randomBytes(12).toString('hex');
   const related = 'nr' + crypto.randomBytes(12).toString('hex');
+  const mixed = 'nm' + crypto.randomBytes(12).toString('hex');
   const domain = addressOnly(from).split('@')[1] || 'localhost';
   const fromHeader = /</.test(from) ? from.replace(/^(.*?)\s*</, (m, n) => `${encodeHeader(n.trim())} <`) : from;
   const b64 = (s) => Buffer.from(s).toString('base64').replace(/.{76}/g, '$&\r\n');
   return [
     `From: ${fromHeader}`, `To: ${to}`, `Subject: ${encodeHeader(subject)}`, `Date: ${new Date().toUTCString()}`,
     `Message-ID: <${crypto.randomBytes(16).toString('hex')}@${domain}>`, 'MIME-Version: 1.0', 'Auto-Submitted: auto-generated',
+    // 1.16.0: files attached to the e-mail (a calendar file when a family books a meeting)
+    ...(attachments.length ? [`Content-Type: multipart/mixed; boundary="${mixed}"`, '', `--${mixed}`] : []),
     ...(images.length ? [`Content-Type: multipart/related; boundary="${related}"`, '', `--${related}`] : []),
     `Content-Type: multipart/alternative; boundary="${boundary}"`, '',
     `--${boundary}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(text),
@@ -449,6 +476,8 @@ export function buildMime({ from, to, subject, text, html, images = [] }) {
     // 1.9.0: pictures shown inside the email (the weekly summary, when a family chose it)
     ...images.flatMap((im) => [`--${related}`, `Content-Type: ${im.mime}`, 'Content-Transfer-Encoding: base64', `Content-ID: <${im.cid}>`, `Content-Disposition: inline; filename="${im.cid}.${im.mime.split('/')[1]}"`, '', b64(im.data)]),
     ...(images.length ? [`--${related}--`, ''] : []),
+    ...attachments.flatMap((a) => [`--${mixed}`, `Content-Type: ${a.mime}; name="${a.filename}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename="${a.filename}"`, '', b64(a.data)]),
+    ...(attachments.length ? [`--${mixed}--`, ''] : []),
   ].join('\r\n');
 }
 
@@ -525,10 +554,10 @@ export class Mailer {
     this.outbox = path.join(cfg.dataDir, 'outbox');
     this.sent = []; // last few messages, for tests and the admin "email check" page
   }
-  async send({ to, subject, text, html, images }) {
+  async send({ to, subject, text, html, images, attachments }) {
     const from = this.cfg.smtp?.from || this.cfg.mailFrom;
-    const mime = buildMime({ from, to, subject, text, html, images });
-    const entry = { to, subject, text, images: (images || []).map((im) => im.cid), at: new Date().toISOString(), status: 'sending' };
+    const mime = buildMime({ from, to, subject, text, html, images, attachments });
+    const entry = { to, subject, text, images: (images || []).map((im) => im.cid), attachments: (attachments || []).map((a) => a.filename), at: new Date().toISOString(), status: 'sending' };
     this.sent.push(entry);
     if (this.sent.length > 50) this.sent.shift();
     if (!this.cfg.smtp) {

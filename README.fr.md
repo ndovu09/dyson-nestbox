@@ -16,21 +16,23 @@ Dyson Nestbox est une alternative gratuite aux applications commerciales de port
 - **Aucune bibliothèque externe.** Tout est écrit en Node.js 22 et en JavaScript pour navigateur : rien à `npm install`, aucune chaîne d’approvisionnement à auditer.
 - **Aucun suivi.** Pas de publicité, de statistiques, de polices, scripts ou CDN de tiers. Un seul cookie, pour rester connecté.
 - **Minimisation des données.** Pas de date de naissance, d’adresse, de numéro de téléphone, de genre, de nationalité ni de photo de profil. Chaque donnée a une date de suppression.
-- **Quatre langues** partout : English, Français, Deutsch, Lëtzebuergesch — y compris les e-mails et le téléchargement de fin d’année.
+- **Six langues.** English, Français, Deutsch et Lëtzebuergesch partout – tâches, applications d’entraînement, programme et guides. Português et Italiano aussi pour l’interface, les e-mails, les guides des parents, la lettre aux parents et le Hatch pack.
 - **Licence :** [EUPL-1.2](LICENSE), la licence publique de l’Union européenne.
 
 ## Fonctionnalités
 
 | Pour | |
 |---|---|
-| **Les élèves** | Connexion en scannant le code QR de la classe, puis en touchant leur prénom et trois images (ou un code à 4 chiffres). Ajout de travaux : photo, dessin, enregistrement vocal, vidéo, texte ou fichier. Tâches avec consignes orales et « Lis-le-moi ». Quiz. Vidéos choisies par l’enseignant qui s’arrêtent à la fin — sans suggestions ni lecture automatique. Le travail fait hors ligne est envoyé au retour de la connexion. |
-| **Les enseignants** | Tâches avec consignes dans jusqu’à quatre langues, note vocale, image et lien autorisé. Approbation des travaux avant que les familles les voient, retours écrits, vocaux ou autocollants, renvoi pour amélioration. Quiz (une ou plusieurs bonnes réponses, vrai/faux, réponse écrite, remise en ordre, paires, réponse orale) corrigés sur le serveur. Impression des affiches QR et des cartes de connexion. Messages aux parents et nouvelles de la classe. |
-| **Les parents** | Voient uniquement les travaux approuvés de leur propre enfant. Ajoutent des apprentissages faits à la maison. Écrivent aux enseignants de leur enfant. Reçoivent des e-mails dans leur langue — immédiatement, une fois par jour ou par semaine — qui ne contiennent jamais de travaux, seulement un lien. Téléchargent le **Hatch pack** de fin d’année. |
-| **L’administration** | Ajout du personnel (titulaire, enseignant spécialisé, personnel d’encadrement, administrateur) avec accès à certaines classes ou à toutes, des élèves et des parents. Import CSV, **iSAMS** ou **OneRoster**. Date de fin d’année, délai de téléchargement, heures calmes, règles d’approbation, durées de conservation. Journal d’activité, journal des suppressions, signalements pour le responsable de la protection de l’enfance, export pour les demandes d’accès, sauvegardes chiffrées. Connexion en deux étapes obligatoire pour les administrateurs. |
+| **Les élèves** | Connexion en scannant le code QR de la classe, puis en touchant leur prénom et trois images (ou un code à 4 chiffres). Ajout de travaux : photo, dessin, enregistrement vocal, vidéo, texte ou fichier. Tâches avec consignes orales et « Lis-le-moi ». Quiz. Vidéos choisies par l’enseignant qui s’arrêtent à la fin — sans suggestions ni lecture automatique. Le travail fait hors ligne est envoyé au retour de la connexion. **Orthographe** de la semaine, **tables de multiplication**, dactylographie, jeux en **luxembourgeois** (*Moien, Hong!*) et en **français** (*Bonjour, Pip !*), graphiques et bases de données (*Dyson-Mills Data*), **mathématiques à manipuler** (*Number Nest*) et **vocabulaire**, avec la progression enregistrée dans leur compte. |
+| **Les enseignants** | Tâches avec consignes dans jusqu’à quatre langues, note vocale, image et lien autorisé. Approbation des travaux avant que les familles les voient, retours écrits, vocaux ou autocollants, renvoi pour amélioration. Quiz (une ou plusieurs bonnes réponses, vrai/faux, réponse écrite, remise en ordre, paires, réponse orale) corrigés sur le serveur. **Plan d’études 2026**, carnet de notes, notes de bulletin et export **iSAMS**. Page d’accueil avec ce qui demande votre attention, banque de commentaires, fiches de travail, **vie de la classe** et **mur de la classe**, **journal imprimable**, **boîte à outils** pour le tableau. Impression des affiches QR et des cartes de connexion. Messages aux parents (y compris **urgents**), nouvelles de la classe, **calendrier** avec réponses et bénévoles, **rendez-vous avec les parents** sur place ou en **appel vidéo** jusqu’à 4 personnes (les deux parents et des collègues invités), avec **notes privées** et **compte rendu** pour la famille – jamais d’enregistrement. |
+| **Les parents** | Voient uniquement les travaux approuvés de leur propre enfant. Ajoutent des apprentissages faits à la maison. Écrivent aux enseignants de leur enfant. Reçoivent des e-mails dans leur langue — immédiatement, une fois par jour ou par semaine — qui ne contiennent jamais de travaux, seulement un lien. Téléchargent le **Hatch pack** de fin d’année. Réservent les **rendez-vous et soirées des parents** (tous les enseignants en une fois, jamais deux à la même heure, sur place ou en vidéo, liste d’attente, e-mail de confirmation avec fichier de calendrier) et lisent le compte rendu de l’enseignant. Envoient des cœurs et des commentaires, reçoivent des **notifications** sur le téléphone ou dans le navigateur. |
+| **L’administration** | Ajout du personnel (titulaire, enseignant spécialisé, personnel d’encadrement, administrateur) avec accès à certaines classes ou à toutes, des élèves et des parents. Import CSV, **iSAMS** ou **OneRoster**. Date de fin d’année, délai de téléchargement, heures calmes, règles d’approbation, durées de conservation. Journal d’activité, journal des suppressions, signalements pour le responsable de la protection de l’enfance, export pour les demandes d’accès, **choix des parents** (en ligne ou sur papier), **soirée des parents** pour toute l’école, page **État**, fichiers chiffrés et sauvegardes chiffrées chaque nuit avec **test de restauration**, **vérification d’accessibilité**. Connexion en deux étapes obligatoire pour les administrateurs. |
 
 Également : **PWA** installable (Chromebook, iPad, Android, ordinateur), connexion du personnel avec Google Workspace ou Microsoft 365 (limitée au domaine de l’école), liens de connexion par e-mail, options d’accessibilité et une page publique **« Ce que Dyson Nestbox enregistre »** générée à partir du code.
 
 **Application Android :** familles et personnel peuvent installer l’application officielle depuis la page **📱 Application Android** de chaque installation – avec mises à jour automatiques via [Obtainium](https://github.com/ImranR98/Obtainium) ou en APK depuis les [versions Codeberg](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Sans services Google.
+
+**iPhone et iPad :** ajoutez Dyson Nestbox à l’écran d’accueil depuis Safari et activez les notifications. Une application iOS native (six langues) se trouve dans `ios/` et se compile sur GitHub, sans Mac. L’application Android 1.3.0 et l’application iPhone permettent de **prendre des photos et des enregistrements sans connexion** ; ils sont envoyés à l’école dès le retour en ligne.
 
 ## Démo
 
@@ -58,15 +60,17 @@ Ouvrez `https://votre-domaine/#/setup`, saisissez le code et créez l’école e
 
 ## Cycle de vie des données
 
-À la fin de l’année (ou au départ d’un élève), tout le contenu de son nid est rassemblé dans un **Hatch pack** : un fichier ZIP qui s’ouvre hors ligne dans n’importe quel navigateur, en quatre langues. Chaque parent reçoit un lien privé par e-mail (30 jours par défaut, nombre de téléchargements limité, rappels 7 jours et 1 jour avant). À l’expiration du lien, le compte de l’élève, ses travaux, fichiers, résultats et le pack sont supprimés automatiquement.
+À la fin de l’année (ou au départ d’un élève), tout le contenu de son nid est rassemblé dans un **Hatch pack** : un fichier ZIP qui s’ouvre hors ligne dans n’importe quel navigateur, en six langues. Chaque parent reçoit un lien privé par e-mail (30 jours par défaut, nombre de téléchargements limité, rappels 7 jours et 1 jour avant). À l’expiration du lien, le compte de l’élève, ses travaux, fichiers, résultats et le pack sont supprimés automatiquement.
 
-## État et limites connues (version 0.1.0)
+## État et limites connues (version 1.16.0)
 
-- Les textes en **luxembourgeois, français et allemand** doivent être relus par des locuteurs natifs, surtout le luxembourgeois.
+Testé par une suite automatique (80 tests, `npm test`) et en navigateur, et en service sur un serveur de test, mais pas encore utilisé avec de vrais élèves.
+
+- Les **traductions** doivent être relues par des locuteurs natifs, surtout le luxembourgeois (y compris les nombres en lettres de Number Nest), mais aussi le français, l’allemand, le portugais et l’italien.
+- L’**application Android 1.3.0** et l’**application iPhone** n’ont pas encore été compilées : les premières compilations peuvent demander de petites corrections.
+- Les **appels vidéo** demandent votre propre serveur STUN/TURN (`deploy/setup-turn.sh`) et n’ont été testés que sur un seul réseau ; 4 personnes au maximum.
 - **iSAMS, OneRoster, Google et Microsoft** sont testés avec des données d’exemple, pas encore avec des systèmes réels.
-- Les fichiers ne sont pas chiffrés par l’application : utilisez le **chiffrement du disque** du serveur.
-- Les sauvegardes intégrées couvrent la base de données ; sauvegardez aussi le dossier `files`.
-- Pas encore d’audit de sécurité indépendant.
+- Pas encore d’audit de sécurité indépendant ni de test par des utilisateurs de lecteurs d’écran.
 
 ## Contribuer
 

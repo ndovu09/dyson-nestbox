@@ -22,6 +22,9 @@
 | Parents/guardians | First name, last name, email, language, which children they are linked to, email preferences | To show you your own child’s work and send you updates |
 | Staff | First name, last name, email, role, classes | To give staff access to their classes |
 | Everyone | Messages and announcements; an activity log (who did what, when) | Communication; security and accountability |
+| Families and staff | Calendar replies; parent meeting bookings (time, teacher, child, and the language and note a family chose); for **video meetings**, only short technical set-up messages kept in memory during the call – **the picture and sound go straight between the devices and are never recorded**; the teacher's **private notes** about a meeting and, if sent, the **summary** for the family | To organise parent meetings, and so the teacher can remember what was agreed |
+| | If you turn on notifications: a technical address for your browser or app (no content is ever sent through the push service) | To tell you when there is something new |
+| | [If the school uses the Android or iPhone app:] photos and sound recorded in the app without a connection wait **on that phone, inside the app**, until they are sent to the school; they are then deleted from the phone | So work can be captured on trips or with weak Wi-Fi |
 
 **We never collect** dates of birth, home addresses, phone numbers, gender, nationality, profile photos, location or device fingerprints, and there are **no adverts, analytics or tracking**. Photos have their location data removed automatically. Only one cookie is used, to keep you signed in.
 
@@ -44,12 +47,15 @@ The live, complete list is always available on the page **“What Dyson Nestbox 
 - [If enabled:] Staff may sign in with [Google / Microsoft]; those companies then learn that a staff member signed in. No pupil or parent data is sent to them.
 
 - [If the Luxembourgish app is used:] *Moien, Hong!* plays native-speaker recordings straight from lod.lu, the Luxembourg State's dictionary. When a recording plays, lod.lu can see the device's internet address; no names or other details are sent.
+- **Video meetings** connect the devices of the teacher, the child's parents and up to two colleagues the teacher invites (at most 4 people). [If the school runs its own relay:] When a direct connection is not possible, the encrypted call passes through the school's relay server, which cannot see or hear it.
+- **Notifications:** browsers and phones receive an empty signal through their maker's push service (Apple, Google, Mozilla or Microsoft), then ask the school's server what is new; the push service never sees any content or names.
+- **Meeting notes:** private notes are seen only by staff who teach the child; the summary is seen by the child's parents once the teacher sends it.
 
 We do not sell or share data with anyone else, and nothing is transferred outside the EU [unless: describe].
 
 ## How long we keep it
 
-At the end of each school year [or: when your child leaves the school], everything in your child’s nest is packed into a **Hatch pack** that you can download for [30] days. After that, your child’s account and all their work are **deleted automatically**. Messages are deleted after [365] days; staff accounts [30] days after they leave; the activity log after 12 months. Encrypted backups are kept for [30] days, so deleted data disappears from them after that time. Full details: [link to retention schedule].
+At the end of each school year [or: when your child leaves the school], everything in your child’s nest is packed into a **Hatch pack** that you can download for [30] days. After that, your child’s account and all their work are **deleted automatically**. Messages are deleted after [365] days; staff accounts [30] days after they leave; the activity log after 12 months. Encrypted backups are kept for [30] days, so deleted data disappears from them after that time. Full details: [link to retention schedule]. Calendar events are deleted 60 days after they end, meeting times 30 days after the meeting, and teachers' meeting notes and summaries after 365 days (or earlier, with the child's account). Photos and recordings taken offline in the app and not added to a nest within 7 days are deleted.
 
 ## Your rights
 
@@ -59,6 +65,6 @@ You can also complain to the **Commission nationale pour la protection des donn�
 
 ## Security
 
-Passwords are stored scrambled; staff with access to all data must use two-step sign-in; connections are encrypted (HTTPS); the server is [in a locked room / in an ISO 27001 data centre] with encrypted backups. Dyson Nestbox is open-source software, so anyone can check how it works.
+Passwords are stored scrambled; staff with access to all data must use two-step sign-in; connections are encrypted (HTTPS); the server is [in a locked room / in an ISO 27001 data centre] with encrypted backups. Dyson Nestbox is open-source software, so anyone can check how it works. Uploaded files are stored encrypted, and video calls are encrypted from device to device.
 
 *Last updated: [date]*

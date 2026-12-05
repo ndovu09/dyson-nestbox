@@ -16,6 +16,15 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | Parent account | Deleted with the last linked child; unlinked parents with no pack after 14 days | | automatic |
 | Staff account after leaving | Grace period after being marked as left | 30 days | *setting* |
 | Messages and announcements | Age | 365 days | *setting* |
+| Calendar events, replies and volunteer sign-ups | 60 days after the event ends | | fixed |
+| Parent meeting times and bookings, parents' evenings, colleagues invited to a call | 30 days after the meeting (or the evening) | | fixed |
+| Waiting lists for parent meetings | 60 days | | fixed |
+| Teachers' meeting notes and the summaries sent to families | 365 days after the meeting, or earlier with the child's account | | fixed |
+| Video call set-up messages | In memory only, gone 1 minute after the call's end (never stored, never recorded) | | fixed |
+| Private calendar links for phones | 180 days after last use (or when turned off) | | fixed |
+| Phone and browser notification addresses | Until notifications are turned off, the person signs out or the account is closed; the app's notification key after 90 days unused | | fixed |
+| Photos and recordings captured in the phone app | On the phone: until sent to the school (then deleted). On the server: 7 days if not added to a nest | | fixed |
+| Problem reports (🐞) | 90 days after being closed, at most 365 days | | fixed |
 | Concern reports | 90 days after being closed | 90 days | fixed |
 | Activity (audit) log | Age | 12 months | fixed |
 | Deletion log (counts only, no names) | Age | 24 months | fixed |

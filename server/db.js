@@ -801,7 +801,7 @@ export const STORES = [
   { item: 'messages', fields: ['messages', 'announcements'], why: 'messages_why', kept: 'kept_message_retention' },
   { item: 'class_story', fields: ['class photos and videos', 'which children can be seen', 'hearts from families (count)'], why: 'class_story_why', kept: 'kept_message_retention' },
   { item: 'family_comments', fields: ['hearts on a child’s work', 'comments from the child’s family and classmates (1.9.0)', 'which teacher approved a comment'], why: 'family_comments_why', kept: 'kept_until_pack_expiry' },
-  { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings (with the language and note a family chose)', 'waiting lists for parent meetings', 'the teacher’s notes after a meeting (private) and the summary sent to the family'], why: 'calendar_why', kept: 'calendar_kept' },
+  { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings (with the language and note a family chose, and colleagues invited to a video call)', 'waiting lists for parent meetings', 'the teacher’s notes after a meeting (private) and the summary sent to the family'], why: 'calendar_why', kept: 'calendar_kept' },
   { item: 'comment_bank', fields: ['saved feedback comments of each teacher'], why: 'comment_bank_why', kept: 'comment_bank_kept' },
   { item: 'seen_by', fields: ['which family has opened which news item'], why: 'seen_by_why', kept: 'kept_message_retention' },
   { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
@@ -827,6 +827,7 @@ const ADDED_COLUMNS = [
   ['meeting_slots', 'booked_mode', 'TEXT'],
   ['meeting_slots', 'lang', 'TEXT'],
   ['meeting_slots', 'note', 'TEXT'],
+  ['meeting_slots', 'call_guests', "TEXT NOT NULL DEFAULT ''"], // 1.16.0: colleagues invited to a video call (",3,7,")
   ['schools', 'theme', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: school colours (JSON)
   ['schools', 'logo', "TEXT NOT NULL DEFAULT ''"], // 0.2.0: logo version stamp
   ['schools', 'standards_off', "TEXT NOT NULL DEFAULT '[]'"], // 0.5.0: curriculum frameworks switched off

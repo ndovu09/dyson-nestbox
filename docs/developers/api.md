@@ -151,6 +151,9 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 | POST · GET | `/api/meetings/slots/:id/signal` | WebRTC set-up `{ kind: hello\|offer\|answer\|ice\|bye, data }`; GET `?since=n` long-polls 20 s. Kept in memory only, only in the call window |
 | GET · PUT | `/api/meetings/slots/:id/notes` | The teacher of the meeting (or an admin): `{ private, shared, send }` – `send: true` sends `shared` to the family (1.15.0) |
 | GET | `/api/meetings/notes` | Parents: summaries sent for their children. Staff: `?pupilId=` all notes for a pupil they teach (1.15.0) |
+| GET | `/api/meetings/colleagues` | Staff: colleagues who can be invited to a video call (1.16.0) |
+| PUT | `/api/meetings/slots/:id/guests` | The teacher of the meeting (or an admin): `{ staffIds }`, at most 2 – they are told and may join the call (1.16.0) |
+| GET | `/api/meetings/slots/:id/ics` | The calendar file of one booked meeting, for the people in it (1.16.0) |
 | POST | `/api/meetings/slots` | Staff: `{ classId, date, from, to, minutes?, gap?, place?, notify? }` (up to 60 times) |
 | POST | `/api/meetings/slots/:id/book` · `/cancel` | Parents `{ pupilId, mode?, lang?, note? }` (409 `already_booked` / `slot_taken`); cancel: the booker or the teacher |
 | DELETE | `/api/meetings/slots/:id` | The teacher or an admin |

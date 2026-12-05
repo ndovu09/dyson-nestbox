@@ -3,7 +3,7 @@
 <h1 align="center">Dyson Nestbox</h1>
 
 <p align="center"><b>A safe, private nest for pupils’ learning.</b><br>
-Assignments, pupil portfolios, quizzes, safe videos and parent communication — self-hosted, free and open source.</p>
+Pupil portfolios, tasks, practice apps, quizzes, safe videos, parent messages, a calendar and parents' evenings with video calls — self-hosted, free and open source.</p>
 
 <p align="center">
 <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.lb.md">Lëtzebuergesch</a>
@@ -16,7 +16,7 @@ Dyson Nestbox is a free alternative to commercial class-portfolio apps, built fo
 - **No outside libraries.** The whole app is plain Node.js 22 and browser JavaScript, so there is no supply chain to audit and nothing to `npm install`.
 - **No tracking.** No adverts, analytics, third-party fonts, scripts or CDNs. One cookie, to keep you signed in.
 - **Data minimisation by design.** No dates of birth, addresses, phone numbers, gender, nationality or profile photos. Every item has a deletion date.
-- **Four languages.** English, Français, Deutsch and Lëtzebuergesch everywhere, including emails and the end-of-year download.
+- **Six languages.** English, Français, Deutsch and Lëtzebuergesch everywhere – tasks, practice apps, curriculum and guides. Português and Italiano too for the interface, emails, parent guides, the letter to parents and the Hatch pack, because many families in Luxembourg speak them at home.
 - **Licence:** [EUPL-1.2](LICENSE), the European Union Public Licence.
 
 ## Contents
@@ -35,17 +35,17 @@ Dyson Nestbox is a free alternative to commercial class-portfolio apps, built fo
 
 | For | Features |
 |---|---|
-| **Pupils** | Sign in by scanning the class QR code, tapping their name and three pictures (or a 4-number PIN). Add work as a photo, drawing, voice recording, video, writing or file. See tasks with spoken instructions and “read it to me”. Take quizzes. Watch teacher-chosen videos that stop at the end — no suggestions, no autoplay. Work saved offline is sent when the connection returns. **Weekly spelling** with four games and a test, **times tables** with seven games, a personal rank and a map of the facts they know, **touch-typing** practice (Dyson-Fereday Typing) and **Luxembourgish** games (*Moien, Hong!*), French words (*Bonjour, Pip !*), charts and branching databases (*Dyson-Mills Data*) and **maths you can touch** (*Number Nest*: base-ten blocks, ten frames, number lines, bar models, fractions, euro coins, a clock and one-minute number-fact challenges), with progress saved to their account. |
-| **Teachers** | Set tasks with instructions in up to four languages, a voice note, a picture and an allowed link. Approve work before families see it, give feedback with comments, voice notes and stickers, or send work back to improve. Build quizzes (one answer, several answers, true/false, typed answer, put in order, match pairs, spoken answer) with server-side marking. Set **weekly spelling lists** with their own voice recordings and see results and the hardest words. Set **times tables** to practise and see a class heat map of tricky facts (no leaderboards). Link tasks to **curriculum standards** (Luxembourg *plan d'études*, National Curriculum in England, CSTA; import ISTE or your own), mark pupils on a 4-step scale, and use the **mark book** and **report notes** — with typing, Luxembourgish, times tables, spelling and quiz results — when writing reports. **Export** assessment for iSAMS (Excel, one row per pupil with School ID) with filters for classes, subjects, tasks and pupils, keep tasks and quizzes in a shared **library** for next year, and install **updates** from the admin page. Follow pupils' progress in the practice apps. Print class QR posters and sign-in cards. Message parents, post class news. |
-| **Parents** | See only their own child’s approved work and feedback. Add learning from home (the teacher sees it first). Message their child’s teachers. Get emails in their own language — straight away, once a day or once a week — that never contain pupil work, only a link. Download the end-of-year **Hatch pack**. Book **parent meetings and parents' evenings** (all teachers in one go, in person or by **video call in the browser**, with a waiting list). |
-| **School admins** | Add staff (class teacher, specialist teacher, support staff, admin) with access to chosen classes or all classes, pupils and parents. Import from CSV, **iSAMS** or **OneRoster**. Set the year-end date, download window, quiet hours, approval rules, retention periods and allowed websites. Activity log, deletion log, concern reports for the safeguarding lead, access-request export, encrypted backups. Two-step sign-in is required for admins. |
+| **Pupils** | Sign in by scanning the class QR code, tapping their name and three pictures (or a 4-number PIN). Add work as a photo, drawing, voice recording, video, writing or file. See tasks with spoken instructions and “read it to me”. Take quizzes. Watch teacher-chosen videos that stop at the end — no suggestions, no autoplay. Work saved offline is sent when the connection returns. Look back at their own **proud eggs**, say what they can do (**“I can…”**) and see their **next steps**. **Weekly spelling** with four games and a test, **times tables** with seven games, a personal rank and a map of the facts they know, **touch-typing** practice (Dyson-Fereday Typing) and **Luxembourgish** games (*Moien, Hong!*), French words (*Bonjour, Pip !*), charts and branching databases (*Dyson-Mills Data*) and **maths you can touch** (*Number Nest*: base-ten blocks, ten frames, number lines, bar models, fractions, euro coins, a clock and one-minute number-fact challenges) and **vocabulary** games with their teacher's word lists, with progress saved to their account. |
+| **Teachers** | Set tasks with instructions in up to four languages, a voice note, a picture and an allowed link. Approve work before families see it, give feedback with comments, voice notes and stickers, or send work back to improve. Build quizzes (one answer, several answers, true/false, typed answer, put in order, match pairs, spoken answer) with server-side marking. Set **weekly spelling lists** with their own voice recordings and see results and the hardest words. Set **times tables** to practise and see a class heat map of tricky facts (no leaderboards). Link tasks to **curriculum standards** (Luxembourg *plan d'études*, National Curriculum in England, CSTA; import ISTE or your own), mark pupils on a 4-step scale, and use the **mark book** and **report notes** — with typing, Luxembourgish, times tables, spelling and quiz results — when writing reports. **Export** assessment for iSAMS (Excel, one row per pupil with School ID) with filters for classes, subjects, tasks and pupils, keep tasks and quizzes in a shared **library** for next year, and install **updates** from the admin page. Follow pupils' progress in the practice apps. Print class QR posters and sign-in cards. A **Today** page with what needs attention, a **comment bank** and one-tap stickers, **worksheets**, a **class story** and **class wall**, a **printable journal** of a child's work, and a **classroom toolkit** (timers, groups, maths and data tools for the board). Message parents (with **urgent** messages), post class news, add **calendar** events with replies and volunteer sign-ups, offer **parent meeting** times – in person or by **video call** with up to 4 people (both parents and invited colleagues) – and write **private notes** and an optional **summary for the family** (meetings are never recorded). |
+| **Parents** | See only their own child’s approved work and feedback. Add learning from home (the teacher sees it first). Message their child’s teachers. Get emails in their own language — straight away, once a day or once a week — that never contain pupil work, only a link. Download the end-of-year **Hatch pack**. Book **parent meetings and parents' evenings** (all teachers in one go, never two at the same time, in person or by **video call in the browser**, with a waiting list and a confirmation email with a calendar file), and read the teacher's **summary** afterwards. Reply to **calendar** events and subscribe to them on their phone. Send **hearts** and comments on their child's work (approved by the teacher). Get **notifications** on their phone or in the browser (empty pushes: the content never passes through Apple or Google). |
+| **School admins** | Add staff (class teacher, specialist teacher, support staff, admin) with access to chosen classes or all classes, pupils and parents. Import from CSV, **iSAMS** or **OneRoster**. Set the year-end date, download window, quiet hours, approval rules, retention periods and allowed websites. Record **parents' choices** (online or from paper forms). Plan a **parents' evening** for the whole school. Activity log, deletion log, concern reports for the safeguarding lead, **🐞 problem reports**, access-request export, a **Health** page, encrypted files and nightly encrypted backups with a **restore test**, and a built-in **accessibility check**. Two-step sign-in is required for admins. |
 | **Server operators** | One school per server, or many schools on one server (`MULTI_SCHOOL=true`). Docker, systemd, Raspberry Pi, Synology, YunoHost guides. |
 
-Also included: your school’s own **logo and colours** (with automatic readable text), a **Help** link to the guides, an installable **PWA** (works on Chromebooks, iPads, Android and desktop), Google Workspace and Microsoft 365 sign-in for staff (restricted to the school’s domain or tenant), email sign-in links, accessibility options (easier-to-read font, higher contrast), and a public **“What Dyson Nestbox stores”** page generated from the code itself.
+Also included: your school’s own **logo and colours** (with automatic readable text), a **Help** link to the guides, an installable **PWA** (works on Chromebooks, iPads, Android and desktop), Google Workspace and Microsoft 365 sign-in for staff (restricted to the school’s domain or tenant), email sign-in links, accessibility options (easier-to-read and dyslexia fonts, larger text, higher contrast, less movement, read-aloud), **dark mode** for staff and families, and a public **“What Dyson Nestbox stores”** page generated from the code itself.
 
-**Android app:** families and staff can install the official app from the **📱 Android app** page of any installation – with automatic updates through [Obtainium](https://github.com/ImranR98/Obtainium) or as an APK from the [Codeberg releases](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). No Google services; see [the Android app docs](docs/developers/android-app.md).
+**Android app:** families and staff can install the official app from the **📱 Android app** page of any installation – with automatic updates through [Obtainium](https://github.com/ImranR98/Obtainium) or as an APK from the [Codeberg releases](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Phone notifications, the phone's calendar, printing, and (app 1.3.0) **📷 Capture now, add later**: photos and sound recorded with no connection, sent to the school when back online. No Google services; see [the Android app docs](docs/developers/android-app.md).
 
-**iPhone and iPad:** add Dyson Nestbox to the Home Screen from Safari and turn on notifications in Settings (Web Push, iOS 16.4+). A native iOS app is in `ios/` and builds on GitHub without a Mac – see [the iPhone app docs](docs/developers/ios-app.md).
+**iPhone and iPad:** add Dyson Nestbox to the Home Screen from Safari and turn on notifications in Settings (Web Push, iOS 16.4+). A native iOS app (six languages, with the same capture screen) is in `ios/` and builds on GitHub without a Mac – see [the iPhone app docs](docs/developers/ios-app.md).
 
 ## Try the demo
 
@@ -109,7 +109,7 @@ Full guides:
  pupil joins ──► work, feedback, quiz results build up in their nest
                          │
    year end (or leaving) ▼
-            Hatch pack: a ZIP that opens offline in any browser, in 4 languages
+            Hatch pack: a ZIP that opens offline in any browser, in 6 languages
                          │
                          ▼
    each parent gets a private link by email (default 30 days, up to 10 downloads,
@@ -127,6 +127,8 @@ Schools can choose to keep nests into the next school year (*carry-over*), so th
 - Passwords and pupil pictures/PINs hashed with scrypt; admin accounts need TOTP two-step sign-in.
 - Strict Content Security Policy, no inline scripts, CSRF protection, `SameSite=Lax` HttpOnly cookies.
 - Rate limiting and temporary lock-outs on all sign-in methods.
+- Uploaded files and Hatch packs are **encrypted at rest** (AES-256-GCM); nightly encrypted backups of the database **and** files, with a one-click restore test.
+- Video calls go straight between the devices (WebRTC, encrypted); the server only passes on set-up messages, kept in memory. Nothing is recorded.
 - Photos have EXIF/location removed; videos and audio are re-encoded without metadata; file types are checked by content, not name; optional ClamAV scanning.
 - Class QR codes contain no names and can be limited to the school network; they can be renewed at any time.
 - Integration secrets (iSAMS keys etc.) and backups are encrypted with AES-256-GCM.
@@ -138,7 +140,7 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability, and [docs/security/](d
 
 | | |
 |---|---|
-| **Using it** | [Admin guide](docs/guides/admin.md) · [Teacher guide](docs/guides/teacher.md) · [Parent guide](docs/guides/parent.md) ([FR](docs/guides/parent.fr.md), [DE](docs/guides/parent.de.md), [LB](docs/guides/parent.lb.md)) · [Pupil quick card](docs/guides/pupil.md) |
+| **Using it** | [Admin guide](docs/guides/admin.md) · [Teacher guide](docs/guides/teacher.md) · [Parent guide](docs/guides/parent.md) ([FR](docs/guides/parent.fr.md), [DE](docs/guides/parent.de.md), [LB](docs/guides/parent.lb.md), [PT](docs/guides/parent.pt.md), [IT](docs/guides/parent.it.md)) · [Pupil quick card](docs/guides/pupil.md) |
 | **Integrations** | [iSAMS](docs/admin/isams.md) · [OneRoster and CSV](docs/admin/import.md) · [Google and Microsoft sign-in](docs/admin/staff-sign-in.md) |
 | **Legal (EU / Luxembourg)** | [Overview](docs/legal/README.md) · [Privacy notice](docs/legal/privacy-notice.md) ([FR](docs/legal/privacy-notice.fr.md), [DE](docs/legal/privacy-notice.de.md), [LB](docs/legal/privacy-notice.lb.md)) · [Record of processing](docs/legal/record-of-processing.md) · [DPIA](docs/legal/dpia.md) · [Article 28 agreement](docs/legal/processor-agreement.md) · [Retention](docs/legal/retention.md) · [Breach procedure](docs/legal/breach-procedure.md) · [Image consent](docs/legal/image-consent.md) |
 | **Security** | [Threat model](docs/security/threat-model.md) · [Hardening](docs/security/hardening.md) |
@@ -146,14 +148,13 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability, and [docs/security/](d
 
 ## Status and known limitations
 
-Version 0.3.0 is an early release. It is tested by an automated suite (`npm test`) and by browser walk-throughs, but has not yet been used in a real school. Before going live, please note:
+Version 1.16.0. It is tested by an automated suite (80 tests, `npm test`) and by browser walk-throughs, and runs on a live test server, but has not yet been used with real pupils. Before going live, please note:
 
-- **Luxembourgish, French and German texts** were written carefully but need review by native speakers, especially Luxembourgish (including the numbers in words in Number Nest).
-- **The iOS app** (`ios/`) has not yet been compiled or tried on an iPhone; the first GitHub build will show any mistakes.
+- **Translations** were written carefully but need review by native speakers – Luxembourgish above all (including the numbers in words in Number Nest), and French, German, Portuguese and Italian.
+- **The phone apps:** Android app 1.3.0 and the iPhone app (`ios/`) have not been compiled yet, so their first builds may need small fixes; earlier Android versions were tried on one phone only.
+- **Video calls** need your own STUN/TURN server (`deploy/setup-turn.sh`) and have so far been tested in browsers on one network. Calls are limited to 4 people, because each device sends its picture to each of the others.
 - **iSAMS, OneRoster, Google and Microsoft sign-in** follow the published specifications and pass tests with sample data, but have not been tried against live school systems yet.
-- **Uploaded files are not encrypted at rest** by the app. Use full-disk encryption (LUKS, BitLocker, encrypted NAS volume) on the server.
-- **Built-in backups cover the database only.** Back up the `files` folder too, for example with restic — see [backups](docs/install/backups.md).
-- **No independent security audit yet.** One is welcome.
+- **No independent security audit yet**, and keyboard and screen-reader testing by people who use them is still to do. Review packs for a DPO, translators, accessibility and security are in [docs/review](docs/review/).
 
 See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
@@ -165,7 +166,7 @@ Ideas, translations, bug reports and code are welcome — see [CONTRIBUTING.md](
 
 ## Thanks
 
-Version 1.12.0 takes design and accessibility ideas – the teacher's **Today** page, the phone bottom bar, dark mode, the built-in accessibility check, picture descriptions and transcripts, and our writing style – from **[Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev**, rewritten for Dyson Nestbox. See [all credits](docs/credits.md).
+**Number Nest** takes ideas from **MathsBot** (Jonathan Hall) and **White Rose Maths**, and the parents' evening booking from commercial parents' evening systems – written from scratch, nothing copied. Version 1.12.0 takes design and accessibility ideas – the teacher's **Today** page, the phone bottom bar, dark mode, the built-in accessibility check, picture descriptions and transcripts, and our writing style – from **[Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev**, rewritten for Dyson Nestbox. See [all credits](docs/credits.md).
 
 ## Licence
 

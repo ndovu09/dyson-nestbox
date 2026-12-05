@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { compose, tr } from './mail.js';
 import { childIds } from './perms.js';
+import { icsCalendar, icsHost, meetingEvent } from './routes/calendar.js';
 
 export function queue(db, schoolId, userId, kind, payload) {
   db.run('INSERT INTO outbox(school_id, user_id, kind, payload) VALUES (?,?,?,?)', schoolId, userId, kind, JSON.stringify(payload));
@@ -39,14 +40,18 @@ export async function sendQueued(app, mode, date = new Date()) {
       return tr(u.lang, 'n_' + i.kind, p);
     });
     const unique = [...new Set(lines)].slice(0, 30);
+    // 1.16.0: a booked meeting comes with a calendar file (only meetings that are still booked)
+    const booked = [...new Set(items.filter((i) => i.kind.startsWith('meeting_confirmed')).map((i) => JSON.parse(i.payload).slotId).filter(Boolean))]
+      .map((id) => db.get('SELECT * FROM meeting_slots WHERE id = ? AND booked_by IS NOT NULL', id)).filter(Boolean);
+    const attachments = booked.length ? [{ filename: 'meeting.ics', mime: 'text/calendar; charset=utf-8; method=PUBLISH', data: icsCalendar(school.name, booked.map((s) => meetingEvent(db, s, cfg.baseUrl)), icsHost(cfg.baseUrl)) }] : [];
     const mail = compose({
       lang: u.lang, school: school.name, name: u.first_name,
       subject: tr(u.lang, 'notify_subject', { school: school.name }),
-      lines: [tr(u.lang, 'notify_intro'), ...unique],
+      lines: [tr(u.lang, 'notify_intro'), ...unique, ...(attachments.length ? [tr(u.lang, 'ics_attached')] : [])],
       button: { label: tr(u.lang, 'notify_button'), url: cfg.baseUrl + '/' },
     });
     try {
-      await mailer.send({ to: u.email, ...mail });
+      await mailer.send({ to: u.email, ...mail, attachments });
       db.run("UPDATE outbox SET sent_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE user_id = ? AND sent_at IS NULL", u.id);
       sent++;
       db.meta('mail:last_sent', new Date().toISOString()); // for the admin health page (1.9.0)

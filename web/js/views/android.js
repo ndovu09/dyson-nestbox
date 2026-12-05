@@ -59,7 +59,7 @@ export async function androidPage(main) {
     return;
   }
   main.append(
-    h('p', { class: 'lead' }, t('The app opens your school’s Dyson Nestbox with the school’s name and logo. It can tell you when there is something new, works with the camera and microphone, and sends work saved offline as soon as there is a connection again.')),
+    h('p', { class: 'lead' }, t('The app opens your school’s Dyson Nestbox with the school’s name and logo. It can tell you when there is something new, works with the camera and microphone, sends work saved offline as soon as there is a connection again, and can take photos and record sound with no connection at all.')),
     h('p', { class: 'small muted' }, t('For Android 8 or newer. On an iPhone or iPad, open this website in Safari and choose Share → Add to Home Screen.')),
 
     links.playUrl || links.fdroidUrl ? h('section', { class: 'card stack' },

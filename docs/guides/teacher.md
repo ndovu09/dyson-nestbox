@@ -112,7 +112,7 @@ Families can tap **🤍** on their own child's work and write a short, kind comm
 
 ## Printable journal
 
-On a pupil's page, **📖 Printable journal** makes a book of that child's work for any period (last month, last 3 months, the whole year or your own dates), in any of the four languages: each piece of work with its pictures, feedback, next steps, "I can…" and approved family comments, proudest work first. It holds only what the family can see, so you and the parents print the same book. Open it, then print or choose *Save as PDF*. Nothing is stored: it is made fresh each time.
+On a pupil's page, **📖 Printable journal** makes a book of that child's work for any period (last month, last 3 months, the whole year or your own dates), in any of the six languages: each piece of work with its pictures, feedback, next steps, "I can…" and approved family comments, proudest work first. It holds only what the family can see, so you and the parents print the same book. Open it, then print or choose *Save as PDF*. Nothing is stored: it is made fresh each time.
 
 ## Proud eggs and Show my nest
 
@@ -275,6 +275,9 @@ In the Android or iPhone app, **Menu → 📷 Capture now, add later** takes pho
 
 - **📹 Video meetings (1.14.0):** under *How*, choose *Video call* or *the family chooses*. Families who choose video get a **Join the video call** button; you get **Start the video call** next to their name. The call opens 5 minutes before the time and ends at the booked end time, with a clock in the corner. It runs straight between your device and theirs, in the browser or the app; it is not recorded and the school's server never sees the picture or sound. (Your school must set up a STUN/TURN server first – the video option stays hidden until then.)
 - **📝 Meeting notes (1.15.0):** meetings are never recorded. Instead, every booked meeting has **📝 Notes** – in the video call, on its finish screen, in your list of times and in the parents' evening overview. *My notes* are only for staff who teach the child. *Summary for the family* is optional; tick **Send the summary to the family now** and the family gets it by notification and e-mail (keep it short: what you agreed, what happens next). Notes are deleted after a year.
+- **👥 Group video calls (1.16.0):** up to 4 people – you, the child's parents (each on their own phone or computer) and up to two colleagues. On the call page, open **👥 Invite a colleague** (for example the head teacher, a support teacher or a colleague who interprets); they are told and find **Join the video call** in their calendar. A fifth person cannot join until someone leaves.
+- **⏭ The next meeting (1.16.0):** when a call ends (or you leave it), the notes screen shows your next meeting. **Save notes and go to the next call** saves your notes first. Tick **Go to the next call by itself** to be taken there 15 seconds after it opens (your notes are saved first; **Stay here** stops it). The clock warns you 2 minutes before the end, and the call closes at the booked end time.
+- **No double bookings (1.16.0):** a family cannot book two teachers at the same time, and you cannot move a booking onto a time when the family already meets someone else. Families who book get a confirmation e-mail with a calendar file. Your list of times and the parents' evening overview update by themselves every 30 seconds.
 - **Language and notes:** families can say which language they would like to speak and what they would like to talk about. You see both next to their booking.
 - **Waiting list:** when all your times are taken, families can join your waiting list. The first family on it is told as soon as a time becomes free.
 

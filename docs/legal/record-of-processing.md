@@ -16,6 +16,8 @@
 3. Parents/guardians see their own child’s learning and communicate with the school.
 4. The school manages accounts, safeguarding concerns, security and accountability.
 5. At the end of the year or on leaving, families receive a copy of the child’s portfolio, after which it is deleted.
+6. The school organises events, parent meetings and parents' evenings (in person or by video call, never recorded), and teachers keep notes of meetings and may send families a summary.
+7. Families and staff are told when there is something new (e-mail, phone or browser notifications without content).
 
 ## 2. Legal basis
 
@@ -24,6 +26,8 @@
 | 1–4 | [Art. 6(1)(e) public task under [education law]] / [Art. 6(1)(b) enrolment contract and Art. 6(1)(f) legitimate interest] |
 | Security and audit log | Art. 6(1)(c)/(e)/(f) and Art. 32 |
 | Photos visible to other families | Art. 6(1)(a) consent of the parents |
+| Parent meetings, video calls, meeting notes and summaries | Same as purposes 1–4 (the school's task / contract and legitimate interest in working with families) |
+| Notifications on a phone or in a browser | Art. 6(1)(a) – each person turns them on themselves and can turn them off |
 | Safeguarding concerns | Art. 6(1)(e)/(c) and, where relevant, Art. 9(2)(g) with national child-protection law |
 
 ## 3. Categories of data subjects and data
@@ -34,6 +38,7 @@
 | Parents/guardians | First and last name, email, language, links to children, notification preferences, messages | School information system, parents |
 | Staff | First and last name, email, role, classes, hashed password, two-step sign-in secret (encrypted), messages | School, staff |
 | All users | Activity log (user number, action, time), sessions (random ID, times; no IP address stored), concern reports | System |
+| Families and staff | Calendar replies and volunteer sign-ups; parent meeting bookings (time, teacher, child, chosen language and note), waiting lists; colleagues invited to a video call; the teacher's private meeting notes and the summary sent to families; push-notification addresses of browsers and app installations; photos and recordings captured in the phone app until they are added to a nest | Users |
 
 No special categories of data are collected by design. Pupil work or messages may incidentally reveal such data (e.g. health, religion); teachers approve work before others see it, and pupils are warned when typing personal details.
 
@@ -43,6 +48,8 @@ No special categories of data are collected by design. Pupil work or messages ma
 - Parents: only their own children’s approved work.
 - Processor: [hosting organisation] — Art. 28 agreement dated [date].
 - Sub-processors: [data centre provider], [email provider], [Google/Microsoft for staff sign-in, if enabled].
+- Push services of the browser or phone maker (Apple, Google, Mozilla, Microsoft), only if a person turns on notifications: they receive an empty signal and the device's push address, never content or names.
+- Video calls: the picture and sound go directly between the participants' devices (encrypted); if needed they are relayed, still encrypted, by [the school's own TURN server / name the operator].
 - lod.lu (Lëtzebuerger Online Dictionnaire, Luxembourg State), if the *Moien, Hong!* practice app is kept: pupils' devices fetch native-speaker recordings from it and it sees their IP address. No other data is sent.
 - No other recipients. No data is sold.
 
@@ -52,7 +59,7 @@ No special categories of data are collected by design. Pupil work or messages ma
 
 ## 6. Retention
 
-See [retention schedule](retention.md). In short: pupil data until [30] days after year end or leaving; messages [365] days; audit 12 months; backups [30] days.
+See [retention schedule](retention.md). In short: pupil data until [30] days after year end or leaving; messages [365] days; calendar events 60 days after they end; meeting times 30 days after the meeting; meeting notes and summaries 365 days; offline captures not added to a nest 7 days; audit 12 months; backups [30] days.
 
 ## 7. Security measures (Art. 32)
 
@@ -62,7 +69,8 @@ See [retention schedule](retention.md). In short: pupil data until [30] days aft
 - Role-based access; parents limited to their own children; work approval before sharing.
 - Rate limiting and lock-outs; class codes limited to the school network [yes/no].
 - Photo/video metadata (incl. location) removed; uploads checked by content; [ClamAV scanning].
-- Encrypted nightly database backups kept [30] days; file backups [method].
+- Uploaded files and Hatch packs encrypted at rest (AES-256-GCM); encrypted nightly backups of the database and the files, kept [30] days, with a restore test.
+- Video calls encrypted end to end between devices (WebRTC DTLS-SRTP); never recorded; set-up messages kept in memory only.
 - Activity log of sign-ins, changes, exports and admin access to messages.
 - Software updates applied within [7] days of a security release.
 - Staff training: [describe].

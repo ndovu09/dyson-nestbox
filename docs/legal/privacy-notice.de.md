@@ -22,6 +22,9 @@
 | Eltern / Erziehungsberechtigte | Vorname, Nachname, E-Mail, Sprache, verknüpfte Kinder, E-Mail-Einstellungen | Um Ihnen die Arbeiten Ihres Kindes zu zeigen und Neuigkeiten zu senden |
 | Personal | Vorname, Nachname, E-Mail, Rolle, Klassen | Damit das Personal Zugang zu seinen Klassen hat |
 | Alle | Nachrichten und Mitteilungen; ein Aktivitätsprotokoll (wer hat was wann getan) | Kommunikation; Sicherheit und Rechenschaftspflicht |
+| Familien und Personal | Rückmeldungen im Kalender; Buchungen von Elterngesprächen (Zeit, Lehrkraft, Kind sowie die von der Familie gewählte Sprache und Notiz); bei **Videogesprächen** nur kurze technische Verbindungsnachrichten, die während des Gesprächs im Arbeitsspeicher bleiben – **Bild und Ton gehen direkt zwischen den Geräten und werden nie aufgezeichnet**; die **privaten Notizen** der Lehrkraft zu einem Gespräch und, falls gesendet, die **Zusammenfassung** für die Familie | Um Elterngespräche zu organisieren und damit die Lehrkraft weiß, was vereinbart wurde |
+| | Wenn Sie Benachrichtigungen einschalten: eine technische Adresse Ihres Browsers oder Ihrer App (über den Push-Dienst wird nie ein Inhalt gesendet) | Um Ihnen zu sagen, dass es etwas Neues gibt |
+| | [Wenn die Schule die Android- oder iPhone-App nutzt:] Fotos und Tonaufnahmen, die in der App ohne Verbindung gemacht werden, bleiben **auf diesem Telefon, in der App**, bis sie an die Schule gesendet sind; danach werden sie vom Telefon gelöscht | Damit Arbeiten auch auf Ausflügen oder bei schwachem WLAN festgehalten werden können |
 
 **Wir erheben niemals** Geburtsdatum, Wohnadresse, Telefonnummer, Geschlecht, Staatsangehörigkeit, Profilfotos, Standort oder Geräte-Fingerabdrücke, und es gibt **keine Werbung, keine Statistiken und kein Tracking**. Standortdaten werden automatisch aus Fotos entfernt. Es wird nur ein Cookie verwendet, damit Sie angemeldet bleiben.
 
@@ -44,12 +47,15 @@ Die vollständige, aktuelle Liste finden Sie jederzeit auf der Seite **„Was Dy
 - [Falls aktiviert:] Das Personal kann sich mit [Google / Microsoft] anmelden; diese Unternehmen erfahren dadurch, dass sich ein Mitglied des Personals angemeldet hat. Es werden keine Daten von Kindern oder Eltern an sie gesendet.
 
 - [Falls die Luxemburgisch-App genutzt wird:] *Moien, Hong!* spielt Aufnahmen von Muttersprachlern direkt von lod.lu ab, dem Wörterbuch des luxemburgischen Staates. Beim Abspielen kann lod.lu die Internetadresse des Geräts sehen; Namen oder andere Angaben werden nicht gesendet.
+- **Videogespräche** verbinden die Geräte der Lehrkraft, der Eltern des Kindes und von höchstens zwei eingeladenen Kolleginnen oder Kollegen (höchstens 4 Personen). [Wenn die Schule einen eigenen Relay-Server betreibt:] Ist keine direkte Verbindung möglich, läuft das verschlüsselte Gespräch über den Relay-Server der Schule, der es weder sehen noch hören kann.
+- **Benachrichtigungen:** Browser und Telefone erhalten über den Push-Dienst ihres Herstellers (Apple, Google, Mozilla oder Microsoft) ein leeres Signal und fragen dann den Server der Schule, was neu ist; der Push-Dienst sieht nie Inhalte oder Namen.
+- **Gesprächsnotizen:** Private Notizen sieht nur das Personal, das das Kind unterrichtet; die Zusammenfassung sehen die Eltern des Kindes, sobald die Lehrkraft sie sendet.
 
 Wir verkaufen keine Daten und geben sie an niemanden sonst weiter; nichts wird außerhalb der EU übermittelt [außer: angeben].
 
 ## Speicherdauer
 
-Am Ende jedes Schuljahres [oder: wenn Ihr Kind die Schule verlässt] wird alles aus dem Nest Ihres Kindes in ein **Hatch-Paket** gepackt, das Sie [30] Tage lang herunterladen können. Danach werden das Konto Ihres Kindes und alle Arbeiten **automatisch gelöscht**. Nachrichten werden nach [365] Tagen gelöscht, Personalkonten [30] Tage nach dem Ausscheiden, das Aktivitätsprotokoll nach 12 Monaten. Verschlüsselte Sicherungen werden [30] Tage aufbewahrt; danach sind gelöschte Daten auch dort verschwunden. Einzelheiten: [Link zum Aufbewahrungsplan].
+Am Ende jedes Schuljahres [oder: wenn Ihr Kind die Schule verlässt] wird alles aus dem Nest Ihres Kindes in ein **Hatch-Paket** gepackt, das Sie [30] Tage lang herunterladen können. Danach werden das Konto Ihres Kindes und alle Arbeiten **automatisch gelöscht**. Nachrichten werden nach [365] Tagen gelöscht, Personalkonten [30] Tage nach dem Ausscheiden, das Aktivitätsprotokoll nach 12 Monaten. Verschlüsselte Sicherungen werden [30] Tage aufbewahrt; danach sind gelöschte Daten auch dort verschwunden. Einzelheiten: [Link zum Aufbewahrungsplan]. Kalendertermine werden 60 Tage nach ihrem Ende gelöscht, Gesprächszeiten 30 Tage nach dem Gespräch und Notizen und Zusammenfassungen der Lehrkräfte nach 365 Tagen (oder früher, mit dem Konto des Kindes). Fotos und Aufnahmen, die offline in der App gemacht und nicht innerhalb von 7 Tagen einem Nest hinzugefügt werden, werden gelöscht.
 
 ## Ihre Rechte
 
@@ -59,6 +65,6 @@ Sie können sich auch bei der **Commission nationale pour la protection des donn
 
 ## Sicherheit
 
-Passwörter werden verschlüsselt (gehasht) gespeichert; Personal mit Zugriff auf alle Daten muss die Zwei-Schritt-Anmeldung nutzen; Verbindungen sind verschlüsselt (HTTPS); der Server steht [in einem abgeschlossenen Raum / in einem ISO-27001-zertifizierten Rechenzentrum] mit verschlüsselten Sicherungen. Dyson Nestbox ist Open-Source-Software – jede und jeder kann prüfen, wie sie funktioniert.
+Passwörter werden verschlüsselt (gehasht) gespeichert; Personal mit Zugriff auf alle Daten muss die Zwei-Schritt-Anmeldung nutzen; Verbindungen sind verschlüsselt (HTTPS); der Server steht [in einem abgeschlossenen Raum / in einem ISO-27001-zertifizierten Rechenzentrum] mit verschlüsselten Sicherungen. Dyson Nestbox ist Open-Source-Software – jede und jeder kann prüfen, wie sie funktioniert. Hochgeladene Dateien werden verschlüsselt gespeichert, und Videogespräche sind von Gerät zu Gerät verschlüsselt.
 
 *Stand: [Datum]*

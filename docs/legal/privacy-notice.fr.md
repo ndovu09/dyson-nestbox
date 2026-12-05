@@ -22,6 +22,9 @@
 | Parents / tuteurs | Prénom, nom, e-mail, langue, enfants liés, préférences d’e-mail | Pour vous montrer le travail de votre enfant et vous envoyer des nouvelles |
 | Personnel | Prénom, nom, e-mail, rôle, classes | Pour donner au personnel l’accès à ses classes |
 | Tous | Messages et annonces ; un journal d’activité (qui a fait quoi, quand) | Communication ; sécurité et responsabilité |
+| Familles et personnel | Réponses au calendrier ; réservations de rendez-vous (heure, enseignant, enfant, et la langue et la note choisies par la famille) ; pour les **rendez-vous en vidéo**, seulement de courts messages techniques de mise en relation gardés en mémoire pendant l’appel – **l’image et le son passent directement entre les appareils et ne sont jamais enregistrés** ; les **notes privées** de l’enseignant sur un rendez-vous et, s’il est envoyé, le **compte rendu** pour la famille | Pour organiser les rendez-vous et que l’enseignant se souvienne de ce qui a été convenu |
+| | Si vous activez les notifications : une adresse technique pour votre navigateur ou votre application (aucun contenu ne passe par le service de notification) | Pour vous prévenir quand il y a du nouveau |
+| | [Si l’école utilise l’application Android ou iPhone :] les photos et sons enregistrés dans l’application sans connexion restent **sur ce téléphone, dans l’application**, jusqu’à leur envoi à l’école ; ils sont ensuite supprimés du téléphone | Pour pouvoir saisir des travaux en sortie ou avec un Wi-Fi faible |
 
 **Nous ne collectons jamais** de date de naissance, d’adresse, de numéro de téléphone, de genre, de nationalité, de photo de profil, de localisation ni d’empreinte d’appareil, et il n’y a **ni publicité, ni statistiques, ni suivi**. La localisation est retirée automatiquement des photos. Un seul cookie est utilisé, pour rester connecté.
 
@@ -44,12 +47,15 @@ La liste complète et à jour se trouve sur la page **« Ce que Dyson Nestbox en
 - [Si activé :] Le personnel peut se connecter avec [Google / Microsoft] ; ces entreprises apprennent alors qu’un membre du personnel s’est connecté. Aucune donnée d’élève ou de parent ne leur est envoyée.
 
 - [Si l’application de luxembourgeois est utilisée :] *Moien, Hong!* lit des enregistrements de locuteurs natifs directement depuis lod.lu, le dictionnaire de l’État luxembourgeois. Pendant la lecture, lod.lu peut voir l’adresse internet de l’appareil ; aucun nom ni autre détail n’est envoyé.
+- Les **rendez-vous en vidéo** relient les appareils de l’enseignant, des parents de l’enfant et de deux collègues invités au maximum (4 personnes au plus). [Si l’école utilise son propre relais :] Quand une connexion directe n’est pas possible, l’appel chiffré passe par le serveur relais de l’école, qui ne peut ni le voir ni l’entendre.
+- **Notifications :** navigateurs et téléphones reçoivent un signal vide via le service de leur fabricant (Apple, Google, Mozilla ou Microsoft), puis demandent au serveur de l’école ce qui est nouveau ; le service ne voit jamais de contenu ni de noms.
+- **Notes de rendez-vous :** les notes privées ne sont vues que par le personnel qui enseigne à l’enfant ; le compte rendu est vu par les parents une fois envoyé par l’enseignant.
 
 Nous ne vendons ni ne partageons les données avec qui que ce soit d’autre, et rien n’est transféré hors de l’UE [sauf : préciser].
 
 ## Durée de conservation
 
-À la fin de chaque année scolaire [ou : au départ de votre enfant], tout le contenu de son nid est rassemblé dans un **Hatch pack** téléchargeable pendant [30] jours. Ensuite, le compte de votre enfant et tous ses travaux sont **supprimés automatiquement**. Les messages sont supprimés après [365] jours, les comptes du personnel [30] jours après leur départ, le journal d’activité après 12 mois. Les sauvegardes chiffrées sont gardées [30] jours : passé ce délai, les données supprimées en ont aussi disparu. Détails : [lien vers le calendrier de conservation].
+À la fin de chaque année scolaire [ou : au départ de votre enfant], tout le contenu de son nid est rassemblé dans un **Hatch pack** téléchargeable pendant [30] jours. Ensuite, le compte de votre enfant et tous ses travaux sont **supprimés automatiquement**. Les messages sont supprimés après [365] jours, les comptes du personnel [30] jours après leur départ, le journal d’activité après 12 mois. Les sauvegardes chiffrées sont gardées [30] jours : passé ce délai, les données supprimées en ont aussi disparu. Détails : [lien vers le calendrier de conservation]. Les événements du calendrier sont supprimés 60 jours après leur fin, les créneaux de rendez-vous 30 jours après le rendez-vous, et les notes et comptes rendus des enseignants après 365 jours (ou plus tôt, avec le compte de l’enfant). Les photos et enregistrements pris hors ligne dans l’application et non ajoutés à un nid sous 7 jours sont supprimés.
 
 ## Vos droits
 
@@ -59,6 +65,6 @@ Vous pouvez aussi introduire une réclamation auprès de la **Commission nationa
 
 ## Sécurité
 
-Les mots de passe sont enregistrés sous forme brouillée ; le personnel ayant accès à toutes les données doit utiliser la connexion en deux étapes ; les connexions sont chiffrées (HTTPS) ; le serveur se trouve [dans un local fermé à clé / dans un centre de données certifié ISO 27001] avec des sauvegardes chiffrées. Dyson Nestbox est un logiciel libre : chacun peut vérifier son fonctionnement.
+Les mots de passe sont enregistrés sous forme brouillée ; le personnel ayant accès à toutes les données doit utiliser la connexion en deux étapes ; les connexions sont chiffrées (HTTPS) ; le serveur se trouve [dans un local fermé à clé / dans un centre de données certifié ISO 27001] avec des sauvegardes chiffrées. Dyson Nestbox est un logiciel libre : chacun peut vérifier son fonctionnement. Les fichiers envoyés sont enregistrés chiffrés, et les appels vidéo sont chiffrés d’un appareil à l’autre.
 
 *Dernière mise à jour : [date]*

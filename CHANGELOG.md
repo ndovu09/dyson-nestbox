@@ -2,6 +2,20 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.16.0] – 2026-12-05
+
+### Added – meetings that run themselves
+- **Group video calls (up to 4 people):** both parents can join from their own devices, and the teacher can invite up to two colleagues (for example the head teacher, a support teacher or someone who interprets) under **👥 Invite a colleague** on the call page. Invited colleagues are told and find the call in their calendar. Each pair of devices connects directly (a mesh); the server checks who is in the call, never trusts the sender's name from the browser, and refuses a fifth person (`call_full`). A reloaded page replaces the person's old session.
+- **No double bookings:** a family (the same parent, or the same child) cannot book two meetings that overlap, with any teacher (`409 clash`, with the time and teacher). *Book all my child's teachers* skips times that clash with the family's other meetings, staff cannot move a booking onto a clash, and free times that clash are marked on the family's page.
+- **Booking confirmation by e-mail, with a calendar file:** both responsible parents get *Booked: your meeting with…* (video meetings: how to join), with `meeting.ics` attached (only meetings still booked when the e-mail goes out). E-mails can now carry attachments. **📲 Add to my calendar** next to each meeting also works in the browser (`GET /api/meetings/slots/:id/ics`).
+- **Pages that keep themselves up to date:** the Calendar's meetings and the parents' evening overview check every 30 seconds and redraw only when something changed – not while a pop-up is open or someone is typing; open sections stay open.
+- **The end of a call and the next one:** a toast 2 minutes before the end (the clock already turns orange); leaving early takes the teacher to the notes screen (with *Join again*). The notes screen shows the next meeting: **Save notes and go to the next call**, or **Go to the next call by itself** (15-second countdown once the next call is open, notes saved first, *Stay here* to stop; remembered on that device).
+- Meetings are still never recorded.
+
+### Documentation brought up to date
+- README (EN, FR, DE, LB), `publiccode.yml`, the Google Play / F-Droid store texts, `package.json` and the roadmap now describe the app as it is: six languages (Portuguese and Italian for the interface, emails, parent guides, letter and Hatch pack), parents' evenings and video calls, notes and summaries, notifications, offline capture, encryption at rest and file backups; the old "version 0.x" limitations are replaced with the current ones.
+- Legal templates: the privacy notice (EN, FR, DE, LB), record of processing, DPIA (risks 17–20), retention schedule and DPO pack now cover calendar events, parent meetings, video calls, meeting notes, booking confirmations, push notifications and offline capture. Threat model: video calls and lost phones; files are encrypted at rest since 1.9.0.
+
 ## [1.15.0] – 2026-12-04
 
 ### Added – meeting notes instead of recordings

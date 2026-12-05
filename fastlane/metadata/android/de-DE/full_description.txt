@@ -1,10 +1,10 @@
 Dyson Nestbox ist ein freies, kostenloses Klassenportfolio für die Grundschule – eine Alternative zu kommerziellen Plattformen, die die Arbeiten der Kinder auf dem Server der Schule behält.
 
-<b>Für Kinder</b>: den QR-Code der Klasse scannen, den eigenen Namen und das Bildpasswort antippen und Fotos, Zeichnungen, Sprachaufnahmen und Texte ins eigene „Nest“ legen. Rechtschreibung, Einmaleins, Tippen und Luxemburgisch üben.
+<b>Für Kinder</b>: den QR-Code der Klasse scannen, den eigenen Namen und das Bildpasswort antippen und Fotos, Zeichnungen, Sprachaufnahmen und Texte ins eigene „Nest“ legen. Rechtschreibung, Einmaleins, Tippen, Luxemburgisch, französische Wörter und Mathematik zum Anfassen üben.
 
-<b>Für Eltern</b>: die freigegebenen Arbeiten des Kindes, Ankündigungen und Nachrichten der Lehrkraft sehen und eine Benachrichtigung bekommen, wenn es etwas Neues gibt. Sie entscheiden, was erlaubt ist (Fotos, Stimme, Teilen), und die App setzt es um.
+<b>Für Eltern</b>: die freigegebenen Arbeiten des Kindes, Ankündigungen und Nachrichten der Lehrkraft sehen und eine Benachrichtigung bekommen, wenn es etwas Neues gibt. Elterngespräche und Elternabende buchen, vor Ort oder als Videogespräch in der App (nie aufgezeichnet), und danach die Zusammenfassung der Lehrkraft lesen. Sie entscheiden, was erlaubt ist (Fotos, Stimme, Teilen), und die App setzt es um.
 
-<b>Für Lehrkräfte</b>: Arbeiten freigeben, bevor Familien sie sehen, Rückmeldung geben und den Lernstand anhand des Lehrplans verfolgen.
+<b>Für Lehrkräfte</b>: Arbeiten freigeben, bevor Familien sie sehen, Rückmeldung geben und den Lernstand anhand des Lehrplans verfolgen. Fotos und Tonaufnahmen auch ohne Verbindung machen (📷 Jetzt aufnehmen, später hinzufügen) – sie werden an die Schule gesendet, sobald das Telefon wieder online ist.
 
 <b>Datenschutz</b>
 • Keine Werbung, keine Statistik, keine Google-Dienste, kein Tracking.
@@ -14,6 +14,6 @@ Dyson Nestbox ist ein freies, kostenloses Klassenportfolio für die Grundschule 
 
 Seiten für große Bildschirme, etwa die Schulverwaltung, öffnen sich im Browser.
 
-Auf Englisch, Französisch, Deutsch und Luxemburgisch. Lizenz: EUPL-1.2.
+Die App ist auf Englisch, Französisch, Deutsch und Luxemburgisch; die Seiten der Schule auch auf Portugiesisch und Italienisch. Lizenz: EUPL-1.2.
 
 Sie brauchen ein Konto von einer Schule, die Dyson Nestbox nutzt. Nicht verbunden mit Dyson Ltd.

@@ -16,21 +16,23 @@ Dyson Nestbox ist eine kostenlose Alternative zu kommerziellen Klassen-Portfolio
 - **Keine externen Bibliotheken.** Reines Node.js 22 und Browser-JavaScript: nichts zu `npm install`en, keine Lieferkette zu prüfen.
 - **Kein Tracking.** Keine Werbung, keine Statistiken, keine Schriften, Skripte oder CDNs von Dritten. Ein einziges Cookie für die Anmeldung.
 - **Datensparsamkeit.** Kein Geburtsdatum, keine Adresse, keine Telefonnummer, kein Geschlecht, keine Staatsangehörigkeit, keine Profilfotos. Jeder Eintrag hat ein Löschdatum.
-- **Vier Sprachen** überall: English, Français, Deutsch, Lëtzebuergesch — auch in E-Mails und im Download zum Schuljahresende.
+- **Sechs Sprachen.** English, Français, Deutsch und Lëtzebuergesch überall – Aufgaben, Übungs-Apps, Lehrplan und Anleitungen. Português und Italiano zusätzlich für die Oberfläche, E-Mails, Elternanleitungen, den Elternbrief und das Hatch-Paket.
 - **Lizenz:** [EUPL-1.2](LICENSE), die Open-Source-Lizenz der Europäischen Union.
 
 ## Funktionen
 
 | Für | |
 |---|---|
-| **Kinder** | Anmeldung durch Scannen des Klassen-QR-Codes, Tippen auf den eigenen Namen und drei Bilder (oder eine 4-stellige PIN). Arbeiten als Foto, Zeichnung, Sprachaufnahme, Video, Text oder Datei hinzufügen. Aufgaben mit gesprochener Anleitung und „Lies es mir vor“. Quiz. Von der Lehrkraft ausgewählte Videos, die am Ende stoppen — ohne Vorschläge oder Autoplay. Offline gespeicherte Arbeiten werden gesendet, sobald wieder Verbindung besteht. |
-| **Lehrkräfte** | Aufgaben mit Anleitung in bis zu vier Sprachen, Sprachnotiz, Bild und erlaubtem Link. Arbeiten freigeben, bevor Familien sie sehen; Rückmeldung als Text, Sprachnotiz oder Sticker; zur Verbesserung zurückgeben. Quiz (eine oder mehrere richtige Antworten, wahr/falsch, Texteingabe, Reihenfolge, Paare, gesprochene Antwort) mit Auswertung auf dem Server. Klassen-QR-Poster und Anmeldekarten drucken. Nachrichten an Eltern und Klassenneuigkeiten. |
-| **Eltern** | Sehen nur die freigegebenen Arbeiten des eigenen Kindes. Können Lernen von zu Hause hinzufügen und den Lehrkräften ihres Kindes schreiben. Erhalten E-Mails in ihrer Sprache — sofort, täglich oder wöchentlich —, die nie Arbeiten enthalten, nur einen Link. Laden das **Hatch-Paket** zum Schuljahresende herunter. |
-| **Schulverwaltung** | Personal (Klassenlehrkraft, Fachlehrkraft, Betreuungspersonal, Admin) mit Zugriff auf bestimmte oder alle Klassen, Kinder und Eltern anlegen. Import per CSV, **iSAMS** oder **OneRoster**. Schuljahresende, Download-Frist, Ruhezeiten, Freigaberegeln, Aufbewahrungsfristen. Aktivitäts- und Löschprotokoll, Meldungen an die Kinderschutzbeauftragten, Export für Auskunftsersuchen, verschlüsselte Sicherungen. Zwei-Schritt-Anmeldung ist für Admins Pflicht. |
+| **Kinder** | Anmeldung durch Scannen des Klassen-QR-Codes, Tippen auf den eigenen Namen und drei Bilder (oder eine 4-stellige PIN). Arbeiten als Foto, Zeichnung, Sprachaufnahme, Video, Text oder Datei hinzufügen. Aufgaben mit gesprochener Anleitung und „Lies es mir vor“. Quiz. Von der Lehrkraft ausgewählte Videos, die am Ende stoppen — ohne Vorschläge oder Autoplay. Offline gespeicherte Arbeiten werden gesendet, sobald wieder Verbindung besteht. Wöchentliche **Rechtschreibung**, **Einmaleins**, Tastaturschreiben, **Luxemburgisch** (*Moien, Hong!*) und **Französisch** (*Bonjour, Pip !*), Diagramme und Datenbanken (*Dyson-Mills Data*), **Mathematik zum Anfassen** (*Number Nest*) und **Wortschatz**, mit Fortschritt im eigenen Konto. |
+| **Lehrkräfte** | Aufgaben mit Anleitung in bis zu vier Sprachen, Sprachnotiz, Bild und erlaubtem Link. Arbeiten freigeben, bevor Familien sie sehen; Rückmeldung als Text, Sprachnotiz oder Sticker; zur Verbesserung zurückgeben. Quiz (eine oder mehrere richtige Antworten, wahr/falsch, Texteingabe, Reihenfolge, Paare, gesprochene Antwort) mit Auswertung auf dem Server. **Plan d’études 2026**, Notenbuch, Zeugnisnotizen und **iSAMS**-Export. Startseite mit allem, was Aufmerksamkeit braucht, Kommentarbank, Arbeitsblätter, **Klassenleben** und **Klassenwand**, **druckbares Tagebuch**, **Werkzeugkasten** für die Tafel. Klassen-QR-Poster und Anmeldekarten drucken. Nachrichten an Eltern (auch **dringende**), Klassenneuigkeiten, **Kalender** mit Rückmeldungen und Helferlisten, **Elterngespräche** vor Ort oder als **Videogespräch** mit bis zu 4 Personen (beide Eltern und eingeladene Kolleginnen und Kollegen), mit **privaten Notizen** und einer **Zusammenfassung** für die Familie – nie aufgezeichnet. |
+| **Eltern** | Sehen nur die freigegebenen Arbeiten des eigenen Kindes. Können Lernen von zu Hause hinzufügen und den Lehrkräften ihres Kindes schreiben. Erhalten E-Mails in ihrer Sprache — sofort, täglich oder wöchentlich —, die nie Arbeiten enthalten, nur einen Link. Laden das **Hatch-Paket** zum Schuljahresende herunter. Buchen **Elterngespräche und Elternabende** (alle Lehrkräfte auf einmal, nie zwei zur selben Zeit, vor Ort oder per Video, Warteliste, Bestätigung per E-Mail mit Kalenderdatei) und lesen danach die Zusammenfassung. Senden Herzen und Kommentare, erhalten **Benachrichtigungen** auf dem Telefon oder im Browser. |
+| **Schulverwaltung** | Personal (Klassenlehrkraft, Fachlehrkraft, Betreuungspersonal, Admin) mit Zugriff auf bestimmte oder alle Klassen, Kinder und Eltern anlegen. Import per CSV, **iSAMS** oder **OneRoster**. Schuljahresende, Download-Frist, Ruhezeiten, Freigaberegeln, Aufbewahrungsfristen. Aktivitäts- und Löschprotokoll, Meldungen an die Kinderschutzbeauftragten, Export für Auskunftsersuchen, **Entscheidungen der Eltern** (online oder auf Papier), **Elternabend** für die ganze Schule, Seite **Zustand**, verschlüsselte Dateien und nächtliche verschlüsselte Sicherungen mit **Wiederherstellungstest**, **Barrierefreiheitsprüfung**. Zwei-Schritt-Anmeldung ist für Admins Pflicht. |
 
 Außerdem: installierbare **PWA** (Chromebook, iPad, Android, Desktop), Anmeldung für Personal mit Google Workspace oder Microsoft 365 (auf die Domain der Schule beschränkt), Anmeldelinks per E-Mail, Barrierefreiheitsoptionen und eine öffentliche Seite **„Was Dyson Nestbox speichert“**, die direkt aus dem Code erzeugt wird.
 
 **Android-App:** Familien und Personal installieren die offizielle App über die Seite **📱 Android-App** jeder Installation – mit automatischen Updates über [Obtainium](https://github.com/ImranR98/Obtainium) oder als APK aus den [Codeberg-Versionen](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Ohne Google-Dienste.
+
+**iPhone und iPad:** Dyson Nestbox in Safari zum Home-Bildschirm hinzufügen und Benachrichtigungen einschalten. Eine native iOS-App (sechs Sprachen) liegt in `ios/` und wird auf GitHub gebaut, ohne Mac. Android-App 1.3.0 und iPhone-App können **Fotos und Aufnahmen ohne Verbindung** machen; sie werden an die Schule gesendet, sobald das Telefon wieder online ist.
 
 ## Demo
 
@@ -58,15 +60,17 @@ docker compose logs nestbox # zeigt den einmaligen Einrichtungscode
 
 ## Lebenszyklus der Daten
 
-Am Schuljahresende (oder wenn ein Kind die Schule verlässt) wird alles aus seinem Nest in ein **Hatch-Paket** gepackt: eine ZIP-Datei, die sich offline in jedem Browser öffnet, in vier Sprachen. Jeder Elternteil erhält einen privaten Link per E-Mail (standardmäßig 30 Tage, begrenzte Downloads, Erinnerungen 7 Tage und 1 Tag vorher). Wenn der Link abläuft, werden Konto, Arbeiten, Dateien, Ergebnisse und das Paket automatisch gelöscht.
+Am Schuljahresende (oder wenn ein Kind die Schule verlässt) wird alles aus seinem Nest in ein **Hatch-Paket** gepackt: eine ZIP-Datei, die sich offline in jedem Browser öffnet, in sechs Sprachen. Jeder Elternteil erhält einen privaten Link per E-Mail (standardmäßig 30 Tage, begrenzte Downloads, Erinnerungen 7 Tage und 1 Tag vorher). Wenn der Link abläuft, werden Konto, Arbeiten, Dateien, Ergebnisse und das Paket automatisch gelöscht.
 
-## Stand und bekannte Einschränkungen (Version 0.1.0)
+## Stand und bekannte Einschränkungen (Version 1.16.0)
 
-- Die Texte auf **Luxemburgisch, Französisch und Deutsch** müssen von Muttersprachlern geprüft werden, vor allem Luxemburgisch.
+Getestet mit einer automatischen Testreihe (80 Tests, `npm test`) und im Browser, in Betrieb auf einem Testserver, aber noch nicht mit echten Kindern verwendet.
+
+- Die **Übersetzungen** müssen von Muttersprachlern geprüft werden, vor allem Luxemburgisch (auch die Zahlwörter in Number Nest), aber auch Französisch, Deutsch, Portugiesisch und Italienisch.
+- **Android-App 1.3.0** und **iPhone-App** wurden noch nicht kompiliert: Die ersten Builds brauchen eventuell kleine Korrekturen.
+- **Videogespräche** brauchen einen eigenen STUN/TURN-Server (`deploy/setup-turn.sh`) und wurden erst in einem Netz getestet; höchstens 4 Personen.
 - **iSAMS, OneRoster, Google und Microsoft** sind mit Beispieldaten getestet, noch nicht mit echten Systemen.
-- Dateien werden von der App nicht verschlüsselt gespeichert: Nutzen Sie **Festplattenverschlüsselung** auf dem Server.
-- Die eingebauten Sicherungen umfassen die Datenbank; sichern Sie auch den Ordner `files`.
-- Noch kein unabhängiges Sicherheitsaudit.
+- Noch kein unabhängiges Sicherheitsaudit und kein Test durch Menschen, die Bildschirmleser nutzen.
 
 ## Mitmachen
 

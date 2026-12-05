@@ -21,7 +21,7 @@
 | Is each data item needed? | Yes — see the “What Dyson Nestbox stores” page. Dates of birth, addresses, phones, gender, nationality, photos as profiles and analytics are not collected. |
 | Could the purpose be achieved with less? | Pupils are shown as first name + initial; emails contain no content; work is deleted after the year. |
 | Retention justified? | One school year plus a download period of [30] days. |
-| Information to data subjects | Privacy notice in 4 languages, live transparency page, letter to parents. |
+| Information to data subjects | Privacy notice in 4 languages (template), live transparency page, letter to parents. |
 | Rights | Export, correction, deletion available to admins. |
 | Processors | Art. 28 agreement; EU hosting. |
 
@@ -39,7 +39,7 @@ Likelihood and severity: low / medium / high. “Residual” is after the measur
 | 6 | Children share personal details in work or messages | Medium | Medium | Pupils cannot message each other; warnings for phone numbers, emails and addresses; teacher approval | Low |
 | 7 | Inappropriate or harmful content (incl. from outside videos) | Low | High | Only teacher-uploaded videos; no recommendations or links out; allowed-websites list; concern reporting to safeguarding lead | Low |
 | 8 | Data kept longer than necessary | Medium | Medium | Automatic deletion, deletion log, backup rotation | Low |
-| 9 | Loss of data (no backup) | Medium | Medium | Nightly encrypted DB backups; documented file backups; restore test | Low |
+| 9 | Loss of data (no backup) | Medium | Medium | Nightly encrypted backups of the database and the files (since 1.9.0), restore test on the Health page | Low |
 | 10 | Over-monitoring of staff or families | Low | Medium | Audit log limited to 12 months and to accountability; admin reading of messages logged and visible | Low |
 | 12 | Pupils' devices contact lod.lu when the Luxembourgish app plays native-speaker audio | Medium | Low | Luxembourg State service; only the IP address is visible; listed on the transparency page; can be switched off in `app.json` | Low |
 | 13 | Recordings of children's voices reading aloud | Medium | Medium | Only with the parents’ agreement to voice recordings (refused by the server otherwise); recorded only when the pupil chooses to; stored on the school server; heard only by the pupil's staff (not by other families); no speech recognition or automatic scoring (no AI, EU AI Act not engaged); deleted with the pupil's work | Low |
@@ -47,6 +47,10 @@ Likelihood and severity: low / medium / high. “Residual” is after the measur
 | 15 | Photos, videos or voices of a child are kept or shown to other families without the parents’ agreement, or after one parent has said no | Medium | High | Parents’ choices asked separately for use of Nestbox, photos, voice and sharing, nothing pre-ticked, no answer = no; any parent’s no wins (Civil Code art. 372-1) and sharing needs every parent with parental responsibility; enforced on the server: no saving without agreement, voice uploads refused, photos of children without agreement wait for a teacher's confirmation, withdrawn agreement hides shared work from families at once; every answer and every teacher confirmation is recorded | Low |
 | 16 | A parent without parental responsibility, or a separated parent, learns the other parent's choices | Low | Medium | Parents see only their own answers and the combined result; admins mark parents without parental responsibility, whose answers are not counted | Low |
 | 11 | Transfers to non-EU providers via sign-in | Low | Low–Medium | Google/Microsoft sign-in optional; only staff; no pupil data sent | Low |
+| 17 | A video meeting is joined by someone who should not be there, or is recorded | Low | High | Only the teacher, the child's parents and colleagues the teacher invites can join, only in the booked time window, at most 4 people; the server names every participant; no recording feature, and the guides ask everyone not to record; calls encrypted device to device; the school's own TURN relay (no outside company) | Low |
+| 18 | Meeting notes contain sensitive details about a child or family | Medium | Medium | Private notes only for staff who teach the child; the family summary is written separately and sent only when the teacher chooses; deleted after 365 days or with the child's account; the teacher guide asks for short, factual notes | Low |
+| 19 | Photos taken offline stay on a lost or shared phone | Medium | Medium | Kept inside the app (not the gallery, not backups), no names stored, sent only to the same signed-in person and then deleted; on shared Android tablets closing the app forgets whose they are | Low |
+| 20 | Notification services learn who uses the school's service | Low | Low | Optional, turned on by each person; pushes are empty (no content, no names); the device then asks the school's server | Low |
 
 ## 4. Decision
 

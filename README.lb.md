@@ -18,21 +18,23 @@ Dyson Nestbox ass eng gratis Alternativ zu kommerziellen Klassen-Portfolio-Apps,
 - **Keng extern Bibliothéiken.** Just Node.js 22 a JavaScript am Browser: näischt mat `npm install` ze installéieren, keng Liwwerketten ze kontrolléieren.
 - **Keen Tracking.** Keng Reklammen, keng Statistiken, keng Schrëften, Scripten oder CDNe vun Drëtten. Een eenzege Cookie, fir ugemellt ze bleiwen.
 - **Sou wéineg Donnéeë wéi méiglech.** Keen Gebuertsdatum, keng Adress, keng Telefonsnummer, keen Geschlecht, keng Nationalitéit, keng Profilfotoen. All Element huet en Datum, wou et geläscht gëtt.
-- **Véier Sproochen** iwwerall: English, Français, Deutsch, Lëtzebuergesch — och an den E-Mailen an am Download um Enn vum Schouljoer.
+- **Sechs Sproochen.** English, Français, Deutsch a Lëtzebuergesch iwwerall – Aufgaben, Übungsappen, Léierplang a Guiden. Português an Italiano och fir d’Interface, d’E-Mailen, d’Guide fir d’Elteren, de Bréif un d’Elteren an den Hatch-Pak.
 - **Lizenz:** [EUPL-1.2](LICENSE), d’Open-Source-Lizenz vun der Europäescher Unioun.
 
 ## Wat et kann
 
 | Fir | |
 |---|---|
-| **D’Kanner** | Si mellen sech un, andeems se de QR-Code vun der Klass scannen an op hiren Numm an op dräi Biller tippen (oder e PIN mat 4 Zuelen). Si setzen hir Aarbechten derbäi: Foto, Zeechnung, Stëmmopnam, Video, Text oder Fichier. Aufgabe mat geschwate Consignen a „Liest et mir vir“. Quizzer. Videoen, déi den Enseignant ausgesicht huet an déi um Enn ophalen — ouni Virschléi an ouni Autoplay. Wat offline gemaach gouf, gëtt geschéckt, soubal et nees Verbindung gëtt. |
-| **D’Enseignanten** | Aufgabe mat Consignen a bis zu véier Sproochen, Stëmmnotiz, Bild an erlaabte Link. Si ginn d’Aarbechte fräi, ier d’Familljen se gesinn, ginn Feedback mat Text, Stëmm oder Stickeren, oder schécken eng Aarbecht zréck fir ze verbesseren. Quizzer (eng oder méi richteg Äntwerten, richteg/falsch, Äntwert schreiwen, Reiefolleg, Pairen, geschwat Äntwert), déi um Server korrigéiert ginn. QR-Poster an Umeldekaarten drécken. Messagen un d’Elteren an Neiegkeete vun der Klass. |
-| **D’Elteren** | Gesinn nëmmen déi fräiginn Aarbechte vun hirem eegene Kand. Si kënne Léieren doheem derbäisetzen an den Enseignante vun hirem Kand schreiwen. Si kréien E-Mailen an hirer Sprooch — direkt, eemol den Dag oder eemol d’Woch —, an deenen ni Aarbechte stinn, just e Link. Um Enn vum Joer lueden se den **Hatch-Pak** erof. |
-| **D’Administratioun** | Personal (Klassenenseignant, Fachenseignant, Betreiungspersonal, Administrateur) mat Zougang zu bestëmmten oder allen Klassen, Kanner an Elteren derbäisetzen. Import mat CSV, **iSAMS** oder **OneRoster**. Schouljoresenn, Delai fir den Download, roueg Stonnen, Reegele fir d’Fräigab, Delaie fir d’Läschen. Aktivitéits- a Läschprotokoll, Meldungen un de Responsabele fir de Kannerschutz, Export fir Ufroen op Zougang, verschlësselt Sécherungen. D’Umeldung an zwee Schrëtt ass fir Administrateuren obligatoresch. |
+| **D’Kanner** | Si mellen sech un, andeems se de QR-Code vun der Klass scannen an op hiren Numm an op dräi Biller tippen (oder e PIN mat 4 Zuelen). Si setzen hir Aarbechten derbäi: Foto, Zeechnung, Stëmmopnam, Video, Text oder Fichier. Aufgabe mat geschwate Consignen a „Liest et mir vir“. Quizzer. Videoen, déi den Enseignant ausgesicht huet an déi um Enn ophalen — ouni Virschléi an ouni Autoplay. Wat offline gemaach gouf, gëtt geschéckt, soubal et nees Verbindung gëtt. **Rechtschreiwung** vun der Woch, **Eemol-Eens**, Tippen, **Lëtzebuergesch** (*Moien, Hong!*) a **Franséisch** (*Bonjour, Pip !*), Grafiken an Datebanken (*Dyson-Mills Data*), **Mathé fir unzepaken** (*Number Nest*) a **Wuertschatz**, mam Fortschrëtt an hirem Kont. |
+| **D’Enseignanten** | Aufgabe mat Consignen a bis zu véier Sproochen, Stëmmnotiz, Bild an erlaabte Link. Si ginn d’Aarbechte fräi, ier d’Familljen se gesinn, ginn Feedback mat Text, Stëmm oder Stickeren, oder schécken eng Aarbecht zréck fir ze verbesseren. Quizzer (eng oder méi richteg Äntwerten, richteg/falsch, Äntwert schreiwen, Reiefolleg, Pairen, geschwat Äntwert), déi um Server korrigéiert ginn. **Plan d’études 2026**, Notebuch, Notizen fir de Bulletin an **iSAMS**-Export. Startsäit mat allem, wat Opmierksamkeet brauch, Bank mat Kommentaren, Aarbechtsblieder, **Klasseliewen** a **Klassemauer**, **Journal fir ze drécken**, **Geschiirkëscht** fir d’Tafel. QR-Poster an Umeldekaarten drécken. Messagen un d’Elteren (och **dréngend**), Neiegkeete vun der Klass, **Kalenner** mat Äntwerten an Hëllefslëschten, **Elterengespréicher** an der Schoul oder als **Videogespréich** mat bis zu 4 Persounen (béid Elteren an invitéiert Kolleegen), mat **private Notizen** an engem **Resumé** fir d’Famill – ni opgeholl. |
+| **D’Elteren** | Gesinn nëmmen déi fräiginn Aarbechte vun hirem eegene Kand. Si kënne Léieren doheem derbäisetzen an den Enseignante vun hirem Kand schreiwen. Si kréien E-Mailen an hirer Sprooch — direkt, eemol den Dag oder eemol d’Woch —, an deenen ni Aarbechte stinn, just e Link. Um Enn vum Joer lueden se den **Hatch-Pak** erof. Si buche **Elterengespréicher an Elterenowender** (all Léierpersounen op eemol, ni zwee zur selwechter Zäit, an der Schoul oder per Video, Waardelëscht, Confirmatioun per E-Mail mat Kalennerdatei) a liesen duerno de Resumé. Si schécken Häerzer a Kommentaren a kréien **Notifikatiounen** um Telefon oder am Browser. |
+| **D’Administratioun** | Personal (Klassenenseignant, Fachenseignant, Betreiungspersonal, Administrateur) mat Zougang zu bestëmmten oder allen Klassen, Kanner an Elteren derbäisetzen. Import mat CSV, **iSAMS** oder **OneRoster**. Schouljoresenn, Delai fir den Download, roueg Stonnen, Reegele fir d’Fräigab, Delaie fir d’Läschen. Aktivitéits- a Läschprotokoll, Meldungen un de Responsabele fir de Kannerschutz, Export fir Ufroen op Zougang, **Choixe vun den Elteren** (online oder op Pabeier), **Elterenowend** fir déi ganz Schoul, Säit **Zoustand**, verschlësselt Fichieren an all Nuecht verschlësselt Sécherunge mat **Restauratiounstest**, **Accessibilitéitscheck**. D’Umeldung an zwee Schrëtt ass fir Administrateuren obligatoresch. |
 
 Ausserdeem: eng **PWA**, déi een installéiere kann (Chromebook, iPad, Android, Computer), Umeldung fir d’Personal mat Google Workspace oder Microsoft 365 (just fir d’Domain vun der Schoul), Login-Linken per E-Mail, Optioune fir d’Accessibilitéit an eng ëffentlech Säit **„Wat Dyson Nestbox späichert“**, déi direkt aus dem Code gemaach gëtt.
 
 **Android-App:** Famillen a Personal installéieren déi offiziell App iwwer d’Säit **📱 Android-App** vun all Installatioun – mat automateschen Updates iwwer [Obtainium](https://github.com/ImranR98/Obtainium) oder als APK aus de [Codeberg-Versiounen](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Ouni Google-Servicer.
+
+**iPhone an iPad:** Dyson Nestbox a Safari op den Home-Bildschierm setzen an d’Notifikatiounen aschalten. Eng native iOS-App (sechs Sproochen) ass an `ios/` a gëtt op GitHub gebaut, ouni Mac. D’Android-App 1.3.0 an d’iPhone-App kënne **Fotoen an Opnamen ouni Verbindung** maachen; si ginn un d’Schoul geschéckt, soubal den Telefon erëm online ass.
 
 ## Demo
 
@@ -60,15 +62,17 @@ Maacht `https://är-domain/#/setup` op, gitt de Code an an erstellt d’Schoul a
 
 ## Wat mat den Donnéeë geschitt
 
-Um Enn vum Schouljoer (oder wann e Kand d’Schoul verléisst) gëtt alles aus sengem Nascht an en **Hatch-Pak** gepaakt: e ZIP-Fichier, deen een offline an all Browser opmaache kann, a véier Sproochen. All Elterendeel kritt e private Link per E-Mail (normalerweis 30 Deeg, mat enger limitéierter Zuel vun Downloads, an Erënnerungen 7 Deeg an 1 Dag virdrun). Wann de Link ofleeft, ginn de Kont, d’Aarbechten, d’Fichieren, d’Resultater an de Pak automatesch geläscht.
+Um Enn vum Schouljoer (oder wann e Kand d’Schoul verléisst) gëtt alles aus sengem Nascht an en **Hatch-Pak** gepaakt: e ZIP-Fichier, deen een offline an all Browser opmaache kann, a sechs Sproochen. All Elterendeel kritt e private Link per E-Mail (normalerweis 30 Deeg, mat enger limitéierter Zuel vun Downloads, an Erënnerungen 7 Deeg an 1 Dag virdrun). Wann de Link ofleeft, ginn de Kont, d’Aarbechten, d’Fichieren, d’Resultater an de Pak automatesch geläscht.
 
-## Stand a bekannte Limitten (Versioun 0.1.0)
+## Stand a bekannte Limitten (Versioun 1.16.0)
 
-- D’Texter op **Lëtzebuergesch, Franséisch an Däitsch** musse vu Mammesproochler nogekuckt ginn, virun allem d’Lëtzebuergescht.
+Getest mat enger automatescher Testrei (80 Tester, `npm test`) an am Browser, an a Betrib op engem Testserver, mee nach net mat echte Kanner benotzt.
+
+- D’**Iwwersetzunge** musse vu Mammesproochler nogekuckt ginn, virun allem d’Lëtzebuergescht (och d’Zuelen a Wierder an Number Nest), mee och Franséisch, Däitsch, Portugisesch an Italienesch.
+- D’**Android-App 1.3.0** an d’**iPhone-App** goufen nach net kompiléiert: déi éischt Builds brauche vläicht kleng Korrekturen.
+- **Videogespréicher** brauchen en eegene STUN/TURN-Server (`deploy/setup-turn.sh`) a goufen eréischt an engem Netz getest; héchstens 4 Persounen.
 - **iSAMS, OneRoster, Google a Microsoft** si mat Beispilldonnéeë getest, nach net mat echte Systemer.
-- D’App verschlësselt d’Fichieren net selwer: benotzt **Verschlësselung vun der Festplack** um Server.
-- Déi agebaute Sécherunge maachen d’Datebank; séchert och den Dossier `files`.
-- Nach keen onofhängegen Sécherheetsaudit.
+- Nach keen onofhängegen Sécherheetsaudit an nach keen Test vu Leit, déi Bildschiermlieser benotzen.
 
 ## Matmaachen
 

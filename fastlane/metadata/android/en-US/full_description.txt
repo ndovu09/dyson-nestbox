@@ -1,10 +1,10 @@
 Dyson Nestbox is a free, open-source class portfolio for primary schools – an alternative to commercial platforms that keeps children's work on the school's own server.
 
-<b>For pupils</b>: scan the class QR code, tap your name and picture password, and put photos, drawings, voice recordings and writing into your "nest". Practise spelling, times tables, typing and Luxembourgish.
+<b>For pupils</b>: scan the class QR code, tap your name and picture password, and put photos, drawings, voice recordings and writing into your "nest". Practise spelling, times tables, typing, Luxembourgish, French words and hands-on maths.
 
-<b>For parents</b>: see your child's approved work, announcements and messages from the teacher, and get a phone notification when there is something new. You choose what is allowed (photos, voice, sharing) and the app enforces it.
+<b>For parents</b>: see your child's approved work, announcements and messages from the teacher, and get a phone notification when there is something new. Book parent meetings and parents' evenings, in person or as a video call in the app (never recorded), and read the teacher's summary afterwards. You choose what is allowed (photos, voice, sharing) and the app enforces it.
 
-<b>For teachers</b>: approve work before families see it, give feedback, and keep track of progress against the curriculum.
+<b>For teachers</b>: approve work before families see it, give feedback, and keep track of progress against the curriculum. Take photos and record sound even with no connection (📷 Capture now, add later) – they are sent to the school when you are back online.
 
 <b>Privacy</b>
 • No adverts, no analytics, no Google services, no tracking.
@@ -14,6 +14,6 @@ Dyson Nestbox is a free, open-source class portfolio for primary schools – an 
 
 Pages built for a big screen, such as school administration, open in the browser.
 
-In English, French, German and Luxembourgish. Licence: EUPL-1.2.
+The app is in English, French, German and Luxembourgish; the school's pages also in Portuguese and Italian. Licence: EUPL-1.2.
 
 You need an account from a school that runs Dyson Nestbox. Not affiliated with Dyson Ltd.

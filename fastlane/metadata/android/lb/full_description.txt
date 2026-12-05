@@ -1,10 +1,10 @@
 Dyson Nestbox ass e fräien, gratis Klasseportfolio fir d'Grondschoul – eng Alternativ zu kommerzielle Plattformen, déi d'Aarbechte vun de Kanner um Server vun der Schoul behält.
 
-<b>Fir d'Kanner</b>: de QR-Code vun der Klass scannen, op säin Numm an säi Bildpasswuert tippen, a Fotoen, Zeechnungen, Stëmmopnamen an Texter an säin „Nascht“ leeën. Schreiwen, d'Multiplikatiounstabellen, Tippen a Lëtzebuergesch üben.
+<b>Fir d'Kanner</b>: de QR-Code vun der Klass scannen, op säin Numm an säi Bildpasswuert tippen, a Fotoen, Zeechnungen, Stëmmopnamen an Texter an säin „Nascht“ leeën. Schreiwen, d'Multiplikatiounstabellen, Tippen, Lëtzebuergesch, franséisch Wierder a Mathé fir unzepaken üben.
 
-<b>Fir d'Elteren</b>: déi fräigeschalten Aarbechte vum Kand, Ukënnegungen a Messagë vum Enseignant gesinn, an eng Notifikatioun kréien, wann et eppes Neies gëtt. Dir entscheet, wat erlaabt ass (Fotoen, Stëmm, Deelen), an d'App hält sech drun.
+<b>Fir d'Elteren</b>: déi fräigeschalten Aarbechte vum Kand, Ukënnegungen a Messagë vum Enseignant gesinn, an eng Notifikatioun kréien, wann et eppes Neies gëtt. Elterengespréicher an Elterenowender buchen, an der Schoul oder als Videogespréich an der App (ni opgeholl), an duerno de Resumé vun der Léierpersoun liesen. Dir entscheet, wat erlaabt ass (Fotoen, Stëmm, Deelen), an d'App hält sech drun.
 
-<b>Fir d'Enseignanten</b>: Aarbechte fräischalten, ier d'Famillje se gesinn, Feedback ginn an de Fortschrëtt um Plang vun den Etüden verfollegen.
+<b>Fir d'Enseignanten</b>: Aarbechte fräischalten, ier d'Famillje se gesinn, Feedback ginn an de Fortschrëtt um Plang vun den Etüden verfollegen. Fotoen an Tounopnamen och ouni Verbindung maachen (📷 Elo ophuelen, méi spéit derbäisetzen) – si ginn un d'Schoul geschéckt, soubal den Telefon erëm online ass.
 
 <b>Dateschutz</b>
 • Keng Reklammen, keng Statistiken, keng Google-Servicer, keen Tracking.
@@ -14,6 +14,6 @@ Dyson Nestbox ass e fräien, gratis Klasseportfolio fir d'Grondschoul – eng Al
 
 Säite fir grouss Schiermer, wéi d'Schoulverwaltung, ginn am Browser op.
 
-Op Englesch, Franséisch, Däitsch a Lëtzebuergesch. Lizenz: EUPL-1.2.
+D'App ass op Englesch, Franséisch, Däitsch a Lëtzebuergesch; d'Säite vun der Schoul och op Portugisesch an Italienesch. Lizenz: EUPL-1.2.
 
 Dir braucht e Kont vun enger Schoul, déi Dyson Nestbox benotzt. Net mat Dyson Ltd. verbonnen.

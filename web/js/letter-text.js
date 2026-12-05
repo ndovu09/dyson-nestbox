@@ -1,4 +1,4 @@
-// Text of the standard letter to parents (1.6.0), in the four languages. Kept here rather than in
+// Text of the standard letter to parents (1.6.0), in the six languages. Kept here rather than in
 // the translation files because a school prints the letter in any language, whatever language the
 // admin is using. {placeholders} are filled from the school's own settings when the letter is made.
 // SPDX-License-Identifier: EUPL-1.2

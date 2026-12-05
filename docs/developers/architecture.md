@@ -44,7 +44,7 @@ browser (PWA, ES modules)            server (Node.js 22)                     dis
 | `routes/branding.js` | School logo upload/serving and colour themes (checked with `web/js/theme.js`, shared with the browser). |
 | `lifecycle.js` | Hatch pack builder (ZIP with an offline viewer), leaving, erasing, year end, the hourly `sweep`, reminders, backups. |
 | `zip.js` | Minimal streaming ZIP writer (deflate + CRC-32 from `zlib`). |
-| `mail.js` | Email texts in 4 languages, MIME builder, SMTP client (STARTTLS/TLS, AUTH PLAIN). |
+| `mail.js` | Email texts in 6 languages (en, fr, de, lb, pt, it), attachments (1.16.0: calendar files), MIME builder, SMTP client (STARTTLS/TLS, AUTH PLAIN). |
 | `notify.js` | Queues notifications; sends instantly or as daily/weekly digests; quiet hours. |
 | `roster/sources.js`, `roster/sync.js` | Parse CSV/iSAMS/OneRoster into one small roster model; compute a plan (preview) and apply it. |
 | `oidc.js` | OpenID Connect (authorisation code + PKCE), JWKS RS256 verification. |

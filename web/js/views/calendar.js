@@ -22,7 +22,10 @@ export async function calendarPage(main) {
       staff ? h('button', { class: 'btn ghost', type: 'button', onclick: () => offerMeetings(meetings) }, '🤝 ', t('Offer meeting times')) : null,
       meetings.canPlanEvenings ? h('button', { class: 'btn ghost', type: 'button', onclick: () => planEvening(meetings) }, '🌙 ', t('Plan a parents’ evening')) : null,
       h('button', { class: 'btn ghost', type: 'button', onclick: phoneCalendar }, '📲 ', t('Add to my phone’s calendar')))));
-  main.append(meetingsPart(meetings, staff));
+  // 1.16.0: the meetings keep themselves up to date while the page is open
+  const holder = h('div', null, meetingsPart(meetings, staff));
+  main.append(holder);
+  keepFresh(holder, '/api/meetings', meetings, (d) => holder.replaceChildren(...[meetingsPart(d, staff)].filter(Boolean)));
   if (!staff) {
     const notes = (await get('/api/meetings/notes').catch(() => ({ notes: [] }))).notes;
     if (notes.length) main.append(h('details', { class: 'card stack small-gap' }, h('summary', null, h('strong', null, '📝 ', t('Summaries from your meetings ({n})', { n: notes.length }))),
@@ -201,7 +204,7 @@ function meetingsPart(m, staff) {
     const wrap = h('div', { class: 'stack small-gap' });
     for (const s of list) {
       if (s.start.slice(0, 10) !== day) { day = s.start.slice(0, 10); wrap.append(h('p', { class: 'strong' }, dayText(day), s.place ? h('span', { class: 'small muted' }, ' · 📍 ', s.place) : null)); }
-      wrap.append(slotRow(s, staff, kidsLeft));
+      wrap.append(slotRow(s, staff, kidsLeft, staff ? [] : slots.filter((x) => x.mine)));
     }
     if (!staff && !anyFree && kidsLeft.length && !waitlist.some((w) => w.staffId === first.staffId)) {
       wrap.append(h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
@@ -215,6 +218,30 @@ function meetingsPart(m, staff) {
   return box;
 }
 
+/**
+ * 1.16.0: keeps a list of bookings up to date while it is on screen. Every 30 seconds it asks the server again and
+ * redraws only if something changed – not while a pop-up is open or someone is typing, and the sections that were
+ * open stay open.
+ */
+const meetingSig = (d) => JSON.stringify([(d.slots || d.teachers?.flatMap((x) => x.slots) || []).map((s) => [s.id, s.free, s.bookedBy, s.bookedMode, s.pupil, s.hasNotes, s.start, s.call ? joinable(s) : 0]), d.waitlist?.map((w) => [w.id, w.told]), d.evenings?.map((e) => [e.id, e.open])]);
+function keepFresh(el, url, first, redraw) {
+  let last = meetingSig(first);
+  const timer = setInterval(async () => {
+    if (!el.isConnected) { clearInterval(timer); return; }
+    if (document.hidden || document.querySelector('dialog[open]')) return;
+    const a = document.activeElement;
+    if (a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    let d;
+    try { d = await get(url); } catch { return; }
+    const sig = meetingSig(d);
+    if (sig === last || !el.isConnected) return;
+    last = sig;
+    const open = [...el.querySelectorAll('details')].map((x) => x.open);
+    redraw(d);
+    el.querySelectorAll('details').forEach((x, i) => { if (i < open.length) x.open = open[i]; });
+  }, 30000);
+}
+
 /** Notes during or after a meeting (1.15.0): private notes for staff, and a summary the family can receive. */
 export function notesEditor(slotId, { onSaved } = {}) {
   const priv = h('textarea', { rows: 5, maxlength: 5000, placeholder: t('What was said, what to follow up…') });
@@ -226,16 +253,22 @@ export function notesEditor(slotId, { onSaved } = {}) {
     h('label', { class: 'field' }, h('span', null, '🔒 ', t('My notes (only staff see them)')), priv),
     h('label', { class: 'field' }, h('span', null, '👪 ', t('Summary for the family (optional)')), shared),
     h('label', { class: 'check' }, send, ' ', t('Send the summary to the family now')), sentNote, h('div', { class: 'row end' }, save));
+  let saved = { priv: '', shared: '' };
   get(`/api/meetings/slots/${slotId}/notes`).then((n) => {
-    priv.value = n.private; shared.value = n.shared;
+    priv.value = n.private; shared.value = n.shared; saved = { priv: n.private, shared: n.shared };
     if (n.sharedAt) sentNote.textContent = t('Summary sent on {date}.', { date: fmtDate(n.sharedAt, { day: 'numeric', month: 'long' }) });
   }).catch(() => {});
-  save.addEventListener('click', busy(save, async () => {
+  const doSave = async () => {
     const r = await api('PUT', `/api/meetings/slots/${slotId}/notes`, { private: priv.value, shared: shared.value, send: send.checked });
+    saved = { priv: priv.value, shared: shared.value };
     toast(r.sent ? t('Saved. The family has been sent the summary.') : t('Saved.'));
     if (r.sent) { send.checked = false; sentNote.textContent = t('Summary sent on {date}.', { date: fmtDate(new Date().toISOString(), { day: 'numeric', month: 'long' }) }); }
     onSaved?.();
-  }));
+  };
+  save.addEventListener('click', busy(save, doSave));
+  // 1.16.0: the call page saves unsaved notes before going to the next meeting
+  box.dirty = () => priv.value !== saved.priv || shared.value !== saved.shared || send.checked;
+  box.save = doSave;
   return box;
 }
 const notesButton = (s) => h('button', { class: 'btn ghost small', type: 'button', onclick: () => modal(`📝 ${t('Notes')}: ${s.pupil || ''} – ${timeOf(s.start)}`, [
@@ -248,7 +281,7 @@ function myMeeting(s) {
     h('span', null, '✅ ', t('Your meeting: {when}', { when }), ` – ${s.teacher}`, s.pupil ? ` (${s.pupil})` : '', video ? ' · 📹 ' + t('Video call') : s.place ? ' · 📍 ' + s.place : ''),
     h('span', { class: 'row wrap' },
       video ? h('a', { class: 'btn small ' + (joinable(s) ? 'primary' : 'ghost'), href: `#/meet/${s.id}` }, '📹 ', t('Join the video call')) : null,
-      appCan('addToCalendar') ? calendarButton({ title: `${t('Parent meeting')}: ${s.teacher}${s.pupil ? ' – ' + s.pupil : ''}`, place: video ? 'Dyson Nestbox' : s.place, details: '', startUtc: s.startUtc, endUtc: new Date(Date.parse(s.startUtc) + s.minutes * 60000).toISOString(), allDay: false }, null) : null));
+      calendarButton({ title: `${t('Parent meeting')}: ${s.teacher}${s.pupil ? ' – ' + s.pupil : ''}`, place: video ? 'Dyson Nestbox' : s.place, details: '', startUtc: s.startUtc, endUtc: new Date(Date.parse(s.startUtc) + s.minutes * 60000).toISOString(), allDay: false }, `/api/meetings/slots/${s.id}/ics`)));
 }
 
 function pickChild(kids) {
@@ -267,7 +300,12 @@ function bookingQuestions(mode, video) {
   return { els, read: () => ({ lang: lang.value || null, note: note.value, mode: how ? how.value : undefined }) };
 }
 
-function slotRow(s, staff, kids) {
+const clashText = (err) => t('This time overlaps your meeting at {time} with {name}. Please choose another time.', { time: err.data?.at || '', name: err.data?.teacher || '' });
+const minsOf = (at) => Date.parse(at.slice(0, 16) + ':00Z') / 60000;
+/** 1.16.0: the family's own meeting at the same time as this free time, if any (shown beside it). */
+const overlapping = (s, mine) => mine.find((o) => o.id !== s.id && o.start.slice(0, 10) === s.start.slice(0, 10) && minsOf(o.start) < minsOf(s.start) + s.minutes && minsOf(o.start) + o.minutes > minsOf(s.start));
+
+function slotRow(s, staff, kids, mine = []) {
   const label = h('span', { class: 'slot-time' }, timeOf(s.start), ` (${s.minutes} min)`, s.mode !== 'in_person' ? ' ' + MODE_ICON[s.mode] : '');
   if (staff) {
     return h('div', { class: 'row between wrap slot-row' + (s.free ? '' : ' taken') },
@@ -275,7 +313,8 @@ function slotRow(s, staff, kids) {
         !s.free && s.bookedMode === 'video' ? ' 📹' : '', s.lang ? h('span', { class: 'tag' }, s.lang.toUpperCase()) : null,
         s.note ? h('div', { class: 'small muted' }, '💬 ', s.note) : null),
       h('div', { class: 'row' },
-        s.call && s.call.canJoin ? h('a', { class: 'btn small ' + (joinable(s) ? 'primary' : 'ghost'), href: `#/meet/${s.id}` }, '📹 ', t('Start the video call')) : null,
+        s.call && s.call.canJoin ? h('a', { class: 'btn small ' + (joinable(s) ? 'primary' : 'ghost'), href: `#/meet/${s.id}` }, '📹 ', s.call.invited ? t('Join the video call') : t('Start the video call')) : null,
+        s.call?.invited ? h('span', { class: 'tag' }, '👥 ', t('Invited')) : null,
         s.canManage && !s.free ? notesButton(s) : null,
         s.canManage && !s.free ? h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { if (await confirmBox(t('Cancel this booking? The family is told.'))) { await post(`/api/meetings/slots/${s.id}/cancel`, {}); reload(); } } }, t('Cancel booking')) : null,
         s.canManage ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Delete'), onclick: async () => { if (await confirmBox(s.free ? t('Delete this time?') : t('Delete this time? The family is told.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/meetings/slots/${s.id}`); reload(); } } }, '🗑') : null));
@@ -291,11 +330,12 @@ function slotRow(s, staff, kids) {
     const ok = h('button', { class: 'btn primary', type: 'button' }, t('Book this time'));
     const close = modal(`${t('Book')}: ${dayText(s.start.slice(0, 10))}, ${timeOf(s.start)} – ${s.teacher}`, [...q.els, h('div', { class: 'row end' }, ok)]);
     ok.addEventListener('click', busy(ok, async () => {
-      try { await post(`/api/meetings/slots/${s.id}/book`, { pupilId, ...q.read() }); close(); toast(t('Booked. The teacher has been told.')); reload(); }
-      catch (err) { toast(err.code === 'already_booked' ? t('You have already booked a time with this teacher. Cancel it first to choose another.') : err.code === 'slot_taken' ? t('Sorry, someone has just booked this time.') : err.code === 'booking_closed' ? t('Booking has closed.') : errorText(err), 'error'); if (err.code === 'slot_taken') { close(); reload(); } }
+      try { await post(`/api/meetings/slots/${s.id}/book`, { pupilId, ...q.read() }); close(); toast(t('Booked. The teacher has been told, and you will get a confirmation by e-mail.')); reload(); }
+      catch (err) { toast(err.code === 'already_booked' ? t('You have already booked a time with this teacher. Cancel it first to choose another.') : err.code === 'clash' ? clashText(err) : err.code === 'slot_taken' ? t('Sorry, someone has just booked this time.') : err.code === 'booking_closed' ? t('Booking has closed.') : errorText(err), 'error'); if (err.code === 'slot_taken') { close(); reload(); } }
     }));
   });
-  return h('div', { class: 'row between slot-row' }, label, book);
+  const over = overlapping(s, mine);
+  return h('div', { class: 'row between slot-row' }, h('span', null, label, over ? h('span', { class: 'small muted' }, ' ⚠ ', t('same time as your meeting with {name}', { name: over.teacher })) : null), book);
 }
 
 /** "Book all my child's teachers": Nestbox finds the shortest run of times. */
@@ -396,35 +436,45 @@ export async function eveningPage(main, { id }) {
       h('a', { class: 'btn ghost', href: '#/calendar' }, '← ', t('Calendar')),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => window.print() }, '🖨 ', t('Print')),
       d.canManage ? h('button', { class: 'btn ghost danger-text', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this parents’ evening? Families who booked are told.'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/meetings/evenings/${id}`); go('/calendar'); } } }, '🗑 ', t('Delete')) : null)));
-  if (d.canManage) {
-    const tiles = h('div', { class: 'stat-tiles' },
-      h('div', { class: 'stat-tile' }, h('span', { class: 'eyebrow' }, t('Booked')), h('strong', null, String(d.teachers.reduce((a, x) => a + x.booked, 0))), h('span', { class: 'small muted' }, t('of {n} times', { n: d.teachers.reduce((a, x) => a + x.total, 0) }))),
-      h('div', { class: 'stat-tile' }, h('span', { class: 'eyebrow' }, t('Teachers')), h('strong', null, String(d.teachers.length))));
-    main.append(tiles);
-  }
-  if (!d.teachers.length) { main.append(h('div', { class: 'empty' }, t('No times in this evening for you.'))); return; }
-  for (const tch of d.teachers) {
-    const freeOthers = (s) => tch.slots.filter((x) => x.free && x.id !== s.id);
-    const card = h('div', { class: 'card stack small-gap' }, h('div', { class: 'row between wrap' }, h('h2', null, tch.teacher, ' ', h('span', { class: 'pill' }, t('{n} of {t} booked', { n: tch.booked, t: tch.total }))),
-      d.canManage ? h('button', { class: 'btn ghost small no-print', type: 'button', onclick: () => substitute(tch) }, '🔁 ', t('Hand over to a colleague')) : null));
-    const table = h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, t('Time')), h('th', null, t('Pupil')), h('th', null, t('Family')), h('th', null, t('Notes')), h('th', { class: 'no-print' }, ''))),
-      h('tbody', null, tch.slots.map((s) => h('tr', null,
-        h('td', null, timeOf(s.start), s.bookedMode === 'video' ? ' 📹' : ''),
-        h('td', null, s.pupil || h('span', { class: 'muted' }, t('free'))),
-        h('td', null, s.bookedBy || ''),
-        h('td', null, s.lang ? h('span', { class: 'tag' }, s.lang.toUpperCase()) : '', s.note ? ' ' + s.note : ''),
-        h('td', { class: 'no-print' }, h('div', { class: 'row' },
-          s.call && s.call.canJoin ? h('a', { class: 'btn small primary', href: `#/meet/${s.id}` }, '📹') : null,
-          !s.free && s.canManage ? notesButton(s) : null,
-          !s.free && s.canManage && freeOthers(s).length ? h('button', { class: 'btn ghost small', type: 'button', onclick: () => moveBooking(s, freeOthers(s)) }, t('Move')) : null))))));
-    card.append(h('div', { class: 'table-wrap' }, table));
-    main.append(card);
-  }
+  const body = h('div', { class: 'stack' });
+  main.append(body);
+  const draw = () => {
+    body.replaceChildren();
+    if (d.canManage) {
+      body.append(h('div', { class: 'stat-tiles' },
+        h('div', { class: 'stat-tile' }, h('span', { class: 'eyebrow' }, t('Booked')), h('strong', null, String(d.teachers.reduce((a, x) => a + x.booked, 0))), h('span', { class: 'small muted' }, t('of {n} times', { n: d.teachers.reduce((a, x) => a + x.total, 0) }))),
+        h('div', { class: 'stat-tile' }, h('span', { class: 'eyebrow' }, t('Teachers')), h('strong', null, String(d.teachers.length)))));
+    }
+    if (!d.teachers.length) { body.append(h('div', { class: 'empty' }, t('No times in this evening for you.'))); return; }
+    for (const tch of d.teachers) {
+      const freeOthers = (s) => tch.slots.filter((x) => x.free && x.id !== s.id);
+      const card = h('div', { class: 'card stack small-gap' }, h('div', { class: 'row between wrap' }, h('h2', null, tch.teacher, ' ', h('span', { class: 'pill' }, t('{n} of {t} booked', { n: tch.booked, t: tch.total }))),
+        d.canManage ? h('button', { class: 'btn ghost small no-print', type: 'button', onclick: () => substitute(tch) }, '🔁 ', t('Hand over to a colleague')) : null));
+      const table = h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, t('Time')), h('th', null, t('Pupil')), h('th', null, t('Family')), h('th', null, t('Notes')), h('th', { class: 'no-print' }, ''))),
+        h('tbody', null, tch.slots.map((s) => h('tr', null,
+          h('td', null, timeOf(s.start), s.bookedMode === 'video' ? ' 📹' : ''),
+          h('td', null, s.pupil || h('span', { class: 'muted' }, t('free'))),
+          h('td', null, s.bookedBy || ''),
+          h('td', null, s.lang ? h('span', { class: 'tag' }, s.lang.toUpperCase()) : '', s.note ? ' ' + s.note : ''),
+          h('td', { class: 'no-print' }, h('div', { class: 'row' },
+            s.call && s.call.canJoin ? h('a', { class: 'btn small ' + (joinable(s) ? 'primary' : 'ghost'), href: `#/meet/${s.id}`, 'aria-label': t('Start the video call') }, '📹') : null,
+            !s.free && s.canManage ? notesButton(s) : null,
+            !s.free && s.canManage && freeOthers(s).length ? h('button', { class: 'btn ghost small', type: 'button', onclick: () => moveBooking(s, freeOthers(s)) }, t('Move')) : null))))));
+      card.append(h('div', { class: 'table-wrap' }, table));
+      body.append(card);
+    }
+  };
+  draw();
+  // 1.16.0: new bookings appear by themselves while the page is open
+  keepFresh(body, `/api/meetings/evenings/${id}`, d, (fresh) => { d = fresh; draw(); });
   function moveBooking(s, free) {
     const sel = h('select', null, free.map((x) => h('option', { value: x.id }, timeOf(x.start))));
     const ok = h('button', { class: 'btn primary', type: 'button' }, t('Move'));
     const close = modal(t('Move this meeting'), [h('p', null, `${s.pupil} – ${timeOf(s.start)}`), field(t('New time'), sel), h('p', { class: 'small muted' }, t('The family is told.')), h('div', { class: 'row end' }, ok)]);
-    ok.addEventListener('click', busy(ok, async () => { await post(`/api/meetings/slots/${s.id}/move`, { to: Number(sel.value) }); close(); toast(t('Moved. The family has been told.')); reloadHere(); }));
+    ok.addEventListener('click', busy(ok, async () => {
+      try { await post(`/api/meetings/slots/${s.id}/move`, { to: Number(sel.value) }); close(); toast(t('Moved. The family has been told.')); reloadHere(); }
+      catch (err) { toast(err.code === 'clash' ? t('The family already has a meeting at {time} with {name}.', { time: err.data?.at || '', name: err.data?.teacher || '' }) : errorText(err), 'error'); }
+    }));
   }
   function substitute(tch) {
     const sel = h('select', null, d.staff.filter((x) => x.id !== tch.staffId).map((x) => h('option', { value: x.id }, x.name)));

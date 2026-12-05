@@ -2227,10 +2227,10 @@ test("1.14.0: parents' evenings – planning, book them all, waiting list, movin
   // Video calls: only the two people, only in the time window; set-up messages pass between them
   const callInfo = await pia.get(`/api/meetings/slots/${annFree.id}/call`);
   assert.equal(callInfo.status, 200);
-  assert.equal(callInfo.data.role, 'guest');
+  assert.equal(callInfo.data.role, 'family');
   assert.equal(callInfo.data.iceServers[0].urls[0], 'stun:turn.school.lu:3478');
   assert.equal((await otherParent.get(`/api/meetings/slots/${annFree.id}/call`)).status, 404);
-  assert.equal((await pia.post(`/api/meetings/slots/${annFree.id}/signal`, { kind: 'hello', data: { sid: 'x' } })).data.error, 'call_closed', 'not before the meeting');
+  assert.equal((await pia.post(`/api/meetings/slots/${annFree.id}/signal`, { kind: 'hello', sid: 'xxxxxx' })).data.error, 'call_closed', 'not before the meeting');
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Luxembourg', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
   if (hour >= 1 && hour <= 22) {
     const hhmm = (d) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
@@ -2240,11 +2240,11 @@ test("1.14.0: parents' evenings – planning, book them all, waiting list, movin
     await pia.post(`/api/meetings/slots/${tomBooked.id}/cancel`).catch(() => {});
     app.db.run('DELETE FROM meeting_slots WHERE staff_id = ? AND pupil_id = ? AND id != ?', ids.tom, pupilId, live);
     assert.equal((await pia.post(`/api/meetings/slots/${live}/book`, { pupilId })).status, 200);
-    assert.equal((await pia.post(`/api/meetings/slots/${live}/signal`, { kind: 'hello', data: { sid: 'fam1' } })).status, 200);
-    const got = await teacher.get(`/api/meetings/slots/${live}/signal?since=0`);
+    assert.equal((await pia.post(`/api/meetings/slots/${live}/signal`, { kind: 'hello', sid: 'fam111' })).status, 200);
+    const got = await teacher.get(`/api/meetings/slots/${live}/signal?since=0&sid=host11`);
     assert.equal(got.data.msgs[0].kind, 'hello');
-    assert.equal(got.data.msgs[0].data.sid, 'fam1');
-    assert.equal((await pia.post(`/api/meetings/slots/${live}/signal`, { kind: 'evil' })).status, 400);
+    assert.equal(got.data.msgs[0].data.sid, 'fam111');
+    assert.equal((await pia.post(`/api/meetings/slots/${live}/signal`, { kind: 'evil', sid: 'fam111' })).status, 400);
   }
   // Deleting the evening tells the families who booked
   assert.equal((await admin.del(`/api/meetings/evenings/${ev.data.id}`)).status, 200);
@@ -2289,4 +2289,92 @@ test('1.15.0: photos captured in the app wait for their owner, then go into a ne
   assert.equal(posted.status, 200);
   assert.ok(!(await pupil.get('/api/files/waiting')).data.files.some((f) => f.id === up.data.id), 'gone once in the nest');
   assert.equal((await pupil.del(`/api/files/${other.data.id}`)).status, 200);
+});
+
+// ---- 1.16.0 ----------------------------------------------------------------------------------
+test('1.16.0: no double bookings across teachers, a confirmation with a calendar file, colleagues and group calls', async () => {
+  const { zoneDay } = await import('../server/routes/calendar.js');
+  const { sendQueued } = await import('../server/notify.js');
+  const pia = test.f17.parent, pupilId = test.f17.pupilId;
+  const piaId = app.db.get("SELECT id FROM users WHERE email = 'pia17@home.lu'").id;
+  const annId = app.db.get("SELECT id FROM users WHERE email = 'ann@school.lu'").id;
+  const tomId = app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id;
+  app.db.run('DELETE FROM meeting_slots WHERE evening_id IS NULL AND pupil_id = ?', pupilId);
+  const day = zoneDay(11);
+  await teacher.post('/api/meetings/slots', { classId: test.classA, date: day, from: '15:00', to: '15:20', minutes: 10, place: 'Room 2' });
+  await admin.post('/api/meetings/slots', { classId: test.classA, date: day, from: '15:00', to: '15:20', minutes: 10 });
+  const free = (await pia.get('/api/meetings')).data.slots.filter((s) => s.start.startsWith(day) && s.free);
+  const tom1500 = free.find((s) => s.staffId === tomId && s.start.endsWith('15:00'));
+  const ann1500 = free.find((s) => s.staffId === annId && s.start.endsWith('15:00'));
+  const ann1510 = free.find((s) => s.staffId === annId && s.start.endsWith('15:10'));
+  app.db.run('DELETE FROM outbox');
+  assert.equal((await pia.post(`/api/meetings/slots/${tom1500.id}/book`, { pupilId })).status, 200);
+  // Both parents are told it is booked
+  const conf = app.db.get("SELECT * FROM outbox WHERE kind = 'meeting_confirmed' AND user_id = ?", piaId);
+  assert.ok(conf, 'the family gets a confirmation');
+  assert.equal(JSON.parse(conf.payload).slotId, tom1500.id);
+  assert.match(JSON.parse(conf.payload).where, /Room 2/);
+  // The same family cannot be in two places at once
+  const clash = await pia.post(`/api/meetings/slots/${ann1500.id}/book`, { pupilId });
+  assert.equal(clash.status, 409);
+  assert.equal(clash.data.error, 'clash');
+  assert.equal(clash.data.at, '15:00');
+  assert.equal((await pia.post(`/api/meetings/slots/${ann1510.id}/book`, { pupilId })).status, 200, 'the next time is fine');
+  // Staff cannot move a booking onto a clash either
+  assert.equal((await admin.post(`/api/meetings/slots/${ann1510.id}/move`, { to: ann1500.id })).data.error, 'clash');
+  // A calendar file for one meeting – only for the people in it
+  const ics = await pia.req('GET', `/api/meetings/slots/${tom1500.id}/ics`);
+  assert.equal(ics.status, 200);
+  assert.match(String(ics.data), /BEGIN:VEVENT/);
+  assert.equal((await otherParent.get(`/api/meetings/slots/${tom1500.id}/ics`)).status, 404);
+  // The e-mail carries the calendar file
+  const before = app.mailer.sent.length;
+  await sendQueued(app, 'instant');
+  const mail = app.mailer.sent.slice(before).find((m) => m.to === 'pia17@home.lu');
+  assert.ok(mail, 'the confirmation e-mail is sent');
+  assert.deepEqual(mail.attachments, ['meeting.ics']);
+  assert.match(mail.text, /15:00/);
+
+  // Colleagues in a video call, and a group call of up to 4 people
+  app.cfg.meetingIce.stun.push('stun:turn.school.lu:3478');
+  const local = (d) => new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Luxembourg', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).replace(' ', 'T');
+  const sueId = app.db.get("SELECT id FROM users WHERE role = 'teacher' AND id != ? AND status = 'active' ORDER BY id DESC LIMIT 1", tomId).id;
+  const live = app.db.run("INSERT INTO meeting_slots(school_id, staff_id, class_id, starts_at, minutes, mode, booked_by, pupil_id, booked_mode, booked_at) VALUES ((SELECT school_id FROM users WHERE id = ?), ?, ?, ?, 30, 'video', ?, ?, 'video', 'x')",
+    tomId, tomId, test.classA, local(new Date(Date.now() - 60000)), piaId, pupilId).lastInsertRowid;
+  assert.equal((await teacher.put(`/api/meetings/slots/${live}/guests`, { staffIds: [annId, sueId, piaId] })).data.error, 'too_many');
+  assert.equal((await admin.put(`/api/meetings/slots/${live}/guests`, { staffIds: [annId] })).status, 200, 'admins may manage');
+  const g = await teacher.put(`/api/meetings/slots/${live}/guests`, { staffIds: [annId] });
+  assert.deepEqual(g.data.guests.map((x) => x.id), [annId]);
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'meeting_invite' AND user_id = ?", annId), 'the colleague is told');
+  assert.equal((await admin.get(`/api/meetings/slots/${live}/call`)).data.role, 'staff');
+  assert.ok((await admin.get('/api/meetings')).data.slots.find((s) => s.id === Number(live)).call.canJoin);
+  assert.equal((await otherParent.get(`/api/meetings/slots/${live}/call`)).status, 404);
+  const url = `/api/meetings/slots/${live}/signal`;
+  assert.equal((await pia.post(url, { kind: 'hello', sid: 'famaaa1' })).status, 200);
+  assert.equal((await teacher.post(url, { kind: 'hello', sid: 'hostbbb' })).status, 200);
+  const hostSees = (await teacher.get(`${url}?since=0&sid=hostbbb`)).data.msgs;
+  assert.equal(hostSees.length, 1, 'only the others’ messages');
+  assert.equal(hostSees[0].data.sid, 'famaaa1');
+  assert.equal(hostSees[0].data.role, 'family', 'who is speaking comes from the server');
+  // A message for one person reaches only them
+  await teacher.post(url, { kind: 'offer', sid: 'hostbbb', data: { to: 'famaaa1', sdp: { type: 'offer', sdp: 'v=0' }, sid: 'forged', role: 'host' } });
+  const famSees = (await pia.get(`${url}?since=0&sid=famaaa1`)).data.msgs;
+  const offer = famSees.find((m) => m.kind === 'offer');
+  assert.equal(offer.data.sid, 'hostbbb', 'a forged sender is replaced');
+  assert.equal((await admin.post(url, { kind: 'hello', sid: 'staffcc' })).status, 200);
+  // The same person again (a reloaded page) replaces their old session
+  const seq = (await teacher.get(`${url}?since=-1&sid=hostbbb`)).data.n;
+  await pia.post(url, { kind: 'hello', sid: 'famaaa2' });
+  const after = (await teacher.get(`${url}?since=${seq}&sid=hostbbb`)).data.msgs;
+  assert.ok(after.some((m) => m.kind === 'bye' && m.data.sid === 'famaaa1'));
+  // At most 4 people at once (the teacher, two parents and a colleague here)
+  const link = (email) => app.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) VALUES ((SELECT id FROM users WHERE email = ?), ?)', email, pupilId);
+  link('olga@home.lu'); link('pat@home.lu');
+  assert.equal((await otherParent.post(url, { kind: 'hello', sid: 'famzzz9' })).status, 200, 'the fourth person may join');
+  assert.equal((await parent.post(url, { kind: 'hello', sid: 'famyyy8' })).data.error, 'call_full');
+  // Leaving makes room
+  await otherParent.post(url, { kind: 'bye', sid: 'famzzz9' });
+  assert.equal((await parent.post(url, { kind: 'hello', sid: 'famyyy8' })).status, 200);
+  app.db.run("DELETE FROM parent_links WHERE pupil_id = ? AND parent_id IN (SELECT id FROM users WHERE email IN ('olga@home.lu','pat@home.lu'))", pupilId);
+  app.cfg.meetingIce.stun.length = 0;
 });

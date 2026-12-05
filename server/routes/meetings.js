@@ -8,8 +8,9 @@
 //    like to talk about. If every time is taken, they can join a waiting list and are told when a time frees up.
 //  - Teachers see their schedule with the families' notes and can print it; admins see every teacher, can move a
 //    booking to another time and hand a teacher's meetings to a colleague (substitution).
-//  - Video meetings run in the browser (WebRTC) directly between the two devices: the school's server only passes
-//    on the short set-up messages, kept in memory and never stored. Calls open 5 minutes before the start and end
+//  - Video meetings run in the browser (WebRTC) directly between the devices (1.16.0: up to 4 people – the teacher,
+//    the child's parents and colleagues the teacher invites): the school's server only passes on the short set-up
+//    messages, kept in memory and never stored. Calls open 5 minutes before the start and end
 //    at the booked end time. Nothing is recorded. A STUN/TURN server is needed across the internet
 //    (MEETING_STUN, MEETING_TURN, MEETING_TURN_SECRET – see deploy/setup-turn.sh); without one, video is hidden.
 //
@@ -21,7 +22,7 @@ import {
   requireUser, requireStaff, requireAdmin, requireClass, isStaff, staffClassIds, childIds, pupilClassIds, pupilName, fullName, STAFF,
 } from '../perms.js';
 import { queue } from '../notify.js';
-import { localToUtc, zoneDay, addMinutes } from './calendar.js';
+import { localToUtc, zoneDay, addMinutes, icsCalendar, icsHost, meetingEvent } from './calendar.js';
 
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
 const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
@@ -30,6 +31,8 @@ const when = (s) => String(s || '').replace('T', ' ');
 const MODES = ['in_person', 'video', 'both'];
 const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it'];
 const OPEN_EARLY_MS = 5 * 60000; // calls open 5 minutes before the start
+const MAX_PEOPLE = 4; // 1.16.0: the teacher, the child's parents and up to two invited colleagues, at most 4 at once
+const guestsOf = (s) => String(s.call_guests || '').split(',').filter(Boolean).map(Number);
 
 export function register(r, app) {
   const ice = app.cfg.meetingIce || { stun: [], turn: [], turnSecret: '' };
@@ -89,7 +92,7 @@ export function register(r, app) {
       lang: see ? s.lang || null : undefined,
       note: see ? s.note || null : undefined,
       hasNotes: staff && s.booked_by ? !!db.get("SELECT 1 AS x FROM meeting_notes WHERE slot_id = ? AND (private_text != '' OR shared_text != '')", s.id) : undefined,
-      call: see && video ? { opensUtc: new Date(t.opens).toISOString(), endsUtc: new Date(t.ends).toISOString(), canJoin: s.staff_id === u.id || !!mine } : null,
+      call: see && video ? { opensUtc: new Date(t.opens).toISOString(), endsUtc: new Date(t.ends).toISOString(), canJoin: s.staff_id === u.id || !!mine || guestsOf(s).includes(u.id), invited: s.staff_id !== u.id && guestsOf(s).includes(u.id) } : null,
     };
   };
   const eveningOut = (ev, today = zoneDay()) => ({
@@ -108,7 +111,7 @@ export function register(r, app) {
       rows = db.all('SELECT * FROM meeting_slots WHERE school_id = ? AND starts_at >= ? ORDER BY starts_at LIMIT 800', u.school_id, today);
     } else {
       const ids = staffClassIds(db, u);
-      rows = db.all(`SELECT * FROM meeting_slots WHERE school_id = ? AND (staff_id = ? OR class_id IN ${inList(ids)}) AND starts_at >= ? ORDER BY starts_at LIMIT 800`, u.school_id, u.id, ...ids, today);
+      rows = db.all(`SELECT * FROM meeting_slots WHERE school_id = ? AND (staff_id = ? OR class_id IN ${inList(ids)} OR call_guests LIKE ?) AND starts_at >= ? ORDER BY starts_at LIMIT 800`, u.school_id, u.id, ...ids, `%,${u.id},%`, today);
     }
     const evenings = db.all('SELECT * FROM meeting_evenings WHERE school_id = ? AND day >= ? ORDER BY day', u.school_id, today);
     const evById = new Map(evenings.map((e) => [e.id, e]));
@@ -193,6 +196,24 @@ export function register(r, app) {
     if (mode === 'video' && !videoAvailable()) mode = 'in_person';
     return { mode, lang: LANGS.includes(b.lang) ? b.lang : null, note: String(b.note || '').trim().slice(0, 300) || null };
   };
+  // 1.16.0: nobody is in two meetings at once – the same parent, or the same child, with another teacher.
+  const minsOf = (at) => Date.parse(String(at).slice(0, 16) + ':00Z') / 60000;
+  const clashFor = (db, s, parentId, pupilId, ignoreId = 0) => {
+    const day = s.starts_at.slice(0, 10), a = minsOf(s.starts_at), b = a + s.minutes;
+    return db.all('SELECT * FROM meeting_slots WHERE school_id = ? AND id != ? AND id != ? AND booked_by IS NOT NULL AND starts_at >= ? AND starts_at < ? AND (booked_by = ? OR pupil_id = ?)',
+      s.school_id, s.id, ignoreId, day, `${day}T99`, parentId, pupilId).find((o) => minsOf(o.starts_at) < b && minsOf(o.starts_at) + o.minutes > a) || null;
+  };
+  const clashFail = (db, c) => fail(409, 'clash', { at: c.starts_at.slice(11, 16), teacher: fullName(db.get('SELECT first_name, last_name FROM users WHERE id = ?', c.staff_id)) });
+  /** 1.16.0: both parents are told the meeting is booked; the e-mail carries a calendar file (see notify.js). */
+  const confirmBooking = (db, slotId) => {
+    const s = db.get('SELECT * FROM meeting_slots WHERE id = ?', slotId);
+    if (!s?.booked_by) return;
+    const teacher = db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
+    const pupil = db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id);
+    const video = (s.booked_mode || s.mode) === 'video';
+    const parents = new Set([s.booked_by, ...db.all('SELECT parent_id FROM parent_links WHERE pupil_id = ? AND responsible = 1', s.pupil_id).map((x) => x.parent_id)]);
+    for (const id of parents) queue(db, s.school_id, id, video ? 'meeting_confirmed_video' : 'meeting_confirmed', { from: fullName(teacher), pupil: pupil ? pupilName(pupil) : '', date: when(s.starts_at), where: !video && s.place ? `, ${s.place}` : '', slotId: s.id });
+  };
   /** Books one time inside a transaction; throws 409s the page understands. */
   const bookOne = (db, u, s, pupilId, opts) => {
     // One meeting per teacher and child: per parents' evening, and once among the teacher's own times.
@@ -200,6 +221,8 @@ export function register(r, app) {
       ? db.get('SELECT id FROM meeting_slots WHERE evening_id = ? AND staff_id = ? AND pupil_id = ? AND id != ?', s.evening_id, s.staff_id, pupilId, s.id)
       : db.get('SELECT id FROM meeting_slots WHERE evening_id IS NULL AND staff_id = ? AND pupil_id = ? AND starts_at >= ? AND id != ?', s.staff_id, pupilId, zoneDay(), s.id);
     if (again) fail(409, 'already_booked');
+    const clash = clashFor(db, s, u.id, pupilId);
+    if (clash) clashFail(db, clash);
     const r2 = db.run('UPDATE meeting_slots SET booked_by = ?, pupil_id = ?, booked_at = ?, booked_mode = ?, lang = ?, note = ? WHERE id = ? AND booked_by IS NULL',
       u.id, pupilId, new Date().toISOString(), opts.mode, opts.lang, opts.note, s.id);
     if (!r2.changes) fail(409, 'slot_taken');
@@ -219,6 +242,7 @@ export function register(r, app) {
     ctx.db.tx(() => bookOne(ctx.db, u, s, pupilId, cleanBooking(b, s)));
     const pupil = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', pupilId);
     queue(ctx.db, u.school_id, s.staff_id, 'meeting_booked', { from: fullName(u), pupil: pupilName(pupil), date: when(s.starts_at) });
+    confirmBooking(ctx.db, s.id);
     return { slot: slotOut(ctx.db, ctx.db.get('SELECT * FROM meeting_slots WHERE id = ?', s.id), u) };
   });
 
@@ -254,6 +278,8 @@ export function register(r, app) {
     if (to.id === s.id || to.booked_by) fail(409, 'slot_taken');
     if (to.staff_id !== s.staff_id && !(u.role === 'admin' && to.evening_id && to.evening_id === s.evening_id)) fail(403, 'forbidden');
     if (!slotForPupil(ctx.db, to, s.pupil_id)) fail(400, 'bad_pupil');
+    const clash = clashFor(ctx.db, to, s.booked_by, s.pupil_id, s.id);
+    if (clash) clashFail(ctx.db, clash);
     ctx.db.tx(() => {
       const moved = ctx.db.run('UPDATE meeting_slots SET booked_by = ?, pupil_id = ?, booked_at = ?, booked_mode = ?, lang = ?, note = ? WHERE id = ? AND booked_by IS NULL',
         s.booked_by, s.pupil_id, s.booked_at, to.mode === 'both' ? s.booked_mode : to.mode, s.lang, s.note, to.id);
@@ -263,8 +289,40 @@ export function register(r, app) {
     const teacher = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', to.staff_id);
     queue(ctx.db, u.school_id, s.booked_by, 'meeting_moved', { from: fullName(teacher), date: when(to.starts_at), was: when(s.starts_at) });
     hangUp(s.id);
+    // (1.16.0) the moved meeting's new calendar file goes with the next e-mail
+    ctx.db.run('UPDATE outbox SET payload = json_set(payload, \'$.slotId\', ?) WHERE user_id = ? AND sent_at IS NULL AND kind LIKE \'meeting_confirmed%\' AND json_extract(payload, \'$.slotId\') = ?', to.id, s.booked_by, s.id);
     app.audit(ctx, 'meeting_moved', `${s.id} -> ${to.id}`);
     return { ok: true };
+  });
+
+  // ---- 1.16.0: colleagues in a video call, and the calendar file of one meeting -----------------------------
+  r.get('/api/meetings/colleagues', (ctx) => {
+    const u = requireStaff(ctx);
+    return { staff: ctx.db.all("SELECT id, first_name, last_name FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist') AND status = 'active' AND id != ? ORDER BY first_name, last_name", u.school_id, u.id).map((x) => ({ id: x.id, name: fullName(x) })) };
+  });
+  r.put('/api/meetings/slots/:id/guests', async (ctx) => {
+    const { u, s } = requireSlot(ctx);
+    if (!canManage(u, s)) fail(403, 'forbidden');
+    const b = await readJson(ctx.req);
+    const ids = [...new Set((Array.isArray(b.staffIds) ? b.staffIds : []).map(Number))].filter((id) => id !== s.staff_id);
+    if (ids.length > MAX_PEOPLE - 2) fail(400, 'too_many');
+    for (const id of ids) if (!ctx.db.get("SELECT 1 FROM users WHERE id = ? AND school_id = ? AND role IN ('admin','teacher','support','specialist') AND status = 'active'", id, u.school_id)) fail(400, 'bad_user');
+    const before = guestsOf(s);
+    ctx.db.run('UPDATE meeting_slots SET call_guests = ? WHERE id = ?', ids.length ? `,${ids.join(',')},` : '', s.id);
+    const teacher = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
+    const pupil = s.pupil_id ? ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id) : null;
+    for (const id of ids.filter((x) => !before.includes(x))) queue(ctx.db, u.school_id, id, 'meeting_invite', { from: fullName(teacher), pupil: pupil ? pupilName(pupil) : '', date: when(s.starts_at) });
+    app.audit(ctx, 'meeting_guests', `${s.id}: ${ids.join(',')}`);
+    return { guests: ids.map((id) => ({ id, name: fullName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', id)) })) };
+  });
+  r.get('/api/meetings/slots/:id/ics', (ctx) => {
+    const u = requireUser(ctx, ['parent', ...STAFF]);
+    const s = ctx.db.get('SELECT * FROM meeting_slots WHERE id = ? AND school_id = ? AND booked_by IS NOT NULL', Number(ctx.params.id), u.school_id);
+    const mine = s && (s.booked_by === u.id || s.staff_id === u.id || guestsOf(s).includes(u.id) || (u.role === 'parent' && childIds(ctx.db, u.id).includes(s.pupil_id)));
+    if (!mine) fail(404, 'not_found');
+    const school = ctx.db.get('SELECT name FROM schools WHERE id = ?', u.school_id);
+    ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `attachment; filename="meeting-${s.id}.ics"`, 'Cache-Control': 'no-store' });
+    ctx.res.end(icsCalendar(school?.name || 'Dyson Nestbox', [meetingEvent(ctx.db, s, app.cfg.baseUrl)], icsHost(app.cfg.baseUrl)));
   });
 
   // ---- Notes after a meeting (1.15.0) ----------------------------------------------------------------------
@@ -425,7 +483,8 @@ export function register(r, app) {
     if (!childIds(db, u.id).includes(pupilId)) fail(400, 'bad_pupil');
     const staffIds = [...new Set((Array.isArray(b.staffIds) ? b.staffIds : []).map(Number))].slice(0, 8);
     if (!staffIds.length) fail(400, 'missing_fields');
-    const free = (id) => db.all('SELECT * FROM meeting_slots WHERE evening_id = ? AND staff_id = ? AND booked_by IS NULL ORDER BY starts_at', ev.id, id).filter((s) => slotForPupil(db, s, pupilId));
+    // Times that overlap one of the family's other meetings are left out (1.16.0).
+    const free = (id) => db.all('SELECT * FROM meeting_slots WHERE evening_id = ? AND staff_id = ? AND booked_by IS NULL ORDER BY starts_at', ev.id, id).filter((s) => slotForPupil(db, s, pupilId) && !clashFor(db, s, u.id, pupilId));
     const lists = staffIds.map((id) => ({ id, slots: free(id) }));
     // Teachers already booked for this child are left out; teachers with nothing free are reported.
     const already = lists.filter((l) => db.get('SELECT 1 FROM meeting_slots WHERE evening_id = ? AND staff_id = ? AND pupil_id = ?', ev.id, l.id, pupilId));
@@ -436,21 +495,30 @@ export function register(r, app) {
     const opts = cleanBooking(b, { mode: ev.mode });
     db.tx(() => { for (const s of plan) bookOne(db, u, s, pupilId, ev.mode === 'both' ? opts : { ...opts, mode: ev.mode }); });
     const pupil = db.get('SELECT first_name, last_name FROM users WHERE id = ?', pupilId);
-    for (const s of plan) queue(db, u.school_id, s.staff_id, 'meeting_booked', { from: fullName(u), pupil: pupilName(pupil), date: when(s.starts_at) });
+    for (const s of plan) { queue(db, u.school_id, s.staff_id, 'meeting_booked', { from: fullName(u), pupil: pupilName(pupil), date: when(s.starts_at) }); confirmBooking(db, s.id); }
     return { booked: plan.map((s) => slotOut(db, db.get('SELECT * FROM meeting_slots WHERE id = ?', s.id), u)), full, already: already.map((l) => l.id) };
   });
 
-  // ---- Video calls: set-up messages between the two browsers, in memory only ------------------------------
-  const rooms = new Map(); // slotId -> { seq, msgs: [{ n, to, kind, data }], waiters: Set<fn>, until }
-  const room = (id, until) => { let r0 = rooms.get(id); if (!r0) { r0 = { seq: 0, msgs: [], waiters: new Set(), until }; rooms.set(id, r0); } return r0; };
+  // ---- Video calls: set-up messages between the browsers, in memory only ---------------------------------------
+  // 1.16.0: a small group call. Each browser visit has a session id (sid). Everyone says "hello" when they join; of
+  // two people, the one with the smaller sid makes the offer, so each pair connects exactly once (a mesh: every
+  // device sends its picture to each of the others, which is why calls are limited to 4 people).
+  const rooms = new Map(); // slotId -> { seq, msgs: [{ n, to, from, kind, data }], waiters: Set<fn>, until, peers: Map<sid, { uid, name, role, seen }> }
+  const room = (id, until) => { let r0 = rooms.get(id); if (!r0) { r0 = { seq: 0, msgs: [], waiters: new Set(), until, peers: new Map() }; rooms.set(id, r0); } return r0; };
+  const push = (r0, m) => {
+    r0.msgs.push({ n: ++r0.seq, ...m });
+    if (r0.msgs.length > 600) r0.msgs.splice(0, r0.msgs.length - 600);
+    for (const w of r0.waiters) w();
+  };
+  const leave = (r0, sid) => { const p = r0.peers.get(sid); if (!p) return; r0.peers.delete(sid); push(r0, { to: 'all', from: sid, kind: 'bye', data: { sid, name: p.name, role: p.role } }); };
+  const dropStale = (r0) => { const now = Date.now(); for (const [sid, p] of r0.peers) if (now - p.seen > 45000) leave(r0, sid); };
   function hangUp(id) {
     const r0 = rooms.get(id);
     if (!r0) return;
-    r0.msgs.push({ n: ++r0.seq, to: 'both', kind: 'end', data: null });
-    for (const w of r0.waiters) w();
+    push(r0, { to: 'all', from: '', kind: 'end', data: null });
     setTimeout(() => rooms.delete(id), 30000).unref?.();
   }
-  const sweep = setInterval(() => { const now = Date.now(); for (const [id, r0] of rooms) if (r0.until < now) { for (const w of r0.waiters) w(); rooms.delete(id); } }, 60000);
+  const sweep = setInterval(() => { const now = Date.now(); for (const [id, r0] of rooms) { if (r0.until < now) { for (const w of r0.waiters) w(); rooms.delete(id); } else dropStale(r0); } }, 15000);
   sweep.unref?.();
 
   const requireCall = (ctx) => {
@@ -459,43 +527,64 @@ export function register(r, app) {
     if (!s || !s.booked_by || (s.booked_mode || s.mode) !== 'video') fail(404, 'not_found');
     let role = null;
     if (s.staff_id === u.id) role = 'host';
-    else if (u.role === 'parent' && s.pupil_id && childIds(ctx.db, u.id).includes(s.pupil_id)) role = 'guest';
+    else if (u.role === 'parent' && s.pupil_id && childIds(ctx.db, u.id).includes(s.pupil_id)) role = 'family';
+    else if (isStaff(u) && guestsOf(s).includes(u.id)) role = 'staff';
     if (!role) fail(404, 'not_found');
     return { u, s, role, times: callTimes(s) };
   };
+  const nameOf = (db, id) => fullName(db.get('SELECT first_name, last_name FROM users WHERE id = ?', id));
   r.get('/api/meetings/slots/:id/call', (ctx) => {
     const { u, s, role, times } = requireCall(ctx);
-    const other = role === 'host' ? ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.booked_by) : ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
+    const teacher = nameOf(ctx.db, s.staff_id), family = nameOf(ctx.db, s.booked_by);
     const pupil = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id);
     return {
-      role, other: fullName(other), pupil: pupil ? pupilName(pupil) : '', start: s.starts_at, minutes: s.minutes,
+      role, other: role === 'host' ? family : role === 'family' ? teacher : `${teacher} · ${family}`, pupil: pupil ? pupilName(pupil) : '', start: s.starts_at, minutes: s.minutes,
       opensUtc: new Date(times.opens).toISOString(), startUtc: new Date(times.start).toISOString(), endsUtc: new Date(times.ends).toISOString(), now: new Date().toISOString(),
       iceServers: iceServers(u), video: videoAvailable(), lang: s.lang || null, note: role === 'host' ? s.note || null : undefined,
+      guests: guestsOf(s).map((id) => ({ id, name: nameOf(ctx.db, id) })), maxPeople: MAX_PEOPLE,
     };
   });
+  const isSid = (x) => /^[a-z0-9]{6,16}$/.test(String(x || ''));
   r.post('/api/meetings/slots/:id/signal', async (ctx) => {
     const { u, s, role, times } = requireCall(ctx);
     const now = Date.now();
     if (now < times.opens || now > times.ends) fail(403, 'call_closed');
-    if (!app.limiter.hit('signal:' + u.id, 400, 10 * 60000)) fail(429, 'too_many_requests');
+    if (!app.limiter.hit('signal:' + u.id, 1200, 10 * 60000)) fail(429, 'too_many_requests');
     const b = await readJson(ctx.req);
-    const kind = String(b.kind || '');
-    if (!['hello', 'offer', 'answer', 'ice', 'bye'].includes(kind)) fail(400, 'bad_request');
-    const data = b.data === undefined ? null : b.data;
-    if (JSON.stringify(data || '').length > 30000) fail(413, 'too_large');
+    const kind = String(b.kind || ''), sid = String(b.sid || '');
+    if (!['hello', 'offer', 'answer', 'ice', 'bye'].includes(kind) || !isSid(sid)) fail(400, 'bad_request');
+    const data = b.data && typeof b.data === 'object' ? b.data : {};
+    if (JSON.stringify(data).length > 30000) fail(413, 'too_large');
     const r0 = room(s.id, times.ends + 60000);
-    r0.msgs.push({ n: ++r0.seq, to: role === 'host' ? 'guest' : 'host', kind, data });
-    if (r0.msgs.length > 300) r0.msgs.splice(0, r0.msgs.length - 300);
-    for (const w of r0.waiters) w();
+    const me = { sid, name: fullName(u), role }; // who is speaking comes from the server, never from the browser
+    if (kind === 'bye') { leave(r0, sid); return { ok: true, n: r0.seq }; }
+    if (kind === 'hello') {
+      dropStale(r0);
+      if (!r0.peers.has(sid)) {
+        for (const [x, p] of r0.peers) if (p.uid === u.id) leave(r0, x); // the same person again (a reloaded page)
+        if (r0.peers.size >= MAX_PEOPLE) fail(409, 'call_full');
+      }
+      r0.peers.set(sid, { uid: u.id, name: me.name, role, seen: now });
+      const to = isSid(data.to) && r0.peers.has(data.to) ? data.to : 'all';
+      push(r0, { to, from: sid, kind, data: { reply: !!data.reply, ...me } });
+      return { ok: true, n: r0.seq };
+    }
+    if (!r0.peers.has(sid)) fail(409, 'not_joined');
+    r0.peers.get(sid).seen = now;
+    if (!isSid(data.to) || !r0.peers.has(data.to)) return { ok: true, n: r0.seq }; // that person has left
+    push(r0, { to: data.to, from: sid, kind, data: { sdp: data.sdp, c: data.c, ...me } });
     return { ok: true, n: r0.seq };
   });
-  // Long poll: waits up to 20 seconds for messages for this side.
+  // Long poll: waits up to 20 seconds for messages for this session. since=-1: only what comes from now on.
   r.get('/api/meetings/slots/:id/signal', async (ctx) => {
-    const { s, role, times } = requireCall(ctx);
+    const { s, times } = requireCall(ctx);
     if (Date.now() > times.ends + 60000) return { msgs: [{ n: 0, kind: 'end', data: null }], n: 0, ended: true };
-    const since = Math.max(0, Number(ctx.query.since) || 0);
+    const sid = String(ctx.query.sid || '');
     const r0 = room(s.id, times.ends + 60000);
-    const pick = () => r0.msgs.filter((m) => m.n > since && (m.to === role || m.to === 'both'));
+    const since = Number(ctx.query.since);
+    if (!(since >= 0)) return { msgs: [], n: r0.seq };
+    if (r0.peers.has(sid)) r0.peers.get(sid).seen = Date.now();
+    const pick = () => r0.msgs.filter((m) => m.n > since && m.from !== sid && (m.to === 'all' || m.to === sid));
     let out = pick();
     if (!out.length) {
       await new Promise((resolve) => {

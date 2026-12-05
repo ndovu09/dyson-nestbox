@@ -134,7 +134,7 @@ Choose the language and date, add who signs it and anything else you need, then 
 **Admin → Data and year end**
 
 - On the date you set, the server runs year end automatically at night. You can also choose **Run year end now** and type `YEAR END`.
-- Each pupil’s work is packed into a **Hatch pack**, a ZIP that opens in any browser, even offline, in all four languages.
+- Each pupil’s work is packed into a **Hatch pack**, a ZIP that opens in any browser, even offline, in all six languages.
 - Each linked parent gets a private link by email in their language, and reminders 7 days and 1 day before it expires.
 - When the link expires, the pupil’s account, work, files, quiz results and pack are deleted. The **deletion log** keeps counts only, never names.
 - With carry-over on, only leavers are packed. Mark a pupil as leaving during the year with **Leaving: send Hatch pack**.

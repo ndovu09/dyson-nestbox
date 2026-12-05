@@ -22,6 +22,9 @@
 | Elteren / Erzéiungsberechtegt | Virnumm, Familljennumm, E-Mail, Sprooch, verbonne Kanner, E-Mail-Astellungen | Fir Iech d’Aarbechte vun Ärem Kand ze weisen an Iech Neiegkeeten ze schécken |
 | Personal | Virnumm, Familljennumm, E-Mail, Roll, Klassen | Fir datt d’Personal Zougang zu senge Klassen huet |
 | Jiddereen | Messagen a Matdeelungen; en Aktivitéitsprotokoll (wien huet wat wéini gemaach) | Kommunikatioun; Sécherheet a Rechenschaftspflicht |
+| Famillen a Personal | Äntwerten am Kalenner; Buchunge vun Elterengespréicher (Zäit, Léierpersoun, Kand, an d’Sprooch an d’Notiz, déi d’Famill gewielt huet); bei **Videogespréicher** just kuerz technesch Verbindungsmessagen, déi während dem Gespréich am Aarbechtsspäicher bleiwen – **Bild an Toun ginn direkt tëscht den Apparater a ginn ni opgeholl**; d’**privat Notizen** vun der Léierpersoun zu engem Gespréich an, wann en geschéckt gouf, de **Resumé** fir d’Famill | Fir d’Elterengespréicher z’organiséieren an datt d’Léierpersoun weess, wat ofgemaach gouf |
+| | Wann Dir d’Notifikatiounen aschalt: eng technesch Adress vun Ärem Browser oder Ärer App (iwwer de Push-Service gëtt ni en Inhalt geschéckt) | Fir Iech ze soen, datt et eppes Neies gëtt |
+| | [Wann d’Schoul d’Android- oder iPhone-App benotzt:] Fotoen an Tounopnamen, déi an der App ouni Verbindung gemaach ginn, bleiwen **op dësem Telefon, an der App**, bis se un d’Schoul geschéckt sinn; duerno gi se vum Telefon geläscht | Fir datt Aarbechten och op Ausflich oder mat schwaachem WLAN festgehale kënne ginn |
 
 **Mir sammelen ni** Gebuertsdatum, Adress, Telefonsnummer, Geschlecht, Nationalitéit, Profilfotoen, Standuert oder Fangerofdréck vun Apparater, an et gëtt **keng Reklammen, keng Statistiken a keen Tracking**. De Standuert gëtt automatesch aus de Fotoen ewechgeholl. Et gëtt nëmmen ee Cookie benotzt, fir datt Dir ugemellt bleift.
 
@@ -44,12 +47,15 @@ Déi komplett an aktuell Lëscht fannt Dir ëmmer op der Säit **„Wat Dyson Ne
 - [Wann ageschalt:] D’Personal kann sech mat [Google / Microsoft] umellen; dës Firme gesinn dann, datt sech e Member vum Personal ugemellt huet. Et ginn hinnen keng Donnéeë vu Kanner oder Elteren geschéckt.
 
 - [Wann d’Lëtzebuergesch-App benotzt gëtt:] *Moien, Hong!* spillt Opname vu Mammesproochler direkt vu lod.lu of, dem Dictionnaire vum lëtzebuergesche Staat. Wann eng Opnam gespillt gëtt, gesäit lod.lu d’Internetadress vum Apparat; Nimm oder aner Detailer ginn net geschéckt.
+- **Videogespréicher** verbannen d’Apparater vun der Léierpersoun, vun den Elteren vum Kand a vun héchstens zwee invitéierte Kolleegen (héchstens 4 Persounen). [Wann d’Schoul en eegene Relay-Server bedreift:] Wann keng direkt Verbindung méiglech ass, leeft dat verschlësselt Gespréich iwwer de Relay-Server vun der Schoul, deen et weder gesäit nach héiert.
+- **Notifikatiounen:** Browseren an Telefone kréien iwwer de Push-Service vun hirem Hiersteller (Apple, Google, Mozilla oder Microsoft) e eidelt Signal a froen dann de Server vun der Schoul, wat nei ass; de Push-Service gesäit ni Inhalter oder Nimm.
+- **Notizen zu Gespréicher:** Privat Notizen gesäit just d’Personal, dat d’Kand ënnerriicht; de Resumé gesinn d’Elteren vum Kand, soubal d’Léierpersoun en schéckt.
 
 Mir verkafen d’Donnéeën net a ginn se kengem anere weider; näischt gëtt ausserhalb vun der EU transferéiert [ausser: uginn].
 
 ## Wéi laang mir se halen
 
-Um Enn vun all Schouljoer [oder: wann Äert Kand d’Schoul verléisst] gëtt alles aus dem Nascht vun Ärem Kand an en **Hatch-Pak** gepaakt, deen Dir [30] Deeg laang erofluede kënnt. Duerno ginn de Kont vun Ärem Kand an all seng Aarbechten **automatesch geläscht**. Messagen ginn no [365] Deeg geläscht, Personalkonten [30] Deeg nodeems een fortgaangen ass, d’Aktivitéitsprotokoll no 12 Méint. Verschlësselt Sécherunge ginn [30] Deeg gehalen; duerno sinn déi geläscht Donnéeën och do ewech. Detailer: [Link op de Plang fir d’Läschen].
+Um Enn vun all Schouljoer [oder: wann Äert Kand d’Schoul verléisst] gëtt alles aus dem Nascht vun Ärem Kand an en **Hatch-Pak** gepaakt, deen Dir [30] Deeg laang erofluede kënnt. Duerno ginn de Kont vun Ärem Kand an all seng Aarbechten **automatesch geläscht**. Messagen ginn no [365] Deeg geläscht, Personalkonten [30] Deeg nodeems een fortgaangen ass, d’Aktivitéitsprotokoll no 12 Méint. Verschlësselt Sécherunge ginn [30] Deeg gehalen; duerno sinn déi geläscht Donnéeën och do ewech. Detailer: [Link op de Plang fir d’Läschen]. Evenementer am Kalenner ginn 60 Deeg no hirem Enn geläscht, Gespréichszäiten 30 Deeg nom Gespréich, an d’Notizen an d’Resuméë vun de Léierpersounen no 365 Deeg (oder méi fréi, mam Kont vum Kand). Fotoen an Opnamen, déi offline an der App gemaach an net bannent 7 Deeg an en Nascht gesat ginn, gi geläscht.
 
 ## Är Rechter
 
@@ -59,6 +65,6 @@ Dir kënnt Iech och bei der **Commission nationale pour la protection des donné
 
 ## Sécherheet
 
-Passwierder ginn verschlësselt gespäichert; Personal, dat Zougang zu allen Donnéeën huet, muss d’Umeldung an zwee Schrëtt benotzen; d’Verbindunge si verschlësselt (HTTPS); de Server steet [an engem zougespaarte Raum / an engem ISO-27001-zertifizéierten Datenzenter] mat verschlësselte Sécherungen. Dyson Nestbox ass Open-Source-Software – jidderee kann nokucken, wéi se funktionéiert.
+Passwierder ginn verschlësselt gespäichert; Personal, dat Zougang zu allen Donnéeën huet, muss d’Umeldung an zwee Schrëtt benotzen; d’Verbindunge si verschlësselt (HTTPS); de Server steet [an engem zougespaarte Raum / an engem ISO-27001-zertifizéierten Datenzenter] mat verschlësselte Sécherungen. Dyson Nestbox ass Open-Source-Software – jidderee kann nokucken, wéi se funktionéiert. Eropgeluede Fichiere ginn verschlësselt gespäichert, a Videogespréicher si vun Apparat zu Apparat verschlësselt.
 
 *Lescht Aktualiséierung: [Datum]*

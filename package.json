@@ -1,7 +1,7 @@
 {
   "name": "dyson-nestbox",
-  "version": "1.15.0",
-  "description": "Privacy-first class portfolio app for schools: assignments, pupil work, quizzes, safe videos and parent communication. Self-hosted, no outside libraries.",
+  "version": "1.16.0",
+  "description": "Privacy-first class portfolio for primary schools: pupil work, tasks, practice apps, quizzes, safe videos, parent messages, calendar and parents' evenings with video calls. Self-hosted, six languages, no outside libraries.",
   "license": "EUPL-1.2",
   "homepage": "https://codeberg.org/ndovu09/dyson-nestbox",
   "repository": {
