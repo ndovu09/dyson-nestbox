@@ -369,7 +369,11 @@ export function sweep(app, db = app.db) {
       AND NOT EXISTS (SELECT 1 FROM reading_attempts a WHERE a.audio_file = f.id)`, addDays(t, -2)))
     // 1.8.0: class story pictures whose news item was never posted or has been deleted
     .concat(db.all(`SELECT id, path FROM files f WHERE created_at <= ? AND purpose IN ('story_photo', 'story_video')
-      AND NOT EXISTS (SELECT 1 FROM announcement_files af WHERE af.file_id = f.id)`, addDays(t, -2)));
+      AND NOT EXISTS (SELECT 1 FROM announcement_files af WHERE af.file_id = f.id)`, addDays(t, -2)))
+    // 1.19.0: book pictures no page or cover uses (a page was deleted, or an upload never went into a book)
+    .concat(db.all(`SELECT id, path FROM files f WHERE created_at <= ? AND purpose = 'book_image'
+      AND NOT EXISTS (SELECT 1 FROM book_pages p WHERE p.image_file = f.id) AND NOT EXISTS (SELECT 1 FROM books b WHERE b.cover_file = f.id)
+      AND NOT EXISTS (SELECT 1 FROM books b WHERE b.status = 'importing' AND b.school_id = f.school_id)`, addDays(t, -2)));
   if (unused.length) {
     app.files.removePaths(unused.map((o) => o.path));
     for (const o of unused) db.run('DELETE FROM files WHERE id = ?', o.id);

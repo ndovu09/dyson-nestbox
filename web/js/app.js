@@ -18,6 +18,7 @@ import * as practice from './views/practice.js';
 import { outboxBanner, refreshOutbox, flushOutbox, startOutbox } from './outbox.js';
 import { applyTheme, isDefault } from './theme.js';
 import * as reading from './views/reading.js';
+import * as books from './views/books.js';
 import * as live from './views/live.js';
 import * as showcase from './views/showcase.js';
 import * as consent from './views/consent.js';
@@ -82,6 +83,8 @@ route('/times/:id/:game', byRole({ pupil: times.pupilGame }));
 route('/practice/:app', byRole({ pupil: practice.appPage }));
 route('/reading', byRole({ pupil: reading.pupilList }));
 route('/reading/:id', byRole({ pupil: reading.pupilRead }));
+route('/books', byRole({ pupil: books.pupilShelf })); // 1.19.0: reading books
+route('/books/:id', byRole({ pupil: books.pupilReader }));
 route('/show', byRole({ pupil: showcase.showcase }));
 route('/show/:pupilId', byRole({ staff: showcase.showcase, parent: showcase.showcase }));
 // Staff
@@ -99,6 +102,9 @@ route('/times-results/:id', byRole({ staff: times.timesResults }));
 route('/times-class/:classId', byRole({ staff: times.timesClass }));
 route('/task-marks/:id', byRole({ staff: markbook.taskMarks }));
 route('/library', byRole({ staff: library.libraryPage }));
+route('/books-library', byRole({ staff: books.libraryPage }));
+route('/book-edit/:id', byRole({ staff: books.bookEdit }));
+route('/book-read/:id', byRole({ staff: books.staffReader }));
 route('/export', byRole({ staff: exporter.exportPage }));
 route('/report/:pupilId', byRole({ staff: markbook.reportPage }));
 route('/concerns', byRole({ staff: teacher.concerns }));
@@ -150,7 +156,7 @@ function navLinks() {
   // 1.16.2: features switched off by the school's admin are left out
   const cal = featureOn('calendar') || featureOn('meetings');
   if (r === 'parent') return [L('#/', 'home', t('Nest')), featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('messages') ? L('#/messages', 'messages', t('Messages')) : null, L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))].filter(Boolean);
-  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Library')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
+  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Library')) : null, featureOn('books') ? L('#/books-library', 'books', t('Books')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
   if ((state.me.user.canMessageParents || r === 'admin') && featureOn('messages')) out.push(L('#/messages', 'messages', t('Messages')));
   if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', 'concerns', t('Concerns')));
   if (r === 'admin') out.push(L('#/admin', 'admin', t('Admin')));

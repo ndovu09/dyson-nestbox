@@ -2,6 +2,18 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.19.0] – 2026-12-06
+
+### Added
+- **📚 Reading books.** A bookshelf for each pupil with the books their teacher gives the class. The reader shows one page at a time with its picture (side by side on wide screens), **A− / A+** text size kept on each device (in the browser and in the Android and iPhone apps), **🔊 Listen**, swiping and arrow keys. Each pupil's place is saved, so they can stop and carry on later – also after reading offline for a moment (the page is sent when the connection is back).
+- **Starter list of 80 public-domain children's books**: 20 in English for each of ages 5–6, 7–8 and 9–10 (many picture books: Beatrix Potter, L. Leslie Brooke, Kate Greenaway, Randolph Caldecott, Walter Crane…), 10 in French and 10 in German. Every author, illustrator and translator died more than 70 years ago, so the books are free to use in France and Luxembourg; the server works out the date from the death years and refuses a book before it (*The Aesop for Children*: 1 January 2027). Books with outdated ideas about people were left out, and some chapters are dropped. The school's server fetches a book from Project Gutenberg when staff add it (story and pictures, without licence pages and contents lists, cut into pages that suit the age group; pictures only from the book's own folder; the downloaded title must match the list), or reads the "HTML (zip)" file staff upload when the server is offline. Books whose pictures are still protected come in as text only.
+- **Word check**: every page that comes in or is changed is checked for hurtful or outdated words for people, rude words, and groups old tales often show unkindly (English, French, German). Marked pages must be read – changed, deleted or kept as they are – before a book is published, or staff confirm they have read them.
+- **Make a book**: staff write books page by page with their own words and pictures, reorder and delete pages, set a cover and credits.
+- **Captain Sharko's Motley Flock** by James Dyson comes with Dyson Nestbox: 37 pages, 18 pictures drawn for it from photos of the real flock, and a page of photos of the real crew. The pictures are made by `tools/books/draw_sharko.py`.
+- **Progress for teachers**: the class's **📚 Books** tab (page reached, finished, last read), a **📚 Books** view in the mark book, *Books finished* in the scores view and the spreadsheet download, and the books in each pupil's report notes.
+- Feature switch **Reading books**. Book pictures are visible only to staff and to pupils whose class has the book; unused ones are cleaned up.
+- Teacher and admin guides, API reference, privacy notices (EN, FR, DE, LB) and record of processing updated; all new screens in six languages.
+
 ## [1.18.3] – 2026-12-05
 
 ### Added

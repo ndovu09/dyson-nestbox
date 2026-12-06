@@ -21,6 +21,7 @@ export const FEATURES = [
   { key: 'spelling', group: 'learning' },
   { key: 'times', group: 'learning' },
   { key: 'reading', group: 'learning' },
+  { key: 'books', group: 'learning' }, // 1.19.0: reading books – the class bookshelf
   { key: 'vocab', group: 'learning' },
   { key: 'videos', group: 'learning' },
   { key: 'practice', group: 'learning' },
@@ -55,6 +56,7 @@ const RULES = [
   ['spelling', '*', /^\/api\/spelling(\/|$)/],
   ['times', '*', /^\/api\/times(\/|$)/],
   ['reading', '*', /^\/api\/reading(\/|$)/],
+  ['books', '*', /^\/api\/(books|bookshelf)(\/|$)/],
   ['vocab', '*', /^\/api\/vocab(\/|$)/],
   ['videos', '*', /^\/api\/videos(\/|$)/],
   ['practice', '*', /^\/api\/practice\/(?!apps$)/],

@@ -2651,3 +2651,145 @@ test('1.18.1: Admin → Yearbook – every class, ticks kept on the server, ZIP 
   await admin.put('/api/yearbook/picks', { fileIds: [file.id], on: false });
   assert.equal(app.db.get('SELECT COUNT(*) AS n FROM yearbook_picks WHERE file_id = ?', file.id).n, 0);
 });
+
+test('1.19.0: reading books – starter list import, word check, own books, bookshelf and progress in the mark book', async () => {
+  const { pupil, pupilId: kid, parent: fam } = test.f17;
+  const classOf = app.db.get('SELECT class_id FROM class_pupils WHERE pupil_id = ?', kid).class_id;
+  const png = (w, h) => {
+    const chunk = (type, data) => { const b = Buffer.alloc(8 + data.length + 4); b.writeUInt32BE(data.length, 0); b.write(type, 4, 'latin1'); data.copy(b, 8); b.writeUInt32BE(zlib.crc32(Buffer.concat([Buffer.from(type, 'latin1'), data])) >>> 0, 8 + data.length); return b; };
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+    const raw = Buffer.alloc((w * 3 + 1) * h, 0x7f); for (let y = 0; y < h; y++) raw[y * (w * 3 + 1)] = 0;
+    return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  };
+  const page = (title, extra = '') => `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="dc.title" content="${title}"><meta name="dc.language" content="en"></head><body>
+    <div id="pg-start-separator"><span>*** START OF THE PROJECT GUTENBERG EBOOK ${title.toUpperCase()} ***</span></div>
+    <div class="figcenter"><img src="images/cover.png" alt="Cover"></div><h1>${title}</h1><h2>CONTENTS</h2><p>Chapter I 1<br>Chapter II 5</p>
+    <div class="figcenter"><img src="images/peter02.png" alt="Four rabbits"></div><p>Once upon a time there were four little Rabbits.</p>
+    <img src="https://evil.example/x.png"><img src="images/tiny.png"><p>They lived with their Mother under a big fir-tree.</p>${extra}
+    <div id="pg-end-separator"><span>*** END OF THE PROJECT GUTENBERG EBOOK ${title.toUpperCase()} ***</span></div><section id="pg-footer"><p>Licence</p></section></body></html>`;
+  const fetched = [];
+  app.fetchUrl = async (url) => {
+    fetched.push(url);
+    if (url.endsWith('/pg14838-images.html')) return Buffer.from(page('The Tale of Peter Rabbit', '<h2>A Jew in the story</h2><p>Words to check.</p>'));
+    if (url.endsWith('/pg14407-images.html')) return Buffer.from(page('Moby Dick'));
+    if (url.endsWith('tiny.png')) return png(10, 10);
+    if (/\/images\/\w+\.png$/.test(url)) return png(120, 90);
+    throw Object.assign(new Error('nope'), { code: 'import_not_found' });
+  };
+
+  // The library: the book that comes with Dyson Nestbox is there; the starter list has 80 books
+  const lib = (await teacher.get('/api/books')).data.books;
+  assert.ok(lib.some((b) => b.source === 'builtin' && b.title === "Captain Sharko's Motley Flock" && b.status === 'published'));
+  const cat = (await teacher.get('/api/books/catalogue')).data.books;
+  assert.equal(cat.length, 80);
+  for (const [lang, n] of [['en', 60], ['fr', 10], ['de', 10]]) assert.equal(cat.filter((e) => e.lang === lang).length, n);
+  for (const age of ['5-6', '7-8', '9-10']) assert.equal(cat.filter((e) => e.lang === 'en' && e.age === age).length, 20);
+  const aesop = cat.find((e) => e.ebook === 19994);
+  assert.equal(aesop.freeFrom, '2027-01-01', 'Milo Winter died in 1956');
+  assert.equal(aesop.free, new Date().toISOString().slice(0, 10) >= '2027-01-01');
+  if (!aesop.free) assert.equal((await teacher.post('/api/books/import', { ebook: 19994 })).data.error, 'book_not_free_yet');
+  assert.ok(cat.every((e) => e.people.length && e.people.every((p) => p.died <= 1956)));
+  assert.equal((await teacher.post('/api/books/import', { ebook: 99999 })).status, 404);
+
+  // Import: the story and its pictures, without the licence, the contents list, outside or tiny pictures
+  const started = (await teacher.post('/api/books/import', { ebook: 14838 })).data.book;
+  assert.equal(started.status, 'importing');
+  await app.bookImports();
+  assert.ok(!fetched.some((u) => u.includes('evil.example')), 'pictures only from the book’s own folder');
+  let d = (await teacher.get(`/api/books/${started.id}`)).data;
+  assert.equal(d.book.status, 'review');
+  assert.ok(d.book.cover, 'the first picture-only page is the cover');
+  const all = d.pages.map((p) => p.text).join('\n');
+  assert.ok(all.includes('Once upon a time') && !all.includes('Licence') && !all.includes('Chapter I 1') && !/START OF/.test(all));
+  assert.ok(d.pages.some((p) => p.image && p.text.includes('Once upon a time')), 'a picture goes with the words after it');
+  assert.equal(d.pages.filter((p) => p.image).length, 2, 'the cover and the story picture; the tiny ornament and the outside picture are left out');
+  assert.match(d.book.credits, /Beatrix Potter \(†1943\).*ebook #14838/);
+  // The word check: the flagged page must be read before publishing
+  const flagged = d.pages.find((p) => p.flags.length);
+  assert.deepEqual(flagged.flags, [{ word: 'jew', category: 'check' }]);
+  assert.equal((await teacher.post(`/api/books/${started.id}/publish`, {})).data.error, 'book_flagged');
+  // Not yet published: it cannot be given to a class
+  assert.equal((await admin.put(`/api/books/${started.id}/classes`, { classIds: [classOf] })).data.error, 'book_not_published');
+  // Editing the page and keeping it as checked clears it
+  await teacher.put(`/api/books/${started.id}/pages/${flagged.id}`, { text: 'A traveller in the story.', checked: true });
+  assert.equal((await teacher.post(`/api/books/${started.id}/publish`, {})).data.book.status, 'published');
+  assert.equal((await teacher.post('/api/books/import', { ebook: 14838 })).data.error, 'book_already_imported');
+  // The wrong book under that number is refused
+  const wrong = (await teacher.post('/api/books/import', { ebook: 14407 })).data.book;
+  await app.bookImports();
+  d = (await teacher.get(`/api/books/${wrong.id}`)).data;
+  assert.equal(d.book.status, 'failed');
+  assert.equal(d.book.importError, 'import_wrong_book');
+
+  // A Project Gutenberg ZIP, for servers that cannot reach the site
+  const { ZipWriter } = await import('../server/zip.js');
+  const zipPath = path.join(dataDir, 'pg14407-h.zip');
+  const zw = new ZipWriter(zipPath);
+  zw.add('14407-h/14407-h.htm', page('The Tale of Benjamin Bunny'));
+  zw.add('14407-h/images/peter02.png', png(200, 150));
+  zw.add('14407-h/images/cover.png', png(200, 150));
+  zw.close();
+  const zipped = await teacher.req('POST', '/api/books/import-file?ebook=14407', undefined, { raw: fs.readFileSync(zipPath), headers: { 'Content-Type': 'application/zip' } });
+  assert.equal(zipped.status, 200, JSON.stringify(zipped.data));
+  await app.bookImports();
+  d = (await teacher.get(`/api/books/${zipped.data.book.id}`)).data;
+  assert.equal(d.book.status, 'review');
+  assert.ok(d.pages.some((p) => p.image));
+  assert.equal(app.db.get("SELECT COUNT(*) AS n FROM books WHERE source_ref = '14407'").n, 1, 'the failed try is replaced');
+
+  // A teacher's own book: pictures and words page by page
+  const own = (await teacher.post('/api/books', { title: 'Our trip to the farm', author: 'Class 2', lang: 'en', age: '5-6' })).data.book;
+  assert.equal(own.status, 'draft');
+  const pic = await teacher.req('POST', '/api/files?purpose=book_image&name=farm.png', undefined, { raw: png(300, 200), headers: { 'Content-Type': 'application/octet-stream' } });
+  const p1 = (await teacher.post(`/api/books/${own.id}/pages`, { text: 'We saw the hens.', imageFileId: pic.data.id, imageAlt: 'Hens' })).data.page;
+  const p2 = (await teacher.post(`/api/books/${own.id}/pages`, { text: 'The end.' })).data.page;
+  const p0 = (await teacher.post(`/api/books/${own.id}/pages`, { text: 'Our trip', after: -1 })).data.page;
+  assert.deepEqual((await teacher.get(`/api/books/${own.id}`)).data.pages.map((p) => p.id), [p0.id, p1.id, p2.id]);
+  await teacher.put(`/api/books/${own.id}/order`, { pageIds: [p0.id, p2.id, p1.id] });
+  assert.equal((await teacher.get(`/api/books/${own.id}`)).data.pages[1].id, p2.id);
+  assert.equal((await teacher.post(`/api/books/${own.id}/pages`, { imageFileId: 'not-mine' })).data.error, 'bad_file');
+  assert.equal((await teacher.post(`/api/books/${own.id}/publish`, {})).data.book.status, 'published');
+  assert.equal((await teacher.post(`/api/books/${own.id}/pages`, { text: 'Damn hens' })).data.page.flags[0].category, 'rude');
+
+  // Given to the class: the pupil's bookshelf, the pictures, and nothing for families
+  assert.equal((await admin.put(`/api/books/${started.id}/classes`, { classIds: [classOf] })).status, 200);
+  const shelf = (await pupil.get('/api/bookshelf')).data.books;
+  assert.deepEqual(shelf.map((b) => b.id), [started.id]);
+  assert.equal(shelf[0].page, 0);
+  const read = (await pupil.get(`/api/bookshelf/${started.id}`)).data;
+  assert.ok(read.pages.length >= 3 && read.book.credits.includes('#14838'));
+  const img = read.pages.find((p) => p.image).image;
+  assert.equal((await pupil.get(img)).status, 200);
+  assert.equal((await fam.get(img)).status, 404);
+  assert.equal((await pupil.get(`/api/bookshelf/${own.id}`)).status, 404, 'only books given to the class');
+  assert.equal((await pupil.get(`/api/books/${own.id}`)).status, 403);
+  // Reading: the place is kept; the last page finishes the book
+  assert.equal((await pupil.put(`/api/bookshelf/${started.id}/progress`, { page: 1 })).data.page, 1);
+  assert.equal((await pupil.get(`/api/bookshelf/${started.id}`)).data.page, 1);
+  let prog = (await admin.get(`/api/books/progress?classId=${classOf}`)).data;
+  assert.deepEqual(prog.pupils.find((p) => p.id === kid).progress[started.id].page, 2);
+  const last = read.pages.length - 1;
+  assert.equal((await pupil.put(`/api/bookshelf/${started.id}/progress`, { page: last + 50 })).data.finished, true);
+  await pupil.put(`/api/bookshelf/${started.id}/progress`, { page: 0 });
+  prog = (await admin.get(`/api/books/progress?classId=${classOf}`)).data.pupils.find((p) => p.id === kid).progress[started.id];
+  assert.equal(prog.finished, true, 'finished stays finished when the pupil reads it again');
+  assert.equal(prog.furthest, last + 1);
+  // The mark book and report notes show it
+  const mb = (await admin.get(`/api/markbook/${classOf}`)).data.pupils.find((p) => p.id === kid);
+  assert.equal(mb.books.finished, 1);
+  assert.equal(mb.books.books.find((b) => b.id === started.id).finished, true);
+  assert.equal((await admin.get(`/api/report/${kid}`)).data.books.finished, 1);
+
+  // Switched off: no bookshelf
+  await admin.put('/api/admin/settings', { featuresOff: ['books'] });
+  assert.equal((await pupil.get('/api/bookshelf')).data.error, 'feature_off');
+  await admin.put('/api/admin/settings', { featuresOff: [] });
+
+  // Deleting a book deletes its pictures; the built-in book is hidden instead
+  const files = app.db.all('SELECT image_file FROM book_pages WHERE book_id = ? AND image_file IS NOT NULL', started.id).map((r) => r.image_file);
+  assert.equal((await teacher.del(`/api/books/${started.id}`)).status, 200);
+  assert.equal(app.db.get(`SELECT COUNT(*) AS n FROM files WHERE id IN (${files.map(() => '?').join(',')})`, ...files).n, 0);
+  const sharko = lib.find((b) => b.source === 'builtin');
+  assert.equal((await admin.del(`/api/books/${sharko.id}`)).data.error, 'book_builtin');
+  assert.equal((await pupil.get('/api/bookshelf')).data.books.length, 0);
+});

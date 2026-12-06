@@ -34,3 +34,5 @@ Both are proprietary, so **no code, pictures, questions or text were copied**: N
 - **GCompris**, **Tux Typing** and **Anki** – the ideas behind the three games in "Bonjour, Pip !" (listen and tap, falling words, spaced repetition). No code is used from them.
 - **lod.lu** – recordings of Luxembourgish words in the Luxembourgish practice app.
 - **Obtainium** and **F-Droid** – ways to install the Android app without Google.
+- **Project Gutenberg** and its volunteer proofreaders (Distributed Proofreaders) – the digital editions of the public-domain books on the reading starter list (1.19.0). Books are downloaded by each school's server when staff add them; none are in this repository. Choices of books were checked against **The Online Books Page** (University of Pennsylvania).
+- **Captain Sharko's Motley Flock** – story © James Dyson, shared with Dyson Nestbox under the EUPL-1.2. The pictures (`web/books/captain-sharko/`) were drawn for it in code by `tools/books/draw_sharko.py`, from photos of the real flock and of Dusty the cat; the photo page is the author's own photos, with their location data removed.

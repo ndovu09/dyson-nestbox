@@ -136,6 +136,14 @@ export function canReadFile(db, user, f) {
   if (f.owner_id === user.id) return true;
   if (user.role === 'admin') return true;
   if (f.purpose === 'template_audio' || f.purpose === 'template_image') return isStaff(user); // shared task library
+  // Reading books (1.19.0): every member of staff; pupils when the book is published and given to one of their classes.
+  if (f.purpose === 'book_image') {
+    if (isStaff(user)) return true;
+    if (user.role !== 'pupil') return false;
+    const cls = pupilClassIds(db, user.id);
+    return !!cls.length && !!db.get(`SELECT 1 AS x FROM books b JOIN book_classes bc ON bc.book_id = b.id WHERE b.status = 'published' AND bc.class_id IN (${cls.map(() => '?').join(',')})
+      AND (b.cover_file = ? OR EXISTS (SELECT 1 FROM book_pages p WHERE p.book_id = b.id AND p.image_file = ?))`, ...cls, f.id, f.id);
+  }
   const post = db.get('SELECT p.* FROM post_files pf JOIN posts p ON p.id = pf.post_id WHERE pf.file_id = ?', f.id);
   if (post) return postReadable(db, user, post);
   const fb = db.get('SELECT p.* FROM feedback fb JOIN posts p ON p.id = fb.post_id WHERE fb.audio_file = ? OR fb.overlay_file = ? OR fb.pins LIKE ?', f.id, f.id, `%"${f.id}"%`);
@@ -267,7 +275,7 @@ export function register(r, app) {
     const purpose = String(ctx.query.purpose || '');
     const allowed = u.role === 'pupil' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'quiz_voice', 'reading_audio', 'vocab_speak']
       : u.role === 'parent' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file']
-        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image'];
+        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image', 'book_image'];
     if (!allowed.includes(purpose)) fail(403, 'forbidden');
     // Recordings of a child's voice only with the parents' agreement – for every child in a group (1.2.0).
     if (u.role === 'pupil' && ['post_audio', 'post_video', 'quiz_voice', 'reading_audio', 'vocab_speak'].includes(purpose)) {

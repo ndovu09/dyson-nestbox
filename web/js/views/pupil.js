@@ -12,7 +12,7 @@ function instruction(ins) {
 }
 
 export async function home(main) {
-  const [d, sp, tt, apps, rd, steps, wall] = await Promise.all([get('/api/pupil/home'), get('/api/spelling').catch(() => ({ lists: [] })), get('/api/times').catch(() => ({ sets: [] })), practiceApps(), get('/api/reading').catch(() => ({ passages: [] })), nextStepsCard(state.me.user.id, { big: true }), get('/api/class-wall').catch(() => ({ posts: [] }))]);
+  const [d, sp, tt, apps, rd, steps, wall, shelf] = await Promise.all([get('/api/pupil/home'), get('/api/spelling').catch(() => ({ lists: [] })), get('/api/times').catch(() => ({ sets: [] })), practiceApps(), get('/api/reading').catch(() => ({ passages: [] })), nextStepsCard(state.me.user.id, { big: true }), get('/api/class-wall').catch(() => ({ posts: [] })), featureOn('books') ? get('/api/bookshelf').catch(() => ({ books: [] })) : { books: [] }]);
   const spellingToDo = sp.lists.filter((l) => !l.best).length;
   const readingToDo = rd.passages.filter((p) => !p.attempts.length).length;
   main.append(
@@ -27,6 +27,7 @@ export async function home(main) {
       sp.lists.length ? tile('#/spelling', '🐝', t('Spelling'), spellingToDo ? String(spellingToDo) : null) : null,
       !featureOn('times') ? null : tile('#/times', '✖️', t('Times tables'), tt.sets.filter((s) => !s.played).length ? String(tt.sets.filter((s) => !s.played).length) : null),
       rd.passages.length ? tile('#/reading', '📖', t('Reading aloud'), readingToDo ? String(readingToDo) : null) : null,
+      shelf.books.length ? tile('#/books', '📚', t('My books'), shelf.books.filter((b) => !b.finished).length ? String(shelf.books.filter((b) => !b.finished).length) : null) : null,
       tile('#/show', '⭐', t('Show my nest'), null),
       wall.posts.length ? tile('#/wall', '🧱', t('Class wall'), null) : null,
       tile('#/guide/pupil', h('img', { src: '/guides/pip.svg', alt: '', class: 'tile-img' }), t('Pip’s guide'), null),

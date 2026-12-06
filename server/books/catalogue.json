@@ -1,0 +1,1345 @@
+{
+ "_about": "Starter library for Dyson Nestbox (1.19.0): public-domain children's books on Project Gutenberg, checked for France and Luxembourg (life of every author, illustrator and translator + 70 years; nobody here was 'mort pour la France'). 'pictures': false means the book comes in as text only, because the pictures are by someone still protected or not named. 'drop' lists chapter titles that are left out. Ebook numbers were checked against gutenberg.org and onlinebooks.library.upenn.edu in December 2026. The importer also compares the title it downloads with this list.",
+ "checked": "2026-12-06",
+ "books": [
+  {
+   "ebook": 14838,
+   "title": "The Tale of Peter Rabbit",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14407,
+   "title": "The Tale of Benjamin Bunny",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14872,
+   "title": "The Tale of Squirrel Nutkin",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14814,
+   "title": "The Tale of Jemima Puddle-Duck",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14837,
+   "title": "The Tale of Tom Kitten",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 15137,
+   "title": "The Tale of Mrs. Tiggy-Winkle",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 15077,
+   "title": "The Tale of Mr. Jeremy Fisher",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14220,
+   "title": "The Tale of the Flopsy Bunnies",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 45264,
+   "title": "The Tale of Two Bad Mice",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14848,
+   "title": "The Story of Miss Moppet",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 17089,
+   "title": "The Tale of Mrs. Tittlemouse",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 18155,
+   "title": "The Story of the Three Little Pigs",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Leslie Brooke",
+     "died": 1940
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 10469,
+   "title": "Johnny Crow's Garden",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Leslie Brooke",
+     "died": 1940
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 10557,
+   "title": "Johnny Crow's Party",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Leslie Brooke",
+     "died": 1940
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 23598,
+   "title": "Little Bo-Peep",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Leslie Brooke",
+     "died": 1940
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 18735,
+   "title": "The Little Red Hen",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Florence White Williams",
+     "died": 1953
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 15809,
+   "title": "A, Apple Pie",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "illustrator",
+     "name": "Kate Greenaway",
+     "died": 1901
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 12109,
+   "title": "The House That Jack Built",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "illustrator",
+     "name": "Randolph Caldecott",
+     "died": 1886
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 19177,
+   "title": "Hey Diddle Diddle and Baby Bunting",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "illustrator",
+     "name": "Randolph Caldecott",
+     "died": 1886
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 25433,
+   "title": "The Baby's Own Aesop",
+   "lang": "en",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Walter Crane",
+     "died": 1915
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 11757,
+   "title": "The Velveteen Rabbit",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Margery Williams",
+     "died": 1944
+    },
+    {
+     "role": "illustrator",
+     "name": "William Nicholson",
+     "died": 1949
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14868,
+   "title": "The Tailor of Gloucester",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14797,
+   "title": "The Tale of Timmy Tiptoes",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 15284,
+   "title": "The Tale of Johnny Town-Mouse",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 15234,
+   "title": "The Tale of the Pie and the Patty-Pan",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14877,
+   "title": "The Tale of Ginger and Pickles",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 15575,
+   "title": "The Tale of Samuel Whiskers",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 19805,
+   "title": "The Tale of Mr. Tod",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Beatrix Potter",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 18190,
+   "title": "Raggedy Ann Stories",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Johnny Gruelle",
+     "died": 1938
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 25609,
+   "title": "A Child's Garden of Verses",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Robert Louis Stevenson",
+     "died": 1894
+    },
+    {
+     "role": "illustrator",
+     "name": "Jessie Willcox Smith",
+     "died": 1935
+    }
+   ],
+   "pictures": true,
+   "drop": [
+    "Foreign Children",
+    "Travel"
+   ],
+   "notes": [
+    "dropped_dated"
+   ]
+  },
+  {
+   "ebook": 19541,
+   "title": "Marigold Garden",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Kate Greenaway",
+     "died": 1901
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 22888,
+   "title": "Under the Window",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Kate Greenaway",
+     "died": 1901
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 19994,
+   "title": "The Aesop for Children",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "illustrator",
+     "name": "Milo Winter",
+     "died": 1956
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 25519,
+   "title": "Little Wizard Stories of Oz",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Frank Baum",
+     "died": 1919
+    },
+    {
+     "role": "illustrator",
+     "name": "John R. Neill",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 8574,
+   "title": "Racketty-Packetty House",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Frances Hodgson Burnett",
+     "died": 1924
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "pictures_protected"
+   ]
+  },
+  {
+   "ebook": 19068,
+   "title": "Household Stories by the Brothers Grimm",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "translator",
+     "name": "Lucy Crane",
+     "died": 1882
+    },
+    {
+     "role": "illustrator",
+     "name": "Walter Crane",
+     "died": 1915
+    }
+   ],
+   "pictures": true,
+   "drop": [
+    "Jew"
+   ],
+   "notes": [
+    "dropped_dated"
+   ]
+  },
+  {
+   "ebook": 7439,
+   "title": "English Fairy Tales",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Joseph Jacobs",
+     "died": 1916
+    },
+    {
+     "role": "illustrator",
+     "name": "John D. Batten",
+     "died": 1932
+    }
+   ],
+   "pictures": true,
+   "drop": [
+    "Mr. Fox",
+    "Mr. Miacca",
+    "The Rose-Tree",
+    "Binnorie",
+    "The Golden Arm",
+    "Molly Whuppie",
+    "Jack the Giant-Killer",
+    "The Ass, the Table",
+    "Nix Nought Nothing"
+   ],
+   "notes": [
+    "dropped_frightening"
+   ]
+  },
+  {
+   "ebook": 13647,
+   "title": "Nonsense Songs",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Edward Lear",
+     "died": 1888
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 15661,
+   "title": "The Golden Goose Book",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Leslie Brooke",
+     "died": 1940
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 71096,
+   "title": "The Nightingale",
+   "lang": "en",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Hans Christian Andersen",
+     "died": 1875
+    },
+    {
+     "role": "translator",
+     "name": "H. W. Dulcken",
+     "died": 1894
+    },
+    {
+     "role": "illustrator",
+     "name": "Mary J. Newill",
+     "died": 1947
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 28885,
+   "title": "Alice's Adventures in Wonderland",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Lewis Carroll",
+     "died": 1898
+    },
+    {
+     "role": "illustrator",
+     "name": "Arthur Rackham",
+     "died": 1939
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 12,
+   "title": "Through the Looking-Glass",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Lewis Carroll",
+     "died": 1898
+    },
+    {
+     "role": "illustrator",
+     "name": "John Tenniel",
+     "died": 1914
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 43936,
+   "title": "The Wonderful Wizard of Oz",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Frank Baum",
+     "died": 1919
+    },
+    {
+     "role": "illustrator",
+     "name": "W. W. Denslow",
+     "died": 1915
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 33361,
+   "title": "Ozma of Oz",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Frank Baum",
+     "died": 1919
+    },
+    {
+     "role": "illustrator",
+     "name": "John R. Neill",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 22566,
+   "title": "Dorothy and the Wizard in Oz",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Frank Baum",
+     "died": 1919
+    },
+    {
+     "role": "illustrator",
+     "name": "John R. Neill",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 32094,
+   "title": "The Patchwork Girl of Oz",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. Frank Baum",
+     "died": 1919
+    },
+    {
+     "role": "illustrator",
+     "name": "John R. Neill",
+     "died": 1943
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 289,
+   "title": "The Wind in the Willows",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Kenneth Grahame",
+     "died": 1932
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 271,
+   "title": "Black Beauty",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Anna Sewell",
+     "died": 1878
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 34339,
+   "title": "The Princess and the Goblin",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "George MacDonald",
+     "died": 1905
+    },
+    {
+     "role": "illustrator",
+     "name": "Jessie Willcox Smith",
+     "died": 1935
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 697,
+   "title": "The Light Princess",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "George MacDonald",
+     "died": 1905
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 1874,
+   "title": "The Railway Children",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "E. Nesbit",
+     "died": 1924
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 23661,
+   "title": "The Book of Dragons",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "E. Nesbit",
+     "died": 1924
+    },
+    {
+     "role": "illustrator",
+     "name": "H. R. Millar",
+     "died": 1940
+    },
+    {
+     "role": "illustrator",
+     "name": "H. Granville Fell",
+     "died": 1951
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 34219,
+   "title": "The Enchanted Castle",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "E. Nesbit",
+     "died": 1924
+    },
+    {
+     "role": "illustrator",
+     "name": "H. R. Millar",
+     "died": 1940
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 902,
+   "title": "The Happy Prince and Other Tales",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Oscar Wilde",
+     "died": 1900
+    },
+    {
+     "role": "illustrator",
+     "name": "Walter Crane",
+     "died": 1915
+    },
+    {
+     "role": "illustrator",
+     "name": "Jacomb Hood",
+     "died": 1929
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 1450,
+   "title": "Pollyanna",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Eleanor H. Porter",
+     "died": 1920
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 45,
+   "title": "Anne of Green Gables",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "L. M. Montgomery",
+     "died": 1942
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "long"
+   ]
+  },
+  {
+   "ebook": 10935,
+   "title": "The Wonderful Adventures of Nils",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Selma Lagerlöf",
+     "died": 1940
+    },
+    {
+     "role": "translator",
+     "name": "Velma Swanston Howard",
+     "died": 1937
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "long"
+   ]
+  },
+  {
+   "ebook": 764,
+   "title": "Hans Brinker, or the Silver Skates",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Mary Mapes Dodge",
+     "died": 1905
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "long"
+   ]
+  },
+  {
+   "ebook": 2770,
+   "title": "Five Little Peppers and How They Grew",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Margaret Sidney",
+     "died": 1924
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "long"
+   ]
+  },
+  {
+   "ebook": 479,
+   "title": "Little Lord Fauntleroy",
+   "lang": "en",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Frances Hodgson Burnett",
+     "died": 1924
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 48878,
+   "title": "Chansons de France pour les petits Français",
+   "lang": "fr",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Jean-Baptiste Weckerlin",
+     "died": 1910
+    },
+    {
+     "role": "illustrator",
+     "name": "Louis-Maurice Boutet de Monvel",
+     "died": 1913
+    }
+   ],
+   "pictures": true,
+   "notes": [
+    "songs"
+   ]
+  },
+  {
+   "ebook": 42711,
+   "title": "Vieilles chansons pour les petits enfants",
+   "lang": "fr",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Charles-Marie Widor",
+     "died": 1937
+    },
+    {
+     "role": "illustrator",
+     "name": "Louis-Maurice Boutet de Monvel",
+     "died": 1913
+    }
+   ],
+   "pictures": true,
+   "notes": [
+    "songs"
+   ]
+  },
+  {
+   "ebook": 30117,
+   "title": "ABC : petits contes",
+   "lang": "fr",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Jules Lemaître",
+     "died": 1914
+    },
+    {
+     "role": "illustrator",
+     "name": "Job",
+     "died": 1931
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 14247,
+   "title": "Nouveaux contes de fées pour les petits enfants",
+   "lang": "fr",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Comtesse de Ségur",
+     "died": 1874
+    },
+    {
+     "role": "illustrator",
+     "name": "Gustave Doré",
+     "died": 1883
+    },
+    {
+     "role": "illustrator",
+     "name": "Jules Didier",
+     "died": 1892
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 20972,
+   "title": "Histoires ou contes du temps passé",
+   "lang": "fr",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Charles Perrault",
+     "died": 1703
+    }
+   ],
+   "pictures": false,
+   "drop": [
+    "Peau d'âne",
+    "Peau d'Ane",
+    "Grisélidis",
+    "Griselidis",
+    "Barbe bleue",
+    "Barbe-Bleue",
+    "Souhaits ridicules"
+   ],
+   "notes": [
+    "dropped_frightening"
+   ]
+  },
+  {
+   "ebook": 10289,
+   "title": "Le Chat du Neptune",
+   "lang": "fr",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Ernest d'Hervilly",
+     "died": 1911
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 12783,
+   "title": "Les Mémoires d'un âne",
+   "lang": "fr",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Comtesse de Ségur",
+     "died": 1874
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 55456,
+   "title": "Aventures d'Alice au pays des merveilles",
+   "lang": "fr",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Lewis Carroll",
+     "died": 1898
+    },
+    {
+     "role": "translator",
+     "name": "Henri Bué",
+     "died": 1929
+    },
+    {
+     "role": "illustrator",
+     "name": "John Tenniel",
+     "died": 1914
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 12338,
+   "title": "Contes d'une grand-mère",
+   "lang": "fr",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "George Sand",
+     "died": 1876
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "long"
+   ]
+  },
+  {
+   "ebook": 17941,
+   "title": "Fables de La Fontaine, tome premier",
+   "lang": "fr",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Jean de La Fontaine",
+     "died": 1695
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 57412,
+   "title": "Etwas von den Wurzelkindern",
+   "lang": "de",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Sibylle von Olfers",
+     "died": 1916
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 67690,
+   "title": "Windchen",
+   "lang": "de",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Sibylle von Olfers",
+     "died": 1916
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 58094,
+   "title": "Prinzeßchen im Walde",
+   "lang": "de",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Sibylle von Olfers",
+     "died": 1916
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 32034,
+   "title": "König Nußknacker und der arme Reinhold",
+   "lang": "de",
+   "age": "5-6",
+   "people": [
+    {
+     "role": "author",
+     "name": "Heinrich Hoffmann",
+     "died": 1894
+    }
+   ],
+   "pictures": true
+  },
+  {
+   "ebook": 19789,
+   "title": "Der kleine Häwelmann",
+   "lang": "de",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Theodor Storm",
+     "died": 1888
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 20050,
+   "title": "Märchen der Gebrüder Grimm 1",
+   "lang": "de",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Jacob Grimm",
+     "died": 1863
+    },
+    {
+     "role": "author",
+     "name": "Wilhelm Grimm",
+     "died": 1859
+    }
+   ],
+   "pictures": false,
+   "drop": [
+    "Die ungleichen Kinder Evas",
+    "Jude"
+   ],
+   "notes": [
+    "dropped_dated"
+   ]
+  },
+  {
+   "ebook": 36813,
+   "title": "Kasperle auf Reisen",
+   "lang": "de",
+   "age": "7-8",
+   "people": [
+    {
+     "role": "author",
+     "name": "Josephine Siebe",
+     "died": 1941
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "pictures_unknown"
+   ]
+  },
+  {
+   "ebook": 7500,
+   "title": "Heidis Lehr- und Wanderjahre",
+   "lang": "de",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Johanna Spyri",
+     "died": 1901
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "long"
+   ]
+  },
+  {
+   "ebook": 8923,
+   "title": "Die Regentrude",
+   "lang": "de",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Theodor Storm",
+     "died": 1888
+    }
+   ],
+   "pictures": false
+  },
+  {
+   "ebook": 20684,
+   "title": "Peterchens Mondfahrt",
+   "lang": "de",
+   "age": "9-10",
+   "people": [
+    {
+     "role": "author",
+     "name": "Gerdt von Bassewitz",
+     "died": 1923
+    }
+   ],
+   "pictures": false,
+   "notes": [
+    "pictures_unknown"
+   ]
+  }
+ ]
+}

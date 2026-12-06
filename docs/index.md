@@ -6,7 +6,7 @@ Everything about how Dyson Nestbox works, for the version running on this server
 
 | For | Guide |
 |---|---|
-| Teachers | [Guide for teachers](guides/teacher.md) |
+| Teachers | [Guide for teachers](guides/teacher.md) · [Starter list of reading books](guides/reading-books.md) |
 | School admins | [Guide for school admins](guides/admin.md) |
 | Parents and guardians | [English](guides/parent.md) · [Français](guides/parent.fr.md) · [Deutsch](guides/parent.de.md) · [Lëtzebuergesch](guides/parent.lb.md) · [Português](guides/parent.pt.md) · [Italiano](guides/parent.it.md) |
 | Pupils | [Pupil quick card (four languages)](guides/pupil.md) |

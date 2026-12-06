@@ -163,6 +163,30 @@ The **📖 Reading aloud** tab lets pupils record themselves reading a short tex
 
 Dyson Nestbox then works out **words read correctly per minute**. The pupil's page and the report notes show a graph of this over the year. There is no speech recognition and no automatic scoring: a person always listens. Pupils see that you have listened and your note, but not the numbers. Recordings go into the Hatch pack and are deleted with the rest of the pupil's work.
 
+## Reading books (📚 Books)
+
+Pupils get a **bookshelf** of books to read on their own, page by page, at school or at home. Their place is kept: they can read a few pages, stop, and carry on later on any device.
+
+**Where the books come from** – open **📚 Books** in the menu:
+
+- **Starter list** (all 80 books with their dates: [reading-books.md](reading-books.md)): 80 children's books that are free to use in France and Luxembourg – 20 in English for each of ages 5–6, 7–8 and 9–10 (many picture books, such as Beatrix Potter's tales and L. Leslie Brooke's), plus 10 in French and 10 in German. Everyone who wrote, illustrated or translated them died more than 70 years ago. They were chosen for children; books with outdated ideas about people (for example *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) are not on the list, and a few chapters are left out of some books. Press **＋ Add to our books** and your school's server downloads the book from Project Gutenberg, pictures and all. If your server cannot reach the internet, press **Upload the file instead**: download the book's “HTML (zip)” file from gutenberg.org yourself and upload it. A book whose illustrator is still protected (or not named) comes in as text only. One book (*The Aesop for Children*) becomes free on 1 January 2027 and can be added from then.
+- **Captain Sharko's Motley Flock** by James Dyson comes with Dyson Nestbox, with its own pictures.
+- **Your own books**: **＋ Make a book**, then add pages – words, a picture (your own drawing or photo, or one you may use), or both. A blank line starts a new paragraph; a line starting with `# ` is a heading. Move pages up and down, add a page after another, or delete one. Only the person who made a book, or an admin, can change it.
+
+### The word check
+
+Every page that comes in or is changed is checked for words to look at: hurtful or outdated words for people, rude words, and groups of people that old tales often show unkindly. The page is marked 🚩 with the words highlighted. Read it, then change the words, delete the page, or press **👍 Keep as it is** – a word can be harmless in its sentence (“a savage storm”). Nothing is changed or hidden automatically, and a hurtful passage can use none of these words, so look through a book before pupils read it. **✅ Let pupils read it** asks you to confirm if marked pages are left.
+
+### Giving books to a class, and seeing how far pupils have read
+
+- **🎒 Give to a class** on a book, or **＋ Give a book** in the class's **📚 Books** tab. Take a book off with **✕ Take off** – pupils' places are kept.
+- The **📚 Books** tab shows, for each pupil and book, the page they are on (📖 4/12, with a bar for the furthest page) or ✅ when finished. The **📒 Mark book** has a **📚 Books** view, the scores view counts books finished, the spreadsheet download has *Books finished* and *Reading now*, and each pupil's report notes list their books.
+- **👀 Read it as a pupil** shows a book exactly as pupils see it, without saving a place.
+
+### What pupils see
+
+**📚 My books** on their home screen, with a badge for books not yet finished. The reader shows one page at a time with its picture (side by side on a wide screen), **A− / A+** to make the text smaller or bigger (kept on that computer, tablet or phone, in the browser and in the app), **🔊 Listen** to hear the page, and ◀ ▶ (or swiping, or the arrow keys) to turn pages. The last page says well done and shows who made the book.
+
 ## Live class practice
 
 **📺 Live class practice** (top of the class page) turns the classroom board into a whole-class quiz:

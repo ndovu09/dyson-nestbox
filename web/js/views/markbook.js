@@ -6,6 +6,7 @@ import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox,
 import { rankInfo } from './times.js';
 import { appName } from './practice.js';
 import { readingChart } from './reading.js';
+import { progressTable, reportBooks } from './books.js';
 
 // Small pictures (or a line of text) of the work behind a mark – starred work first (1.0.0).
 const evidenceThumbs = (work = []) => (work.length ? h('div', { class: 'evidence' }, work.map((w) => (w.thumb
@@ -160,19 +161,22 @@ export async function markbookTab(body, classId) {
   const d = await get(`/api/markbook/${classId}`);
   const withStd = d.tasks.filter((x) => x.standards.length);
   const cols = practiceCols(d);
-  let view = query().view === 'scores' ? 'scores' : 'standards';
+  let view = ['scores', 'books'].includes(query().view) ? query().view : 'standards';
+  // 1.19.0: books given to the class, and how far each pupil has read
+  const bookList = [...new Map(d.pupils.flatMap((p) => p.books?.books || []).map((b) => [b.id, b])).values()];
   const area = h('div', { class: 'stack' });
   const viewBtn = (v, label) => h('button', { class: 'chip' + (view === v ? ' on' : ''), type: 'button', 'aria-pressed': String(view === v), onclick: () => { view = v; draw(); } }, label);
   const nav = h('div', { class: 'row wrap' });
   const csv = h('div', { class: 'row wrap' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => downloadCsv(d, withStd, cols) }, '⬇️ ', t('Download as spreadsheet (CSV)')),
     h('a', { class: 'btn ghost', href: `#/export?class=${classId}` }, '📤 ', t('Export for iSAMS…')));
   const draw = () => {
-    nav.replaceChildren(viewBtn('standards', '📏 ' + t('Curriculum standards')), viewBtn('scores', '📊 ' + t('Practice and scores')));
+    nav.replaceChildren(viewBtn('standards', '📏 ' + t('Curriculum standards')), viewBtn('scores', '📊 ' + t('Practice and scores')), bookList.length ? viewBtn('books', '📚 ' + t('Books')) : '');
     if (view === 'standards') area.replaceChildren(standardsTable(d, withStd, classId));
+    else if (view === 'books' && bookList.length) area.replaceChildren(progressTable({ books: bookList, pupils: d.pupils.map((p) => ({ ...p, progress: Object.fromEntries((p.books?.books || []).filter((b) => b.page).map((b) => [b.id, b])) })) }, classId, { removable: false }));
     else area.replaceChildren(scoresTable(d, cols, classId));
   };
   body.append(h('div', { class: 'row between wrap' }, nav, csv),
-    h('p', { class: 'small muted' }, t('Tap a pupil’s name for their report notes. Marks come from the tasks; scores come from quizzes, spelling, times tables and the practice apps.')), area);
+    h('p', { class: 'small muted' }, t('Tap a pupil’s name for their report notes. Marks come from the tasks; scores come from quizzes, spelling, times tables and the practice apps; books show how far each pupil has read.')), area);
   draw();
 }
 
@@ -200,12 +204,13 @@ function scoresTable(d, cols, classId) {
   const std = (k) => (d.vocabStandards?.[k] ? h('div', { class: 'small muted', title: stdLabel(d.vocabStandards[k]) }, '📏 ', d.vocabStandards[k].code) : null);
   return h('div', { class: 'table-wrap' }, h('table', { class: 'table markbook' },
     h('thead', null, h('tr', null, h('th', null, t('Pupil')), h('th', null, t('Quizzes (average best)')), h('th', null, t('Spelling tests (average best)')),
-      h('th', null, t('Times tables')), h('th', null, t('Tables known well')), cols.map((c) => h('th', null, c.label)),
+      h('th', null, t('Times tables')), h('th', null, t('Tables known well')), h('th', null, '📚 ', t('Books finished')), cols.map((c) => h('th', null, c.label)),
       vc.map(([k, i, label]) => h('th', null, '🗣️ ', i, ' ', label, std(k))), vc.length ? h('th', null, '🗣️ ', t('Words known')) : null)),
     h('tbody', null, d.pupils.map((p) => h('tr', null,
       h('th', { scope: 'row' }, h('a', { href: `#/report/${p.id}?class=${classId}` }, p.avatar, ' ', p.name)),
       h('td', null, pct(p.quizzes)), h('td', null, pct(p.spelling)), h('td', null, timesText(p.times)),
       h('td', null, p.times?.secure?.length ? p.times.secure.map((n) => '×' + n).join(' ') : '–'),
+      h('td', null, p.books ? `${p.books.finished}${p.books.reading ? ` (+${p.books.reading} 📖)` : ''}` : '–'),
       cols.map((c) => { const v = p.practice[c.app.id]?.summary?.[c.key]; return h('td', null, v === undefined ? '–' : String(v)); }),
       vc.map(([k]) => h('td', null, vpct(p, k))), vc.length ? h('td', null, String(p.vocab?.known ?? '–')) : null))),
     vc.length ? h('caption', { class: 'small muted caption-bottom' }, h('a', { href: `#/class/${classId}/vocab` }, '🗣️ ', t('Vocabulary'), ': ', t('word map, spoken answers and checks'))) : null));
@@ -214,11 +219,12 @@ function scoresTable(d, cols, classId) {
 function csvCell(v) { const s = String(v ?? ''); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
 function downloadCsv(d, tasks, cols) {
   const head = [t('Pupil'), ...tasks.flatMap((x) => x.standards.map((k) => `${x.title} – ${d.standards[k]?.code || k}`)),
-    t('Quizzes (average best)'), t('Spelling tests (average best)'), t('Times tables'), t('Best speed'), t('Tables known well'), ...cols.map((c) => c.label),
+    t('Quizzes (average best)'), t('Spelling tests (average best)'), t('Times tables'), t('Best speed'), t('Tables known well'), t('Books finished'), t('Reading now'), ...cols.map((c) => c.label),
     ...vocabCols(d).map(([k, , label]) => `${t('Vocabulary')} – ${label}${d.vocabStandards?.[k] ? ` (${d.vocabStandards[k].code})` : ''} %`)];
   const rows = d.pupils.map((p) => [p.name,
     ...tasks.flatMap((x) => x.standards.map((k) => level(p.marks[x.id]?.[k])?.label || '')),
     p.quizzes.average ?? '', p.spelling.average ?? '', p.times ? rankInfo(p.times.rank)[3] : '', p.times?.bestRate ?? '', (p.times?.secure || []).join(' '),
+    p.books?.finished ?? '', (p.books?.books || []).filter((b) => b.page && !b.finished).map((b) => `${b.title} (${b.page}/${b.pages})`).join('; '),
     ...cols.map((c) => p.practice[c.app.id]?.summary?.[c.key] ?? ''),
     ...vocabCols(d).map(([k]) => p.vocab?.skills[k]?.pct ?? '')]);
   const text = '﻿' + [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
@@ -259,6 +265,7 @@ export async function reportPage(main, { pupilId }) {
     h('div', { class: 'proud-grid' }, d.proud.map((w) => h('figure', { class: 'proud-item' }, w.thumb ? h('img', { src: w.thumb, alt: '', loading: 'lazy' }) : h('p', null, w.text || '🎤'),
       h('figcaption', { class: 'small muted' }, w.task || '', w.task ? ' · ' : '', fmtDate(w.at)))))) : null,
   d.reading?.length ? h('div', { class: 'card stack' }, h('h2', null, '📖 ', t('Reading aloud')), readingChart(d.reading)) : null,
+  reportBooks(d.books),
   vocabCard(d.vocab),
   h('div', { class: 'card stack' }, h('h2', null, '📊 ', t('Practice and scores')),
     h('dl', { class: 'report-dl' },

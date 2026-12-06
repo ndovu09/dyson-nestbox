@@ -517,6 +517,61 @@ CREATE TABLE IF NOT EXISTS meeting_waitlist (
   told_at TEXT,
   UNIQUE (staff_id, pupil_id)
 );
+-- 1.19.0: reading books. A school's books: imported from the starter list (public-domain books from
+-- Project Gutenberg), bundled with Dyson Nestbox, or made by staff page by page. Teachers give books to
+-- classes; each pupil's place in a book is kept so they can stop and carry on later.
+CREATE TABLE IF NOT EXISTS books (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL DEFAULT '',
+  illustrator TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT 'en',
+  age TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT 'own',
+  source_ref TEXT,
+  credits TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft',
+  import_error TEXT,
+  cover_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  cover_url TEXT,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  published_at TEXT
+);
+CREATE INDEX IF NOT EXISTS books_school ON books(school_id, status);
+CREATE TABLE IF NOT EXISTS book_pages (
+  id INTEGER PRIMARY KEY,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  text TEXT NOT NULL DEFAULT '',
+  image_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  image_url TEXT,
+  image_alt TEXT NOT NULL DEFAULT '',
+  flags TEXT NOT NULL DEFAULT '[]'
+);
+CREATE INDEX IF NOT EXISTS book_pages_book ON book_pages(book_id, position);
+CREATE TABLE IF NOT EXISTS book_classes (
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  assigned_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  assigned_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (book_id, class_id)
+);
+CREATE INDEX IF NOT EXISTS book_classes_class ON book_classes(class_id);
+CREATE TABLE IF NOT EXISTS book_progress (
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  page INTEGER NOT NULL DEFAULT 0,
+  furthest INTEGER NOT NULL DEFAULT 0,
+  pages INTEGER NOT NULL DEFAULT 0,
+  started_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  finished_at TEXT,
+  PRIMARY KEY (pupil_id, book_id)
+);
+CREATE INDEX IF NOT EXISTS book_progress_book ON book_progress(book_id);
 -- 1.18.1: the admin's selection for the yearbook (kept until the file is deleted)
 CREATE TABLE IF NOT EXISTS yearbook_picks (
   file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,

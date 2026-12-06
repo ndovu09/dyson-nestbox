@@ -200,6 +200,7 @@ export function register(r, app) {
         spelling: { count: spelling.length, average: avg(spelling.map((s) => Math.round((s.best.score / Math.max(1, s.best.max)) * 100))) },
         times: timesSummary(ctx.db, p.id), practice: practiceOf(ctx.db, p.id),
         vocab: app.vocabFor ? app.vocabFor(ctx.db, p.id, [c.id]) : null, // 1.11.0
+        books: app.booksFor ? app.booksFor(ctx.db, p.id, [c.id]) : null, // 1.19.0: reading books
       };
     });
     return { class: { id: c.id, name: c.name }, tasks, standards: Object.fromEntries([...keys].map((k) => [k, standardInfo(ctx.db, c.school_id, k)])), pupils, apps: appsOut(), bands: BANDS, strands: STRANDS,
@@ -239,7 +240,7 @@ export function register(r, app) {
       tasks: tasks.map((x) => ({ id: x.id, title: x.title, dueDate: x.due_date, work: x.work })),
       quizzes: quizSummary(ctx.db, p.id, classIds), spelling: spellingSummary(ctx.db, p.id, classIds), times: timesSummary(ctx.db, p.id),
       practice: appsOut().filter((a) => practice[a.id]).map((a) => ({ ...a, ...practice[a.id] })), bands: BANDS, strands: STRANDS,
-      proud, reading: readingSeries(ctx.db, p.id),
+      proud, reading: readingSeries(ctx.db, p.id), books: app.booksFor ? app.booksFor(ctx.db, p.id, classIds) : null,
       vocab: app.vocabFor ? { ...app.vocabFor(ctx.db, p.id, classIds), standards: classes[0] ? vocabStandardsOf(ctx.db, ctx.db.get('SELECT * FROM classes WHERE id = ?', classes[0].id)) : {} } : null,
     };
   });

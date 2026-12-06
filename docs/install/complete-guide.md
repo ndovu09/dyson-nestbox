@@ -226,6 +226,8 @@ ufw enable                                         # answer "y"
 
 Open `https://nestbox.myschool.lu` – you should see the sign-in page with a valid certificate. Port 8080 stays closed to the outside.
 
+The server also makes a few outgoing HTTPS connections, which ufw allows by default: update checks on Codeberg, and (1.19.0) the reading books staff add from the starter list, from `www.gutenberg.org`. If your network blocks outgoing traffic, allow `www.gutenberg.org:443` – or staff upload a book's file themselves.
+
 ---
 
 ## 8. Email

@@ -1,0 +1,500 @@
+// Reading books (1.19.0): the pupil's bookshelf and reader, the school's book library (the starter list of
+// public-domain books, books that come with Dyson Nestbox, and books staff make), the book editor with the
+// word check, giving books to classes, and how far each pupil has read.
+// SPDX-License-Identifier: EUPL-1.2
+import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, query, state, errorText, featureOn } from '../core.js';
+import { howLink } from './common.js';
+import { speakButton, stopSpeaking } from '../speak.js';
+
+const BOOK_LANGS = () => ({ en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtzebuergesch', pt: 'Português', it: 'Italiano' });
+const AGE_LABEL = () => ({ '5-6': t('Ages 5–6'), '7-8': t('Ages 7–8'), '9-10': t('Ages 9–10'), '': t('Any age') });
+const STATUS = () => ({ draft: ['✏️', t('Draft')], importing: ['⏳', t('Bringing it in…')], review: ['🔎', t('To check')], published: ['✅', t('Pupils can read it')], failed: ['⚠️', t('Could not bring it in')] });
+/** A button handler that shows it is busy and reports errors (like busy(), for buttons made inline). */
+const act = (fn) => (e) => busy(e.currentTarget, fn)(e);
+/** A thin progress bar; its width is set from script (the page's security rules forbid style attributes). */
+function fill(pct) { const s = h('span'); s.style.width = `${Math.max(0, Math.min(100, Math.round(pct)))}%`; return s; }
+const ROLE = () => ({ author: t('Text'), illustrator: t('Pictures'), translator: t('Translation') });
+
+// ---- Text size: the same on the computer and in the app; kept on this device ---------------------------
+const SIZES = [1, 1.2, 1.45, 1.75, 2.1, 2.5, 3];
+const AGE_SIZE = { '5-6': 4, '7-8': 3, '9-10': 2 };
+const savedSize = () => { try { const v = Number(localStorage.getItem('nb_reader_size')); return Number.isInteger(v) && v >= 0 && v < SIZES.length ? v : null; } catch { return null; } };
+const saveSize = (v) => { try { localStorage.setItem('nb_reader_size', String(v)); } catch {} };
+
+// Progress that could not be sent (no connection) is kept here and sent next time.
+const pendingKey = 'nb_book_progress';
+const pending = () => { try { return JSON.parse(localStorage.getItem(pendingKey) || '{}') || {}; } catch { return {}; } };
+const setPending = (o) => { try { localStorage.setItem(pendingKey, JSON.stringify(o)); } catch {} };
+async function flushPending() {
+  const all = pending();
+  for (const [id, page] of Object.entries(all)) {
+    try { await api('PUT', `/api/bookshelf/${id}/progress`, { page }); delete all[id]; } catch (e) { if (e.status === 404) delete all[id]; }
+  }
+  setPending(all);
+}
+
+/** A page's text as paragraphs; "# " starts a heading; single line breaks are kept (poems, songs). */
+function pageText(text, { mark = [] } = {}) {
+  const re = mark.length ? new RegExp(`(?<!\\p{L})(${mark.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!\\p{L})`, 'giu') : null;
+  const withMarks = (s) => {
+    if (!re) return s;
+    const out = []; let last = 0;
+    for (const m of s.matchAll(re)) { out.push(s.slice(last, m.index), h('mark', { class: 'word-flag' }, m[0])); last = m.index + m[0].length; }
+    out.push(s.slice(last));
+    return out;
+  };
+  return String(text || '').split(/\n{2,}/).filter((p) => p.trim()).map((p) => (p.startsWith('# ') ? h('h2', { class: 'reader-heading' }, withMarks(p.slice(2))) : h('p', null, withMarks(p))));
+}
+
+// ---- Pupils: my books ----------------------------------------------------------------------------
+export async function pupilShelf(main) {
+  flushPending();
+  const { books } = await get('/api/bookshelf');
+  main.append(h('h1', null, '📚 ', t('My books')));
+  if (!books.length) return main.append(h('div', { class: 'empty big-text' }, t('No books yet. Your teacher will give you some.')));
+  main.append(h('div', { class: 'shelf' }, books.map((b) => h('a', { class: 'shelf-book', href: `#/books/${b.id}` },
+    h('div', { class: 'shelf-cover' }, b.cover ? h('img', { src: b.cover, alt: '', loading: 'lazy' }) : h('span', { class: 'shelf-cover-text' }, b.title)),
+    h('strong', { class: 'shelf-title' }, b.title),
+    h('span', { class: 'small muted' }, b.finished ? '✅ ' + t('Finished') : b.page ? '📖 ' + t('Page {n} of {m}', { n: b.page, m: b.pages }) : '✨ ' + t('New')),
+    h('span', { class: 'shelf-bar', 'aria-hidden': 'true' }, fill(b.finished ? 100 : ((b.page || 0) / Math.max(1, b.pages)) * 100))))));
+}
+
+export async function pupilReader(main, { id }) {
+  await flushPending();
+  const d = await get(`/api/bookshelf/${id}`);
+  reader(main, d, { back: '#/books', save: true });
+}
+
+/** Staff read a book the way pupils will see it; nothing is saved. */
+export async function staffReader(main, { id }) {
+  const d = await get(`/api/books/${id}`);
+  reader(main, { book: d.book, pages: d.pages.map((p) => ({ text: p.text, image: p.image, imageAlt: p.imageAlt })), page: Number(query().page) || 0 }, { back: `#/book-edit/${id}`, save: false });
+}
+
+function reader(main, d, { back, save }) {
+  const { book, pages } = d;
+  let page = Math.max(0, Math.min(pages.length - 1, d.page || 0));
+  let size = savedSize() ?? AGE_SIZE[book.age] ?? 3;
+  let timer = null;
+  const root = h('div', { class: 'reader', lang: book.lang });
+  const body = h('div', { class: 'reader-page', 'aria-live': 'polite' });
+  const counter = h('span', { class: 'reader-count' });
+  const bar = h('span', { class: 'reader-bar', 'aria-hidden': 'true' }, h('span'));
+  const prev = h('button', { class: 'btn big reader-nav', type: 'button', 'aria-label': t('Previous page') }, '◀');
+  const next = h('button', { class: 'btn primary big reader-nav', type: 'button', 'aria-label': t('Next page') }, '▶');
+  const smaller = h('button', { class: 'btn ghost reader-size', type: 'button', 'aria-label': t('Smaller text') }, h('span', { class: 'small-a' }, 'A'), '−');
+  const bigger = h('button', { class: 'btn ghost reader-size', type: 'button', 'aria-label': t('Bigger text') }, h('span', { class: 'big-a' }, 'A'), '+');
+  const speakHolder = h('span', { class: 'reader-speak' });
+  const applySize = () => {
+    root.style.setProperty('--reader-size', SIZES[size] + 'rem');
+    smaller.disabled = size === 0; bigger.disabled = size === SIZES.length - 1;
+  };
+  const sendProgress = () => {
+    if (!save) return;
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try { await api('PUT', `/api/bookshelf/${book.id}/progress`, { page }); const all = pending(); delete all[book.id]; setPending(all); }
+      catch { const all = pending(); all[book.id] = page; setPending(all); }
+    }, 500);
+  };
+  const draw = () => {
+    stopSpeaking();
+    const p = pages[page] || { text: '' };
+    const last = page === pages.length - 1;
+    body.replaceChildren(
+      p.image ? h('figure', { class: 'reader-figure' }, h('img', { src: p.image, alt: p.imageAlt || '', class: 'reader-img' })) : null,
+      h('div', { class: 'reader-text' }, pageText(p.text)),
+      last ? h('div', { class: 'reader-end' }, h('p', { class: 'big-text' }, '🎉 ', t('The end! Well done.')),
+        book.credits ? h('p', { class: 'small muted' }, book.credits) : null,
+        h('a', { class: 'btn primary', href: back }, save ? t('Back to my books') : t('Back'))) : null);
+    counter.textContent = t('Page {n} of {m}', { n: page + 1, m: pages.length });
+    bar.firstChild.style.width = `${Math.round(((page + 1) / pages.length) * 100)}%`;
+    prev.disabled = page === 0; next.disabled = last;
+    speakHolder.replaceChildren(p.text ? speakButton(p.text.replace(/^# /gm, ''), book.lang) : '');
+    // Back to the top of the page, below the app's own header
+    const top = root.getBoundingClientRect().top + window.scrollY - 90;
+    if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top) });
+    body.classList.toggle('has-image', !!p.image);
+    sendProgress();
+  };
+  const turn = (n) => { const to = Math.max(0, Math.min(pages.length - 1, page + n)); if (to !== page) { page = to; draw(); } };
+  prev.addEventListener('click', () => turn(-1));
+  next.addEventListener('click', () => turn(1));
+  smaller.addEventListener('click', () => { size = Math.max(0, size - 1); saveSize(size); applySize(); });
+  bigger.addEventListener('click', () => { size = Math.min(SIZES.length - 1, size + 1); saveSize(size); applySize(); });
+  // Swipe on phones and tablets, arrow keys on a computer
+  let x0 = null, y0 = null;
+  body.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  body.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  const onKey = (e) => {
+    if (!document.body.contains(root)) { document.removeEventListener('keydown', onKey); return; }
+    if (e.target.closest?.('input, textarea, select')) return;
+    if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); turn(1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); turn(-1); }
+  };
+  document.addEventListener('keydown', onKey);
+  const leave = () => { if (save && timer) { clearTimeout(timer); api('PUT', `/api/bookshelf/${book.id}/progress`, { page }).catch(() => { const all = pending(); all[book.id] = page; setPending(all); }); } };
+  window.addEventListener('hashchange', leave, { once: true });
+  root.append(
+    h('div', { class: 'reader-top' }, h('a', { class: 'btn ghost', href: back }, '← ', save ? t('My books') : t('Back')),
+      h('div', { class: 'reader-title' }, h('strong', null, book.title), book.author ? h('span', { class: 'small muted' }, book.author) : null),
+      h('div', { class: 'row reader-tools', role: 'group', 'aria-label': t('Text size') }, smaller, bigger, speakHolder)),
+    !save ? h('p', { class: 'notice small' }, '👀 ', t('This is how pupils see the book. Nothing is saved.')) : null,
+    body,
+    h('div', { class: 'reader-foot' }, prev, h('div', { class: 'reader-where' }, counter, bar), next));
+  main.append(root);
+  applySize();
+  if (!pages.length) body.append(h('div', { class: 'empty' }, t('This book has no pages yet.')));
+  else draw();
+}
+
+// ---- Staff: the book library -----------------------------------------------------------------------
+const peopleLine = (people) => people.map((p) => `${ROLE()[p.role] || p.role}: ${p.name} (†${p.died})`).join(' · ');
+const NOTE = () => ({
+  pictures_protected: t('Text only: the pictures in this edition are still protected.'),
+  pictures_unknown: t('Text only: the illustrator is not named, so the pictures are left out.'),
+  dropped_dated: t('Some parts with outdated ideas about people are left out.'),
+  dropped_frightening: t('Some frightening or unsuitable stories are left out.'),
+  long: t('A long book – good for reading over several weeks.'),
+  songs: t('Songs with music.'),
+});
+
+export async function libraryPage(main) {
+  const tab = query().tab === 'starter' ? 'starter' : 'ours';
+  const classId = query().class || '';
+  const [{ books }, cat] = await Promise.all([get('/api/books'), tab === 'starter' ? get('/api/books/catalogue') : Promise.resolve(null)]);
+  main.append(h('div', { class: 'row between wrap' }, h('h1', null, '📚 ', t('Books')),
+    h('div', { class: 'row wrap' }, howLink('guides/teacher.md#reading-books-books'), h('button', { class: 'btn primary', type: 'button', onclick: newBookDialog }, '＋ ', t('Make a book')))),
+  h('div', { class: 'tabs', role: 'tablist' },
+    h('a', { class: 'tab' + (tab === 'ours' ? ' on' : ''), role: 'tab', 'aria-selected': String(tab === 'ours'), href: `#/books-library?class=${classId}` }, t('Our books'), ' ', h('span', { class: 'badge' }, String(books.length))),
+    h('a', { class: 'tab' + (tab === 'starter' ? ' on' : ''), role: 'tab', 'aria-selected': String(tab === 'starter'), href: `#/books-library?tab=starter&class=${classId}` }, t('Starter list'))));
+  if (tab === 'ours') ourBooks(main, books, classId);
+  else starterList(main, cat, classId);
+  // While a book is being brought in, look again every few seconds.
+  if (books.some((b) => b.status === 'importing')) {
+    const here = location.hash;
+    setTimeout(() => { if (location.hash === here) go(`/books-library?${new URLSearchParams({ tab, class: classId, t: Date.now() })}`); }, 4000);
+  }
+}
+
+function filters(onChange, { withStatus } = {}) {
+  const lang = h('select', { 'aria-label': t('Language') }, h('option', { value: '' }, t('All languages')), Object.entries({ en: 'English', fr: 'Français', de: 'Deutsch' }).map(([k, v]) => h('option', { value: k }, v)));
+  const age = h('select', { 'aria-label': t('Age') }, h('option', { value: '' }, t('All ages')), ['5-6', '7-8', '9-10'].map((k) => h('option', { value: k }, AGE_LABEL()[k])));
+  const status = withStatus ? h('select', { 'aria-label': t('Status') }, h('option', { value: '' }, t('All')), Object.entries(STATUS()).map(([k, [i, v]]) => h('option', { value: k }, `${i} ${v}`))) : null;
+  const q = h('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search') });
+  const get = () => ({ lang: lang.value, age: age.value, status: status?.value || '', q: q.value.trim().toLowerCase() });
+  for (const el of [lang, age, status, q].filter(Boolean)) el.addEventListener('input', () => onChange(get()));
+  return { el: h('div', { class: 'row wrap filters' }, q, lang, age, status), get };
+}
+
+function ourBooks(main, books, classId) {
+  const list = h('div', { class: 'book-grid' });
+  const f = filters((v) => draw(v), { withStatus: true });
+  const draw = (v) => list.replaceChildren(...books.filter((b) => (!v.lang || b.lang === v.lang) && (!v.age || b.age === v.age) && (!v.status || b.status === v.status)
+    && (!v.q || `${b.title} ${b.author}`.toLowerCase().includes(v.q))).map((b) => bookCard(b, classId)));
+  main.append(f.el, list);
+  if (!books.length) main.append(h('div', { class: 'empty' }, t('No books yet. Make one, or bring some in from the starter list.')));
+  draw(f.get());
+}
+
+function bookCard(b, classId) {
+  const [icon, label] = STATUS()[b.status] || ['', b.status];
+  return h('div', { class: 'card book-card' },
+    h('a', { class: 'book-thumb', href: `#/book-edit/${b.id}`, 'aria-label': b.title }, b.cover ? h('img', { src: b.cover, alt: '', loading: 'lazy' }) : h('span', null, '📖')),
+    h('div', { class: 'stack small-gap grow' },
+      h('a', { href: `#/book-edit/${b.id}` }, h('strong', null, b.title)),
+      b.author ? h('span', { class: 'small muted' }, b.author) : null,
+      h('span', { class: 'small' }, BOOK_LANGS()[b.lang] || b.lang, b.age ? ' · ' + AGE_LABEL()[b.age] : '', ' · ', t('{n} pages', { n: b.pages })),
+      h('span', { class: 'small status-line' }, icon, ' ', label, b.status === 'review' && b.flagged ? ' · ' + t('{n} pages to check', { n: b.flagged }) : '', b.status === 'failed' ? ' · ' + errorText({ code: b.importError }) : '',
+        b.classIds.length ? ' · ' + t('Given to {n} classes', { n: b.classIds.length }) : ''),
+      h('div', { class: 'row wrap' },
+        b.status === 'published' ? h('button', { class: 'btn small', type: 'button', onclick: () => giveDialog(b, classId) }, '🎒 ', t('Give to a class')) : null,
+        b.pages ? h('a', { class: 'btn ghost small', href: `#/book-read/${b.id}` }, '👀 ', t('Preview')) : null)));
+}
+
+function starterList(main, cat, classId) {
+  main.append(h('p', { class: 'small muted' }, t('Children’s books that are free to use in France and Luxembourg: everyone who wrote, drew or translated them died more than 70 years ago. Each book was chosen for children and checked for outdated ideas and rude words. Your server downloads a book from Project Gutenberg when you add it; you read the pages the word check points out before pupils see it.')));
+  if (cat.demo) main.append(h('p', { class: 'notice' }, t('Books cannot be brought in in the demo.')));
+  const list = h('div', { class: 'stack' });
+  const f = filters((v) => draw(v));
+  const draw = (v) => {
+    const shown = cat.books.filter((e) => (!v.lang || e.lang === v.lang) && (!v.age || e.age === v.age) && (!v.q || `${e.title} ${e.people.map((p) => p.name).join(' ')}`.toLowerCase().includes(v.q)));
+    const groups = new Map();
+    for (const e of shown) { const k = `${e.lang}|${e.age}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+    list.replaceChildren(...[...groups].map(([k, items]) => {
+      const [lang, age] = k.split('|');
+      return h('section', { class: 'stack small-gap' }, h('h2', null, BOOK_LANGS()[lang], ' · ', AGE_LABEL()[age], ' ', h('span', { class: 'small muted' }, `(${items.length})`)),
+        h('div', { class: 'stack small-gap' }, items.map((e) => starterRow(e, cat.demo, classId))));
+    }));
+  };
+  main.append(f.el, list);
+  draw(f.get());
+}
+
+function starterRow(e, demo, classId) {
+  const add = h('button', { class: 'btn small primary', type: 'button', disabled: demo || !e.free || null }, '＋ ', t('Add to our books'));
+  add.addEventListener('click', busy(add, async () => {
+    try {
+      const r = await post('/api/books/import', { ebook: e.ebook });
+      toast(t('Bringing in “{title}”… it will be ready to check in a minute.', { title: e.title }));
+      go(`/book-edit/${r.book.id}?class=${classId}`);
+    } catch (err) {
+      if (err.code === 'import_failed_network') return zipDialog(e);
+      throw err;
+    }
+  }));
+  return h('div', { class: 'card row between wrap starter-row' },
+    h('div', { class: 'stack small-gap grow' },
+      h('strong', null, e.title),
+      h('span', { class: 'small muted' }, peopleLine(e.people)),
+      h('span', { class: 'small' }, e.pictures ? '🖼 ' + t('With pictures') : '📝 ' + t('Text only'), ...e.notes.map((n) => ' · ' + (NOTE()[n] || n)),
+        e.drop.length ? h('span', { class: 'muted' }, ' · ', t('Left out: {list}', { list: e.drop.join(', ') })) : null)),
+    h('div', { class: 'row wrap' },
+      e.bookId ? h('a', { class: 'btn small', href: `#/book-edit/${e.bookId}` }, e.bookStatus === 'failed' ? '⚠️ ' : '✅ ', t('In our books'))
+        : !e.free ? h('span', { class: 'badge' }, t('Free to use from {date}', { date: fmtDate(e.freeFrom) }))
+          : [add, h('button', { class: 'linklike small', type: 'button', disabled: demo || null, onclick: () => zipDialog(e) }, t('Upload the file instead'))]));
+}
+
+// For servers without internet access: the teacher downloads Project Gutenberg's ZIP and uploads it.
+function zipDialog(e) {
+  const input = h('input', { type: 'file', accept: '.zip,application/zip' });
+  const send = h('button', { class: 'btn primary', type: 'button' }, t('Upload'));
+  const url = `https://www.gutenberg.org/ebooks/${e.ebook}`;
+  const close = modal(t('Upload “{title}”', { title: e.title }), [
+    h('ol', { class: 'stack small-gap' },
+      h('li', null, t('Open the book’s page on Project Gutenberg:'), ' ', h('a', { href: url, target: '_blank', rel: 'noopener' }, url)),
+      h('li', null, t('Choose “Download HTML (zip)” and save the file.')),
+      h('li', null, t('Choose the file here and upload it.'))),
+    input, send]);
+  send.addEventListener('click', busy(send, async () => {
+    const file = input.files[0];
+    if (!file) return;
+    const res = await fetch(`/api/books/import-file?ebook=${e.ebook}`, { method: 'POST', headers: { 'X-Nestbox': '1', 'Content-Type': 'application/zip' }, body: file, credentials: 'same-origin' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { toast(errorText({ code: data.error, status: res.status }), 'error'); return; }
+    close();
+    go(`/book-edit/${data.book.id}`);
+  }));
+}
+
+function newBookDialog() {
+  const title = h('input', { maxlength: 200, required: true });
+  const author = h('input', { maxlength: 200, value: '' });
+  const lang = h('select', null, Object.entries(BOOK_LANGS()).map(([k, v]) => h('option', { value: k, selected: k === (['fr', 'de', 'lb'].includes(state.lang) ? state.lang : 'en') || null }, v)));
+  const age = h('select', null, Object.entries(AGE_LABEL()).map(([k, v]) => h('option', { value: k }, v)));
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Make the book'));
+  const close = modal(t('Make a book'), [field(t('Title'), title), field(t('Written by'), author, t('For example the class, or a pupil’s first name.')), field(t('Language'), lang), field(t('Age'), age), save]);
+  save.addEventListener('click', busy(save, async () => {
+    const r = await post('/api/books', { title: title.value, author: author.value, lang: lang.value, age: age.value });
+    close(); go(`/book-edit/${r.book.id}`);
+  }));
+}
+
+async function giveDialog(b, classId) {
+  const classes = (state.me.classes || []).filter((c) => !c.archived);
+  const boxes = classes.map((c) => h('label', { class: 'row' }, h('input', { type: 'checkbox', value: c.id, checked: b.classIds.includes(c.id) || String(c.id) === String(classId) || null }), ' ', c.name));
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+  const close = modal(t('Give “{title}” to', { title: b.title }), [classes.length ? h('div', { class: 'stack small-gap' }, boxes) : h('p', { class: 'muted' }, t('You have no classes.')), save]);
+  save.addEventListener('click', busy(save, async () => {
+    const on = boxes.map((l) => l.querySelector('input')).filter((i) => i.checked).map((i) => Number(i.value));
+    const off = classes.map((c) => c.id).filter((id) => !on.includes(id) && b.classIds.includes(id));
+    if (on.length) await api('PUT', `/api/books/${b.id}/classes`, { classIds: on, on: true });
+    if (off.length) await api('PUT', `/api/books/${b.id}/classes`, { classIds: off, on: false });
+    close(); toast(t('Saved.'));
+    go(`${location.hash.slice(1).split('&t=')[0]}${location.hash.includes('?') ? '&' : '?'}t=${Date.now()}`);
+  }));
+}
+
+// ---- Staff: one book – details, pages, word check, publishing ------------------------------------------
+export async function bookEdit(main, { id }) {
+  const d = await get(`/api/books/${id}`);
+  const b = d.book;
+  const onlyFlagged = query().check === '1';
+  const reload = (extra = '') => go(`/book-edit/${id}?t=${Date.now()}${extra}`);
+  const [icon, label] = STATUS()[b.status] || ['', b.status];
+  main.append(h('a', { class: 'btn ghost', href: '#/books-library' }, '← ', t('Books')),
+    h('div', { class: 'row between wrap' }, h('h1', null, b.title), h('span', { class: 'badge big' }, icon, ' ', label)));
+  if (b.status === 'importing') {
+    main.append(h('div', { class: 'card stack center' }, h('p', { class: 'big-text' }, '⏳ ', t('Bringing the book in… This takes a minute for a picture book.')), h('div', { class: 'spinner' })));
+    const here = location.hash;
+    setTimeout(() => { if (location.hash === here) reload(); }, 3000);
+    return;
+  }
+  if (b.status === 'failed') {
+    main.append(h('div', { class: 'card stack' }, h('p', { class: 'notice' }, '⚠️ ', errorText({ code: b.importError })),
+      b.ebook ? h('div', { class: 'row wrap' },
+        h('button', { class: 'btn primary', type: 'button', onclick: act(async () => { const r = await post('/api/books/import', { ebook: b.ebook }); go(`/book-edit/${r.book.id}`); }) }, '🔁 ', t('Try again')),
+        h('button', { class: 'btn', type: 'button', onclick: () => zipDialog({ ebook: b.ebook, title: b.title }) }, t('Upload the file instead'))) : null,
+      b.canEdit ? deleteButton(b) : null));
+    return;
+  }
+  // Actions
+  const publish = h('button', { class: 'btn primary', type: 'button' }, '✅ ', t('Let pupils read it'));
+  publish.addEventListener('click', busy(publish, async () => {
+    try { await post(`/api/books/${id}/publish`, {}); toast(t('Pupils can read it now. Give it to a class.')); reload(); }
+    catch (e) {
+      if (e.code !== 'book_flagged') throw e;
+      if (await confirmBox(t('The word check found words to look at on {n} pages. Have you read them, and are they all right for pupils?', { n: e.data?.flagged ?? b.flagged }), { ok: t('Yes, I have read them') })) {
+        await post(`/api/books/${id}/publish`, { checked: true }); reload();
+      } else reload('&check=1');
+    }
+  }));
+  const hide = h('button', { class: 'btn ghost', type: 'button', onclick: act(async () => { await post(`/api/books/${id}/publish`, { publish: false }); reload(); }) }, '🙈 ', t('Hide from pupils'));
+  main.append(h('div', { class: 'row wrap' },
+    b.canEdit && b.status !== 'published' ? publish : null,
+    b.canEdit && b.status === 'published' ? hide : null,
+    b.status === 'published' ? h('button', { class: 'btn', type: 'button', onclick: () => giveDialog(b, query().class) }, '🎒 ', t('Give to a class')) : null,
+    d.pages.length ? h('a', { class: 'btn ghost', href: `#/book-read/${id}` }, '👀 ', t('Read it as a pupil')) : null,
+    b.canEdit && b.source !== 'builtin' ? deleteButton(b) : null));
+  if (b.status === 'review' && b.source === 'gutenberg') main.append(h('p', { class: 'notice' }, '🔎 ', t('Brought in from the starter list. Look through the pages – especially any the word check marks – then let pupils read it.')));
+  if (b.flagged) main.append(h('div', { class: 'card row between wrap flag-summary' },
+    h('p', null, '🚩 ', t('The word check found words to look at on {n} pages. Read each one: change the words, delete the page, or keep it as it is.', { n: b.flagged }), ' ', howLink('guides/teacher.md#the-word-check')),
+    h('a', { class: 'chip' + (onlyFlagged ? ' on' : ''), href: `#/book-edit/${id}${onlyFlagged ? '' : '?check=1'}` }, onlyFlagged ? t('Show all pages') : t('Only pages to check'))));
+  if (b.canEdit) main.append(detailsCard(b, reload));
+  else main.append(h('p', { class: 'small muted' }, t('Only the person who made this book, or an admin, can change it.')));
+  if (b.credits) main.append(h('p', { class: 'small muted' }, b.credits));
+  // Pages
+  const pages = onlyFlagged ? d.pages.filter((p) => p.flags.length) : d.pages;
+  main.append(h('h2', null, t('Pages'), ' ', h('span', { class: 'small muted' }, `(${d.pages.length})`)));
+  if (!d.pages.length) main.append(h('div', { class: 'empty' }, t('No pages yet. Add the first one.')));
+  main.append(h('div', { class: 'stack page-list' }, pages.map((p) => pageCard(b, p, d.pages, reload))));
+  if (b.canEdit && !onlyFlagged) main.append(h('button', { class: 'btn primary', type: 'button', onclick: () => pageDialog(b, null, d.pages.length ? d.pages.at(-1).position : null, reload) }, '＋ ', t('Add a page')));
+}
+
+function deleteButton(b) {
+  return h('button', { class: 'btn ghost danger-text', type: 'button', onclick: async () => {
+    if (!(await confirmBox(t('Delete “{title}”? Pupils’ places in it are deleted too.', { title: b.title }), { danger: true, ok: t('Delete') }))) return;
+    await api('DELETE', `/api/books/${b.id}`); toast(t('Deleted.')); go('/books-library');
+  } }, '🗑 ', t('Delete'));
+}
+
+function detailsCard(b, reload) {
+  const title = h('input', { maxlength: 200, value: b.title });
+  const author = h('input', { maxlength: 200, value: b.author });
+  const illustrator = h('input', { maxlength: 200, value: b.illustrator });
+  const lang = h('select', null, Object.entries(BOOK_LANGS()).map(([k, v]) => h('option', { value: k, selected: k === b.lang || null }, v)));
+  const age = h('select', null, Object.entries(AGE_LABEL()).map(([k, v]) => h('option', { value: k, selected: k === b.age || null }, v)));
+  const credits = h('textarea', { rows: 2, maxlength: 1000, value: b.credits });
+  const cover = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+  save.addEventListener('click', busy(save, async () => {
+    const body = { title: title.value, author: author.value, illustrator: illustrator.value, lang: lang.value, age: age.value, credits: credits.value };
+    if (cover.files[0]) body.coverFileId = (await upload('book_image', cover.files[0], cover.files[0].name)).id;
+    await api('PUT', `/api/books/${b.id}`, body); toast(t('Saved.')); reload();
+  }));
+  return h('details', { class: 'card' }, h('summary', null, '✏️ ', t('Title, author, language and cover')),
+    h('div', { class: 'stack' }, field(t('Title'), title), h('div', { class: 'grid-2' }, field(t('Written by'), author), field(t('Pictures by'), illustrator)),
+      h('div', { class: 'grid-2' }, field(t('Language'), lang), field(t('Age'), age)),
+      field(t('Credits'), credits, t('Who made the book and where it comes from. Pupils see this on the last page.')),
+      field(t('Cover picture'), cover, b.cover ? t('A cover is set. Choose a picture to change it.') : t('Without a cover, the first picture in the book is used.')), save));
+}
+
+function pageCard(b, p, all, reload) {
+  const words = p.flags.map((f) => f.word);
+  const i = all.findIndex((x) => x.id === p.id);
+  const move = async (dir) => {
+    const ids = all.map((x) => x.id);
+    const j = i + dir;
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    await api('PUT', `/api/books/${b.id}/order`, { pageIds: ids }); reload();
+  };
+  const CAT = { slur: t('hurtful word'), dated: t('outdated word'), rude: t('rude word'), check: t('check how people are shown') };
+  return h('div', { class: 'card page-card' + (p.flags.length ? ' flagged' : ''), id: `page-${p.id}` },
+    h('div', { class: 'page-no' }, String(i + 1)),
+    p.image ? h('img', { class: 'page-thumb', src: p.image, alt: p.imageAlt || '', loading: 'lazy' }) : null,
+    h('div', { class: 'grow stack small-gap' },
+      h('div', { class: 'page-text' }, pageText(p.text.length > 900 ? p.text.slice(0, 900) + ' …' : p.text, { mark: words })),
+      p.flags.length ? h('div', { class: 'row wrap' }, p.flags.map((f) => h('span', { class: `chip flag-${f.category}` }, '🚩 ', f.word, ' – ', CAT[f.category] || f.category))) : null,
+      b.canEdit ? h('div', { class: 'row wrap' },
+        h('button', { class: 'btn small', type: 'button', onclick: () => pageDialog(b, p, null, reload) }, '✏️ ', t('Edit')),
+        p.flags.length ? h('button', { class: 'btn small', type: 'button', onclick: act(async () => { await api('PUT', `/api/books/${b.id}/pages/${p.id}`, { checked: true }); reload(location.hash.includes('check=1') ? '&check=1' : ''); }) }, '👍 ', t('Keep as it is')) : null,
+        h('button', { class: 'btn ghost small', type: 'button', 'aria-label': t('Move up'), disabled: i === 0 || null, onclick: () => move(-1) }, '↑'),
+        h('button', { class: 'btn ghost small', type: 'button', 'aria-label': t('Move down'), disabled: i === all.length - 1 || null, onclick: () => move(1) }, '↓'),
+        h('button', { class: 'btn ghost small', type: 'button', onclick: () => pageDialog(b, null, p.position, reload) }, '＋ ', t('Page after')),
+        h('a', { class: 'btn ghost small', href: `#/book-read/${b.id}?page=${i}` }, '👀'),
+        h('button', { class: 'btn ghost small danger-text', type: 'button', 'aria-label': t('Delete page'), onclick: async () => { if (await confirmBox(t('Delete this page?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/books/${b.id}/pages/${p.id}`); reload(); } } }, '🗑')) : null));
+}
+
+function pageDialog(b, p, after, reload) {
+  const text = h('textarea', { rows: 10, maxlength: 6000, value: p?.text || '' });
+  const file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+  const alt = h('input', { maxlength: 300, value: p?.imageAlt || '', placeholder: t('What the picture shows (read out to pupils who cannot see it)') });
+  const remove = p?.image ? h('label', { class: 'row' }, h('input', { type: 'checkbox' }), ' ', t('Take the picture off this page')) : null;
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+  const close = modal(p ? t('Edit page') : t('New page'), [
+    p?.image ? h('img', { class: 'page-thumb big', src: p.image, alt: '' }) : null,
+    field(t('Picture'), file, t('Your own drawing or photo, or one you are allowed to use. Photos of pupils need their parents’ agreement.')), remove, field(t('Picture description'), alt),
+    field(t('Words'), text, t('A blank line starts a new paragraph. Start a line with “# ” for a heading.')), save], { wide: true });
+  save.addEventListener('click', busy(save, async () => {
+    const body = { text: text.value, imageAlt: alt.value };
+    if (file.files[0]) body.imageFileId = (await upload('book_image', file.files[0], file.files[0].name)).id;
+    else if (remove?.querySelector('input').checked) body.imageFileId = null;
+    if (p) await api('PUT', `/api/books/${b.id}/pages/${p.id}`, body);
+    else await post(`/api/books/${b.id}/pages`, { ...body, after: after ?? undefined });
+    close(); reload();
+  }));
+}
+
+// ---- Staff: the class's books and how far each pupil has read ---------------------------------------------
+export async function booksTab(body, classId) {
+  const d = await get(`/api/books/progress?classId=${classId}`);
+  body.append(h('div', { class: 'row between wrap' },
+    h('p', { class: 'small muted' }, t('Books given to this class are on each pupil’s bookshelf. Their place is kept, so they can read a bit and carry on later.'), ' ', howLink('guides/teacher.md#reading-books-books')),
+    h('div', { class: 'row wrap' }, h('a', { class: 'btn ghost', href: `#/books-library?class=${classId}` }, '📚 ', t('All books')), h('button', { class: 'btn primary', type: 'button', onclick: () => chooseBooks(classId, d.books) }, '＋ ', t('Give a book')))));
+  if (!d.books.length) return body.append(h('div', { class: 'empty' }, t('No books for this class yet.')));
+  body.append(progressTable(d, classId));
+}
+
+export function progressTable(d, classId, { removable = true } = {}) {
+  const cell = (pr, pages) => {
+    if (!pr) return h('td', { class: 'mb-cell muted' }, '–');
+    if (pr.finished) return h('td', { class: 'mb-cell', title: `${t('Finished')} ${fmtDate(pr.finishedAt)}${pr.page !== pages ? ' · ' + t('Reading again: page {n}', { n: pr.page }) : ''}` }, '✅');
+    return h('td', { class: 'mb-cell', title: `${t('Last read')} ${fmtDate(pr.updatedAt)}` }, h('span', { class: 'small' }, `📖 ${pr.page}/${pages}`), h('span', { class: 'mini-bar' }, fill((pr.furthest / Math.max(1, pages)) * 100)));
+  };
+  const remove = async (b) => { if (await confirmBox(t('Take “{title}” off this class’s bookshelf? Pupils’ places are kept.', { title: b.title }))) { await api('PUT', `/api/books/${b.id}/classes`, { classIds: [Number(classId)], on: false }); go(`/class/${classId}/books?t=${Date.now()}`); } };
+  return h('div', { class: 'table-wrap' }, h('table', { class: 'table markbook' },
+    h('thead', null, h('tr', null, h('th', null, t('Pupil')), d.books.map((b) => h('th', { class: 'mb-task' },
+      h('a', { href: `#/book-read/${b.id}` }, b.title), h('div', { class: 'small muted' }, t('{n} of {m} finished', { n: d.pupils.filter((p) => p.progress[b.id]?.finished).length, m: d.pupils.length })),
+      removable ? h('button', { class: 'linklike small', type: 'button', onclick: () => remove(b) }, '✕ ', t('Take off')) : null)))),
+    h('tbody', null, d.pupils.map((p) => h('tr', null, h('th', { scope: 'row' }, p.avatar, ' ', p.name), d.books.map((b) => cell(p.progress[b.id], b.pages)))))));
+}
+
+async function chooseBooks(classId, given) {
+  const { books } = await get('/api/books');
+  const ready = books.filter((b) => b.status === 'published');
+  const have = new Set(given.map((b) => b.id));
+  const list = h('div', { class: 'stack small-gap choose-list' });
+  const f = filters((v) => draw(v));
+  const boxes = new Map();
+  const draw = (v) => list.replaceChildren(...ready.filter((b) => (!v.lang || b.lang === v.lang) && (!v.age || b.age === v.age) && (!v.q || `${b.title} ${b.author}`.toLowerCase().includes(v.q))).map((b) => {
+    if (!boxes.has(b.id)) boxes.set(b.id, h('input', { type: 'checkbox', checked: have.has(b.id) || null, disabled: have.has(b.id) || null }));
+    return h('label', { class: 'row choose-book' }, boxes.get(b.id), b.cover ? h('img', { src: b.cover, alt: '', class: 'choose-thumb', loading: 'lazy' }) : h('span', { class: 'choose-thumb' }, '📖'),
+      h('span', { class: 'stack small-gap' }, h('strong', null, b.title), h('span', { class: 'small muted' }, [b.author, BOOK_LANGS()[b.lang], AGE_LABEL()[b.age], t('{n} pages', { n: b.pages })].filter(Boolean).join(' · '))));
+  }));
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Give to the class'));
+  const close = modal(t('Give a book'), [ready.length ? [f.el, list] : h('p', { class: 'muted' }, t('No books are ready yet. Open “All books” to add some.')),
+    h('div', { class: 'row between wrap' }, h('a', { href: `#/books-library?tab=starter&class=${classId}` }, t('More books from the starter list')), save)], { wide: true });
+  draw(f.get());
+  save.addEventListener('click', busy(save, async () => {
+    const ids = [...boxes].filter(([id, box]) => box.checked && !have.has(id)).map(([id]) => id);
+    for (const id of ids) await api('PUT', `/api/books/${id}/classes`, { classIds: [Number(classId)], on: true });
+    close(); go(`/class/${classId}/books?t=${Date.now()}`);
+  }));
+}
+
+/** The pupil's books for the report notes. */
+export function reportBooks(books) {
+  if (!books || !books.books.length) return null;
+  return h('section', { class: 'card stack' }, h('h2', null, '📚 ', t('Books')),
+    h('p', { class: 'small muted' }, t('{n} books finished', { n: books.finished })),
+    h('ul', { class: 'stack small-gap' }, books.books.map((b) => h('li', null, b.finished ? '✅ ' : b.page ? '📖 ' : '· ', h('strong', null, b.title), ' – ',
+      b.finished ? t('Finished {date}', { date: fmtDate(b.finishedAt) }) : b.page ? t('Page {n} of {m}', { n: b.page, m: b.pages }) : t('Not started')))));
+}
+
+export const booksOn = () => featureOn('books');

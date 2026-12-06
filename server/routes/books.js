@@ -1,0 +1,449 @@
+// Reading books (1.19.0). A school's book library: the starter list of public-domain children's books
+// (imported from Project Gutenberg by the school's own server, one at a time, when staff ask), books that
+// come with Dyson Nestbox, and books staff make page by page with their own words and pictures. Every
+// imported or edited page goes through a word check; staff read what it finds before pupils see the book.
+// Teachers give books to classes. Pupils read page by page, with the text as big as they like; their
+// place is kept, and teachers see how far each pupil has read next to the rest of the mark book.
+// SPDX-License-Identifier: EUPL-1.2
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fail, readJson, readBody } from '../http.js';
+import { requireUser, requireStaff, requireClass, accessibleClass, pupilClassIds, pupilName, isStaff, fullName } from '../perms.js';
+import { checkText } from '../books/wordcheck.js';
+import * as G from '../books/gutenberg.js';
+import { hasFfmpeg, runFfmpeg, sniff } from '../files.js';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const WEB_ROOT = path.resolve(here, '..', '..', 'web');
+export const CATALOGUE = JSON.parse(fs.readFileSync(path.join(here, '..', 'books', 'catalogue.json'), 'utf8')).books;
+export const BUILTIN = ['captain-sharko'];
+const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it'];
+const AGES = ['5-6', '7-8', '9-10', ''];
+const MAX_PAGES = 800;
+const MAX_TEXT = 6000;
+const clip = (s, n) => String(s ?? '').trim().slice(0, n);
+const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
+const nowIso = () => new Date().toISOString();
+
+/** The first day a starter-list book may be used in France and Luxembourg: 1 January, 71 years after the last of its people died. */
+export function freeFrom(entry) {
+  const years = (entry.people || []).map((p) => p.died);
+  if (!years.length || years.some((y) => !Number.isInteger(y))) return null;
+  return `${Math.max(...years) + 71}-01-01`;
+}
+const isFree = (entry, day = new Date().toISOString().slice(0, 10)) => { const f = freeFrom(entry); return !!f && f <= day; };
+
+/** Who made a book, for the credits line. */
+function creditsFor(entry) {
+  const names = (role) => entry.people.filter((p) => p.role === role).map((p) => `${p.name} (†${p.died})`).join(', ');
+  return [names('author') && `Text: ${names('author')}`, names('translator') && `Translation: ${names('translator')}`, names('illustrator') && `Pictures: ${names('illustrator')}`,
+    `Public domain in France and Luxembourg. Digital edition: Project Gutenberg, ebook #${entry.ebook} (gutenberg.org).`].filter(Boolean).join(' · ');
+}
+
+const parseFlags = (s) => { try { const v = JSON.parse(s || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+
+/** Built-in books (web/books/<slug>/book.json) are added to every school the first time its library is opened. */
+export function installBuiltins(db, schoolId) {
+  for (const slug of BUILTIN) {
+    if (db.get("SELECT 1 AS x FROM books WHERE school_id = ? AND source = 'builtin' AND source_ref = ?", schoolId, slug)) continue;
+    let b;
+    try { b = JSON.parse(fs.readFileSync(path.join(WEB_ROOT, 'books', slug, 'book.json'), 'utf8')); } catch { continue; }
+    db.tx(() => {
+      const id = db.insert(`INSERT INTO books(school_id, title, author, illustrator, lang, age, source, source_ref, credits, status, cover_url, published_at)
+        VALUES (?,?,?,?,?,?, 'builtin', ?, ?, 'published', ?, ?)`, schoolId, b.title, b.author || '', b.illustrator || '', b.lang || 'en', b.age || '', slug, b.credits || '', b.cover || null, nowIso());
+      b.pages.forEach((p, i) => db.run('INSERT INTO book_pages(book_id, position, text, image_url, image_alt, flags) VALUES (?,?,?,?,?,?)',
+        id, i, String(p.text || ''), p.image || null, String(p.alt || ''), JSON.stringify(checkText(p.text, b.lang))));
+    });
+  }
+}
+
+/** For the mark book and report notes: what each pupil is reading in these classes. */
+export function booksFor(db, pupilId, classIds) {
+  const books = db.all(`SELECT DISTINCT b.id, b.title, (SELECT COUNT(*) FROM book_pages WHERE book_id = b.id) AS pages FROM books b JOIN book_classes bc ON bc.book_id = b.id
+    WHERE bc.class_id IN ${inList(classIds)} AND b.status = 'published' ORDER BY b.title`, ...classIds);
+  const prog = new Map(db.all('SELECT * FROM book_progress WHERE pupil_id = ?', pupilId).map((p) => [p.book_id, p]));
+  const list = books.map((b) => {
+    const p = prog.get(b.id);
+    return { id: b.id, title: b.title, pages: b.pages, page: p ? p.page + 1 : 0, furthest: p ? p.furthest + 1 : 0, finished: !!p?.finished_at, finishedAt: p?.finished_at || null, updatedAt: p?.updated_at || null };
+  });
+  // Books finished at any time, also ones no longer given to the class
+  const finished = db.get('SELECT COUNT(*) AS n FROM book_progress WHERE pupil_id = ? AND finished_at IS NOT NULL', pupilId).n;
+  return { books: list, finished, reading: list.filter((b) => b.page && !b.finished).length };
+}
+
+export function register(r, app) {
+  // A switch for tests and for servers that cannot reach Project Gutenberg: app.fetchUrl(url) → Buffer.
+  app.fetchUrl ||= async (url, maxBytes) => {
+    const res = await fetch(url, { headers: { 'User-Agent': 'DysonNestbox (school reading library; https://codeberg.org/ndovu09/dyson-nestbox)' }, redirect: 'follow', signal: AbortSignal.timeout(60000) });
+    if (!res.ok) throw Object.assign(new Error('http_' + res.status), { code: res.status === 404 ? 'import_not_found' : 'import_failed_network' });
+    const u = new URL(res.url || url);
+    if (u.hostname !== G.HOST) throw Object.assign(new Error('redirect'), { code: 'import_failed_network' });
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > maxBytes) throw Object.assign(new Error('too big'), { code: 'import_too_large' });
+    return buf;
+  };
+  let queue = Promise.resolve();
+  const enqueue = (fn) => { queue = queue.then(fn, fn); return queue; };
+  app.bookImports = () => queue; // tests wait for this
+
+  const canEdit = (u, b) => u.role === 'admin' || b.created_by === u.id || (u.role === 'teacher' && b.source !== 'own');
+  const requireBook = (ctx, { edit = false } = {}) => {
+    const u = requireStaff(ctx);
+    const b = ctx.db.get('SELECT * FROM books WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!b) fail(404, 'not_found');
+    if (edit && !canEdit(u, b)) fail(403, 'forbidden');
+    return b;
+  };
+  const touch = (db, id) => db.run('UPDATE books SET updated_at = ? WHERE id = ?', nowIso(), id);
+  const pageImage = (p) => (p.image_file ? `/files/${p.image_file}` : p.image_url || null);
+  const coverOf = (db, b) => (b.cover_file ? `/files/${b.cover_file}` : b.cover_url || (() => { const p = db.get('SELECT image_file, image_url FROM book_pages WHERE book_id = ? AND (image_file IS NOT NULL OR image_url IS NOT NULL) ORDER BY position LIMIT 1', b.id); return p ? pageImage(p) : null; })());
+  const bookOut = (db, u, b) => {
+    const counts = db.get("SELECT COUNT(*) AS pages, SUM(CASE WHEN flags != '[]' THEN 1 ELSE 0 END) AS flagged FROM book_pages WHERE book_id = ?", b.id);
+    const classes = db.all('SELECT class_id FROM book_classes WHERE book_id = ?', b.id).map((x) => x.class_id).filter((id) => accessibleClass(db, u, id));
+    const author = b.created_by ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', b.created_by) : null;
+    return {
+      id: b.id, title: b.title, author: b.author, illustrator: b.illustrator, lang: b.lang, age: b.age, source: b.source, ebook: b.source === 'gutenberg' ? Number(b.source_ref) : null,
+      status: b.status, importError: b.import_error, pages: counts.pages, flagged: counts.flagged || 0, cover: coverOf(db, b), credits: b.credits,
+      canEdit: canEdit(u, b), mine: b.created_by === u.id, madeBy: author ? fullName(author) : null, classIds: classes, createdAt: b.created_at, updatedAt: b.updated_at, publishedAt: b.published_at,
+    };
+  };
+  const pageOut = (p) => ({ id: p.id, position: p.position, text: p.text, image: pageImage(p), imageFileId: p.image_file, imageAlt: p.image_alt, flags: parseFlags(p.flags) });
+  const renumber = (db, bookId) => db.all('SELECT id FROM book_pages WHERE book_id = ? ORDER BY position, id', bookId).forEach((p, i) => db.run('UPDATE book_pages SET position = ? WHERE id = ?', i, p.id));
+  // Only a school's own book pictures may be put on a page.
+  const ownImage = (ctx, fileId) => {
+    if (!fileId) return null;
+    const f = ctx.db.get("SELECT id FROM files WHERE id = ? AND school_id = ? AND purpose = 'book_image'", String(fileId), ctx.user.school_id);
+    if (!f) fail(400, 'bad_file');
+    return f.id;
+  };
+
+  // ---- The library (staff) ----------------------------------------------------------------------
+  r.get('/api/books', (ctx) => {
+    const u = requireStaff(ctx);
+    installBuiltins(ctx.db, u.school_id);
+    const rows = ctx.db.all("SELECT * FROM books WHERE school_id = ? AND (status != 'draft' OR created_by = ? OR ? = 'admin') ORDER BY title COLLATE NOCASE", u.school_id, u.id, u.role);
+    return { books: rows.map((b) => bookOut(ctx.db, u, b)) };
+  });
+
+  r.get('/api/books/catalogue', (ctx) => {
+    const u = requireStaff(ctx);
+    const have = new Map(ctx.db.all("SELECT id, source_ref, status FROM books WHERE school_id = ? AND source = 'gutenberg'", u.school_id).map((b) => [Number(b.source_ref), b]));
+    return {
+      books: CATALOGUE.map((e) => ({ ebook: e.ebook, title: e.title, lang: e.lang, age: e.age, people: e.people, pictures: e.pictures, drop: e.drop || [], notes: e.notes || [],
+        freeFrom: freeFrom(e), free: isFree(e), bookId: have.get(e.ebook)?.id || null, bookStatus: have.get(e.ebook)?.status || null })),
+      demo: !!ctx.demo,
+    };
+  });
+
+  // How far each pupil of a class has read the books given to it.
+  r.get('/api/books/progress', (ctx) => {
+    requireStaff(ctx);
+    const c = requireClass(ctx, ctx.query.classId);
+    const books = ctx.db.all(`SELECT b.* FROM books b JOIN book_classes bc ON bc.book_id = b.id WHERE bc.class_id = ? ORDER BY bc.assigned_at DESC, b.title`, c.id)
+      .map((b) => ({ ...bookOut(ctx.db, ctx.user, b) }));
+    const ids = books.map((b) => b.id);
+    const pupils = ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.status = 'active' AND u.is_sample = 0 ORDER BY u.first_name, u.last_name", c.id).map((p) => {
+      const progress = {};
+      for (const x of ctx.db.all(`SELECT * FROM book_progress WHERE pupil_id = ? AND book_id IN ${inList(ids)}`, p.id, ...ids)) {
+        progress[x.book_id] = { page: x.page + 1, furthest: x.furthest + 1, pages: x.pages, finished: !!x.finished_at, finishedAt: x.finished_at, updatedAt: x.updated_at };
+      }
+      return { id: p.id, name: pupilName(p), avatar: p.avatar, progress };
+    });
+    return { class: { id: c.id, name: c.name }, books, pupils };
+  });
+
+  r.post('/api/books', async (ctx) => {
+    const u = requireStaff(ctx);
+    const b = await readJson(ctx.req);
+    const title = clip(b.title, 200);
+    if (!title) fail(400, 'missing_fields');
+    const id = ctx.db.insert('INSERT INTO books(school_id, title, author, illustrator, lang, age, source, credits, created_by) VALUES (?,?,?,?,?,?,?,?,?)',
+      u.school_id, title, clip(b.author, 200), clip(b.illustrator, 200), LANGS.includes(b.lang) ? b.lang : 'en', AGES.includes(b.age) ? b.age : '', 'own', clip(b.credits, 500), u.id);
+    app.audit(ctx, 'book_created', id);
+    return { book: bookOut(ctx.db, u, ctx.db.get('SELECT * FROM books WHERE id = ?', id)) };
+  });
+
+  r.get('/api/books/:id', (ctx) => {
+    const b = requireBook(ctx);
+    const pages = ctx.db.all('SELECT * FROM book_pages WHERE book_id = ? ORDER BY position, id', b.id).map(pageOut);
+    return { book: bookOut(ctx.db, ctx.user, b), pages };
+  });
+
+  r.put('/api/books/:id', async (ctx) => {
+    const b = requireBook(ctx, { edit: true });
+    const x = await readJson(ctx.req);
+    const title = x.title !== undefined ? clip(x.title, 200) : b.title;
+    if (!title) fail(400, 'missing_fields');
+    const coverFile = x.coverFileId === undefined ? b.cover_file : x.coverFileId ? ownImage(ctx, x.coverFileId) : null;
+    ctx.db.run('UPDATE books SET title = ?, author = ?, illustrator = ?, lang = ?, age = ?, credits = ?, cover_file = ?, updated_at = ? WHERE id = ?',
+      title, x.author !== undefined ? clip(x.author, 200) : b.author, x.illustrator !== undefined ? clip(x.illustrator, 200) : b.illustrator,
+      LANGS.includes(x.lang) ? x.lang : b.lang, AGES.includes(x.age) ? x.age : b.age, x.credits !== undefined ? clip(x.credits, 1000) : b.credits, coverFile, nowIso(), b.id);
+    return { book: bookOut(ctx.db, ctx.user, ctx.db.get('SELECT * FROM books WHERE id = ?', b.id)) };
+  });
+
+  r.del('/api/books/:id', (ctx) => {
+    const b = requireBook(ctx, { edit: true });
+    if (b.source === 'builtin') fail(400, 'book_builtin'); // hide it from pupils instead
+    if (b.status === 'importing') fail(409, 'book_importing');
+    const files = ctx.db.all("SELECT f.id, f.path FROM files f WHERE f.purpose = 'book_image' AND (f.id IN (SELECT image_file FROM book_pages WHERE book_id = ?) OR f.id = ?)", b.id, b.cover_file || '');
+    ctx.db.tx(() => {
+      ctx.db.run('DELETE FROM books WHERE id = ?', b.id);
+      // Pictures go too, unless another book uses them
+      for (const f of files) {
+        if (ctx.db.get('SELECT 1 AS x FROM book_pages WHERE image_file = ? UNION SELECT 1 FROM books WHERE cover_file = ?', f.id, f.id)) continue;
+        app.files.removePaths([f.path]);
+        ctx.db.run('DELETE FROM files WHERE id = ?', f.id);
+      }
+    });
+    app.audit(ctx, 'book_deleted', `${b.id} ${b.title}`.slice(0, 120));
+    return { ok: true };
+  });
+
+  // ---- Pages ----------------------------------------------------------------------------------
+  const cleanText = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_TEXT);
+  r.post('/api/books/:id/pages', async (ctx) => {
+    const b = requireBook(ctx, { edit: true });
+    const x = await readJson(ctx.req);
+    const count = ctx.db.get('SELECT COUNT(*) AS n FROM book_pages WHERE book_id = ?', b.id).n;
+    if (count >= MAX_PAGES) fail(400, 'book_too_long');
+    const text = cleanText(x.text);
+    const image = ownImage(ctx, x.imageFileId);
+    if (!text && !image) fail(400, 'missing_fields');
+    const at = Number.isInteger(x.after) ? x.after + 0.5 : count; // after a page, or at the end
+    const id = ctx.db.insert('INSERT INTO book_pages(book_id, position, text, image_file, image_alt, flags) VALUES (?,?,?,?,?,?)', b.id, at, text, image, clip(x.imageAlt, 300), JSON.stringify(checkText(text, b.lang)));
+    renumber(ctx.db, b.id);
+    touch(ctx.db, b.id);
+    return { page: pageOut(ctx.db.get('SELECT * FROM book_pages WHERE id = ?', id)) };
+  });
+
+  r.put('/api/books/:id/pages/:pageId', async (ctx) => {
+    const b = requireBook(ctx, { edit: true });
+    const p = ctx.db.get('SELECT * FROM book_pages WHERE id = ? AND book_id = ?', Number(ctx.params.pageId), b.id);
+    if (!p) fail(404, 'not_found');
+    const x = await readJson(ctx.req);
+    const text = x.text !== undefined ? cleanText(x.text) : p.text;
+    let file = p.image_file, url = p.image_url;
+    if (x.imageFileId !== undefined) { file = ownImage(ctx, x.imageFileId); if (file || x.imageFileId === null) url = null; }
+    if (!text && !file && !url) fail(400, 'missing_fields');
+    // A page someone has read and kept as it is counts as checked
+    const flags = x.checked ? [] : checkText(text, b.lang);
+    ctx.db.run('UPDATE book_pages SET text = ?, image_file = ?, image_url = ?, image_alt = ?, flags = ? WHERE id = ?', text, file, url, x.imageAlt !== undefined ? clip(x.imageAlt, 300) : p.image_alt, JSON.stringify(flags), p.id);
+    touch(ctx.db, b.id);
+    return { page: pageOut(ctx.db.get('SELECT * FROM book_pages WHERE id = ?', p.id)) };
+  });
+
+  r.del('/api/books/:id/pages/:pageId', (ctx) => {
+    const b = requireBook(ctx, { edit: true });
+    const p = ctx.db.get('SELECT * FROM book_pages WHERE id = ? AND book_id = ?', Number(ctx.params.pageId), b.id);
+    if (!p) fail(404, 'not_found');
+    ctx.db.run('DELETE FROM book_pages WHERE id = ?', p.id);
+    renumber(ctx.db, b.id);
+    touch(ctx.db, b.id);
+    return { ok: true };
+  });
+
+  r.put('/api/books/:id/order', async (ctx) => {
+    const b = requireBook(ctx, { edit: true });
+    const { pageIds } = await readJson(ctx.req);
+    const have = ctx.db.all('SELECT id FROM book_pages WHERE book_id = ?', b.id).map((p) => p.id);
+    if (!Array.isArray(pageIds) || pageIds.length !== have.length || !have.every((id) => pageIds.includes(id))) fail(400, 'bad_order');
+    ctx.db.tx(() => pageIds.forEach((id, i) => ctx.db.run('UPDATE book_pages SET position = ? WHERE id = ?', i, id)));
+    touch(ctx.db, b.id);
+    return { ok: true };
+  });
+
+  // Publishing: pages the word check flagged must have been read (and changed or kept) first.
+  r.post('/api/books/:id/publish', async (ctx) => {
+    const b = requireBook(ctx, { edit: true });
+    const x = await readJson(ctx.req);
+    if (x.publish === false) {
+      ctx.db.run("UPDATE books SET status = 'review', updated_at = ? WHERE id = ?", nowIso(), b.id);
+      app.audit(ctx, 'book_unpublished', b.id);
+      return { book: bookOut(ctx.db, ctx.user, ctx.db.get('SELECT * FROM books WHERE id = ?', b.id)) };
+    }
+    if (!['draft', 'review', 'published'].includes(b.status)) fail(409, 'book_importing');
+    const n = ctx.db.get('SELECT COUNT(*) AS n FROM book_pages WHERE book_id = ?', b.id).n;
+    if (!n) fail(400, 'book_empty');
+    const flagged = ctx.db.get("SELECT COUNT(*) AS n FROM book_pages WHERE book_id = ? AND flags != '[]'", b.id).n;
+    if (flagged && !x.checked) fail(409, 'book_flagged', { flagged });
+    ctx.db.run("UPDATE books SET status = 'published', published_at = COALESCE(published_at, ?), updated_at = ? WHERE id = ?", nowIso(), nowIso(), b.id);
+    app.audit(ctx, 'book_published', `${b.id}${flagged ? ' checked ' + flagged : ''}`);
+    return { book: bookOut(ctx.db, ctx.user, ctx.db.get('SELECT * FROM books WHERE id = ?', b.id)) };
+  });
+
+  // ---- Giving books to classes ----------------------------------------------------------------------
+  r.put('/api/books/:id/classes', async (ctx) => {
+    const b = requireBook(ctx);
+    const x = await readJson(ctx.req);
+    const ids = (Array.isArray(x.classIds) ? x.classIds : []).map(Number).filter((id) => accessibleClass(ctx.db, ctx.user, id));
+    if (x.on !== false && b.status !== 'published') fail(409, 'book_not_published');
+    for (const id of ids) {
+      if (x.on === false) ctx.db.run('DELETE FROM book_classes WHERE book_id = ? AND class_id = ?', b.id, id);
+      else ctx.db.run('INSERT OR IGNORE INTO book_classes(book_id, class_id, assigned_by) VALUES (?,?,?)', b.id, id, ctx.user.id);
+    }
+    return { book: bookOut(ctx.db, ctx.user, b) };
+  });
+
+  // ---- Importing from the starter list ---------------------------------------------------------------
+  const entryFor = (ebook) => CATALOGUE.find((e) => e.ebook === Number(ebook));
+  const startImport = (ctx, entry) => {
+    const u = ctx.user;
+    if (!isFree(entry)) fail(400, 'book_not_free_yet', { from: freeFrom(entry) });
+    const old = ctx.db.get("SELECT * FROM books WHERE school_id = ? AND source = 'gutenberg' AND source_ref = ?", u.school_id, String(entry.ebook));
+    if (old && old.status !== 'failed') fail(409, 'book_already_imported', { bookId: old.id });
+    if (old) ctx.db.run('DELETE FROM books WHERE id = ?', old.id);
+    const names = (role) => entry.people.filter((p) => p.role === role).map((p) => p.name).join(', ');
+    const id = ctx.db.insert(`INSERT INTO books(school_id, title, author, illustrator, lang, age, source, source_ref, credits, status, created_by)
+      VALUES (?,?,?,?,?,?, 'gutenberg', ?, ?, 'importing', ?)`, u.school_id, entry.title, names('author') || names('translator'), names('illustrator'), entry.lang, entry.age, String(entry.ebook), creditsFor(entry), u.id);
+    app.audit(ctx, 'book_import_started', `${id} #${entry.ebook}`);
+    return id;
+  };
+
+  r.post('/api/books/import', async (ctx) => {
+    requireStaff(ctx);
+    const x = await readJson(ctx.req);
+    const entry = entryFor(x.ebook);
+    if (!entry) fail(404, 'book_not_in_list');
+    const id = startImport(ctx, entry);
+    const job = { db: ctx.db, user: ctx.user, demo: ctx.demo };
+    enqueue(() => importBook(job, id, entry, null));
+    return { book: bookOut(ctx.db, ctx.user, ctx.db.get('SELECT * FROM books WHERE id = ?', id)) };
+  }, { noDemo: true });
+
+  // The same, from Project Gutenberg's "Download HTML (zip)" file, for servers that cannot reach the site.
+  r.post('/api/books/import-file', async (ctx) => {
+    requireStaff(ctx);
+    const entry = entryFor(ctx.query.ebook);
+    if (!entry) fail(404, 'book_not_in_list');
+    const buf = await readBody(ctx.req, Math.max(app.cfg.maxUploadMb, 120) * 1024 * 1024);
+    let files;
+    try { files = G.readZip(buf); } catch { fail(400, 'book_bad_zip'); }
+    const html = G.htmlInZip(files);
+    if (!html) fail(400, 'book_bad_zip');
+    const meta = G.readMeta(G.decodeHtml(files.get(html.name)));
+    if (!G.sameTitle(meta.title, entry.title)) fail(400, 'import_wrong_book', { found: meta.title.slice(0, 120) });
+    const id = startImport(ctx, entry);
+    const job = { db: ctx.db, user: ctx.user, demo: ctx.demo };
+    enqueue(() => importBook(job, id, entry, { files, html }));
+    return { book: bookOut(ctx.db, ctx.user, ctx.db.get('SELECT * FROM books WHERE id = ?', id)) };
+  }, { noDemo: true });
+
+  async function importBook(job, bookId, entry, zip) {
+    const { db } = job;
+    const failWith = (code) => db.run("UPDATE books SET status = 'failed', import_error = ?, updated_at = ? WHERE id = ?", String(code).slice(0, 60), nowIso(), bookId);
+    try {
+      const raw = zip ? zip.files.get(zip.html.name) : await app.fetchUrl(G.htmlUrl(entry.ebook), 25 * 1024 * 1024);
+      const html = G.decodeHtml(raw);
+      const meta = G.readMeta(html);
+      if (!G.sameTitle(meta.title, entry.title)) return failWith('import_wrong_book');
+      const blocks = G.dropSections(G.toBlocks(G.storyPart(html)), entry.drop);
+      const pages = G.paginate(blocks, { age: entry.age, maxPages: MAX_PAGES });
+      if (!pages.some((p) => p.text)) return failWith('import_no_text');
+      // Pictures: each one once, from the book's own folder only.
+      const images = new Map();
+      let total = 0;
+      if (entry.pictures) {
+        const srcs = [...new Set(pages.map((p) => p.image?.src).filter(Boolean))].slice(0, 250);
+        for (const src of srcs) {
+          if (!db.get('SELECT 1 AS x FROM books WHERE id = ?', bookId)) return; // deleted meanwhile
+          let buf = null;
+          try {
+            if (zip) { const name = G.zipPath(zip.html.dir, src); buf = name ? zip.files.get(name) : null; }
+            else { const url = G.pictureUrl(src, entry.ebook); buf = url ? await app.fetchUrl(url, 10 * 1024 * 1024) : null; }
+          } catch { buf = null; }
+          if (!buf) continue;
+          total += buf.length;
+          if (total > 150 * 1024 * 1024) break;
+          const id = await saveBookImage(job, buf, src.split('/').pop());
+          if (id) images.set(src, id);
+        }
+      }
+      if (!db.get('SELECT 1 AS x FROM books WHERE id = ?', bookId)) return;
+      // A first page that is only a picture is the cover.
+      let cover = null;
+      if (pages[0] && !pages[0].text && pages[0].image && images.has(pages[0].image.src)) { cover = images.get(pages[0].image.src); }
+      db.tx(() => {
+        let n = 0;
+        for (const p of pages) {
+          const image = p.image ? images.get(p.image.src) || null : null;
+          if (!p.text && !image) continue;
+          db.run('INSERT INTO book_pages(book_id, position, text, image_file, image_alt, flags) VALUES (?,?,?,?,?,?)', bookId, n++, p.text, image, clip(p.image?.alt, 300), JSON.stringify(checkText(p.text, entry.lang)));
+        }
+        db.run("UPDATE books SET status = 'review', import_error = NULL, cover_file = ?, updated_at = ? WHERE id = ?", cover, nowIso(), bookId);
+      });
+    } catch (e) {
+      failWith(e.code || 'import_failed_network');
+    }
+  }
+
+  /** Stores one picture: JPEG and PNG as they are (without metadata); GIF, and very large pictures, through ffmpeg when it is there. */
+  async function saveBookImage(job, buf, name) {
+    const ctx = { db: job.db, user: job.user, demo: job.demo };
+    const gif = buf.subarray(0, 4).toString('latin1') === 'GIF8';
+    const mime = gif ? 'image/gif' : sniff(buf);
+    if (!['image/jpeg', 'image/png', 'image/gif'].includes(mime)) return null;
+    const size = G.imageSize(buf);
+    if (size && size.w < 64 && size.h < 64) return null; // ornaments and dividers
+    if (gif || (size && size.w > 1600)) {
+      if (!(await hasFfmpeg(app.cfg))) { if (gif) return null; }
+      else {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nb-book-'));
+        const input = path.join(dir, 'in'), out = path.join(dir, mime === 'image/jpeg' ? 'out.jpg' : 'out.png');
+        try {
+          fs.writeFileSync(input, buf, { mode: 0o600 });
+          if (await runFfmpeg(app.cfg, ['-y', '-i', input, '-frames:v', '1', '-vf', "scale='min(1400,iw)':-2", ...(mime === 'image/jpeg' ? ['-q:v', '3'] : []), out], 60000)) buf = fs.readFileSync(out);
+          else if (gif) return null;
+        } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+      }
+    }
+    try { return (await app.files.save(ctx, { buffer: buf, purpose: 'book_image', name: String(name || 'picture').slice(0, 80) })).id; } catch { return null; }
+  }
+
+  // ---- Pupils: the bookshelf and the reader -----------------------------------------------------------
+  const pupilBooks = (db, u) => {
+    const ids = pupilClassIds(db, u.id);
+    return db.all(`SELECT DISTINCT b.* FROM books b JOIN book_classes bc ON bc.book_id = b.id WHERE bc.class_id IN ${inList(ids)} AND b.status = 'published' AND b.school_id = ? ORDER BY bc.assigned_at DESC`, ...ids, u.school_id);
+  };
+  const requireReadable = (ctx) => {
+    const u = requireUser(ctx, ['pupil']);
+    const b = pupilBooks(ctx.db, u).find((x) => x.id === Number(ctx.params.id));
+    if (!b) fail(404, 'not_found');
+    return b;
+  };
+
+  r.get('/api/bookshelf', (ctx) => {
+    const u = requireUser(ctx, ['pupil']);
+    const books = pupilBooks(ctx.db, u).map((b) => {
+      const p = ctx.db.get('SELECT * FROM book_progress WHERE pupil_id = ? AND book_id = ?', u.id, b.id);
+      const pages = ctx.db.get('SELECT COUNT(*) AS n FROM book_pages WHERE book_id = ?', b.id).n;
+      return { id: b.id, title: b.title, author: b.author, lang: b.lang, age: b.age, cover: coverOf(ctx.db, b), pages, page: p ? Math.min(p.page, pages - 1) + 1 : 0, finished: !!p?.finished_at };
+    });
+    return { books };
+  });
+
+  r.get('/api/bookshelf/:id', (ctx) => {
+    const b = requireReadable(ctx);
+    const pages = ctx.db.all('SELECT * FROM book_pages WHERE book_id = ? ORDER BY position, id', b.id).map((p) => ({ text: p.text, image: pageImage(p), imageAlt: p.image_alt }));
+    const p = ctx.db.get('SELECT * FROM book_progress WHERE pupil_id = ? AND book_id = ?', ctx.user.id, b.id);
+    return { book: { id: b.id, title: b.title, author: b.author, illustrator: b.illustrator, lang: b.lang, credits: b.credits, cover: coverOf(ctx.db, b) }, pages,
+      page: p ? Math.min(p.page, Math.max(0, pages.length - 1)) : 0, finished: !!p?.finished_at };
+  });
+
+  r.put('/api/bookshelf/:id/progress', async (ctx) => {
+    const b = requireReadable(ctx);
+    const x = await readJson(ctx.req);
+    const pages = ctx.db.get('SELECT COUNT(*) AS n FROM book_pages WHERE book_id = ?', b.id).n;
+    const page = Math.max(0, Math.min(pages - 1, Math.floor(Number(x.page) || 0)));
+    // The sample pupil (pupil view) reads too, but is left out of results.
+    const t = nowIso();
+    const old = ctx.db.get('SELECT * FROM book_progress WHERE pupil_id = ? AND book_id = ?', ctx.user.id, b.id);
+    const last = page >= pages - 1;
+    if (!old) ctx.db.run('INSERT INTO book_progress(pupil_id, book_id, page, furthest, pages, updated_at, finished_at) VALUES (?,?,?,?,?,?,?)', ctx.user.id, b.id, page, page, pages, t, last ? t : null);
+    else ctx.db.run('UPDATE book_progress SET page = ?, furthest = MAX(furthest, ?), pages = ?, updated_at = ?, finished_at = COALESCE(finished_at, ?) WHERE pupil_id = ? AND book_id = ?', page, page, pages, t, last ? t : null, ctx.user.id, b.id);
+    return { page, finished: !!(old?.finished_at || last) };
+  });
+
+  app.booksFor = booksFor;
+}

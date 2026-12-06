@@ -220,6 +220,27 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 
 `/api/markbook/:classId` adds `vocab` per pupil and `vocabStandards`; `/api/report/:pupilId` adds `vocab`.
 
+## Reading books (1.19.0)
+
+Feature key `books` (403 `feature_off` when switched off).
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/api/books` | Staff: the school's books (`status`: draft, importing, review, published, failed; `flagged` pages, `classIds`, `canEdit`). Adds built-in books on first use |
+| GET | `/api/books/catalogue` | Staff: the starter list (`ebook`, `title`, `lang`, `age`, `people` with death years, `pictures`, `drop`, `notes`, `freeFrom`, `free`, `bookId`) |
+| POST | `/api/books/import` | Staff: `{ ebook }` from the starter list; the server fetches it from gutenberg.org in the background (`book_not_free_yet`, `book_already_imported`, `book_not_in_list`) |
+| POST | `/api/books/import-file?ebook=` | Staff: raw body = Project Gutenberg's "HTML (zip)" (`book_bad_zip`, `import_wrong_book`) |
+| POST · GET · PUT · DELETE | `/api/books[/:id]` | `{ title, author, illustrator, lang, age, credits, coverFileId }`; GET returns `pages` with `flags` |
+| POST · PUT · DELETE | `/api/books/:id/pages[/:pageId]` | `{ text, imageFileId (purpose book_image) \| null, imageAlt, after?, checked? }` |
+| PUT | `/api/books/:id/order` | `{ pageIds }` |
+| POST | `/api/books/:id/publish` | `{ checked? }` (409 `book_flagged` with `flagged`), `{ publish: false }` hides it |
+| PUT | `/api/books/:id/classes` | `{ classIds, on }` |
+| GET | `/api/books/progress?classId=` | Staff: books of the class and each pupil's `progress[bookId]` (`page`, `furthest`, `pages`, `finished`, dates) |
+| GET | `/api/bookshelf` · `/api/bookshelf/:id` | Pupil: books given to their classes; one book with `pages` and the saved `page` |
+| PUT | `/api/bookshelf/:id/progress` | Pupil: `{ page }` (0-based); the last page marks the book finished |
+
+`/api/markbook/:classId` and `/api/report/:pupilId` add `books` (`books`, `finished`, `reading`).
+
 ## Admin (TOTP required)
 
 `GET /api/admin/competences?framework=` – counts per standard and class of pupils' latest level (no names). `PUT /api/admin/settings` also takes `featuresOff: ['messages', 'app:type', …]` (1.16.2; unknown keys are dropped; `GET` returns `features: { off, list, apps }`, and `/api/me` gives `school.featuresOff`; a switched-off feature answers `403 { error: 'feature_off', feature }`), `breakMinutes` and `frontInfo: { enabled, title: { en… }, text: { en… } }`.
