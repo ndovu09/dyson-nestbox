@@ -85,6 +85,7 @@ route('/reading', byRole({ pupil: reading.pupilList }));
 route('/reading/:id', byRole({ pupil: reading.pupilRead }));
 route('/books', byRole({ pupil: books.pupilShelf })); // 1.19.0: reading books
 route('/books/:id', byRole({ pupil: books.pupilReader }));
+route('/words', byRole({ pupil: books.pupilWords })); // 1.19.2: my words
 route('/show', byRole({ pupil: showcase.showcase }));
 route('/show/:pupilId', byRole({ staff: showcase.showcase, parent: showcase.showcase }));
 // Staff

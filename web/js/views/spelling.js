@@ -7,6 +7,9 @@ import { audioRecorder } from '../media.js';
 import { tryAsPupil } from './common.js';
 import { voiceFor as findVoice } from '../speak.js';
 
+/** 1.19.2: a pupil's own list of words picked while reading has a name in the reader's language. */
+const named = (l) => { if (l?.fromBooks) l.title = t('Words from my books'); return l; };
+
 const SPEECH = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', lb: 'lb-LU' };
 const MAX_WORDS = 30;
 
@@ -226,6 +229,7 @@ export async function spellingResults(main, { id }) {
 // ---- Pupils -------------------------------------------------------------------------
 export async function pupilLists(main) {
   const { lists } = await get('/api/spelling');
+  lists.forEach(named);
   main.append(h('h1', null, '🐝 ', t('My spelling')));
   if (!lists.length) return main.append(h('div', { class: 'empty big-text' }, t('No spelling words right now.')));
   main.append(h('div', { class: 'stack' }, lists.map((l) => h('a', { class: 'card task-card', href: `#/spelling/${l.id}` },
@@ -236,6 +240,7 @@ export async function pupilLists(main) {
 
 export async function pupilList(main, { id }) {
   const { list } = await get(`/api/spelling/${id}`);
+  named(list);
   main.append(h('a', { class: 'btn ghost', href: '#/spelling' }, '← ', t('My spelling')),
     h('h1', null, '🐝 ', list.title), h('p', { class: 'muted' }, weekLabel(list)),
     h('div', { class: 'card stack small-gap' }, h('p', { class: 'small muted' }, canHear(list.words[0] || {}, list.lang) ? t('Tap a word to hear it.') : t('Look at each word carefully.')),
@@ -376,6 +381,7 @@ function resultScreen(score, max, again, backHref, againLabel = t('Play again'))
 
 export async function pupilGame(main, { id, game }) {
   const { list } = await get(`/api/spelling/${id}`);
+  named(list);
   await loadVoice(list.lang);
   noVoiceNoted = false;
   if (game === 'test') return runTest(main, list);
@@ -441,6 +447,7 @@ async function runTest(main, list) {
 // ---- Parents ------------------------------------------------------------------------
 export async function parentSpelling(childId) {
   const { lists } = await get(`/api/spelling?pupilId=${childId}`).catch(() => ({ lists: [] }));
+  lists.forEach(named);
   if (!lists.length) return null;
   return h('details', { class: 'card', open: true }, h('summary', null, '🐝 ', t('Spelling words to practise at home')),
     lists.map((l) => h('div', { class: 'stack small-gap spell-parent' },

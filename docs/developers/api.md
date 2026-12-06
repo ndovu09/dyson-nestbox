@@ -239,7 +239,9 @@ Feature key `books` (403 `feature_off` when switched off).
 | GET | `/api/bookshelf` · `/api/bookshelf/:id` | Pupil: books given to their classes; one book with `pages` and the saved `page` |
 | PUT | `/api/bookshelf/:id/progress` | Pupil: `{ page }` (0-based); the last page marks the book finished |
 
-`/api/markbook/:classId` and `/api/report/:pupilId` add `books` (`books`, `finished`, `reading`).
+| GET · POST · DELETE | `/api/words[/:id]` | Pupil (1.19.2): their words (`word`, `lang`, `sentence`, `book`) and `spelling` (language → their own spelling list id); POST `{ word, sentence, bookId? , lang? }` (the book's language wins; `not_a_word`) returns `{ word, added, spellingListId }` |
+
+`/api/markbook/:classId` and `/api/report/:pupilId` add `books` (`books`, `finished`, `reading`, `words` by language); `/api/books/progress` adds `words` per pupil. Spelling lists made from pupils' words have `fromBooks: true`, are left out of the teacher's list and cannot be edited (`list_from_books`).
 
 ## Admin (TOTP required)
 

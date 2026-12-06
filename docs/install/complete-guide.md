@@ -226,7 +226,18 @@ ufw enable                                         # answer "y"
 
 Open `https://nestbox.myschool.lu` – you should see the sign-in page with a valid certificate. Port 8080 stays closed to the outside.
 
-The server also makes a few outgoing HTTPS connections, which ufw allows by default: update checks on Codeberg, and (1.19.0) the reading books staff add from the starter list, from `www.gutenberg.org`. If your network blocks outgoing traffic, allow `www.gutenberg.org:443` – or staff upload a book's file themselves.
+**Outgoing connections.** The server also makes a few outgoing HTTPS connections. ufw allows outgoing traffic by default, so there is nothing to open here:
+
+- update checks on Codeberg;
+- **reading books** (1.19.0): when staff add a book from the starter list, the server downloads it from `www.gutenberg.org` (port 443). Nothing else is sent there – no names, no pupil data.
+
+Check that it works:
+
+```bash
+curl -sI https://www.gutenberg.org/cache/epub/14838/pg14838-images.html | head -1
+```
+
+It should print `HTTP/2 200` (or `HTTP/1.1 200`). If it times out, the school's or the provider's firewall blocks outgoing traffic: allow `www.gutenberg.org` on port 443 there. If that is not possible, everything else still works – staff then download a book's "HTML (zip)" from gutenberg.org themselves and press **Upload the file instead**.
 
 ---
 
@@ -289,6 +300,7 @@ Write values on one line, without quotes inside them (use the typographic ’ in
    - *Videos*: "Videos are prepared on this server, with titles."
    - *Backups* and *Restore test*: see step 13.
    - *Updates*: "Only releases signed by the project are installed."
+   - *Reading books*: "This server can reach Project Gutenberg" (step 7).
 
 ---
 
@@ -368,6 +380,7 @@ See the [admin guide](../guides/admin.md) for each page.
 | ☐ | `SECRET_KEY`, restic password and admin two-step backup are in the password manager |
 | ☐ | Backups are copied off the server every night, and the restore test passed |
 | ☐ | **Admin → Updates** says releases are signed |
+| ☐ | **📚 Books → Starter list**: one book (e.g. *The Tale of Peter Rabbit*) comes in with its pictures |
 | ☐ | Privacy notice published and linked; legal notice filled in; DPO informed |
 | ☐ | Parents' choices recorded before pupils add photos or recordings |
 
@@ -387,5 +400,6 @@ Set `MULTI_SCHOOL=true` before step 11. The setup page then creates a **platform
 | Emails do not arrive | **Admin → School settings → Email** shows the server's answer; check port (587/2587/465), SPF/DKIM/DMARC |
 | Video calls stay on "Connecting…" | Ports 3478 TCP/UDP and 49160–49200 UDP at the provider and in ufw; `systemctl status coturn` |
 | Videos are refused or have no title | **Admin → Health → Videos**: `apt install -y ffmpeg fonts-dejavu-core` |
+| Starter-list books say "Could not bring it in" | **Admin → Health → Reading books**. The server cannot reach `www.gutenberg.org:443`: test with the `curl` line in step 7 and allow it in the firewall, or use **Upload the file instead** |
 | An admin lost their phone | `/opt/dyson-nestbox/deploy/nestbox-cli.sh reset-admin-2fa admin@myschool.lu` |
 | A new version does not start | `update.sh` rolls back by itself; the log is on **Admin → Updates** or in `/var/lib/dyson-nestbox-update/` |

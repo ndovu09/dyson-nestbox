@@ -641,6 +641,266 @@ def p_clarence():
     b += g(chicken('norris', beak_open=True, look=(-2, 0)), 610, 490, 0.8, flip=True) + g(chicken('mary', look=(-2, 0)), 720, 480, 0.75, flip=True)
     return svg(b, 'Clarence the crab introduces himself and offers his claw – then snips it, and the chickens jump back')
 
+# ---- 1.19.2: a picture on every page ---------------------------------------------------------------------
+def bubble(x, y, text, size=24, w=None, tail=(0, 40)):
+    w = w or max(120, len(text) * size * 0.55 + 40)
+    h = size + 28
+    out = R(x - w / 2, y - h / 2, w, h, '#f7ecd2', sw=3, rx=18)
+    out += P(f'M{x - 14},{y + h/2 - 2} L{x + tail[0]},{y + h/2 + tail[1]} L{x + 12},{y + h/2 - 2} Z', fill='#f7ecd2', sw=3)
+    out += R(x - 16, y + h / 2 - 5, 30, 6, '#f7ecd2', stroke=None)
+    return out + T(x, y + size * 0.35, text, size, INK, 900)
+
+def night(seed=1, moon_at=(660, 100), sea=420):
+    return R(0, 0, W, H, 'url(#night)', stroke=None) + stars(50, seed) + (moon(*moon_at, 40) if moon_at else '') + waves(sea, seed=seed)
+
+def deck_scene(bg='night'):
+    """A close view of the Black-Feather's deck, for scenes on board."""
+    b = R(0, 0, W, H, 'url(#night)' if bg == 'night' else 'url(#dawn)', stroke=None) + (stars(40, 31, 260) if bg == 'night' else '')
+    b += R(0, 300, W, 300, '#8a5a34', stroke=None)
+    for i in range(7):
+        b += P(f'M0,{330 + i * 42} L800,{330 + i * 42}', stroke='#6e4426', sw=3)
+    b += R(0, 284, W, 22, '#6b4428', sw=3) + ''.join(R(40 + i * 90, 250, 12, 40, '#6b4428', sw=2) for i in range(9))
+    return b
+
+def sea_chart(x, y, s=1.0, route=True):
+    out = R(-110, -70, 220, 140, '#efe0b8', sw=3, rx=6)
+    out += P('M-80,40 Q-60,-10 -20,0 Q10,10 20,-30 Q40,-50 80,-30', stroke='#7a9cc0', sw=3)
+    for rx_, ry_ in ((-30, -30), (-6, -20), (10, 30), (40, 20), (-50, 10)):
+        out += P(f'M{rx_ - 8},{ry_ + 6} L{rx_},{ry_ - 8} L{rx_ + 8},{ry_ + 6} Z', fill='#8a8178', sw=1.5)
+    if route:
+        out += P('M-90,50 Q-30,30 -10,-4 Q10,-30 90,-50', stroke='#c0392b', sw=3, extra='stroke-dasharray="8 6"') + T(80, -36, 'X', 22, '#c0392b', 900)
+    out += C(-90, -50, 14, '#efe0b8', sw=2) + P('M-90,-62 L-90,-38 M-102,-50 L-78,-50', sw=2)
+    return g(out, x, y, s)
+
+def lantern(x, y, s=1.0):
+    return g(C(0, 10, 60, '#ffd98a', stroke=None, extra='opacity="0.25"') + P('M-6,-30 L6,-30 L4,-22 L-4,-22 Z', fill='#3a2a1c') + R(-14, -22, 28, 40, '#f6c453', sw=2.5, rx=4)
+             + P('M-14,-10 L14,-10 M-14,6 L14,6', stroke='#3a2a1c', sw=2) + R(-16, 18, 32, 6, '#3a2a1c', sw=2), x, y, s)
+
+def big_ship(x, y, s=1.0, upside=False):
+    """The Speckled Pearl: large and round."""
+    hull = P('M-200,0 Q-200,90 0,100 Q200,90 200,0 Z', fill='#c9b59a') + P('M-190,30 Q0,60 190,30', stroke='#9e8a6e', sw=3) + T(0, 70, 'SPECKLED PEARL', 18, '#5a4636', 800)
+    rig = R(-6, -200, 12, 200, '#7a5a3a', sw=2.5) + P('M0,-190 Q90,-140 80,-40 L0,-40 Z', fill='#efe8da') + P('M0,-190 Q-90,-140 -80,-40 L0,-40 Z', fill='#efe8da')
+    rig += R(0, -226, 50, 28, '#111317', sw=2) + T(25, -205, '☠', 20, '#f4efe1', 400)
+    return g(hull + rig, x, y, s, rot=180 if upside else 0)
+
+def rowboat(x, y, s=1.0, crew=''):
+    return g(crew + P('M-90,0 L90,0 Q80,34 40,40 L-40,40 Q-80,34 -90,0 Z', fill='#7a4a2a') + P('M-60,10 L-120,50 M60,10 L120,50', stroke='#6b4428', sw=6), x, y, s)
+
+def island(x, y, s=1.0):
+    out = E(0, 0, 220, 40, '#ecd29a') + P('M-40,-10 Q-30,-120 -10,-150', stroke='#7a5a3a', sw=10)
+    for a in (-160, -120, -60, -20):
+        r = math.radians(a)
+        out += P(f'M-10,-150 Q{-10 + 50*math.cos(r)},{-170 + 30*math.sin(r)} {-10 + 90*math.cos(r):.0f},{-140 + 60*math.sin(r) + 40:.0f}', stroke='#5d8a3a', sw=9)
+    return g(out, x, y, s)
+
+def p_motor():
+    b = R(0, 0, W, H, '#1c1714', stroke=None)
+    b += P('M0,0 L800,0 L800,600 L0,600 Z M60,600 Q40,120 400,80 Q760,120 740,600 Z', fill='url(#cave)', extra='fill-rule="evenodd"')
+    b += R(0, 440, W, 160, '#1d4a7a', stroke=None) + P('M0,470 q40,-10 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0', stroke='#7fb3e0', sw=3)
+    deck = g(chicken('sharko', hat=True, eyes='closed'), 60, -40, 0.6) + g(chicken('norris'), 120, -36, 0.5) + g(chicken('lonewolf', wing_up=True), -100, -36, 0.5)
+    b += ship(400, 450, 0.95, crew=deck)
+    b += P('M560,470 q20,10 40,0 q20,-10 40,0', stroke='#cfe6f7', sw=3) + C(570, 480, 5, '#cfe6f7', stroke=None) + C(600, 486, 4, '#cfe6f7', stroke=None)
+    b += bubble(520, 140, 'bock-bock!', 26, tail=(-30, 50)) + T(250, 140, 'shhh…', 30, '#f7ecd2', 800)
+    return svg(b, 'The little ship slips silently out of the cave, Sharko on the poop deck trying very hard not to bock')
+
+def p_stars():
+    b = R(0, 0, W, H, 'url(#night)', stroke=None) + stars(110, 41, 400) + moon(130, 110, 44)
+    for i in range(5):  # a few bright stars to steer by
+        x, y = 470 + i * 60, 80 + (i % 2) * 40
+        b += P(f'M{x},{y - 12} L{x + 4},{y - 4} L{x + 12},{y} L{x + 4},{y + 4} L{x},{y + 12} L{x - 4},{y + 4} L{x - 12},{y} L{x - 4},{y - 4} Z', fill='#fff3b0', stroke=None)
+    b += P('M470,80 L530,120 L590,80 L650,120 L710,80', stroke='#fff3b0', sw=1.5, extra='opacity="0.6" stroke-dasharray="4 6"')
+    b += waves(410, seed=43)
+    wheel = g(C(0, -82, 26, 'none', stroke='#6b4428', sw=6) + ''.join(P(f'M0,-82 L{26*math.cos(a):.1f},{-82 + 26*math.sin(a):.1f}', stroke='#6b4428', sw=4) for a in [k * math.pi / 4 for k in range(8)]), 60, -10, 1)
+    deck = wheel + g(chicken('norris', look=(2, -2)), 60, -36, 0.7) + g(chicken('sharko', hat=True, look=(2, -3)), -40, -40, 0.65)
+    b += ship(380, 440, 1.0, crew=deck)
+    b += T(600, 330, 'Steer by the stars!', 26, '#f7ecd2', 900)
+    return svg(b, 'Chick-Norris steers with her feathery feet while Sharko follows the stars across the open sea')
+
+def p_egg_found():
+    b = R(0, 0, W, H, '#2e2620', stroke=None) + C(420, 260, 230, 'url(#moonGlow)', stroke=None)
+    b += R(330, 380, 170, 100, '#55606b', sw=4, rx=8) + R(350, 396, 130, 70, '#2a2f35', sw=3)
+    b += g(royal_egg(glow=True), 415, 300, 1.1)
+    b += g(chicken('sharko', hat=True, wing_up=True, beak_open=True, look=(2, -2)), 250, 470, 1.0)
+    b += g(chicken('mary', look=(-2, -2)), 600, 500, 0.8, flip=True)
+    b += g(quail(captain=True, beak_open=True, look=(-2, 1)), 700, 110, 0.9, flip=True) + T(560, 70, 'SCREEEECH!', 32, '#ffe36b', 900, extra=f'stroke="{INK}" stroke-width="2"')
+    return svg(b, 'In the dust lies the Royal Blue Egg. Sharko flaps up to grab it – just as a mocking screech comes from above')
+
+def p_boxer():
+    b = R(0, 0, W, H, '#2e2620', stroke=None)
+    for i in range(9):
+        b += P(f'M{i*100},0 L{i*100 - 30},600', stroke='#3d322a', sw=8)
+    b += R(0, 160, W, 20, '#7b6a5c', sw=3)
+    b += g(quail(captain=True, egg=True, look=(-2, 2)), 600, 130, 1.2, flip=True)
+    fists = P('M70,-50 Q100,-70 110,-50', stroke='#f2e3c2', sw=10) + C(112, -50, 11, '#f2e3c2') + C(100, -78, 11, '#f2e3c2')
+    b += g(chicken('norris', beak_open=True, look=(2, -2), extra_front=fists), 330, 500, 1.1)
+    candle = R(70, -60, 22, 60, '#d6283a', sw=2.5, rx=4) + P('M81,-60 Q84,-74 92,-80', stroke='#c99a5b', sw=2.5) + C(93, -82, 5, '#ffd84d', stroke=None)
+    b += g(chicken('mary', extra_front=candle, look=(2, -1)), 120, 500, 0.85)
+    b += g(chicken('sharko', hat=True, look=(-2, 0)), 190, 470, 0.8, flip=True)
+    b += bubble(330, 250, 'Say that to my beak!', 22, tail=(10, 60))
+    return svg(b, 'Chick-Norris raises her feathery fists like a boxer, while Sharko stops Mary lighting another “candle”')
+
+def p_escape():
+    b = night(47, (120, 90), 440)
+    b += P('M0,600 L0,250 Q160,240 300,300 L330,600 Z', fill='#5a4636') + C(250, 330, 46, '#1a1410')
+    b += P('M210,300 L232,312 M270,296 L262,318 M216,356 L240,350', stroke='#a0522d', sw=4)
+    b += g(quail(captain=True, egg=True, wing_up=True, beak_open=True), 420, 260, 1.0)
+    b += big_ship(640, 470, 0.7)
+    b += T(560, 120, "It never is, Captain!", 28, '#f7ecd2', 900)
+    return svg(b, 'Speckle-Eye flaps out through a rusted hole in the wreck, the egg on his back, towards his big round ship')
+
+def p_charts():
+    b = deck_scene()
+    b += R(190, 380, 420, 20, '#6b4428', sw=3) + sea_chart(400, 340, 1.3)
+    b += g(chicken('norris', beak_open=True, look=(1, 2)), 200, 470, 0.9) + g(chicken('sharko', hat=True, look=(-1, 2)), 620, 470, 0.95, flip=True)
+    b += g(chicken('yolko', wing_up=True), 90, 260, 0.6) + g(chicken('lonewolf'), 720, 260, 0.55, flip=True)
+    b += bubble(420, 120, 'We can go where they can’t!', 24)
+    return svg(b, 'Chick-Norris taps the sea chart: the little ship can take the narrow passage through the rocks')
+
+def p_belly_up():
+    b = R(0, 0, W, H, 'url(#dusk)', stroke=None) + waves(360, seed=51)
+    b += big_ship(560, 380, 0.55, upside=True)
+    b += R(60, 180, 180, 40, '#6b4428', sw=3, rx=4) + R(144, 220, 12, 380, '#6b4428', sw=3)
+    b += g(chicken('lennon', wing_up=True, beak_open=True, look=(2, 0)), 150, 160, 0.8)
+    b += bubble(330, 90, 'Belly-up!', 30, tail=(-60, 40))
+    return svg(b, 'From the crow’s nest Lennon points: the Speckled Pearl is floating upside down')
+
+def p_overboard():
+    b = R(0, 0, W, H, '#20314f', stroke=None) + stars(30, 53, 220) + waves(300, seed=55)
+    b += R(0, 430, W, 170, '#7a4a2a', sw=3) + R(0, 420, W, 18, '#6b4428', sw=3)
+    for i, n in enumerate(['mary', 'yolko', 'sharko', 'lonewolf']):
+        b += g(chicken(n, look=(2, -1), hat=(n == 'sharko'), eyes='worried' if n != 'sharko' else 'open'), 120 + i * 120, 420, 0.75)
+    b += g(quail(captain=True, wet=True, wing_up=True, beak_open=True), 640, 320, 0.7, flip=True) + P('M590,340 q20,-12 40,0 q20,12 40,0', stroke='#cfe6f7', sw=4)
+    b += bubble(380, 90, 'Bird overboard!', 30)
+    return svg(b, 'Bird overboard! The crew rush to the rail as Speckle-Eye splashes helplessly in the waves')
+
+def p_deck_talk():
+    b = deck_scene()
+    b += E(470, 520, 70, 14, '#6e9ccf', stroke=None, extra='opacity="0.6"')
+    b += g(quail(captain=True, wet=True, look=(-2, -1)), 470, 470, 1.1, flip=True)
+    b += g(chicken('sharko', hat=True, look=(2, 1)), 250, 470, 1.0)
+    for i, n in enumerate(['norris', 'mary', 'yolko']):
+        b += g(chicken(n, look=(1, 1)), 640 + i * 55, 290, 0.5, flip=True)
+    b += bubble(260, 150, 'I couldn’t let you drown, old bird.', 22)
+    return svg(b, 'A soggy Captain Speckle-Eye lies on the deck while Sharko hops down to talk to him')
+
+def p_stranded():
+    b = night(57, (680, 90), 360)
+    b += P('M440,420 L470,330 L560,310 L640,340 L680,420 Z', fill='#4c4a50')
+    for i, pale in enumerate((False, True, False)):
+        b += g(quail(pale=pale, wet=True, look=(-2, 0)), 500 + i * 55, 330, 0.55, flip=True)
+    b += ship(180, 420, 0.75, crew=g(chicken('lonewolf', wing_up=True), 90, -36, 0.55) + g(chicken('sharko', hat=True), -10, -36, 0.5))
+    b += P('M300,380 L470,340', stroke='#8a5a34', sw=10) + P('M300,380 L470,340', sw=2)
+    return svg(b, 'Speckle-Eye’s soggy crew waits on a rock until Lone-Wolf lowers the plank for them')
+
+def p_brig():
+    b = R(0, 0, W, H, '#3a2c22', stroke=None) + lantern(110, 120)
+    for i in range(8):
+        b += P(f'M0,{i*80} L800,{i*80}', stroke='#4a3828', sw=4)
+    b += R(330, 150, 400, 340, '#2a1f18', sw=4)
+    for i, (pale, cap) in enumerate(((False, True), (True, False), (False, False))):
+        b += g(quail(captain=cap, pale=pale, tied=True, look=(-2, 0)), 420 + i * 110, 430, 0.8)
+    for i in range(9):
+        b += R(340 + i * 45, 150, 10, 340, '#5e5047', sw=2)
+    b += R(330, 140, 400, 16, '#5e5047', sw=3)
+    b += g(chicken('mary', beak_open=True, look=(2, 0)), 200, 520, 1.0)
+    b += g(R(-8, -20, 16, 40, '#c9a227', sw=2) + C(0, -28, 12, 'none', stroke='#c9a227', sw=5), 300, 300, 1.0)
+    b += bubble(220, 300, 'No better than you deserve!', 20, w=290, tail=(-30, 50))
+    return svg(b, 'The quails are tied up and led into the brig, and Mary locks the heavy wooden door')
+
+def p_glisten():
+    b = R(0, 0, W, H, '#20314f', stroke=None) + stars(30, 61, 220) + moon(660, 80, 30) + waves(300, seed=63)
+    b += E(520, 470, 60, 26, '#fff3b0', stroke=None, extra='opacity="0.5"') + E(520, 470, 26, 12, '#ffe27a', stroke=None, extra='opacity="0.8"')
+    for x, y in ((480, 440), (560, 452), (520, 420)):
+        b += P(f'M{x},{y - 10} L{x + 3},{y - 3} L{x + 10},{y} L{x + 3},{y + 3} L{x},{y + 10} L{x - 3},{y + 3} L{x - 10},{y} L{x - 3},{y - 3} Z', fill='#fff3b0', stroke=None)
+    rope = P('M90,-60 Q130,-20 150,40', stroke='#c99a5b', sw=4) + P('M150,40 q8,10 0,18 q-8,4 -10,-4', stroke='#9aa3ad', sw=4)
+    b += ship(200, 370, 0.85, crew=g(chicken('mary', extra_front=rope, look=(2, 2)), 50, -36, 0.75) + g(chicken('sharko', hat=True, wing_up=True, beak_open=True), -60, -40, 0.6))
+    b += bubble(470, 120, "It's shallow here!", 26, tail=(-80, 60))
+    return svg(b, 'Something glistens under the waves. Mary ties a hook to her rope and starts fishing')
+
+def p_cabin():
+    b = R(0, 0, W, H, '#4a3424', stroke=None) + lantern(400, 90, 1.2)
+    for i in range(10):
+        b += P(f'M{i*90},0 L{i*90},600', stroke='#3c2a1c', sw=4)
+    b += C(690, 220, 60, '#20314f', sw=6) + stars(8, 65, 0) + P('M630,220 L750,220 M690,160 L690,280', stroke='#6b4428', sw=5)
+    b += R(80, 380, 300, 24, '#6b4428', sw=3) + sea_chart(230, 330, 1.0)
+    b += R(470, 380, 200, 110, '#7a4a2a', sw=3, rx=8) + P('M470,380 Q570,320 670,380', fill='#8a5a34') + g(royal_egg(glow=True), 570, 360, 0.55)
+    b += g(chicken('norris', look=(1, 1)), 130, 500, 0.85) + g(chicken('sharko', hat=True, look=(1, 1)), 420, 500, 0.85)
+    b += T(570, 540, 'Shh… keep it quiet!', 24, '#f7ecd2', 900)
+    return svg(b, 'In the captain’s cabin Sharko hides the egg in a chest while Chick-Norris studies the charts')
+
+def p_land_ahoy():
+    b = R(0, 0, W, H, 'url(#dawn)', stroke=None) + waves(330, col='url(#daySea)', crest='#cde7f7', seed=67)
+    b += island(600, 340, 0.8)
+    b += ship(250, 440, 0.9, crew=g(chicken('lennon', wing_up=True, beak_open=True, look=(2, -1)), 0, -262, 0.36) + crew_on_deck(['yolko', 'mary', 'lonewolf'], x0=-110, step=50, s=0.46))
+    b += bubble(330, 70, 'Land ahoy, Captain!', 26, tail=(-60, 50))
+    return svg(b, 'Lennon spots land: a little island with a sandy beach grows on the horizon')
+
+def p_dawn_worry():
+    b = R(0, 0, W, H, 'url(#dawn)', stroke=None) + C(110, 120, 34, '#fff4c4', stroke=None, extra='opacity="0.5"') + C(700, 360, 60, '#ffd27a', stroke=None, extra='opacity="0.8"')
+    b += waves(360, col='url(#daySea)', crest='#cde7f7', seed=71)
+    b += ship(380, 440, 0.95, crew=g(chicken('lennon', wing_up=True, beak_open=True, look=(-2, -2)), 0, -262, 0.36)
+              + crew_on_deck(['norris', 'mary', 'yolko', 'lonewolf'], x0=-120, step=48, s=0.46, norris={'eyes': 'worried'}, mary={'eyes': 'worried'}, yolko={'eyes': 'worried'}, lonewolf={'eyes': 'worried'}))
+    b += bubble(560, 120, 'The sun is coming up!', 26, tail=(-80, 60))
+    return svg(b, 'The moon is setting and the sky is getting light – and the crew are still far from home')
+
+def p_dusty_pacing():
+    b = R(0, 0, W, H, 'url(#dawn)', stroke=None) + R(0, 400, W, 200, '#8a6a46', stroke=None)
+    b += house_on_cliff(160, 300, 0.85, lit=False) + coop(560, 400, 1.0)
+    b += R(536, 370, 48, 60, '#1a120c', sw=3, rx=4)
+    for x in range(250, 460, 40):
+        b += E(x, 540, 6, 4, '#3a2a1c', stroke=None) + E(x + 14, 548, 6, 4, '#3a2a1c', stroke=None)
+    b += g(dusty(look=(-3, -2), mood='worried'), 420, 500, 0.85)
+    b += T(560, 230, 'Come home soon…', 28, '#7a2a1d', 900)
+    return svg(b, 'Dusty paces up and down beside the empty coop, glancing at the house as the sky gets lighter')
+
+def p_tunnel_home():
+    b = R(0, 0, W, H, '#2a211a', stroke=None)
+    b += P('M120,600 L260,120 L540,120 L680,600 Z', fill='#4a3a2c') + C(400, 90, 70, '#f6c88b', stroke=None, extra='opacity="0.7"')
+    for i in range(7):
+        y = 560 - i * 66
+        w = 260 - i * 24
+        b += R(400 - w, y, w * 2, 20, '#6b5440', sw=2.5)
+    names = ['sharko', 'norris', 'mary', 'yolko', 'lennon', 'lonewolf']
+    for i, n in enumerate(names):
+        b += g(chicken(n, pose='hop', hat=(n == 'sharko'), look=(0, -2)), 400 + (i % 2) * 60 - 30, 160 + i * 66, 0.65 - i * 0.02 + 0.12)
+    b += T(400, 50, 'Hurry up the tunnel!', 28, '#f7ecd2', 900)
+    return svg(b, 'The flock hurries back up the long, narrow tunnel towards the coop, with daylight at the top')
+
+def p_dragging():
+    b = R(0, 0, W, H, '#6e4a32', stroke=None)
+    for i in range(10):
+        b += P(f'M{i*90},0 L{i*90},420', stroke='#5a3a26', sw=5)
+    b += P('M0,100 L800,60', stroke='#f6c88b', sw=60, extra='opacity="0.25"')
+    b += R(0, 420, W, 180, '#8a6a46', stroke=None)
+    for i in range(6):
+        b += R(i * 140, 430, 130, 30, '#9a7a56', sw=2)
+    b += R(560, 470, 150, 40, '#1a120c', sw=3) + g(R(-75, -8, 150, 16, '#9a7a56', sw=2), 640, 455, 1, rot=-18)
+    b += g(royal_egg(glow=True), 420, 470, 0.6)
+    b += g(dusty(look=(3, 0)), 270, 470, 0.85)
+    b += P('M330,490 Q370,500 395,480', stroke='#1c1a1b', sw=12)
+    return svg(b, 'Dusty pads into the barn, dragging the glittering egg towards a loose floorboard')
+
+NEW_PAGES = {
+    "Each chicken quickly takes her place": ('18-motor.svg', p_motor),
+    "The night is dark and the ship glistens": ('19-stars.svg', p_stars),
+    "Sharko taps Mary on the back": ('20-egg-found.svg', p_egg_found),
+    "Chick-Norris steps forward": ('21-boxer.svg', p_boxer),
+    '"It never is, Captain!"': ('22-escape.svg', p_escape),
+    "As Lone-Wolf pulls in the plank": ('23-charts.svg', p_charts),
+    "Captain Sharko scratches impatiently": ('24-belly-up.svg', p_belly_up),
+    "Captain Sharko calls to Chick-Norris": ('25-overboard.svg', p_overboard),
+    "Captain Speckle-Eye collapses": ('26-deck-talk.svg', p_deck_talk),
+    '"I notice you still didn': ('27-stranded.svg', p_stranded),
+    "Sharko is a kindly captain": ('28-brig.svg', p_brig),
+    "But they are in luck": ('29-glisten.svg', p_glisten),
+    '"Keep it quiet!': ('30-cabin.svg', p_cabin),
+    "Lennon shouts down from the crow": ('31-land-ahoy.svg', p_land_ahoy),
+    "Back on the ship, the crew is excited": ('32-dawn-worry.svg', p_dawn_worry),
+    '"They must get home soon,"': ('33-dusty-pacing.svg', p_dusty_pacing),
+    "The sun is rising quickly": ('34-tunnel-home.svg', p_tunnel_home),
+    "As he wonders, Dusty slowly pads away": ('35-dragging.svg', p_dragging),
+}
+
 PICTURES = {
     'cover.svg': cover, '01-coop.svg': p_coop, '02-hatch.svg': p_hatch, '03-cave.svg': p_cave, '04-sail.svg': p_sail, '05-newspaper.svg': p_paper,
     '06-rocks.svg': p_rocks, '07-wreck.svg': p_wreck, '08-boom.svg': p_boom, '09-speckle-eye.svg': p_speckle, '10-rescue.svg': p_rescue,
@@ -649,6 +909,7 @@ PICTURES = {
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
+    PICTURES.update({name: fn for name, fn in NEW_PAGES.values()})
     for name, fn in PICTURES.items():
         with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
             f.write(fn())

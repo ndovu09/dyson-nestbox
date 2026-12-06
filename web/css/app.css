@@ -1050,3 +1050,15 @@ mark.word-flag { background: #FFD6D9; color: inherit; border-radius: 4px; paddin
   .reader-page.has-image .reader-end { grid-column: 1 / -1; }
 }
 @media print { .reader-top, .reader-foot { display: none; } }
+
+/* 1.19.2: tap a word to hear it and keep it */
+.reader-text { cursor: pointer; }
+::highlight(nb-word) { background-color: #FFE27A; color: #1a1a1a; }
+.word-panel { position: sticky; bottom: 76px; z-index: 4; background: var(--paper); border: 3px solid var(--wood-light); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.word-panel[hidden] { display: none; }
+.word-big { font-size: 1.8rem; }
+.reader-tip { margin: 0; }
+.word-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.word-card { display: flex; flex-direction: column; gap: 6px; }
+.word-sentence p { margin: 0; }
+.word-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }

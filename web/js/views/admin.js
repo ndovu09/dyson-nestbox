@@ -691,6 +691,7 @@ const FEATURE_TEXT = () => ({
   spelling: ['🐝 ' + t('Weekly spelling'), ''],
   times: ['✖️ ' + t('Times tables'), ''],
   reading: ['📖 ' + t('Reading aloud'), t('Pupils record themselves reading; teachers listen and mark.')],
+  books: ['📚 ' + t('Reading books'), t('A bookshelf for each class: books from the starter list, the school’s own books, and how far each pupil has read.')],
   vocab: ['🗣️ ' + t('Vocabulary'), ''],
   videos: ['🎬 ' + t('Videos'), t('Teacher-chosen videos for pupils.')],
   practice: ['🎮 ' + t('Practice apps'), t('All practice apps. Single apps can be switched off below.')],

@@ -4,6 +4,7 @@
 // wrong; the technical details (shown to them first) go with it. Nothing is sent to anyone outside the
 // school: reports go to the school's admins only.
 // SPDX-License-Identifier: EUPL-1.2
+import { featureOn } from '../features.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fail, readJson } from '../http.js';
@@ -74,6 +75,11 @@ export function register(r, app) {
     const ff = ctx.demo ? true : await hasFfmpeg(cfg);
     const font = titleFont();
     add('video', !ff ? 'warn' : font ? 'ok' : 'warn', { ffmpeg: ff, font: !!font });
+    // 1.19.0: reading books from the starter list are downloaded from Project Gutenberg
+    if (featureOn(db.get('SELECT * FROM schools WHERE id = ?', u.school_id), 'books')) {
+      const reach = ctx.demo ? null : await app.gutenbergReachable?.();
+      add('books', reach === false ? 'warn' : 'ok', { reachable: reach, demo: !!ctx.demo });
+    }
     add('version', 'ok', { version: cfg.version, node: process.versions.node, startedAt: started, androidApp: cfg.androidLatest });
     const open = db.get("SELECT COUNT(*) AS n FROM problem_reports WHERE school_id = ? AND status = 'open'", u.school_id).n;
     add('problems', open ? 'warn' : 'ok', { open });

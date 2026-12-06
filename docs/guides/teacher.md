@@ -185,7 +185,17 @@ Every page that comes in or is changed is checked for words to look at: hurtful 
 
 ### What pupils see
 
-**📚 My books** on their home screen, with a badge for books not yet finished. The reader shows one page at a time with its picture (side by side on a wide screen), **A− / A+** to make the text smaller or bigger (kept on that computer, tablet or phone, in the browser and in the app), **🔊 Listen** to hear the page, and ◀ ▶ (or swiping, or the arrow keys) to turn pages. The last page says well done and shows who made the book.
+**📚 My books** on their home screen, with a badge for books not yet finished. Every page of *Captain Sharko's Motley Flock* has a picture. The reader shows one page at a time with its picture (side by side on a wide screen), **A− / A+** to make the text smaller or bigger (kept on that computer, tablet or phone, in the browser and in the app), **🔊 Listen** to hear the page, and ◀ ▶ (or swiping, or the arrow keys) to turn pages. The last page says well done and shows who made the book.
+
+### Words pupils don't know
+
+While reading, pupils **tap a word they don't know**: it is highlighted, they can **🔊 Listen** to it, and **＋ Add to my words** keeps it with the sentence it came from (on a keyboard, **📝** lets them type it). Words are kept **per language**: a pupil who reads in English and in French has an English list and a French list.
+
+- **📝 My words** (from their bookshelf) shows their words by language. **✓ I know it now** takes a word off.
+- Each language also becomes the pupil's own **spelling list**, *Words from my books* (the newest 30 words, with their sentences), which they practise with the spelling games and test like your lists. Only that pupil sees it; it is not on your Spelling page.
+- You see every pupil's words, by language, under **📝 Words to work on** in the class's **📚 Books** tab and in the mark book's **📚 Books** view; they are also in the spreadsheet download and the report notes.
+
+Names keep their capital letter (Sharko); other words are stored in small letters, except in German and Luxembourgish; French words lose *l'*, *d'* and the like (l'œuf → œuf). If spelling is switched off, words are still kept but no spelling list is made.
 
 ## Live class practice
 

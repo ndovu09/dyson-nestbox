@@ -59,6 +59,8 @@ before(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-test-'));
   const cfg = loadConfig({ dataDir, baseUrl: 'http://localhost', jobsEnabled: false, demoEnabled: true });
   app = createApp(cfg);
+  // Tests never go on the internet: reading books are "downloaded" from a stub (see the 1.19.0 test).
+  app.fetchUrl = async (url) => { if (url.endsWith('/robots.txt')) return Buffer.from('User-agent: *'); throw Object.assign(new Error('offline'), { code: 'import_failed_network' }); };
   app.db.meta('setup_token_hash', sha256(SETUP));
   server = http.createServer(app.handle);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -1720,7 +1722,8 @@ test('1.9.0: the health page is for admins with two-step sign-in', async () => {
   const h = await admin.get('/api/admin/health');
   assert.equal(h.status, 200);
   const by = Object.fromEntries(h.data.checks.map((c) => [c.key, c]));
-  for (const k of ['disk', 'data', 'encryption', 'backup', 'restoreTest', 'email', 'jobs', 'version', 'problems']) assert.ok(by[k], k);
+  for (const k of ['disk', 'data', 'encryption', 'backup', 'restoreTest', 'email', 'jobs', 'version', 'problems', 'books']) assert.ok(by[k], k);
+  assert.deepEqual([by.books.status, by.books.value.reachable], ['ok', true], 'Project Gutenberg can be reached (stubbed)');
   assert.equal(by.encryption.status, 'ok');
   assert.equal(by.backup.status, 'ok');
   assert.equal(by.restoreTest.status, 'ok');
@@ -2780,6 +2783,34 @@ test('1.19.0: reading books – starter list import, word check, own books, book
   assert.equal(mb.books.books.find((b) => b.id === started.id).finished, true);
   assert.equal((await admin.get(`/api/report/${kid}`)).data.books.finished, 1);
 
+  // 1.19.2: tapping words – my words, one list and one spelling list per language
+  const w1 = (await pupil.post('/api/words', { word: 'Glittering,', sentence: 'A glittering egg.', bookId: started.id })).data;
+  assert.deepEqual([w1.word.word, w1.word.lang, w1.added, w1.word.book], ['glittering', 'en', true, 'The Tale of Peter Rabbit']);
+  assert.ok(w1.spellingListId);
+  assert.equal((await pupil.post('/api/words', { word: 'glittering', bookId: started.id })).data.added, false, 'each word once');
+  assert.equal((await pupil.post('/api/words', { word: 'Sharko', sentence: 'Then Captain Sharko crows.', bookId: started.id })).data.word.word, 'Sharko', 'names keep their capital');
+  const fr = (await pupil.post('/api/words', { word: 'l’œuf', lang: 'fr', sentence: 'Il trouve l’œuf.' })).data;
+  assert.deepEqual([fr.word.word, fr.word.lang], ['œuf', 'fr']);
+  assert.notEqual(fr.spellingListId, w1.spellingListId, 'French words go into a French spelling list');
+  assert.equal((await pupil.post('/api/words', { word: '1234' })).data.error, 'not_a_word');
+  const mine = (await pupil.get('/api/words')).data;
+  assert.equal(mine.words.length, 3);
+  assert.deepEqual(Object.keys(mine.spelling).sort(), ['en', 'fr']);
+  const lists = (await pupil.get('/api/spelling')).data.lists.filter((l) => l.fromBooks);
+  assert.deepEqual(lists.map((l) => l.lang).sort(), ['en', 'fr']);
+  const enList = (await pupil.get(`/api/spelling/${w1.spellingListId}`)).data.list;
+  assert.deepEqual(enList.words.map((w) => w.word), ['glittering', 'Sharko']);
+  assert.equal(enList.words[0].sentence, 'A glittering egg.');
+  assert.ok(!(await admin.get(`/api/spelling?classId=${classOf}`)).data.lists.some((l) => l.fromBooks), 'pupils’ own lists are not in the teacher’s spelling page');
+  assert.equal((await admin.put(`/api/spelling/${w1.spellingListId}`, { title: 'x' })).data.error, 'list_from_books');
+  // Teachers see them by language, with the books and in the mark book
+  const pw = (await admin.get(`/api/books/progress?classId=${classOf}`)).data.pupils.find((p) => p.id === kid).words;
+  assert.deepEqual([pw.en.length, pw.fr[0].word], [2, 'œuf']);
+  assert.equal((await admin.get(`/api/markbook/${classOf}`)).data.pupils.find((p) => p.id === kid).books.words.fr.length, 1);
+  // "I know it now": the word goes, and an empty spelling list with it
+  await pupil.del(`/api/words/${fr.word.id}`);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM spelling_lists WHERE id = ?', fr.spellingListId).n, 0);
+
   // Switched off: no bookshelf
   await admin.put('/api/admin/settings', { featuresOff: ['books'] });
   assert.equal((await pupil.get('/api/bookshelf')).data.error, 'feature_off');
@@ -2790,6 +2821,13 @@ test('1.19.0: reading books – starter list import, word check, own books, book
   assert.equal((await teacher.del(`/api/books/${started.id}`)).status, 200);
   assert.equal(app.db.get(`SELECT COUNT(*) AS n FROM files WHERE id IN (${files.map(() => '?').join(',')})`, ...files).n, 0);
   const sharko = lib.find((b) => b.source === 'builtin');
+  // A newer copy of a built-in book replaces its pages but keeps the book (1.19.2: a picture on every page)
+  app.db.run("UPDATE books SET builtin_version = '' WHERE id = ?", sharko.id);
+  app.db.run("UPDATE book_pages SET image_url = NULL WHERE book_id = ?", sharko.id);
+  const again = (await teacher.get('/api/books')).data.books.find((b) => b.source === 'builtin');
+  assert.equal(again.id, sharko.id);
+  const sp = (await teacher.get(`/api/books/${sharko.id}`)).data.pages;
+  assert.ok(sp.length >= 30 && sp.every((p) => p.image), 'every page of Captain Sharko has a picture');
   assert.equal((await admin.del(`/api/books/${sharko.id}`)).data.error, 'book_builtin');
   assert.equal((await pupil.get('/api/bookshelf')).data.books.length, 0);
 });

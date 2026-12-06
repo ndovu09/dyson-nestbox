@@ -15,6 +15,8 @@ Four languages on one page. Print in colour, A4 landscape.
 | ⌨️ | Typing | Dactylo | Tippen | Tippen |
 | 🔊 | Read it to me | Lis-le-moi | Lies es mir vor | Liest et mir vir |
 | 📖 | Reading aloud | Lecture à voix haute | Vorlesen | Virliesen |
+| 📚 | My books · A− A+ to change the size of the words | Mes livres · A− A+ pour changer la taille des mots | Meine Bücher · A− A+ für kleinere oder größere Wörter | Meng Bicher · A− A+ fir d’Wierder méi kleng oder méi grouss |
+| 👆📝 | Tap a word you don’t know · Add to my words | Touche un mot que tu ne connais pas · Ajouter à mes mots | Tippe auf ein Wort, das du nicht kennst · Zu meinen Wörtern | Tipp op e Wuert, dat s du net kenns · Bei meng Wierder |
 | ⭐ | Show my nest | Montrer mon nid | Mein Nest zeigen | Mäi Nascht weisen |
 | ✂️ | Trim the video · Start here · End here · Title | Couper la vidéo · Début ici · Fin ici · Titre | Video kürzen · Hier beginnen · Hier enden · Titel | De Video kierzen · Hei ufänken · Hei ophalen · Titel |
 | ☆ | Proud of this | J’en suis fier | Darauf bin ich stolz | Do sinn ech stolz drop |

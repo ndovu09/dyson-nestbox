@@ -56,7 +56,7 @@ const RULES = [
   ['spelling', '*', /^\/api\/spelling(\/|$)/],
   ['times', '*', /^\/api\/times(\/|$)/],
   ['reading', '*', /^\/api\/reading(\/|$)/],
-  ['books', '*', /^\/api\/(books|bookshelf)(\/|$)/],
+  ['books', '*', /^\/api\/(books|bookshelf|words)(\/|$)/],
   ['vocab', '*', /^\/api\/vocab(\/|$)/],
   ['videos', '*', /^\/api\/videos(\/|$)/],
   ['practice', '*', /^\/api\/practice\/(?!apps$)/],

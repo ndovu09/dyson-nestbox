@@ -6,7 +6,7 @@ import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox,
 import { rankInfo } from './times.js';
 import { appName } from './practice.js';
 import { readingChart } from './reading.js';
-import { progressTable, reportBooks } from './books.js';
+import { progressTable, reportBooks, wordsTable } from './books.js';
 
 // Small pictures (or a line of text) of the work behind a mark – starred work first (1.0.0).
 const evidenceThumbs = (work = []) => (work.length ? h('div', { class: 'evidence' }, work.map((w) => (w.thumb
@@ -164,15 +164,18 @@ export async function markbookTab(body, classId) {
   let view = ['scores', 'books'].includes(query().view) ? query().view : 'standards';
   // 1.19.0: books given to the class, and how far each pupil has read
   const bookList = [...new Map(d.pupils.flatMap((p) => p.books?.books || []).map((b) => [b.id, b])).values()];
+  const anyWords = d.pupils.some((p) => Object.keys(p.books?.words || {}).length);
   const area = h('div', { class: 'stack' });
   const viewBtn = (v, label) => h('button', { class: 'chip' + (view === v ? ' on' : ''), type: 'button', 'aria-pressed': String(view === v), onclick: () => { view = v; draw(); } }, label);
   const nav = h('div', { class: 'row wrap' });
   const csv = h('div', { class: 'row wrap' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => downloadCsv(d, withStd, cols) }, '⬇️ ', t('Download as spreadsheet (CSV)')),
     h('a', { class: 'btn ghost', href: `#/export?class=${classId}` }, '📤 ', t('Export for iSAMS…')));
   const draw = () => {
-    nav.replaceChildren(viewBtn('standards', '📏 ' + t('Curriculum standards')), viewBtn('scores', '📊 ' + t('Practice and scores')), bookList.length ? viewBtn('books', '📚 ' + t('Books')) : '');
+    nav.replaceChildren(viewBtn('standards', '📏 ' + t('Curriculum standards')), viewBtn('scores', '📊 ' + t('Practice and scores')), bookList.length || anyWords ? viewBtn('books', '📚 ' + t('Books')) : '');
     if (view === 'standards') area.replaceChildren(standardsTable(d, withStd, classId));
-    else if (view === 'books' && bookList.length) area.replaceChildren(progressTable({ books: bookList, pupils: d.pupils.map((p) => ({ ...p, progress: Object.fromEntries((p.books?.books || []).filter((b) => b.page).map((b) => [b.id, b])) })) }, classId, { removable: false }));
+    else if (view === 'books' && (bookList.length || anyWords)) area.replaceChildren(
+      bookList.length ? progressTable({ books: bookList, pupils: d.pupils.map((p) => ({ ...p, progress: Object.fromEntries((p.books?.books || []).filter((b) => b.page).map((b) => [b.id, b])) })) }, classId, { removable: false }) : '',
+      h('h2', null, '📝 ', t('Words to work on')), wordsTable(d.pupils.map((p) => ({ ...p, words: p.books?.words || {} }))));
     else area.replaceChildren(scoresTable(d, cols, classId));
   };
   body.append(h('div', { class: 'row between wrap' }, nav, csv),
@@ -219,12 +222,13 @@ function scoresTable(d, cols, classId) {
 function csvCell(v) { const s = String(v ?? ''); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
 function downloadCsv(d, tasks, cols) {
   const head = [t('Pupil'), ...tasks.flatMap((x) => x.standards.map((k) => `${x.title} – ${d.standards[k]?.code || k}`)),
-    t('Quizzes (average best)'), t('Spelling tests (average best)'), t('Times tables'), t('Best speed'), t('Tables known well'), t('Books finished'), t('Reading now'), ...cols.map((c) => c.label),
+    t('Quizzes (average best)'), t('Spelling tests (average best)'), t('Times tables'), t('Best speed'), t('Tables known well'), t('Books finished'), t('Reading now'), t('Words to work on'), ...cols.map((c) => c.label),
     ...vocabCols(d).map(([k, , label]) => `${t('Vocabulary')} – ${label}${d.vocabStandards?.[k] ? ` (${d.vocabStandards[k].code})` : ''} %`)];
   const rows = d.pupils.map((p) => [p.name,
     ...tasks.flatMap((x) => x.standards.map((k) => level(p.marks[x.id]?.[k])?.label || '')),
     p.quizzes.average ?? '', p.spelling.average ?? '', p.times ? rankInfo(p.times.rank)[3] : '', p.times?.bestRate ?? '', (p.times?.secure || []).join(' '),
     p.books?.finished ?? '', (p.books?.books || []).filter((b) => b.page && !b.finished).map((b) => `${b.title} (${b.page}/${b.pages})`).join('; '),
+    Object.entries(p.books?.words || {}).map(([l, ws]) => `${l}: ${ws.map((w) => w.word).join(', ')}`).join(' | '),
     ...cols.map((c) => p.practice[c.app.id]?.summary?.[c.key] ?? ''),
     ...vocabCols(d).map(([k]) => p.vocab?.skills[k]?.pct ?? '')]);
   const text = '﻿' + [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');

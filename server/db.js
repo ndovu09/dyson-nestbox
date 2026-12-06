@@ -572,6 +572,19 @@ CREATE TABLE IF NOT EXISTS book_progress (
   PRIMARY KEY (pupil_id, book_id)
 );
 CREATE INDEX IF NOT EXISTS book_progress_book ON book_progress(book_id);
+-- 1.19.2: a pupil's own words – words they tapped while reading because they did not know them. One
+-- list per language; the same words go into the pupil's own spelling list for that language.
+CREATE TABLE IF NOT EXISTS pupil_words (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  word TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'en',
+  sentence TEXT NOT NULL DEFAULT '',
+  book_id INTEGER REFERENCES books(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (pupil_id, lang, word)
+);
 -- 1.18.1: the admin's selection for the yearbook (kept until the file is deleted)
 CREATE TABLE IF NOT EXISTS yearbook_picks (
   file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
@@ -921,6 +934,10 @@ const ADDED_COLUMNS = [
   ['sessions', 'acting_pupil', 'INTEGER'],
   // 1.18.0: a video title, pieces marked for the yearbook, and full-quality copies (kept next to the file as <path>.full)
   ['posts', 'title', "TEXT NOT NULL DEFAULT ''"],
+  // 1.19.2: built-in books are refreshed when the copy that comes with Dyson Nestbox changes;
+  // a pupil's own spelling list of words they picked while reading ("Words from my books")
+  ['books', 'builtin_version', "TEXT NOT NULL DEFAULT ''"],
+  ['spelling_lists', 'words_of', 'INTEGER'],
   ['posts', 'yearbook', 'INTEGER NOT NULL DEFAULT 0'],
   ['files', 'full_size', 'INTEGER'],
   ['files', 'full_mime', 'TEXT'],

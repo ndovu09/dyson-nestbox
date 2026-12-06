@@ -197,6 +197,10 @@ export function buildPack(app, db, pupil, lang = 'en', demoFiles = null, packDir
         words: db.all('SELECT word FROM spelling_words WHERE list_id = ? ORDER BY position', l.id).map((w) => w.word),
       };
     }),
+    // 1.19.2: words the pupil picked out while reading, and the books they read
+    words: db.all('SELECT word, lang, sentence, created_at FROM pupil_words WHERE pupil_id = ? ORDER BY lang, created_at', pupil.id).map((w) => ({ word: w.word, lang: w.lang, sentence: w.sentence, date: w.created_at })),
+    books: db.all('SELECT b.title, p.page, p.pages, p.finished_at FROM book_progress p JOIN books b ON b.id = p.book_id WHERE p.pupil_id = ? ORDER BY p.updated_at', pupil.id)
+      .map((x) => ({ title: x.title, page: x.page + 1, pages: x.pages, finished: x.finished_at })),
     practice: db.all('SELECT app, summary, updated_at FROM practice_progress WHERE pupil_id = ? ORDER BY app', pupil.id).map((p) => ({
       app: app.practiceApps?.get(p.app)?.name?.[lang] || app.practiceApps?.get(p.app)?.name?.en || p.app,
       summary: (() => { try { return JSON.parse(p.summary); } catch { return {}; } })(), updated: p.updated_at,
@@ -279,6 +283,7 @@ export function erasePupil(app, db, pupilId) {
       OR id IN (SELECT pf.file_id FROM post_files pf JOIN posts p ON p.id = pf.post_id WHERE p.pupil_id = ?)
       OR id IN (SELECT fb.audio_file FROM feedback fb JOIN posts p ON p.id = fb.post_id WHERE p.pupil_id = ?)
       OR id IN (SELECT af.file_id FROM attempt_files af JOIN quiz_attempts a ON a.id = af.attempt_id WHERE a.pupil_id = ?)`, pupilId, pupilId, pupilId, pupilId);
+    db.run('DELETE FROM spelling_lists WHERE words_of = ?', pupilId); // 1.19.2: the pupil's own "Words from my books" lists
     db.run("DELETE FROM users WHERE id = ? AND role = 'pupil'", pupilId);
   });
   return app.files.removePaths(paths);

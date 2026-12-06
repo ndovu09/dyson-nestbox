@@ -30,7 +30,7 @@ export function register(r, app) {
     const out = {
       id: l.id, classId: l.class_id, title: l.title, lang: l.lang, weekOf: l.week_of, testDate: l.test_date, caseSensitive: !!l.case_sensitive,
       className: db.get('SELECT name FROM classes WHERE id = ?', l.class_id)?.name, wordCount: db.get('SELECT COUNT(*) AS n FROM spelling_words WHERE list_id = ?', l.id).n,
-      pupilIds: targets(db, l.id),
+      pupilIds: targets(db, l.id), fromBooks: !!l.words_of,
     };
     if (withWords) out.words = words(db, l.id).map(wordOut);
     if (pupilId) {
@@ -69,7 +69,8 @@ export function register(r, app) {
     }
     requireStaff(ctx);
     const ids = ctx.query.classId ? [requireClass(ctx, ctx.query.classId).id] : staffClassIds(ctx.db, u);
-    const rows = ctx.db.all(`SELECT * FROM spelling_lists WHERE class_id IN ${inList(ids)} ORDER BY COALESCE(week_of, test_date, created_at) DESC LIMIT 100`, ...ids);
+    // Pupils' own "Words from my books" lists (1.19.2) are shown with the books, not here
+    const rows = ctx.db.all(`SELECT * FROM spelling_lists WHERE class_id IN ${inList(ids)} AND words_of IS NULL ORDER BY COALESCE(week_of, test_date, created_at) DESC LIMIT 100`, ...ids);
     return {
       lists: rows.map((l) => ({
         ...listOut(ctx.db, l),
@@ -137,7 +138,7 @@ export function register(r, app) {
   }
 
   r.post('/api/spelling', (ctx) => save(ctx, null));
-  r.put('/api/spelling/:id', (ctx) => save(ctx, requireList(ctx, ctx.params.id, { write: true })));
+  r.put('/api/spelling/:id', (ctx) => { const l = requireList(ctx, ctx.params.id, { write: true }); if (l.words_of) fail(400, 'list_from_books'); return save(ctx, l); });
   r.del('/api/spelling/:id', (ctx) => {
     const l = requireList(ctx, ctx.params.id, { write: true });
     const audio = words(ctx.db, l.id).map((w) => w.audio_file).filter(Boolean);

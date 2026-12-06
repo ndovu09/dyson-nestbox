@@ -71,6 +71,16 @@ docker compose exec nestbox node server/cli.js schools          # number, name, 
 docker compose exec nestbox node server/cli.js school-address chicken-school   # change the web address (admins can't)
 ```
 
+## Reading books: reaching Project Gutenberg
+
+Books from the starter list (1.19.0) are downloaded by the container from `www.gutenberg.org` when staff add them. Docker lets containers make outgoing connections by default; check it with
+
+```bash
+docker compose exec nestbox node -e "fetch('https://www.gutenberg.org/robots.txt').then(r => console.log(r.status))"
+```
+
+It should print `200`. **Admin → Health → Reading books** shows the same. If outgoing traffic is blocked, allow `www.gutenberg.org` on port 443, or staff use **Upload the file instead**.
+
 ## Inside the school network only
 
 If the server should not be reachable from the internet, replace `deploy/Caddyfile` with `deploy/Caddyfile.local` and read [HTTPS on a school network](https-on-a-school-network.md). Note that parents then cannot use Dyson Nestbox from home.

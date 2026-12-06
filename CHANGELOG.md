@@ -2,6 +2,24 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.19.2] – 2026-12-06
+
+### Added
+- **Words pupils don't know.** In the reader, pupils tap a word to see it highlighted and hear it, and **＋ Add to my words** keeps it with its sentence (📝 to type one on a keyboard). Words are kept **per language** – English and French words go into separate lists. **📝 My words** shows them; **✓ I know it now** takes one off.
+- Each language becomes the pupil's own spelling list, **Words from my books** (newest 30 words with their sentences), practised and tested like teachers' lists, seen only by that pupil and kept off the teacher's Spelling page.
+- Teachers see every pupil's words by language under **📝 Words to work on** in the class's Books tab and the mark book's Books view, in the spreadsheet download and the report notes. The words are in the pupil's Hatch pack and deleted with the pupil.
+- ***Captain Sharko's Motley Flock*: a picture on every page** – 18 new pictures, 36 in all. Schools that already have the book get the new pages automatically; the classes it was given to and pupils' places are kept.
+- Pupil quick card: My books, text size and tapping words, in four languages. Teacher guide, API reference, privacy notices (EN, FR, DE, LB) and record of processing updated.
+
+## [1.19.1] – 2026-12-06
+
+### Added
+- **Admin → Health → Reading books** shows whether the server can reach Project Gutenberg (checked at most every 10 minutes), and what to do if not.
+- The installation guides say how to check it: a `curl` line in step 7 of the complete guide (and in the Health and final checklists and the troubleshooting table), a check for Docker, and how schools without internet access upload books instead.
+
+### Fixed
+- **Admin → Features** showed the reading books switch without its name and description.
+
 ## [1.19.0] – 2026-12-06
 
 ### Added
@@ -9,7 +27,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - **Starter list of 80 public-domain children's books**: 20 in English for each of ages 5–6, 7–8 and 9–10 (many picture books: Beatrix Potter, L. Leslie Brooke, Kate Greenaway, Randolph Caldecott, Walter Crane…), 10 in French and 10 in German. Every author, illustrator and translator died more than 70 years ago, so the books are free to use in France and Luxembourg; the server works out the date from the death years and refuses a book before it (*The Aesop for Children*: 1 January 2027). Books with outdated ideas about people were left out, and some chapters are dropped. The school's server fetches a book from Project Gutenberg when staff add it (story and pictures, without licence pages and contents lists, cut into pages that suit the age group; pictures only from the book's own folder; the downloaded title must match the list), or reads the "HTML (zip)" file staff upload when the server is offline. Books whose pictures are still protected come in as text only.
 - **Word check**: every page that comes in or is changed is checked for hurtful or outdated words for people, rude words, and groups old tales often show unkindly (English, French, German). Marked pages must be read – changed, deleted or kept as they are – before a book is published, or staff confirm they have read them.
 - **Make a book**: staff write books page by page with their own words and pictures, reorder and delete pages, set a cover and credits.
-- **Captain Sharko's Motley Flock** by James Dyson comes with Dyson Nestbox: 37 pages, 18 pictures drawn for it from photos of the real flock, and a page of photos of the real crew. The pictures are made by `tools/books/draw_sharko.py`.
+- **Captain Sharko's Motley Flock** by James Dyson comes with Dyson Nestbox: 37 pages with pictures drawn for it from photos of the real flock, and a page of photos of the real crew. The pictures are made by `tools/books/draw_sharko.py`.
 - **Progress for teachers**: the class's **📚 Books** tab (page reached, finished, last read), a **📚 Books** view in the mark book, *Books finished* in the scores view and the spreadsheet download, and the books in each pupil's report notes.
 - Feature switch **Reading books**. Book pictures are visible only to staff and to pupils whose class has the book; unused ones are cleaned up.
 - Teacher and admin guides, API reference, privacy notices (EN, FR, DE, LB) and record of processing updated; all new screens in six languages.

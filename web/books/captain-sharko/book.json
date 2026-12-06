@@ -1,4 +1,5 @@
 {
+ "version": "2",
  "slug": "captain-sharko",
  "title": "Captain Sharko's Motley Flock",
  "author": "James Dyson",
@@ -30,8 +31,8 @@
   },
   {
    "text": "Each chicken quickly takes her place. Sharko stands on the poop deck with first mate Chick-Norris, while Lone-Wolf raises the large wooden plank extending from what looks exactly like a miniature pirate ship. Powered by a small motor, they move almost silently out of the cave. Only an occasional, uncontrollable bock-bock from the captain gives anything away.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/18-motor.svg",
+   "alt": "The little ship slips silently out of the cave, Sharko on the poop deck trying very hard not to bock"
   },
   {
    "text": "As the ship slips from the cave, Yolko raises the mainsail and Lennon releases the flag from atop the crow's nest. Its black background, featuring the skull of a chicken and crossed drumsticks, reveals their true profession.",
@@ -45,8 +46,8 @@
   },
   {
    "text": "The night is dark and the ship glistens under the light of the full moon. Sharko’s black feathers shine almost green in the light, while first mate Chick-Norris steers with her feathery feet. Following the stars through open water, they head toward the reported wreck of The Rosemary.\n\nThe water gets rougher and the rocks closer together. Larger vessels would have been dashed on these rocks, but with Chick-Norris’s quick thinking and rapid footwork, the ship dances neatly between the hazards.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/19-stars.svg",
+   "alt": "Chick-Norris steers with her feathery feet while Sharko follows the stars across the open sea"
   },
   {
    "text": "\"Reef dead ahead!\" Lone-Wolf shouts from the bow, his feathers soaked with sea spray.\n\n\"Hard to port, Chick-Norris!\" Sharko bellows over the crashing waves.\n\n\"I'm giving her all I've got, Captain!\" Chick-Norris squawks. With rapid footwork, she spins the wheel. The ship leans hard, dodging the jagged rocks. The spray blowing over the deck makes navigation difficult, but this crew knows what it's doing. A flap here and a bock there keeps everything shipshape and in order.",
@@ -65,8 +66,8 @@
   },
   {
    "text": "Sharko taps Mary on the back, and they step cautiously through the dust toward the remains of the safe now lying easily accessible on the upturned ceiling. As the smoke settles, they see their prize: the shining blue and gold of a large, glittering Fabergé egg—the ultimate prize for a chicken pirate.\n\nSharko flaps up to grab it. But just as he’s about to put his claws around the glittering surface, he hears a loud, mocking screech! It is his arch-enemy, Captain Speckle-Eye the quail. Sharko stares up in shock as the speckled brown bird uses a bent stick to quickly hook the egg right out of his grasp!\n\nHigh above them, perched gracefully on a rusted pipe, Captain Speckle-Eye lets out a loud, chattering laugh.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/20-egg-found.svg",
+   "alt": "In the dust lies the Royal Blue Egg. Sharko flaps up to grab it – just as a mocking screech comes from above"
   },
   {
    "text": "\"Well, well, well,\" the quail screeches, rolling the glittering Fabergé egg forwards with his head. \"If it isn't Captain Sharko and his flock of dirt-scratchers. Thanks for doing the heavy lifting, darlings!\"\n\n\"Return the egg, Speckle-Eye!\" Sharko bellows. His green-black feathers puff up until he looks twice his normal size. \"That is Black-Feather plunder! We blew that safe fair and square!\"\n\nSpeckle-Eye tilts his head, the inky black topknot on his head standing tall like a spiked pirate hat. \"And I am stealing it fair and square. We are pirates, Sharko. Do try to keep up.\"",
@@ -75,18 +76,18 @@
   },
   {
    "text": "Chick-Norris steps forward, raising her feathery fists like a boxer. \"Come down here and say that to my beak, you dappled bandit!\"\n\n\"Tempting, my dear, but I have a tight schedule,\" Speckle-Eye mocks, adjusting a tiny skull-and-crossbones bandana tied around his neck. \"Besides, what were you going to do with an egg this fancy anyway? Sit on it for twenty-one days and hope it hatches a diamond chick?\"\n\nBehind Sharko, Mary quietly reaches into her feathers and pulls out an even bigger red \"candle.\" Sharko gently pushes her wing down. Not inside the ship.\n\n\"This isn't over, Speckle-Eye!\" Sharko warns, his sharp spurs scraping angrily against the metal deck.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/21-boxer.svg",
+   "alt": "Chick-Norris raises her feathery fists like a boxer, while Sharko stops Mary lighting another “candle”"
   },
   {
    "text": "\"It never is, Captain!\" With a final, echoing screech, the quail spreads his speckled brown-and-white wings and launches himself through a rusted hole in the ship's hull, the golden egg weighing heavily on his back. He scampers across to his own hidden vessel.\n\nSharko spins around to face his crew, his eyes blazing. \"Back to the ship! Hoist the mainsail and fire up the motor! Nobody makes a fool of the Black-Feather!\"\n\nFlapping and bocking, the flock hops back along the upturned keel and scurries across the gangplank. They board just in time to see the quail's ship, The Speckled Pearl—a surprisingly large and round ship considering its small, fluffy crew—already gaining speed as it darts away across the water.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/22-escape.svg",
+   "alt": "Speckle-Eye flaps out through a rusted hole in the wreck, the egg on his back, towards his big round ship"
   },
   {
    "text": "As Lone-Wolf pulls in the plank, Yolko is already raising the mainsail, while Chick-Norris and the captain scramble to look at the old sea charts. The little motor churns the water as they navigate the jagged rocks, quickly giving way to the wind-filled sail for greater speed as soon as they hit open water.\n\nChick-Norris suddenly squawks loudly, tapping her claw on the map. \"Captain! We are lighter and quicker than they are and can go where they can’t!\" She gestures toward a deep, narrow passage through the jagged rocks near the shipwreck. \"Their ship is too large and heavy for those rough waves. They’ll have to go the long way around. We are light and maneuverable enough to push right through, but only if we all work together!\"",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/23-charts.svg",
+   "alt": "Chick-Norris taps the sea chart: the little ship can take the narrow passage through the rocks"
   },
   {
    "text": "Sharko races onto the deck, bocking orders to the crew as Chick-Norris hauls on the helm, spinning the heavy vessel around. The Black-Feather is going to cut off those thieving fluff balls.\n\nThe narrow gap looms ahead of them, the large rocks towering high and close. Shadows engulf the little pirate ship as the racing water pushes them forward. All the chickens are on high alert, their nervous tension showing in occasional frantic flaps and the chattering of their beaks.",
@@ -95,13 +96,13 @@
   },
   {
    "text": "Captain Sharko scratches impatiently at the wooden deck while the crew holds the sails tight and Chick-Norris expertly navigates. The edges of the ship seem to almost scrape the jagged rocks, but she holds the wheel firm. Riding the rushing current, the ship gathers speed, racing toward the gap, out into the open sea, and toward the hope of catching those feathered thieves.\n\nAs the Black-Feather bursts into the open water, Lennon calls down from the crow's nest.\n\n\"Wreckage dead ahead, Captain!\" he squawks, pointing frantically. \"The Speckled Pearl is belly-up!\"\n\nThe crew stares with a mix of excitement and shock. They want the egg badly, but they never thought it would come to this.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/24-belly-up.svg",
+   "alt": "From the crow’s nest Lennon points: the Speckled Pearl is floating upside down"
   },
   {
    "text": "Captain Sharko calls to Chick-Norris to set course toward the stricken vessel, while Yolko lowers the mainsail and reduces their speed.\n\nFrom the crow's nest, Lennon shouts down again, \"Bird overboard! Someone is splashing off the port bow!\"\n\nSure enough, they all soon see him. Splashing helplessly, Speckle-Eye is struggling to swim. His wing is clearly injured, and the heavy water is dampening his beautiful feathers, pulling him down beneath the waves.\n\nSharko is a pirate, and he wants that egg, but not at any cost.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/25-overboard.svg",
+   "alt": "Bird overboard! The crew rush to the rail as Speckle-Eye splashes helplessly in the waves"
   },
   {
    "text": "\"Avast! We're pirates, not monsters!\" Sharko bellows over the wind. \"Heave him a lifeline, Mary!\"\n\nHe watches closely as the quiet hen nimbly throws a coiled rope toward the struggling quail.\n\nMary tugs and tugs, pulling the flailing bird toward her as Yolko and Lone-Wolf lend a wing. \"Heave, me hearties, heave!\" shouts Mary as they haul the quail onto the deck of the Black-Feather.",
@@ -110,23 +111,23 @@
   },
   {
    "text": "Captain Speckle-Eye collapses on the polished wooden deck as the crew watches him gasp for breath and struggle to right himself. Captain Sharko hops down from the poop deck to greet his nemesis.\n\n\"I couldn't let you drown, old bird,\" Sharko bocks out. \"But what happened to your ship, and where is the egg?\"\n\nCaptain Speckle-Eye lowers his beak, avoiding eye contact with the chicken crew. \"We were making incredible speed, leaving you slowpokes far behind as we rounded the rocks! But my useless lookout missed a jagged reef just under the surface. As we swung away, it clipped our hull and tipped us over. My crew hopped to safety on a nearby rock, but the falling mast caught my wing, pinning me down and soaking my feathers so I couldn't fly.\"",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/26-deck-talk.svg",
+   "alt": "A soggy Captain Speckle-Eye lies on the deck while Sharko hops down to talk to him"
   },
   {
    "text": "\"I notice you still didn’t mention the location of the egg,\" Captain Sharko says quietly but firmly, always the master of his ship.\n\n\"Oh! That's gone, you old hen!\" Speckle-Eye says, looking cheerful. He is happy that while he hasn’t got it, neither does Sharko. \"It sank to the bottom of the sea! It's in Davy Jones's birdbath now!\"\n\nQuietly, Sharko and the crew follow Speckle-Eye's directions to where his crew is waiting, stranded on a rock. Wet and soggy, they look much less like the fearsome feathered pirates they usually are. Lone-Wolf once again lowers the plank, and under the direction of Yolko and Mary, the remaining quails are brought aboard.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/27-stranded.svg",
+   "alt": "Speckle-Eye’s soggy crew waits on a rock until Lone-Wolf lowers the plank for them"
   },
   {
    "text": "Sharko is a kindly captain, but he’s still a pirate and no fool. As soon as the crew of The Speckled Pearl is onboard, he has them bound in ropes and led down into the brig.\n\nMary locks the heavy wooden door. \"It’s no better than you deserve, you thieving quails!\"\n\nBack on deck, the crew looks despondent. They were so close! Issuing orders to head back to the coop, Sharko has Chick-Norris set the course for home while Yolko prepares the sails.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/28-brig.svg",
+   "alt": "The quails are tied up and led into the brig, and Mary locks the heavy wooden door"
   },
   {
    "text": "But they are in luck. Just as the old wooden ship starts to turn, they see something glistening beneath the waves.\n\nIt all makes sense! Sharko bocks loudly. \"Speckle-Eye's a fool! He hit the rocks because it's so shallow here. He came too close to shore!\"\n\nMary nods knowingly. Grabbing her rope, she ties a hook to the end and tosses it overboard to start fishing. If it's shallow here, the egg can’t be far below the breakers.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/29-glisten.svg",
+   "alt": "Something glistens under the waves. Mary ties a hook to her rope and starts fishing"
   },
   {
    "text": "Sure enough, after a few minutes of pulling an old shoe and a very unhappy-looking crab out of the water, she hooks her prize. The large, golden Fabergé egg breaches the surface!\n\n\"Captain!\" she bocks proudly. \"We have it!\"\n\nThe crew hops around excitedly, flapping their wings. They finally have their prize! The bemused crab stares at these eccentric birds and their large, shiny egg. It's certainly an unusual day.",
@@ -135,8 +136,8 @@
   },
   {
    "text": "\"Keep it quiet! We can’t let Speckle-Eye and his crew find out,\" Sharko commands in a hushed voice. \"Mary, hide it in the captain's cabin. Chick-Norris, find a location where we can safely maroon these troublesome birds so they won’t bother us anymore.\"\n\nChick-Norris quickly studies the old charts in the captain's cabin while Sharko hides away the glorious egg.\n\n\"Captain! There is a beach on an island not far from here,\" Chick-Norris squawks, hopping up and down in excitement at her plan. \"They’ll be safe, and human ships pass by regularly, so they’ll eventually get passage home. But it will give us plenty of time to get away before they realize we have the egg!\"",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/30-cabin.svg",
+   "alt": "In the captain’s cabin Sharko hides the egg in a chest while Chick-Norris studies the charts"
   },
   {
    "text": "Following the stars by the light of the moon, they sail toward the island Chick-Norris identified. As they glide through the calm water, the crab that Mary had forgotten to toss back scuttles across the wooden deck.\n\n\"Ahoy, mateys! I’m Clarence, nice to meet you!\" he clicks, offering his claw for a friendly handshake. He snips it suddenly, laughing bubbles as the chickens withdraw their wings in shock.\n\nClarence is good fun and enjoys the ride, but he is keen to return to the water soon. Chickens are alright, he thinks, but a pirate's life is not for him.",
@@ -145,8 +146,8 @@
   },
   {
    "text": "Lennon shouts down from the crow's nest. \"Land ahoy, Captain!\"\n\nSure enough, a sandy coastline is quickly growing on the horizon. The crew busies themselves, lowering the mainsail, readying the anchor, and finalizing their plans for the rascally quails.\n\nThey drop anchor near a deserted beach, and the flock works together to guide, cajole, and push the captive crew of The Speckled Pearl into a small rowboat. Lennon, Yolko, Mary, and Lone-Wolf use their strong wings to paddle the heavy oars toward the shore. Marching the now-shipless quails onto the sand, Yolko gently places the crab on the beach and nods.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/31-land-ahoy.svg",
+   "alt": "Lennon spots land: a little island with a sandy beach grows on the horizon"
   },
   {
    "text": "\"You know what to do!\" Yolko says as the chickens climb back into the rowboat. She bocks back to the crab, \"Thank you for your help, Clarence!\"\n\nIndeed, Clarence does know what to do. He is quite enjoying his cameo as a pirate! He knows to wait until the sun comes up before snipping their ropes with his sharp claws. Sharko has made it clear that the birds should go free, but not before the crew of the Black-Feather is safely away, keeping their glittering loot and their secret identities perfectly safe.",
@@ -155,13 +156,13 @@
   },
   {
    "text": "Back on the ship, the crew is excited—hopping and flapping. They have their treasure, Speckle-Eye and his crew are safely tied up, and they are ready to go home. A perfect mission!\n\nLennon, meanwhile, is pointing from the crow's nest and making a frantic, high-pitched call. The others look up, confused, but quickly realize the issue. While the mission is a great success, the moon is disappearing as dawn approaches, and they are still far from home and their coop.\n\nBack at home, Dusty the cat, tired after a long night on watch, stares with growing concern at the lightening sky.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/32-dawn-worry.svg",
+   "alt": "The moon is setting and the sky is getting light – and the crew are still far from home"
   },
   {
    "text": "\"They must get home soon,\" she purrs anxiously to herself. She starts to pace up and down beside the empty coop, looking nervously back at the open windows of the house. If the family wakes up and there are no chickens, no morning crow... her feline mind races with the possibilities, and none of them look positive for the pirate crew.\n\nOn the Black-Feather, Sharko is bocking orders to the crew. Chick-Norris is clucking rapidly, and all the birds are pulling together.\n\n\"Hoist the mainsail!\" bocks Sharko to Yolko. Lone-Wolf and Mary lend a feather, and they all pray for favorable winds. The Black-Feather gathers pace, its hull bouncing through the waves. Its sails are full, and the proud crow of the captain is the only sound heard over the roaring noise of the sea.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/33-dusty-pacing.svg",
+   "alt": "Dusty paces up and down beside the empty coop, glancing at the house as the sky gets lighter"
   },
   {
    "text": "Dusty, alone and increasingly nervous, decides to act.\n\n\"I must save them,\" she meows to herself.\n\nPacing carefully back to the house, she moves silently through the cat flap and creeps into the parents' bedroom. Unhooking the open window shutters with her claw, she gently guides them closed.\n\n\"I hope this works!\" she chirps to herself, as the heavy shutters block the morning light and keep the humans completely unaware of the breaking day.",
@@ -170,8 +171,8 @@
   },
   {
    "text": "The sun is rising quickly as the little vessel swings hard toward its home and the safe harbor of the cave. As Lone-Wolf throws out the gangplank, Mary hops across to the shore and ties the Black-Feather safely to the dock.\n\nThe flock follows Sharko as he leads them back up the long, narrow tunnels and into their coop. The crew works rapidly together to bury the entrance to the tunnel, just as Sharko flaps onto the top of the henhouse and begins his morning call.\n\n\"Cock-a-doodle-doo!\" he crows proudly, as Dusty almost collapses in relief.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/34-tunnel-home.svg",
+   "alt": "The flock hurries back up the long, narrow tunnel towards the coop, with daylight at the top"
   },
   {
    "text": "Sharko bocks to his crew happily as the humans arrive with the morning feed. The chickens are absolutely starving. Not for the first time, the father scratches his head, wondering why his chickens are always hungrier and more tired than those of his neighbors.",
@@ -180,8 +181,8 @@
   },
   {
    "text": "As he wonders, Dusty slowly pads away, dragging a large, glittering orb. Pulling it into the barn and slipping beneath a loose floorboard, she guides herself down into the hidden tunnels the chickens had so recently hopped through. Pushing her paw against an old wooden door, she once again stares in amazement at the massive treasure trove the crew has assembled over the years.",
-   "image": null,
-   "alt": ""
+   "image": "/books/captain-sharko/35-dragging.svg",
+   "alt": "Dusty pads into the barn, dragging the glittering egg towards a loose floorboard"
   },
   {
    "text": "She gently pushes the incredibly precious egg into the collection. Unable to wait any longer, she cuddles up against the warm gold, wraps her tail around the Fabergé egg, and falls fast asleep. She dreams of what might be the next great adventure.\n\nIt's never a boring life when your best friends are a gang of pirate chickens.",

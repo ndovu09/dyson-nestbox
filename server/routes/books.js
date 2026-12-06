@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fail, readJson, readBody } from '../http.js';
 import { requireUser, requireStaff, requireClass, accessibleClass, pupilClassIds, pupilName, isStaff, fullName } from '../perms.js';
+import { featureOn } from '../features.js';
 import { checkText } from '../books/wordcheck.js';
 import * as G from '../books/gutenberg.js';
 import { hasFfmpeg, runFfmpeg, sniff } from '../files.js';
@@ -47,12 +48,24 @@ const parseFlags = (s) => { try { const v = JSON.parse(s || '[]'); return Array.
 /** Built-in books (web/books/<slug>/book.json) are added to every school the first time its library is opened. */
 export function installBuiltins(db, schoolId) {
   for (const slug of BUILTIN) {
-    if (db.get("SELECT 1 AS x FROM books WHERE school_id = ? AND source = 'builtin' AND source_ref = ?", schoolId, slug)) continue;
     let b;
     try { b = JSON.parse(fs.readFileSync(path.join(WEB_ROOT, 'books', slug, 'book.json'), 'utf8')); } catch { continue; }
+    const have = db.get("SELECT * FROM books WHERE school_id = ? AND source = 'builtin' AND source_ref = ?", schoolId, slug);
+    if (have) {
+      // A newer copy came with an update (1.19.2: a picture on every page): pages are replaced, the book's
+      // id – and so the classes it is given to and pupils' places – stay.
+      if (have.builtin_version !== String(b.version || '')) db.tx(() => {
+        db.run('DELETE FROM book_pages WHERE book_id = ?', have.id);
+        b.pages.forEach((p, i) => db.run('INSERT INTO book_pages(book_id, position, text, image_url, image_alt, flags) VALUES (?,?,?,?,?,?)',
+          have.id, i, String(p.text || ''), p.image || null, String(p.alt || ''), JSON.stringify(checkText(p.text, b.lang))));
+        db.run('UPDATE books SET title = ?, author = ?, illustrator = ?, credits = ?, cover_url = ?, builtin_version = ?, updated_at = ? WHERE id = ?',
+          b.title, b.author || '', b.illustrator || '', b.credits || '', b.cover || null, String(b.version || ''), nowIso(), have.id);
+      });
+      continue;
+    }
     db.tx(() => {
-      const id = db.insert(`INSERT INTO books(school_id, title, author, illustrator, lang, age, source, source_ref, credits, status, cover_url, published_at)
-        VALUES (?,?,?,?,?,?, 'builtin', ?, ?, 'published', ?, ?)`, schoolId, b.title, b.author || '', b.illustrator || '', b.lang || 'en', b.age || '', slug, b.credits || '', b.cover || null, nowIso());
+      const id = db.insert(`INSERT INTO books(school_id, title, author, illustrator, lang, age, source, source_ref, credits, status, cover_url, published_at, builtin_version)
+        VALUES (?,?,?,?,?,?, 'builtin', ?, ?, 'published', ?, ?, ?)`, schoolId, b.title, b.author || '', b.illustrator || '', b.lang || 'en', b.age || '', slug, b.credits || '', b.cover || null, nowIso(), String(b.version || ''));
       b.pages.forEach((p, i) => db.run('INSERT INTO book_pages(book_id, position, text, image_url, image_alt, flags) VALUES (?,?,?,?,?,?)',
         id, i, String(p.text || ''), p.image || null, String(p.alt || ''), JSON.stringify(checkText(p.text, b.lang))));
     });
@@ -70,7 +83,54 @@ export function booksFor(db, pupilId, classIds) {
   });
   // Books finished at any time, also ones no longer given to the class
   const finished = db.get('SELECT COUNT(*) AS n FROM book_progress WHERE pupil_id = ? AND finished_at IS NOT NULL', pupilId).n;
-  return { books: list, finished, reading: list.filter((b) => b.page && !b.finished).length };
+  return { books: list, finished, reading: list.filter((b) => b.page && !b.finished).length, words: wordsByLang(db, pupilId) };
+}
+
+/** A pupil's own words, by language: { en: [{ word, sentence, at }], fr: [...] }. */
+export function wordsByLang(db, pupilId) {
+  const out = {};
+  for (const w of db.all('SELECT word, lang, sentence, created_at FROM pupil_words WHERE pupil_id = ? ORDER BY created_at DESC', pupilId)) (out[w.lang] ||= []).push({ word: w.word, sentence: w.sentence, at: w.created_at });
+  return out;
+}
+
+const SPELLING_LANGS = ['en', 'fr', 'de', 'lb'];
+const MAX_SPELLING = 30; // like a teacher's list: the newest 30 words
+/**
+ * The pupil's own spelling list for one language ("Words from my books"): the newest words they picked,
+ * in their class, seen only by them. Removed when it has no words left.
+ */
+export function syncWordSpelling(db, pupil, lang) {
+  const school = db.get('SELECT * FROM schools WHERE id = ?', pupil.school_id);
+  if (!SPELLING_LANGS.includes(lang) || !featureOn(school, 'spelling')) return null;
+  const words = db.all('SELECT word, sentence FROM pupil_words WHERE pupil_id = ? AND lang = ? ORDER BY created_at DESC, id DESC LIMIT ?', pupil.id, lang, MAX_SPELLING).reverse();
+  let list = db.get('SELECT * FROM spelling_lists WHERE words_of = ? AND lang = ?', pupil.id, lang);
+  const classes = pupilClassIds(db, pupil.id);
+  if (!words.length || !classes.length) { if (list) db.run('DELETE FROM spelling_lists WHERE id = ?', list.id); return null; }
+  db.tx(() => {
+    if (!list) {
+      const id = db.insert('INSERT INTO spelling_lists(school_id, class_id, title, lang, words_of) VALUES (?,?,?,?,?)', pupil.school_id, classes[0], 'Words from my books', lang, pupil.id);
+      db.run('INSERT INTO spelling_pupils(list_id, pupil_id) VALUES (?,?)', id, pupil.id);
+      list = db.get('SELECT * FROM spelling_lists WHERE id = ?', id);
+    } else if (!classes.includes(list.class_id)) db.run('UPDATE spelling_lists SET class_id = ? WHERE id = ?', classes[0], list.id);
+    db.run('DELETE FROM spelling_words WHERE list_id = ?', list.id);
+    words.forEach((w, i) => db.run('INSERT INTO spelling_words(list_id, position, word, sentence) VALUES (?,?,?,?)', list.id, i, w.word, w.sentence.slice(0, 200)));
+  });
+  return list.id;
+}
+
+/** A word as it goes into the list: letters (with ' and -) only; small letters unless it is a name (or German). */
+export function cleanWord(raw, sentence = '', lang = 'en') {
+  let w = String(raw ?? '').normalize('NFC').replace(/[’‘`´]/g, "'").replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').slice(0, 40);
+  if (lang === 'fr') w = w.replace(/^(?:l|d|j|m|n|s|t|c|qu|jusqu|lorsqu|puisqu)'(?=\p{L})/iu, ''); // l'œuf → œuf
+  if (!/^\p{L}[\p{L}'-]*$/u.test(w) || w.length < 2) return null;
+  if (lang === 'de' || lang === 'lb') return w; // nouns start with a capital letter
+  if (w[0] === w[0].toLocaleUpperCase() && w.slice(1) === w.slice(1).toLocaleLowerCase()) {
+    // A capital in the middle of a sentence means a name (Sharko, Dusty); at the start it does not
+    const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const mid = new RegExp(`[^.!?…"“«\\s]\\s+${esc}(?![\\p{L}])`, 'u').test(String(sentence));
+    if (!mid) w = w.toLocaleLowerCase(lang);
+  } else if (w === w.toLocaleUpperCase() && w.length > 1) w = w.toLocaleLowerCase(lang);
+  return w;
 }
 
 export function register(r, app) {
@@ -83,6 +143,15 @@ export function register(r, app) {
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length > maxBytes) throw Object.assign(new Error('too big'), { code: 'import_too_large' });
     return buf;
+  };
+  // Admin → Health: can this server reach Project Gutenberg? Asked at most every 10 minutes.
+  let reach = null;
+  app.gutenbergReachable ||= async () => {
+    if (reach && Date.now() - reach.at < 600000) return reach.ok;
+    let ok = false;
+    try { ok = (await app.fetchUrl(`https://${G.HOST}/robots.txt`, 2 * 1024 * 1024)).length > 0; } catch { ok = false; }
+    reach = { ok, at: Date.now() };
+    return ok;
   };
   let queue = Promise.resolve();
   const enqueue = (fn) => { queue = queue.then(fn, fn); return queue; };
@@ -149,7 +218,7 @@ export function register(r, app) {
       for (const x of ctx.db.all(`SELECT * FROM book_progress WHERE pupil_id = ? AND book_id IN ${inList(ids)}`, p.id, ...ids)) {
         progress[x.book_id] = { page: x.page + 1, furthest: x.furthest + 1, pages: x.pages, finished: !!x.finished_at, finishedAt: x.finished_at, updatedAt: x.updated_at };
       }
-      return { id: p.id, name: pupilName(p), avatar: p.avatar, progress };
+      return { id: p.id, name: pupilName(p), avatar: p.avatar, progress, words: wordsByLang(ctx.db, p.id) };
     });
     return { class: { id: c.id, name: c.name }, books, pupils };
   });
@@ -400,6 +469,41 @@ export function register(r, app) {
     }
     try { return (await app.files.save(ctx, { buffer: buf, purpose: 'book_image', name: String(name || 'picture').slice(0, 80) })).id; } catch { return null; }
   }
+
+  // ---- Pupils: my words (1.19.2) ------------------------------------------------------------------
+  const wordOut = (db, w) => ({ id: w.id, word: w.word, lang: w.lang, sentence: w.sentence, book: w.book_id ? db.get('SELECT title FROM books WHERE id = ?', w.book_id)?.title || null : null, at: w.created_at });
+  const spellingIds = (db, pupilId) => Object.fromEntries(db.all('SELECT id, lang FROM spelling_lists WHERE words_of = ?', pupilId).map((l) => [l.lang, l.id]));
+  r.get('/api/words', (ctx) => {
+    const u = requireUser(ctx, ['pupil']);
+    return { words: ctx.db.all('SELECT * FROM pupil_words WHERE pupil_id = ? ORDER BY created_at DESC', u.id).map((w) => wordOut(ctx.db, w)), spelling: spellingIds(ctx.db, u.id) };
+  });
+  r.post('/api/words', async (ctx) => {
+    const u = requireUser(ctx, ['pupil']);
+    const x = await readJson(ctx.req);
+    let lang = LANGS.includes(x.lang) ? x.lang : 'en', bookId = null;
+    if (x.bookId) {
+      const b = pupilBooks(ctx.db, u).find((y) => y.id === Number(x.bookId));
+      if (!b) fail(404, 'not_found');
+      bookId = b.id; lang = b.lang;
+    }
+    const sentence = clip(x.sentence, 300);
+    const word = cleanWord(x.word, sentence, lang);
+    if (!word) fail(400, 'not_a_word');
+    if (ctx.db.get('SELECT COUNT(*) AS n FROM pupil_words WHERE pupil_id = ?', u.id).n >= 1000) fail(400, 'too_many_words');
+    const old = ctx.db.get('SELECT * FROM pupil_words WHERE pupil_id = ? AND lang = ? AND word = ?', u.id, lang, word);
+    if (!old) ctx.db.run('INSERT INTO pupil_words(school_id, pupil_id, word, lang, sentence, book_id) VALUES (?,?,?,?,?,?)', u.school_id, u.id, word, lang, sentence, bookId);
+    const spellingListId = syncWordSpelling(ctx.db, u, lang);
+    const w = ctx.db.get('SELECT * FROM pupil_words WHERE pupil_id = ? AND lang = ? AND word = ?', u.id, lang, word);
+    return { word: wordOut(ctx.db, w), added: !old, spellingListId };
+  });
+  r.del('/api/words/:id', (ctx) => {
+    const u = requireUser(ctx, ['pupil']);
+    const w = ctx.db.get('SELECT * FROM pupil_words WHERE id = ? AND pupil_id = ?', Number(ctx.params.id), u.id);
+    if (!w) fail(404, 'not_found');
+    ctx.db.run('DELETE FROM pupil_words WHERE id = ?', w.id);
+    syncWordSpelling(ctx.db, u, w.lang);
+    return { ok: true };
+  });
 
   // ---- Pupils: the bookshelf and the reader -----------------------------------------------------------
   const pupilBooks = (db, u) => {

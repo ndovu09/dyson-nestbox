@@ -50,7 +50,7 @@ function pageText(text, { mark = [] } = {}) {
 export async function pupilShelf(main) {
   flushPending();
   const { books } = await get('/api/bookshelf');
-  main.append(h('h1', null, '📚 ', t('My books')));
+  main.append(h('div', { class: 'row between wrap' }, h('h1', null, '📚 ', t('My books')), h('a', { class: 'btn', href: '#/words' }, '📝 ', t('My words'))));
   if (!books.length) return main.append(h('div', { class: 'empty big-text' }, t('No books yet. Your teacher will give you some.')));
   main.append(h('div', { class: 'shelf' }, books.map((b) => h('a', { class: 'shelf-book', href: `#/books/${b.id}` },
     h('div', { class: 'shelf-cover' }, b.cover ? h('img', { src: b.cover, alt: '', loading: 'lazy' }) : h('span', { class: 'shelf-cover-text' }, b.title)),
@@ -71,12 +71,64 @@ export async function staffReader(main, { id }) {
   reader(main, { book: d.book, pages: d.pages.map((p) => ({ text: p.text, image: p.image, imageAlt: p.imageAlt })), page: Number(query().page) || 0 }, { back: `#/book-edit/${id}`, save: false });
 }
 
+/** The word under a tap or click, with the sentence it is in. */
+function wordAt(x, y) {
+  let node = null, offset = 0;
+  if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (p) { node = p.offsetNode; offset = p.offset; } }
+  else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { node = r.startContainer; offset = r.startOffset; } }
+  if (!node || node.nodeType !== 3) return null;
+  const text = node.data;
+  const inWord = (c) => !!c && /[\p{L}'’-]/u.test(c);
+  let a = offset, b = offset;
+  if (!inWord(text[a]) && inWord(text[a - 1])) a = b = offset - 1;
+  while (a > 0 && inWord(text[a - 1])) a--;
+  while (b < text.length && inWord(text[b])) b++;
+  while (a < b && /['’-]/.test(text[a])) a++;
+  while (b > a && /['’-]/.test(text[b - 1])) b--;
+  const word = text.slice(a, b);
+  if (!/\p{L}/u.test(word)) return null;
+  const range = document.createRange();
+  range.setStart(node, a); range.setEnd(node, b);
+  const para = node.parentElement?.closest('p, h2')?.textContent || text;
+  return { word, range, sentence: sentenceWith(para, word) };
+}
+
+/** The sentence of a text that contains a word (for the word list and the spelling games). */
+function sentenceWith(text, word) {
+  const parts = String(text).replace(/\s+/g, ' ').split(/(?<=[.!?…])\s+/);
+  const w = String(word).trim().toLocaleLowerCase();
+  return (parts.find((p) => p.toLocaleLowerCase().includes(w)) || '').slice(0, 300);
+}
+
 function reader(main, d, { back, save }) {
   const { book, pages } = d;
   let page = Math.max(0, Math.min(pages.length - 1, d.page || 0));
   let size = savedSize() ?? AGE_SIZE[book.age] ?? 3;
   let timer = null;
   const root = h('div', { class: 'reader', lang: book.lang });
+  // 1.19.2: tap a word to hear it and keep it in "My words" (pupils) – or just hear it (staff preview)
+  const known = new Set();
+  if (save) get('/api/words').then((r) => r.words.filter((w) => w.lang === book.lang).forEach((w) => known.add(w.word.toLocaleLowerCase()))).catch(() => {});
+  const panel = h('div', { class: 'word-panel', hidden: true, role: 'dialog', 'aria-label': t('A word') });
+  const clearMark = () => { try { CSS.highlights?.delete('nb-word'); } catch {} };
+  const closeWord = () => { panel.hidden = true; clearMark(); };
+  const showWord = ({ word, sentence, range }) => {
+    clearMark();
+    try { if (range && window.Highlight && CSS.highlights) CSS.highlights.set('nb-word', new Highlight(range)); } catch {}
+    const isKnown = () => known.has(word.toLocaleLowerCase());
+    const add = h('button', { class: 'btn primary', type: 'button' });
+    const label = () => add.replaceChildren(isKnown() ? '✓ ' + t('In my words') : '＋ ' + t('Add to my words'));
+    label(); add.disabled = isKnown();
+    add.addEventListener('click', act(async () => {
+      const r = await post('/api/words', { word, sentence, bookId: book.id });
+      known.add(r.word.word.toLocaleLowerCase()); known.add(word.toLocaleLowerCase());
+      toast(r.spellingListId ? t('“{word}” is in your words and your spelling list.', { word: r.word.word }) : t('“{word}” is in your words.', { word: r.word.word }));
+      closeWord();
+    }));
+    panel.replaceChildren(h('div', { class: 'row between' }, h('strong', { class: 'word-big', lang: book.lang }, word), h('button', { class: 'btn ghost', type: 'button', 'aria-label': t('Close'), onclick: closeWord }, '✕')),
+      h('div', { class: 'row wrap' }, speakButton(word, book.lang), save ? add : null, save ? h('a', { class: 'btn ghost', href: '#/words' }, '📝 ', t('My words')) : null));
+    panel.hidden = false;
+  };
   const body = h('div', { class: 'reader-page', 'aria-live': 'polite' });
   const counter = h('span', { class: 'reader-count' });
   const bar = h('span', { class: 'reader-bar', 'aria-hidden': 'true' }, h('span'));
@@ -99,6 +151,7 @@ function reader(main, d, { back, save }) {
   };
   const draw = () => {
     stopSpeaking();
+    closeWord();
     const p = pages[page] || { text: '' };
     const last = page === pages.length - 1;
     body.replaceChildren(
@@ -116,6 +169,23 @@ function reader(main, d, { back, save }) {
     if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top) });
     body.classList.toggle('has-image', !!p.image);
     sendProgress();
+  };
+  body.addEventListener('click', (e) => {
+    if (!e.target.closest?.('.reader-text') || window.getSelection?.().toString().trim()) return;
+    const hit = wordAt(e.clientX, e.clientY);
+    if (hit) showWord(hit);
+  });
+  const addTyped = () => {
+    const input = h('input', { maxlength: 40, lang: book.lang, autocomplete: 'off' });
+    const ok = h('button', { class: 'btn primary', type: 'button' }, t('Add to my words'));
+    const close = modal(t('Add a word'), [field(t('The word from this page'), input), ok]);
+    ok.addEventListener('click', busy(ok, async () => {
+      const text = pages[page]?.text || '';
+      const r = await post('/api/words', { word: input.value, sentence: sentenceWith(text, input.value), bookId: book.id });
+      known.add(r.word.word.toLocaleLowerCase());
+      close(); toast(t('“{word}” is in your words.', { word: r.word.word }));
+    }));
+    setTimeout(() => input.focus(), 50);
   };
   const turn = (n) => { const to = Math.max(0, Math.min(pages.length - 1, page + n)); if (to !== page) { page = to; draw(); } };
   prev.addEventListener('click', () => turn(-1));
@@ -143,9 +213,12 @@ function reader(main, d, { back, save }) {
   root.append(
     h('div', { class: 'reader-top' }, h('a', { class: 'btn ghost', href: back }, '← ', save ? t('My books') : t('Back')),
       h('div', { class: 'reader-title' }, h('strong', null, book.title), book.author ? h('span', { class: 'small muted' }, book.author) : null),
-      h('div', { class: 'row reader-tools', role: 'group', 'aria-label': t('Text size') }, smaller, bigger, speakHolder)),
+      h('div', { class: 'row reader-tools', role: 'group', 'aria-label': t('Text size') }, smaller, bigger, speakHolder,
+        save ? h('button', { class: 'btn ghost', type: 'button', title: t('Add a word'), 'aria-label': t('Add a word'), onclick: addTyped }, '📝') : null)),
+    h('p', { class: 'small muted reader-tip' }, '👆 ', save ? t('Tap a word you don’t know to hear it and keep it in your words.') : t('Tap a word you don’t know to hear it.')),
     !save ? h('p', { class: 'notice small' }, '👀 ', t('This is how pupils see the book. Nothing is saved.')) : null,
     body,
+    panel,
     h('div', { class: 'reader-foot' }, prev, h('div', { class: 'reader-where' }, counter, bar), next));
   main.append(root);
   applySize();
@@ -447,8 +520,11 @@ export async function booksTab(body, classId) {
   body.append(h('div', { class: 'row between wrap' },
     h('p', { class: 'small muted' }, t('Books given to this class are on each pupil’s bookshelf. Their place is kept, so they can read a bit and carry on later.'), ' ', howLink('guides/teacher.md#reading-books-books')),
     h('div', { class: 'row wrap' }, h('a', { class: 'btn ghost', href: `#/books-library?class=${classId}` }, '📚 ', t('All books')), h('button', { class: 'btn primary', type: 'button', onclick: () => chooseBooks(classId, d.books) }, '＋ ', t('Give a book')))));
-  if (!d.books.length) return body.append(h('div', { class: 'empty' }, t('No books for this class yet.')));
-  body.append(progressTable(d, classId));
+  if (!d.books.length) body.append(h('div', { class: 'empty' }, t('No books for this class yet.')));
+  else body.append(progressTable(d, classId));
+  body.append(h('h2', null, '📝 ', t('Words to work on')),
+    h('p', { class: 'small muted' }, t('Words pupils tapped because they did not know them, a list for each language. They also go into each pupil’s own spelling list for that language, to practise.')),
+    wordsTable(d.pupils));
 }
 
 export function progressTable(d, classId, { removable = true } = {}) {
@@ -490,11 +566,50 @@ async function chooseBooks(classId, given) {
 
 /** The pupil's books for the report notes. */
 export function reportBooks(books) {
-  if (!books || !books.books.length) return null;
+  if (!books || (!books.books.length && !Object.keys(books.words || {}).length)) return null;
   return h('section', { class: 'card stack' }, h('h2', null, '📚 ', t('Books')),
     h('p', { class: 'small muted' }, t('{n} books finished', { n: books.finished })),
     h('ul', { class: 'stack small-gap' }, books.books.map((b) => h('li', null, b.finished ? '✅ ' : b.page ? '📖 ' : '· ', h('strong', null, b.title), ' – ',
-      b.finished ? t('Finished {date}', { date: fmtDate(b.finishedAt) }) : b.page ? t('Page {n} of {m}', { n: b.page, m: b.pages }) : t('Not started')))));
+      b.finished ? t('Finished {date}', { date: fmtDate(b.finishedAt) }) : b.page ? t('Page {n} of {m}', { n: b.page, m: b.pages }) : t('Not started')))),
+    ...Object.entries(books.words || {}).map(([lang, list]) => h('p', null, h('strong', null, '📝 ', t('Words to work on'), ' – ', langName(lang), ` (${list.length}): `), list.map((w) => w.word).join(', '))));
+}
+
+// ---- 1.19.2: words pupils picked while reading -------------------------------------------------------
+const LANG_FLAG = { en: '🇬🇧', fr: '🇫🇷', de: '🇩🇪', lb: '🇱🇺', pt: '🇵🇹', it: '🇮🇹' };
+const langName = (l) => `${LANG_FLAG[l] || ''} ${BOOK_LANGS()[l] || l}`.trim();
+
+export async function pupilWords(main) {
+  const { words, spelling } = await get('/api/words');
+  main.append(h('div', { class: 'row between wrap' }, h('h1', null, '📝 ', t('My words')), h('a', { class: 'btn ghost', href: '#/books' }, '📚 ', t('My books'))));
+  if (!words.length) return main.append(h('div', { class: 'empty big-text' }, t('No words yet. When you read, tap a word you don’t know and keep it here.')));
+  const byLang = new Map();
+  for (const w of words) { if (!byLang.has(w.lang)) byLang.set(w.lang, []); byLang.get(w.lang).push(w); }
+  for (const [lang, list] of byLang) {
+    main.append(h('section', { class: 'stack' },
+      h('div', { class: 'row between wrap' }, h('h2', null, langName(lang), ' ', h('span', { class: 'small muted' }, t('{n} words', { n: list.length }))),
+        spelling[lang] ? h('a', { class: 'btn primary', href: `#/spelling/${spelling[lang]}` }, '🐝 ', t('Practise spelling them')) : null),
+      h('div', { class: 'word-list' }, list.map((w) => {
+        const del = h('button', { class: 'btn ghost small', type: 'button', 'aria-label': t('Delete'), title: t('I know it now') }, '✓ ', t('I know it now'));
+        const card = h('div', { class: 'card word-card', lang },
+          h('div', { class: 'row between' }, h('strong', { class: 'word-big' }, w.word), speakButton(w.word, lang)),
+          w.sentence ? h('div', { class: 'small word-sentence' }, pageText(w.sentence, { mark: [w.word] })) : null,
+          h('div', { class: 'row between wrap' }, h('span', { class: 'small muted' }, w.book ? '📖 ' + w.book : ''), del));
+        del.addEventListener('click', busy(del, async () => { await api('DELETE', `/api/words/${w.id}`); card.remove(); }));
+        return card;
+      }))));
+  }
+}
+
+/** For teachers: each pupil's words, a list per language. */
+export function wordsTable(pupils) {
+  const withWords = pupils.filter((p) => p.words && Object.keys(p.words).length);
+  if (!withWords.length) return h('p', { class: 'small muted' }, t('No pupil has picked out a word yet. Pupils tap words they don’t know while reading.'));
+  const langs = [...new Set(withWords.flatMap((p) => Object.keys(p.words)))].sort();
+  return h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
+    h('thead', null, h('tr', null, h('th', null, t('Pupil')), langs.map((l) => h('th', null, langName(l))))),
+    h('tbody', null, withWords.map((p) => h('tr', null, h('th', { scope: 'row' }, p.avatar || '', ' ', p.name),
+      langs.map((l) => h('td', null, (p.words[l] || []).length ? h('div', { class: 'word-chips' }, h('span', { class: 'small muted' }, `(${p.words[l].length}) `),
+        p.words[l].map((w) => h('span', { class: 'chip', title: w.sentence || '' }, w.word))) : '–')))))));
 }
 
 export const booksOn = () => featureOn('books');
