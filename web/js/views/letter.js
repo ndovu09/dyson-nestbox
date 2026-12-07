@@ -78,6 +78,7 @@ export async function letterPage(main) {
           h('figure', { class: 'letter-qr' }, qrSvg(address + '/', { size: 120, label: L.scan }), h('figcaption', null, L.scan)))),
       opts.extra.trim() ? h('section', null, opts.extra.trim().split(/\n{2,}/).map((p) => h('p', null, p))) : null,
       para(L.full),
+      L.kids ? para(L.kids) : null, // 1.20.0
       h('p', { class: 'letter-sign' }, L.regards, opts.signer.trim() ? opts.signer.trim().split('\n').flatMap((line) => [h('br'), line]) : [h('br'), s.name]));
   };
 

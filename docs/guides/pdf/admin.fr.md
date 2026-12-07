@@ -1,0 +1,55 @@
+# Dyson Nestbox : guide pour les administrateurs de l’école
+<!-- subtitle: Mettre l’école en place, la faire fonctionner, et résoudre les problèmes courants -->
+
+> Protéger votre compte → Paramètres de l’école → Ajouter les personnes → Informer les familles → Vérifier l’état → Contrôles de la semaine → Fin de l’année
+
+## 1. Le premier jour
+
+1. Connectez-vous et, dans **Paramètres**, choisissez **Activer la connexion en deux étapes**. Les pages d’administration l’exigent.
+2. **Admin → Paramètres de l’école** : nom, « Géré par », e-mail de contact, langue par défaut, lien vers la notice de confidentialité, dernier jour de l’année scolaire, durées de conservation, et réseaux de l’école où les codes QR de classe fonctionnent.
+3. **Admin → Fonctions** : désactivez ce que votre école n’utilise pas. Rien n’est supprimé.
+4. **Admin → Personnel** : ajoutez le personnel avec son rôle. Cochez **Responsable de la protection de l’enfance** et **Bibliothécaire** pour les bonnes personnes.
+5. Ajoutez les **élèves** et les **parents** un par un, ou avec **Importation et iSAMS** (CSV, iSAMS, OneRoster). Vous voyez toujours un aperçu d’abord.
+
+## 2. Avant l’arrivée des élèves
+
+1. Imprimez la **Lettre aux parents** dans les langues des familles. Les parents répondent aux **choix des parents** dans l’application, ou sur le formulaire papier.
+2. **Admin → Paramètres de l’école → E-mail** : envoyez-vous un e-mail de test.
+3. **Admin → État** : tout doit être vert, et **Lancer un test de restauration** doit montrer que cela fonctionne.
+4. Remplissez le registre des traitements et l’AIPD (modèles dans la documentation). Si quelqu’un d’autre héberge le serveur, signez avec lui un contrat selon l’art. 28.
+
+## 3. Chaque semaine
+
+- **Admin → État** : e-mail, sauvegardes, espace disque, mises à jour, livres de lecture et signalements de problèmes.
+- Vérifiez que le dossier des sauvegardes est copié à un autre endroit.
+- Lisez les **signalements de problèmes**, et le **Journal d’activité** si quelque chose semble anormal.
+
+## 4. Mises à jour
+
+**Admin → Mises à jour** vous signale une nouvelle version : installez-la là, ou sur le serveur avec `deploy/update.sh vX.Y.Z`. Seules les versions signées avec la clé du projet sont installées. La documentation et ces guides sur votre serveur correspondent toujours à la version installée.
+
+## 5. Pendant l’année
+
+- Nouveaux élèves, départs (**Départ : envoyer le Hatch pack**) et changements de personnel.
+- Une famille demande ses données : ouvrez l’élève et choisissez **Télécharger une copie (demande d’accès)**.
+- Livres de lecture : une seule fois, allez dans **Livres → Liste de départ** et choisissez **Télécharger les livres de départ**.
+
+## 6. Fin de l’année
+
+**Admin → Données et fin d’année** : à la date choisie, les Hatch packs sont préparés et chaque famille reçoit un lien privé par e-mail. Quand le lien expire, les données sont supprimées. Ensuite, réglez la date de l’année suivante et mettez à jour les classes.
+
+## Si quelque chose ne marche pas
+
+| Si… | Essayez ceci |
+|---|---|
+| Les e-mails n’arrivent pas | **Paramètres de l’école → E-mail** : envoyez un test et lisez la raison affichée. Vérifiez les réglages SMTP et les enregistrements SPF et DKIM du domaine. |
+| Un administrateur a perdu le téléphone de sa connexion en deux étapes | Un autre administrateur choisit **Réinitialiser la connexion en deux étapes** dans Personnel, ou l’exploitant du serveur lance `server/cli.js reset-admin-2fa nom@ecole.lu`. |
+| Quelqu’un a oublié son mot de passe | Il utilise **Mot de passe oublié ?** sur la page de connexion, ou vous choisissez **Envoyer un lien de réinitialisation** dans Personnel ou Parents. |
+| Un enseignant ne voit pas une classe | **Admin → Personnel** : donnez-lui la classe, ou cochez **Voit toutes les classes**. |
+| Un parent ne voit aucun enfant | **Admin → Parents** : liez le parent à l’enfant, et vérifiez qu’il exerce l’autorité parentale. |
+| Une mise à jour est refusée | La version n’est pas signée, ou la clé manque sur le serveur. Lisez le message de `update.sh` ; le guide des mises à jour explique quoi faire. |
+| Le disque est presque plein | **Admin → État** montre l’espace libre. Conservez les données moins longtemps, supprimez de vieilles vidéos, ou donnez un disque plus grand au serveur. |
+| Le test de restauration échoue | Agissez tout de suite : lisez la raison dans **Admin → État** et vérifiez les réglages des sauvegardes avec l’exploitant du serveur. |
+| Les appels vidéo ne se connectent pas entre réseaux | Vérifiez les réglages TURN, et ouvrez UDP et TCP 3478 et UDP 49160–49200 (TCP 5349 pour TURN sur TLS) dans chaque pare-feu. |
+| Une fonction manque pour tout le monde | **Admin → Fonctions** : elle est peut-être désactivée. |
+| Le site ne s’ouvre pas | Sur le serveur : `systemctl status nestbox` et `systemctl status caddy`. `journalctl -u nestbox -n 50` montre les dernières erreurs. |

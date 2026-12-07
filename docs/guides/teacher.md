@@ -51,6 +51,11 @@ If your school uses it (**Admin → Features → School yearbook**), families ar
 - **📚 Yearbook** on the class page lists what was chosen. Download each file (in full quality when there is a copy) or **⬇️ Download all** as a ZIP.
 - If a family later says no, the full-quality copies are deleted within the hour and the work drops out of the yearbook list. Downloads are checked against the family's choice every time and noted in the activity log.
 - Use the files only for the yearbook, and delete your downloaded copies once it is printed.
+- 1.20.0: before a ZIP is made you confirm that **only children whose families agreed can be recognised** – a photo can show a classmate in the background: leave it out or crop it – and you can choose **neutral file names** (`wren-class-0001.jpg`) instead of children's names. If the school sends the files to a printer, it needs a short agreement with the printer (template: [processor agreement, “Printers”](../legal/processor-agreement.md)).
+
+## The school library (1.20.0)
+
+If your school lends printed books with Dyson Nestbox, **🏫 School library** in the menu lets every member of staff look through the books. Librarians (the admin marks them) also lend and take back books at the desk, add books by scanning the ISBN, print labels, library cards and class barcode lists, approve pupils' reviews, see each child's reading history, and start the **self-service station** where children lend and bring back books themselves (1.21.0). Pupils can reserve books. See the [school library guide](library.md).
 
 ## Parents’ choices
 
@@ -169,7 +174,7 @@ Pupils get a **bookshelf** of books to read on their own, page by page, at schoo
 
 **Where the books come from** – open **📚 Books** in the menu:
 
-- **Starter list** (all 80 books with their dates: [reading-books.md](reading-books.md)): 80 children's books that are free to use in France and Luxembourg – 20 in English for each of ages 5–6, 7–8 and 9–10 (many picture books, such as Beatrix Potter's tales and L. Leslie Brooke's), plus 10 in French and 10 in German. Everyone who wrote, illustrated or translated them died more than 70 years ago. They were chosen for children; books with outdated ideas about people (for example *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) are not on the list, and a few chapters are left out of some books. Press **＋ Add to our books** and your school's server downloads the book from Project Gutenberg, pictures and all. If your server cannot reach the internet, press **Upload the file instead**: download the book's “HTML (zip)” file from gutenberg.org yourself and upload it. A book whose illustrator is still protected (or not named) comes in as text only. One book (*The Aesop for Children*) becomes free on 1 January 2027 and can be added from then.
+- **Starter list** (all 80 books with their dates: [reading-books.md](reading-books.md)): 80 children's books that are free to use in France and Luxembourg – 20 in English for each of ages 5–6, 7–8 and 9–10 (many picture books, such as Beatrix Potter's tales and L. Leslie Brooke's), plus 10 in French and 10 in German. Everyone who wrote, illustrated or translated them died more than 70 years ago. They were chosen for children; books with outdated ideas about people (for example *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) are not on the list, and a few chapters are left out of some books. Press **＋ Add to our books** and the book comes in from the starter-books file on your school's server, pictures and all (1.20.0: the admin downloads that file once; until then, the list says so). For a single book you can also press **Upload the file instead**: download the book's “HTML (zip)” file from gutenberg.org yourself and upload it (up to 40 MB). A book whose illustrator is still protected (or not named) comes in as text only. One book (*The Aesop for Children*) becomes free on 1 January 2027 and can be added from then.
 - **Captain Sharko's Motley Flock** by James Dyson comes with Dyson Nestbox, with its own pictures.
 - **Your own books**: **＋ Make a book**, then add pages – words, a picture (your own drawing or photo, or one you may use), or both. A blank line starts a new paragraph; a line starting with `# ` is a heading. Move pages up and down, add a page after another, or delete one. Only the person who made a book, or an admin, can change it.
 
@@ -367,7 +372,7 @@ Events are deleted 60 days after they end, meeting times and parents' evenings 3
 
 ## Today (1.12.0)
 
-Your home page shows what needs attention: how much work is waiting, your pupils, open tasks and this week's work; **Needs your review** (tap **✓ Approve** right there, or › to open it – work marked *Check first* needs a look at the families' choices); and **Due soon** with how many have handed in. On a phone, the bar at the bottom takes you to Classes, Calendar, Messages and Toolkit, and **More** holds the rest. Under each picture or recording, **♿ Describe for screen readers** adds a description and transcript. (Ideas from [Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev.)
+Your home page shows what needs attention: how much work is waiting, your pupils, open tasks and this week's work; **Needs your review** (tap **✓ Approve** right there, or › to open it – work marked *Check first* needs a look at the families' choices); and **Due soon** with how many have handed in. On a phone, the bar at the bottom takes you to Classes, Calendar, Messages and Toolkit, and **More** holds the rest. Under each picture or recording, **♿ Describe for screen readers** adds a description and transcript. (Ideas from Trellis by Aleksandar Gjorgjiev.)
 
 ## Saving time (1.9.0)
 

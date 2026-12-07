@@ -1,0 +1,59 @@
+# Dyson Nestbox : guide pour les enseignants
+<!-- subtitle: L’année scolaire étape par étape, et que faire quand quelque chose ne marche pas -->
+
+> Préparer la classe → Accord des familles → Les élèves ajoutent leur travail → Vous approuvez et donnez un retour → Évaluer et faire le bulletin → Fin de l’année
+
+## 1. Avant le premier cours
+
+1. Acceptez l’invitation reçue par e-mail et choisissez un mot de passe (ou connectez-vous avec Google ou Microsoft si votre école l’a prévu). Dans **Paramètres**, choisissez **Activer la connexion en deux étapes**.
+2. Ouvrez votre classe et vérifiez la liste des élèves. Un élève manque ou n’est pas dans la bonne classe ? Demandez à l’administrateur de l’école.
+3. Choisissez **Code QR de la classe et cartes de connexion**. Imprimez l’affiche du code QR pour le mur, et une carte de connexion par élève (à envoyer à la maison sous enveloppe fermée).
+4. Vérifiez que les familles ont reçu la **lettre aux parents** et ont répondu aux **choix des parents**. Chaque élève peut utiliser Dyson Nestbox, les photos, la voix et le partage seulement dans la mesure où sa famille l’a accepté.
+5. Essayez tout vous-même avec la **Vue élève** (barre du haut ou page de la classe) avant de le montrer à la classe.
+
+## 2. Chaque jour
+
+1. Votre page d’accueil montre ce qui vous attend : **À regarder**, **Bientôt à rendre** et le travail de la semaine.
+2. Dans **À approuver**, regardez le nouveau travail : **Approuver** (les familles peuvent le voir), **Renvoyer** avec un message sur ce qu’il faut améliorer, ou le garder **Personnel uniquement**.
+3. Donnez un **retour** : un commentaire, un message vocal, un autocollant, ou des annotations sur l’image avec **Annoter**.
+4. Donnez des **tâches**, des quiz et des fiches. Pour les jeunes élèves, enregistrez une consigne orale ou laissez-les utiliser **Lis-le-moi**.
+5. Partagez les nouvelles dans la **vie de la classe**, et répondez aux **messages** pendant les heures de classe.
+
+## 3. Chaque semaine
+
+- Préparez la liste d’**orthographe** et les **tables de multiplication**, donnez des **livres de lecture**, et regardez l’onglet Livres de la classe (qui lit, mots à travailler).
+- Consultez la **vue d’ensemble** de chaque tâche et envoyez un rappel aux élèves qui n’ont pas rendu leur travail.
+- Les familles reçoivent automatiquement un **résumé du vendredi** par e-mail.
+
+## 4. Évaluation et bulletins
+
+- Le **Carnet de notes** rassemble les notes du programme, les résultats des quiz et de l’entraînement et les livres terminés.
+- Rédigez les **notes pour le bulletin**, et exportez-les pour iSAMS ou un tableur.
+- Proposez des **rendez-vous avec les parents** dans le **Calendrier** (sur place ou en vidéo), et écrivez de courtes notes ensuite.
+
+## 5. Fin de l’année
+
+- Si votre école fait un album annuel, marquez des travaux **Pour l’album annuel**. Avant de télécharger les photos, vous confirmez que seuls les enfants dont la famille a accepté sont reconnaissables.
+- L’administrateur de l’école lance la fin d’année : chaque famille reçoit un **Hatch pack** avec le travail de son enfant, puis les données sont supprimées.
+
+## 6. Bibliothèque de l’école (pour les bibliothécaires)
+
+Au **Comptoir**, scannez la carte de bibliothèque de l’élève ou tapez son nom, puis scannez chaque livre. **Reprendre des livres** demande un scan par livre. Ajoutez des livres en scannant l’ISBN au dos. Approuvez les avis des élèves dans **Avis**. Le guide de la bibliothèque de l’école donne les détails.
+
+**Borne libre-service (1.21.0) :** le matin, connectez-vous sur l’ordinateur de la bibliothèque, ouvrez **Libre-service**, choisissez un code PIN et lancez la borne. Votre connexion se termine et l’ordinateur ne peut plus que prêter et reprendre des livres. Les enfants scannent un livre pour le rendre ; pour emprunter, ils scannent le livre puis leur nom sur la **liste de codes-barres de la classe** (à imprimer depuis **Lecteurs**). Un livre réservé n’est pas prêté : l’écran leur dit de le mettre sur la **pile des réservations**. Fermez la borne le soir avec le code PIN. **Réservations** montre la pile ; **Lecteurs** montre tout ce qu’un enfant a emprunté.
+
+## Si quelque chose ne marche pas
+
+| Si… | Essayez ceci |
+|---|---|
+| Un élève a oublié ses images | Ouvrez l’élève et choisissez **Nouvelles images**, puis imprimez une nouvelle carte de connexion. |
+| Un élève ne peut plus se connecter après de nombreux essais | Après 20 essais faux dans la journée, vous êtes prévenu. L’élève peut réessayer le lendemain, ou vous lui donnez de nouvelles images. Plusieurs élèves à la fois ? Créez un nouveau code de classe. |
+| Le code QR de la classe a circulé hors de l’école | **Paramètres de la classe → Créer un nouveau code de classe**. L’ancien code ne marche plus tout de suite. |
+| Une famille ne voit pas un travail | Vérifiez que vous l’avez approuvé, que le parent est lié à l’enfant, et les choix de la famille (photos, voix, partage). |
+| Un élève ne peut pas prendre de photos ni s’enregistrer | Sa famille n’a pas accepté les photos ou les enregistrements de voix. L’élève peut quand même ajouter des dessins et des textes. |
+| Une vidéo ne se téléverse pas | Raccourcissez-la avec **Couper la vidéo**, ou demandez à l’administrateur la taille maximale. |
+| Les e-mails n’arrivent pas | Demandez à la famille de regarder dans ses courriers indésirables. L’administrateur vérifie **Admin → État**. |
+| Un menu ou un onglet manque | L’administrateur l’a peut-être désactivé dans **Admin → Fonctions**. |
+| Un élève arrive ou part | L’administrateur ajoute ou déplace les élèves. La famille d’un élève qui part reçoit un Hatch pack. |
+| La borne de la bibliothèque tourne encore et personne ne connaît le code PIN | Un·e bibliothécaire : **Bibliothèque de l’école → Libre-service → Arrêter** à côté. Elle s’arrête aussi toute seule à minuit. |
+| Autre chose ne marche pas | Utilisez **Signaler un problème** en bas de la page. Le signalement arrive chez l’administrateur avec les détails utiles. |

@@ -1,0 +1,47 @@
+# Mäi Guide fir Dyson Nestbox
+<!-- subtitle: Fir Kanner. Lies en déi éischte Kéier mat engem Erwuessenen. -->
+
+> Scann de QR-Code vun der Klass → Tipp op däin Numm → Tipp op deng 3 Biller → Maach deng Aarbecht → Tipp op Ech si fäerdeg
+
+## 1. Umellen
+
+1. Maach d’Kamera oder d’App Dyson Nestbox op a scann de **QR-Code vun der Klass**.
+2. Tipp op **däin Numm**.
+3. Tipp op **deng 3 Biller** an der richteger Reiefolleg. Deng Biller sinn e Geheimnis: So se kengem.
+4. Schaffs du mat engem Frënd un engem Tablet? Tippt op **Schafft dir zesummen?** an op all är Nimm. Duerno tippt jiddereen op seng eege Biller.
+
+Doheem scanns du de QR-Code op denger **Umeldekaart** vun der Schoul.
+
+## 2. Aarbecht an däi Nascht leeën
+
+1. Tipp op **A mäi Nascht leeën**.
+2. Wiel eng Foto, eng Zeechnung, eng Opnam vun denger Stëmm, e Video oder en Text.
+3. Tipp op **Schécken**. Fir d’éischt kuckt däin Enseignant et sech un. Dann kann deng Famill et gesinn.
+
+Wann s du deng Aarbecht zréckkriss, lies oder lauschter de Message, maach d’Aarbecht besser a schéck se nach eng Kéier.
+
+## 3. Aufgaben an Üben
+
+- **Meng Aufgaben**: Tipp op eng Aufgab. **Liest et mir vir** liest se haart vir. Maach se, gëff se of a so, wéi et gaangen ass: **Jo, ech kann et**, **Bal** oder **Nach net**.
+- **Rechtschreiwung**, **Eemol-Eens** an **Üben**: Spiller fir ze üben. Däin Enseignant gesäit, wéi et der geet.
+- **Meng Bicher**: Lies d’Bicher, déi s du kriss. **A−** an **A+** maachen d’Wierder méi kleng oder méi grouss. Tipp op e Wuert, dat s du net kenns, an dann op **Bei meng Wierder**.
+- **Schoulbibliothéik**: Kuck, wéi eng Bicher vun der Bibliothéik s du doheem hues a wéini s du se zréckbrénge muss. Schreif eng Meenung, fir deenen aneren ze soen, wéi s du d’Buch fonnt hues. **Reservéier** e Buch, dat grad fort ass, a léin der selwer Bicher um Bibliothéiksecran: Scann d’Buch, duerno däin Numm.
+
+## 4. Wann s du fäerdeg bass
+
+Tipp op **Ech si fäerdeg**, fir datt dat nächst Kand den Tablet benotze kann.
+
+> Denk drun: Deng Biller sinn e Geheimnis. Schreif net, wou s du wunns, an och keng Telefonsnummer. Hues du Suergen? So et engem Erwuessenen.
+
+## Wann eppes net klappt
+
+| Wann … | Probéier dat |
+|---|---|
+| Ech hu meng Biller vergiess | Fro däin Enseignant. Du kanns nei Biller kréien. |
+| Do steet, ech hätt et ze dacks probéiert | Fro däin Enseignant. Du kanns et muer nach eng Kéier probéieren, oder du kriss nei Biller. |
+| De QR-Code léisst sech net scannen | Haal den Tablet roueg, e bësse méi wäit ewech, mat gudder Luucht. Oder fro däin Enseignant. |
+| Meng Aarbecht ass nach net a mengem Nascht | Däin Enseignant huet se nach net ugekuckt. Si erschéngt, wann se fräigi gouf. |
+| Meng Opnam huet keen Toun | Erlaab de Mikro, wann den Tablet freet. Fro en Erwuessenen, d’Astellungen nozekucken. |
+| Do steet, ech dierf dat net | Deng Famill huet nach net Jo gesot (zum Beispill fir Fotoen oder d’Stëmm). Fro däin Enseignant. |
+| D’Säit hänkt oder ass eidel | Kuck de WLAN no. Zéi dann d’Säit no ënnen, oder maach d’App zou an nees op. |
+| Ech fannen eppes net | Fro däin Enseignant. Verschidden Deeler sinn an denger Schoul vläicht ausgeschalt. |

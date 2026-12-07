@@ -1079,3 +1079,22 @@ export async function signOut() {
   try { sessionStorage.clear(); } catch {}
   go('/');
 }
+
+// 1.20.0: before yearbook files leave Dyson Nestbox – only children whose families agreed may be recognisable,
+// and file names can be neutral (class-0001.jpg) instead of children's names. Resolves to { neutral } or null.
+export function yearbookConfirm() {
+  return new Promise((resolve) => {
+    const sure = h('input', { type: 'checkbox' });
+    const neutral = h('input', { type: 'checkbox', checked: true });
+    const go2 = h('button', { class: 'btn primary', type: 'button', disabled: true }, '⬇️ ', t('Download'));
+    sure.addEventListener('change', () => { go2.disabled = !sure.checked; });
+    let done = false;
+    const close = modal(t('Before you download'), h('div', { class: 'stack' },
+      h('p', null, t('Only children whose families agreed to the yearbook can be recognised in these photos. A photo can also show classmates, for example in the background: leave those photos out or crop them.')),
+      h('label', { class: 'check' }, sure, ' ', t('I have checked: no other child can be recognised.')),
+      h('label', { class: 'check' }, neutral, ' ', t('Neutral file names (class-0001.jpg) instead of children’s names')),
+      h('p', { class: 'small muted' }, t('If a printer receives these files, the school needs a processing agreement with the printer (GDPR art. 28). A template is in the documentation: processor agreement, “Printers”.')),
+      h('div', { class: 'row end' }, go2)), { onClose: () => { if (!done) resolve(null); } });
+    go2.addEventListener('click', () => { done = true; close(); resolve({ neutral: neutral.checked }); });
+  });
+}

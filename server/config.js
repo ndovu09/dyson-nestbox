@@ -60,7 +60,8 @@ export function loadConfig(overrides = {}) {
   // ANDROID_APP_PLAY_URL / ANDROID_APP_FDROID_URL (1.6.0): store pages, shown as buttons wherever the app is offered.
   // F-Droid stays hidden until the app is published there: then set ANDROID_APP_FDROID_URL=https://f-droid.org/packages/fr.dysonnestbox.app/
   const androidApp = {
-    playUrl: httpsOrEmpty(overrides.androidAppPlayUrl ?? env.ANDROID_APP_PLAY_URL ?? 'https://play.google.com/store/apps/details?id=fr.dysonnestbox.app'), // shown for testers; set ANDROID_APP_PLAY_URL= to hide
+    // 1.20.1: shown again – testers find the app there; set ANDROID_APP_PLAY_URL= (empty) to hide it
+    playUrl: httpsOrEmpty(overrides.androidAppPlayUrl ?? env.ANDROID_APP_PLAY_URL ?? 'https://play.google.com/store/apps/details?id=fr.dysonnestbox.app'),
     fdroidUrl: httpsOrEmpty(overrides.androidAppFdroidUrl ?? env.ANDROID_APP_FDROID_URL ?? ''),
     obtainiumUrl: httpsOrEmpty(overrides.androidAppObtainiumUrl ?? env.ANDROID_APP_OBTAINIUM_URL ?? DEFAULT_OBTAINIUM),
     downloadUrl: httpsOrEmpty(overrides.androidAppDownloadUrl ?? env.ANDROID_APP_DOWNLOAD_URL ?? 'https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app'),
@@ -127,6 +128,10 @@ export function loadConfig(overrides = {}) {
     demoEnabled: bool(overrides.demoEnabled ?? env.DEMO_ENABLED, true),
     demoMaxSessions: int(env.DEMO_MAX_SESSIONS, 200),
     maxUploadMb: int(env.MAX_UPLOAD_MB, 50),
+    // 1.20.0: where the server downloads the starter books (default: the file published on Codeberg, server/books/starter-pack.json)
+    starterBooksUrl: httpsOrEmpty(overrides.starterBooksUrl ?? env.STARTER_BOOKS_URL ?? ''),
+    // 1.21.0: the SHA-256 the starter-books file must have (unset: the one published in starter-pack.json; empty: none)
+    starterBooksSha256: overrides.starterBooksSha256 ?? env.STARTER_BOOKS_SHA256 ?? null,
     maxVideoMb: int(env.MAX_VIDEO_MB, 300),
     videoMaxSeconds: int(env.VIDEO_MAX_SECONDS, 120),
     ffmpeg: env.FFMPEG_PATH ?? 'ffmpeg',

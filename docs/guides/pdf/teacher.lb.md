@@ -1,0 +1,59 @@
+# Dyson Nestbox: Guide fir Enseignanten
+<!-- subtitle: D’Schouljoer Schrëtt fir Schrëtt, a wat ze maachen ass, wann eppes net klappt -->
+
+> Klass ariichten → Familljen stëmmen zou → Kanner leeën Aarbechten of → Dir gitt fräi a gitt Feedback → Bewäerten a Bulletin → Schouljoresenn
+
+## 1. Virun der éischter Stonn
+
+1. Huelt d’Invitatioun per E-Mail un a wielt e Passwuert (oder mellt Iech mat Google oder Microsoft un, wann Är Schoul dat ageriicht huet). Wielt an den **Astellungen** **Umeldung an zwee Schrëtt aschalten**.
+2. Maacht Är Klass op a kontrolléiert d’Lëscht vun de Kanner. Feelt een oder ass an der falscher Klass? Frot den Administrateur vun der Schoul.
+3. Wielt **QR-Code vun der Klass an Umeldekaarten**. Dréckt de QR-Plakat vun der Klass fir d’Mauer an eng Umeldekaart fir all Kand (an engem zouene Couvert heemschécken).
+4. Kuckt no, ob d’Familljen den **Elterebréif** hunn an op de **Choix vun den Elteren** geäntwert hunn. All Kand kann Dyson Nestbox, Fotoen, Stëmm an d’Deelen nëmmen esou wäit benotzen, wéi seng Famill zougestëmmt huet.
+5. Probéiert alles selwer mat der **Kanner-Usiicht** aus (iewescht Leescht oder Säit vun der Klass), ier Dir et der Klass weist.
+
+## 2. All Dag
+
+1. Är Startsäit weist, wat elo op Iech waart: **Fir nozekucken**, **Geschwënn fälleg** an d’Aarbechte vun dëser Woch.
+2. Kuckt ënner **Fräizeginn** nei Aarbechten un: **Fräiginn** (d’Familljen kënnen se gesinn), **Zréckschécken** mat engem Hiweis, wat besser soll ginn, oder als **Nëmme Personal** behalen.
+3. Gitt **Feedback**: e Kommentar, e Sproochmessage, e Sticker oder Bicmarkéierungen um Bild mat **Markéieren**.
+4. Gitt **Aufgaben**, Quizzer an Aarbechtsblieder. Fir déi Jéngst nemmt Dir eng geschwate Uweisung op oder loosst se **Liest et mir vir** benotzen.
+5. Deelt Neiegkeeten am **Klasseliewen** an äntwert op **Messagen** während der Schoulzäit.
+
+## 3. All Woch
+
+- Stellt d’**Rechtschreiwungs**-Lëscht an d’**Eemol-Eens** an, gitt **Liesbicher** a kuckt de Bicher-Tab vun der Klass (wie liest, Wierder fir ze üben).
+- Kuckt d’**Iwwersiicht** vun all Aufgab a erënnert d’Kanner, déi nach net ofginn hunn.
+- D’Familljen kréien automatesch e **Freidesresumé** per E-Mail.
+
+## 4. Bewäertung a Bulletinen
+
+- D’**Notebuch** bréngt d’Noten zum Léierplang, d’Resultater vu Quizzer an Übungen an déi gelies Bicher zesummen.
+- Schreift d’**Notize fir de Bulletin** an exportéiert se fir iSAMS oder eng Tabell.
+- Bitt **Elteregespréicher** am **Kalenner** un (op der Plaz oder per Video) a schreift duerno kuerz Notizen.
+
+## 5. Schouljoresenn
+
+- Wann Är Schoul e Joresbuch mécht, markéiert Aarbechten **Fir d’Joresbuch**. Ier Dir Fotoen erofluet, confirméiert Dir, datt nëmme Kanner ze erkenne sinn, deenen hir Famill zougestëmmt huet.
+- Den Administrateur vun der Schoul féiert d’Schouljoresenn aus: All Famill kritt en **Hatch-Pak** mat den Aarbechte vun hirem Kand, duerno ginn d’Donnéeë geläscht.
+
+## 6. Schoulbibliothéik (fir Bibliothekären)
+
+Bei der **Ausléin** scannt Dir d’Bibliothéikskaart vum Kand oder tippt den Numm, dann scannt Dir all Buch. **Bicher zréckhuelen** brauch ee Scan pro Buch. Bicher setzt Dir derbäi, andeems Dir d’ISBN hannen um Buch scannt. D’Meenunge vun de Kanner gitt Dir ënner **Meenungen** fräi. De Guide vun der Schoulbibliothéik erkläert d’Detailer.
+
+**Selwerausléin (1.21.0):** Mellt Iech moies um Bibliothéikscomputer un, maacht **Selwerausléin** op, wielt eng PIN a start d’Statioun. Är Umeldung hält op, an de Computer ka just nach Bicher léinen an zréckhuelen. D’Kanner scannen e Buch, fir et zréckzeginn; fir ze léinen, scannen se d’Buch an duerno hiren Numm op der **Barcode-Lëscht vun der Klass** (drécken ënner **Lieser**). E reservéiert Buch gëtt net geléint: Den Ecran seet hinnen, et op de **Reservéierungsstapel** ze leeën. Owes maacht Dir d’Statioun mat der PIN zou. **Reservéierungen** weist de Stapel; **Lieser** weist alles, wat e Kand geléint huet.
+
+## Wann eppes net klappt
+
+| Wann … | Probéiert dat |
+|---|---|
+| E Kand huet seng Biller vergiess | Maacht d’Kand op a wielt **Nei Biller**, dann dréckt eng nei Umeldekaart. |
+| E Kand kann sech no ville Versich net umellen | No 20 falsche Versich an engem Dag gitt Dir informéiert. D’Kand kann et den nächsten Dag nees probéieren, oder Dir gitt him nei Biller. Méi Kanner op eemol? Maacht en neie Klassecode. |
+| De QR-Code vun der Klass gouf ausserhalb vun der Schoul gedeelt | **Astellunge vun der Klass → En neie Klassecode maachen**. Den ale Code funktionéiert direkt net méi. |
+| Eng Famill gesäit eng Aarbecht net | Kuckt no, ob Dir se fräiginn hutt, ob den Elterendeel mam Kand verlinkt ass, an de Choix vun der Famill (Fotoen, Stëmm, Deelen). |
+| E Kand kann keng Fotoe maachen oder näischt ophuelen | D’Famill huet de Fotoen oder de Stëmmopnamen net zougestëmmt. Zeechnungen an Texter kann d’Kand trotzdeem ofleeën. |
+| E Video léisst sech net eroplueden | Kierzt en mat **De Video kierzen** oder frot den Administrateur no der gréisster erlaabter Gréisst. |
+| E-Maile kommen net un | Frot d’Famill, am Spam-Dossier nozekucken. Den Administrateur kuckt **Admin → Zoustand** no. |
+| E Menü oder en Tab feelt | Den Administrateur huet en vläicht ënner **Admin → Funktiounen** ausgeschalt. |
+| E Kand kënnt nei oder geet fort | Den Administrateur setzt Kanner derbäi oder verréckelt se. D’Famill vun engem Kand, dat fortgeet, kritt en Hatch-Pak. |
+| D’Bibliothéiksstatioun leeft nach, a keen weess d’PIN | All Bibliothekär: **Schoulbibliothéik → Selwerausléin → Stopp** dernieft. Um Mëtternuecht stoppt se och vum selwen. |
+| Soss eppes funktionéiert net | Benotzt **E Problem mellen** ënnen op der Säit. D’Meldung erreecht den Administrateur mat den néidegen Detailer. |

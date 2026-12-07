@@ -190,6 +190,44 @@ function seed(db, files, video, secret) {
       lb: 'Hei steet de fräiwëllegen Text, deen eng Schoul iwwer hir Installatioun derbäisetze kann: wien se bedreift, wou se gehost gëtt, wien een ufroe kann.\n\nDokumentatioun: https://codeberg.org/ndovu09/dyson-nestbox',
     } }), sid);
 
+  // 1.20.0: a small school library – Tom runs it; Mia has two books at home (one late), Leo has read some.
+  db.run('UPDATE users SET is_librarian = 1 WHERE id = ?', teacher);
+  db.run("INSERT INTO lib_settings(school_id, next_barcode) VALUES (?, 1)", sid);
+  const books = [
+    ['9782070612758', 'Le petit prince', 'Antoine de Saint-Exupéry', 'Gallimard', '2007', 'fr', '7-8', '843', 2],
+    ['9783551551672', 'Harry Potter und der Stein der Weisen', 'J. K. Rowling', 'Carlsen', '1998', 'de', '9-10', '823', 1],
+    ['', 'The Tale of Peter Rabbit', 'Beatrix Potter', 'Frederick Warne', '1902', 'en', '5-6', 'POT', 3],
+    ['', 'The Wind in the Willows', 'Kenneth Grahame', '', '1908', 'en', '9-10', 'GRA', 1],
+    ['', 'Emil und die Detektive', 'Erich Kästner', '', '1929', 'de', '9-10', 'KÄS', 2],
+    ['', 'Heidi', 'Johanna Spyri', '', '1880', 'de', '7-8', 'SPY', 1],
+    ['', 'Alice’s Adventures in Wonderland', 'Lewis Carroll', '', '1865', 'en', '7-8', 'CAR', 2],
+    ['', 'Max und Moritz', 'Wilhelm Busch', '', '1865', 'de', '7-8', 'BUS', 1],
+  ];
+  let n = 1;
+  const copyOf = {};
+  for (const [isbn, title, author, publisher, year, lang, age, shelf, count] of books) {
+    const t = db.insert('INSERT INTO lib_titles(school_id, isbn, title, author, publisher, year, lang, age, shelfmark, source, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?)', sid, isbn, title, author, publisher, year, lang, age, shelf, 'manual', teacher);
+    copyOf[title] = [];
+    for (let i = 0; i < count; i++) copyOf[title].push(db.insert('INSERT INTO lib_copies(school_id, title_id, barcode, location) VALUES (?,?,?,?)', sid, t, `B${String(n++).padStart(5, '0')}`, lang === 'en' ? 'English' : lang === 'fr' ? 'Français' : 'Deutsch'));
+    copyOf[title].titleId = t;
+  }
+  db.run('UPDATE lib_settings SET next_barcode = ? WHERE school_id = ?', n, sid);
+  const day = (d) => { const x = new Date(Date.now() + d * 86400000); return x.toISOString().slice(0, 10); };
+  const lend = (who, title, issued, due, returned) => {
+    const c = copyOf[title][0];
+    db.run('INSERT INTO lib_loans(school_id, copy_id, title_id, borrower_id, issued_by, issued_at, due_date, returned_at) VALUES (?,?,?,?,?,?,?,?)', sid, c, copyOf[title].titleId, who, teacher, day(issued) + 'T09:00:00.000Z', day(due), returned === null ? null : day(returned) + 'T09:00:00.000Z');
+    if (returned === null) db.run("UPDATE lib_copies SET status = 'loaned' WHERE id = ?", c);
+  };
+  lend(mia, 'The Tale of Peter Rabbit', -40, -26, -27);
+  lend(mia, 'Heidi', -25, -11, -12);
+  lend(mia, 'Le petit prince', -10, 4, null);
+  lend(mia, 'Max und Moritz', -20, -3, null);
+  lend(leo, 'Alice’s Adventures in Wonderland', -30, -16, -15);
+  lend(leo, 'Emil und die Detektive', -5, 9, null);
+  db.run('UPDATE users SET library_card = ? WHERE id = ?', 'P00001', mia);
+  db.run("INSERT INTO lib_reviews(school_id, title_id, user_id, stars, body, status, decided_by, decided_at) VALUES (?,?,?,?,?,'approved',?,?)", sid, copyOf['The Tale of Peter Rabbit'].titleId, mia, 5, 'Peter is naughty but funny. I liked the picture of him in the jacket.', teacher, day(-20));
+  db.run("INSERT INTO lib_reviews(school_id, title_id, user_id, stars, body, status) VALUES (?,?,?,?,?,'pending')", sid, copyOf['Alice’s Adventures in Wonderland'].titleId, leo, 4, 'Very strange and a bit long, but the tea party is the best part.');
+
   const classToken = db.get('SELECT qr_token FROM classes WHERE id = ?', c1).qr_token;
   return { roles: { admin, teacher, support, parent, pupil: mia }, classToken };
 }

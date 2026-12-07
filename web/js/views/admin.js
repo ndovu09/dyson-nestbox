@@ -3,7 +3,7 @@
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, UI_LANGS, errorText, ApiError, render, inApp, featureOn } from '../core.js';
 import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } from '../theme.js';
 import { refreshMe, publicInfo, linkifiedText } from './public.js';
-import { howLink } from './common.js';
+import { howLink, yearbookConfirm } from './common.js';
 import { qrSvg } from '../qr.js';
 import { pupilConsentModal } from './consent.js';
 import { adminAppCard } from './android.js';
@@ -90,6 +90,7 @@ async function addUser(group, classes, users, reload) {
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'allClasses' }), ' ', t('Can see all classes')),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'canMessageParents', checked: true }), ' ', t('Can message parents')),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isSafeguarding' }), ' ', t('Safeguarding lead (receives concerns)')),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isLibrarian' }), ' ', t('Librarian (runs the school library)')),
       h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes)), field(t('Language'), langSel));
   } else if (group === 'pupil') {
     f.append(field(t('Year group'), h('input', { name: 'yearGroup', maxlength: 20 })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes)));
@@ -178,6 +179,7 @@ function editUser(u, classes, reload) {
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'allClasses', checked: u.allClasses }), ' ', t('Can see all classes')),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'canMessageParents', checked: u.canMessageParents }), ' ', t('Can message parents')),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isSafeguarding', checked: u.isSafeguarding }), ' ', t('Safeguarding lead (receives concerns)')),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isLibrarian', checked: u.isLibrarian }), ' ', t('Librarian (runs the school library)')),
       h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)),
       ownChildren);
   }
@@ -691,6 +693,7 @@ const FEATURE_TEXT = () => ({
   spelling: ['🐝 ' + t('Weekly spelling'), ''],
   times: ['✖️ ' + t('Times tables'), ''],
   reading: ['📖 ' + t('Reading aloud'), t('Pupils record themselves reading; teachers listen and mark.')],
+  lending: ['🏫 ' + t('School library'), t('Lend the school’s printed books: a library desk with barcode scanning, reviews the librarian approves, and the books each child has and has read for families.')],
   books: ['📚 ' + t('Reading books'), t('A bookshelf for each class: books from the starter list, the school’s own books, and how far each pupil has read.')],
   vocab: ['🗣️ ' + t('Vocabulary'), ''],
   videos: ['🎬 ' + t('Videos'), t('Teacher-chosen videos for pupils.')],
@@ -755,8 +758,10 @@ export async function yearbookAdmin(main) {
     exportAll.disabled = !n;
   };
   const doExport = async (classIds, btn) => {
+    const ok = await yearbookConfirm();
+    if (!ok) return;
     btn.disabled = true;
-    try { const r = await post('/api/yearbook/export', { classIds, picked: true }); location.href = r.url; toast(t('Your ZIP file is being prepared. Large ones can take a minute.')); }
+    try { const r = await post('/api/yearbook/export', { classIds, picked: true, confirmed: true, neutralNames: ok.neutral }); location.href = r.url; toast(t('Your ZIP file is being prepared. Large ones can take a minute.')); }
     catch (e) { toast(errorText(e), 'error'); }
     finally { setTimeout(() => { btn.disabled = false; }, 3000); }
   };

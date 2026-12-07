@@ -8,7 +8,7 @@ Every account can choose how Dyson Nestbox looks and reads. The settings are sav
 - **♿ Describe for screen readers:** teachers (and the pupil who made it) can add what a picture shows and the words of a recording. Screen readers read the description instead of "image".
 - **♿ Accessibility check:** admins find it in *Admin → Health*. It checks the main pages automatically; a person still checks keyboard use and screen readers ([review checklist](../review/accessibility.md)).
 
-These ideas come from [Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev ([credits](../credits.md)).
+These ideas come from Trellis by Aleksandar Gjorgjiev ([credits](../credits.md)).
 
 ## The settings
 

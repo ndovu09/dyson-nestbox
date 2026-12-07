@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderMarkdown, esc } from './markdown.js';
+import { guidePdf, GUIDE_RE } from './guides.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(here, '..');
@@ -75,6 +76,15 @@ ${src ? `<a href="${esc(src)}" rel="noopener noreferrer">This page in the source
 export function serveDocs(app, req, res, pathname) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
   if (pathname === '/docs') { res.writeHead(301, { Location: '/docs/' }); res.end(); return true; }
+  // 1.20.1: the printable guides, made by this server for the version it runs
+  const pdf = /^\/docs\/pdf\/([\w.-]+)$/.exec(pathname);
+  if (pdf && GUIDE_RE.test(pdf[1])) {
+    const [, role, lang] = GUIDE_RE.exec(pdf[1]);
+    const buf = guidePdf(role, lang);
+    res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${pdf[1]}"`, 'Cache-Control': 'no-cache', 'Content-Length': buf.length });
+    res.end(req.method === 'HEAD' ? undefined : buf);
+    return true;
+  }
   const repoUrl = app.cfg.updateRepo || app.cfg.docsUrl || '';
   const file = resolveDoc(pathname);
   const send = (status, type, body) => {

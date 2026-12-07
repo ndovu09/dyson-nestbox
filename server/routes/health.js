@@ -75,10 +75,17 @@ export function register(r, app) {
     const ff = ctx.demo ? true : await hasFfmpeg(cfg);
     const font = titleFont();
     add('video', !ff ? 'warn' : font ? 'ok' : 'warn', { ffmpeg: ff, font: !!font });
-    // 1.19.0: reading books from the starter list are downloaded from Project Gutenberg
-    if (featureOn(db.get('SELECT * FROM schools WHERE id = ?', u.school_id), 'books')) {
-      const reach = ctx.demo ? null : await app.gutenbergReachable?.();
-      add('books', reach === false ? 'warn' : 'ok', { reachable: reach, demo: !!ctx.demo });
+    // 1.20.0: reading books of the starter list come from the starter-books file (no requests to gutenberg.org)
+    const school = db.get('SELECT * FROM schools WHERE id = ?', u.school_id);
+    if (featureOn(school, 'books')) {
+      const pack = app.starterPack?.() || { installed: false };
+      add('books', pack.installed ? 'ok' : 'warn', { pack: pack.installed, version: pack.version || null, count: pack.books?.length || 0, demo: !!ctx.demo });
+    }
+    // 1.20.0: the school library looks books up by ISBN (only the ISBN is sent)
+    if (featureOn(school, 'lending')) {
+      const s = db.get('SELECT sources FROM lib_settings WHERE school_id = ?', u.school_id);
+      let sources = ['openlibrary', 'bnf', 'dnb', 'google']; try { if (s) sources = JSON.parse(s.sources); } catch {}
+      add('library', 'ok', { sources, titles: db.get('SELECT COUNT(*) AS n FROM lib_titles WHERE school_id = ?', u.school_id).n });
     }
     add('version', 'ok', { version: cfg.version, node: process.versions.node, startedAt: started, androidApp: cfg.androidLatest });
     const open = db.get("SELECT COUNT(*) AS n FROM problem_reports WHERE school_id = ? AND status = 'open'", u.school_id).n;

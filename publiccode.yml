@@ -5,8 +5,8 @@ publiccodeYmlVersion: "0.4"
 name: Dyson Nestbox
 url: "https://codeberg.org/ndovu09/dyson-nestbox"
 landingURL: "https://dyson-nestbox.fr"
-softwareVersion: "1.19.2"
-releaseDate: "2026-12-06"
+softwareVersion: "1.21.0"
+releaseDate: "2026-12-07"
 logo: web/icons/logo.svg
 platforms:
   - web
@@ -49,6 +49,7 @@ description:
       - Pupil sign-in with a class QR code and picture passwords
       - Digital portfolio with teacher approval and feedback
       - Parents' consent choices, recorded and enforced
+      - School library lending with ISBN look-up, reviews and MARC/CSV import and export
       - Curriculum standards, mark book and iSAMS export (plan d'études 2026)
       - Practice apps for spelling, times tables, typing, languages, maths and data
       - Calendar, parent meetings and parents' evenings, with peer-to-peer video calls and no recording
@@ -77,6 +78,7 @@ description:
       - Connexion des élèves par code QR et images
       - Portfolio numérique avec validation et commentaires
       - Choix des parents recueillis et appliqués
+      - Prêt de la bibliothèque de l’école avec recherche ISBN, avis et import/export MARC et CSV
       - Plan d'études 2026, carnet de notes et export iSAMS
       - Applications d'entraînement (orthographe, tables, langues, mathématiques)
       - Calendrier, rendez-vous et soirées des parents, appels vidéo sans enregistrement

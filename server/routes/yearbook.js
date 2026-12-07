@@ -121,7 +121,8 @@ export function register(r, app) {
 
   // ---- ZIP export -------------------------------------------------------------------------
   // Files are added one at a time; anything over the limits is left out and listed in README.txt.
-  function sendZip(ctx, groups, zipName) {
+  // 1.20.0: staff confirm first that only children whose families agreed can be recognised; file names can be neutral.
+  function sendZip(ctx, groups, zipName, { neutral = false } = {}) {
     const tmp = path.join(os.tmpdir(), `yearbook-${randomToken(8)}.zip`);
     const zip = new ZipWriter(tmp);
     let total = 0, n = 0;
@@ -134,7 +135,7 @@ export function register(r, app) {
           files.forEach((f, i) => {
             const best = f.path.startsWith('mem:') ? null : app.files.openBest(f);
             const size = f.full_size || f.size;
-            const label = `${safe(c.name)} - ${safe(pupilName(p))} - ${p.id}${files.length > 1 ? '-' + (i + 1) : ''}`;
+            const label = neutral ? `${safe(c.name).replace(/ /g, '-').toLowerCase()}-${String(n + skipped.length + 1).padStart(4, '0')}` : `${safe(c.name)} - ${safe(pupilName(p))} - ${p.id}${files.length > 1 ? '-' + (i + 1) : ''}`;
             if (size > ZIP_FILE_LIMIT || total + size > ZIP_LIMIT) { skipped.push(label); return; }
             const data = best ? best.source.readAll() : app.files.readAll(f, ctx.demo?.files ?? ctx.demo?.seedFiles);
             if (!data) return;
@@ -143,9 +144,9 @@ export function register(r, app) {
           });
         }
       }
-      zip.add('README.txt', `Dyson Nestbox – yearbook files\n${groups.map((g) => g.c.name).join(', ')}\n\n${n} files, full quality where the school kept a copy.\nOnly pupils whose families agreed to the yearbook are included.\n${skipped.length ? `\nNot in this ZIP because they are too large – download them one by one:\n${skipped.map((x) => '- ' + x).join('\n')}\n` : ''}\nUse these files only for the school yearbook, and delete them when it is printed.\n`);
+      zip.add('README.txt', `Dyson Nestbox – yearbook files\n${groups.map((g) => g.c.name).join(', ')}\n\n${n} files, full quality where the school kept a copy.\nOnly pupils whose families agreed to the yearbook are included. Before export, staff confirmed that no other child can be recognised in these photos.\n${skipped.length ? `\nNot in this ZIP because they are too large – download them one by one:\n${skipped.map((x) => '- ' + x).join('\n')}\n` : ''}\nUse these files only for the school yearbook, and delete them when it is printed.\nIf a printer receives them, the school needs a processing agreement with the printer (GDPR art. 28) – see docs/legal/processor-agreement.md, “Printers”.\n`);
       zip.close();
-      app.audit(ctx, 'yearbook_downloaded', `${groups.map((g) => g.c.id).join(',')}:${n}`);
+      app.audit(ctx, 'yearbook_downloaded', `${groups.map((g) => g.c.id).join(',')}:${n} confirmed${neutral ? ' neutral-names' : ''}`);
       const stream = fs.createReadStream(tmp);
       stream.on('close', () => fs.rm(tmp, { force: true }, () => {}));
       ctx.res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${zipName}"; filename*=UTF-8''${encodeURIComponent(zipName)}`, 'Content-Length': fs.statSync(tmp).size, 'Cache-Control': 'no-store' });
@@ -160,8 +161,9 @@ export function register(r, app) {
   // Everything allowed in a class, as one ZIP (teachers' class page).
   r.get('/api/yearbook/download', (ctx) => {
     requireStaff(ctx);
+    if (ctx.query.confirmed !== '1') fail(400, 'yearbook_confirm_needed');
     const g = items(ctx, ctx.query.classId);
-    sendZip(ctx, [g], zipNameFor(ctx, [g]));
+    sendZip(ctx, [g], zipNameFor(ctx, [g]), { neutral: ctx.query.neutral === '1' });
   });
 
   // 1.18.1: the selection for the yearbook (ticked files), kept on the server so it can be done over several days.
@@ -212,9 +214,10 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const classIds = Array.isArray(b.classIds) ? b.classIds.map(Number).filter(Boolean).slice(0, 200) : [];
     if (!classIds.length) fail(400, 'missing_fields');
+    if (b.confirmed !== true) fail(400, 'yearbook_confirm_needed');
     for (const id of classIds) requireClass(ctx, id);
     const token = randomToken(18);
-    exportsWaiting.set(token, { userId: u.id, classIds, picked: b.picked !== false, at: Date.now() });
+    exportsWaiting.set(token, { userId: u.id, classIds, picked: b.picked !== false, neutral: !!b.neutralNames, at: Date.now() });
     for (const [k, v] of exportsWaiting) if (Date.now() - v.at > 10 * 60000) exportsWaiting.delete(k);
     return { url: `/api/yearbook/export/${token}` };
   });
@@ -228,6 +231,6 @@ export function register(r, app) {
       .map((g) => ({ c: g.c, list: g.list.map((x) => ({ ...x, files: job.picked ? x.files.filter((f) => picked.has(f.id)) : x.files })).filter((x) => x.files.length) }))
       .filter((g) => g.list.some((x) => x.ok));
     if (!groups.length) fail(400, 'yearbook_nothing_selected');
-    sendZip(ctx, groups, zipNameFor(ctx, groups));
+    sendZip(ctx, groups, zipNameFor(ctx, groups), { neutral: job.neutral });
   });
 }

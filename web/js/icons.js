@@ -5,6 +5,7 @@ const P = {
   classes: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
   library: '<path d="M4 4.5h4v15H4z"/><path d="M10 4.5h4v15h-4z"/><path d="m16 5.2 3.6-.9 3 14.6-3.6.8z"/>',
   books: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  lending: '<rect x="4" y="3.5" width="12.5" height="17" rx="1.5"/><path d="M16.5 6.5H20v14H7.5"/><path d="M7.5 8v6M9.5 8v6M12 8v6M14 8v6"/>',
   news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',
   messages: '<path d="M4 5.5h16v10H9l-5 4z"/>',
   concerns: '<path d="M5 21V4"/><path d="M5 4.5h12l-2.5 4 2.5 4H5"/>',

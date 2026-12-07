@@ -1,0 +1,59 @@
+# Dyson Nestbox: guide for teachers
+<!-- subtitle: The school year step by step, and what to do when something goes wrong -->
+
+> Set up your class → Families agree → Pupils add work → You approve and give feedback → Assess and report → End of the year
+
+## 1. Before the first lesson
+
+1. Accept the email invitation and choose a password (or sign in with Google or Microsoft if your school set it up). In **Settings**, choose **Turn on two-step sign-in**.
+2. Open your class and check the list of pupils. Someone missing or in the wrong class? Ask the school’s admin.
+3. Choose **Class QR and sign-in cards**. Print the class QR poster for the wall, and a sign-in card for each pupil (send them home in a sealed envelope).
+4. Check that families have the **letter to parents** and have answered the **parents’ choices**. Each pupil can use Dyson Nestbox, photos, voice and sharing only as far as their family agreed.
+5. Try everything yourself with **Pupil view** (top bar or class page) before you show the class.
+
+## 2. Every day
+
+1. Your home page shows what needs you now: **Needs your review**, **Due soon** and this week’s work.
+2. In **To approve**, look at new work: **Approve** (families can see it), **Send back** with a note on what to improve, or keep it **Staff only**.
+3. Give **feedback**: a comment, a voice note, a sticker, or pen marks on the picture with **Mark up**.
+4. Set **tasks**, quizzes and worksheets. For young pupils, record a spoken instruction or let them use **Read it to me**.
+5. Share news in the **class story**, and answer **messages** during school hours.
+
+## 3. Every week
+
+- Set the **spelling** list and **times tables**, give **reading books**, and look at the class’s Books tab (who reads, words to work on).
+- Check the **overview** of each task and send reminders to pupils who have not handed in.
+- Families get a **Friday summary** by email automatically.
+
+## 4. Assessment and reports
+
+- The **Mark book** brings together curriculum marks, quiz and practice results and books finished.
+- Write **report notes**, and export for iSAMS or a spreadsheet.
+- Offer **parent meetings** in the **Calendar** (in person or by video), and write short notes afterwards.
+
+## 5. End of the year
+
+- If your school makes a yearbook, mark work **For the yearbook**. Before you download photos, you confirm that only children whose families agreed can be recognised.
+- The school’s admin runs the year end: each family gets a **Hatch pack** with their child’s work, then the data is deleted.
+
+## 6. School library (for librarians)
+
+At the **Desk**, scan the pupil’s library card or type the name, then scan each book. **Take books back** needs one scan per book. Add books by scanning the ISBN on the back. Approve pupils’ reviews in **Reviews**. The school library guide has the details.
+
+**Self-service station (1.21.0):** in the morning, sign in on the library computer, open **Self-service**, choose a PIN and start the station. Your sign-in ends and the computer can only lend and take back books. Children scan a book to bring it back; to borrow, they scan the book, then their name on the **class barcode list** (print it from **Readers**). A reserved book is not lent: the screen tells them to put it on the **reserved pile**. Close it in the evening with the PIN. **Reservations** shows the pile; **Readers** shows everything a child has borrowed.
+
+## If something goes wrong
+
+| If… | Try this |
+|---|---|
+| A pupil forgot their pictures | Open the pupil and choose **New pictures**, then print a new sign-in card. |
+| A pupil cannot sign in after many tries | After 20 wrong tries in a day you are told. The pupil can try again tomorrow, or you give new pictures. Several pupils at once? Make a new class code. |
+| The class QR code was shared outside school | **Class settings → Make a new class code**. The old code stops working at once. |
+| A family cannot see some work | Check that you approved it, that the parent is linked to the child, and the family’s choices (photos, voice, sharing). |
+| A pupil cannot take photos or record | Their family has not agreed to photos or voice recordings. The pupil can still add drawings and writing. |
+| A video does not upload | Shorten it with **Trim the video**, or ask the admin about the largest upload size. |
+| Emails do not arrive | Ask the family to look in their spam folder. The admin checks **Admin → Health**. |
+| A menu or tab is missing | The admin may have switched it off in **Admin → Features**. |
+| A pupil joins or leaves | The admin adds or moves pupils. A leaver’s family gets a Hatch pack. |
+| The library station is still running, and nobody knows the PIN | Any librarian: **School library → Self-service → Stop** next to it. It also stops by itself at midnight. |
+| Something else is wrong | Use **Report a problem** at the bottom of the page. It reaches the admin with the details they need. |

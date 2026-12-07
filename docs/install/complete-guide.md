@@ -61,13 +61,13 @@ free -h                                            # "Swap: 2.0Gi"
 
 ---
 
-## 3. Install Node.js 22, ffmpeg, a font, git and the firewall
+## 3. Install Node.js 24, ffmpeg, a font, git and the firewall
 
 ```bash
 apt install -y ffmpeg fonts-dejavu-core git curl ca-certificates gnupg openssl ufw
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
 apt install -y nodejs
-node --version                                     # must be v22.13 or newer
+node --version                                     # v24 (22.13 or newer also works until Node.js 22 ends on 30 April 2027)
 ```
 
 - **ffmpeg** prepares videos and voice recordings (removes location data, makes them smaller). Without it, videos are refused.
@@ -229,15 +229,17 @@ Open `https://nestbox.myschool.lu` – you should see the sign-in page with a va
 **Outgoing connections.** The server also makes a few outgoing HTTPS connections. ufw allows outgoing traffic by default, so there is nothing to open here:
 
 - update checks on Codeberg;
-- **reading books** (1.19.0): when staff add a book from the starter list, the server downloads it from `www.gutenberg.org` (port 443). Nothing else is sent there – no names, no pupil data.
+- **reading books** (1.20.0): once, when the admin presses **📚 Books → Starter list → Download the starter books**, the server downloads the starter-books file (a few hundred MB) from `codeberg.org`. Since 1.20.0 the server never contacts `www.gutenberg.org`;
+- **school library** (1.20.0): when a librarian adds a book by its ISBN, the server looks the ISBN up at `openlibrary.org` (covers from `covers.openlibrary.org` and `archive.org`), `catalogue.bnf.fr`, `services.dnb.de` and `www.googleapis.com` (covers from `books.google.com`) – only the ISBN is sent, never a name. Each can be switched off in the library's settings.
 
 Check that it works:
 
 ```bash
-curl -sI https://www.gutenberg.org/cache/epub/14838/pg14838-images.html | head -1
+curl -sI https://codeberg.org | head -1
+curl -s 'https://openlibrary.org/api/books?bibkeys=ISBN:9782070612758&format=json' | head -c 80; echo
 ```
 
-It should print `HTTP/2 200` (or `HTTP/1.1 200`). If it times out, the school's or the provider's firewall blocks outgoing traffic: allow `www.gutenberg.org` on port 443 there. If that is not possible, everything else still works – staff then download a book's "HTML (zip)" from gutenberg.org themselves and press **Upload the file instead**.
+The first should print `HTTP/2 200`, the second the start of the book's details. If they time out, the school's or the provider's firewall blocks outgoing traffic: allow those hosts on port 443. If that is not possible, everything else still works – the admin uploads the starter-books file instead (download it on any computer), staff can upload one book's "HTML (zip)" file, and librarians type books in.
 
 ---
 
@@ -263,7 +265,7 @@ It should print `HTTP/2 200` (or `HTTP/1.1 200`). If it times out, the school's 
 Parents' evenings and meetings by video need a STUN/TURN relay. Your own server provides it – no outside company is involved, and calls are never recorded.
 
 ```bash
-sh /opt/dyson-nestbox/deploy/setup-turn.sh nestbox.myschool.lu
+sh /opt/dyson-nestbox/deploy/setup-turn.sh nestbox.myschool.lu --tls   # --tls (1.20.0): also TURN over TLS on port 5349, for strict school networks
 ```
 
 It installs coturn and prints three lines (`MEETING_STUN=…`, `MEETING_TURN=…`, `MEETING_TURN_SECRET=…`). Add them to `/etc/dyson-nestbox.env` with nano (do not paste the secret anywhere else), then:
@@ -271,10 +273,11 @@ It installs coturn and prints three lines (`MEETING_STUN=…`, `MEETING_TURN=…
 ```bash
 ufw allow 3478
 ufw allow 49160:49200/udp
+ufw allow 5349/tcp        # only with --tls
 systemctl restart nestbox
 ```
 
-Check that your provider's firewall (step 1) allows the same ports. Calls go through the relay by default, so nobody sees another person's IP address (`MEETING_RELAY_ONLY`, see [configuration](configuration.md)). Test with a laptop on school Wi-Fi and a phone on mobile data.
+Check that your provider's firewall (step 1) allows the same ports (and TCP 5349 with `--tls`). With `--tls`, coturn uses the certificate Caddy got for this name in step 7, copied again every week. If you already ran the script without `--tls`, run it again with `--tls`: the secret stays, and it prints the new `MEETING_TURN=` line to put in the settings file. Calls go through the relay by default, so nobody sees another person's IP address (`MEETING_RELAY_ONLY`, see [configuration](configuration.md)). Test with a laptop on school Wi-Fi and a phone on mobile data.
 
 ---
 
@@ -300,7 +303,7 @@ Write values on one line, without quotes inside them (use the typographic ’ in
    - *Videos*: "Videos are prepared on this server, with titles."
    - *Backups* and *Restore test*: see step 13.
    - *Updates*: "Only releases signed by the project are installed."
-   - *Reading books*: "This server can reach Project Gutenberg" (step 7).
+   - *Reading books*: "The starter books are on this server" after you downloaded them (step 7).
 
 ---
 
@@ -400,6 +403,7 @@ Set `MULTI_SCHOOL=true` before step 11. The setup page then creates a **platform
 | Emails do not arrive | **Admin → School settings → Email** shows the server's answer; check port (587/2587/465), SPF/DKIM/DMARC |
 | Video calls stay on "Connecting…" | Ports 3478 TCP/UDP and 49160–49200 UDP at the provider and in ufw; `systemctl status coturn` |
 | Videos are refused or have no title | **Admin → Health → Videos**: `apt install -y ffmpeg fonts-dejavu-core` |
-| Starter-list books say "Could not bring it in" | **Admin → Health → Reading books**. The server cannot reach `www.gutenberg.org:443`: test with the `curl` line in step 7 and allow it in the firewall, or use **Upload the file instead** |
+| Starter-list books cannot be added | **Admin → Health → Reading books**. Download the starter books (Books → Starter list) – the server needs `codeberg.org:443`, see step 7 – or upload the file, or use **Upload the file instead** for one book |
+| The library finds no book for an ISBN | The server cannot reach the catalogues (step 7), or none knows the book: type it in. **School library → Settings** shows which catalogues are asked |
 | An admin lost their phone | `/opt/dyson-nestbox/deploy/nestbox-cli.sh reset-admin-2fa admin@myschool.lu` |
 | A new version does not start | `update.sh` rolls back by itself; the log is on **Admin → Updates** or in `/var/lib/dyson-nestbox-update/` |

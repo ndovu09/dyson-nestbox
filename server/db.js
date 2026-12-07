@@ -585,6 +585,116 @@ CREATE TABLE IF NOT EXISTS pupil_words (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   UNIQUE (pupil_id, lang, word)
 );
+-- 1.20.0: the school library – printed books the school lends. A title (what the book is), its copies (each
+-- with the barcode on its label), loans (who has which copy, until when) and readers' reviews, which the
+-- librarian approves before anyone else sees them.
+CREATE TABLE IF NOT EXISTS lib_titles (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  isbn TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL,
+  subtitle TEXT NOT NULL DEFAULT '',
+  author TEXT NOT NULL DEFAULT '',
+  illustrator TEXT NOT NULL DEFAULT '',
+  publisher TEXT NOT NULL DEFAULT '',
+  year TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT '',
+  age TEXT NOT NULL DEFAULT '',
+  level TEXT NOT NULL DEFAULT '',
+  shelfmark TEXT NOT NULL DEFAULT '',
+  series TEXT NOT NULL DEFAULT '',
+  pages INTEGER,
+  summary TEXT NOT NULL DEFAULT '',
+  subjects TEXT NOT NULL DEFAULT '',
+  cover_file TEXT REFERENCES files(id) ON DELETE SET NULL,
+  source TEXT NOT NULL DEFAULT 'manual',
+  ext_id TEXT NOT NULL DEFAULT '',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS lib_titles_isbn ON lib_titles(school_id, isbn);
+CREATE TABLE IF NOT EXISTS lib_copies (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  title_id INTEGER NOT NULL REFERENCES lib_titles(id) ON DELETE CASCADE,
+  barcode TEXT NOT NULL,
+  location TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'available',
+  note TEXT NOT NULL DEFAULT '',
+  added_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (school_id, barcode)
+);
+CREATE TABLE IF NOT EXISTS lib_loans (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  copy_id INTEGER REFERENCES lib_copies(id) ON DELETE SET NULL,
+  title_id INTEGER REFERENCES lib_titles(id) ON DELETE SET NULL,
+  borrower_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  issued_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  issued_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  due_date TEXT NOT NULL,
+  renewals INTEGER NOT NULL DEFAULT 0,
+  returned_at TEXT,
+  returned_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  lost INTEGER NOT NULL DEFAULT 0,
+  reminded_at TEXT
+);
+CREATE INDEX IF NOT EXISTS lib_loans_borrower ON lib_loans(borrower_id, returned_at);
+CREATE INDEX IF NOT EXISTS lib_loans_copy ON lib_loans(copy_id, returned_at);
+CREATE TABLE IF NOT EXISTS lib_reviews (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  title_id INTEGER NOT NULL REFERENCES lib_titles(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  stars INTEGER NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  hide_name INTEGER NOT NULL DEFAULT 0,
+  flags TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'pending',
+  note TEXT NOT NULL DEFAULT '',
+  decided_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  decided_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (title_id, user_id)
+);
+-- 1.21.0: reservations (a pupil asks for a book; the next copy back goes on the reserved pile for them) and
+-- self-service stations (a library computer that can only lend and take back books).
+CREATE TABLE IF NOT EXISTS lib_reservations (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  title_id INTEGER NOT NULL REFERENCES lib_titles(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'waiting',
+  copy_id INTEGER REFERENCES lib_copies(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  ready_at TEXT,
+  done_at TEXT
+);
+CREATE INDEX IF NOT EXISTS lib_reservations_title ON lib_reservations(title_id, status);
+CREATE TABLE IF NOT EXISTS lib_kiosks (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL DEFAULT '',
+  pin_hash TEXT NOT NULL,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT NOT NULL,
+  last_seen TEXT,
+  ended_at TEXT
+);
+CREATE TABLE IF NOT EXISTS lib_settings (
+  school_id INTEGER PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
+  loan_days INTEGER NOT NULL DEFAULT 14,
+  max_loans INTEGER NOT NULL DEFAULT 2,
+  max_renewals INTEGER NOT NULL DEFAULT 2,
+  pupils_renew INTEGER NOT NULL DEFAULT 0,
+  sources TEXT NOT NULL DEFAULT '["openlibrary","bnf","dnb","google"]',
+  next_barcode INTEGER NOT NULL DEFAULT 1,
+  barcode_prefix TEXT NOT NULL DEFAULT 'B'
+);
 -- 1.18.1: the admin's selection for the yearbook (kept until the file is deleted)
 CREATE TABLE IF NOT EXISTS yearbook_picks (
   file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
@@ -881,6 +991,7 @@ export const STORES = [
   { item: 'seen_by', fields: ['which family has opened which news item'], why: 'seen_by_why', kept: 'kept_message_retention' },
   { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
   { item: 'vocab', fields: ['each answer in the French practice app: word, skill, right or wrong, kind of mistake', 'spoken answers (recordings) until the teacher has listened', 'word lists and recordings made by teachers'], why: 'vocab_why', kept: 'kept_until_pack_expiry' },
+  { item: 'library', fields: ['books borrowed from the school library: which book, when lent, due and brought back', 'library card number', 'reviews of books (stars, words, approved or not)', 'which members of staff are librarians'], why: 'library_why', kept: 'library_kept' }, // 1.20.0
   { item: 'calendar_feed', fields: ['a random calendar link (stored as a hash)', 'when it was made and last used'], why: 'calendar_feed_why', kept: 'calendar_feed_kept' },
   { item: 'audit', fields: ['user number', 'action', 'time'], why: 'audit_why', kept: 'kept_12_months' },
   { item: 'server_logs', fields: ['shortened IP address', 'time', 'page'], why: 'logs_why', kept: 'kept_14_days' },
@@ -952,6 +1063,10 @@ const ADDED_COLUMNS = [
   ['posts', 'transcript', "TEXT NOT NULL DEFAULT ''"], // 1.12.0: the words of a recording or video // 1.9.0: shown on the class wall (classmates may comment)
   ['users', 'weekly_summary', 'INTEGER NOT NULL DEFAULT 1'], // 1.9.0: Friday summary email for families
   ['users', 'weekly_picture', 'INTEGER NOT NULL DEFAULT 0'], // 1.9.0: …with a picture of the best work (opt-in)
+  ['users', 'is_librarian', 'INTEGER NOT NULL DEFAULT 0'], // 1.20.0: runs the school library desk
+  ['users', 'library_card', "TEXT NOT NULL DEFAULT ''"], // 1.20.0: the number on a pupil's library card (kept from Reading Cloud or made here)
+  ['lib_settings', 'max_reservations', 'INTEGER NOT NULL DEFAULT 3'], // 1.21.0: books a pupil may reserve at once
+  ['lib_settings', 'hold_days', 'INTEGER NOT NULL DEFAULT 7'], // 1.21.0: days a reserved book waits on the pile
 ];
 
 function migrate(raw) {

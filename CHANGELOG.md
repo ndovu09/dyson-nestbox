@@ -2,6 +2,61 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.21.0] – 2026-12-07
+
+### Added
+- **🖥️ Self-service station for the school library**, like Reading Cloud's library screen, so children run the library themselves. A librarian signs in on the library computer in the morning, opens **School library → 🖥️ Self-service**, chooses a PIN and starts the station:
+  - To **bring a book back**, a child scans it. To **borrow**, they scan the book and then **their name on the class barcode list** (or their library card); the screen shows when to bring it back. Big text, sounds, English/Français/Deutsch/Lëtzebuergesch buttons, a camera button for tablets, and back to the start a few seconds after each scan.
+  - **A reserved book is not lent**: the screen says *This book is reserved – please put it on the reserved pile*. A returned book someone is waiting for gets the same message, so it goes straight on the pile.
+  - **The computer can do nothing else.** Starting the station ends the librarian's sign-in on that computer; what is left is a station pass (an HttpOnly cookie whose hash the server keeps) that reaches only the station's own routes – no other page, pupil, message, catalogue or setting. It closes with the PIN (5 tries in 10 minutes), can be stopped from any librarian's computer, and stops by itself at midnight (or after up to 14 days). **👀 Try it here first** previews it with the librarian's own sign-in; the demo uses the preview only.
+- **Reservations.** Pupils and staff press **Reserve this book** on a book's page and see their place in the queue under *Books I reserved*. The next copy brought back – at the desk or the station – goes on the **reserved pile** for the first person waiting, and the family gets an e-mail (six languages). A copy on the shelf is put aside from **📥 Reservations**. Not collected within the days set (7), it goes to the next person or back on the shelf. At the desk a librarian can still lend a reserved book after a warning. Settings: books a pupil may reserve at once (3; 0 switches reservations off) and days on the pile. Families see reserved books on their child's page.
+- **🧒 Readers**: each class with how many books every child has, has read and has reserved; click a name for **everything they have borrowed** (with dates), their reviews and reservations.
+- **Class barcode list**: one printed sheet per class with each child's name and barcode, for the station (the same numbers as library cards).
+- Guides: [school library guide](docs/guides/library.md) (station, reservations, readers), teacher and pupil printable guides (four languages), admin, teacher and parent guides (six languages), API reference, privacy notices (EN, FR, DE, LB), record of processing and retention schedule.
+
+### Fixed
+- When an account is deleted, a book on the reserved pile for that person goes to the next person waiting, or back on the shelf.
+- The tests no longer fail once the starter-books file's SHA-256 is written into `server/books/starter-pack.json`. New setting `STARTER_BOOKS_SHA256` (empty: no check, for a copy of your own).
+
+## [1.20.1] – 2026-12-07
+
+### Added
+- **Printable guides (PDF)** for pupils, teachers and school admins, in English, French, German and Luxembourgish: the order to do things in (with a step-by-step chart) and a table of common problems and what to do. Each school's server makes them itself for the version it runs, at **/docs/guides/printable.md** (linked as **📄 Printable guides** at the bottom of every staff page). The same PDFs are in `docs/pdf/` on Codeberg and attached to each release. They are tagged for screen readers (headings, lists, tables, title and language) and made without outside libraries. The texts are in `docs/guides/pdf/`; `npm run guides` remakes the PDFs and runs before every `npm test`, and a test fails if the copies in `docs/pdf/` do not match the version.
+- `scripts/codeberg-release.mjs` publishes a release on Codeberg for a signed tag that is already pushed, with the changelog as release notes and the guides attached (and the starter-books file for a `starter-books-…` release), and sets the repository's topics. It uses the token git already keeps for Codeberg and never prints it.
+
+### Changed
+- The **Google Play button is shown again by default**, so testers can find the app (set `ANDROID_APP_PLAY_URL=` empty to hide it).
+
+## [1.20.0] – 2026-12-07
+
+### Added
+- **🏫 School library** – lending the school's printed books (Admin → Features → School library, on by default). Admins, and staff marked **Librarian** in Admin → Staff, run it:
+  - **Library desk**: scan a pupil's library card (or type a name, or pick from a class), then scan books – the copy's own label or the ISBN on the back. A USB barcode scanner works like a keyboard; **📷 Camera** reads barcodes on tablets and phones (the browser's reader where there is one, otherwise Dyson Nestbox's own reader for ISBNs and its Code 39 labels, so iPads work too). Warnings, with "do it anyway", for too many books, a copy still lent to someone else, or a copy marked lost. **Take books back** with one scan. Due dates skip weekends.
+  - **Adding books**: scan or type the ISBN and the title, author, publisher, year, pages, language and cover are looked up – Open Library, the Bibliothèque nationale de France, the Deutsche Nationalbibliothek and Google Books, asked by the server with **only the ISBN**; covers are copied to the school's server. Books no catalogue knows are typed in, with an optional photo of the cover. Copies get barcode labels numbered by Dyson Nestbox, or keep the labels already on them.
+  - **Printing**: barcode labels (Code 39, readable by any USB scanner) and library cards for a class.
+  - **On loan**: late books, all loans and returns by class; renew, take back, and **✉️ Remind families** (an e-mail in each family's language, at most once a day per book).
+  - **Reviews**: pupils and staff give stars and a few words; **nobody else sees a review until a librarian approves it** (with the word check and a note back). Approved reviews show the first name and year only when the family agreed to share the child's work.
+  - **Import and export of the whole library**: CSV and Excel files with any column names (the column guess is shown and can be changed – for example exports from Reading Cloud), MARC 21 (.mrc) and MARCXML with holdings, also UNIMARC; books on loan and library card numbers too. Export as CSV, MARC 21, MARCXML, loans, reviews, cards, or everything in one ZIP.
+  - **Pupils**: a 🏫 School library tile – the books they have and when they are due (renew if the school allows), books to review, books they have read, their reviews, their library card, and *Find a book*.
+  - **Families**: **🏫 Library books** on each child's page – the books at home with due dates (late ones marked), *Read before*, and the child's reviews.
+  - Loans and reviews go into the Hatch pack. When a pupil leaves, reviews are deleted and the name is removed from books not yet returned. Demo school with a small library. New [school library guide](docs/guides/library.md); admin, teacher, parent (six languages) and pupil guides, API reference, privacy notices (EN, FR, DE, LB), record of processing, DPIA and retention schedule updated.
+- **Starter books from Codeberg instead of gutenberg.org.** Project Gutenberg's robot policy asks automated programs not to use its website, so schools' servers no longer fetch books there. The 80 starter books come as one file, built once by the maintainer with pauses between requests (`tools/books/build-starter-pack.mjs`) and published with the releases on Codeberg. The admin downloads it once (**Books → Starter list → Download the starter books**) or uploads it; adding a book then takes seconds and works on servers without internet access. Its entries are read one at a time from disk. `STARTER_BOOKS_URL` points to another copy. Uploading one book's ZIP still works.
+- **Yearbook check before export**: staff confirm that only children whose families agreed can be recognised (a photo can show classmates), and can choose **neutral file names** (`class-0001.jpg`). A **printer clause** in the processor agreement template, and DPIA and record-of-processing lines for printers.
+- **"Mort pour la France"**: a book whose author, illustrator or translator is marked `"mpf": true` in the starter list waits until 100 years after their death (French Intellectual Property Code art. L123-10). No book on the list is affected.
+- **TURN over TLS**: `deploy/setup-turn.sh <name> --tls` adds `turns:` on port 5349 with Caddy's certificate (copied every week), for strict school networks.
+- The letter to parents and the pupil quick card link the EDPB's **"Privacy for Kids"** games and videos.
+
+### Changed
+- `deploy/update.sh` **requires signed releases**: if `/etc/dyson-nestbox/allowed_signers` is missing, it installs the project's key after checking its fingerprint against the one published in `SECURITY.md` (`ALLOW_UNSIGNED=1` for forks without signed tags).
+- Requests to other websites check each redirect before following it, and read answers up to a size limit. One book's ZIP upload is limited to 40 MB.
+- The Google Play button was hidden by default (shown again in 1.20.1).
+- **Node.js 24** in the Docker image and the install guides (Node.js 22 ends on 30 April 2027; 22.13 and newer still works).
+- The menu says **Task library** for shared tasks and quizzes, next to **School library**.
+- README status sections (four languages) without a version number or a test count, which went out of date; the school library in the feature tables. ROADMAP updated (iSAMS REST connector, network ranges in the setup wizard, CI pinning, books in more languages).
+
+### Fixed
+- Links from the documentation index to `SECURITY.md`, the changelog and other root documents, and the unreachable Trellis link (the credit stays).
+
 ## [1.19.2] – 2026-12-06
 
 ### Added

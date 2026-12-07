@@ -1,6 +1,6 @@
 // Dyson Nestbox web app: start-up, page frame and routes.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, UI_LANGS, api, currentPath, inApp, openOutside, featureOn, confirmBox } from './core.js';
+import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, get, UI_LANGS, api, currentPath, inApp, openOutside, featureOn, confirmBox } from './core.js';
 import * as pub from './views/public.js';
 import * as common from './views/common.js';
 import * as pupil from './views/pupil.js';
@@ -19,6 +19,8 @@ import { outboxBanner, refreshOutbox, flushOutbox, startOutbox } from './outbox.
 import { applyTheme, isDefault } from './theme.js';
 import * as reading from './views/reading.js';
 import * as books from './views/books.js';
+import * as lending from './views/lending.js';
+import * as kiosk from './views/kiosk.js';
 import * as live from './views/live.js';
 import * as showcase from './views/showcase.js';
 import * as consent from './views/consent.js';
@@ -104,6 +106,13 @@ route('/times-class/:classId', byRole({ staff: times.timesClass }));
 route('/task-marks/:id', byRole({ staff: markbook.taskMarks }));
 route('/library', byRole({ staff: library.libraryPage }));
 route('/books-library', byRole({ staff: books.libraryPage }));
+route('/lending', byRole({ staff: lending.lendingPage })); // 1.20.0: the school library
+route('/lending/title/:id', byRole({ staff: lending.titlePage, pupil: lending.titlePage, parent: lending.titlePage }));
+route('/lending/labels', byRole({ staff: lending.labelsPage }));
+route('/lending/cards', byRole({ staff: lending.cardsPage }));
+route('/lending/reader/:id', byRole({ staff: lending.readerPage })); // 1.21.0
+route('/kiosk', () => {}); // 1.21.0: drawn by the renderer itself
+route('/my-library', byRole({ pupil: lending.myLibrary }));
 route('/book-edit/:id', byRole({ staff: books.bookEdit }));
 route('/book-read/:id', byRole({ staff: books.staffReader }));
 route('/export', byRole({ staff: exporter.exportPage }));
@@ -157,7 +166,7 @@ function navLinks() {
   // 1.16.2: features switched off by the school's admin are left out
   const cal = featureOn('calendar') || featureOn('meetings');
   if (r === 'parent') return [L('#/', 'home', t('Nest')), featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('messages') ? L('#/messages', 'messages', t('Messages')) : null, L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))].filter(Boolean);
-  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Library')) : null, featureOn('books') ? L('#/books-library', 'books', t('Books')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
+  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Task library')) : null, featureOn('books') ? L('#/books-library', 'books', t('Books')) : null, featureOn('lending') ? L('#/lending', 'lending', t('School library')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
   if ((state.me.user.canMessageParents || r === 'admin') && featureOn('messages')) out.push(L('#/messages', 'messages', t('Messages')));
   if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', 'concerns', t('Concerns')));
   if (r === 'admin') out.push(L('#/admin', 'admin', t('Admin')));
@@ -299,6 +308,7 @@ function frame() {
     !r && /^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/guide/pupil' }, t('Pip’s guide for pupils')), ' · ']
       : r === 'parent' || !r ? [h('a', { href: '#/guide/parent' }, t('Pip’s guide for parents')), ' · '] : null,
     h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox works')), ' · ',
+    r && !['pupil', 'parent', 'platform'].includes(r) ? [h('a', { href: '/docs/guides/printable.md', target: '_blank', rel: 'noopener' }, '📄 ', t('Printable guides')), ' · '] : null, // 1.20.1
     android.androidLinks() && !/^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/android' }, '📱 ', t('Android app')), ' · '] : null,
     h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
     state.me?.legal || state.publicInfo?.legal ? [h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')), ' · '] : null,
@@ -321,6 +331,16 @@ let outboxUser = null;
 
 setRenderer(async (handler, params) => {
   stopSpeaking();
+  // 1.21.0: the library's self-service station takes the whole window and leads nowhere else.
+  const appEl = document.getElementById('app');
+  if (state.kioskMode || currentPath().startsWith('/kiosk')) {
+    if (!currentPath().startsWith('/kiosk')) { location.hash = '#/kiosk'; return; }
+    appEl.stopKiosk?.();
+    document.body.classList.add('kiosk-body');
+    return kiosk.kioskScreen(appEl);
+  }
+  if (appEl.stopKiosk) { appEl.stopKiosk(); appEl.stopKiosk = null; }
+  document.body.classList.remove('kiosk-body');
   applyAccess();
   if (state.me?.user?.role === 'pupil') startBreakReminder(state.me.school?.breakMinutes || 0); else stopBreakReminder();
   const main = frame();
@@ -368,6 +388,8 @@ async function boot() {
   await setLang(savedLang() || (UI_LANGS[browserLang] ? browserLang : 'en'));
   try { await pub.refreshMe(); } catch {}
   if (!state.me) { try { state.publicInfo = await pub.publicInfo(); } catch {} }
+  // 1.21.0: a computer started as the library's self-service station shows only that.
+  if (!state.me) { try { state.kioskMode = !!(await get('/api/kiosk/status')).running; } catch {} }
   window.addEventListener('hashchange', () => render());
   startOutbox();
   await render();

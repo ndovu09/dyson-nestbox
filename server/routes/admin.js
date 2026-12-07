@@ -46,7 +46,7 @@ function userRow(db, u) {
   const base = {
     id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
     status: u.status, yearGroup: u.year_group, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
-    isSafeguarding: !!u.is_safeguarding, deleteAfter: u.delete_after, lastLogin: u.last_login,
+    isSafeguarding: !!u.is_safeguarding, isLibrarian: !!u.is_librarian, deleteAfter: u.delete_after, lastLogin: u.last_login,
     totpEnabled: !!u.totp_enabled, fromRoster: !!u.ext_id, locked: !!(u.locked_until && Date.parse(u.locked_until) > Date.now()),
   };
   if (u.role === 'pupil') {
@@ -139,9 +139,9 @@ export function register(r, app) {
         setLinks(ctx.db, 'class_pupils', 'pupil_id', id, b.classIds, u.school_id);
         secrets = { pictures: pics };
       } else {
-        id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, lang, status, all_classes, can_message_parents, is_safeguarding) VALUES (?,?,?,?,?,?,'invited',?,?,?)",
+        id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, lang, status, all_classes, can_message_parents, is_safeguarding, is_librarian) VALUES (?,?,?,?,?,?,'invited',?,?,?,?)",
           u.school_id, role, String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), email, lang,
-          !!b.allClasses, b.canMessageParents !== false, !!b.isSafeguarding);
+          !!b.allClasses, b.canMessageParents !== false, !!b.isSafeguarding, !!b.isLibrarian);
         if (STAFF.includes(role)) setLinks(ctx.db, 'class_staff', 'user_id', id, b.classIds, u.school_id);
         if (role === 'parent') for (const pid of b.childIds || []) {
           if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) VALUES (?,?)', id, Number(pid));
@@ -190,6 +190,7 @@ export function register(r, app) {
       if (b.allClasses !== undefined) set('all_classes', !!b.allClasses);
       if (b.canMessageParents !== undefined) set('can_message_parents', !!b.canMessageParents);
       if (b.isSafeguarding !== undefined) set('is_safeguarding', !!b.isSafeguarding);
+      if (b.isLibrarian !== undefined) set('is_librarian', !!b.isLibrarian);
       if (b.classIds) setLinks(ctx.db, 'class_staff', 'user_id', t.id, b.classIds, u.school_id);
     }
     if ((t.role === 'parent' || STAFF.includes(t.role)) && b.childIds) {

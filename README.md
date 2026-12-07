@@ -13,7 +13,7 @@ Pupil portfolios, tasks, practice apps, quizzes, safe videos, parent messages, a
 
 Dyson Nestbox is a free alternative to commercial class-portfolio apps, built for primary schools in Luxembourg and the rest of the EU. A school can run it on its own server, a Raspberry Pi or a small EU-hosted VPS. Pupil data stays with the school.
 
-- **No outside libraries.** The whole app is plain Node.js 22 and browser JavaScript, so there is no supply chain to audit and nothing to `npm install`.
+- **No outside libraries.** The whole app is plain Node.js (24; 22.13 and newer also works) and browser JavaScript, so there is no supply chain to audit and nothing to `npm install`.
 - **No tracking.** No adverts, analytics, third-party fonts, scripts or CDNs. Only the cookie that keeps you signed in (and one for the demo, if you try it).
 - **Data minimisation by design.** No dates of birth, addresses, phone numbers, gender, nationality or profile photos. Every item has a deletion date.
 - **Six languages.** English, Français, Deutsch and Lëtzebuergesch everywhere – tasks, practice apps, curriculum and guides. Português and Italiano too for the interface, emails, parent guides, the letter to parents and the Hatch pack, because many families in Luxembourg speak them at home.
@@ -39,6 +39,7 @@ Dyson Nestbox is a free alternative to commercial class-portfolio apps, built fo
 | **Teachers** | Set tasks with instructions in up to four languages, a voice note, a picture and an allowed link. Approve work before families see it, give feedback with comments, voice notes and stickers, or send work back to improve. Build quizzes (one answer, several answers, true/false, typed answer, put in order, match pairs, spoken answer) with server-side marking. Set **weekly spelling lists** with their own voice recordings and see results and the hardest words. Set **times tables** to practise and see a class heat map of tricky facts (no leaderboards). Link tasks to **curriculum standards** (Luxembourg *plan d'études*, National Curriculum in England, CSTA; import ISTE or your own), mark pupils on a 4-step scale, and use the **mark book** and **report notes** — with typing, Luxembourgish, times tables, spelling and quiz results — when writing reports. **Export** assessment for iSAMS (Excel, one row per pupil with School ID) with filters for classes, subjects, tasks and pupils, keep tasks and quizzes in a shared **library** for next year, and install **updates** from the admin page. Follow pupils' progress in the practice apps. Print class QR posters and sign-in cards. A **Today** page with what needs attention, a **comment bank** and one-tap stickers, **worksheets**, a **class story** and **class wall**, a **printable journal** of a child's work, and a **classroom toolkit** (timers, groups, maths and data tools for the board). Message parents (with **urgent** messages), post class news, add **calendar** events with replies and volunteer sign-ups, offer **parent meeting** times – in person or by **video call** with up to 4 people (both parents and invited colleagues) – and write **private notes** and an optional **summary for the family** (meetings are never recorded). |
 | **Parents** | See only their own child’s approved work and feedback. Add learning from home (the teacher sees it first). Message their child’s teachers. Get emails in their own language — straight away, once a day or once a week — that never contain pupil work, only a link. Download the end-of-year **Hatch pack**. Book **parent meetings and parents' evenings** (all teachers in one go, never two at the same time, in person or by **video call in the browser**, with a waiting list and a confirmation email with a calendar file), and read the teacher's **summary** afterwards. Reply to **calendar** events and subscribe to them on their phone. Send **hearts** and comments on their child's work (approved by the teacher). Get **notifications** on their phone or in the browser (empty pushes: the content never passes through Apple or Google). |
 | **School admins** | Add staff (class teacher, specialist teacher, support staff, admin) with access to chosen classes or all classes, pupils and parents. Import from CSV, **iSAMS** or **OneRoster**. Set the year-end date, download window, quiet hours, approval rules, retention periods and allowed websites. Record **parents' choices** (online or from paper forms). Plan a **parents' evening** for the whole school. Activity log, deletion log, concern reports for the safeguarding lead, **🐞 problem reports**, access-request export, a **Health** page, encrypted files and nightly encrypted backups with a **restore test**, and a built-in **accessibility check**. Two-step sign-in is required for admins. |
+| **School library** | Librarians lend and take back printed books at a library desk with a USB barcode scanner or the camera. Scanning the ISBN fills in the title, author and cover; books that are in no catalogue are typed in. Library cards and barcode labels to print. Pupils see their books and write reviews, which the librarian approves first; families see which books each child has at home and has read before. Import and export of the whole library as CSV, Excel, MARC 21 or MARCXML (for example from Reading Cloud). |
 | **Server operators** | One school per server, or many schools on one server (`MULTI_SCHOOL=true`). Docker, systemd, Raspberry Pi, Synology, YunoHost guides. |
 
 Also included: your school’s own **logo and colours** (with automatic readable text), a **Help** link to the guides, an installable **PWA** (works on Chromebooks, iPads, Android and desktop), Google Workspace and Microsoft 365 sign-in for staff (restricted to the school’s domain or tenant), email sign-in links, accessibility options (easier-to-read and dyslexia fonts, larger text, higher contrast, less movement, read-aloud), **dark mode** for staff and families, and a public **“What Dyson Nestbox stores”** page generated from the code itself.
@@ -74,7 +75,7 @@ Open `https://your-domain/#/setup`, enter the setup code and create the school a
 ### Without Docker
 
 ```bash
-# Node.js 22.13 or newer, and ffmpeg and a font for videos and their titles
+# Node.js 24 (or 22.13 and newer), and ffmpeg and a font for videos and their titles
 sudo apt install ffmpeg fonts-dejavu-core
 git clone https://codeberg.org/ndovu09/dyson-nestbox.git /opt/dyson-nestbox
 cd /opt/dyson-nestbox
@@ -142,7 +143,7 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability, and [docs/security/](d
 
 | | |
 |---|---|
-| **Using it** | [Admin guide](docs/guides/admin.md) · [Teacher guide](docs/guides/teacher.md) · [Parent guide](docs/guides/parent.md) ([FR](docs/guides/parent.fr.md), [DE](docs/guides/parent.de.md), [LB](docs/guides/parent.lb.md), [PT](docs/guides/parent.pt.md), [IT](docs/guides/parent.it.md)) · [Pupil quick card](docs/guides/pupil.md) |
+| **Using it** | [Printable guides (PDF)](docs/guides/printable.md) · [Admin guide](docs/guides/admin.md) · [Teacher guide](docs/guides/teacher.md) · [School library](docs/guides/library.md) · [Parent guide](docs/guides/parent.md) ([FR](docs/guides/parent.fr.md), [DE](docs/guides/parent.de.md), [LB](docs/guides/parent.lb.md), [PT](docs/guides/parent.pt.md), [IT](docs/guides/parent.it.md)) · [Pupil quick card](docs/guides/pupil.md) |
 | **Integrations** | [iSAMS](docs/admin/isams.md) · [OneRoster and CSV](docs/admin/import.md) · [Google and Microsoft sign-in](docs/admin/staff-sign-in.md) |
 | **Legal (EU / Luxembourg)** | [Overview](docs/legal/README.md) · [Privacy notice](docs/legal/privacy-notice.md) ([FR](docs/legal/privacy-notice.fr.md), [DE](docs/legal/privacy-notice.de.md), [LB](docs/legal/privacy-notice.lb.md)) · [Record of processing](docs/legal/record-of-processing.md) · [DPIA](docs/legal/dpia.md) · [Article 28 agreement](docs/legal/processor-agreement.md) · [Retention](docs/legal/retention.md) · [Breach procedure](docs/legal/breach-procedure.md) · [Image consent](docs/legal/image-consent.md) |
 | **Security** | [Threat model](docs/security/threat-model.md) · [Hardening](docs/security/hardening.md) |
@@ -150,12 +151,13 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability, and [docs/security/](d
 
 ## Status and known limitations
 
-Version 1.16.0. It is tested by an automated suite (80 tests, `npm test`) and by browser walk-throughs, and runs on a live test server, but has not yet been used with real pupils. Before going live, please note:
+The current version (see the [changelog](CHANGELOG.md)) is tested by an automated suite of end-to-end tests (`npm test`, run on every change) and by browser walk-throughs, and runs on a live test server, but has not yet been used with real pupils. Before going live, please note:
 
 - **Translations** were written carefully but need review by native speakers – Luxembourgish above all (including the numbers in words in Number Nest), and French, German, Portuguese and Italian.
 - **The phone apps:** Android app 1.3.0 and the iPhone app (`ios/`) have not been compiled yet, so their first builds may need small fixes; earlier Android versions were tried on one phone only.
 - **Video calls** need your own STUN/TURN server (`deploy/setup-turn.sh`) and have so far been tested in browsers on one network. Calls are limited to 4 people, because each device sends its picture to each of the others.
-- **iSAMS, OneRoster, Google and Microsoft sign-in** follow the published specifications and pass tests with sample data, but have not been tried against live school systems yet.
+- **iSAMS, OneRoster, Google and Microsoft sign-in** follow the published specifications and pass tests with sample data, but have not been tried against live school systems yet. iSAMS is reported to refuse Batch API requests that send only the key since 2 November 2026; until a REST connector is ready, use CSV import ([iSAMS guide](docs/admin/isams.md)).
+- **The school library** imports from other library systems by CSV, Excel and MARC; exports from Reading Cloud and similar systems differ, so check the column guess before importing.
 - **No independent security audit yet**, and keyboard and screen-reader testing by people who use them is still to do. Review packs for a DPO, translators, accessibility and security are in [docs/review](docs/review/).
 
 See [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
@@ -168,7 +170,7 @@ Ideas, translations, bug reports and code are welcome — see [CONTRIBUTING.md](
 
 ## Thanks
 
-**Number Nest** takes ideas from **MathsBot** (Jonathan Hall) and **White Rose Maths**, and the parents' evening booking from commercial parents' evening systems – written from scratch, nothing copied. Version 1.12.0 takes design and accessibility ideas – the teacher's **Today** page, the phone bottom bar, dark mode, the built-in accessibility check, picture descriptions and transcripts, and our writing style – from **[Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev**, rewritten for Dyson Nestbox. See [all credits](docs/credits.md).
+**Number Nest** takes ideas from **MathsBot** (Jonathan Hall) and **White Rose Maths**, and the parents' evening booking from commercial parents' evening systems – written from scratch, nothing copied. Version 1.12.0 takes design and accessibility ideas – the teacher's **Today** page, the phone bottom bar, dark mode, the built-in accessibility check, picture descriptions and transcripts, and our writing style – from **Trellis by Aleksandar Gjorgjiev**, rewritten for Dyson Nestbox. See [all credits](docs/credits.md).
 
 ## Licence
 

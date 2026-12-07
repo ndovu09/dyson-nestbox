@@ -85,6 +85,27 @@ When `main` has something worth releasing:
 
 5. On Codeberg: **Releases → New release**, choose the tag, paste the changelog section. For security fixes, say so clearly at the top.
 
+## 3a. The starter books (1.20.0, only when the starter list changes)
+
+Schools' servers never fetch books from gutenberg.org: they download one file with the 80 starter books from a Codeberg release. Build it on your laptop – it asks Project Gutenberg for one ZIP per book, with a pause of 2.5 seconds between requests, and keeps them in `tools/books/out/cache` so a second run asks for nothing again:
+
+```bash
+node tools/books/build-starter-pack.mjs --version 2026-12 --write
+```
+
+It prints the books it left out (if any), the SHA-256 and where to publish. On Codeberg, make a release for a new tag `starter-books-2026-12` (not a `v…` tag, so servers' updates ignore it) and attach `nestbox-starter-books-2026-12.zip` and its `.sha256` from `tools/books/out/`. `--write` puts the address and SHA-256 into `server/books/starter-pack.json`: commit that with the next server release, and servers then refuse any other file. Without a SHA-256 in that file, servers still download only from `codeberg.org` over HTTPS, check that it is a starter-books file, and read every book through the same import as an uploaded ZIP.
+
+## 3b. The release on Codeberg (1.20.1)
+
+`npm test` remakes the printable guides in `docs/pdf/` first (from `docs/guides/pdf/*.md`, stamped with the version in `package.json` and the date of its CHANGELOG entry), so commit them with the release. After pushing the signed tag:
+
+```bash
+node scripts/codeberg-release.mjs            # release "Dyson Nestbox X.Y.Z" for tag vX.Y.Z, changelog as notes, the 12 PDFs attached
+node scripts/codeberg-release.mjs starter-books-2026-12 --attach tools/books/out/nestbox-starter-books-2026-12.zip --attach tools/books/out/nestbox-starter-books-2026-12.zip.sha256
+```
+
+The script uses `CODEBERG_TOKEN` or the token git keeps in `~/.git-credentials` (never printed), refuses a `v…` release whose tag is not on Codeberg yet (so the tag stays your signed one), and refuses if `docs/pdf` holds guides of another version. It also sets the repository topics. The GitHub mirror copies commits and tags, not releases.
+
 ## 4. Update servers
 
 On each server:

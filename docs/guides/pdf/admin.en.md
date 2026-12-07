@@ -1,0 +1,55 @@
+# Dyson Nestbox: guide for school admins
+<!-- subtitle: Setting up your school, keeping it running, and solving common problems -->
+
+> Protect your account → School settings → Add people → Inform families → Check health → Weekly checks → End of the year
+
+## 1. The first day
+
+1. Sign in and, in **Settings**, choose **Turn on two-step sign-in**. The admin pages need it.
+2. **Admin → School settings**: name, “Run by”, contact email, default language, privacy notice link, last day of the school year, how long things are kept, and the school networks where class QR codes work.
+3. **Admin → Features**: switch off what your school does not use. Nothing is deleted.
+4. **Admin → Staff**: add staff with their role. Tick **Safeguarding lead** and **Librarian** for the right people.
+5. Add **pupils** and **parents** one by one, or with **Import and iSAMS** (CSV, iSAMS, OneRoster). You always see a preview first.
+
+## 2. Before pupils start
+
+1. Print the **Letter to parents** in the families’ languages. Parents answer the **parents’ choices** in the app, or on the paper form.
+2. **Admin → School settings → Email**: send yourself a test email.
+3. **Admin → Health**: everything should be green, and **Run a restore test now** should show that it worked.
+4. Fill in the record of processing and the DPIA (templates in the documentation). If someone else hosts the server, sign an Art. 28 agreement with them.
+
+## 3. Every week
+
+- **Admin → Health**: email, backups, disk space, updates, reading books and problem reports.
+- Make sure the backup folder is copied to another place.
+- Read **problem reports**, and the **Activity log** if something looks wrong.
+
+## 4. Updates
+
+**Admin → Updates** tells you when there is a new version: install it there, or on the server with `deploy/update.sh vX.Y.Z`. Only releases signed with the project’s key are installed. The documentation and these guides on your server always match the version it runs.
+
+## 5. During the year
+
+- New pupils, leavers (**Leaving: send Hatch pack**) and changes of staff.
+- A family asks for their data: open the pupil and choose **Download a copy (access request)**.
+- Reading books: once, go to **Books → Starter list** and choose **Download the starter books**.
+
+## 6. End of the year
+
+**Admin → Data and year end**: on the date you set, Hatch packs are made and each family gets a private link by email. When the link expires, the data is deleted. Then set the date for next year and update the classes.
+
+## If something goes wrong
+
+| If… | Try this |
+|---|---|
+| Emails do not arrive | **School settings → Email**: send a test and read the reason shown. Check the SMTP settings and the domain’s SPF and DKIM records. |
+| An admin lost the phone with their two-step sign-in | Another admin chooses **Reset two-step sign-in** in Staff, or the server operator runs `server/cli.js reset-admin-2fa name@school.lu`. |
+| Someone forgot their password | They use **Forgot your password?** on the sign-in page, or you choose **Send password reset link** in Staff or Parents. |
+| A teacher cannot see a class | **Admin → Staff**: give them the class, or tick **Can see all classes**. |
+| A parent sees no child | **Admin → Parents**: link the parent to the child, and check that they hold parental responsibility. |
+| An update is refused | The release is not signed, or the key is missing on the server. Read the message from `update.sh`; the updating guide explains what to do. |
+| The disk is nearly full | **Admin → Health** shows the free space. Keep things for less time, delete old videos, or give the server a bigger disk. |
+| The restore test fails | Act now: read the reason in **Admin → Health** and check the backup settings with the server operator. |
+| Video calls do not connect between networks | Check the TURN settings, and open UDP and TCP 3478 and UDP 49160–49200 (TCP 5349 for TURN over TLS) in every firewall. |
+| A feature is missing for everyone | **Admin → Features**: it may be switched off. |
+| The website does not open | On the server: `systemctl status nestbox` and `systemctl status caddy`. `journalctl -u nestbox -n 50` shows the latest errors. |

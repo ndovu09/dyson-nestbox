@@ -63,7 +63,9 @@ Settings:
 
 Every server release tag (`v1.16.1` and later) is signed with the project's SSH signing key, and a published release tag is never changed. Your server can check this before installing anything, so even someone who took over the project's Codeberg account could not push code onto your server.
 
-**Once, on the server (as root):**
+**1.20.0: this is now automatic.** If `/etc/dyson-nestbox/allowed_signers` is missing when `deploy/update.sh` runs, it checks the key in the installed copy of `deploy/allowed_signers` against the fingerprint published in `SECURITY.md` (written into `update.sh`), installs it there and says so – then every update must be signed. If the fingerprint does not match, or `ssh-keygen` is missing (`apt install -y openssh-client`), the update stops. For your own fork without signed tags: `ALLOW_UNSIGNED=1 deploy/update.sh`. You can still do it by hand:
+
+**By hand, once, on the server (as root):**
 
 1. Compare the key in the project's [`deploy/allowed_signers`](../../deploy/allowed_signers) with the fingerprint published in `SECURITY.md` and on the project's Codeberg profile (two places, so a single compromised page is noticed).
 2. Install it where only root can change it:
@@ -75,7 +77,7 @@ Every server release tag (`v1.16.1` and later) is signed with the project's SSH 
    grep -o 'ssh-ed25519 [A-Za-z0-9+/=]*' /etc/dyson-nestbox/allowed_signers | ssh-keygen -lf /dev/stdin   # the fingerprint to compare
    ```
 
-From then on, `deploy/update.sh` checks the signature of the release it installs and stops if it is missing or wrong (`git verify-tag` with that file). Updates from the admin page **require** this file. **Admin → Health → Updates** shows whether releases are checked. If the project ever changes its key, it announces the new key in a release signed with the old one; replace the file by hand.
+From then on, `deploy/update.sh` checks the signature of the release it installs and stops if it is missing or wrong (1.20.0: always, unless `ALLOW_UNSIGNED=1`) (`git verify-tag` with that file). Updates from the admin page **require** this file. **Admin → Health → Updates** shows whether releases are checked. If the project ever changes its key, it announces the new key in a release signed with the old one; replace the file by hand.
 
 If a release tag is moved on the code host after it was published, `update.sh` stops with *a release tag was changed*. That should never happen; tell the project. (If you moved a tag yourself on your own fork, run `git fetch --force origin 'refs/tags/v*:refs/tags/v*'` once.)
 

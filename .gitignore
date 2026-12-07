@@ -8,3 +8,5 @@ node_modules/
 # Android Studio / IntelliJ settings (1.14.0: keep them out of the repository)
 .idea/
 *.iml
+tools/books/out/
+__pycache__/

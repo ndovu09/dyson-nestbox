@@ -6,7 +6,7 @@
 #   ./test-in-emulator.sh                         start a local test server with the demo and test against it
 #   ./test-in-emulator.sh https://dyson-nestbox.fr test against a server that has DEMO_ENABLED=true
 #
-# Needs: Android Studio's SDK (adb, an emulator running – Device Manager ▶), Java 17+, Node 22.
+# Needs: Android Studio's SDK (adb, an emulator running – Device Manager ▶), Java 17+, Node 24 (or 22.13+).
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -18,6 +18,7 @@
 5. At the end of the year or on leaving, families receive a copy of the child’s portfolio, after which it is deleted.
 6. The school organises events, parent meetings and parents' evenings (in person or by video call, never recorded), and teachers keep notes of meetings and may send families a summary.
 7. Families and staff are told when there is something new (e-mail, phone or browser notifications without content).
+8. (1.20.0) The school library lends printed books: who has which copy until when, what each pupil has read, reviews pupils write (shown to others only after a librarian approves them), and reminders to families about late books. (1.21.0) Reservations (who waits for which book; the family is told by e-mail when it is ready), and a self-service station: a library computer with a pass that can only lend and take back books, where children choose themselves by scanning their name on a printed class barcode list.
 
 ## 2. Legal basis
 
@@ -29,13 +30,14 @@
 | Full-quality photos and videos for the printed school yearbook (1.18.0) | Art. 6(1)(a) consent of every parent with parental responsibility; copies removed within an hour of a withdrawal |
 | Parent meetings, video calls, meeting notes and summaries | Same as purposes 1–4 (the school's task / contract and legitimate interest in working with families) |
 | Notifications on a phone or in a browser | Art. 6(1)(a) – each person turns them on themselves and can turn them off |
+| School library: loans, library card numbers, reviews (1.20.0), reservations and self-service stations (1.21.0) | Same as purposes 1–4; showing a review with the pupil's first name to others only with the parents' agreement to share work (Art. 6(1)(a)), otherwise without the name |
 | Safeguarding concerns | Art. 6(1)(e)/(c) and, where relevant, Art. 9(2)(g) with national child-protection law |
 
 ## 3. Categories of data subjects and data
 
 | Data subjects | Data | Source |
 |---|---|---|
-| Pupils (children, typically aged [4–12]) | First and last name, class, year group, avatar, hashed sign-in pictures/PIN, home code, work content (images, audio, video, text, files), feedback, quiz answers and scores, spelling practice and test answers, times tables practice (facts asked, right/wrong, time taken, scores), teachers' marks against curriculum standards per task, practice-app progress (levels, scores, badges), recordings of reading aloud with the teacher's marking (words read wrongly, time, words correct per minute, note), stars the pupil put on their own work, books read (which book, the page reached, when finished), words the pupil picked out while reading (with their sentence), which classmates a piece of group work was made with, each parent’s answers to the parents’ choices (with date, and who recorded a paper form), teachers' pen marks and pinned notes on work, reading and seeing settings, photo-consent flag | School information system ([iSAMS / CSV / manual]), pupils, teachers |
+| Pupils (children, typically aged [4–12]) | First and last name, class, year group, avatar, hashed sign-in pictures/PIN, home code, work content (images, audio, video, text, files), feedback, quiz answers and scores, spelling practice and test answers, times tables practice (facts asked, right/wrong, time taken, scores), teachers' marks against curriculum standards per task, practice-app progress (levels, scores, badges), recordings of reading aloud with the teacher's marking (words read wrongly, time, words correct per minute, note), stars the pupil put on their own work, books read (which book, the page reached, when finished), words the pupil picked out while reading (with their sentence), (1.20.0) school library loans (book, copy, dates lent, due and brought back), library card number and book reviews (stars, text, approval), which classmates a piece of group work was made with, each parent’s answers to the parents’ choices (with date, and who recorded a paper form), teachers' pen marks and pinned notes on work, reading and seeing settings, photo-consent flag | School information system ([iSAMS / CSV / manual]), pupils, teachers |
 | Parents/guardians | First and last name, email, language, links to children, notification preferences, messages | School information system, parents |
 | Staff | First and last name, email, role, classes, hashed password, two-step sign-in secret (encrypted), messages | School, staff |
 | All users | Activity log (user number, action, time), sessions (random ID, times; no IP address stored), concern reports | System |
@@ -51,6 +53,8 @@ No special categories of data are collected by design. Pupil work or messages ma
 - Sub-processors: [data centre provider], [email provider], [Google/Microsoft for staff sign-in, if enabled].
 - Push services of the browser or phone maker (Apple, Google, Mozilla, Microsoft), only if a person turns on notifications: they receive an empty signal and the device's push address, never content or names.
 - Video calls: the picture and sound go directly between the participants' devices (encrypted); if needed they are relayed, still encrypted, by [the school's own TURN server / name the operator].
+- (1.20.0) Book catalogues, if the school library looks books up by ISBN: [Open Library (Internet Archive), Bibliothèque nationale de France, Deutsche Nationalbibliothek, Google Books]. The school's server sends them **only an ISBN**; no personal data. Covers are copied to the school's server.
+- (1.20.0) Printers of the school yearbook, if the school sends them yearbook photos: Art. 28 agreement (see the processor agreement template, “Printers”).
 - lod.lu (Lëtzebuerger Online Dictionnaire, Luxembourg State), if the *Moien, Hong!* practice app is kept: pupils' devices fetch native-speaker recordings from it and it sees their IP address. No other data is sent.
 - No other recipients. No data is sold.
 

@@ -28,8 +28,9 @@ function describe(c) {
     case 'version': return [t('Version'), `Dyson Nestbox ${v.version} · Node.js ${v.node}` + (v.androidApp ? ` · ${t('Android app')} ${v.androidApp.versionName}` : ''), t('Running since {when}', { when: fmtTime(v.startedAt) })];
     case 'video': return [t('Videos'), !v.ffmpeg ? t('ffmpeg is not installed: video uploads are refused.') : v.font ? t('Videos are prepared on this server, with titles.') : t('Videos work, but titles cannot be drawn on them: no font found.'),
       !v.ffmpeg ? t('On the server: apt install -y ffmpeg fonts-dejavu-core') : v.font ? '' : t('On the server: apt install -y fonts-dejavu-core')];
-    case 'books': return [t('Reading books'), v.demo ? t('Not checked in the demo.') : v.reachable ? t('This server can reach Project Gutenberg: books from the starter list can be added.') : t('This server cannot reach Project Gutenberg, so books from the starter list must be uploaded as files.'),
-      v.reachable === false ? t('Allow outgoing HTTPS to www.gutenberg.org (port 443) in the firewall, or let staff use “Upload the file instead”.') : ''];
+    case 'books': return [t('Reading books'), v.demo ? t('Not checked in the demo.') : v.pack ? t('The starter books are on this server ({n} books, version {v}).', { n: v.count, v: v.version || '?' }) : t('The starter books are not on this server yet. Staff can still upload a book’s file.'),
+      v.pack || v.demo ? '' : t('Books → Starter list → “Download the starter books” (from codeberg.org), or upload the file.')];
+    case 'library': return [t('School library'), t('{n} books in the catalogue.', { n: v.titles }), t('ISBN look-up: {list}', { list: (v.sources || []).join(', ') || '—' })];
     case 'problems': return [t('Problem reports'), v.open ? t('{n} open', { n: v.open }) : t('None open'), ''];
     default: return [c.key, JSON.stringify(v), ''];
   }

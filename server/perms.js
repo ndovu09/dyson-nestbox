@@ -11,6 +11,13 @@ export function requireUser(ctx, roles) {
   return ctx.user;
 }
 export const requireStaff = (ctx) => requireUser(ctx, STAFF);
+// School library (1.20.0): admins and staff marked as librarian run the library desk.
+export const isLibrarian = (u) => !!u && (u.role === 'admin' || (STAFF.includes(u.role) && !!u.is_librarian));
+export function requireLibrarian(ctx) {
+  requireStaff(ctx);
+  if (!isLibrarian(ctx.user)) fail(403, 'librarian_only');
+  return ctx.user;
+}
 export const requireAdmin = (ctx) => requireUser(ctx, ['admin']);
 
 export function staffClassIds(db, user) {
@@ -79,7 +86,7 @@ export function cleanAccess(v) {
 export const publicUser = (u) => u && ({
   id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
   schoolId: u.school_id, totpEnabled: !!u.totp_enabled, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
-  isSafeguarding: !!u.is_safeguarding, digest: u.digest, status: u.status, yearGroup: u.year_group, access: cleanAccess(u.access),
+  isSafeguarding: !!u.is_safeguarding, isLibrarian: !!u.is_librarian || u.role === 'admin', digest: u.digest, status: u.status, yearGroup: u.year_group, access: cleanAccess(u.access),
   weeklySummary: u.weekly_summary !== 0, weeklyPicture: !!u.weekly_picture,
 });
 

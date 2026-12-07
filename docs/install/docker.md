@@ -71,15 +71,15 @@ docker compose exec nestbox node server/cli.js schools          # number, name, 
 docker compose exec nestbox node server/cli.js school-address chicken-school   # change the web address (admins can't)
 ```
 
-## Reading books: reaching Project Gutenberg
+## Reading books and the school library: outgoing connections
 
-Books from the starter list (1.19.0) are downloaded by the container from `www.gutenberg.org` when staff add them. Docker lets containers make outgoing connections by default; check it with
+Since 1.20.0 the starter books come as one file the container downloads once from `codeberg.org`, when the admin presses **📚 Books → Starter list → Download the starter books** (it is kept in the data volume). The school library looks ISBNs up at `openlibrary.org`, `catalogue.bnf.fr`, `services.dnb.de` and `www.googleapis.com` (only the ISBN is sent). Docker lets containers make outgoing connections by default; check it with
 
 ```bash
-docker compose exec nestbox node -e "fetch('https://www.gutenberg.org/robots.txt').then(r => console.log(r.status))"
+docker compose exec nestbox node -e "fetch('https://codeberg.org').then(r => console.log(r.status))"
 ```
 
-It should print `200`. **Admin → Health → Reading books** shows the same. If outgoing traffic is blocked, allow `www.gutenberg.org` on port 443, or staff use **Upload the file instead**.
+It should print `200`. **Admin → Health → Reading books** shows whether the starter books are there. If outgoing traffic is blocked, upload the starter-books file instead (download it on any computer from the project's releases on Codeberg).
 
 ## Inside the school network only
 

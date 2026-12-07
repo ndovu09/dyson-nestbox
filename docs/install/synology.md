@@ -1,6 +1,6 @@
 # Install on a Synology NAS
 
-Requires a model that supports **Container Manager** (DSM 7.2 or newer, usually “plus” models with an Intel or AMD processor; ARM models also work with the `node:22-alpine` image).
+Requires a model that supports **Container Manager** (DSM 7.2 or newer, usually “plus” models with an Intel or AMD processor; ARM models also work with the `node:24-alpine` image).
 
 ## Steps
 

@@ -383,6 +383,7 @@ const STORE_TEXT = () => ({
   seen_by: t('“Seen by” on news'), seen_by_why: t('So teachers know how many families have read a news item. Teachers see only a number, never names.'),
   problem_reports: t('Problem reports'), problem_reports_why: t('So the school can fix what goes wrong. Only the school’s admins read them; nothing is sent to anyone else.'), problem_reports_kept: t('Deleted 90 days after the problem is solved, and after 12 months at the latest'),
   vocab: t('Vocabulary practice'), vocab_why: t('So pupils can practise words with pictures and real voices, and teachers can see which words and skills need more work. Spoken answers are only kept until the teacher has listened, at the latest until the end of the year.'),
+  library: t('School library'), library_why: t('So the librarian knows who has which book, families see what their child has at home and has read, and approved reviews help others choose. To look a book up, only its ISBN is sent – never who borrows it.'), library_kept: t('While the pupil is at the school. When they leave, their reviews are deleted and their name is removed from books not yet brought back.'),
   calendar_feed: t('Calendar link for a phone'), calendar_feed_why: t('So a phone’s calendar can show school events. Nothing else can be read with it.'), calendar_feed_kept: t('Until the link is stopped, or 180 days unused'),
   audit: t('Activity log'), audit_why: t('So the school can check who changed what (GDPR accountability).'),
   server_logs: t('Server logs'), logs_why: t('To keep the service secure.'),

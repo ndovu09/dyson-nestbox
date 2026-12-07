@@ -5,9 +5,11 @@
 #   sudo /opt/dyson-nestbox/deploy/update.sh          # newest release (tag); leave out sudo if you are root
 #   sudo /opt/dyson-nestbox/deploy/update.sh v0.2.0   # a specific release
 #
-# 1.16.1: releases are signed. If /etc/dyson-nestbox/allowed_signers exists (see docs/install/updating.md,
-# "Signed releases"), only a release tag signed by a key listed there is installed. Published release tags are
-# never changed: if one was moved on the code host, the update stops.
+# 1.16.1: releases are signed; only a release tag signed by a key in /etc/dyson-nestbox/allowed_signers is installed.
+# 1.20.0: if that file is missing, the project's key is installed there first – after checking that its fingerprint
+# is the one published in SECURITY.md – so every server checks signatures, also those set up before 1.16.1.
+# (For your own fork without signed tags: ALLOW_UNSIGNED=1.) Published release tags are never changed: if one was
+# moved on the code host, the update stops.
 #
 # SPDX-License-Identifier: EUPL-1.2
 set -eu
@@ -16,6 +18,7 @@ APP_DIR=${APP_DIR:-/opt/dyson-nestbox}
 ENV_FILE=${ENV_FILE:-/etc/dyson-nestbox.env}
 SIGNERS=${SIGNERS:-/etc/dyson-nestbox/allowed_signers}
 SERVICE=${SERVICE:-nestbox}
+RELEASE_KEY_FP='SHA256:croTeZdqPXD4BZXp3QPnVWmMwqOVg1Zrv4HNWqZvHLM' # SECURITY.md
 PORT=$(grep -E '^PORT=' "$ENV_FILE" 2>/dev/null | cut -d= -f2 || true)
 PORT=${PORT:-8080}
 
@@ -58,6 +61,24 @@ OLD=$(git rev-parse HEAD)
 TARGET=${1:-$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)}
 [ -n "$TARGET" ] || { echo "No release found."; exit 1; }
 case "$TARGET" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "Not a release name: $TARGET"; exit 1 ;; esac
+if [ ! -f "$SIGNERS" ] && [ "${ALLOW_UNSIGNED:-0}" != 1 ]; then
+  KEYFILE="$APP_DIR/deploy/allowed_signers"
+  FP=''
+  [ -f "$KEYFILE" ] && FP=$(grep -o 'ssh-ed25519 [A-Za-z0-9+/=]*' "$KEYFILE" | head -n 1 | ssh-keygen -lf /dev/stdin 2>/dev/null | awk '{print $2}' || true)
+  if [ -n "$FP" ] && [ "$FP" = "$RELEASE_KEY_FP" ]; then
+    mkdir -p "$(dirname "$SIGNERS")"
+    install -m 644 "$KEYFILE" "$SIGNERS"
+    echo "     Installed the project's release key to $SIGNERS"
+    echo "     Fingerprint $FP – the same as in SECURITY.md. From now on only signed releases are installed."
+  else
+    echo "Stop: $SIGNERS is missing, and the release key could not be checked."
+    [ -f "$KEYFILE" ] || echo "     $KEYFILE is not there."
+    [ -n "$FP" ] && echo "     Its fingerprint is $FP, not $RELEASE_KEY_FP as published in SECURITY.md."
+    command -v ssh-keygen >/dev/null 2>&1 || echo "     ssh-keygen is missing: apt install -y openssh-client"
+    echo "     See docs/install/updating.md (Signed releases). For your own fork without signed tags: ALLOW_UNSIGNED=1 $0"
+    exit 1
+  fi
+fi
 if [ -f "$SIGNERS" ]; then
   if git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$SIGNERS" verify-tag "$TARGET" 2>"$VER"; then
     echo "     Signature checked: $(grep -o 'Good "git" signature for [^ ]*' "$VER" | head -n 1)"
@@ -66,11 +87,8 @@ if [ -f "$SIGNERS" ]; then
     echo "Stop: release $TARGET is not signed by a key in $SIGNERS."
     exit 1
   fi
-elif [ "${REQUIRE_SIGNED:-0}" = 1 ]; then
-  echo "Stop: $SIGNERS is missing, so the release cannot be checked. See docs/install/updating.md (Signed releases)."
-  exit 1
 else
-  echo "     Note: releases are not checked, because $SIGNERS does not exist. See docs/install/updating.md (Signed releases)."
+  echo "     Note: releases are not checked (ALLOW_UNSIGNED=1)."
 fi
 if [ "$(git rev-parse "$TARGET^{commit}")" = "$OLD" ]; then
   echo "Already up to date ($TARGET)."

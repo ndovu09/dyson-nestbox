@@ -43,6 +43,7 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 ## Cosa puoi fare
 
 - **Aggiungi un apprendimento da casa**: condividi una foto, un disegno o una registrazione di qualcosa che tuo figlio ha imparato a casa. L’insegnante lo vede per primo.
+- **Libri della biblioteca** (se la scuola presta i libri con Dyson Nestbox): i libri che tuo figlio ha a casa, con la data di restituzione (quelli in ritardo sono segnalati), i libri che ha già letto e le sue recensioni. Dalla 1.21.0 anche i libri che tuo figlio ha **prenotato** – ricevi un’e-mail quando uno lo aspetta in biblioteca.
 - **Esercitarsi con l’ortografia**: le parole della settimana compaiono nella pagina di tuo figlio (con le registrazioni dell’insegnante, se ci sono), così potete esercitarvi insieme.
 - **Tabelline**: vedi su quali tabelline lavora la classe e il grado personale di tuo figlio (da 🥚 Uovo a 👑 Gallina d’oro, in base a quante risposte giuste dà in un minuto). Non ci sono classifiche di classe — i bambini gareggiano solo con il proprio record.
 - **Scrivi** agli insegnanti di tuo figlio. Di solito rispondono durante l’orario scolastico. Se un insegnante coinvolge un collega o passa la conversazione (per esempio al dirigente), vedi chi è entrato. Spunta **❗ È urgente** se qualcosa non può aspettare: gli insegnanti ricevono subito un’email. Per un’emergenza, o per qualcosa che riguarda la sicurezza di tuo figlio oggi, telefona alla scuola.

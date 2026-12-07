@@ -1,0 +1,59 @@
+# Dyson Nestbox: Anleitung für Lehrkräfte
+<!-- subtitle: Das Schuljahr Schritt für Schritt, und was zu tun ist, wenn etwas nicht klappt -->
+
+> Klasse einrichten → Familien stimmen zu → Kinder legen Arbeiten ab → Sie geben frei und geben Rückmeldung → Bewerten und Zeugnis → Schuljahresende
+
+## 1. Vor der ersten Stunde
+
+1. Nehmen Sie die Einladung per E-Mail an und wählen Sie ein Passwort (oder melden Sie sich mit Google oder Microsoft an, wenn Ihre Schule das eingerichtet hat). Wählen Sie in **Einstellungen** **Zwei-Schritt-Anmeldung einschalten**.
+2. Öffnen Sie Ihre Klasse und prüfen Sie die Liste der Kinder. Fehlt jemand oder ist in der falschen Klasse? Fragen Sie den Admin der Schule.
+3. Wählen Sie **Klassen-QR-Code und Anmeldekarten**. Drucken Sie das QR-Plakat der Klasse für die Wand und eine Anmeldekarte für jedes Kind (in einem verschlossenen Umschlag nach Hause schicken).
+4. Prüfen Sie, ob die Familien den **Elternbrief** haben und die **Entscheidungen der Eltern** beantwortet haben. Jedes Kind kann Dyson Nestbox, Fotos, Sprachaufnahmen und das Teilen nur so weit nutzen, wie seine Familie zugestimmt hat.
+5. Probieren Sie alles selbst mit der **Kinderansicht** aus (obere Leiste oder Klassenseite), bevor Sie es der Klasse zeigen.
+
+## 2. Jeden Tag
+
+1. Ihre Startseite zeigt, was jetzt auf Sie wartet: **Zum Ansehen**, **Bald fällig** und die Arbeiten dieser Woche.
+2. Sehen Sie unter **Freizugeben** neue Arbeiten an: **Freigeben** (die Familien können sie sehen), **Zurückgeben** mit einem Hinweis, was besser werden soll, oder als **Nur Personal** behalten.
+3. Geben Sie **Rückmeldung**: einen Kommentar, eine Sprachnachricht, einen Sticker oder Stiftmarkierungen auf dem Bild mit **Markieren**.
+4. Stellen Sie **Aufgaben**, Quiz und Arbeitsblätter. Für jüngere Kinder nehmen Sie eine gesprochene Anweisung auf oder lassen sie **Lies es mir vor** nutzen.
+5. Teilen Sie Neuigkeiten im **Klassenleben** und beantworten Sie **Nachrichten** während der Schulzeit.
+
+## 3. Jede Woche
+
+- Stellen Sie die **Rechtschreib**-Liste und das **Einmaleins** ein, geben Sie **Lesebücher** und sehen Sie sich den Bücher-Tab der Klasse an (wer liest, Wörter zum Üben).
+- Sehen Sie sich die **Übersicht** jeder Aufgabe an und erinnern Sie Kinder, die noch nicht abgegeben haben.
+- Die Familien bekommen automatisch eine **Freitagszusammenfassung** per E-Mail.
+
+## 4. Bewertung und Zeugnisse
+
+- Das **Notenbuch** bringt Noten zum Lehrplan, Ergebnisse von Quiz und Übungen und gelesene Bücher zusammen.
+- Schreiben Sie **Notizen fürs Zeugnis** und exportieren Sie für iSAMS oder eine Tabelle.
+- Bieten Sie **Elterngespräche** im **Kalender** an (vor Ort oder per Video) und schreiben Sie danach kurze Notizen.
+
+## 5. Schuljahresende
+
+- Wenn Ihre Schule ein Jahrbuch macht, markieren Sie Arbeiten **Fürs Jahrbuch**. Bevor Sie Fotos herunterladen, bestätigen Sie, dass nur Kinder zu erkennen sind, deren Familien zugestimmt haben.
+- Der Admin der Schule führt das Schuljahresende aus: Jede Familie bekommt ein **Hatch-Paket** mit den Arbeiten ihres Kindes, danach werden die Daten gelöscht.
+
+## 6. Schulbibliothek (für Bibliothekarinnen und Bibliothekare)
+
+An der **Ausleihe** scannen Sie den Leseausweis des Kindes oder tippen den Namen, dann scannen Sie jedes Buch. **Bücher zurücknehmen** braucht einen Scan pro Buch. Bücher fügen Sie hinzu, indem Sie die ISBN auf der Rückseite scannen. Meinungen der Kinder geben Sie unter **Meinungen** frei. Die Anleitung zur Schulbibliothek erklärt die Einzelheiten.
+
+**Selbstausleihe (1.21.0):** Melden Sie sich morgens am Bibliothekscomputer an, öffnen Sie **Selbstausleihe**, wählen Sie eine PIN und starten Sie die Station. Ihre Anmeldung endet, und der Computer kann nur noch Bücher ausleihen und zurücknehmen. Die Kinder scannen ein Buch, um es zurückzugeben; zum Ausleihen scannen sie das Buch und dann ihren Namen auf der **Strichcode-Liste der Klasse** (drucken unter **Leser:innen**). Ein reserviertes Buch wird nicht ausgeliehen: Der Bildschirm sagt, dass es auf den **Reservierungsstapel** gehört. Abends schließen Sie die Station mit der PIN. **Reservierungen** zeigt den Stapel; **Leser:innen** zeigt alles, was ein Kind ausgeliehen hat.
+
+## Wenn etwas nicht klappt
+
+| Wenn … | Versuchen Sie das |
+|---|---|
+| Ein Kind hat seine Bilder vergessen | Öffnen Sie das Kind und wählen Sie **Neue Bilder**, dann drucken Sie eine neue Anmeldekarte. |
+| Ein Kind kann sich nach vielen Versuchen nicht anmelden | Nach 20 falschen Versuchen an einem Tag werden Sie benachrichtigt. Das Kind kann es am nächsten Tag wieder versuchen, oder Sie geben neue Bilder. Mehrere Kinder auf einmal? Erstellen Sie einen neuen Klassencode. |
+| Der QR-Code der Klasse wurde außerhalb der Schule geteilt | **Klasseneinstellungen → Neuen Klassencode erstellen**. Der alte Code funktioniert sofort nicht mehr. |
+| Eine Familie sieht eine Arbeit nicht | Prüfen Sie, ob Sie sie freigegeben haben, ob der Elternteil mit dem Kind verknüpft ist, und die Entscheidungen der Familie (Fotos, Sprache, Teilen). |
+| Ein Kind kann keine Fotos machen oder nichts aufnehmen | Die Familie hat Fotos oder Sprachaufnahmen nicht zugestimmt. Zeichnungen und Texte kann das Kind trotzdem ablegen. |
+| Ein Video lässt sich nicht hochladen | Kürzen Sie es mit **Video kürzen** oder fragen Sie den Admin nach der größten erlaubten Dateigröße. |
+| E-Mails kommen nicht an | Bitten Sie die Familie, im Spam-Ordner nachzusehen. Der Admin prüft **Admin → Zustand**. |
+| Ein Menü oder Tab fehlt | Der Admin hat es vielleicht unter **Admin → Funktionen** ausgeschaltet. |
+| Ein Kind kommt neu oder verlässt die Schule | Der Admin fügt Kinder hinzu oder verschiebt sie. Die Familie eines Kindes, das geht, bekommt ein Hatch-Paket. |
+| Die Bibliotheksstation läuft noch, und niemand kennt die PIN | Jede Bibliothekarin, jeder Bibliothekar: **Schulbibliothek → Selbstausleihe → Stopp** daneben. Um Mitternacht stoppt sie auch von selbst. |
+| Etwas anderes funktioniert nicht | Nutzen Sie **Problem melden** unten auf der Seite. Die Meldung erreicht den Admin mit den nötigen Einzelheiten. |

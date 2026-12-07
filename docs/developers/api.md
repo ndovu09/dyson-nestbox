@@ -67,8 +67,8 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 | POST | `/api/posts/:id/yearbook` | `{ on }` – staff choose approved work with photos or videos for the yearbook |
 | GET | `/api/admin/yearbook` | 1.18.1: admins (two-step sign-in) – every class with its chosen work and `picked` per file |
 | PUT | `/api/yearbook/picks` | `{ fileIds, on }` – the admin's (or a teacher's) ticks, kept in `yearbook_picks` |
-| POST | `/api/yearbook/export` | `{ classIds, picked: true }` → `{ url }`: a one-time link (10 minutes, same user) to a ZIP named after the class, or with a folder per class |
-| GET | `/api/yearbook?classId=` · `/api/yearbook/files/:fileId` · `/api/yearbook/download?classId=` | 1.18.0: the yearbook list, one file in full quality, everything as a ZIP (up to 1.5 GB) |
+| POST | `/api/yearbook/export` | `{ classIds, picked: true, confirmed: true, neutralNames? }` → `{ url }` (1.20.0: `yearbook_confirm_needed` without `confirmed`; `neutralNames` → `class-0001.jpg`): a one-time link (10 minutes, same user) to a ZIP named after the class, or with a folder per class |
+| GET | `/api/yearbook?classId=` · `/api/yearbook/files/:fileId` · `/api/yearbook/download?classId=&confirmed=1&neutral=1` | 1.18.0 (1.20.0: `confirmed=1` required): the yearbook list, one file in full quality, everything as a ZIP (up to 1.5 GB) |
 | GET | `/api/showcase?pupilId=` | *Show my nest*: starred approved work, or the newest work if nothing is starred |
 | POST | `/api/posts/:id/annotate` | Staff: `{ targetFileId, overlayFileId?, pins: [{ x, y, text?, audioFileId? }] }` (x, y from 0 to 1) |
 | DELETE | `/api/feedback/:id` | Staff (author or admin): removes feedback and its files |
@@ -228,8 +228,11 @@ Feature key `books` (403 `feature_off` when switched off).
 |---|---|---|
 | GET | `/api/books` | Staff: the school's books (`status`: draft, importing, review, published, failed; `flagged` pages, `classIds`, `canEdit`). Adds built-in books on first use |
 | GET | `/api/books/catalogue` | Staff: the starter list (`ebook`, `title`, `lang`, `age`, `people` with death years, `pictures`, `drop`, `notes`, `freeFrom`, `free`, `bookId`) |
-| POST | `/api/books/import` | Staff: `{ ebook }` from the starter list; the server fetches it from gutenberg.org in the background (`book_not_free_yet`, `book_already_imported`, `book_not_in_list`) |
-| POST | `/api/books/import-file?ebook=` | Staff: raw body = Project Gutenberg's "HTML (zip)" (`book_bad_zip`, `import_wrong_book`) |
+| POST | `/api/books/import` | Staff: `{ ebook }` from the starter list; read from the starter-books file on the server, in the background (`starter_pack_missing`, `book_not_free_yet`, `book_already_imported`, `book_not_in_list`). 1.20.0: no requests to gutenberg.org |
+| POST | `/api/books/import-file?ebook=` | Staff: raw body = Project Gutenberg's "HTML (zip)", up to 40 MB (`book_bad_zip`, `import_wrong_book`) |
+| GET | `/api/books/pack` | Staff: `{ pack: { installed, version, books, bytes, download }, published: { version, url, verified }, admin }` (1.20.0) |
+| POST | `/api/books/pack/download` | Admin: the server downloads the starter-books file from `STARTER_BOOKS_URL` / `server/books/starter-pack.json` in the background (`pack_not_published`, `pack_download_failed`, `pack_wrong_file`) |
+| POST | `/api/books/pack/upload` | Admin: raw body = the starter-books ZIP, streamed to disk (`pack_bad_file`, `pack_wrong_file`) |
 | POST · GET · PUT · DELETE | `/api/books[/:id]` | `{ title, author, illustrator, lang, age, credits, coverFileId }`; GET returns `pages` with `flags` |
 | POST · PUT · DELETE | `/api/books/:id/pages[/:pageId]` | `{ text, imageFileId (purpose book_image) \| null, imageAlt, after?, checked? }` |
 | PUT | `/api/books/:id/order` | `{ pageIds }` |
@@ -242,6 +245,55 @@ Feature key `books` (403 `feature_off` when switched off).
 | GET · POST · DELETE | `/api/words[/:id]` | Pupil (1.19.2): their words (`word`, `lang`, `sentence`, `book`) and `spelling` (language → their own spelling list id); POST `{ word, sentence, bookId? , lang? }` (the book's language wins; `not_a_word`) returns `{ word, added, spellingListId }` |
 
 `/api/markbook/:classId` and `/api/report/:pupilId` add `books` (`books`, `finished`, `reading`, `words` by language); `/api/books/progress` adds `words` per pupil. Spelling lists made from pupils' words have `fromBooks: true`, are left out of the teacher's list and cannot be edited (`list_from_books`).
+
+## School library (1.20.0)
+
+Feature key `lending` (403 `feature_off`). *Librarian* = admin, or staff with `isLibrarian` (set with `PATCH /api/admin/users/:id { isLibrarian }`); otherwise 403 `librarian_only`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET/PUT | `/api/lending/settings` | Staff read, librarians change: `{ loanDays, maxLoans, maxRenewals, pupilsRenew, maxReservations (0 = off), holdDays, sources: ['openlibrary','bnf','dnb','google'], barcodePrefix, nextBarcode }` |
+| GET | `/api/lending/titles?q=&lang=&age=&available=1&sort=new\|author\|popular&page=` | Staff, pupils, parents (pupils and parents: titles with a copy). 60 a page. `q` can be an ISBN or a copy's barcode |
+| GET | `/api/lending/titles/:id` | Title with `copyList` (staff; borrower for librarians), approved reviews and the caller's own (`reviewList`), `waiting`, `held`, and (1.21.0) `myReservation { id, status, position }`, `haveIt`, `canReserve` |
+| POST | `/api/lending/titles` | Librarian: title fields, `copies` (new barcodes), `barcodes` (labels already on the books), `location`, `coverUrl` (from a look-up; only catalogue hosts) or `coverFile` (upload with purpose `library_cover`) |
+| PUT/DELETE | `/api/lending/titles/:id` | Librarian (`title_on_loan`) |
+| POST | `/api/lending/titles/:id/copies` | Librarian: `{ count }` or `{ barcode, location }` (`barcode_used`) |
+| PUT/DELETE | `/api/lending/copies/:id` | Librarian: `{ barcode, location, note, status: available\|lost\|damaged\|withdrawn }`; lost ends an open loan |
+| GET | `/api/lending/lookup?isbn=` | Librarian: `{ isbn, existing, found: { title, author, …, covers, from }, sources }`; only the ISBN is sent, by the server (`isbn_invalid`, `too_many_lookups`) |
+| GET | `/api/lending/scan?code=` | Librarian: `{ type: 'copy'\|'borrower'\|'title'\|'unknown', … }` – a copy's barcode, a library card or an ISBN |
+| GET | `/api/lending/borrowers?q=\|classId=` · `/api/lending/borrowers/:id?full=1` | Librarian. The list has `loans`, `read`, `reserved`; `full=1` adds `history` (every loan, with dates), `reviews` and `reservations` |
+| POST | `/api/lending/issue` | Librarian: `{ borrowerId, code \| copyId, due?, force? }` (`loan_limit`, `copy_on_loan`, `copy_not_available`, `already_lent_to_borrower`, `no_copy_available`, `not_in_library`; 1.21.0: `copy_held { for }` – on the reserved pile for someone else, `title_reserved { for }` – someone is waiting; `force` lends anyway and puts them back to waiting) |
+| POST | `/api/lending/return` | Librarian: `{ code \| copyId \| loanId }` → `{ loan, late, reservedFor? }` – `reservedFor`: put it on the reserved pile (`not_on_loan`, `several_copies_out`, `copy_held`) |
+| POST | `/api/lending/loans/:id/renew` | Librarian (`{ force }`), or the pupil when `pupilsRenew` (`renew_limit`) |
+| GET | `/api/lending/loans?view=current\|overdue\|returned&classId=` | Librarian: loans with borrowers and `counts` |
+| POST | `/api/lending/remind` | Librarian: `{ loanIds? }` → e-mails to families of pupils with late books (once a day per loan) |
+| GET | `/api/lending/cards?classId=&make=1` · PUT `/api/lending/cards/:userId` | Librarian: library cards (make missing numbers); set one (`card_used`, `card_is_a_book`) |
+| GET | `/api/lending/labels?titleIds=\|days=` | Librarian: copies for barcode labels |
+| POST | `/api/lending/titles/:id/review` | Pupils and staff: `{ stars 1–5, body, hideName }` → `{ status: pending\|approved }` |
+| GET · POST | `/api/lending/reviews?status=` · `/api/lending/reviews/:id/decide` | Librarian: `{ approve, note }` |
+| DELETE | `/api/lending/reviews/:id` | The author or a librarian |
+| GET | `/api/lending/mine` | Pupil (or staff): `{ current, history, reviews, reservations, toReview, canRenew, card }` |
+| POST | `/api/lending/titles/:id/reserve` | Pupils and staff (1.21.0) → `{ reservation, onShelf }` (`reservations_off`, `already_reserved`, `you_have_it`, `no_copies`, `reservation_limit`) |
+| DELETE | `/api/lending/reservations/:id` | The person who reserved it, or a librarian; a copy on the pile goes to the next person or back on the shelf |
+| GET | `/api/lending/reservations` | Librarian: `{ ready: [on the reserved pile, with barcode and borrower], waiting: [with position and copies on the shelf], holdDays }`; holds not collected in time end here |
+| POST | `/api/lending/reservations/:id/hold` | Librarian: `{ code? }` puts a copy from the shelf on the pile (`not_this_book`, `copy_not_available`) |
+| GET | `/api/lending/child/:pupilId` | Parents of the child, the child, staff who teach them: `{ current, history, reviews }` |
+| POST | `/api/lending/import/preview?name=` | Librarian: raw body = CSV, TSV, XLSX, MARC 21 or MARCXML → `{ token, format, kind, columns, sample, mappings, fields }` |
+| POST | `/api/lending/import/run` | Librarian: `{ token, kind: catalogue\|loans\|cards, mapping, noBarcode: new\|skip }` → `{ counts, problems }` (`import_expired`) |
+| GET | `/api/lending/export?what=catalogue\|marc\|marcxml\|loans\|reviews\|cards\|all` | Staff for the catalogue and MARC; librarians for the rest (names) |
+
+### Self-service station (1.21.0)
+
+A station is a computer with an `nb_kiosk` cookie (HttpOnly, SameSite=Strict; the server keeps its SHA-256) and **no user session**. It reaches only the `/api/kiosk…` routes; every other route answers as for someone signed out. A librarian's own session works as a *preview* (`preview: true`) without starting a station.
+
+| Method | Path | |
+|---|---|---|
+| POST | `/api/lending/kiosks` | Librarian, not in the demo: `{ name, pin (4–8 digits), days (0 = until midnight, up to 14) }`. Ends the caller's session on this device and sets the station cookie (`kiosk_pin_needed`) |
+| GET · DELETE | `/api/lending/kiosks` · `/api/lending/kiosks/:id` | Librarian: running stations (`name, startedBy, createdAt, expires, lastSeen`); stop one |
+| GET | `/api/kiosk/status` | Anyone: `{ running }` – is this device a station (asked by the app when nobody is signed in) |
+| GET | `/api/kiosk` | Station or preview: `{ kiosk: { name, school, expires, preview, maxLoans } }` (401 `kiosk_not_started`) |
+| POST | `/api/kiosk/scan` | Station or preview: `{ code, readerId?, copyId? }` → `{ action, book?, reader?, by?, due?, late? }`. `action`: `hello` (a name: first name and their books), `need_reader` (a book to borrow: scan a name next), `lent`, `returned`, `returned_reserved` (brought back and wanted: put it on the pile), `reserved` (not lent: put it on the pile), `too_many`, `already_yours`, `see_librarian` (lost, damaged), `use_label` (an ISBN shared by several copies), `unknown`. 150 scans a minute (`too_many_scans`) |
+| POST | `/api/kiosk/close` | Station: `{ pin }` ends it and removes the cookie (`kiosk_wrong_pin`; 5 tries in 10 minutes, then `too_many_tries`) |
 
 ## Admin (TOTP required)
 

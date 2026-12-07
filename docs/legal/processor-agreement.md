@@ -42,6 +42,12 @@ At the end, the Processor, at the Controller’s choice, returns all personal da
 
 The Processor makes available all information necessary to demonstrate compliance, and allows and contributes to audits, including inspections by the Controller or an auditor it mandates, with reasonable notice.
 
+## 10a. Printers (school yearbook)
+
+> Use this short clause, or the whole template above, when the school sends yearbook photos to a printer (1.20.0).
+
+The printer [name, address] processes photos and videos of pupils on behalf of the school [name] only to print the school yearbook [year], according to the school's written order. The printer: keeps the files confidential and lets only the staff who prepare the print see them; does not use them for anything else (no advertising, no samples, no training of software); keeps them on its own systems in the EU/EEA and does not pass them to anyone else without the school's written agreement; protects them (access control, no public links); tells the school without delay of any breach; and **deletes the files and any copies within [30] days after the yearbook is delivered**, confirming the deletion in writing. The school sends only photos of children whose families agreed to the yearbook, preferably with neutral file names (`class-0001.jpg`) that do not show names.
+
 ## 10. Multi-school servers
 
 Where the Processor runs several schools on one installation (`MULTI_SCHOOL=true`), the Processor ensures that only the platform owner account it controls can create or delete schools, keeps platform owner access to a minimum, and does not access a school’s data except to provide support at that school’s request or for security.

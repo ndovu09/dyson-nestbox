@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
 import { qrSvg } from '../qr.js';
-import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog, tryAsPupil, previewButtons } from './common.js';
+import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog, tryAsPupil, previewButtons, yearbookConfirm } from './common.js';
 import { readingTab, readingChart } from './reading.js';
 import { accessForm } from '../access.js';
 import { audioRecorder, pickFile, imageToJpeg, progressBar } from '../media.js';
@@ -567,7 +567,7 @@ export async function yearbookPage(main, { classId }) {
     h('a', { class: 'btn ghost', href: `#/class/${classId}` }, '← ', d.class.name),
     h('h1', null, '📚 ', t('Yearbook'), ' – ', d.class.name),
     h('p', { class: 'small muted' }, t('Choose work with “📚 For the yearbook” on any approved photo or video. Only children whose families agreed to the yearbook can be chosen; files are in full quality when the school kept a copy.')),
-    ok.length ? h('div', { class: 'row wrap' }, h('a', { class: 'btn primary', href: `/api/yearbook/download?classId=${classId}`, download: '' }, '⬇️ ', t('Download all ({n})', { n: ok.length })),
+    ok.length ? h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', type: 'button', onclick: async () => { const c = await yearbookConfirm(); if (c) location.href = `/api/yearbook/download?classId=${classId}&confirmed=1${c.neutral ? '&neutral=1' : ''}`; } }, '⬇️ ', t('Download all ({n})', { n: ok.length })),
       h('span', { class: 'small muted' }, t('Use these files only for the yearbook, and delete them when it is printed.'))) : null,
     d.items.length ? h('div', { class: 'yearbook-grid' }, d.items.map((i) => h('div', { class: 'card stack small-gap' + (i.allowed ? '' : ' sample-row') },
       h('div', { class: 'row between' }, h('strong', null, i.avatar, ' ', i.pupil), h('span', { class: 'small muted' }, fmtDate(i.at))),

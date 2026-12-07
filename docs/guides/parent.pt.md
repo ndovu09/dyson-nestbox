@@ -41,6 +41,7 @@ Se o seu filho tiver dois pais com autoridade parental, cada um responde. Se as 
 ## O que pode fazer
 
 - **Adicionar aprendizagem em casa**: partilhe uma fotografia, um desenho ou uma gravação de algo que o seu filho aprendeu em casa. O professor vê primeiro.
+- **Livros da biblioteca** (se a escola empresta os livros com o Dyson Nestbox): os livros que o seu filho tem em casa, com a data de devolução (os atrasados estão assinalados), os livros que já leu e as suas opiniões. Desde a 1.21.0, também os livros que o seu filho **reservou** – recebe um e-mail quando um deles está à espera na biblioteca.
 - **Treinar ortografia**: as palavras de ortografia da semana aparecem na página do seu filho (com as gravações do professor, se existirem), para treinarem juntos.
 - **Tabuada**: veja que tabuadas a turma está a treinar e o nível pessoal do seu filho (🥚 Ovo até 👑 Galinha dourada, conforme as respostas certas num minuto). Não há classificações da turma — cada criança só corre contra o seu melhor.
 - **Enviar mensagens** aos professores do seu filho. Costumam responder durante o horário escolar. Se um professor chamar um colega ou passar a conversa (por exemplo ao diretor), vê quem se juntou. Marque **❗ Isto é urgente** se algo não puder esperar: os professores recebem um e-mail imediatamente. Numa emergência, ou para algo sobre a segurança do seu filho hoje, telefone para a escola.

@@ -41,6 +41,7 @@ Si votre enfant a deux parents qui exercent l’autorité parentale, chacun rép
 ## Ce que vous pouvez faire
 
 - **Ajouter un apprentissage fait à la maison** : une photo, un dessin ou un enregistrement. L’enseignant le voit en premier.
+- **Livres de la bibliothèque** (si l’école prête ses livres avec Dyson Nestbox) : les livres que votre enfant a à la maison, avec la date de retour (ceux en retard sont signalés), les livres déjà lus et ses avis. Depuis la 1.21.0, aussi les livres que votre enfant a **réservés** – vous recevez un e-mail quand l’un d’eux l’attend à la bibliothèque.
 - **Réviser l’orthographe** : les mots de la semaine apparaissent sur la page de votre enfant (avec les enregistrements de l’enseignant, s’il y en a) pour que vous puissiez les revoir ensemble.
 - **Tables de multiplication** : voyez quelles tables la classe travaille et le rang personnel de votre enfant (de 🥚 Œuf à 👑 Poule d’or, selon le nombre de bonnes réponses en une minute). Il n’y a pas de classement de la classe : chaque enfant ne court que contre son propre record.
 - **Écrire** aux enseignants de votre enfant. Ils répondent généralement pendant les heures de classe. Si un enseignant ajoute un collègue ou transmet votre conversation (par exemple à la direction), vous voyez qui l’a rejointe. Cochez **❗ C’est urgent** si quelque chose ne peut pas attendre : les enseignants reçoivent un e-mail tout de suite. En cas d’urgence, ou pour la sécurité de votre enfant aujourd’hui, téléphonez à l’école.

@@ -17,7 +17,7 @@ Thank you for helping! Teachers, parents, translators, designers, testers and de
 
 ## Development
 
-Requirements: Node.js 22.13 or newer. ffmpeg is optional (needed for video uploads).
+Requirements: Node.js 24 (22.13 or newer also works until Node.js 22 ends on 30 April 2027). ffmpeg is optional (needed for video uploads).
 
 ```bash
 git clone https://codeberg.org/ndovu09/dyson-nestbox.git

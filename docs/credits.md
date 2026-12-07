@@ -4,7 +4,7 @@ Dyson Nestbox is free software (EUPL-1.2) made by James Dyson ([Codeberg: ndovu0
 
 ## Trellis – Aleksandar Gjorgjiev
 
-**[Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis)** by **Aleksandar Gjorgjiev** is an independent, privacy-first class portfolio ("learning, made visible") built to a very high standard of design, accessibility and testing. Version 1.12.0 of Dyson Nestbox takes these ideas from it – each written again in Dyson Nestbox's own code (no code was copied):
+**Trellis** by **Aleksandar Gjorgjiev** is an independent, privacy-first class portfolio ("learning, made visible") built to a very high standard of design, accessibility and testing. Version 1.12.0 of Dyson Nestbox takes these ideas from it – each written again in Dyson Nestbox's own code (no code was copied):
 
 | Idea from Trellis | In Dyson Nestbox |
 |---|---|
@@ -15,7 +15,7 @@ Dyson Nestbox is free software (EUPL-1.2) made by James Dyson ([Codeberg: ndovu0
 | Drawing descriptions and transcripts for recordings | **♿ Describe for screen readers** on pupils' work |
 | A written UX standard: errors that say what to do, never shaming a child, naming the person not the role | [Writing style](developers/writing-style.md) |
 
-Thank you, Aleksandar. Have a look at his project: <https://github.com/Pen-Tester-ORG/SafeTrellis>.
+Thank you, Aleksandar. (His project was published at github.com/Pen-Tester-ORG/SafeTrellis; in December 2026 that page could not be reached, so it is no longer linked here. We will link it again when it is back.)
 
 ## Maths tools – MathsBot and White Rose Maths
 

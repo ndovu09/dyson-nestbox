@@ -1,6 +1,7 @@
 # Dyson Nestbox – container image
 # SPDX-License-Identifier: EUPL-1.2
-FROM node:22-alpine
+# 1.20.0: Node.js 24 (Node.js 22 reaches end of life on 30 April 2027)
+FROM node:24-alpine
 
 # ffmpeg: re-encodes uploaded videos and removes their metadata (location, device).
 # tzdata: jobs such as email digests and year end run on local school time.

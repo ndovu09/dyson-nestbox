@@ -1,6 +1,6 @@
 # Writing style for the interface
 
-How Dyson Nestbox talks to people, in every language. Based on the UX standard of [Trellis](https://github.com/Pen-Tester-ORG/SafeTrellis) by Aleksandar Gjorgjiev, adapted for Dyson Nestbox (see [credits](../credits.md)).
+How Dyson Nestbox talks to people, in every language. Based on the UX standard of Trellis by Aleksandar Gjorgjiev, adapted for Dyson Nestbox (see [credits](../credits.md)).
 
 1. **Short sentences.** One idea each. For pupils, under 12 words where possible.
 2. **Errors say what to do,** not what went wrong inside: "Choose a photo to share", not "Invalid input".

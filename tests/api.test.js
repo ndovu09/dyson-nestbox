@@ -57,7 +57,8 @@ class Client {
 
 before(async () => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-test-'));
-  const cfg = loadConfig({ dataDir, baseUrl: 'http://localhost', jobsEnabled: false, demoEnabled: true });
+  // starterBooksSha256 '': the tests install a small test starter-books file, whatever the published file's SHA-256 is
+  const cfg = loadConfig({ dataDir, baseUrl: 'http://localhost', jobsEnabled: false, demoEnabled: true, starterBooksSha256: '' });
   app = createApp(cfg);
   // Tests never go on the internet: reading books are "downloaded" from a stub (see the 1.19.0 test).
   app.fetchUrl = async (url) => { if (url.endsWith('/robots.txt')) return Buffer.from('User-agent: *'); throw Object.assign(new Error('offline'), { code: 'import_failed_network' }); };
@@ -1722,8 +1723,8 @@ test('1.9.0: the health page is for admins with two-step sign-in', async () => {
   const h = await admin.get('/api/admin/health');
   assert.equal(h.status, 200);
   const by = Object.fromEntries(h.data.checks.map((c) => [c.key, c]));
-  for (const k of ['disk', 'data', 'encryption', 'backup', 'restoreTest', 'email', 'jobs', 'version', 'problems', 'books']) assert.ok(by[k], k);
-  assert.deepEqual([by.books.status, by.books.value.reachable], ['ok', true], 'Project Gutenberg can be reached (stubbed)');
+  for (const k of ['disk', 'data', 'encryption', 'backup', 'restoreTest', 'email', 'jobs', 'version', 'problems', 'books', 'library']) assert.ok(by[k], k);
+  assert.deepEqual([by.books.status, by.books.value.pack], ['warn', false], '1.20.0: the starter-books file is not on this server yet');
   assert.equal(by.encryption.status, 'ok');
   assert.equal(by.backup.status, 'ok');
   assert.equal(by.restoreTest.status, 'ok');
@@ -2405,7 +2406,7 @@ test('1.16.1: client address from the right of X-Forwarded-For, legal notice, re
   assert.equal(named.contact, 'j.dyson@orange.fr');
   assert.equal((await new Client().get('/api/public/school')).data.legal, true);
   Object.assign(app.cfg.legal, keep);
-  // The Google Play button is shown by default (testers find the app there)
+  // 1.20.1: the Google Play button is shown (testers find the app there)
   assert.equal(app.cfg.androidApp.playUrl, 'https://play.google.com/store/apps/details?id=fr.dysonnestbox.app');
   // Relay-only video calls: the browser is told to use only the school's TURN relay
   const ice = app.cfg.meetingIce;
@@ -2564,7 +2565,8 @@ test('1.18.0: video trim and title, full-quality copies only with the yearbook c
   assert.ok(item.allowed && item.files[0].full);
   const one = await teacher.req('GET', `/api/yearbook/files/${up.data.id}`, undefined, { raw: undefined });
   assert.equal(one.status, 200);
-  const zip = await teacher.req('GET', `/api/yearbook/download?classId=${classOf}`);
+  assert.equal((await teacher.get(`/api/yearbook/download?classId=${classOf}`)).data.error, 'yearbook_confirm_needed', '1.20.0: staff confirm first');
+  const zip = await teacher.req('GET', `/api/yearbook/download?classId=${classOf}&confirmed=1`);
   assert.equal(zip.status, 200);
   // The family says no: downloads stop and the hourly clean-up removes the full-quality copy
   await yb(0);
@@ -2623,13 +2625,14 @@ test('1.18.1: Admin → Yearbook – every class, ticks kept on the server, ZIP 
   assert.equal(file.full, true);
 
   // Nothing ticked yet: nothing to export
-  const none = (await admin.post('/api/yearbook/export', { classIds: [classOf] })).data;
+  assert.equal((await admin.post('/api/yearbook/export', { classIds: [classOf] })).data.error, 'yearbook_confirm_needed');
+  const none = (await admin.post('/api/yearbook/export', { classIds: [classOf], confirmed: true })).data;
   assert.equal((await admin.get(none.url)).data.error, 'yearbook_nothing_selected');
   // Tick, and the tick is kept
   assert.equal((await admin.put('/api/yearbook/picks', { fileIds: [file.id, 'not-a-file'], on: true })).data.changed, 1);
   assert.equal((await admin.get('/api/admin/yearbook')).data.classes.find((c) => c.id === classOf).items.find((i) => i.postId === p.id).files[0].picked, true);
   // One class: the ZIP is named after it, and every file name starts with the class name
-  const one = (await admin.post('/api/yearbook/export', { classIds: [classOf] })).data;
+  const one = (await admin.post('/api/yearbook/export', { classIds: [classOf], confirmed: true })).data;
   const zip = await admin.get(one.url);
   assert.equal(zip.status, 200);
   const slug = className.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, '').trim().replace(/ /g, '-');
@@ -2644,9 +2647,13 @@ test('1.18.1: Admin → Yearbook – every class, ticks kept on the server, ZIP 
   assert.ok(names.some((n) => n.startsWith(className.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, '').trim() + ' - ') && n.endsWith('.jpg')), names.join(', '));
   assert.ok(names.includes('README.txt'));
   assert.equal((await admin.get(one.url)).status, 404, 'each export link works once');
+  // 1.20.0: neutral file names – no child's name in the ZIP
+  const neutral = await admin.get((await admin.post('/api/yearbook/export', { classIds: [classOf], confirmed: true, neutralNames: true })).data.url);
+  const nn = neutral.data.toString('latin1');
+  assert.ok(/-0001\.jpg/.test(nn) && !nn.includes(' - '), 'class-0001.jpg');
   // Teachers cannot export classes they do not teach
   const other = app.db.get('SELECT id FROM classes WHERE id != ? AND school_id = (SELECT school_id FROM classes WHERE id = ?) AND id NOT IN (SELECT class_id FROM class_staff WHERE user_id = (SELECT id FROM users WHERE email = ?))', classOf, classOf, 'tom@school.lu');
-  if (other) assert.equal((await teacher.post('/api/yearbook/export', { classIds: [other.id] })).status, 404);
+  if (other) assert.equal((await teacher.post('/api/yearbook/export', { classIds: [other.id], confirmed: true })).status, 404);
   // Admin → Health says whether videos and their titles can be made (1.18.2)
   const video = (await admin.get('/api/admin/health')).data.checks.find((c) => c.key === 'video');
   assert.ok(video && typeof video.value.font === 'boolean' && typeof video.value.ffmpeg === 'boolean');
@@ -2670,15 +2677,19 @@ test('1.19.0: reading books – starter list import, word check, own books, book
     <div class="figcenter"><img src="images/peter02.png" alt="Four rabbits"></div><p>Once upon a time there were four little Rabbits.</p>
     <img src="https://evil.example/x.png"><img src="images/tiny.png"><p>They lived with their Mother under a big fir-tree.</p>${extra}
     <div id="pg-end-separator"><span>*** END OF THE PROJECT GUTENBERG EBOOK ${title.toUpperCase()} ***</span></div><section id="pg-footer"><p>Licence</p></section></body></html>`;
+  // 1.20.0: no requests to gutenberg.org – the books come from the starter-books file on the server
   const fetched = [];
-  app.fetchUrl = async (url) => {
-    fetched.push(url);
-    if (url.endsWith('/pg14838-images.html')) return Buffer.from(page('The Tale of Peter Rabbit', '<h2>A Jew in the story</h2><p>Words to check.</p>'));
-    if (url.endsWith('/pg14407-images.html')) return Buffer.from(page('Moby Dick'));
-    if (url.endsWith('tiny.png')) return png(10, 10);
-    if (/\/images\/\w+\.png$/.test(url)) return png(120, 90);
-    throw Object.assign(new Error('nope'), { code: 'import_not_found' });
-  };
+  app.fetchUrl = async (url) => { fetched.push(url); throw Object.assign(new Error('nope'), { code: 'import_not_found' }); };
+  const { ZipWriter } = await import('../server/zip.js');
+  const packFile = path.join(os.tmpdir(), `nb-pack-${process.pid}.zip`);
+  const pk = new ZipWriter(packFile);
+  pk.add('manifest.json', JSON.stringify({ format: 1, version: 'test', built: '2026-12-07', books: [{ ebook: 14838 }, { ebook: 14407 }] }));
+  pk.add('books/14838/pg14838-images.html', page('The Tale of Peter Rabbit', '<h2>A Jew in the story</h2><p>Words to check.</p>'));
+  pk.add('books/14838/images/cover.png', png(120, 90));
+  pk.add('books/14838/images/peter02.png', png(120, 90));
+  pk.add('books/14838/images/tiny.png', png(10, 10));
+  pk.add('books/14407/pg14407-images.html', page('Moby Dick'));
+  pk.close();
 
   // The library: the book that comes with Dyson Nestbox is there; the starter list has 80 books
   const lib = (await teacher.get('/api/books')).data.books;
@@ -2689,16 +2700,30 @@ test('1.19.0: reading books – starter list import, word check, own books, book
   for (const age of ['5-6', '7-8', '9-10']) assert.equal(cat.filter((e) => e.lang === 'en' && e.age === age).length, 20);
   const aesop = cat.find((e) => e.ebook === 19994);
   assert.equal(aesop.freeFrom, '2027-01-01', 'Milo Winter died in 1956');
+  const { freeFrom } = await import('../server/routes/books.js');
+  assert.equal(freeFrom({ people: [{ role: 'author', name: 'X', died: 1915, mpf: true }] }), '2016-01-01', '1.20.0: “mort pour la France” adds 30 years');
   assert.equal(aesop.free, new Date().toISOString().slice(0, 10) >= '2027-01-01');
   if (!aesop.free) assert.equal((await teacher.post('/api/books/import', { ebook: 19994 })).data.error, 'book_not_free_yet');
   assert.ok(cat.every((e) => e.people.length && e.people.every((p) => p.died <= 1956)));
   assert.equal((await teacher.post('/api/books/import', { ebook: 99999 })).status, 404);
 
+  // Without the starter-books file, nothing can be brought in; the admin uploads it (or the server downloads it from Codeberg)
+  assert.equal((await teacher.post('/api/books/import', { ebook: 14838 })).data.error, 'starter_pack_missing');
+  assert.equal((await teacher.req('POST', '/api/books/pack/upload', undefined, { raw: fs.readFileSync(packFile), headers: { 'Content-Type': 'application/zip' } })).status, 403, 'admins only');
+  assert.equal((await admin.req('POST', '/api/books/pack/upload', undefined, { raw: Buffer.from('not a zip'), headers: { 'Content-Type': 'application/zip' } })).data.error, 'pack_bad_file');
+  // 1.21.0: once a SHA-256 is published (or set), any other file is refused
+  const { installPack } = await import('../server/books/pack.js');
+  assert.throws(() => installPack({ ...app.cfg, starterBooksSha256: 'ab'.repeat(32) }, packFile, { sha256: 'cd'.repeat(32) }), { code: 'pack_wrong_file' });
+  const up = await admin.req('POST', '/api/books/pack/upload', undefined, { raw: fs.readFileSync(packFile), headers: { 'Content-Type': 'application/zip' } });
+  assert.deepEqual([up.status, up.data.pack.installed, up.data.pack.books], [200, true, [14838, 14407]]);
+  fs.unlinkSync(packFile);
+  assert.equal((await teacher.get('/api/books/pack')).data.pack.version, 'test');
+
   // Import: the story and its pictures, without the licence, the contents list, outside or tiny pictures
   const started = (await teacher.post('/api/books/import', { ebook: 14838 })).data.book;
   assert.equal(started.status, 'importing');
   await app.bookImports();
-  assert.ok(!fetched.some((u) => u.includes('evil.example')), 'pictures only from the book’s own folder');
+  assert.deepEqual(fetched, [], 'nothing was fetched from the internet');
   let d = (await teacher.get(`/api/books/${started.id}`)).data;
   assert.equal(d.book.status, 'review');
   assert.ok(d.book.cover, 'the first picture-only page is the cover');
@@ -2724,8 +2749,7 @@ test('1.19.0: reading books – starter list import, word check, own books, book
   assert.equal(d.book.status, 'failed');
   assert.equal(d.book.importError, 'import_wrong_book');
 
-  // A Project Gutenberg ZIP, for servers that cannot reach the site
-  const { ZipWriter } = await import('../server/zip.js');
+  // A Project Gutenberg ZIP staff downloaded themselves
   const zipPath = path.join(dataDir, 'pg14407-h.zip');
   const zw = new ZipWriter(zipPath);
   zw.add('14407-h/14407-h.htm', page('The Tale of Benjamin Bunny'));
@@ -2830,4 +2854,251 @@ test('1.19.0: reading books – starter list import, word check, own books, book
   assert.ok(sp.length >= 30 && sp.every((p) => p.image), 'every page of Captain Sharko has a picture');
   assert.equal((await admin.del(`/api/books/${sharko.id}`)).data.error, 'book_builtin');
   assert.equal((await pupil.get('/api/bookshelf')).data.books.length, 0);
+});
+
+test('1.20.0: school library – ISBN look-up, the desk, reviews the librarian approves, the family view, import and export', async () => {
+  const { pupil, pupilId: kid, parent: fam } = test.f17;
+  const { normaliseIsbn } = await import('../server/library/isbn.js');
+  const { parseIso2709, parseMarcXml, titleToRecord, writeIso2709, recordToTitle } = await import('../server/library/marc.js');
+  assert.equal(normaliseIsbn('2-07-061275-9'), '9782070612758', 'ISBN-10 becomes ISBN-13');
+  assert.equal(normaliseIsbn('978207061275851299'), '9782070612758', 'a price add-on is dropped');
+  assert.equal(normaliseIsbn('9782070612759'), null, 'wrong check digit');
+
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xdb, 0x00, 0x43, 0x00]), crypto.randomBytes(3000), Buffer.from([0xff, 0xd9])]);
+  const bnf = `<srw:searchRetrieveResponse xmlns:srw="http://www.loc.gov/zing/srw/"><srw:records><srw:record><srw:recordData>
+    <mxc:record xmlns:mxc="info:lc/xmlns/marcxchange-v2" format="UNIMARC" type="Bibliographic"><mxc:leader>     cam  22        450 </mxc:leader>
+    <mxc:datafield tag="010" ind1=" " ind2=" "><mxc:subfield code="a">978-2-07-061275-8</mxc:subfield></mxc:datafield>
+    <mxc:datafield tag="101" ind1="0" ind2=" "><mxc:subfield code="a">fre</mxc:subfield></mxc:datafield>
+    <mxc:datafield tag="200" ind1="1" ind2=" "><mxc:subfield code="a">Le petit prince</mxc:subfield><mxc:subfield code="f">Antoine de Saint-Exupéry</mxc:subfield></mxc:datafield>
+    <mxc:datafield tag="215" ind1=" " ind2=" "><mxc:subfield code="a">1 vol. (113 p.)</mxc:subfield></mxc:datafield>
+    <mxc:datafield tag="700" ind1=" " ind2="|"><mxc:subfield code="a">Saint-Exupéry</mxc:subfield><mxc:subfield code="b">Antoine de</mxc:subfield></mxc:datafield>
+    </mxc:record></srw:recordData></srw:record></srw:records></srw:searchRetrieveResponse>`;
+  const asked = [];
+  app.fetchUrl = async (url, max, hosts) => {
+    asked.push(url);
+    if (url.startsWith('https://openlibrary.org/api/books')) return Buffer.from(JSON.stringify({ 'ISBN:9782070612758': { title: 'Le petit prince', authors: [{ name: 'Antoine de Saint-Exupéry' }], publishers: [{ name: 'Gallimard' }], publish_date: '2007', cover: { large: 'https://covers.openlibrary.org/b/id/1-L.jpg' } } }));
+    if (url.startsWith('https://catalogue.bnf.fr/')) return Buffer.from(bnf);
+    if (url.startsWith('https://covers.openlibrary.org/')) { assert.ok(hosts.includes('covers.openlibrary.org')); return jpeg; }
+    throw Object.assign(new Error('offline'), { code: 'import_failed_network' });
+  };
+
+  // Only librarians run the library; the admin marks a teacher as librarian
+  assert.equal((await teacher.get('/api/lending/lookup?isbn=9782070612758')).data.error, 'librarian_only');
+  const tid = (await teacher.get('/api/me')).data.user.id;
+  await admin.patch(`/api/admin/users/${tid}`, { isLibrarian: true });
+  assert.equal((await teacher.get('/api/me')).data.user.isLibrarian, true);
+
+  // Scanning the ISBN on the back of the book fills in the details; only the ISBN goes out
+  const look = (await teacher.get('/api/lending/lookup?isbn=2-07-061275-9')).data;
+  assert.equal(look.found.title, 'Le petit prince');
+  assert.equal(look.found.lang, 'fr', 'the French national library adds the language');
+  assert.equal(look.found.pages, 113);
+  assert.deepEqual(look.found.from.sort(), ['bnf', 'openlibrary']);
+  assert.ok(asked.every((u) => !/kid|pupil|user/i.test(u)));
+  assert.equal((await teacher.get('/api/lending/lookup?isbn=123')).data.error, 'isbn_invalid');
+  const prince = (await teacher.post('/api/lending/titles', { ...look.found, isbn: look.isbn, coverUrl: look.found.covers[0], copies: 2, lookedUp: true })).data.title;
+  assert.ok(prince.cover.startsWith('/files/'), 'the cover is kept on the school server');
+  assert.equal(prince.copies, 2);
+  // A book that is in no catalogue is typed in, with the barcode already on its label
+  const recipes = (await teacher.post('/api/lending/titles', { title: 'Our class recipe book', author: 'Quail Class', barcodes: ['X-1'], copies: 1 })).data.title;
+  assert.equal(recipes.copies, 1);
+  assert.equal((await teacher.post('/api/lending/titles', { title: 'Again', barcodes: ['X-1'] })).data.error, 'barcode_used');
+  const copies = (await teacher.get(`/api/lending/titles/${prince.id}`)).data.title.copyList.map((c) => c.barcode);
+  assert.deepEqual(copies, ['B00001', 'B00002']);
+
+  // The desk: a library card, then books (a copy's barcode or the ISBN)
+  await teacher.put(`/api/lending/cards/${kid}`, { card: 'CARD-1' });
+  assert.equal((await teacher.get('/api/lending/scan?code=card-1')).data.type, 'borrower');
+  assert.equal((await teacher.get('/api/lending/scan?code=B00002')).data.type, 'copy');
+  const l1 = (await teacher.post('/api/lending/issue', { borrowerId: kid, code: '9782070612758' })).data.loan;
+  assert.equal(l1.barcode, 'B00001', 'the ISBN lends a copy that is on the shelf');
+  await teacher.post('/api/lending/issue', { borrowerId: kid, code: 'X-1' });
+  assert.equal((await teacher.post('/api/lending/issue', { borrowerId: kid, code: 'B00002' })).data.error, 'loan_limit');
+  assert.equal((await teacher.post('/api/lending/issue', { borrowerId: kid, code: 'X-1' })).data.error, 'already_lent_to_borrower');
+  assert.equal((await teacher.del(`/api/lending/titles/${recipes.id}`)).data.error, 'title_on_loan');
+
+  // The family sees the books at home; then one comes back and is "read before"
+  let fb = (await fam.get(`/api/lending/child/${kid}`)).data;
+  assert.deepEqual(fb.current.map((l) => l.title).sort(), ['Le petit prince', 'Our class recipe book']);
+  assert.ok(fb.current.every((l) => l.due >= new Date().toISOString().slice(0, 10)));
+  assert.equal((await teacher.post('/api/lending/return', { code: 'B00001' })).data.loan.borrower.id, kid);
+  fb = (await fam.get(`/api/lending/child/${kid}`)).data;
+  assert.deepEqual([fb.current.length, fb.history[0].title], [1, 'Le petit prince']);
+  assert.equal((await teacher.post('/api/lending/return', { code: 'B00001' })).data.error, 'not_on_loan');
+
+  // Reviews: nobody else sees one until the librarian approves it
+  const mine = (await pupil.get('/api/lending/mine')).data;
+  assert.equal(mine.toReview[0].title, 'Le petit prince');
+  assert.equal((await pupil.post(`/api/lending/titles/${prince.id}/review`, { stars: 5, body: 'I loved the fox and the rose.' })).data.status, 'pending');
+  assert.equal((await fam.get(`/api/lending/titles/${prince.id}`)).data.title.reviewList.length, 0);
+  const queue = (await teacher.get('/api/lending/reviews')).data.reviews;
+  assert.equal(queue.length, 1);
+  assert.equal((await pupil.post(`/api/lending/reviews/${queue[0].id}/decide`, { approve: true })).status, 403);
+  await teacher.post(`/api/lending/reviews/${queue[0].id}/decide`, { approve: true });
+  const seen = (await fam.get(`/api/lending/titles/${prince.id}`)).data.title;
+  assert.deepEqual([seen.reviewList.length, seen.reviewList[0].stars, seen.stars], [1, 5, 5]);
+  // Changing it sends it back to the librarian
+  await pupil.post(`/api/lending/titles/${prince.id}/review`, { stars: 4, body: 'Still good.' });
+  assert.equal((await fam.get(`/api/lending/titles/${prince.id}`)).data.title.reviewList.length, 0);
+
+  // Overdue: a reminder to the family, once a day
+  app.db.run("UPDATE lib_loans SET due_date = '2026-01-05' WHERE borrower_id = ? AND returned_at IS NULL", kid);
+  assert.equal((await teacher.get('/api/lending/loans?view=overdue')).data.loans.length, 1);
+  assert.equal((await teacher.post('/api/lending/remind', {})).data.sent, 1);
+  assert.equal((await teacher.post('/api/lending/remind', {})).data.sent, 0);
+  assert.ok(app.db.get("SELECT payload FROM outbox WHERE kind = 'library_overdue' ORDER BY id DESC LIMIT 1").payload.includes('05.01.2026'));
+  assert.ok(compose && (await import('../server/mail.js')).tr('fr', 'n_library_overdue', { pupil: 'Mia', title: 'X', date: '1' }).includes('Mia'));
+
+  // Export: CSV, MARC 21 and MARCXML read back; loans only for librarians
+  const csv = (await teacher.get('/api/lending/export?what=catalogue')).data.toString('utf8');
+  assert.ok(csv.includes('Le petit prince') && csv.includes('B00002') && csv.includes('X-1'));
+  const mrc = parseIso2709((await teacher.get('/api/lending/export?what=marc')).data).records;
+  const back = mrc.map((r) => recordToTitle(r));
+  const bp = back.find((t) => t.title === 'Le petit prince');
+  assert.deepEqual([bp.isbn, bp.author, bp.lang, bp.copies.map((c) => c.barcode)], ['9782070612758', 'Antoine de Saint-Exupéry', 'fr', ['B00001', 'B00002']]);
+  assert.equal(parseMarcXml((await teacher.get('/api/lending/export?what=marcxml')).data.toString('utf8')).records.length, mrc.length);
+  assert.equal((await teacher.get('/api/lending/export?what=all')).data.subarray(0, 2).toString(), 'PK');
+  assert.equal((await pupil.get('/api/lending/export?what=loans')).status, 403);
+
+  // Import from another library system (for example Reading Cloud): CSV with its own column names
+  const kidRow = app.db.get('SELECT first_name, last_name FROM users WHERE id = ?', kid);
+  const upload = async (text, name) => (await teacher.req('POST', `/api/lending/import/preview?name=${name}`, null, { raw: Buffer.from(text, 'utf8'), headers: { 'Content-Type': 'application/octet-stream' } })).data;
+  const pv = await upload('Title;Author;ISBN;Accession Number;Classification;Location\n"The Gruffalo";"Julia Donaldson";;RC0001;DON;Fiction\nThe Gruffalo;Julia Donaldson;;RC0002;DON;Fiction\nLe petit prince;Saint-Exupéry;978-2-07-061275-8;RC0003;843;French\n;;;RC0004;;\n', 'catalogue.csv');
+  assert.equal(pv.kind, 'catalogue');
+  assert.deepEqual([pv.mappings.catalogue.title, pv.mappings.catalogue.isbn, pv.mappings.catalogue.barcode, pv.mappings.catalogue.shelfmark, pv.mappings.catalogue.location], [0, 2, 3, 4, 5]);
+  const run = (await teacher.post('/api/lending/import/run', { token: pv.token, kind: 'catalogue', mapping: pv.mappings.catalogue })).data;
+  assert.deepEqual([run.counts.titles, run.counts.copies, run.counts.skipped], [1, 3, 1]);
+  assert.equal(run.problems[0].problem, 'no_title');
+  assert.equal((await teacher.get(`/api/lending/titles/${prince.id}`)).data.title.copies, 3, 'the same ISBN adds a copy to the book already there');
+  assert.equal((await teacher.post('/api/lending/import/run', { token: pv.token, kind: 'catalogue' })).data.error, 'import_expired');
+  // Loans and library cards, matched by name
+  const lv = await upload(`Borrower,Class,Barcode,Due Date\n"${kidRow.last_name}, ${kidRow.first_name}",,RC0001,01/02/2027\nNobody Here,,RC0002,01/02/2027\n`, 'loans.csv');
+  assert.equal(lv.kind, 'loans');
+  const lr = (await teacher.post('/api/lending/import/run', { token: lv.token, kind: 'loans', mapping: lv.mappings.loans })).data;
+  assert.deepEqual([lr.counts.loans, lr.problems[0].problem], [1, 'borrower_not_found']);
+  assert.ok((await fam.get(`/api/lending/child/${kid}`)).data.current.some((l) => l.title === 'The Gruffalo' && l.due === '2027-02-01'));
+  const cv = await upload(`Forename,Surname,Card Number\n${kidRow.first_name},${kidRow.last_name},RC-CARD-9\n`, 'cards.csv');
+  assert.equal(cv.kind, 'cards');
+  assert.equal((await teacher.post('/api/lending/import/run', { token: cv.token, kind: 'cards', mapping: cv.mappings.cards })).data.counts.cards, 1);
+  assert.equal((await teacher.get('/api/lending/scan?code=RC-CARD-9')).data.borrower.id, kid);
+  // MARC 21 with holdings
+  const rec = titleToRecord({ id: 1, title: 'Emil und die Detektive', author: 'Erich Kästner', isbn: '', lang: 'de', year: '1929', shelfmark: '833' }, [{ barcode: 'M-1', location: 'German' }]);
+  const mp = (await teacher.req('POST', '/api/lending/import/preview?name=x.mrc', null, { raw: writeIso2709([rec]), headers: { 'Content-Type': 'application/octet-stream' } })).data;
+  assert.deepEqual([mp.format, mp.records, mp.withBarcode], ['marc', 1, 1]);
+  assert.equal((await teacher.post('/api/lending/import/run', { token: mp.token })).data.counts.titles, 1);
+  assert.equal((await teacher.get('/api/lending/scan?code=M-1')).data.title.author, 'Erich Kästner');
+
+  // Switched off: no library
+  await admin.put('/api/admin/settings', { featuresOff: ['lending'] });
+  assert.equal((await fam.get(`/api/lending/child/${kid}`)).data.error, 'feature_off');
+  await admin.put('/api/admin/settings', { featuresOff: [] });
+});
+
+test('1.20.1: printable guides – 12 tagged PDFs for this version, served by the server and kept in docs/pdf', async () => {
+  const { GUIDE_ROLES, GUIDE_LANGS, guideFile, buildGuide, releaseInfo } = await import('../server/guides.js');
+  const info = releaseInfo();
+  for (const role of GUIDE_ROLES) for (const lang of GUIDE_LANGS) {
+    const { pdf, missing } = buildGuide(role, lang, info);
+    assert.deepEqual(missing, [], `${role}.${lang}: every character can be printed`);
+    const text = pdf.toString('latin1');
+    assert.ok(text.startsWith('%PDF-1.7') && text.trimEnd().endsWith('%%EOF'));
+    assert.ok(text.includes('/StructTreeRoot') && text.includes(`/Lang (${lang})`), 'tagged, with its language');
+    assert.ok(text.includes(`/DysonNestboxVersion (${info.version})`), 'stamped with this version');
+    const committed = path.join(process.cwd(), 'docs', 'pdf', guideFile(role, lang));
+    assert.ok(fs.existsSync(committed) && fs.readFileSync(committed).equals(pdf), `docs/pdf/${guideFile(role, lang)} is up to date (npm run guides)`);
+  }
+  // The server makes them for its own version, without sign-in
+  const r = await new Client().req('GET', '/docs/pdf/dyson-nestbox-teacher-guide-fr.pdf');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'application/pdf');
+  assert.ok(r.data.subarray(0, 8).toString() === '%PDF-1.7');
+  assert.equal((await new Client().req('GET', '/docs/pdf/dyson-nestbox-teacher-guide-xx.pdf')).status, 404);
+  const page = await new Client().req('GET', '/docs/guides/printable.md');
+  assert.ok(page.data.toString().includes('/docs/pdf/dyson-nestbox-pupil-guide-lb.pdf'), 'the list links to the server’s own PDFs');
+});
+
+test('1.21.0: reservations and the self-service station – return, borrow by name, the reserved pile, a pass that does nothing else', async () => {
+  const { pupil, pupilId: kid } = test.f17;
+  const leo = otherPupilId;
+  await teacher.put('/api/lending/settings', { maxReservations: 2, holdDays: 7 });
+  const book = (await teacher.post('/api/lending/titles', { title: 'Kiosk Book', author: 'K. Author', barcodes: ['K-1'] })).data.title;
+  await teacher.put(`/api/lending/cards/${leo}`, { card: 'CARD-LEO' });
+  const scan = (body) => teacher.post('/api/kiosk/scan', body).then((r) => r.data);
+
+  // A librarian can try the station with their own sign-in first
+  assert.equal((await teacher.get('/api/kiosk')).data.kiosk.preview, true);
+  assert.equal((await pupil.get('/api/kiosk')).status, 401, 'not for pupils');
+  // Borrowing: the book, then the name from the class barcode list
+  const s1 = await scan({ code: 'K-1' });
+  assert.deepEqual([s1.action, s1.book.title], ['need_reader', 'Kiosk Book']);
+  const s2 = await scan({ code: 'card-leo', copyId: s1.book.copyId });
+  assert.deepEqual([s2.action, s2.reader.firstName, s2.reader.loans.length], ['lent', 'Leo', 1]);
+  assert.equal((await scan({ code: 'NOPE-123' })).action, 'unknown');
+
+  // A pupil reserves it while it is out
+  const rv = (await pupil.post(`/api/lending/titles/${book.id}/reserve`)).data;
+  assert.deepEqual([rv.reservation.status, rv.reservation.position, rv.onShelf], ['waiting', 1, 0]);
+  assert.equal((await pupil.post(`/api/lending/titles/${book.id}/reserve`)).data.error, 'already_reserved');
+  assert.equal((await pupil.get(`/api/lending/titles/${book.id}`)).data.title.myReservation.position, 1);
+
+  // Brought back at the station: it goes on the reserved pile, and the family is told
+  const back = await scan({ code: 'K-1' });
+  assert.deepEqual([back.action, back.by.firstName], ['returned_reserved', 'Leo']);
+  assert.ok(app.db.get("SELECT payload FROM outbox WHERE kind = 'library_reserved_ready' ORDER BY id DESC LIMIT 1").payload.includes('Kiosk Book'));
+  assert.equal((await pupil.get('/api/lending/mine')).data.reservations[0].status, 'ready');
+  // Someone else scanning it is told to put it on the reserved pile
+  const hello = await scan({ code: 'CARD-LEO' });
+  assert.equal(hello.action, 'hello');
+  assert.equal((await scan({ code: 'K-1', readerId: hello.reader.id })).action, 'reserved');
+  assert.equal((await teacher.post('/api/lending/issue', { borrowerId: leo, code: 'K-1' })).data.error, 'copy_held', 'the desk warns too');
+  const list = (await teacher.get('/api/lending/reservations')).data;
+  assert.deepEqual([list.ready.length, list.ready[0].barcode, list.ready[0].borrower.id], [1, 'K-1', kid]);
+
+  // Cancelled: back on the shelf. Reserved while on the shelf: the next scan puts it on the pile
+  await pupil.del(`/api/lending/reservations/${rv.reservation.id}`);
+  assert.equal(app.db.get("SELECT status FROM lib_copies WHERE barcode = 'K-1'").status, 'available');
+  const rv2 = (await pupil.post(`/api/lending/titles/${book.id}/reserve`)).data;
+  assert.equal(rv2.onShelf, 1);
+  assert.equal((await scan({ code: 'K-1', readerId: leo })).action, 'reserved');
+  assert.equal(app.db.get("SELECT status FROM lib_copies WHERE barcode = 'K-1'").status, 'held');
+  // Not collected in time: back on the shelf
+  app.db.run("UPDATE lib_reservations SET ready_at = '2026-01-01T00:00:00Z' WHERE id = ?", rv2.reservation.id);
+  assert.equal((await teacher.get('/api/lending/reservations')).data.ready.length, 0);
+  assert.equal(app.db.get('SELECT status FROM lib_reservations WHERE id = ?', rv2.reservation.id).status, 'expired');
+  assert.equal((await scan({ code: 'K-1', readerId: leo })).action, 'lent');
+  // The reader's full history for the librarian
+  const hist = (await teacher.get(`/api/lending/borrowers/${leo}?full=1`)).data.borrower.history;
+  assert.equal(hist.filter((l) => l.title === 'Kiosk Book').length, 2);
+
+  // A real station: the librarian's sign-in on that computer ends, and the pass can do nothing else
+  const inv = (await admin.post('/api/admin/users', { role: 'teacher', firstName: 'Liz', lastName: 'Librarian', email: 'liz@school.lu', isLibrarian: true })).data.inviteLink.split('/').pop();
+  const liz = new Client();
+  await liz.post('/api/invite/' + inv, { password: 'library password 1' });
+  assert.equal((await liz.post('/api/lending/kiosks', { pin: '12' })).data.error, 'kiosk_pin_needed');
+  assert.equal((await liz.post('/api/lending/kiosks', { pin: '2468', name: 'Library PC' })).status, 200);
+  assert.equal((await liz.get('/api/me')).data.user, null, 'signed out');
+  assert.equal((await liz.get('/api/kiosk')).data.kiosk.preview, false);
+  assert.equal((await liz.get('/api/kiosk/status')).data.running, true);
+  for (const u of ['/api/lending/titles', '/api/lending/loans', '/api/lending/mine', '/api/admin/overview', `/api/lending/borrowers/${leo}`]) assert.ok([401, 403].includes((await liz.get(u)).status), u);
+  assert.equal((await liz.post('/api/kiosk/scan', { code: 'K-1' })).data.action, 'returned');
+  assert.equal((await liz.post('/api/kiosk/close', { pin: '0000' })).data.error, 'kiosk_wrong_pin');
+  const stations = (await teacher.get('/api/lending/kiosks')).data.stations;
+  assert.equal(stations[0].name, 'Library PC');
+  await teacher.del(`/api/lending/kiosks/${stations[0].id}`);
+  assert.equal((await liz.get('/api/kiosk')).status, 401, 'stopped from the librarian’s page');
+  assert.equal((await liz.get('/api/kiosk/status')).data.running, false);
+  // Closed with its PIN
+  await liz.post('/api/login', { email: 'liz@school.lu', password: 'library password 1' });
+  await liz.post('/api/lending/kiosks', { pin: '2468' });
+  assert.equal((await liz.post('/api/kiosk/close', { pin: '2468' })).data.ok, true);
+  assert.equal((await liz.get('/api/kiosk')).status, 401);
+
+  // Someone with a book on the reserved pile is deleted: the copy goes back on the shelf, not on the pile for nobody
+  await liz.post('/api/login', { email: 'liz@school.lu', password: 'library password 1' });
+  const lizRes = (await liz.post(`/api/lending/titles/${book.id}/reserve`)).data.reservation;
+  assert.equal((await teacher.post(`/api/lending/reservations/${lizRes.id}/hold`, {})).data.barcode, 'K-1');
+  assert.equal(app.db.get("SELECT status FROM lib_copies WHERE barcode = 'K-1'").status, 'held');
+  const lizId = app.db.get("SELECT id FROM users WHERE email = 'liz@school.lu'").id;
+  assert.equal((await admin.del(`/api/admin/users/${lizId}`)).status, 200);
+  assert.equal(app.db.get("SELECT status FROM lib_copies WHERE barcode = 'K-1'").status, 'available');
 });

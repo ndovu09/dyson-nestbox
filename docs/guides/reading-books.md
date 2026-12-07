@@ -1,10 +1,12 @@
 # The starter list of reading books (1.19.0)
 
-Children's books that are free to use in **France and Luxembourg**, checked in December 2026. Copyright there lasts for the life of the author **and** of the illustrator and translator, plus 70 years (France adds 30 years for authors "mort pour la France" – none here). So a book is free from 1 January, 71 years after the last of its people died. Dyson Nestbox works this out from the years below and refuses a book before its date.
+Children's books that are free to use in **France and Luxembourg**, checked in December 2026. Copyright there lasts for the life of the author **and** of the illustrator and translator, plus 70 years (France adds 30 years for authors "mort pour la France" – none here; 1.20.0: the code knows this rule too). So a book is free from 1 January, 71 years after the last of its people died. Dyson Nestbox works this out from the years below and refuses a book before its date.
 
 Books were chosen for children of the age shown and checked for outdated ideas about people and for rude words. Left off on purpose: *Struwwelpeter*, *Max und Moritz*, *Little Black Sambo*, the *Just So Stories*, *Doctor Dolittle*, *Peter Pan*, *The Water-Babies*, *The Secret Garden*, *Five Children and It* and others with racist or demeaning passages; *Winnie-the-Pooh* (text free from 2027, pictures not until 2047), and *Le Petit Prince* (still protected in France). Each school still reads the pages the word check marks before pupils see a book.
 
 The ebook numbers are Project Gutenberg's (gutenberg.org/ebooks/<number>). The list is `server/books/catalogue.json`.
+
+**Where the files come from (1.20.0).** Your school's server does not download these books from gutenberg.org (Project Gutenberg's robot policy asks automated programs not to use its website). The maintainer builds one file with all of them – Project Gutenberg's own HTML and pictures, fetched once, by hand, with pauses – and publishes it with the releases on Codeberg (tag `starter-books-…`). The admin downloads it once (**📚 Books → Starter list → Download the starter books**) or uploads it. An author, illustrator or translator officially recorded as *mort pour la France* would be marked `"mpf": true` in the list, and their books wait until 100 years after their death (France adds 30 years, Intellectual Property Code art. L123-10); none of the books below is affected.
 
 ## English · Ages 5–6
 

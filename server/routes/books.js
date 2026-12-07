@@ -1,5 +1,6 @@
 // Reading books (1.19.0). A school's book library: the starter list of public-domain children's books
-// (imported from Project Gutenberg by the school's own server, one at a time, when staff ask), books that
+// (1.20.0: from the starter-books file the server downloads once from Codeberg – no requests to
+// gutenberg.org – or from a book's ZIP staff upload), books that
 // come with Dyson Nestbox, and books staff make page by page with their own words and pictures. Every
 // imported or edited page goes through a word check; staff read what it finds before pupils see the book.
 // Teachers give books to classes. Pupils read page by page, with the text as big as they like; their
@@ -15,6 +16,8 @@ import { checkText } from '../books/wordcheck.js';
 import * as G from '../books/gutenberg.js';
 import { hasFfmpeg, runFfmpeg, sniff } from '../files.js';
 import { fileURLToPath } from 'node:url';
+import { fetchOut } from '../fetchout.js';
+import { packInfo, bookFromPack, installPack, bodyToFile, downloadToFile, PUBLISHED, packPath, expectedSha256 } from '../books/pack.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(here, '..', '..', 'web');
@@ -28,17 +31,19 @@ const clip = (s, n) => String(s ?? '').trim().slice(0, n);
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
 const nowIso = () => new Date().toISOString();
 
-/** The first day a starter-list book may be used in France and Luxembourg: 1 January, 71 years after the last of its people died. */
+/** The first day a starter-list book may be used in France and Luxembourg: 1 January, 71 years after the last of its people died.
+ *  1.20.0: someone officially recorded as "mort pour la France" (marked "mpf": true in the list) adds 30 years in France
+ *  (Intellectual Property Code art. L123-10), so their books wait until 100 years after their death. */
 export function freeFrom(entry) {
-  const years = (entry.people || []).map((p) => p.died);
-  if (!years.length || years.some((y) => !Number.isInteger(y))) return null;
-  return `${Math.max(...years) + 71}-01-01`;
+  const people = entry.people || [];
+  if (!people.length || people.some((p) => !Number.isInteger(p.died))) return null;
+  return `${Math.max(...people.map((p) => p.died + (p.mpf ? 101 : 71)))}-01-01`;
 }
 const isFree = (entry, day = new Date().toISOString().slice(0, 10)) => { const f = freeFrom(entry); return !!f && f <= day; };
 
 /** Who made a book, for the credits line. */
 function creditsFor(entry) {
-  const names = (role) => entry.people.filter((p) => p.role === role).map((p) => `${p.name} (†${p.died})`).join(', ');
+  const names = (role) => entry.people.filter((p) => p.role === role).map((p) => `${p.name} (†${p.died}${p.mpf ? ', mort pour la France' : ''})`).join(', ');
   return [names('author') && `Text: ${names('author')}`, names('translator') && `Translation: ${names('translator')}`, names('illustrator') && `Pictures: ${names('illustrator')}`,
     `Public domain in France and Luxembourg. Digital edition: Project Gutenberg, ebook #${entry.ebook} (gutenberg.org).`].filter(Boolean).join(' · ');
 }
@@ -134,25 +139,17 @@ export function cleanWord(raw, sentence = '', lang = 'en') {
 }
 
 export function register(r, app) {
-  // A switch for tests and for servers that cannot reach Project Gutenberg: app.fetchUrl(url) → Buffer.
-  app.fetchUrl ||= async (url, maxBytes) => {
-    const res = await fetch(url, { headers: { 'User-Agent': 'DysonNestbox (school reading library; https://codeberg.org/ndovu09/dyson-nestbox)' }, redirect: 'follow', signal: AbortSignal.timeout(60000) });
-    if (!res.ok) throw Object.assign(new Error('http_' + res.status), { code: res.status === 404 ? 'import_not_found' : 'import_failed_network' });
-    const u = new URL(res.url || url);
-    if (u.hostname !== G.HOST) throw Object.assign(new Error('redirect'), { code: 'import_failed_network' });
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > maxBytes) throw Object.assign(new Error('too big'), { code: 'import_too_large' });
-    return buf;
+  // Requests to other websites (1.20.0: only the library's ISBN look-ups and covers use it; books no longer come
+  // from gutenberg.org). Tests replace it: app.fetchUrl(url, maxBytes, hosts) → Buffer.
+  app.fetchUrl ||= async (url, maxBytes, hosts = []) => {
+    // 1.20.0: redirects are checked before they are followed (fetchout.js)
+    try { return await fetchOut(url, { hosts, maxBytes, timeoutMs: 60000 }); } catch (e) {
+      throw Object.assign(e, { code: { not_found: 'import_not_found', too_large: 'import_too_large' }[e.code] || 'import_failed_network', reason: e.code });
+    }
   };
-  // Admin → Health: can this server reach Project Gutenberg? Asked at most every 10 minutes.
-  let reach = null;
-  app.gutenbergReachable ||= async () => {
-    if (reach && Date.now() - reach.at < 600000) return reach.ok;
-    let ok = false;
-    try { ok = (await app.fetchUrl(`https://${G.HOST}/robots.txt`, 2 * 1024 * 1024)).length > 0; } catch { ok = false; }
-    reach = { ok, at: Date.now() };
-    return ok;
-  };
+  // Admin → Health and the starter list: is the starter-books file on this server? (1.20.0)
+  app.starterPack = () => ({ ...packInfo(app.cfg), download: packJob });
+  let packJob = null; // { state: 'downloading'|'failed'|'done', error, started }
   let queue = Promise.resolve();
   const enqueue = (fn) => { queue = queue.then(fn, fn); return queue; };
   app.bookImports = () => queue; // tests wait for this
@@ -196,13 +193,18 @@ export function register(r, app) {
     return { books: rows.map((b) => bookOut(ctx.db, u, b)) };
   });
 
+  // 1.20.0: before /api/books/:id
+  r.get('/api/books/pack', (ctx) => {
+    const u = requireStaff(ctx);
+    return { pack: app.starterPack(), published: { version: PUBLISHED.version, url: PUBLISHED.url, verified: !!expectedSha256(app.cfg) }, admin: u.role === 'admin' };
+  });
   r.get('/api/books/catalogue', (ctx) => {
     const u = requireStaff(ctx);
     const have = new Map(ctx.db.all("SELECT id, source_ref, status FROM books WHERE school_id = ? AND source = 'gutenberg'", u.school_id).map((b) => [Number(b.source_ref), b]));
     return {
       books: CATALOGUE.map((e) => ({ ebook: e.ebook, title: e.title, lang: e.lang, age: e.age, people: e.people, pictures: e.pictures, drop: e.drop || [], notes: e.notes || [],
         freeFrom: freeFrom(e), free: isFree(e), bookId: have.get(e.ebook)?.id || null, bookStatus: have.get(e.ebook)?.status || null })),
-      demo: !!ctx.demo,
+      demo: !!ctx.demo, pack: app.starterPack(), packAdmin: u.role === 'admin',
     };
   });
 
@@ -375,20 +377,50 @@ export function register(r, app) {
     const x = await readJson(ctx.req);
     const entry = entryFor(x.ebook);
     if (!entry) fail(404, 'book_not_in_list');
-    const id = startImport(ctx, entry);
+    if (!isFree(entry)) fail(400, 'book_not_free_yet', { from: freeFrom(entry) });
+    // 1.20.0: from the starter-books file on this server, never from gutenberg.org
+    const zip = bookFromPack(app.cfg, entry.ebook);
+    if (!zip) fail(409, 'starter_pack_missing');
+    let id;
+    try { id = startImport(ctx, entry); } catch (e) { zip.close(); throw e; }
     const job = { db: ctx.db, user: ctx.user, demo: ctx.demo };
-    enqueue(() => importBook(job, id, entry, null));
+    enqueue(() => importBook(job, id, entry, zip).finally(() => zip.close()));
     return { book: bookOut(ctx.db, ctx.user, ctx.db.get('SELECT * FROM books WHERE id = ?', id)) };
   }, { noDemo: true });
 
-  // The same, from Project Gutenberg's "Download HTML (zip)" file, for servers that cannot reach the site.
+  // ---- The starter-books file (1.20.0) ---------------------------------------------------------------
+  r.post('/api/books/pack/download', (ctx) => {
+    requireUser(ctx, ['admin']);
+    if (packJob?.state === 'downloading') return { download: packJob };
+    const url = app.cfg.starterBooksUrl || PUBLISHED.url;
+    const hosts = [new URL(url).hostname, ...(PUBLISHED.hosts || [])];
+    const tmp = path.join(path.dirname(packPath(app.cfg)), `.download-${Date.now()}.zip`);
+    fs.mkdirSync(path.dirname(tmp), { recursive: true, mode: 0o700 });
+    packJob = { state: 'downloading', started: nowIso() };
+    app.audit(ctx, 'starter_books_download', url);
+    (app.downloadPack || downloadToFile)(url, tmp, { hosts, maxBytes: 3 * 1024 * 1024 * 1024 })
+      .then(({ sha256 }) => { installPack(app.cfg, tmp, { sha256 }); packJob = { state: 'done', sha256 }; })
+      .catch((e) => { try { fs.unlinkSync(tmp); } catch {} packJob = { state: 'failed', error: e.code || 'pack_download_failed' }; });
+    return { download: packJob };
+  }, { noDemo: true });
+  r.post('/api/books/pack/upload', async (ctx) => {
+    requireUser(ctx, ['admin']);
+    const tmp = path.join(path.dirname(packPath(app.cfg)), `.upload-${Date.now()}.zip`);
+    fs.mkdirSync(path.dirname(tmp), { recursive: true, mode: 0o700 });
+    const { sha256 } = await bodyToFile(ctx.req, tmp, 3 * 1024 * 1024 * 1024).catch((e) => fail(413, e.code === 'too_large' ? 'too_large' : 'upload_failed'));
+    try { installPack(app.cfg, tmp, { sha256 }); } catch (e) { try { fs.unlinkSync(tmp); } catch {} fail(400, e.code || 'pack_bad_file'); }
+    app.audit(ctx, 'starter_books_upload', sha256);
+    return { pack: app.starterPack(), sha256 };
+  }, { noDemo: true });
+
+  // A book from Project Gutenberg's "Download HTML (zip)" file, which staff downloaded themselves.
   r.post('/api/books/import-file', async (ctx) => {
     requireStaff(ctx);
     const entry = entryFor(ctx.query.ebook);
     if (!entry) fail(404, 'book_not_in_list');
-    const buf = await readBody(ctx.req, Math.max(app.cfg.maxUploadMb, 120) * 1024 * 1024);
+    const buf = await readBody(ctx.req, 40 * 1024 * 1024); // 1.20.0: 40 MB is plenty for a picture book
     let files;
-    try { files = G.readZip(buf); } catch { fail(400, 'book_bad_zip'); }
+    try { files = G.readZip(buf, { maxFiles: 400, maxBytes: 80 * 1024 * 1024 }); } catch { fail(400, 'book_bad_zip'); }
     const html = G.htmlInZip(files);
     if (!html) fail(400, 'book_bad_zip');
     const meta = G.readMeta(G.decodeHtml(files.get(html.name)));
@@ -403,7 +435,8 @@ export function register(r, app) {
     const { db } = job;
     const failWith = (code) => db.run("UPDATE books SET status = 'failed', import_error = ?, updated_at = ? WHERE id = ?", String(code).slice(0, 60), nowIso(), bookId);
     try {
-      const raw = zip ? zip.files.get(zip.html.name) : await app.fetchUrl(G.htmlUrl(entry.ebook), 25 * 1024 * 1024);
+      const raw = zip.files.get(zip.html.name);
+      if (!raw) return failWith('book_bad_zip');
       const html = G.decodeHtml(raw);
       const meta = G.readMeta(html);
       if (!G.sameTitle(meta.title, entry.title)) return failWith('import_wrong_book');
@@ -419,8 +452,7 @@ export function register(r, app) {
           if (!db.get('SELECT 1 AS x FROM books WHERE id = ?', bookId)) return; // deleted meanwhile
           let buf = null;
           try {
-            if (zip) { const name = G.zipPath(zip.html.dir, src); buf = name ? zip.files.get(name) : null; }
-            else { const url = G.pictureUrl(src, entry.ebook); buf = url ? await app.fetchUrl(url, 10 * 1024 * 1024) : null; }
+            const name = G.zipPath(zip.html.dir, src); buf = name ? zip.files.get(name) : null;
           } catch { buf = null; }
           if (!buf) continue;
           total += buf.length;

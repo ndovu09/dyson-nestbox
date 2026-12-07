@@ -15,6 +15,7 @@ Four languages on one page. Print in colour, A4 landscape.
 | ⌨️ | Typing | Dactylo | Tippen | Tippen |
 | 🔊 | Read it to me | Lis-le-moi | Lies es mir vor | Liest et mir vir |
 | 📖 | Reading aloud | Lecture à voix haute | Vorlesen | Virliesen |
+| 🏫 | School library · Books I have now · Write a review | Bibliothèque de l’école · Les livres que j’ai · Écrire un avis | Schulbibliothek · Bücher, die ich habe · Eine Meinung schreiben | Schoulbibliothéik · Bicher, déi ech hunn · Eng Meenung schreiwen |
 | 📚 | My books · A− A+ to change the size of the words | Mes livres · A− A+ pour changer la taille des mots | Meine Bücher · A− A+ für kleinere oder größere Wörter | Meng Bicher · A− A+ fir d’Wierder méi kleng oder méi grouss |
 | 👆📝 | Tap a word you don’t know · Add to my words | Touche un mot que tu ne connais pas · Ajouter à mes mots | Tippe auf ein Wort, das du nicht kennst · Zu meinen Wörtern | Tipp op e Wuert, dat s du net kenns · Bei meng Wierder |
 | ⭐ | Show my nest | Montrer mon nid | Mein Nest zeigen | Mäi Nascht weisen |
@@ -33,3 +34,4 @@ Four languages on one page. Print in colour, A4 landscape.
 🤫 Your pictures are a secret. · Tes images sont un secret. · Deine Bilder sind geheim. · Deng Biller sinn e Geheimnis.
 🏠 Don’t write where you live or your phone number. · N’écris pas ton adresse ni ton numéro. · Schreib nicht, wo du wohnst, und keine Telefonnummer. · Schreif net, wou s du wunns, an och keng Telefonsnummer.
 🙋 Worried? Tell a grown-up. · Inquiet ? Parle à un adulte. · Sorgen? Sag es einem Erwachsenen. · Suergen? So et engem Erwuessenen.
+🔐 Games and videos about your privacy · Jeux et vidéos sur ta vie privée · Spiele und Videos über deine Privatsphäre · Spiller a Videoe iwwer deng Privatsphär: **edpb.europa.eu/privacy-for-kids_en** (EDPB, ages 3–10 · 11–15)

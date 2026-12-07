@@ -41,6 +41,7 @@ If your child has two parents with parental authority, each of you answers. If y
 ## What you can do
 
 - **Add learning from home**: share a photo, drawing or recording of something your child learned at home. The teacher sees it first.
+- **Library books** (if the school lends books with Dyson Nestbox): the books your child has at home, with the date they are due back (late ones are marked), the books they have read before, and their reviews. Since 1.21.0 also the books your child has **reserved** – you get an e-mail when one is waiting at the library.
 - **Practise spelling**: this week’s spelling words appear on your child’s page (with the teacher’s recordings, if there are any) so you can practise together.
 - **Times tables**: see which tables the class is practising and your child’s personal rank (🥚 Egg up to 👑 Golden hen, based on how many right answers they give in a minute). There are no class rankings — children only race their own best.
 - **Message** your child’s teachers. They usually reply during school hours. If a teacher brings in a colleague or passes your conversation on (for example to the head teacher), you see who joined. Tick **❗ This is urgent** if something cannot wait: the teachers get an email straight away. For an emergency, or anything about your child’s safety today, phone the school.

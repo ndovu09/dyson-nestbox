@@ -43,6 +43,7 @@ Huet Äert Kand zwee Elteren mat elterlecher Autoritéit, äntwert all eenzelt. 
 ## Wat Dir maache kënnt
 
 - **Léieren doheem derbäisetzen**: eng Foto, eng Zeechnung oder eng Opnam. Den Enseignant gesäit et als éischt.
+- **Bicher aus der Bibliothéik** (wann d’Schoul hir Bicher mat Dyson Nestbox ausléint): d’Bicher, déi Äert Kand doheem huet, mam Datum, bis wéini se zréck musse sinn (déi ze spéit sinn, si markéiert), d’Bicher, déi et scho gelies huet, a seng Meenungen. Zënter 1.21.0 och d’Bicher, déi Äert Kand **reservéiert** huet – Dir kritt eng E-Mail, wann eent an der Bibliothéik waart.
 - **Rechtschreiwung üben**: D’Wierder vun der Woch stinn op der Säit vun Ärem Kand (mat den Opname vum Enseignant, wann et der gëtt), fir datt Dir zesummen übe kënnt.
 - **Eemol-Eens**: Dir gesitt, wéi eng Tabellen d’Klass übt, an de perséinleche Rang vun Ärem Kand (vun 🥚 Ee bis 👑 Gëlle Hong, jee nodeem wéi vill richteg Äntwerten et an enger Minutt gëtt). Et gëtt keng Ranglëschten an der Klass – all Kand trëtt nëmme géint säin eegene Rekord un.
 - Den Enseignante vun Ärem Kand **schreiwen**. Si äntweren normalerweis während de Schoulstonnen. Wann en Enseignant e Kolleeg derbäisetzt oder Äert Gespréich weidergëtt (zum Beispill un d’Direktioun), gesitt Dir, wien derbäikomm ass. Kräizt **❗ Dat ass dréngend** un, wann eppes net waarde kann: d’Enseignante kréien direkt eng E-Mail. Am Noutfall, oder fir d’Sécherheet vun Ärem Kand haut, rufft d’Schoul un.

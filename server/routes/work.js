@@ -136,6 +136,8 @@ export function canReadFile(db, user, f) {
   if (f.owner_id === user.id) return true;
   if (user.role === 'admin') return true;
   if (f.purpose === 'template_audio' || f.purpose === 'template_image') return isStaff(user); // shared task library
+  // School library covers (1.20.0): a picture of a book's cover, not of anyone – everyone at the school.
+  if (f.purpose === 'library_cover') return ['admin', 'teacher', 'support', 'specialist', 'pupil', 'parent'].includes(user.role);
   // Reading books (1.19.0): every member of staff; pupils when the book is published and given to one of their classes.
   if (f.purpose === 'book_image') {
     if (isStaff(user)) return true;
@@ -275,7 +277,7 @@ export function register(r, app) {
     const purpose = String(ctx.query.purpose || '');
     const allowed = u.role === 'pupil' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'quiz_voice', 'reading_audio', 'vocab_speak']
       : u.role === 'parent' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file']
-        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image', 'book_image'];
+        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image', 'book_image', 'library_cover'];
     if (!allowed.includes(purpose)) fail(403, 'forbidden');
     // Recordings of a child's voice only with the parents' agreement – for every child in a group (1.2.0).
     if (u.role === 'pupil' && ['post_audio', 'post_video', 'quiz_voice', 'reading_audio', 'vocab_speak'].includes(purpose)) {

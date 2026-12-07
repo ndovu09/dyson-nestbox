@@ -2,7 +2,7 @@
 // public-domain books, books that come with Dyson Nestbox, and books staff make), the book editor with the
 // word check, giving books to classes, and how far each pupil has read.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, query, state, errorText, featureOn } from '../core.js';
+import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, uploadTo, query, state, errorText, featureOn } from '../core.js';
 import { howLink } from './common.js';
 import { speakButton, stopSpeaking } from '../speak.js';
 
@@ -291,8 +291,9 @@ function bookCard(b, classId) {
 }
 
 function starterList(main, cat, classId) {
-  main.append(h('p', { class: 'small muted' }, t('Children’s books that are free to use in France and Luxembourg: everyone who wrote, drew or translated them died more than 70 years ago. Each book was chosen for children and checked for outdated ideas and rude words. Your server downloads a book from Project Gutenberg when you add it; you read the pages the word check points out before pupils see it.')));
+  main.append(h('p', { class: 'small muted' }, t('Children’s books that are free to use in France and Luxembourg: everyone who wrote, drew or translated them died more than 70 years ago. Each book was chosen for children and checked for outdated ideas and rude words. The books come from the starter-books file on your school’s server; you read the pages the word check points out before pupils see it.')));
   if (cat.demo) main.append(h('p', { class: 'notice' }, t('Books cannot be brought in in the demo.')));
+  else if (!cat.pack?.installed) main.append(packCard(cat));
   const list = h('div', { class: 'stack' });
   const f = filters((v) => draw(v));
   const draw = (v) => {
@@ -317,7 +318,7 @@ function starterRow(e, demo, classId) {
       toast(t('Bringing in “{title}”… it will be ready to check in a minute.', { title: e.title }));
       go(`/book-edit/${r.book.id}?class=${classId}`);
     } catch (err) {
-      if (err.code === 'import_failed_network') return zipDialog(e);
+      if (err.code === 'starter_pack_missing') return zipDialog(e);
       throw err;
     }
   }));
@@ -333,7 +334,38 @@ function starterRow(e, demo, classId) {
           : [add, h('button', { class: 'linklike small', type: 'button', disabled: demo || null, onclick: () => zipDialog(e) }, t('Upload the file instead'))]));
 }
 
-// For servers without internet access: the teacher downloads Project Gutenberg's ZIP and uploads it.
+// 1.20.0: the starter-books file is not on this server yet. The admin downloads it from Codeberg (once) or
+// uploads it; anyone can still bring in one book from its Project Gutenberg ZIP.
+function packCard(cat) {
+  const box = h('div', { class: 'card stack notice' });
+  const draw = (pack) => {
+    const dl = pack?.download;
+    box.replaceChildren(
+      h('strong', null, '📦 ', t('The starter books are not on this server yet')),
+      h('p', { class: 'small' }, t('They come as one file (a few hundred MB) published with Dyson Nestbox on Codeberg, so your server never has to ask Project Gutenberg’s website for them.')),
+      dl?.state === 'downloading' ? h('p', null, '⏳ ', t('Downloading… this can take a few minutes. You can leave this page.'))
+        : dl?.state === 'failed' ? h('p', { class: 'small' }, '⚠️ ', errorText({ code: dl.error })) : null,
+      cat.packAdmin ? h('div', { class: 'row wrap' },
+        h('button', { class: 'btn primary', type: 'button', disabled: dl?.state === 'downloading' || null, onclick: (ev) => busy(ev.currentTarget, async () => { const r = await post('/api/books/pack/download'); draw({ download: r.download }); poll(); })(ev) }, '⬇ ', t('Download the starter books')),
+        h('label', { class: 'btn ghost' }, '📂 ', t('Upload the file'), h('input', { type: 'file', accept: '.zip,application/zip', class: 'sr-only', onchange: async (ev) => {
+          const file = ev.target.files[0]; if (!file) return;
+          box.append(h('p', null, '⏳ ', t('Uploading…')));
+          try { await uploadTo('/api/books/pack/upload', file); toast(t('The starter books are ready.')); go(`/books-library?tab=starter&t=${Date.now()}`); } catch (err) { toast(errorText(err), 'error'); }
+        } }))) : h('p', { class: 'small' }, t('Ask the school’s admin to download them (Books → Starter list). Until then, use “Upload the file instead” next to a book.')));
+  };
+  const poll = () => setTimeout(async () => {
+    if (!box.isConnected) return;
+    const { pack } = await get('/api/books/pack');
+    if (pack.installed) { toast(t('The starter books are ready.')); return go(`/books-library?tab=starter&t=${Date.now()}`); }
+    draw(pack);
+    if (pack.download?.state === 'downloading') poll();
+  }, 4000);
+  draw(cat.pack);
+  if (cat.pack?.download?.state === 'downloading') poll();
+  return box;
+}
+
+// A single book: the teacher downloads Project Gutenberg's ZIP and uploads it.
 function zipDialog(e) {
   const input = h('input', { type: 'file', accept: '.zip,application/zip' });
   const send = h('button', { class: 'btn primary', type: 'button' }, t('Upload'));
