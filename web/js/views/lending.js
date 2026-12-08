@@ -84,7 +84,13 @@ async function cameraScan(onCode) {
 }
 
 // ---- Staff: the library page ------------------------------------------------------------------------------------
-const TABS = () => [['desk', '🛎️', t('Desk')], ['station', '🖥️', t('Self-service')], ['books', '📚', t('Books')], ['loans', '📅', t('On loan')], ['reservations', '📥', t('Reservations')], ['readers', '🧒', t('Readers')], ['reviews', '⭐', t('Reviews')], ['transfer', '⇄', t('Import and export')], ['settings', '⚙️', t('Settings')]];
+// 1.22.0: amounts in euros, written the way the page's language writes them
+const SOURCE_NAMES = { openlibrary: 'Open Library', bnf: 'BnF', dnb: 'DNB', loc: 'Library of Congress', google: 'Google Books' };
+const eurosIn = (c) => (c === null || c === undefined || c === '' ? '' : (c / 100).toFixed(2).replace('.', state.lang === 'en' ? '.' : ','));
+export const money = (c) => { const v = ((c || 0) / 100).toFixed(2); return state.lang === 'en' ? `€${v}` : `${v.replace('.', ',')} €`; };
+const chargeStatus = (st) => ({ open: t('To pay'), paid: t('Paid'), waived: t('Waived'), cancelled: t('Cancelled – the book came back') }[st] || st);
+const reasonName = (r) => ({ lost: t('Lost'), damaged: t('Damaged'), other: t('Other') }[r] || r);
+const TABS = () => [['desk', '🛎️', t('Desk')], ['station', '🖥️', t('Self-service')], ['books', '📚', t('Books')], ['loans', '📅', t('On loan')], ['reservations', '📥', t('Reservations')], ['readers', '🧒', t('Readers')], ['reviews', '⭐', t('Reviews')], ['charges', '💶', t('Lost books')], ['transfer', '⇄', t('Import and export')], ['settings', '⚙️', t('Settings')]];
 
 export async function lendingPage(main) {
   const s = await get('/api/lending/settings');
@@ -95,14 +101,14 @@ export async function lendingPage(main) {
   }
   const tab = TABS().some(([k]) => k === query().tab) ? query().tab : 'desk';
   const counts = (await get('/api/lending/loans?view=overdue')).counts;
-  const badge = { loans: counts.overdue ? `${counts.overdue} ⚠️` : counts.current || '', reviews: counts.pendingReviews || '', books: counts.titles || '', reservations: counts.reservations || '' };
+  const badge = { loans: counts.overdue ? `${counts.overdue} ⚠️` : counts.current || '', reviews: counts.pendingReviews || '', books: counts.titles || '', reservations: counts.reservations || '', charges: counts.charges || '' };
   main.append(
     h('div', { class: 'row between wrap' }, h('h1', null, '🏫 ', t('School library')), howLink('guides/library.md')),
     h('nav', { class: 'tabs', role: 'tablist' }, TABS().map(([k, i, label]) => h('a', { class: 'tab' + (k === tab ? ' on' : ''), role: 'tab', 'aria-selected': String(k === tab), href: `#/lending?tab=${k}` },
       i, ' ', label, badge[k] ? h('span', { class: 'badge' }, String(badge[k])) : null))));
   const body = h('div', { class: 'stack' });
   main.append(body);
-  await ({ desk, books: (b) => catalogue(b, { staff: true, librarian: true }), loans: loansTab, reservations: reservationsTab, readers: readersTab, station: stationTab, reviews: reviewsTab, transfer: transferTab, settings: settingsTab }[tab])(body, s);
+  await ({ desk, books: (b) => catalogue(b, { staff: true, librarian: true }), loans: loansTab, reservations: reservationsTab, readers: readersTab, station: stationTab, reviews: reviewsTab, charges: chargesTab, transfer: transferTab, settings: settingsTab }[tab])(body, s);
 }
 
 // ---- The desk ------------------------------------------------------------------------------------------------------
@@ -134,7 +140,13 @@ async function desk(body, s) {
   const takeBack = async (b) => {
     try {
       const r = await post('/api/lending/return', b);
-      if (r.found) return note(`📥 ${r.title}: ${t('Put it on the reserved pile – for {name}.', { name: r.reservedFor })}`, 'warn');
+      if (r.found) {
+        note(`🔎 ${r.title}: ${t('Found again – back on the shelf.')}`, 'ok');
+        if (r.chargesCancelled) note(`💶 ${r.title}: ${t('The family no longer has to pay for it.')}`, 'ok');
+        for (const c of r.paidCharges || []) note(`💶 ${r.title}: ${t('{name}’s family already paid {amount} for it – you may want to give it back.', { name: c.pupil, amount: money(c.total) })}`, 'warn');
+        if (r.reservedFor) note(`📥 ${r.title}: ${t('Put it on the reserved pile – for {name}.', { name: r.reservedFor })}`, 'warn');
+        return;
+      }
       note(`↩ ${r.loan.title} – ${r.loan.borrower?.name || t('a former pupil')}${r.late ? ' · ' + t('late') : ''}`, r.late ? 'warn' : 'ok');
       if (r.reservedFor) note(`📥 ${r.loan.title}: ${t('Put it on the reserved pile – for {name}.', { name: r.reservedFor })}`, 'warn');
       if (who && r.loan.borrower?.id === who.id) await reloadWho();
@@ -271,7 +283,8 @@ export function addBookDialog(isbn) {
     let coverUrl = (v.covers || [])[0] || ''; let coverFile = null;
     const coverBox = h('div', { class: 'row wrap lib-cover-pick' });
     const drawCovers = () => coverBox.replaceChildren(
-      ...(v.covers || []).map((u) => h('button', { type: 'button', class: 'lib-cover-choice' + (u === coverUrl && !coverFile ? ' on' : ''), onclick: () => { coverUrl = u; coverFile = null; drawCovers(); } }, h('span', { class: 'small' }, '🖼️ ', new URL(u).hostname.replace(/^www\./, '')))),
+      ...(v.covers || []).map((u, i) => h('button', { type: 'button', class: 'lib-cover-choice' + (u === coverUrl && !coverFile ? ' on' : ''), onclick: () => { coverUrl = u; coverFile = null; drawCovers(); } },
+        h('span', { class: 'small' }, '🖼️ ', SOURCE_NAMES[v.coverFrom?.[i]] || new URL(u).hostname.replace(/^www\./, ''), v.coverSizes?.[i] ? ` · ${v.coverSizes[i]}` : '', i === 0 && v.coverSizes?.length > 1 ? ` · ${t('biggest')}` : ''))),
       h('label', { class: 'btn ghost small' }, '📷 ', coverFile ? t('Photo chosen ✓') : t('Take a photo of the cover'),
         h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'sr-only', onchange: async (e) => {
           const file = e.target.files[0]; if (!file) return;
@@ -283,7 +296,7 @@ export function addBookDialog(isbn) {
     const barcodes = h('textarea', { rows: 2, placeholder: t('One barcode a line') });
     const location = h('input', { maxlength: 80, placeholder: t('For example Fiction, Français, Class 3 shelf') });
     area.replaceChildren(
-      found ? h('p', { class: 'notice' }, '✅ ', t('Found in: {list}. Check the details, then save.', { list: (found.from || []).map((k) => ({ openlibrary: 'Open Library', bnf: 'BnF', dnb: 'DNB', google: 'Google Books' }[k] || k)).join(', ') }))
+      found ? h('p', { class: 'notice' }, '✅ ', t('Found in: {list}. Check the details, then save.', { list: (found.from || []).map((k) => (SOURCE_NAMES[k] || k)).join(', ') }))
         : v.isbn ? h('p', { class: 'notice' }, t('Not found in {list}. Type the details in.', { list: sources.join(', ') || '—' })) : null,
       h('div', { class: 'grid-2' },
         field(t('Title'), inp('title', { required: true, maxlength: 300 })), field(t('Subtitle'), inp('subtitle', { maxlength: 300 })),
@@ -292,7 +305,8 @@ export function addBookDialog(isbn) {
         field(t('Publisher'), inp('publisher', { maxlength: 120 })), field(t('Year'), inp('year', { maxlength: 10, inputmode: 'numeric' })),
         field(t('Age'), inp('age', { maxlength: 20, placeholder: t('For example 7-8') })), field(t('Reading level'), inp('level', { maxlength: 20, placeholder: t('For example a book band or book level') })),
         field(t('Shelf mark'), inp('shelfmark', { maxlength: 40, placeholder: t('For example 823 or DON') }), t('Printed on the label, to put the book back in the right place.')), field(t('Series'), inp('series', { maxlength: 200 })),
-        field(t('Pages'), inp('pages', { type: 'number', min: 1, max: 9999 })), field(t('Subjects'), inp('subjects', { maxlength: 400, placeholder: t('For example animals; friendship') }))),
+        field(t('Pages'), inp('pages', { type: 'number', min: 1, max: 9999 })), field(t('Subjects'), inp('subjects', { maxlength: 400, placeholder: t('For example animals; friendship') })),
+        field(t('Price (€)'), (f.price = h('input', { value: eurosIn(v.price ?? v.priceCents), inputmode: 'decimal', maxlength: 8, placeholder: '7,99' })), t('What it costs to replace – used if it is lost.'))),
       field(t('Summary'), summary),
       h('div', { class: 'field' }, h('label', null, t('Cover')), coverBox),
       h('fieldset', { class: 'stack small-gap' }, h('legend', null, t('Copies')),
@@ -319,7 +333,7 @@ export async function titlePage(main, { id }) {
   const role = state.me.user.role;
   const back = role === 'parent' ? '#/' : role === 'pupil' ? '#/my-library?tab=find' : '#/lending?tab=books';
   const facts = [[t('Author'), b.author], [t('Illustrator'), b.illustrator], [t('Series'), b.series], [t('Publisher'), b.publisher], [t('Year'), b.year], [t('Language'), langName(b.lang)],
-    [t('Age'), b.age], [t('Reading level'), b.level], [t('Pages'), b.pages], [t('Shelf mark'), b.shelfmark], ['ISBN', b.isbn], [t('Subjects'), b.subjects]].filter(([, v]) => v);
+    [t('Age'), b.age], [t('Reading level'), b.level], [t('Pages'), b.pages], [t('Shelf mark'), b.shelfmark], ['ISBN', b.isbn], [t('Subjects'), b.subjects], [t('Price'), librarian && b.price ? money(b.price) : '']].filter(([, v]) => v);
   main.append(h('a', { class: 'btn ghost', href: back }, '← ', t('Back')),
     h('div', { class: 'lib-title' }, cover(b, 'lib-cover big'),
       h('div', { class: 'stack' },
@@ -337,17 +351,19 @@ export async function titlePage(main, { id }) {
             if (!await confirmBox(t('Delete “{title}” and all its copies from the library?', { title: b.title }), { danger: true, ok: t('Delete') })) return;
             await api('DELETE', `/api/lending/titles/${b.id}`); toast(t('Deleted.')); go('/lending?tab=books');
           }) }, '🗑 ', t('Delete'))) : null)));
-  if (b.copyList) main.append(copiesCard(b, librarian));
+  const s = librarian ? await get('/api/lending/settings').catch(() => null) : null;
+  if (b.copyList) main.append(copiesCard(b, librarian, s?.settings));
   main.append(reviewsCard(b));
 }
 
-function copiesCard(b, librarian) {
+function copiesCard(b, librarian, settings) {
   const rows = b.copyList.map((c) => {
     const status = h('select', { 'aria-label': t('Status'), disabled: !librarian || c.status === 'loaned' }, ['available', 'loaned', 'lost', 'damaged', 'withdrawn'].map((s) => h('option', { value: s, selected: c.status === s, disabled: s === 'loaned' }, statusName(s))));
     status.addEventListener('change', async () => { try { await api('PUT', `/api/lending/copies/${c.id}`, { status: status.value }); toast(t('Saved.')); } catch (e) { toast(errorText(e), 'error'); } });
     return h('tr', null, h('td', null, h('code', null, c.barcode)), h('td', null, c.location || ''), h('td', null, status),
       h('td', null, c.status === 'loaned' ? [c.borrower ? c.borrower.name : '', c.due ? h('div', { class: 'small' + (c.due < today() ? ' lib-late' : '') }, t('Due back {date}', { date: fmtDate(c.due) })) : null] : ''),
       h('td', null, librarian ? h('span', { class: 'row' },
+        c.status === 'loaned' ? h('button', { class: 'btn ghost small', type: 'button', onclick: () => lostDialog({ copyId: c.id, barcode: c.barcode, title: b.title, price: b.price, borrower: c.borrower?.name, settings }) }, '📕 ', t('Lost or damaged')) : null,
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Edit'), onclick: () => copyDialog(c) }, '✏️'),
         c.status !== 'loaned' ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Delete'), onclick: act(async () => {
           if (!await confirmBox(t('Delete copy {code}?', { code: c.barcode }), { danger: true, ok: t('Delete') })) return;
@@ -381,10 +397,11 @@ function editDialog(b) {
   const f = Object.fromEntries(keys.map(([k]) => [k, h('input', { value: b[k] ?? '' })]));
   f.lang = h('select', null, h('option', { value: '' }, '—'), Object.entries(LANG_NAMES()).map(([k, n]) => h('option', { value: k, selected: b.lang === k }, n)));
   f.summary = h('textarea', { rows: 4, maxlength: 2000 }, b.summary || '');
+  f.price = h('input', { value: eurosIn(b.price), inputmode: 'decimal', maxlength: 8, placeholder: '7,99' });
   let coverFile = null; let removeCover = false;
   const coverLabel = h('span', null, b.cover ? t('Change the cover photo') : t('Take a photo of the cover'));
   const close = modal(t('Edit'), h('div', { class: 'stack' },
-    h('div', { class: 'grid-2' }, keys.map(([k, l]) => field(l, f[k])), field(t('Language'), f.lang)), field(t('Summary'), f.summary),
+    h('div', { class: 'grid-2' }, keys.map(([k, l]) => field(l, f[k])), field(t('Language'), f.lang), field(t('Price (€)'), f.price, t('What it costs to replace – used if it is lost.'))), field(t('Summary'), f.summary),
     h('div', { class: 'row wrap' }, h('label', { class: 'btn ghost small' }, '📷 ', coverLabel, h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'sr-only', onchange: async (e) => {
       const file = e.target.files[0]; if (!file) return;
       try { coverFile = (await upload('library_cover', file, 'cover')).id; coverLabel.textContent = t('Photo chosen ✓'); } catch (err) { toast(errorText(err), 'error'); }
@@ -429,7 +446,7 @@ function reviewForm(b, mine) {
 }
 
 // ---- On loan ---------------------------------------------------------------------------------------------------------
-async function loansTab(body) {
+async function loansTab(body, s) {
   const view = ['current', 'overdue', 'returned'].includes(query().view) ? query().view : 'overdue';
   const classId = query().class || '';
   const d = await get(`/api/lending/loans?view=${view}&classId=${classId}`);
@@ -451,7 +468,8 @@ async function loansTab(body) {
         h('td', null, fmtDate(l.issuedAt)), h('td', null, view === 'returned' ? fmtDate(l.returnedAt) : [fmtDate(l.due), l.renewals ? h('span', { class: 'small muted' }, ` ↻${l.renewals}`) : '', l.remindedAt ? h('span', { class: 'small muted', title: t('Reminder sent {date}', { date: fmtDate(l.remindedAt) }) }, ' ✉️') : '']),
         h('td', null, view === 'returned' ? '' : h('span', { class: 'row' },
           h('button', { class: 'btn ghost small', type: 'button', onclick: act(async () => { await post(`/api/lending/loans/${l.id}/renew`, { force: true }); go(`/lending?tab=loans&view=${view}&class=${classId}&t=${Date.now()}`); }) }, '↻ ', t('Renew')),
-          h('button', { class: 'btn ghost small', type: 'button', onclick: act(async () => { await post('/api/lending/return', { loanId: l.id }); go(`/lending?tab=loans&view=${view}&class=${classId}&t=${Date.now()}`); }) }, '↩ ', t('Take back')))))))))
+          h('button', { class: 'btn ghost small', type: 'button', onclick: act(async () => { await post('/api/lending/return', { loanId: l.id }); go(`/lending?tab=loans&view=${view}&class=${classId}&t=${Date.now()}`); }) }, '↩ ', t('Take back')),
+          l.copyId ? h('button', { class: 'btn ghost small', type: 'button', onclick: () => lostDialog({ copyId: l.copyId, barcode: l.barcode, title: l.title, titleId: l.titleId, borrower: l.borrower?.name, settings: s.settings }) }, '📕 ', t('Lost')) : null)))))))
       : h('div', { class: 'empty' }, view === 'overdue' ? t('No late books. 🎉') : t('Nothing here.')));
 }
 
@@ -570,6 +588,8 @@ async function settingsTab(body, s) {
   const pupilsRenew = h('input', { type: 'checkbox', checked: v.pupilsRenew });
   const maxRes = num(v.maxReservations, 0, 20); const holdDays = num(v.holdDays, 1, 60);
   const prefix = h('input', { value: v.barcodePrefix, maxlength: 6 }); const next = num(v.nextBarcode, 1, 9999999);
+  const chargeLost = h('input', { type: 'checkbox', checked: v.chargeLost });
+  const lostFee = h('input', { value: eurosIn(v.lostFee), inputmode: 'decimal', maxlength: 8 }); const defPrice = h('input', { value: eurosIn(v.defaultPrice), inputmode: 'decimal', maxlength: 8 });
   const src = s.sources.map((x) => [x.key, h('input', { type: 'checkbox', checked: v.sources.includes(x.key) }), x.name]);
   body.append(h('form', { class: 'card stack', onsubmit: (e) => e.preventDefault() },
     h('div', { class: 'grid-2' }, field(t('Days a book may stay at home'), loanDays, t('Due dates on a Saturday or Sunday move to the Monday.')), field(t('Books a pupil may have at once'), maxLoans),
@@ -578,9 +598,14 @@ async function settingsTab(body, s) {
     h('fieldset', { class: 'stack small-gap' }, h('legend', null, t('Where to look up an ISBN')),
       h('p', { class: 'small muted' }, t('Only the ISBN is sent, from the school’s server – never who is borrowing or who is asking. Covers are copied to the school’s server.')),
       src.map(([, box, name]) => h('label', { class: 'check' }, box, ' ', name))),
+    h('fieldset', { class: 'stack small-gap' }, h('legend', null, t('Lost and damaged books')),
+      h('label', { class: 'check' }, chargeLost, ' ', t('Ask families to pay for a book lost while their child had it')),
+      h('div', { class: 'grid-2' }, field(t('Admin fee on top (€)'), lostFee, t('The same for every lost book; 0 for none.')), field(t('Price for books without one (€)'), defPrice, t('Used when a book has no price written in.'))),
+      h('p', { class: 'small muted' }, t('Dyson Nestbox takes no money: it tells the parents who get the school’s bills what to pay, and you mark it paid or waived under Lost books. For a damaged book you choose each time.'))),
     h('div', { class: 'grid-2' }, field(t('Barcode labels start with'), prefix), field(t('Next label number'), next)),
     h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'submit', onclick: act(async () => {
-      await api('PUT', '/api/lending/settings', { loanDays: loanDays.value, maxLoans: maxLoans.value, maxRenewals: maxRen.value, pupilsRenew: pupilsRenew.checked, maxReservations: maxRes.value, holdDays: holdDays.value, sources: src.filter(([, b]) => b.checked).map(([k]) => k), barcodePrefix: prefix.value, nextBarcode: next.value });
+      await api('PUT', '/api/lending/settings', { loanDays: loanDays.value, maxLoans: maxLoans.value, maxRenewals: maxRen.value, pupilsRenew: pupilsRenew.checked, maxReservations: maxRes.value, holdDays: holdDays.value, sources: src.filter(([, b]) => b.checked).map(([k]) => k), barcodePrefix: prefix.value, nextBarcode: next.value,
+        chargeLost: chargeLost.checked, lostFee: lostFee.value || '0', defaultPrice: defPrice.value || '0' });
       toast(t('Saved.'));
     }) }, t('Save')))));
 }
@@ -652,10 +677,14 @@ export async function myLibrary(main) {
 export async function parentLibrary(childId, firstName) {
   if (!lendingOn()) return null;
   const d = await get(`/api/lending/child/${childId}`).catch(() => null);
-  if (!d || (!d.current.length && !d.history.length && !d.reservations?.length)) return null;
+  if (!d || (!d.current.length && !d.history.length && !d.reservations?.length && !d.charges?.length)) return null;
+  const toPay = (d.charges || []).filter((c) => c.status === 'open');
   const late = d.current.filter((l) => l.overdue).length;
   return h('details', { class: 'card', open: !!d.current.length },
-    h('summary', null, '🏫 ', t('Library books'), d.current.length ? h('span', { class: 'badge' }, String(d.current.length)) : null, late ? ' ⚠️' : ''),
+    h('summary', null, '🏫 ', t('Library books'), d.current.length ? h('span', { class: 'badge' }, String(d.current.length)) : null, late || toPay.length ? ' ⚠️' : ''),
+    toPay.length ? h('div', { class: 'notice stack small-gap' }, h('strong', null, '💶 ', t('The school asks you to pay for a lost or damaged book:')),
+      h('ul', null, toPay.map((c) => h('li', null, c.title, ' – ', reasonName(c.reason), ': ', h('strong', null, money(c.total)), c.fee ? h('span', { class: 'small muted' }, ` (${t('book {a} + admin fee {b}', { a: money(c.price), b: money(c.fee) })})`) : null))),
+      h('p', { class: 'small' }, t('The school will tell you how to pay. If the book turns up, please bring it back – then you no longer have to pay.'))) : null,
     d.current.length ? h('div', { class: 'stack small-gap' }, h('strong', null, t('{name} has these books at home:', { name: firstName })),
       h('ul', { class: 'lib-loans' }, d.current.map((l) => h('li', { class: 'row' }, cover(l, 'lib-cover tiny'), h('span', null, h('a', { href: `#/lending/title/${l.titleId}` }, l.title), l.author ? h('span', { class: 'small muted' }, ` – ${l.author}`) : null, h('br'), dueLine(l))))),
       late ? h('p', { class: 'small notice' }, t('Please help {name} bring late books back to school.', { name: firstName })) : null)
@@ -726,6 +755,83 @@ async function readersTab(body) {
       : h('div', { class: 'empty' }, t('No pupils in this class.')));
 }
 
+// ---- 1.22.0: lost and damaged books ------------------------------------------------------------------------------------------
+function lostDialog({ copyId, barcode, title, price, titleId, borrower, settings = {} }) {
+  const status = h('select', null, h('option', { value: 'lost' }, t('Lost')), h('option', { value: 'damaged' }, t('Damaged')));
+  const ask = h('input', { type: 'checkbox', checked: !!settings.chargeLost });
+  const priceIn = h('input', { value: eurosIn(price ?? settings.defaultPrice), inputmode: 'decimal', maxlength: 8 });
+  const feeIn = h('input', { value: eurosIn(settings.lostFee || 0), inputmode: 'decimal', maxlength: 8 });
+  const sum = h('strong');
+  const cents = (el) => Math.round(parseFloat(String(el.value || '0').replace(',', '.')) * 100) || 0;
+  const amounts = h('div', { class: 'grid-2' }, field(t('Price of the book (€)'), priceIn), field(t('Admin fee (€)'), feeIn));
+  const draw = () => { amounts.hidden = !ask.checked; sum.textContent = ask.checked ? money(cents(priceIn) + cents(feeIn)) : ''; };
+  status.addEventListener('change', () => { ask.checked = status.value === 'lost' && !!settings.chargeLost; feeIn.value = eurosIn(status.value === 'lost' ? settings.lostFee || 0 : 0); draw(); });
+  [ask, priceIn, feeIn].forEach((el) => el.addEventListener('input', draw));
+  if (price === undefined && titleId) get(`/api/lending/titles/${titleId}`).then((d) => { if (d.title.price) { priceIn.value = eurosIn(d.title.price); draw(); } }).catch(() => {});
+  draw();
+  const close = modal(t('Copy {code}', { code: barcode }), h('div', { class: 'stack' },
+    h('p', null, h('strong', null, title), borrower ? h('span', { class: 'muted' }, ' – ', t('on loan to {name}', { name: borrower })) : null),
+    field(t('What happened'), status),
+    borrower ? h('label', { class: 'check' }, ask, ' ', t('Ask the family to pay')) : null, borrower ? amounts : null, borrower ? h('p', null, t('Total'), ': ', sum) : null,
+    h('p', { class: 'small muted' }, t('The loan ends. If the book turns up and is scanned back in, it goes back on the shelf and an unpaid amount is cancelled.')),
+    h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: act(async () => {
+      const r = await api('PUT', `/api/lending/copies/${copyId}`, { status: status.value, charge: borrower && ask.checked ? { price: priceIn.value || '0', fee: feeIn.value || '0' } : false });
+      close(); toast(r.charge ? t('Saved. The family is asked to pay {amount}.', { amount: money(r.charge.total) }) : t('Saved.'));
+      go(`${location.hash.slice(1).split('?')[0]}?${new URLSearchParams({ ...query(), t: Date.now() })}`);
+    }) }, t('Save')))));
+}
+
+function chargeTable(list, withPupil = true) {
+  return h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
+    h('thead', null, h('tr', null, [withPupil ? t('Pupil') : null, t('Book'), t('Reason'), t('Amount'), t('Status'), withPupil ? '' : null].filter((x) => x !== null).map((x) => h('th', null, x)))),
+    h('tbody', null, list.map((c) => {
+      const setStatus = (st) => act(async () => { await api('PUT', `/api/lending/charges/${c.id}`, { status: st }); go(`${location.hash.slice(1).split('?')[0]}?${new URLSearchParams({ ...query(), t: Date.now() })}`); });
+      return h('tr', null,
+        withPupil ? h('td', null, c.pupil ? h('a', { href: `#/lending/reader/${c.pupil.id}` }, c.pupil.name) : '–', c.pupil?.className ? h('span', { class: 'small muted' }, ` · ${c.pupil.className}`) : null) : null,
+        h('td', null, c.title || '–', c.barcode ? h('span', { class: 'small muted' }, ` ${c.barcode}`) : null, h('div', { class: 'small muted' }, fmtDate(c.createdAt))),
+        h('td', null, reasonName(c.reason), c.note ? h('div', { class: 'small muted' }, c.note) : null),
+        h('td', null, h('strong', null, money(c.total)), c.fee ? h('div', { class: 'small muted' }, t('book {a} + admin fee {b}', { a: money(c.price), b: money(c.fee) })) : null),
+        h('td', null, chargeStatus(c.status), c.doneAt ? h('div', { class: 'small muted' }, fmtDate(c.doneAt)) : null),
+        withPupil ? h('td', null, c.status === 'open' ? h('span', { class: 'row' },
+          h('button', { class: 'btn ghost small', type: 'button', onclick: setStatus('paid') }, '✅ ', t('Paid')),
+          h('button', { class: 'btn ghost small', type: 'button', onclick: setStatus('waived') }, t('Waive'))) :
+          h('button', { class: 'btn ghost small', type: 'button', onclick: setStatus('open') }, t('Undo'))) : null);
+    }))));
+}
+
+async function chargesTab(body) {
+  const status = ['open', 'paid', 'waived', 'all'].includes(query().status) ? query().status : 'open';
+  const d = await get(`/api/lending/charges?status=${status}`);
+  const link = (v, label) => h('a', { class: 'btn ' + (v === status ? 'primary' : 'ghost'), href: `#/lending?tab=charges&status=${v}` }, label);
+  body.append(
+    h('div', { class: 'row wrap' }, link('open', `💶 ${t('To pay')} (${d.open.count})`), link('paid', '✅ ' + t('Paid')), link('waived', t('Waived')), link('all', t('All')),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => addChargeDialog() }, '＋ ', t('Ask a family to pay')),
+      h('a', { class: 'btn ghost', href: '/api/lending/export?what=charges', download: '' }, '⬇ CSV')),
+    d.open.count ? h('p', { class: 'small muted' }, t('Still to pay: {amount}', { amount: money(d.open.total) })) : null,
+    h('p', { class: 'small muted' }, t('Mark a book lost from On loan or from the book’s page. The parents who get the school’s bills are told by e-mail and see it on their child’s page; the child does not.')),
+    d.charges.length ? chargeTable(d.charges) : h('div', { class: 'empty' }, status === 'open' ? t('Nobody has anything to pay. 🎉') : t('Nothing here.')));
+}
+
+function addChargeDialog() {
+  const q = h('input', { placeholder: t('Name or library card'), maxlength: 60 });
+  const pick = h('select'); let pupils = [];
+  q.addEventListener('input', async () => {
+    if (q.value.trim().length < 2) return;
+    pupils = (await get(`/api/lending/borrowers?q=${encodeURIComponent(q.value.trim())}`)).borrowers.filter((b) => b.role === 'pupil');
+    pick.replaceChildren(...pupils.map((p) => h('option', { value: p.id }, `${p.name}${p.className ? ' · ' + p.className : ''}`)));
+  });
+  const title = h('input', { maxlength: 300 }); const reason = h('select', null, h('option', { value: 'damaged' }, t('Damaged')), h('option', { value: 'lost' }, t('Lost')), h('option', { value: 'other' }, t('Other')));
+  const price = h('input', { inputmode: 'decimal', maxlength: 8 }); const fee = h('input', { inputmode: 'decimal', maxlength: 8, value: '0' }); const note = h('input', { maxlength: 300 });
+  const close = modal(t('Ask a family to pay'), h('div', { class: 'stack' },
+    h('div', { class: 'grid-2' }, field(t('Find the pupil'), q), field(t('Pupil'), pick)), field(t('Book'), title), field(t('Reason'), reason),
+    h('div', { class: 'grid-2' }, field(t('Price of the book (€)'), price), field(t('Admin fee (€)'), fee)), field(t('Note'), note),
+    h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: act(async () => {
+      if (!pick.value) { q.focus(); return toast(t('Choose a pupil.'), 'error'); }
+      await post('/api/lending/charges', { pupilId: Number(pick.value), title: title.value, reason: reason.value, price: price.value, fee: fee.value, note: note.value });
+      close(); go(`/lending?tab=charges&t=${Date.now()}`);
+    }) }, t('Save')))));
+}
+
 export async function readerPage(main, { id }) {
   const { borrower: b } = await get(`/api/lending/borrowers/${id}?full=1`);
   main.append(h('a', { class: 'btn ghost', href: '#/lending?tab=readers' }, '← ', t('Back')),
@@ -736,6 +842,7 @@ export async function readerPage(main, { id }) {
           h('td', null, fmtDate(l.issuedAt)), h('td', null, fmtDate(l.due)), h('td', null, l.returnedAt ? fmtDate(l.returnedAt) : l.lost ? t('Lost') : h('strong', null, t('Has it now'))))))))
         : h('p', { class: 'muted' }, t('Nothing borrowed yet.'))),
     b.reservations.length ? h('section', { class: 'card stack' }, h('h2', null, '📥 ', t('Reserved')), reservationList(b.reservations, false)) : null,
+    b.charges?.length ? h('section', { class: 'card stack' }, h('h2', null, '💶 ', t('Lost books')), chargeTable(b.charges, false)) : null,
     b.reviews.length ? h('section', { class: 'card stack' }, h('h2', null, '⭐ ', t('Reviews')), h('ul', { class: 'lib-history' }, b.reviews.map((r) => h('li', null, h('a', { href: `#/lending/title/${r.titleId}` }, r.title), ' ', h('span', { class: 'lib-stars' }, starLine(r.stars)), ' ', h('span', { class: 'small muted' }, { approved: t('Approved'), pending: t('To read'), rejected: t('Not approved') }[r.status]), r.body ? h('div', { class: 'small' }, r.body) : null)))) : null);
 }
 

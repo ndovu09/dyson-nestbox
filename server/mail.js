@@ -13,6 +13,7 @@ export const T = {
     n_pupil_locked: '{pupil} ({class}) tried the wrong sign-in pictures too often today and is locked until tomorrow. You can unlock them or give new pictures on the pupil’s page.',
     n_library_overdue: '{pupil} still has the library book “{title}”, which was due back on {date}. Please help {pupil} bring it back to school.',
     n_library_reserved_ready: 'The library book {pupil} reserved, “{title}”, is waiting at the school library. {pupil} can collect it there.',
+    n_library_charge: 'The school library has recorded that {pupil} lost or damaged “{title}”. The school asks you to pay {amount}. It will tell you how to pay; if the book turns up, please bring it back.',
     n_class_code_guessing: 'Several pupils in {class} reached the limit of wrong picture tries today. Someone may be guessing with a photo of the class QR code: please renew the class code (Class → Class QR and sign-in cards) and check whether the code is limited to the school network.',
     n_meeting_confirmed: 'Booked: your meeting with {from} about {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Booked: your video meeting with {from} about {pupil}, {date}. On the day, open the calendar in Dyson Nestbox a few minutes before and press “Join the video call”.',
@@ -85,6 +86,7 @@ export const T = {
     n_pupil_locked: '{pupil} ({class}) s’est trompé trop souvent d’images de connexion aujourd’hui et est bloqué jusqu’à demain. Vous pouvez le débloquer ou lui donner de nouvelles images sur la page de l’élève.',
     n_library_overdue: '{pupil} a encore le livre de la bibliothèque « {title} », qui devait être rendu le {date}. Merci d’aider {pupil} à le rapporter à l’école.',
     n_library_reserved_ready: 'Le livre réservé par {pupil}, « {title} », l’attend à la bibliothèque de l’école. {pupil} peut aller le chercher.',
+    n_library_charge: 'La bibliothèque de l’école a noté que {pupil} a perdu ou abîmé « {title} ». L’école vous demande de payer {amount}. Elle vous dira comment payer ; si le livre réapparaît, merci de le rapporter.',
     n_class_code_guessing: 'Plusieurs élèves de {class} ont atteint aujourd’hui la limite d’essais d’images erronés. Quelqu’un essaie peut-être de deviner avec une photo du code QR de la classe : renouvelez le code de la classe (Classe → Code QR de la classe et cartes de connexion) et vérifiez qu’il est limité au réseau de l’école.',
     n_meeting_confirmed: 'Réservé : votre rencontre avec {from} au sujet de {pupil}, le {date}{where}.',
     n_meeting_confirmed_video: 'Réservé : votre rencontre en vidéo avec {from} au sujet de {pupil}, le {date}. Le jour même, ouvrez le calendrier de Dyson Nestbox quelques minutes avant et appuyez sur « Rejoindre l’appel vidéo ».',
@@ -157,6 +159,7 @@ export const T = {
     n_pupil_locked: '{pupil} ({class}) hat heute zu oft falsche Anmeldebilder gewählt und ist bis morgen gesperrt. Sie können das Kind auf seiner Seite entsperren oder ihm neue Bilder geben.',
     n_library_overdue: '{pupil} hat noch das Bibliotheksbuch „{title}“, das am {date} zurückgegeben werden sollte. Bitte helfen Sie {pupil}, es wieder in die Schule mitzubringen.',
     n_library_reserved_ready: 'Das Buch, das {pupil} reserviert hat, „{title}“, liegt in der Schulbibliothek bereit. {pupil} kann es dort abholen.',
+    n_library_charge: 'Die Schulbibliothek hat vermerkt, dass {pupil} „{title}“ verloren oder beschädigt hat. Die Schule bittet Sie, {amount} zu bezahlen. Sie sagt Ihnen, wie; wenn das Buch wieder auftaucht, bringen Sie es bitte zurück.',
     n_class_code_guessing: 'Mehrere Kinder der {class} haben heute die Grenze für falsche Bildversuche erreicht. Vielleicht versucht jemand, mit einem Foto des Klassen-QR-Codes zu raten: Bitte erneuern Sie den Klassencode (Klasse → Klassen-QR-Code und Anmeldekarten) und prüfen Sie, ob er auf das Schulnetz beschränkt ist.',
     n_meeting_confirmed: 'Gebucht: Ihr Gespräch mit {from} über {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Gebucht: Ihr Videogespräch mit {from} über {pupil}, {date}. Öffnen Sie am Tag einige Minuten vorher den Kalender in Dyson Nestbox und tippen Sie auf „Am Videogespräch teilnehmen“.',
@@ -229,6 +232,7 @@ export const T = {
     n_pupil_locked: '{pupil} ({class}) huet haut ze dacks déi falsch Umeldebiller gewielt an ass bis muer gespaart. Dir kënnt d’Kand op senger Säit entspären oder him nei Biller ginn.',
     n_library_overdue: '{pupil} huet nach d’Bibliothéiksbuch „{title}“, dat den {date} hätt missen zréckginn ginn. Hëlleft {pupil} w.e.g., et erëm mat an d’Schoul ze bréngen.',
     n_library_reserved_ready: 'D’Buch, dat {pupil} reservéiert huet, „{title}“, läit an der Schoulbibliothéik prett. {pupil} kann et do ofhuelen.',
+    n_library_charge: 'D’Schoulbibliothéik huet notéiert, datt {pupil} „{title}“ verluer oder beschiedegt huet. D’Schoul freet Iech, {amount} ze bezuelen. Si seet Iech, wéi; wann d’Buch erëm optaucht, bréngt et w.e.g. zréck.',
     n_class_code_guessing: 'E puer Kanner aus der {class} hunn haut d’Limitt fir falsch Billerversich erreecht. Vläicht probéiert een, mat enger Foto vum QR-Code vun der Klass ze roden: erneiert w.e.g. de Code vun der Klass (Klass → QR-Code vun der Klass an Umeldekaarten) a kuckt, ob en op d’Schoulnetz limitéiert ass.',
     n_meeting_confirmed: 'Gebucht: Äert Gespréich mat {from} iwwer {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Gebucht: Äert Videogespréich mat {from} iwwer {pupil}, {date}. Maacht um Dag e puer Minutten virdrun de Kalenner an Dyson Nestbox op an tippt op „Beim Videogespréich matmaachen“.',
@@ -301,6 +305,7 @@ export const T = {
     n_pupil_locked: '{pupil} ({class}) escolheu as imagens de entrada erradas demasiadas vezes hoje e está bloqueado até amanhã. Pode desbloqueá-lo ou dar-lhe novas imagens na página do aluno.',
     n_library_overdue: '{pupil} ainda tem o livro da biblioteca «{title}», que devia ter sido devolvido a {date}. Ajude {pupil} a trazê-lo de volta para a escola, por favor.',
     n_library_reserved_ready: 'O livro que {pupil} reservou, «{title}», está à espera na biblioteca da escola. {pupil} pode ir buscá-lo.',
+    n_library_charge: 'A biblioteca da escola registou que {pupil} perdeu ou danificou «{title}». A escola pede-lhe que pague {amount}. Dir-lhe-á como pagar; se o livro aparecer, traga-o de volta, por favor.',
     n_class_code_guessing: 'Vários alunos de {class} atingiram hoje o limite de tentativas erradas de imagens. Alguém pode estar a tentar adivinhar com uma fotografia do código QR da turma: renove o código da turma (Turma → Código QR da turma e cartões de entrada) e verifique se está limitado à rede da escola.',
     n_meeting_confirmed: 'Reservado: a sua reunião com {from} sobre {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Reservado: a sua reunião por vídeo com {from} sobre {pupil}, {date}. No dia, abra o calendário do Dyson Nestbox alguns minutos antes e toque em “Entrar na videochamada”.',
@@ -373,6 +378,7 @@ export const T = {
     n_pupil_locked: '{pupil} ({class}) ha scelto troppe volte le immagini di accesso sbagliate oggi ed è bloccato fino a domani. Potete sbloccarlo o dargli nuove immagini nella pagina dell’alunno.',
     n_library_overdue: '{pupil} ha ancora il libro della biblioteca «{title}», che doveva essere restituito il {date}. Aiutate {pupil} a riportarlo a scuola, per favore.',
     n_library_reserved_ready: 'Il libro prenotato da {pupil}, «{title}», aspetta nella biblioteca della scuola. {pupil} può andare a prenderlo.',
+    n_library_charge: 'La biblioteca della scuola ha registrato che {pupil} ha perso o danneggiato «{title}». La scuola ti chiede di pagare {amount}. Ti dirà come pagare; se il libro salta fuori, riportalo per favore.',
     n_class_code_guessing: 'Diversi alunni di {class} hanno raggiunto oggi il limite di tentativi sbagliati con le immagini. Qualcuno potrebbe provare a indovinare con una foto del codice QR della classe: rinnovate il codice della classe (Classe → Codice QR della classe e schede di accesso) e verificate che sia limitato alla rete della scuola.',
     n_meeting_confirmed: 'Prenotato: il vostro incontro con {from} su {pupil}, {date}{where}.',
     n_meeting_confirmed_video: 'Prenotato: il vostro incontro in video con {from} su {pupil}, {date}. Il giorno stesso, aprite il calendario di Dyson Nestbox qualche minuto prima e toccate “Partecipa alla videochiamata”.',
@@ -445,6 +451,11 @@ export const T = {
 
 export function tr(lang, key, vars = {}) {
   const s = (T[lang] && T[lang][key]) || T.en[key] || key;
+  // 1.22.0: an amount in euro cents is written the way the reader's language writes it (€12.50 / 12,50 €)
+  if (vars.cents !== undefined && vars.amount === undefined) {
+    const v = (Number(vars.cents) / 100).toFixed(2);
+    vars = { ...vars, amount: lang === 'en' ? `€${v}` : `${v.replace('.', ',')} €` };
+  }
   return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
 }
 

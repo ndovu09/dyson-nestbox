@@ -2864,7 +2864,7 @@ test('1.20.0: school library – ISBN look-up, the desk, reviews the librarian a
   assert.equal(normaliseIsbn('978207061275851299'), '9782070612758', 'a price add-on is dropped');
   assert.equal(normaliseIsbn('9782070612759'), null, 'wrong check digit');
 
-  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xdb, 0x00, 0x43, 0x00]), crypto.randomBytes(3000), Buffer.from([0xff, 0xd9])]);
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x01, 0xf4, 0x01, 0x4a, 0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01]), crypto.randomBytes(3000), Buffer.from([0xff, 0xd9])]); // 330×500
   const bnf = `<srw:searchRetrieveResponse xmlns:srw="http://www.loc.gov/zing/srw/"><srw:records><srw:record><srw:recordData>
     <mxc:record xmlns:mxc="info:lc/xmlns/marcxchange-v2" format="UNIMARC" type="Bibliographic"><mxc:leader>     cam  22        450 </mxc:leader>
     <mxc:datafield tag="010" ind1=" " ind2=" "><mxc:subfield code="a">978-2-07-061275-8</mxc:subfield></mxc:datafield>
@@ -3101,4 +3101,173 @@ test('1.21.0: reservations and the self-service station – return, borrow by na
   const lizId = app.db.get("SELECT id FROM users WHERE email = 'liz@school.lu'").id;
   assert.equal((await admin.del(`/api/admin/users/${lizId}`)).status, 200);
   assert.equal(app.db.get("SELECT status FROM lib_copies WHERE barcode = 'K-1'").status, 'available');
+});
+
+test('1.22.0: more catalogues and the best description and cover; prices and what families pay for lost books; separated parents', async () => {
+  // ---- Look-ups: the longest description in the book's language wins; the Library of Congress files old books under ISBN-10
+  const { lookupIsbn, imageSize, to10 } = await import('../server/library/isbn.js');
+  const { eurCents } = await import('../server/library/marc.js');
+  assert.deepEqual([eurCents('kart. : EUR 12.00 (DE), EUR 12.40 (AT)'), eurCents('15,50 €'), eurCents('$16.95'), eurCents('')], [1200, 1550, null, null]);
+  const png = Buffer.alloc(40); Buffer.from([0x89, 0x50, 0x4e, 0x47]).copy(png); png.writeUInt32BE(400, 16); png.writeUInt32BE(600, 20);
+  assert.deepEqual(imageSize(png), { w: 400, h: 600 });
+  const marc = (extra) => `<zs:searchRetrieveResponse xmlns:zs="http://www.loc.gov/zing/srw/"><zs:records><zs:record><zs:recordData><record xmlns="http://www.loc.gov/MARC21/slim">
+    <datafield tag="020" ind1=" " ind2=" "><subfield code="a">0590353403</subfield><subfield code="c">$16.95</subfield></datafield>
+    <datafield tag="245" ind1="1" ind2="0"><subfield code="a">Harry Potter and the sorcerer's stone /</subfield></datafield>${extra}</record></zs:recordData></zs:record></zs:records></zs:searchRetrieveResponse>`;
+  const isbn = '9780590353403';
+  const urls = [];
+  const get = async (url) => {
+    urls.push(url);
+    if (url.includes('lx2.loc.gov')) return Buffer.from(url.includes(`isbn%3D${to10(isbn)}`) ? marc('<datafield tag="520" ind1=" " ind2=" "><subfield code="a">Rescued from the outrageous neglect of his aunt and uncle, a young boy with a great destiny proves his worth.</subfield></datafield>') : '<zs:searchRetrieveResponse xmlns:zs="http://www.loc.gov/zing/srw/"><zs:numberOfRecords>0</zs:numberOfRecords></zs:searchRetrieveResponse>');
+    if (url.includes('googleapis.com/books/v1/volumes?')) return Buffer.from(JSON.stringify({ items: [{ id: 'abc123XYZ', volumeInfo: { title: 'Harry Potter and the Sorcerer’s Stone', language: 'en', description: 'Short note.' } }] }));
+    if (url.includes('googleapis.com/books/v1/volumes/abc123XYZ')) return Buffer.from(JSON.stringify({ volumeInfo: { title: 'Harry Potter', imageLinks: { large: 'http://books.google.com/big.jpg', thumbnail: 'http://books.google.com/small.jpg&edge=curl' } }, saleInfo: { listPrice: { amount: 9.9, currencyCode: 'EUR' } } }));
+    throw new Error('offline');
+  };
+  const found = await lookupIsbn(isbn, ['openlibrary', 'loc', 'google'], get, { googleKey: 'KEY' });
+  assert.deepEqual(found.from, ['loc', 'google']);
+  assert.match(found.summary, /^Rescued from/, 'the full description, not the short note');
+  assert.equal(found.origin.summary, 'loc');
+  assert.equal(found.priceCents, 990, 'a euro price; the dollar price is not used');
+  assert.deepEqual(found.covers, ['https://books.google.com/big.jpg', 'https://books.google.com/small.jpg']);
+  assert.ok(urls.some((u) => u.includes('key=KEY')) && urls.filter((u) => u.includes('lx2.loc.gov')).length === 2, '13 digits first, then 10');
+
+  // ---- Lost books: the price, the school's admin fee, and who is told
+  const { pupil, pupilId: kid, parent: pia } = test.f17;
+  await teacher.put('/api/lending/settings', { chargeLost: true, lostFee: '2,50', defaultPrice: '5', maxLoans: 10 });
+  const s = (await teacher.get('/api/lending/settings')).data.settings;
+  assert.deepEqual([s.chargeLost, s.lostFee, s.defaultPrice], [true, 250, 500]);
+  const book = (await teacher.post('/api/lending/titles', { title: 'Lost Book', price: '7,99', barcodes: ['L-1', 'L-2'] })).data.title;
+  assert.equal(book.price, 799);
+  const iss = await teacher.post('/api/lending/issue', { borrowerId: kid, code: 'L-1' }); assert.equal(iss.status, 200, JSON.stringify(iss.data));
+  const copy = app.db.get("SELECT id FROM lib_copies WHERE barcode = 'L-1'");
+  const lost = (await teacher.put(`/api/lending/copies/${copy.id}`, { status: 'lost' })).data;
+  assert.deepEqual([lost.charge.price, lost.charge.fee, lost.charge.total, lost.charge.status], [799, 250, 1049, 'open']);
+  const mail = app.db.get("SELECT user_id, payload FROM outbox WHERE kind = 'library_charge' ORDER BY id DESC LIMIT 1");
+  assert.ok(JSON.parse(mail.payload).cents === 1049);
+  const { tr } = await import('../server/mail.js');
+  assert.match(tr('fr', 'n_library_charge', JSON.parse(mail.payload)), /10,49 €/);
+  assert.match(tr('en', 'n_library_charge', JSON.parse(mail.payload)), /€10\.49/);
+  assert.equal((await pia.get(`/api/lending/child/${kid}`)).data.charges[0].total, 1049, 'the parent sees it');
+  assert.equal((await pupil.get('/api/lending/mine')).data.charges, undefined, 'the child does not');
+  assert.equal((await teacher.get('/api/lending/charges')).data.open.total, 1049);
+  assert.match((await teacher.get('/api/lending/export?what=charges')).data.toString(), /Lost Book,L-1,lost,7\.99,2\.50,10\.49,open/);
+  // A damaged book: the librarian chooses; no admin fee unless given
+  await teacher.post('/api/lending/issue', { borrowerId: kid, code: 'L-2' });
+  const c2 = app.db.get("SELECT id FROM lib_copies WHERE barcode = 'L-2'");
+  assert.equal((await teacher.put(`/api/lending/copies/${c2.id}`, { status: 'damaged' })).data.charge, null, 'damaged: not charged by default');
+  // Found again: the open amount is cancelled
+  const back = (await teacher.post('/api/lending/return', { code: 'L-1' })).data;
+  assert.deepEqual([back.found, back.chargesCancelled], [true, 1]);
+  assert.equal(app.db.get("SELECT status FROM lib_charges WHERE barcode = 'L-1'").status, 'cancelled');
+  // A charge added by hand, then paid
+  const hand = (await teacher.post('/api/lending/charges', { pupilId: kid, title: 'Torn atlas', reason: 'damaged', price: '4' })).data.charge;
+  assert.equal(hand.total, 400);
+  assert.equal((await teacher.put(`/api/lending/charges/${hand.id}`, { status: 'paid' })).data.charge.status, 'paid');
+  assert.equal((await pia.put(`/api/lending/charges/${hand.id}`, { status: 'waived' })).status, 403, 'librarians only');
+
+  // ---- Separated parents: a second parent of Mia, who gets the bills and keeps meetings apart
+  await admin.post('/api/admin/users', { role: 'parent', firstName: 'Max', lastName: 'Apart', email: 'max22@home.lu', childIds: [kid] });
+  const max = await acceptInvite('max22@home.lu');
+  const maxId = app.db.get("SELECT id FROM users WHERE email = 'max22@home.lu'").id;
+  const piaId = app.db.get("SELECT id FROM users WHERE email = 'pia17@home.lu'").id;
+  assert.equal((await admin.put(`/api/admin/parent-links/${kid}/${maxId}`, { bills: true, apart: true })).status, 200);
+  assert.deepEqual({ ...app.db.get('SELECT responsible, bills, apart FROM parent_links WHERE pupil_id = ? AND parent_id = ?', kid, maxId) }, { responsible: 1, bills: 1, apart: 1 });
+  await admin.patch(`/api/admin/users/${kid}`, { parentIds: [piaId, maxId] });
+  assert.equal(app.db.get('SELECT apart FROM parent_links WHERE pupil_id = ? AND parent_id = ?', kid, maxId).apart, 1, 'kept when the links are saved again');
+  const { billPayers } = await import('../server/library/charges.js');
+  assert.deepEqual(billPayers(app.db, kid), [maxId], 'only the parent who gets the bills');
+  assert.equal((await pia.get(`/api/lending/child/${kid}`)).data.charges, undefined, 'the other parent no longer sees them');
+  assert.equal((await max.get(`/api/lending/child/${kid}`)).data.charges.length >= 1, true);
+  // Meetings: each separated parent books their own, and is not told about the other's
+  const day = new Date(Date.now() + 9 * 86400000); while ([0, 6].includes(day.getDay())) day.setDate(day.getDate() + 1);
+  const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+  assert.equal((await teacher.post('/api/meetings/slots', { classId: test.classA, date, from: '17:00', to: '17:30', minutes: 10 })).data.created, 3);
+  app.db.run('UPDATE meeting_slots SET booked_by = NULL, pupil_id = NULL WHERE pupil_id = ?', kid); // earlier tests' bookings
+  const free = (await pia.get('/api/meetings')).data.slots.filter((x) => x.start.startsWith(date) && x.free);
+  const b1 = await pia.post(`/api/meetings/slots/${free[0].id}/book`, { pupilId: kid }); assert.equal(b1.status, 200, JSON.stringify(b1.data));
+  const before = app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind LIKE 'meeting_confirmed%' AND user_id = ?", piaId).n;
+  assert.equal((await max.post(`/api/meetings/slots/${free[1].id}/book`, { pupilId: kid })).status, 200, 'not “already booked”: the other parent’s booking does not count');
+  assert.equal(app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind LIKE 'meeting_confirmed%' AND user_id = ?", piaId).n, before, 'Pia is not told about Max’s meeting');
+  const piaSees = (await pia.get('/api/meetings')).data.slots.find((x) => x.id === free[1].id);
+  assert.deepEqual([piaSees.mine, piaSees.bookedBy, piaSees.free], [false, undefined, false]);
+  assert.equal((await pia.post(`/api/meetings/slots/${free[1].id}/cancel`)).status, 403, 'and cannot cancel it');
+  for (const sl of free.slice(0, 2)) await teacher.post(`/api/meetings/slots/${sl.id}/cancel`);
+});
+
+test('1.23.0: phonics – our own sounds and words in four languages, the class set, practice, the teacher’s check, voices, the family summary, the mark book', async () => {
+  const { PHONICS, parseWord, soundIndex, setOfWord } = await import('../server/phonics/content.js');
+  // Every word can be read with the sounds taught up to its set, and no sound is listed twice
+  for (const [lang, L] of Object.entries(PHONICS)) {
+    const idx = soundIndex(lang);
+    assert.equal(idx.size, L.sets.reduce((n, s) => n + s.graphemes.length, 0), `${lang}: no sound twice`);
+    L.sets.forEach((s, i) => {
+      for (const w of [...s.words, ...(s.pseudo || [])]) {
+        const at = setOfWord(lang, w, idx);
+        assert.ok(at >= 0 && at <= i, `${lang} set ${i + 1}: ${w} needs set ${at + 1}`);
+        const p = parseWord(w);
+        assert.equal(p.parts.filter((x) => x.splitStart).length, p.parts.filter((x) => x.split).length, `${lang}: ${w} split sound closed`);
+      }
+      for (const g of s.graphemes) assert.ok(g.hint && g.pic, `${lang}: ${g.id} has a hint`);
+    });
+  }
+  assert.deepEqual(parseWord('c·a_·k·_e|🎂').parts.map((x) => x.id), ['c', 'a-e', 'k', null]);
+  assert.equal(parseWord('l·ou·p°|🐺').text, 'loup');
+
+  const { pupil, pupilId: kid, parent: pia } = test.f17;
+  const classA = test.classA;
+  assert.equal((await pupil.get('/api/phonics/me')).data.langs.length, 0, 'nothing until the class starts');
+  assert.equal((await teacher.put(`/api/phonics/class/${classA}`, { lang: 'en', set: 1 })).status, 200);
+  assert.equal((await pupil.put(`/api/phonics/class/${classA}`, { lang: 'en', set: 6 })).status, 403);
+  const c = (await pupil.get('/api/phonics/content?lang=en')).data;
+  assert.equal(c.mySet, 1);
+  assert.ok(c.words.some((w) => w.text === 'dog' && w.set === 1));
+  // Practice: five right answers for "s" – practised well; the read game counts for words read
+  const results = [...Array(5)].map(() => ({ activity: 'sound', item: 's', ok: true, ms: 1500 })).concat([...Array(5)].map((_, i) => ({ activity: 'read', item: 'dog', ok: i < 4, ms: 3000 })));
+  assert.equal((await pupil.post('/api/phonics/attempts', { lang: 'en', results })).data.saved, 10);
+  assert.equal((await pupil.post('/api/phonics/attempts', { lang: 'fr', results })).data.error, 'not_learning_this');
+  // The teacher's check decides
+  const ck = (await teacher.post('/api/phonics/checks', { pupilId: kid, lang: 'en', items: [{ item: 'a', kind: 'sound', ok: true }, { item: 't', kind: 'sound', ok: false }, { item: 'dog', kind: 'word', ok: true }] })).data;
+  const st = Object.fromEntries(ck.sounds.map((x) => [x.id, x.status]));
+  assert.deepEqual([st.s, st.a, st.t, st.p, st.m], ['practised', 'secure', 'learning', 'new', 'new']);
+  assert.equal(ck.sounds.length, 12, 'sets 1 and 2');
+  // The family sees a short summary; staff see it in the mark book
+  const fam = (await pia.get(`/api/phonics/child/${kid}`)).data.langs[0];
+  assert.deepEqual([fam.lang, fam.set, fam.secure, fam.practised, fam.reading, fam.weekTries], ['en', 1, 1, 1, 80, 10]);
+  assert.deepEqual(fam.known.sort(), ['a', 's']);
+  const mb = (await teacher.get(`/api/markbook/${classA}`)).data.pupils.find((p) => p.id === kid);
+  assert.equal(mb.phonics[0].secure, 1);
+  assert.equal((await new Client().get(`/api/phonics/child/${kid}`)).status, 401);
+  // Moving one child on
+  assert.equal((await teacher.put(`/api/phonics/pupil/${kid}`, { lang: 'en', set: 3 })).data.set, 3);
+  assert.equal((await pupil.get('/api/phonics/content?lang=en')).data.mySet, 3);
+  assert.equal((await teacher.put(`/api/phonics/pupil/${kid}`, { lang: 'en', set: null })).data.set, 1);
+  // The school's own words, and hiding one
+  assert.equal((await teacher.post('/api/phonics/words', { lang: 'en', word: 'm-a-s-t|⛵' })).data.word.set, 1);
+  assert.equal((await teacher.post('/api/phonics/words', { lang: 'en', word: 'm·a·s·t' })).data.error, 'word_exists');
+  assert.deepEqual((await teacher.post('/api/phonics/words', { lang: 'en', word: 'x·y·zz·q' })).data.sounds, ['q']);
+  await teacher.post('/api/phonics/hide', { lang: 'en', text: 'sat', hidden: true });
+  assert.ok(!(await pupil.get('/api/phonics/content?lang=en')).data.words.some((w) => w.text === 'sat'), 'hidden from pupils');
+  assert.ok((await teacher.get('/api/phonics/content?lang=en')).data.words.find((w) => w.text === 'sat').hidden, 'shown to staff as hidden');
+  // A teacher's voice for a sound: pupils hear it; parents cannot download it
+  const f = await raw(teacher, 'phonics_audio', oggBytes());
+  assert.equal(f.status, 200);
+  assert.equal((await teacher.post('/api/phonics/recordings', { lang: 'en', item: 's:zz', fileId: f.data.id })).status, 200);
+  assert.equal((await teacher.post('/api/phonics/recordings', { lang: 'en', item: 's:nope', fileId: f.data.id })).data.error, 'unknown_item');
+  const url = (await pupil.get('/api/phonics/content?lang=en')).data.voices['s:zz'];
+  assert.ok(url);
+  assert.equal((await pupil.get(url)).status, 200);
+  assert.notEqual((await pia.get(url)).status, 200);
+  // Into the mark book as evidence for a standard
+  const mk = (await teacher.post('/api/phonics/markbook', { classId: classA, lang: 'en', standard: 'lu-pe26:test' })).data;
+  assert.ok(mk.marked >= 1);
+  assert.equal(app.db.get("SELECT level FROM standard_marks WHERE pupil_id = ? AND standard = 'lu-pe26:test'", kid).level, 0, '2 of 12 sounds: not yet');
+  // Switched off by the admin: refused
+  await admin.put('/api/admin/settings', { featuresOff: ['phonics'] });
+  assert.equal((await pupil.get('/api/phonics/me')).data.error, 'feature_off');
+  await admin.put('/api/admin/settings', { featuresOff: [] });
+});
+
+test('1.23.1: families are asked not to share photos of other children', async () => {
+  const { LETTER } = await import('../web/js/letter-text.js');
+  for (const [lang, L] of Object.entries(LETTER)) assert.match(L.whoShare, /Dyson Nestbox \(/, `${lang}: the letter asks families not to share class photos`);
+  for (const l of ['fr', 'de', 'lb', 'pt', 'it']) assert.ok(JSON.parse(fs.readFileSync(new URL(`../web/i18n/${l}.json`, import.meta.url)))["These photos show other people's children: please don't share them outside Dyson Nestbox."], l);
 });

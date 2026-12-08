@@ -7,6 +7,7 @@ import { rankInfo } from './times.js';
 import { appName } from './practice.js';
 import { readingChart } from './reading.js';
 import { progressTable, reportBooks, wordsTable } from './books.js';
+import { phonicsReport, phonicsTable } from './phonics.js';
 
 // Small pictures (or a line of text) of the work behind a mark – starred work first (1.0.0).
 const evidenceThumbs = (work = []) => (work.length ? h('div', { class: 'evidence' }, work.map((w) => (w.thumb
@@ -161,7 +162,8 @@ export async function markbookTab(body, classId) {
   const d = await get(`/api/markbook/${classId}`);
   const withStd = d.tasks.filter((x) => x.standards.length);
   const cols = practiceCols(d);
-  let view = ['scores', 'books'].includes(query().view) ? query().view : 'standards';
+  let view = ['scores', 'books', 'phonics'].includes(query().view) ? query().view : 'standards';
+  const anyPhonics = d.pupils.some((p) => p.phonics?.length); // 1.23.0
   // 1.19.0: books given to the class, and how far each pupil has read
   const bookList = [...new Map(d.pupils.flatMap((p) => p.books?.books || []).map((b) => [b.id, b])).values()];
   const anyWords = d.pupils.some((p) => Object.keys(p.books?.words || {}).length);
@@ -171,8 +173,9 @@ export async function markbookTab(body, classId) {
   const csv = h('div', { class: 'row wrap' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => downloadCsv(d, withStd, cols) }, '⬇️ ', t('Download as spreadsheet (CSV)')),
     h('a', { class: 'btn ghost', href: `#/export?class=${classId}` }, '📤 ', t('Export for iSAMS…')));
   const draw = () => {
-    nav.replaceChildren(viewBtn('standards', '📏 ' + t('Curriculum standards')), viewBtn('scores', '📊 ' + t('Practice and scores')), bookList.length || anyWords ? viewBtn('books', '📚 ' + t('Books')) : '');
+    nav.replaceChildren(viewBtn('standards', '📏 ' + t('Curriculum standards')), viewBtn('scores', '📊 ' + t('Practice and scores')), bookList.length || anyWords ? viewBtn('books', '📚 ' + t('Books')) : '', anyPhonics ? viewBtn('phonics', '🔤 ' + t('Phonics')) : '');
     if (view === 'standards') area.replaceChildren(standardsTable(d, withStd, classId));
+    else if (view === 'phonics' && anyPhonics) area.replaceChildren(phonicsTable(d), h('p', null, h('a', { class: 'btn ghost', href: `#/phonics?class=${classId}&tab=class` }, '🔤 ', t('Open phonics for this class'))));
     else if (view === 'books' && (bookList.length || anyWords)) area.replaceChildren(
       bookList.length ? progressTable({ books: bookList, pupils: d.pupils.map((p) => ({ ...p, progress: Object.fromEntries((p.books?.books || []).filter((b) => b.page).map((b) => [b.id, b])) })) }, classId, { removable: false }) : '',
       h('h2', null, '📝 ', t('Words to work on')), wordsTable(d.pupils.map((p) => ({ ...p, words: p.books?.words || {} }))));
@@ -270,6 +273,7 @@ export async function reportPage(main, { pupilId }) {
       h('figcaption', { class: 'small muted' }, w.task || '', w.task ? ' · ' : '', fmtDate(w.at)))))) : null,
   d.reading?.length ? h('div', { class: 'card stack' }, h('h2', null, '📖 ', t('Reading aloud')), readingChart(d.reading)) : null,
   reportBooks(d.books),
+  phonicsReport(d.phonics),
   vocabCard(d.vocab),
   h('div', { class: 'card stack' }, h('h2', null, '📊 ', t('Practice and scores')),
     h('dl', { class: 'report-dl' },

@@ -16,7 +16,8 @@ Ideas after 1.20.0, roughly in order. Suggestions are welcome in the issues.
 - An independent security review (the pack is ready in docs/review).
 - Follow plandetudes.lu as the Ministry adds digital tools, and offer an import of its descriptors if they are published under an open licence.
 - Reading books in Portuguese and Italian (public domain), and Luxembourgish books made with *Make a book*.
-- School library: an optional weekly e-mail to families about late books; a reading-challenge view for classes.
+- School library: an optional weekly e-mail to families about late books; a reading-challenge view for classes; the British Library and Penguin Random House as catalogues once they can be tested; the Luxembourg union catalogue (a-z.lu).
+- Phonics: decodable stories for each set in the Books section; a printable sound mat and sound cards; Portuguese and Italian.
 - OneRoster 1.2 next to 1.1; a short guide for a commune or school group hosting many schools (`MULTI_SCHOOL=true`) with a filled-in processor agreement.
 
 ## Practice ideas from other open-source learning apps
@@ -33,6 +34,10 @@ Not planned: KAlgebra (graphing is beyond primary school), Openwords (no longer 
 - Optional translation of teacher messages using a self-hosted engine (for example LibreTranslate), never a third-party cloud by default.
 - Task due dates in the phone calendar link (events and parent meetings are already in it since 1.8.0).
 - Moodle / LTI 1.3 link-out for secondary schools.
+
+Done in 1.23.0: **phonics** in English, French, German and Luxembourgish – sound cards and a sound check in class, short games at home, results in the mark book.
+
+Done in 1.22.0: more catalogues for ISBN look-ups (Library of Congress), prices and what families pay for lost library books, separated parents.
 
 Done in 1.21.0: a **self-service station** for the school library (children bring books back and borrow them by scanning the book and their name on a class barcode list; the computer can do nothing else), **reservations** with a reserved pile, class barcode lists, and each reader's history for the librarian.
 

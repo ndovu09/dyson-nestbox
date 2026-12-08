@@ -91,7 +91,7 @@ Answers are `{ account?, photos, voice, share }` with `1` (yes) or `0` (no); `ac
 | GET | `/api/consent/class/:classId` | Staff: every pupil's result, work to check (`check`) and reading recordings without voice agreement (`recordings`) |
 | GET | `/api/admin/consent` | Admin: counts per class; `?format=csv` for a spreadsheet |
 | POST | `/api/admin/consent/round` | Admin: ask every family again |
-| PUT | `/api/admin/parent-links/:pupilId/:parentId` | Admin: `{ responsible }` – whether this parent holds parental responsibility |
+| PUT | `/api/admin/parent-links/:pupilId/:parentId` | Admin: `{ responsible?, bills?, apart? }` – holds parental responsibility; (1.22.0) gets the school's bills; separated – meetings kept apart from the other parent's |
 
 Enforcement: while a pupil's `account` choice is not allowed, every change a pupil makes is refused with `403 consent_needed` (except sign-in, sign-out and `PUT /api/me`). Voice uploads without the voice choice: `403 consent_voice`. Creating or approving work with photos or videos of a child without the photo (or, in groups, sharing) choice: `409 consent_check` with `consent: [{ type, name, firstName }]` for staff, who send `consentConfirmed: true` to confirm the child cannot be seen; pupils' and parents' work waits for the teacher instead. Parents never see work with an unchecked consent question, and its files return 404. `GET /api/me` includes `consent` (pupils) and `consentNeeded` (parents: children with unanswered choices). Posts for staff include `consent` (the questions still to check).
 
@@ -281,6 +281,40 @@ Feature key `lending` (403 `feature_off`). *Librarian* = admin, or staff with `i
 | POST | `/api/lending/import/preview?name=` | Librarian: raw body = CSV, TSV, XLSX, MARC 21 or MARCXML → `{ token, format, kind, columns, sample, mappings, fields }` |
 | POST | `/api/lending/import/run` | Librarian: `{ token, kind: catalogue\|loans\|cards, mapping, noBarcode: new\|skip }` → `{ counts, problems }` (`import_expired`) |
 | GET | `/api/lending/export?what=catalogue\|marc\|marcxml\|loans\|reviews\|cards\|all` | Staff for the catalogue and MARC; librarians for the rest (names) |
+
+### Phonics (1.23.0)
+
+Languages `en`, `fr`, `de`, `lb`; sets are counted from 0. Feature key `phonics`.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/phonics/content?lang=` | Staff and pupils: `{ sets: [{ index, sounds: [{ id, display, hint, pic, kind }], tricky, pseudo, syllables }], words: [{ text, pic, parts: [{ t, id, silent?, split?, splitStart? }], set, own, hidden }], voices: { 's:<sound>' \| 'w:<word>': url }, mySet }` – pupils get no hidden words; voices: the viewer's own teachers (or own recordings) first |
+| GET | `/api/phonics/me` | Pupil: `{ langs: [summary] }` – summary: `{ lang, set, sets, taught, secure, practised, learning, known: [sounds], reading (%, after 5 words), weekTries, weekMinutes, lastPractice }` |
+| POST | `/api/phonics/attempts` | Pupil: `{ lang, results: [{ activity: sound\|read\|spell\|tricky\|syllable, item, ok, ms }] }` (≤ 60; `not_learning_this`) |
+| GET | `/api/phonics/child/:id` | Parent (or staff): `{ langs: [summary] }` |
+| GET · PUT | `/api/phonics/class/:classId` | Staff of the class: pupils with summaries and own sets · `{ lang, set }` (`set: null` stops the language) |
+| GET · PUT | `/api/phonics/pupil/:pupilId` | Staff: every sound taught so far with `status` (secure, practised, learning, new), checks, practice this week, words missed · `{ lang, set }` (`null`: back to the class set) |
+| POST | `/api/phonics/checks` | Staff: `{ pupilId, lang, items: [{ item, kind: sound\|word\|pseudo\|tricky, ok }] }` |
+| POST | `/api/phonics/markbook` | Staff: `{ classId, lang, standard }` – one mark per pupil from the share of sounds known |
+| GET · POST | `/api/phonics/recordings` | Staff: all recordings by item · `{ lang, item: 's:<sound>' \| 'w:<word>', fileId \| null }` (upload purpose `phonics_audio`; `unknown_item`) |
+| POST · DELETE | `/api/phonics/words` · `/api/phonics/words/:id` | Staff: `{ lang, word: 'sh·i·p\|🚢' }` (`sound_not_taught { sounds }`, `word_exists`) |
+| POST | `/api/phonics/hide` | Staff: `{ lang, text, hidden }` |
+
+The mark book (`GET /api/markbook/:classId`) and report notes (`GET /api/report/:pupilId`) add `phonics` (the summaries).
+
+### Lost books (1.22.0)
+
+Titles have `price` (euro cents); `POST/PUT /api/lending/titles` take `price` in euros as typed (“7,99”). Settings add `chargeLost`, `lostFee`, `defaultPrice` (cents out, euros in). `GET /api/lending/lookup` adds `priceCents`, `origin` (which catalogue gave each field), `coverFrom` and `coverSizes` (biggest first).
+
+| Method | Path | |
+|---|---|---|
+| PUT | `/api/lending/copies/:id` | `{ status: 'lost' \| 'damaged', charge?: false \| true \| { price, fee } }` – on loan to a pupil: lost is charged when `chargeLost` is on (title price or the default, plus the fee); damaged only when asked. → `{ copy, charge }` |
+| GET | `/api/lending/charges?status=open\|paid\|waived\|cancelled\|all` | Librarian: `{ charges: [{ id, pupil, title, barcode, reason, price, fee, total, status, note, createdAt, doneAt }], open: { count, total } }` |
+| POST | `/api/lending/charges` | Librarian: `{ pupilId, title, barcode?, reason: lost\|damaged\|other, price, fee, note }` (`amount_needed`) |
+| PUT | `/api/lending/charges/:id` | Librarian: `{ status?: open\|paid\|waived\|cancelled, price?, fee?, note? }` |
+| GET | `/api/lending/export?what=charges` | Librarian: CSV |
+
+`GET /api/lending/child/:id` adds `charges` for the parents who get the school's bills (and librarians), never for the pupil. A lost copy scanned back in (`POST /api/lending/return`) answers `{ found, title, reservedFor, chargesCancelled, paidCharges }`.
 
 ### Self-service station (1.21.0)
 

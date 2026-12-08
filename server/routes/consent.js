@@ -143,8 +143,14 @@ export function register(r, app) {
     const l = ctx.db.get('SELECT l.* FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.pupil_id = ? AND l.parent_id = ? AND u.school_id = ?', Number(ctx.params.pupilId), Number(ctx.params.parentId), ctx.user.school_id);
     if (!l) fail(404, 'not_found');
     const b = await readJson(ctx.req);
-    ctx.db.run('UPDATE parent_links SET responsible = ? WHERE pupil_id = ? AND parent_id = ?', b.responsible ? 1 : 0, l.pupil_id, l.parent_id);
-    app.audit(ctx, 'parent_responsibility_changed', l.pupil_id);
+    if (b.responsible !== undefined) {
+      ctx.db.run('UPDATE parent_links SET responsible = ? WHERE pupil_id = ? AND parent_id = ?', b.responsible ? 1 : 0, l.pupil_id, l.parent_id);
+      app.audit(ctx, 'parent_responsibility_changed', l.pupil_id);
+    }
+    // 1.22.0: separated parents – who gets the school's bills, and whether this parent's arrangements are kept apart
+    if (b.bills !== undefined) ctx.db.run('UPDATE parent_links SET bills = ? WHERE pupil_id = ? AND parent_id = ?', b.bills ? 1 : 0, l.pupil_id, l.parent_id);
+    if (b.apart !== undefined) ctx.db.run('UPDATE parent_links SET apart = ? WHERE pupil_id = ? AND parent_id = ?', b.apart ? 1 : 0, l.pupil_id, l.parent_id);
+    if (b.bills !== undefined || b.apart !== undefined) app.audit(ctx, 'parent_link_changed', l.pupil_id);
     return { ok: true };
   });
 }

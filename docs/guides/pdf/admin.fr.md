@@ -51,5 +51,6 @@
 | Le disque est presque plein | **Admin → État** montre l’espace libre. Conservez les données moins longtemps, supprimez de vieilles vidéos, ou donnez un disque plus grand au serveur. |
 | Le test de restauration échoue | Agissez tout de suite : lisez la raison dans **Admin → État** et vérifiez les réglages des sauvegardes avec l’exploitant du serveur. |
 | Les appels vidéo ne se connectent pas entre réseaux | Vérifiez les réglages TURN, et ouvrez UDP et TCP 3478 et UDP 49160–49200 (TCP 5349 pour TURN sur TLS) dans chaque pare-feu. |
+| Parents séparés : l’un ne doit pas voir les rendez-vous de l’autre, ou un seul paie | **Admin → Élèves → l’enfant → Parents** : cochez **séparés – rendez-vous séparés** et qui **reçoit les factures de l’école**. |
 | Une fonction manque pour tout le monde | **Admin → Fonctions** : elle est peut-être désactivée. |
 | Le site ne s’ouvre pas | Sur le serveur : `systemctl status nestbox` et `systemctl status caddy`. `journalctl -u nestbox -n 50` montre les dernières erreurs. |

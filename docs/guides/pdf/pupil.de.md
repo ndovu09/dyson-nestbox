@@ -25,7 +25,7 @@ Wenn du deine Arbeit zurückbekommst, lies oder hör dir die Nachricht an, mach 
 - **Meine Aufgaben**: Tippe auf eine Aufgabe. **Lies es mir vor** liest sie laut vor. Mach sie, gib sie ab und sag, wie es ging: **Ja, ich kann es**, **Fast** oder **Noch nicht**.
 - **Rechtschreibung**, **Einmaleins** und **Üben**: Spiele zum Üben. Deine Lehrerin oder dein Lehrer sieht, wie es dir geht.
 - **Meine Bücher**: Lies die Bücher, die du bekommst. **A−** und **A+** machen die Wörter kleiner oder größer. Tippe auf ein Wort, das du nicht kennst, dann auf **Zu meinen Wörtern**.
-- **Schulbibliothek**: Sieh, welche Bibliotheksbücher du zu Hause hast und wann du sie zurückbringen musst. Schreib eine Meinung, damit andere wissen, wie du das Buch fandest. **Reserviere** ein Buch, das gerade weg ist, und leih dir Bücher selbst am Bibliotheksbildschirm aus: Scanne das Buch, dann deinen Namen.
+- **Schulbibliothek**: Sieh, welche Bibliotheksbücher du zu Hause hast und wann du sie zurückbringen musst. Schreib eine Meinung, damit andere wissen, wie du das Buch fandest. **Reserviere** ein Buch, das gerade weg ist, und leih dir Bücher selbst am Bibliotheksbildschirm aus: Scanne das Buch, dann deinen Namen. In **Laute und Buchstaben**: Finde den Laut, lies und finde, bau das Wort – sag jeden Laut, dann zieh sie zusammen.
 
 ## 4. Wenn du fertig bist
 

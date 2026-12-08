@@ -842,6 +842,8 @@ function storyPart(a) {
   const out = [];
   if (a.hidden) out.push(h('p', { class: 'notice' }, '🛡️ ', staff ? t('The photos are hidden from families: a family has changed its choices for {names}. Delete this story or post it again without them.', { names: (a.blockedNames || []).join(', ') }) : t('The photos are not shown at the moment.')));
   if (a.files?.length) out.push(h('div', { class: 'story-media' + (a.hidden ? ' faded' : '') }, a.files.map((f) => mediaEl({ ...f, kind: f.mime.startsWith('video/') ? 'video' : 'photo' }))));
+  // 1.23.1: a reminder for families (and staff see what families see)
+  if (a.files?.length && !a.hidden && !a.noChildren && (staff || state.me.user.role === 'parent')) out.push(h('p', { class: 'small story-keep' }, '🔒 ', t("These photos show other people's children: please don't share them outside Dyson Nestbox.")));
   if (staff) out.push(h('p', { class: 'small muted' }, '👀 ', a.noChildren ? t('No children can be seen.') : t('Children who can be seen: {names}', { names: (a.shownNames || []).join(', ') || '–' })));
   if (a.canHeart && featureOn('family_comments')) {
     const heart = h('button', { class: 'heart-btn' + (a.hearted ? ' on' : ''), type: 'button', 'aria-pressed': String(!!a.hearted), 'aria-label': t('Heart') }, a.hearted ? '❤️' : '🤍', ' ', String(a.hearts));

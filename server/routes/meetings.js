@@ -74,10 +74,15 @@ export function register(r, app) {
     return out;
   };
 
+  // 1.22.0: separated parents. A parent marked "keep apart" (Admin → the pupil → parents) books their own meetings:
+  // they and the other parent do not see, change or get told about each other's bookings and summaries.
+  const apartOf = (db, parentId, pupilId) => !!db.get('SELECT apart FROM parent_links WHERE parent_id = ? AND pupil_id = ?', parentId, pupilId)?.apart;
+  const familyShares = (db, a, b, pupilId) => !a || !b || a === b || (!apartOf(db, a, pupilId) && !apartOf(db, b, pupilId));
+  const familyOf = (db, u, s) => u.role === 'parent' && (s.booked_by === u.id || (!!s.pupil_id && childIds(db, u.id).includes(s.pupil_id) && familyShares(db, u.id, s.booked_by, s.pupil_id)));
   const slotOut = (db, s, u, names = {}) => {
     const staff = isStaff(u);
     const teacher = names.teacher || db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
-    const mine = s.booked_by === u.id || (u.role === 'parent' && s.pupil_id && childIds(db, u.id).includes(s.pupil_id));
+    const mine = familyOf(db, u, s);
     const see = staff || mine;
     const pupil = see && s.pupil_id ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id) : null;
     const parent = see && s.booked_by ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.booked_by) : null;
@@ -213,17 +218,18 @@ export function register(r, app) {
     const teacher = db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
     const pupil = db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id);
     const video = (s.booked_mode || s.mode) === 'video';
-    const parents = new Set([s.booked_by, ...db.all('SELECT parent_id FROM parent_links WHERE pupil_id = ? AND responsible = 1', s.pupil_id).map((x) => x.parent_id)]);
+    const parents = new Set([s.booked_by, ...db.all('SELECT parent_id FROM parent_links WHERE pupil_id = ? AND responsible = 1', s.pupil_id).map((x) => x.parent_id).filter((id) => familyShares(db, id, s.booked_by, s.pupil_id))]);
     for (const id of parents) queue(db, s.school_id, id, video ? 'meeting_confirmed_video' : 'meeting_confirmed', { from: fullName(teacher), pupil: pupil ? pupilName(pupil) : '', date: when(s.starts_at), where: !video && s.place ? `, ${s.place}` : '', slotId: s.id });
   };
   /** Books one time inside a transaction; throws 409s the page understands. */
   const bookOne = (db, u, s, pupilId, opts) => {
     // One meeting per teacher and child: per parents' evening, and once among the teacher's own times.
-    const again = s.evening_id
-      ? db.get('SELECT id FROM meeting_slots WHERE evening_id = ? AND staff_id = ? AND pupil_id = ? AND id != ?', s.evening_id, s.staff_id, pupilId, s.id)
-      : db.get('SELECT id FROM meeting_slots WHERE evening_id IS NULL AND staff_id = ? AND pupil_id = ? AND starts_at >= ? AND id != ?', s.staff_id, pupilId, zoneDay(), s.id);
-    if (again) fail(409, 'already_booked');
-    const clash = clashFor(db, s, u.id, pupilId);
+    // (1.22.0: for separated parents, once per parent – a booking by the other parent does not count.)
+    const others = s.evening_id
+      ? db.all('SELECT id, booked_by FROM meeting_slots WHERE evening_id = ? AND staff_id = ? AND pupil_id = ? AND id != ?', s.evening_id, s.staff_id, pupilId, s.id)
+      : db.all('SELECT id, booked_by FROM meeting_slots WHERE evening_id IS NULL AND staff_id = ? AND pupil_id = ? AND starts_at >= ? AND id != ?', s.staff_id, pupilId, zoneDay(), s.id);
+    if (others.some((o) => familyShares(db, u.id, o.booked_by, pupilId))) fail(409, 'already_booked');
+    const clash = clashFor(db, s, u.id, apartOf(db, u.id, pupilId) ? 0 : pupilId);
     if (clash) clashFail(db, clash);
     const r2 = db.run('UPDATE meeting_slots SET booked_by = ?, pupil_id = ?, booked_at = ?, booked_mode = ?, lang = ?, note = ? WHERE id = ? AND booked_by IS NULL',
       u.id, pupilId, new Date().toISOString(), opts.mode, opts.lang, opts.note, s.id);
@@ -259,7 +265,7 @@ export function register(r, app) {
   r.post('/api/meetings/slots/:id/cancel', (ctx) => {
     const { u, s } = requireSlot(ctx);
     const staffSide = canManage(u, s);
-    const familySide = u.role === 'parent' && (s.booked_by === u.id || (s.pupil_id && childIds(ctx.db, u.id).includes(s.pupil_id)));
+    const familySide = familyOf(ctx.db, u, s);
     if (!staffSide && !familySide) fail(403, 'forbidden');
     if (!s.booked_by) return { ok: true };
     ctx.db.run('UPDATE meeting_slots SET booked_by = NULL, pupil_id = NULL, booked_at = NULL, booked_mode = NULL, lang = NULL, note = NULL WHERE id = ?', s.id);
@@ -320,7 +326,7 @@ export function register(r, app) {
   r.get('/api/meetings/slots/:id/ics', (ctx) => {
     const u = requireUser(ctx, ['parent', ...STAFF]);
     const s = ctx.db.get('SELECT * FROM meeting_slots WHERE id = ? AND school_id = ? AND booked_by IS NOT NULL', Number(ctx.params.id), u.school_id);
-    const mine = s && (s.booked_by === u.id || s.staff_id === u.id || guestsOf(s).includes(u.id) || (u.role === 'parent' && childIds(ctx.db, u.id).includes(s.pupil_id)));
+    const mine = s && (s.booked_by === u.id || s.staff_id === u.id || guestsOf(s).includes(u.id) || familyOf(ctx.db, u, s));
     if (!mine) fail(404, 'not_found');
     const school = ctx.db.get('SELECT name FROM schools WHERE id = ?', u.school_id);
     ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `attachment; filename="meeting-${s.id}.ics"`, 'Cache-Control': 'no-store' });
@@ -350,7 +356,7 @@ export function register(r, app) {
     if (b.send === true && shared.trim()) {
       ctx.db.run("UPDATE meeting_notes SET shared_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE slot_id = ?", s.id);
       const teacher = ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
-      const parents = new Set([s.booked_by, ...ctx.db.all('SELECT parent_id FROM parent_links WHERE pupil_id = ? AND responsible = 1', s.pupil_id).map((x) => x.parent_id)].filter(Boolean));
+      const parents = new Set([s.booked_by, ...ctx.db.all('SELECT parent_id FROM parent_links WHERE pupil_id = ? AND responsible = 1', s.pupil_id).map((x) => x.parent_id).filter((id) => familyShares(ctx.db, id, s.booked_by, s.pupil_id))].filter(Boolean));
       for (const id of parents) queue(ctx.db, u.school_id, id, 'meeting_summary', { from: fullName(teacher), date: when(s.starts_at) });
       sent = true;
       app.audit(ctx, 'meeting_summary_sent', String(s.id));
@@ -363,9 +369,10 @@ export function register(r, app) {
     const db = ctx.db;
     if (u.role === 'parent') {
       const kids = childIds(db, u.id);
-      return { notes: db.all(`SELECT n.*, s.first_name, s.last_name, p.first_name AS pf, p.last_name AS pl FROM meeting_notes n LEFT JOIN users s ON s.id = n.staff_id JOIN users p ON p.id = n.pupil_id
+      return { notes: db.all(`SELECT n.*, s.first_name, s.last_name, p.first_name AS pf, p.last_name AS pl, m.booked_by FROM meeting_notes n LEFT JOIN users s ON s.id = n.staff_id JOIN users p ON p.id = n.pupil_id
+          LEFT JOIN meeting_slots m ON m.id = n.slot_id
           WHERE n.pupil_id IN ${inList(kids)} AND n.shared_at IS NOT NULL ORDER BY n.met_at DESC LIMIT 50`, ...kids)
-        .map((n) => ({ id: n.id, met: n.met_at, teacher: fullName(n), pupil: pupilName({ first_name: n.pf, last_name: n.pl }), shared: n.shared_text })) };
+        .filter((n) => familyShares(db, u.id, n.booked_by, n.pupil_id)).map((n) => ({ id: n.id, met: n.met_at, teacher: fullName(n), pupil: pupilName({ first_name: n.pf, last_name: n.pl }), shared: n.shared_text })) };
     }
     const pupilId = Number(ctx.query.pupilId);
     const classes = pupilClassIds(db, pupilId);
@@ -529,7 +536,7 @@ export function register(r, app) {
     if (!s || !s.booked_by || (s.booked_mode || s.mode) !== 'video') fail(404, 'not_found');
     let role = null;
     if (s.staff_id === u.id) role = 'host';
-    else if (u.role === 'parent' && s.pupil_id && childIds(ctx.db, u.id).includes(s.pupil_id)) role = 'family';
+    else if (familyOf(ctx.db, u, s)) role = 'family';
     else if (isStaff(u) && guestsOf(s).includes(u.id)) role = 'staff';
     if (!role) fail(404, 'not_found');
     return { u, s, role, times: callTimes(s) };

@@ -40,56 +40,84 @@ export function to10(s13) {
 }
 
 // ---- Where to look --------------------------------------------------------------------------------------
-// Each source: url for an ISBN, the hosts it (and its redirects) may use, and how to read the answer.
+// Each source: `look(isbn, get, opts)` asks the catalogue (only its own hosts) and returns what it knows, or null.
+// 1.22.0: several requests per source where that gives more (Open Library's description, Google's big covers),
+// the Library of Congress, and prices in euros for lost books.
 const json = (buf) => { try { return JSON.parse(buf.toString('utf8')); } catch { return null; } };
 const LANG2 = { en: 'en', fr: 'fr', de: 'de', lb: 'lb', pt: 'pt', it: 'it', es: 'es', nl: 'nl' };
+const MB2 = 2 * 1024 * 1024;
+const clean = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, '’').replace(/\s+/g, ' ').trim().slice(0, 2000);
+const yearOf = (s) => (String(s || '').match(/\d{4}/) || [''])[0];
+const marcSource = (name, hosts, urls) => ({
+  name, hosts,
+  async look(isbn, get) {
+    for (const url of urls(isbn)) {
+      const r = parseMarcXml((await get(url, hosts, MB2)).toString('utf8')).records[0];
+      if (r) return marcHit(r);
+    }
+    return null;
+  },
+});
 
 export const SOURCES = {
   openlibrary: {
     name: 'Open Library',
-    url: (isbn) => `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`,
     hosts: ['openlibrary.org'],
-    read(buf, isbn) {
-      const d = json(buf)?.[`ISBN:${isbn}`];
+    async look(isbn, get) {
+      const d = json(await get(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, this.hosts, MB2))?.[`ISBN:${isbn}`];
       if (!d?.title) return null;
-      return {
+      const out = {
         title: d.title, subtitle: d.subtitle || '', author: (d.authors || []).map((a) => a.name).join(', '),
-        publisher: (d.publishers || []).map((p) => p.name).join(', '), year: (String(d.publish_date || '').match(/\d{4}/) || [''])[0],
+        publisher: (d.publishers || []).map((p) => p.name).join(', '), year: yearOf(d.publish_date),
         pages: Number(d.number_of_pages) || null, subjects: (d.subjects || []).slice(0, 6).map((s) => s.name).join('; '),
-        cover: d.cover?.large || d.cover?.medium || `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`,
+        covers: [d.cover?.large, `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`].filter(Boolean),
       };
+      // 1.22.0: the description is kept on the edition or on the "work" (all editions of the book)
+      try {
+        const ed = json(await get(`https://openlibrary.org/isbn/${isbn}.json`, this.hosts, MB2));
+        const desc = (x) => clean(typeof x === 'string' ? x : x?.value);
+        out.summary = desc(ed?.description);
+        const work = ed?.works?.[0]?.key;
+        if (!out.summary && /^\/works\/OL\d+W$/.test(work || '')) out.summary = desc(json(await get(`https://openlibrary.org${work}.json`, this.hosts, MB2))?.description);
+      } catch { /* the basic record is enough */ }
+      return out;
     },
   },
-  bnf: {
-    name: 'Bibliothèque nationale de France',
-    url: (isbn) => `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&query=${encodeURIComponent(`bib.isbn adj "${isbn}"`)}&recordSchema=unimarcXchange&maximumRecords=1`,
-    hosts: ['catalogue.bnf.fr'],
-    read(buf) { const r = parseMarcXml(buf.toString('utf8')).records[0]; return r ? marcHit(r) : null; },
-  },
-  dnb: {
-    name: 'Deutsche Nationalbibliothek',
-    url: (isbn) => `https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&query=${encodeURIComponent(`num=${isbn}`)}&recordSchema=MARC21-xml&maximumRecords=1`,
-    hosts: ['services.dnb.de'],
-    read(buf) { const r = parseMarcXml(buf.toString('utf8')).records[0]; return r ? marcHit(r) : null; },
-  },
+  bnf: marcSource('Bibliothèque nationale de France', ['catalogue.bnf.fr'], (isbn) => [
+    `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&query=${encodeURIComponent(`bib.isbn adj "${isbn}"`)}&recordSchema=unimarcXchange&maximumRecords=1`]),
+  dnb: marcSource('Deutsche Nationalbibliothek', ['services.dnb.de'], (isbn) => [
+    `https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&query=${encodeURIComponent(`num=${isbn}`)}&recordSchema=MARC21-xml&maximumRecords=1`]),
+  // 1.22.0: many American (and British) children's books there carry a short summary. Older books are filed under
+  // the 10-digit ISBN, so that is tried when the 13-digit one finds nothing.
+  loc: marcSource('Library of Congress', ['lx2.loc.gov'], (isbn) => [isbn, to10(isbn)].filter(Boolean).map((n) =>
+    `https://lx2.loc.gov/sru/lcdb?version=1.1&operation=searchRetrieve&query=${encodeURIComponent(`bath.isbn=${n}`)}&maximumRecords=1&recordSchema=marcxml`)),
   google: {
     name: 'Google Books',
-    url: (isbn) => `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`,
     hosts: ['www.googleapis.com'],
-    read(buf) {
-      const v = json(buf)?.items?.[0]?.volumeInfo;
+    async look(isbn, get, { googleKey } = {}) {
+      const key = googleKey ? `&key=${encodeURIComponent(googleKey)}` : '';
+      const item = json(await get(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1${key}`, this.hosts, MB2))?.items?.[0];
+      let v = item?.volumeInfo;
       if (!v?.title) return null;
-      const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '';
+      let sale = item.saleInfo;
+      // 1.22.0: the volume itself has bigger pictures and the whole description
+      if (/^[\w-]{6,20}$/.test(item.id || '')) {
+        try { const full = json(await get(`https://www.googleapis.com/books/v1/volumes/${item.id}?${key.slice(1)}`, this.hosts, MB2)); if (full?.volumeInfo?.title) { v = { ...v, ...full.volumeInfo }; sale = full.saleInfo || sale; } } catch { /* the search answer is enough */ }
+      }
+      const il = v.imageLinks || {};
+      const fix = (u) => u.replace(/^http:/, 'https:').replace(/&edge=curl/, '');
+      const price = sale?.listPrice?.currencyCode === 'EUR' ? Math.round(Number(sale.listPrice.amount) * 100) || null : null;
       return {
         title: v.title, subtitle: v.subtitle || '', author: (v.authors || []).join(', '), publisher: v.publisher || '',
-        year: (String(v.publishedDate || '').match(/\d{4}/) || [''])[0], pages: Number(v.pageCount) || null, lang: LANG2[v.language] || '',
-        summary: String(v.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2000),
-        subjects: (v.categories || []).join('; '), cover: img ? img.replace(/^http:/, 'https:').replace(/&edge=curl/, '') : '',
+        year: yearOf(v.publishedDate), pages: Number(v.pageCount || v.printedPageCount) || null, lang: LANG2[v.language] || '',
+        summary: clean(v.description), subjects: (v.categories || []).slice(0, 6).join('; '), priceCents: price,
+        covers: [il.extraLarge, il.large, il.medium, il.thumbnail || il.smallThumbnail].filter(Boolean).map(fix),
       };
     },
   },
 };
 export const SOURCE_KEYS = Object.keys(SOURCES);
+export const DEFAULT_SOURCES = ['openlibrary', 'bnf', 'dnb', 'loc', 'google'];
 export const COVER_HOSTS = ['covers.openlibrary.org', '.archive.org', 'books.google.com', 'books.googleusercontent.com'];
 
 function marcHit(rec) {
@@ -99,24 +127,72 @@ function marcHit(rec) {
   return rest;
 }
 
-const FIELDS = ['title', 'subtitle', 'author', 'illustrator', 'publisher', 'year', 'lang', 'pages', 'summary', 'series', 'subjects', 'shelfmark', 'age', 'level'];
+const FIELDS = ['title', 'subtitle', 'author', 'illustrator', 'publisher', 'year', 'lang', 'pages', 'series', 'subjects', 'shelfmark', 'age', 'level', 'priceCents'];
 
 /**
- * Ask the school's chosen sources at the same time; the first one (in the school's order) that knows the book
- * gives each field, later ones fill what is missing. `get(url, hosts, maxBytes)` → Buffer (app.fetchUrl).
+ * Ask the school's chosen sources at the same time. The first one (in the school's order) that knows the book gives
+ * each field and later ones fill what is missing – except (1.22.0) the description: the longest one in the book's
+ * own language wins, so a full blurb beats a one-line note. `origin` says which source gave each field.
+ * `get(url, hosts, maxBytes)` → Buffer (app.fetchUrl). Covers are ranked afterwards (rankCovers).
  */
-export async function lookupIsbn(isbn, sources, get) {
+export async function lookupIsbn(isbn, sources, get, opts = {}) {
   const keys = sources.filter((k) => SOURCES[k]);
   const answers = await Promise.all(keys.map(async (k) => {
-    try { return SOURCES[k].read(await get(SOURCES[k].url(isbn), SOURCES[k].hosts, 2 * 1024 * 1024), isbn); } catch { return null; }
+    try { return await SOURCES[k].look(isbn, get, opts); } catch { return null; }
   }));
-  const found = {}; const from = []; const covers = [];
+  const found = {}; const from = []; const origin = {}; const covers = [];
   answers.forEach((a, i) => {
     if (!a) return;
     from.push(keys[i]);
-    for (const f of FIELDS) if ((found[f] === undefined || found[f] === '' || found[f] === null) && a[f]) found[f] = a[f];
-    if (a.cover) covers.push(a.cover);
+    for (const f of FIELDS) if ((found[f] === undefined || found[f] === '' || found[f] === null) && a[f]) { found[f] = a[f]; origin[f] = keys[i]; }
+    for (const c of a.covers || (a.cover ? [a.cover] : [])) if (!covers.some((x) => x.url === c)) covers.push({ url: c, from: keys[i] });
   });
   if (!from.length) return null;
-  return { isbn, ...found, covers, from };
+  const summaries = answers.map((a, i) => ({ text: a?.summary || '', lang: a?.lang || '', key: keys[i] })).filter((x) => x.text.length >= 20);
+  const inLang = summaries.filter((x) => !found.lang || !x.lang || x.lang === found.lang);
+  const best = (inLang.length ? inLang : summaries).sort((a, b) => b.text.length - a.text.length)[0];
+  if (best) { found.summary = best.text; origin.summary = best.key; }
+  return { isbn, ...found, covers: covers.map((c) => c.url), coverFrom: covers.map((c) => c.from), from, origin };
+}
+
+/** Width and height of a JPEG, PNG or WebP picture from its first bytes, or null. */
+export function imageSize(buf) {
+  if (!buf || buf.length < 24) return null;
+  if (buf[0] === 0x89 && buf[1] === 0x50) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    const kind = buf.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+    if (kind === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+    if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return { w: 1 + (b & 0x3fff), h: 1 + ((b >> 14) & 0x3fff) }; }
+    return null;
+  }
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const m = buf[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) };
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; }
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+
+/**
+ * 1.22.0: fetch the candidate covers (at most 5) and put the biggest real picture first; placeholders (tiny files,
+ * 1×1 pixels, broken pictures) are dropped. → [{ url, w, h, from }]
+ */
+export async function rankCovers(found, get) {
+  const list = (found?.covers || []).slice(0, 5).map((url, i) => ({ url, from: found.coverFrom?.[i] || '' }));
+  const sized = await Promise.all(list.map(async (c) => {
+    try {
+      const buf = await get(c.url, COVER_HOSTS, 3 * 1024 * 1024);
+      if (!buf || buf.length < 1200) return null; // "no cover" placeholders are tiny
+      const s = imageSize(buf);
+      if (s && (s.w < 60 || s.h < 60)) return null;
+      return { ...c, w: s?.w || 0, h: s?.h || 0 };
+    } catch { return null; }
+  }));
+  return sized.filter(Boolean).sort((a, b) => b.w * b.h - a.w * a.h);
 }

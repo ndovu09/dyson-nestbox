@@ -5,6 +5,7 @@ import { postCard, addWork, nextStepsCard, bookDialog } from './common.js';
 import { parentSpelling } from './spelling.js';
 import { parentTimes } from './times.js';
 import { parentLibrary } from './lending.js';
+import { parentPhonics } from './phonics.js';
 import { notificationsSuggestion } from '../appnotify.js';
 
 export async function feed(main, params = {}) {
@@ -12,7 +13,7 @@ export async function feed(main, params = {}) {
   if (!kids.length) return main.append(h('h1', null, t('Welcome')), h('div', { class: 'empty' }, t('No children are linked to your account yet. Please contact the school.')));
   const childId = params.id || query().child || String(kids[0].id);
   const child = kids.find((k) => String(k.id) === String(childId)) || kids[0];
-  const [{ posts }, { assignments }, spellingCard, timesCard, stepsCard, libraryCard] = await Promise.all([get(`/api/posts?pupilId=${child.id}`), get(`/api/assignments?pupilId=${child.id}`), parentSpelling(child.id), parentTimes(child.id), nextStepsCard(child.id), parentLibrary(child.id, child.firstName)]);
+  const [{ posts }, { assignments }, spellingCard, timesCard, stepsCard, libraryCard, phonicsCard] = await Promise.all([get(`/api/posts?pupilId=${child.id}`), get(`/api/assignments?pupilId=${child.id}`), parentSpelling(child.id), parentTimes(child.id), nextStepsCard(child.id), parentLibrary(child.id, child.firstName), parentPhonics(child.id, child.firstName)]);
   const s = state.me.school;
   const daysLeft = s?.yearEnd ? Math.ceil((Date.parse(s.yearEnd) - Date.now()) / 86400000) : null;
   main.append(
@@ -29,6 +30,7 @@ export async function feed(main, params = {}) {
       h('ul', null, assignments.filter((a) => !a.done).map((a) => h('li', null, a.title, a.dueDate ? h('span', { class: 'small muted' }, ' · ', t('By {date}', { date: fmtDate(a.dueDate) })) : null)))) : null,
     stepsCard,
     libraryCard,
+    phonicsCard,
     spellingCard,
     timesCard,
     posts.length ? h('div', { class: 'stack' }, posts.map((p) => postCard(p, { showPupil: false, parent: true }))) : h('div', { class: 'empty' }, t('No work shared yet. Work appears here after the teacher has looked at it.')));

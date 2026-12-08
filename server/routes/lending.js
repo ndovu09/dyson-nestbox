@@ -17,7 +17,8 @@ import { buildCsv } from '../xlsx.js';
 import { ZipWriter } from '../zip.js';
 import { sniff } from '../files.js';
 import { randomToken } from '../security.js';
-import { normaliseIsbn, lookupIsbn, SOURCE_KEYS, SOURCES, COVER_HOSTS } from '../library/isbn.js';
+import { normaliseIsbn, lookupIsbn, rankCovers, SOURCE_KEYS, SOURCES, COVER_HOSTS } from '../library/isbn.js';
+import { addCharge, chargeOut, centsOf, copyFound, seesCharges } from '../library/charges.js';
 import { titleToRecord, writeIso2709, writeMarcXml } from '../library/marc.js';
 import * as X from '../library/transfer.js';
 import { nextWaiting, openReservation, holdOf, holdCopy, copyFreed, releaseHold, expireHolds, collect, position } from '../library/reserve.js';
@@ -47,7 +48,8 @@ export function libSettings(db, schoolId) {
   let sources; try { sources = JSON.parse(s.sources); } catch { sources = []; }
   return { ...s, sources: (Array.isArray(sources) ? sources : []).filter((k) => SOURCE_KEYS.includes(k)) };
 }
-const settingsOut = (s) => ({ loanDays: s.loan_days, maxLoans: s.max_loans, maxRenewals: s.max_renewals, pupilsRenew: !!s.pupils_renew, maxReservations: s.max_reservations, holdDays: s.hold_days, sources: s.sources, barcodePrefix: s.barcode_prefix, nextBarcode: s.next_barcode });
+const settingsOut = (s) => ({ loanDays: s.loan_days, maxLoans: s.max_loans, maxRenewals: s.max_renewals, pupilsRenew: !!s.pupils_renew, maxReservations: s.max_reservations, holdDays: s.hold_days, sources: s.sources, barcodePrefix: s.barcode_prefix, nextBarcode: s.next_barcode,
+  chargeLost: !!s.charge_lost, lostFee: s.lost_fee_cents, defaultPrice: s.default_price_cents });
 
 function newBarcode(db, schoolId) {
   const s = libSettings(db, schoolId);
@@ -81,7 +83,7 @@ export function titleOut(db, t, { full = false } = {}) {
   const r = db.get("SELECT COUNT(*) AS n, AVG(stars) AS avg FROM lib_reviews WHERE title_id = ? AND status = 'approved'", t.id);
   const out = {
     id: t.id, isbn: t.isbn, title: t.title, subtitle: t.subtitle, author: t.author, illustrator: t.illustrator, publisher: t.publisher, year: t.year,
-    lang: t.lang, age: t.age, level: t.level, shelfmark: t.shelfmark, series: t.series, pages: t.pages, cover: coverOf(t),
+    lang: t.lang, age: t.age, level: t.level, shelfmark: t.shelfmark, series: t.series, pages: t.pages, price: t.price_cents ?? null, cover: coverOf(t),
     copies: c.n || 0, available: c.free || 0, onLoan: c.out || 0, held: c.held || 0, waiting: db.get("SELECT COUNT(*) AS n FROM lib_reservations WHERE title_id = ? AND status = 'waiting'", t.id).n, reviews: r.n || 0, stars: r.avg ? Math.round(r.avg * 10) / 10 : null,
   };
   if (full) Object.assign(out, { summary: t.summary, subjects: t.subjects, source: t.source, extId: t.ext_id, createdAt: t.created_at,
@@ -92,14 +94,14 @@ export function titleOut(db, t, { full = false } = {}) {
 export const loanOut = (db, l, { withBorrower = false } = {}) => {
   const t = l.title_id ? db.get('SELECT * FROM lib_titles WHERE id = ?', l.title_id) : null;
   const c = l.copy_id ? db.get('SELECT barcode FROM lib_copies WHERE id = ?', l.copy_id) : null;
-  const o = { id: l.id, titleId: l.title_id, title: t?.title || '?', author: t?.author || '', cover: t ? coverOf(t) : null, barcode: c?.barcode || '', issuedAt: l.issued_at, due: l.due_date,
+  const o = { id: l.id, titleId: l.title_id, copyId: l.copy_id, title: t?.title || '?', author: t?.author || '', cover: t ? coverOf(t) : null, barcode: c?.barcode || '', issuedAt: l.issued_at, due: l.due_date,
     returnedAt: l.returned_at, renewals: l.renewals, lost: !!l.lost, overdue: !l.returned_at && l.due_date < today(), remindedAt: l.reminded_at };
   if (withBorrower) o.borrower = l.borrower_id ? borrowerOut(db, db.get('SELECT * FROM users WHERE id = ?', l.borrower_id)) : null;
   return o;
 };
 
 /** A pupil's (or member of staff's) books: on loan now, read before, and their reviews. For the pupil, the family, staff and the Hatch pack. */
-export function readerBooks(db, userId) {
+export function readerBooks(db, userId, { charges = false } = {}) {
   const current = db.all('SELECT * FROM lib_loans WHERE borrower_id = ? AND returned_at IS NULL ORDER BY due_date', userId).map((l) => loanOut(db, l));
   const past = db.all(`SELECT title_id, MAX(returned_at) AS last, COUNT(*) AS times FROM lib_loans WHERE borrower_id = ? AND returned_at IS NOT NULL AND title_id IS NOT NULL
     GROUP BY title_id ORDER BY last DESC LIMIT 300`, userId);
@@ -108,7 +110,10 @@ export function readerBooks(db, userId) {
     .map((r) => ({ id: r.id, titleId: r.title_id, title: r.title, stars: r.stars, body: r.body, hideName: !!r.hide_name, status: r.status, note: r.note, updatedAt: r.updated_at }));
   const reservations = db.all("SELECT r.*, t.title, t.author, t.cover_file FROM lib_reservations r JOIN lib_titles t ON t.id = r.title_id WHERE r.user_id = ? AND r.status IN ('waiting','ready') ORDER BY r.created_at", userId)
     .map((r) => ({ id: r.id, titleId: r.title_id, title: r.title, author: r.author, cover: r.cover_file ? `/files/${r.cover_file}` : null, status: r.status, position: r.status === 'waiting' ? position(db, r) : 0, readyAt: r.ready_at, createdAt: r.created_at }));
-  return { current, history, reviews, reservations };
+  const out = { current, history, reviews, reservations };
+  // 1.22.0: what the family is asked to pay (open ones, and those settled in the last year)
+  if (charges) out.charges = db.all("SELECT * FROM lib_charges WHERE pupil_id = ? AND (status = 'open' OR done_at >= ?) ORDER BY created_at DESC LIMIT 50", userId, new Date(Date.now() - 365 * 86400000).toISOString()).map((c) => chargeOut(c));
+  return out;
 }
 
 // ---- Lending and taking back, for the desk and the self-service station (1.21.0) ------------------------------
@@ -206,6 +211,10 @@ export function register(r, app) {
     if (o.isbn !== undefined) o.isbn = normaliseIsbn(o.isbn) || o.isbn.replace(/[^0-9Xx-]/g, '');
     if (o.lang !== undefined && !LANGS.includes(o.lang)) o.lang = langOf(o.lang);
     if (b.pages !== undefined || !partial) { const p = parseInt(b.pages, 10); o.pages = Number.isFinite(p) && p > 0 && p < 10000 ? p : null; }
+    // 1.22.0: the price to replace the book – `price` in euros as typed, or `priceCents` from a catalogue
+    if (b.price !== undefined) o.price_cents = centsOf(typeof b.price === 'number' ? Math.round(b.price * 100) : b.price);
+    else if (b.priceCents !== undefined) o.price_cents = centsOf(Number(b.priceCents));
+    else if (!partial) o.price_cents = null;
     return o;
   }
 
@@ -221,6 +230,10 @@ export function register(r, app) {
     const num = (v, lo, hi, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
     const prefix = b.barcodePrefix === undefined ? s.barcode_prefix : clip(b.barcodePrefix, 6).replace(/[^A-Z0-9-]/gi, '').toUpperCase();
     ctx.db.run('UPDATE lib_settings SET max_reservations = ?, hold_days = ? WHERE school_id = ?', num(b.maxReservations, 0, 20, s.max_reservations), num(b.holdDays, 1, 60, s.hold_days), u.school_id);
+    // 1.22.0: lost books – whether families are asked to pay, the admin fee, and the price for books without one (euros)
+    const eur = (v, d) => (v === undefined ? d : centsOf(v) ?? 0);
+    ctx.db.run('UPDATE lib_settings SET charge_lost = ?, lost_fee_cents = ?, default_price_cents = ? WHERE school_id = ?',
+      b.chargeLost === undefined ? s.charge_lost : (b.chargeLost ? 1 : 0), eur(b.lostFee, s.lost_fee_cents), eur(b.defaultPrice, s.default_price_cents), u.school_id);
     ctx.db.run('UPDATE lib_settings SET loan_days = ?, max_loans = ?, max_renewals = ?, pupils_renew = ?, sources = ?, barcode_prefix = ?, next_barcode = ? WHERE school_id = ?',
       num(b.loanDays, 1, 120, s.loan_days), num(b.maxLoans, 1, 20, s.max_loans), num(b.maxRenewals, 0, 10, s.max_renewals), b.pupilsRenew === undefined ? s.pupils_renew : (b.pupilsRenew ? 1 : 0),
       JSON.stringify(Array.isArray(b.sources) ? b.sources.filter((k) => SOURCE_KEYS.includes(k)) : s.sources), prefix, num(b.nextBarcode, 1, 9999999, s.next_barcode), u.school_id);
@@ -290,8 +303,8 @@ export function register(r, app) {
     const barcodes = (Array.isArray(b.barcodes) ? b.barcodes : []).map((x) => clip(x, 40)).filter(Boolean);
     for (const bc of barcodes) if (ctx.db.get('SELECT 1 AS x FROM lib_copies WHERE school_id = ? AND barcode = ?', u.school_id, bc)) fail(409, 'barcode_used', { barcode: bc });
     const id = ctx.db.tx(() => {
-      const tid = ctx.db.insert(`INSERT INTO lib_titles(school_id, isbn, title, subtitle, author, illustrator, publisher, year, lang, age, level, shelfmark, series, pages, summary, subjects, cover_file, source, created_by)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, u.school_id, f.isbn, f.title, f.subtitle, f.author, f.illustrator, f.publisher, f.year, f.lang, f.age, f.level, f.shelfmark, f.series, f.pages, f.summary, f.subjects,
+      const tid = ctx.db.insert(`INSERT INTO lib_titles(school_id, isbn, title, subtitle, author, illustrator, publisher, year, lang, age, level, shelfmark, series, pages, summary, subjects, price_cents, cover_file, source, created_by)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, u.school_id, f.isbn, f.title, f.subtitle, f.author, f.illustrator, f.publisher, f.year, f.lang, f.age, f.level, f.shelfmark, f.series, f.pages, f.summary, f.subjects, f.price_cents,
       cover || null, b.lookedUp ? 'lookup' : 'manual', u.id);
       const location = clip(b.location, 80);
       for (const bc of barcodes) ctx.db.run('INSERT INTO lib_copies(school_id, title_id, barcode, location) VALUES (?,?,?,?)', u.school_id, tid, bc, location);
@@ -355,6 +368,7 @@ export function register(r, app) {
     }
     if (b.location !== undefined) ctx.db.run('UPDATE lib_copies SET location = ? WHERE id = ?', clip(b.location, 80), c.id);
     if (b.note !== undefined) ctx.db.run('UPDATE lib_copies SET note = ? WHERE id = ?', clip(b.note, 300), c.id);
+    let charged = null;
     if (b.status !== undefined && b.status !== c.status) {
       if (!['available', 'lost', 'damaged', 'withdrawn'].includes(b.status)) fail(400, 'bad_status');
       if (c.status === 'held') { const h = holdOf(ctx.db, c.id); if (h) releaseHold(ctx.db, h, 'waiting'); } // 1.21.0: off the reserved pile
@@ -362,8 +376,19 @@ export function register(r, app) {
       // Lost while on loan: the loan ends (the family sees it as lost); the book is no longer lent to anyone.
       if (l) ctx.db.run('UPDATE lib_loans SET returned_at = ?, returned_by = ?, lost = ? WHERE id = ?', nowIso(), u.id, b.status === 'lost' ? 1 : 0, l.id);
       ctx.db.run('UPDATE lib_copies SET status = ? WHERE id = ?', b.status, c.id);
+      // 1.22.0: lost (or damaged) while a pupil had it – the family can be asked to pay
+      const s = libSettings(ctx.db, u.school_id);
+      const pupil = l?.borrower_id && ctx.db.get("SELECT * FROM users WHERE id = ? AND role = 'pupil'", l.borrower_id);
+      const wanted = b.charge === undefined ? (b.status === 'lost' && !!s.charge_lost) : !!b.charge;
+      if (pupil && wanted && (b.status === 'lost' || b.status === 'damaged')) {
+        const t = ctx.db.get('SELECT * FROM lib_titles WHERE id = ?', c.title_id);
+        const o = typeof b.charge === 'object' && b.charge ? b.charge : {};
+        const price = o.price !== undefined ? centsOf(o.price) ?? 0 : (t?.price_cents ?? s.default_price_cents);
+        const fee = o.fee !== undefined ? centsOf(o.fee) ?? 0 : (b.status === 'lost' ? s.lost_fee_cents : 0);
+        if (price + fee > 0) charged = chargeOut(addCharge(ctx.db, { schoolId: u.school_id, pupil, loanId: l.id, copyId: c.id, title: t?.title || '', barcode: c.barcode, reason: b.status, price, fee, by: u.id, quiet: !!ctx.demo }));
+      }
     }
-    return { copy: ctx.db.get('SELECT id, barcode, location, status, note FROM lib_copies WHERE id = ?', c.id) };
+    return { copy: ctx.db.get('SELECT id, barcode, location, status, note FROM lib_copies WHERE id = ?', c.id), charge: charged };
   });
   r.del('/api/lending/copies/:id', (ctx) => {
     requireLibrarian(ctx);
@@ -401,7 +426,12 @@ export function register(r, app) {
         const count = h === hour ? n + 1 : 1;
         lookupCount.set(u.school_id, [hour, count]);
         if (count > 600) fail(429, 'too_many_lookups');
-        found = await lookupIsbn(isbn, s.sources, sourceGet);
+        found = await lookupIsbn(isbn, s.sources, sourceGet, { googleKey: app.cfg.googleBooksKey });
+        // 1.22.0: the biggest real picture first; placeholders dropped
+        if (found?.covers?.length) {
+          const ranked = await rankCovers(found, sourceGet);
+          found.covers = ranked.map((c) => c.url); found.coverFrom = ranked.map((c) => c.from); found.coverSizes = ranked.map((c) => (c.w ? `${c.w}×${c.h}` : ''));
+        }
         lookups.set(isbn, { at: Date.now(), value: found });
         if (lookups.size > 5000) lookups.delete(lookups.keys().next().value);
       }
@@ -465,7 +495,7 @@ export function register(r, app) {
     const out = borrowerDetail(ctx.db, who);
     if (ctx.query.full === '1') { // 1.21.0: everything this reader has borrowed, reviewed and reserved
       out.history = ctx.db.all('SELECT * FROM lib_loans WHERE borrower_id = ? ORDER BY issued_at DESC', who.id).map((l) => loanOut(ctx.db, l));
-      Object.assign(out, (({ reviews, reservations }) => ({ reviews, reservations }))(readerBooks(ctx.db, who.id)));
+      Object.assign(out, (({ reviews, reservations, charges }) => ({ reviews, reservations, charges }))(readerBooks(ctx.db, who.id, { charges: true })));
     }
     return { borrower: out };
   });
@@ -507,7 +537,13 @@ export function register(r, app) {
     if (!loan || loan.returned_at) {
       const title = copy ? ctx.db.get('SELECT title FROM lib_titles WHERE id = ?', copy.title_id)?.title : '';
       if (copy?.status === 'held') { const h = holdOf(ctx.db, copy.id); const w = h && ctx.db.get('SELECT * FROM users WHERE id = ?', h.user_id); fail(409, 'copy_held', { title, for: w ? fullName(w) : '' }); }
-      if (copy && copy.status !== 'available' && copy.status !== 'withdrawn') { const held = ctx.db.tx(() => copyFreed(ctx.db, copy, { quiet: !!ctx.demo })); if (held) return { found: true, title, reservedFor: fullName(held) }; } // found again
+      if (copy && copy.status !== 'available' && copy.status !== 'withdrawn') { // found again
+        const wasLost = copy.status === 'lost';
+        const { held, ch } = ctx.db.tx(() => ({ ch: wasLost ? copyFound(ctx.db, copy.id, u.id) : null, held: copyFreed(ctx.db, copy, { quiet: !!ctx.demo }) }));
+        // 1.22.0: an open charge for it ends; a paid one is pointed out, so the school can give the money back
+        const paid = (ch?.paid || []).map((c) => ({ ...chargeOut(c), pupil: fullName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', c.pupil_id) || {}) }));
+        if (held || ch?.cancelled || paid.length) return { found: true, title, reservedFor: held ? fullName(held) : null, chargesCancelled: ch?.cancelled || 0, paidCharges: paid };
+      }
       fail(409, 'not_on_loan', { title });
     }
     const { held } = returnLoan(ctx.db, { loan, copy, by: u.id, quiet: !!ctx.demo });
@@ -546,6 +582,7 @@ export function register(r, app) {
       copies: ctx.db.get("SELECT COUNT(*) AS n FROM lib_copies WHERE school_id = ? AND status IN ('available','loaned','held')", u.school_id).n,
       reservations: ctx.db.get("SELECT COUNT(*) AS n FROM lib_reservations WHERE school_id = ? AND status IN ('waiting','ready')", u.school_id).n,
       pendingReviews: ctx.db.get("SELECT COUNT(*) AS n FROM lib_reviews WHERE school_id = ? AND status = 'pending'", u.school_id).n,
+      charges: ctx.db.get("SELECT COUNT(*) AS n FROM lib_charges WHERE school_id = ? AND status = 'open'", u.school_id).n,
     };
     return { loans: rows.map((l) => loanOut(ctx.db, l, { withBorrower: true })), counts, view };
   });
@@ -691,6 +728,44 @@ export function register(r, app) {
     return { ok: true };
   });
 
+  // ---- What families are asked to pay (1.22.0) -------------------------------------------------------------------------
+  const pupilLine = (db, id) => { const p = db.get('SELECT id, first_name, last_name FROM users WHERE id = ?', id); return p ? { id: p.id, name: fullName(p), className: className(db, p.id) } : null; };
+  r.get('/api/lending/charges', (ctx) => {
+    const u = requireLibrarian(ctx);
+    const status = ['open', 'paid', 'waived', 'cancelled', 'all'].includes(ctx.query.status) ? ctx.query.status : 'open';
+    const rows = status === 'all'
+      ? ctx.db.all('SELECT * FROM lib_charges WHERE school_id = ? ORDER BY created_at DESC LIMIT 1000', u.school_id)
+      : ctx.db.all('SELECT * FROM lib_charges WHERE school_id = ? AND status = ? ORDER BY created_at DESC LIMIT 1000', u.school_id, status);
+    const open = ctx.db.get("SELECT COUNT(*) AS n, COALESCE(SUM(price_cents + fee_cents), 0) AS total FROM lib_charges WHERE school_id = ? AND status = 'open'", u.school_id);
+    return { charges: rows.map((c) => chargeOut(c, { withPupil: pupilLine(ctx.db, c.pupil_id) })), open: { count: open.n, total: open.total } };
+  });
+  r.post('/api/lending/charges', async (ctx) => {
+    const u = requireLibrarian(ctx);
+    const b = await readJson(ctx.req);
+    const pupil = ctx.db.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(b.pupilId), u.school_id);
+    if (!pupil) fail(404, 'pupil_not_found');
+    const price = centsOf(b.price) ?? 0, fee = centsOf(b.fee) ?? 0;
+    if (price + fee <= 0) fail(400, 'amount_needed');
+    const c = addCharge(ctx.db, { schoolId: u.school_id, pupil, title: clip(b.title, 300), barcode: clip(b.barcode, 40), reason: ['lost', 'damaged', 'other'].includes(b.reason) ? b.reason : 'other', price, fee, note: clip(b.note, 300), by: u.id, quiet: !!ctx.demo });
+    app.audit(ctx, 'library_charge_added', String(c.id));
+    return { charge: chargeOut(c) };
+  });
+  r.put('/api/lending/charges/:id', async (ctx) => {
+    const u = requireLibrarian(ctx);
+    const c = ctx.db.get('SELECT * FROM lib_charges WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!c) fail(404, 'not_found');
+    const b = await readJson(ctx.req);
+    if (b.price !== undefined) ctx.db.run('UPDATE lib_charges SET price_cents = ? WHERE id = ?', centsOf(b.price) ?? 0, c.id);
+    if (b.fee !== undefined) ctx.db.run('UPDATE lib_charges SET fee_cents = ? WHERE id = ?', centsOf(b.fee) ?? 0, c.id);
+    if (b.note !== undefined) ctx.db.run('UPDATE lib_charges SET note = ? WHERE id = ?', clip(b.note, 300), c.id);
+    if (b.status !== undefined) {
+      if (!['open', 'paid', 'waived', 'cancelled'].includes(b.status)) fail(400, 'bad_status');
+      ctx.db.run('UPDATE lib_charges SET status = ?, done_at = ?, done_by = ? WHERE id = ?', b.status, b.status === 'open' ? null : nowIso(), b.status === 'open' ? null : u.id, c.id);
+      app.audit(ctx, 'library_charge_' + b.status, String(c.id));
+    }
+    return { charge: chargeOut(ctx.db.get('SELECT * FROM lib_charges WHERE id = ?', c.id), { withPupil: pupilLine(ctx.db, c.pupil_id) }) };
+  });
+
   // ---- Pupils and families -----------------------------------------------------------------------------------------
   r.get('/api/lending/mine', (ctx) => {
     const u = requireUser(ctx, [...STAFF, 'pupil']);
@@ -703,7 +778,8 @@ export function register(r, app) {
     const u = requireUser(ctx, [...STAFF, 'parent', 'pupil']);
     const p = canSeePupil(ctx.db, u, ctx.params.id);
     if (!p) fail(404, 'pupil_not_found');
-    return readerBooks(ctx.db, p.id);
+    // 1.22.0: charges are shown to the parents who get the school's bills, and to librarians – not to the child
+    return readerBooks(ctx.db, p.id, { charges: u.role === 'parent' ? seesCharges(ctx.db, u.id, p.id) : isLibrarian(u) });
   });
 
   // ---- Import ---------------------------------------------------------------------------------------------------------
@@ -777,8 +853,8 @@ export function register(r, app) {
           }
         } else {
           if (!f.title) { problems.push({ row: r._row, problem: 'no_title', value: r.barcode || r.isbn || '' }); counts.skipped++; continue; }
-          tid = ctx.db.insert(`INSERT INTO lib_titles(school_id, isbn, title, subtitle, author, illustrator, publisher, year, lang, age, level, shelfmark, series, pages, summary, subjects, source, ext_id, created_by)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'import', ?, ?)`, sid, f.isbn, f.title, f.subtitle, f.author, f.illustrator, f.publisher, f.year, f.lang, f.age, f.level, f.shelfmark, f.series, f.pages, f.summary, f.subjects, clip(r.extId, 60), ctx.user.id);
+          tid = ctx.db.insert(`INSERT INTO lib_titles(school_id, isbn, title, subtitle, author, illustrator, publisher, year, lang, age, level, shelfmark, series, pages, summary, subjects, price_cents, source, ext_id, created_by)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'import', ?, ?)`, sid, f.isbn, f.title, f.subtitle, f.author, f.illustrator, f.publisher, f.year, f.lang, f.age, f.level, f.shelfmark, f.series, f.pages, f.summary, f.subjects, f.price_cents, clip(r.extId, 60), ctx.user.id);
           counts.titles++;
         }
         seen.set(key, tid);
@@ -858,7 +934,8 @@ export function register(r, app) {
 
   // ---- Export ---------------------------------------------------------------------------------------------------------
   const H = {
-    catalogue: ['Barcode', 'ISBN', 'Title', 'Subtitle', 'Author', 'Illustrator', 'Publisher', 'Year', 'Language', 'Interest age', 'Book level', 'Classification', 'Series', 'Pages', 'Subjects', 'Summary', 'Location', 'Status', 'Times lent', 'Record ID'],
+    catalogue: ['Barcode', 'ISBN', 'Title', 'Subtitle', 'Author', 'Illustrator', 'Publisher', 'Year', 'Language', 'Interest age', 'Book level', 'Classification', 'Series', 'Pages', 'Subjects', 'Summary', 'Location', 'Status', 'Times lent', 'Record ID', 'Price (EUR)'],
+    charges: ['Pupil', 'Class', 'Title', 'Barcode', 'Reason', 'Price (EUR)', 'Admin fee (EUR)', 'Total (EUR)', 'Status', 'Note', 'Recorded', 'Settled'],
     loans: ['Barcode', 'ISBN', 'Title', 'Borrower', 'First name', 'Last name', 'Class', 'Card number', 'Issue date', 'Due date', 'Returned', 'Lost'],
     reviews: ['Title', 'ISBN', 'Reviewer', 'Class', 'Stars', 'Review', 'Status', 'Date'],
     cards: ['First name', 'Last name', 'Class', 'Card number'],
@@ -867,12 +944,19 @@ export function register(r, app) {
     const out = [H.catalogue];
     for (const t of db.all('SELECT * FROM lib_titles WHERE school_id = ? ORDER BY lower(title)', sid)) {
       const lent = db.get('SELECT COUNT(*) AS n FROM lib_loans WHERE title_id = ?', t.id).n;
-      const base = (c) => [c?.barcode || '', t.isbn, t.title, t.subtitle, t.author, t.illustrator, t.publisher, t.year, t.lang, t.age, t.level, t.shelfmark, t.series, t.pages ?? '', t.subjects, t.summary, c?.location || '', c?.status || '', lent, t.ext_id || `nestbox-${t.id}`];
+      const base = (c) => [c?.barcode || '', t.isbn, t.title, t.subtitle, t.author, t.illustrator, t.publisher, t.year, t.lang, t.age, t.level, t.shelfmark, t.series, t.pages ?? '', t.subjects, t.summary, c?.location || '', c?.status || '', lent, t.ext_id || `nestbox-${t.id}`, t.price_cents ? (t.price_cents / 100).toFixed(2) : ''];
       const copies = db.all('SELECT * FROM lib_copies WHERE title_id = ? ORDER BY barcode', t.id);
       if (!copies.length) out.push(base(null));
       for (const c of copies) out.push(base(c));
     }
     return out;
+  }
+  function chargeRows(db, sid) {
+    const e = (n) => (n / 100).toFixed(2);
+    return [H.charges, ...db.all('SELECT * FROM lib_charges WHERE school_id = ? ORDER BY created_at', sid).map((c) => {
+      const p = db.get('SELECT first_name, last_name FROM users WHERE id = ?', c.pupil_id);
+      return [p ? fullName(p) : '', className(db, c.pupil_id), c.title, c.barcode, c.reason, e(c.price_cents), e(c.fee_cents), e(c.price_cents + c.fee_cents), c.status, c.note, c.created_at.slice(0, 10), (c.done_at || '').slice(0, 10)];
+    })];
   }
   function loanRows(db, sid, open) {
     const out = [H.loans];
@@ -908,6 +992,7 @@ export function register(r, app) {
     else if (what === 'loans') { buf = buildCsv(loanRows(ctx.db, sid, ctx.query.open === '1')); mime = 'text/csv; charset=utf-8'; name = `library-loans-${stamp}.csv`; }
     else if (what === 'reviews') { buf = buildCsv(reviewRows(ctx.db, sid)); mime = 'text/csv; charset=utf-8'; name = `library-reviews-${stamp}.csv`; }
     else if (what === 'cards') { buf = buildCsv(cardRows(ctx.db, sid)); mime = 'text/csv; charset=utf-8'; name = `library-cards-${stamp}.csv`; }
+    else if (what === 'charges') { buf = buildCsv(chargeRows(ctx.db, sid)); mime = 'text/csv; charset=utf-8'; name = `library-charges-${stamp}.csv`; }
     else if (what === 'all') {
       const tmp = path.join(os.tmpdir(), `nestbox-library-${randomToken(8)}.zip`);
       try {
@@ -919,6 +1004,7 @@ export function register(r, app) {
         z.add('loans-all.csv', buildCsv(loanRows(ctx.db, sid, false)), { compress: true });
         z.add('reviews.csv', buildCsv(reviewRows(ctx.db, sid)), { compress: true });
         z.add('library-cards.csv', buildCsv(cardRows(ctx.db, sid)), { compress: true });
+        z.add('charges.csv', buildCsv(chargeRows(ctx.db, sid)), { compress: true });
         z.add('README.txt', [
           `School library export from Dyson Nestbox, ${stamp}.`, '',
           'catalogue.csv          one row per copy (book barcode, ISBN, title, author …); titles without copies have an empty barcode',
@@ -927,7 +1013,8 @@ export function register(r, app) {
           'loans-on-loan-now.csv  books lent out today, with the borrower',
           'loans-all.csv          every loan this server still keeps',
           'reviews.csv            readers\' reviews and whether they were approved',
-          'library-cards.csv      library card numbers', '',
+          'library-cards.csv      library card numbers',
+          'charges.csv            what families were asked to pay for lost or damaged books, and whether they paid', '',
           'This file contains pupils\' names. Keep it safe and delete it when it is no longer needed.',
         ].join('\r\n'), { compress: true });
         z.close();

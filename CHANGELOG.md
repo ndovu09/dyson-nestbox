@@ -2,6 +2,35 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.23.1] – 2026-12-08
+
+### Added
+- **Please don't share other children's photos.** Under every class story with children in it, families now read: *These photos show other people's children: please don't share them outside Dyson Nestbox.* The parents' letter and the parent guides (six languages) ask the same – not on social media, not in chat groups. Dyson Nestbox cannot stop a screenshot, so families are asked plainly.
+
+## [1.23.0] – 2026-12-07
+
+### Added
+- **🔤 Phonics** – learning to read by sounds, in **English, French, German and Luxembourgish** (feature `phonics`, on by default; guide [phonics](docs/guides/phonics.md)).
+  - **Our own sequence**: sets of a few sounds each (English 7 sets, 67 sounds, 224 words; French 6/53/138; German 6/55/120; Luxembourgish 6/49/74), tricky words for each set, alien (made-up) words in English, syllables in French, German and Luxembourgish. Every word is written sound by sound and shown with **sound buttons** (dots, lines for letters that make one sound, pale silent letters, linked split sounds). A test checks that every word uses only sounds already taught.
+  - **Teachers**: choose the language(s) and set of each class; **🧑‍🏫 On the board** – sound cards, words, tricky and alien words or syllables, with mix, speed round and full screen; **✅ Check a child** sound by sound and word by word (tap once for right, twice for not yet), then the next child; **👥 The class** – each child's set (move one on or back), sounds known, words read, practice this week, groups by set, and **put it in the mark book** as evidence for a curriculum standard; **🎙️ Our voices** – each teacher records the pure sounds and the words, and children hear their own teacher first; **📝 Words** – hide any word, add the school's own (`sh-i-p|🚢`; the set is worked out).
+  - **Children**, in class or at home with their own sign-in: 👂 Find the sound, 📖 Read and find, 🧩 Build the word, ⭐ Tricky words, 🔡 Syllables – ten short rounds, the child's own set more often, no timers or rankings, a wrong answer shows the right one. Their voices are never recorded.
+  - **Results**: a teacher's check counts over practice; otherwise 4 tries with 8 in 10 right is "practised well". In the mark book (🔤 Phonics view), the report notes, and – as a short summary with a tip for practising at home – on the family's page.
+  - Ideas from Read Write Inc. (Ruth Miskin) and Reading Eggs, credited; none of their materials, words or order of sounds.
+- Guides: phonics (new), teacher, admin, parent (six languages) and pupil quick card; teacher and pupil printable guides (four languages); API reference; privacy notices (EN, FR, DE, LB), record of processing (purpose 9), retention schedule, DPIA (risk 26), credits.
+
+## [1.22.0] – 2026-12-07
+
+### Added
+- **Better book look-ups.** The **Library of Congress** is a new catalogue (many American and British children's books there have a short summary; older books are found under the 10-digit ISBN), and schools that kept the standard list ask it automatically. **Open Library** now also gives the book's description. **Google Books** gives its biggest covers, the whole description and – where it has one – the price in euros; an optional `GOOGLE_BOOKS_KEY` raises Google's daily limit and never leaves the server. The **description** is now the longest one in the book's own language (a full blurb beats a one-line note), and the **covers** are fetched and put biggest first, placeholders dropped; the choice shows where each comes from and its size. Prices in euros are read from French and German records (MARC 020 $c, UNIMARC 010 $d).
+- **Lost and damaged library books: what families pay.** Each book has a **price** (typed, imported from a *Price* column or MARC, or looked up). In the library settings the school can **ask families to pay for a book lost while their child had it**, with an optional **admin fee** on top and a price for books without one. **📕 Lost** next to a loan shows the amount, which the librarian can change or leave out; damaged books are charged only when the librarian chooses; **＋ Ask a family to pay** adds an amount by hand. The parents who get the school's bills receive an e-mail in their language (amount written the way their language writes it) and see it on their child's page – **the child never does**. Dyson Nestbox takes no money: the new **💶 Lost books** tab lists what is still to pay, with **Paid**, **Waive**, **Undo** and a CSV export (also in the full library export). A lost book scanned back in cancels an unpaid amount, and the desk points out one that was already paid.
+- **Separated parents.** On the pupil's page each linked parent now has, besides *holds parental responsibility*: **gets the school's bills** (only they are asked to pay; if nobody is ticked, every parent with parental responsibility) and **separated – keep meetings apart** (each parent books their own meeting with a teacher; neither sees, changes or is told about the other's bookings, calendar files or summaries). Both are kept when the links are saved again. New guide [separated parents](docs/admin/separated-parents.md); parent guides (six languages) explain what each parent sees.
+
+### Changed
+- Guides: school library (catalogues, prices, lost books), admin, teacher and parent guides, admin and teacher printable guides (four languages), configuration (`GOOGLE_BOOKS_KEY`), API reference, privacy notices (EN, FR, DE, LB), record of processing, retention schedule, DPIA (risk 16 updated, new risk 25).
+
+### Not done (explained)
+- **British Library:** its open catalogue (BNB linked data) is being moved and did not answer when tested; it can be added once it has a stable service. **Penguin Random House:** its API needs a key that their staff activate by hand, and its documentation does not say how descriptions are fetched – it can be added once a school has a key to test with. **Luxembourg (BnL, a-z.lu):** only Z39.50 and OAI-PMH, not a simple web look-up; to be asked.
+
 ## [1.21.0] – 2026-12-07
 
 ### Added

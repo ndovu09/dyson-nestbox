@@ -51,8 +51,8 @@ function userRow(db, u) {
   };
   if (u.role === 'pupil') {
     base.classIds = db.all('SELECT class_id FROM class_pupils WHERE pupil_id = ?', u.id).map((r) => r.class_id);
-    base.parents = db.all('SELECT u.id, u.first_name, u.last_name, u.email, l.responsible FROM parent_links l JOIN users u ON u.id = l.parent_id WHERE l.pupil_id = ?', u.id)
-      .map((p) => ({ id: p.id, name: fullName(p), email: p.email, responsible: !!p.responsible }));
+    base.parents = db.all('SELECT u.id, u.first_name, u.last_name, u.email, l.responsible, l.bills, l.apart FROM parent_links l JOIN users u ON u.id = l.parent_id WHERE l.pupil_id = ?', u.id)
+      .map((p) => ({ id: p.id, name: fullName(p), email: p.email, responsible: !!p.responsible, bills: !!p.bills, apart: !!p.apart }));
   } else if (u.role === 'parent') {
     base.children = db.all('SELECT u.id, u.first_name, u.last_name FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ?', u.id)
       .map((p) => ({ id: p.id, name: pupilName(p) }));
@@ -180,9 +180,12 @@ export function register(r, app) {
       if (b.classIds) setLinks(ctx.db, 'class_pupils', 'pupil_id', t.id, b.classIds, u.school_id);
       if (b.parentIds) {
         // Keep "holds parental responsibility" for parents who stay linked.
-        const kept = new Map(ctx.db.all('SELECT parent_id, responsible FROM parent_links WHERE pupil_id = ?', t.id).map((l) => [l.parent_id, l.responsible]));
+        const kept = new Map(ctx.db.all('SELECT parent_id, responsible, bills, apart FROM parent_links WHERE pupil_id = ?', t.id).map((l) => [l.parent_id, l]));
         ctx.db.run('DELETE FROM parent_links WHERE pupil_id = ?', t.id);
-        for (const pid of b.parentIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role IN ('parent','admin','teacher','support','specialist')", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible) VALUES (?,?,?)', Number(pid), t.id, kept.get(Number(pid)) ?? 1);
+        for (const pid of b.parentIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role IN ('parent','admin','teacher','support','specialist')", Number(pid), u.school_id)) {
+          const k = kept.get(Number(pid));
+          ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible, bills, apart) VALUES (?,?,?,?,?)', Number(pid), t.id, k ? k.responsible : 1, k ? k.bills : 0, k ? k.apart : 0);
+        }
       }
     }
     if (STAFF.includes(t.role)) {
@@ -194,9 +197,12 @@ export function register(r, app) {
       if (b.classIds) setLinks(ctx.db, 'class_staff', 'user_id', t.id, b.classIds, u.school_id);
     }
     if ((t.role === 'parent' || STAFF.includes(t.role)) && b.childIds) {
-      const kept = new Map(ctx.db.all('SELECT pupil_id, responsible FROM parent_links WHERE parent_id = ?', t.id).map((l) => [l.pupil_id, l.responsible]));
+      const kept = new Map(ctx.db.all('SELECT pupil_id, responsible, bills, apart FROM parent_links WHERE parent_id = ?', t.id).map((l) => [l.pupil_id, l]));
       ctx.db.run('DELETE FROM parent_links WHERE parent_id = ?', t.id);
-      for (const pid of b.childIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible) VALUES (?,?,?)', t.id, Number(pid), kept.get(Number(pid)) ?? 1);
+      for (const pid of b.childIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) {
+        const k = kept.get(Number(pid));
+        ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id, responsible, bills, apart) VALUES (?,?,?,?,?)', t.id, Number(pid), k ? k.responsible : 1, k ? k.bills : 0, k ? k.apart : 0);
+      }
     }
     app.audit(ctx, 'user_updated', t.id);
     return { user: userRow(ctx.db, ctx.db.get('SELECT * FROM users WHERE id = ?', t.id)) };

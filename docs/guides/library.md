@@ -21,10 +21,10 @@ It is separate from **Books** (reading books pupils read on screen) and from the
 
 ## Getting started
 
-1. **Settings** (School library → ⚙️ Settings): how many days a book may stay at home (14), how many books a pupil may have at once (2), how often a loan may be renewed, whether pupils may renew their own books, how many books a pupil may reserve at once (3; 0 switches reservations off), how many days a reserved book waits on the pile (7), where ISBNs are looked up, and how new barcode labels are numbered (B00001, B00002 …).
+1. **Settings** (School library → ⚙️ Settings): how many days a book may stay at home (14), how many books a pupil may have at once (2), how often a loan may be renewed, whether pupils may renew their own books, how many books a pupil may reserve at once (3; 0 switches reservations off), how many days a reserved book waits on the pile (7), whether families are asked to pay for lost books (and an admin fee), where ISBNs are looked up, and how new barcode labels are numbered (B00001, B00002 …).
 2. **Bring in your books**, either:
    - **from your old system** (Reading Cloud or another one): see *Import* below; or
-   - **one by one**: Books → **＋ Add a book**, scan the ISBN on the back of the book (or type it). Dyson Nestbox looks the book up and fills in the title, author, publisher, year, pages and cover. Check them, choose how many copies, and save. A book with no ISBN (or one no catalogue knows) is typed in.
+   - **one by one**: Books → **＋ Add a book**, scan the ISBN on the back of the book (or type it). Dyson Nestbox looks the book up and fills in the title, author, publisher, year, pages, description, price and cover. Check them, choose how many copies, and save. A book with no ISBN (or one no catalogue knows) is typed in. See *Where books are looked up* below.
 3. **Labels**: each copy needs a barcode. If your books already have labels from the old system, scan them in *Or: barcodes already on the books* (or import them). Otherwise Dyson Nestbox numbers the copies and you print **🏷️ Labels** (Code 39, which every USB scanner reads) and stick them inside the cover.
 4. **Class barcode lists or library cards**: 🧒 Readers → choose a class → **🖨️ Print the class barcode list** (one sheet per class, each child's name next to their barcode – keep them at the station), or Books → **🪪 Library cards** for a card per pupil. Both show the same barcodes, so a child can use either. Scanning one at the desk or the station chooses the pupil. Without them, librarians can type the name or pick from the class list at the desk.
 
@@ -74,7 +74,22 @@ A pupil (or a member of staff) opens a book in *Find a book* and presses **Reser
 
 **📅 On loan** lists late books, all books on loan, and books brought back, for the whole school or one class, with **Renew** and **Take back**. **✉️ Remind families** sends the families of pupils with late books a short note in their language with their usual e-mails (at most once a day for each book). **⬇ CSV** downloads the list.
 
-A copy that is lost: open the book, set the copy's status to *Lost* (this also ends the loan; the family sees it as lost). If it turns up, scan it at *Take books back*.
+A copy that is lost: press **📕 Lost** next to the loan (or **📕 Lost or damaged** next to the copy on the book's page). This ends the loan; the family sees it as lost. If it turns up, scan it at *Take books back*: it goes back on the shelf.
+
+## Lost and damaged books: what families pay
+
+*New in 1.22.0.* Each book can have a **price** (what it costs to replace) – typed in, imported (a *Price* column, or the price in a MARC record), or filled in by the look-up when a catalogue gives a price in euros. In **⚙️ Settings → Lost and damaged books**:
+
+- **Ask families to pay for a book lost while their child had it** – off until you turn it on.
+- **Admin fee on top** – the same for every lost book (for example €2.50); 0 for none.
+- **Price for books without one** – used when a book has no price.
+
+When you mark a book lost, the dialog shows the price, the fee and the total; change them or untick *Ask the family to pay* for this one book. For a **damaged** book you choose each time (no fee unless you type one). **💶 Lost books → ＋ Ask a family to pay** adds an amount by hand, for example for a book damaged and brought back.
+
+- The parents who **get the school's bills** (Admin → the pupil → Parents; if nobody is ticked, every parent with parental responsibility) get an e-mail in their language and see it on their child's page, with how the amount is made up. **The child does not see it.**
+- **Dyson Nestbox takes no money.** The school asks for payment its usual way; under **💶 Lost books** you mark each amount **Paid** or **Waive** it (and *Undo* a mistake). **⬇ CSV** lists everything for the school's accounts.
+- **If the book turns up** and is scanned back in, an unpaid amount is cancelled automatically. If it was already paid, the desk says so, so you can give the money back.
+
 
 ## Reviews
 
@@ -103,10 +118,27 @@ Nothing changes until you press Import. A book that is already here (same ISBN, 
 
 **Books and copies (CSV)** (one row per copy, the format most library systems import), **MARC 21** and **MARCXML** (with 852 holdings), **Loans**, **Reviews**, **Library cards**, or **Everything (ZIP)**. Loans, reviews and cards contain pupils' names: keep these files safe and delete them when you no longer need them. Every export is in the activity log.
 
+## Where books are looked up
+
+*1.22.0.* When you scan an ISBN, the school's server asks all the catalogues ticked in the settings at once:
+
+| Catalogue | Good for | Gives |
+|---|---|---|
+| **Open Library** (Internet Archive) | books in any language | details, covers, often a description |
+| **Bibliothèque nationale de France** | French books | accurate details, the language, sometimes a summary and a price in euros |
+| **Deutsche Nationalbibliothek** | German books | accurate details, a price in euros |
+| **Library of Congress** (new) | English books, especially American and many British children's books | accurate details, often a short summary |
+| **Google Books** | everything | descriptions, big covers, sometimes a price |
+
+The first catalogue (in the order above) that knows a field fills it in. **The description** is the longest one in the book's own language, so a full blurb beats a one-line note. **The covers** are fetched and the biggest real picture comes first (placeholders are dropped); the choice shows where each one comes from and its size. You can still take a photo of the cover instead.
+
+National libraries give accurate details but rarely covers or blurbs: those belong to publishers and are sold through trade databases (Nielsen, VLB, Electre). The British Library's open catalogue is being moved and has no stable service at the moment; it can be added when it has one. A **Google Books API key** (free from Google) gives more look-ups a day: the server's admin sets `GOOGLE_BOOKS_KEY` (see configuration); it is never sent to browsers.
+
 ## Privacy
 
-- To look up an ISBN, the school's **server** asks the catalogues chosen in the settings – Open Library, the Bibliothèque nationale de France, the Deutsche Nationalbibliothek and Google Books – sending **only the ISBN**. No name, no pupil, no address of anyone's device is sent. Covers are copied to the school's server, so pupils' devices only load pictures from the school. Untick a catalogue in the settings to stop using it.
+- To look up an ISBN, the school's **server** asks the catalogues chosen in the settings – Open Library, the Bibliothèque nationale de France, the Deutsche Nationalbibliothek, the Library of Congress and Google Books – sending **only the ISBN**. No name, no pupil, no address of anyone's device is sent. Covers are copied to the school's server, so pupils' devices only load pictures from the school. Untick a catalogue in the settings to stop using it.
 - Loans and reviews are kept while the pupil is at the school and go into the end-of-year **Hatch pack**. When a pupil leaves, their reviews and reservations are deleted (a book on the pile for them goes to the next person) and their name is removed from any book not yet brought back, so the librarian can still find the copy.
+- **Amounts to pay** for lost or damaged books (1.22.0) hold the child, the book, the amounts and whether they were paid; they are seen by librarians and the parents who get the school's bills, are in the library export, and are deleted with the child's account – keep the school's own accounts outside Dyson Nestbox.
 - **Reservations** hold the book, the child, and the dates; finished ones are kept like loans, as part of the child's library history.
 - **The self-service station** keeps only a random pass in a cookie on that computer (the server stores a hash of it, the computer's name, who started it and when it was last used). When a child scans their name it shows their first name, their books and due dates – what a librarian at the desk would tell them – and goes back to the start within half a minute. Put the screen where other children in the queue cannot read it over a shoulder. The PIN is stored only as a hash.
 - The record of processing and the privacy notices list the library (see [legal](../legal/README.md)).

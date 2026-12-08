@@ -55,7 +55,9 @@ If your school uses it (**Admin → Features → School yearbook**), families ar
 
 ## The school library (1.20.0)
 
-If your school lends printed books with Dyson Nestbox, **🏫 School library** in the menu lets every member of staff look through the books. Librarians (the admin marks them) also lend and take back books at the desk, add books by scanning the ISBN, print labels, library cards and class barcode lists, approve pupils' reviews, see each child's reading history, and start the **self-service station** where children lend and bring back books themselves (1.21.0). Pupils can reserve books. See the [school library guide](library.md).
+If your school lends printed books with Dyson Nestbox, **🏫 School library** in the menu lets every member of staff look through the books. Librarians (the admin marks them) also lend and take back books at the desk, add books by scanning the ISBN, print labels, library cards and class barcode lists, approve pupils' reviews, see each child's reading history, and start the **self-service station** where children lend and bring back books themselves (1.21.0). Pupils can reserve books. 1.22.0: books have a price, and the families of a child who lost a book can be asked to pay (💶 Lost books). See the [school library guide](library.md).
+
+**🔤 Phonics** (1.23.0): choose the language(s) and set for your class, show sounds and words on the board in your own recorded voice, check each child sound by sound, and see the class by set; children practise with short games in class or at home, and the results go into the mark book. See the [phonics guide](phonics.md).
 
 ## Parents’ choices
 

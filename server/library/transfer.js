@@ -91,6 +91,7 @@ export const FIELD_NAMES = {
   series: ['series', 'series title', 'collection title', 'série', 'serie', 'reihe'],
   pages: ['pages', 'page count', 'no of pages', 'number of pages', 'pagination', 'extent'],
   summary: ['summary', 'description', 'abstract', 'blurb', 'notes', 'note', 'résumé', 'resume', 'zusammenfassung'],
+  price: ['price', 'price eur', 'price (eur)', 'list price', 'replacement cost', 'replacement price', 'cost', 'value', 'prix', 'preis'],
   subjects: ['subject', 'subjects', 'keywords', 'genre', 'genres', 'topic', 'topics', 'category', 'categories'],
   extId: ['control number', 'record id', 'title id', 'resource id', 'bib id', 'biblio id', 'catalogue id', 'catalog id'],
   barcode: ['barcode', 'copy barcode', 'item barcode', 'accession', 'accession number', 'accession no', 'copy number', 'resource barcode', 'copy id', 'item id', 'book barcode'],
@@ -106,7 +107,7 @@ export const FIELD_NAMES = {
   due: ['due date', 'due', 'date due', 'return by', 'return date due'],
 };
 export const KIND_FIELDS = {
-  catalogue: ['isbn', 'title', 'subtitle', 'author', 'illustrator', 'publisher', 'year', 'lang', 'age', 'level', 'shelfmark', 'series', 'pages', 'summary', 'subjects', 'extId', 'barcode', 'location', 'status'],
+  catalogue: ['isbn', 'title', 'subtitle', 'author', 'illustrator', 'publisher', 'year', 'lang', 'age', 'level', 'shelfmark', 'series', 'pages', 'summary', 'subjects', 'price', 'extId', 'barcode', 'location', 'status'],
   loans: ['barcode', 'isbn', 'title', 'borrower', 'firstName', 'lastName', 'card', 'className', 'issued', 'due'],
   cards: ['borrower', 'firstName', 'lastName', 'className', 'card'],
 };

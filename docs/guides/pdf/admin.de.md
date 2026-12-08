@@ -51,5 +51,6 @@
 | Die Festplatte ist fast voll | **Admin → Zustand** zeigt den freien Platz. Bewahren Sie Daten kürzer auf, löschen Sie alte Videos oder geben Sie dem Server eine größere Festplatte. |
 | Der Wiederherstellungstest schlägt fehl | Handeln Sie sofort: Lesen Sie den Grund unter **Admin → Zustand** und prüfen Sie die Sicherungseinstellungen mit dem Serverbetreiber. |
 | Videoanrufe verbinden sich nicht zwischen Netzen | Prüfen Sie die TURN-Einstellungen und öffnen Sie UDP und TCP 3478 sowie UDP 49160–49200 (TCP 5349 für TURN über TLS) in jeder Firewall. |
+| Getrennte Eltern: einer soll die Gespräche des anderen nicht sehen, oder nur einer bezahlt | **Admin → Kinder → das Kind → Eltern**: **getrennt – Gespräche getrennt halten** ankreuzen und wer **die Rechnungen der Schule erhält**. |
 | Eine Funktion fehlt bei allen | **Admin → Funktionen**: Sie ist vielleicht ausgeschaltet. |
 | Die Website öffnet sich nicht | Auf dem Server: `systemctl status nestbox` und `systemctl status caddy`. `journalctl -u nestbox -n 50` zeigt die letzten Fehler. |

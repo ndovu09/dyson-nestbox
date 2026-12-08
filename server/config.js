@@ -132,6 +132,8 @@ export function loadConfig(overrides = {}) {
     starterBooksUrl: httpsOrEmpty(overrides.starterBooksUrl ?? env.STARTER_BOOKS_URL ?? ''),
     // 1.21.0: the SHA-256 the starter-books file must have (unset: the one published in starter-pack.json; empty: none)
     starterBooksSha256: overrides.starterBooksSha256 ?? env.STARTER_BOOKS_SHA256 ?? null,
+    // 1.22.0: an optional Google Books API key – more look-ups a day than without one. Never sent to browsers.
+    googleBooksKey: String(overrides.googleBooksKey ?? env.GOOGLE_BOOKS_KEY ?? '').trim(),
     maxVideoMb: int(env.MAX_VIDEO_MB, 300),
     videoMaxSeconds: int(env.VIDEO_MAX_SECONDS, 120),
     ffmpeg: env.FFMPEG_PATH ?? 'ffmpeg',

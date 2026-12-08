@@ -23,7 +23,7 @@ export const LETTER = {
     whoH: 'Who can see what',
     who: 'Your child’s work is seen by their teachers and by your family.',
     whoApproval: ' Teachers check work before families see it.',
-    whoShare: ' Other families in the class see photos of your child only if every parent with parental responsibility has agreed. Nothing is ever public.',
+    whoShare: ' Other families in the class see photos of your child only if every parent with parental responsibility has agreed. Nothing is ever public. Photos of the class show other people\'s children too: please don\'t share them outside Dyson Nestbox (for example on social media or in chat groups).',
     choicesH: 'Your choices',
     choices: 'When you first sign in, you are asked these questions about your child:',
     q: [
@@ -71,7 +71,7 @@ export const LETTER = {
     whoH: 'Qui voit quoi',
     who: 'Les travaux de votre enfant sont vus par ses enseignants et par votre famille.',
     whoApproval: ' Les enseignants vérifient les travaux avant que les familles les voient.',
-    whoShare: ' Les autres familles de la classe ne voient des photos de votre enfant que si tous les parents qui exercent l’autorité parentale l’ont accepté. Rien n’est jamais public.',
+    whoShare: ' Les autres familles de la classe ne voient des photos de votre enfant que si tous les parents qui exercent l’autorité parentale l’ont accepté. Rien n’est jamais public. Les photos de la classe montrent aussi les enfants d’autres familles : merci de ne pas les partager en dehors de Dyson Nestbox (par exemple sur les réseaux sociaux ou dans des groupes de discussion).',
     choicesH: 'Vos choix',
     choices: 'À votre première connexion, ces questions vous sont posées au sujet de votre enfant :',
     q: [
@@ -119,7 +119,7 @@ export const LETTER = {
     whoH: 'Wer was sieht',
     who: 'Die Arbeiten Ihres Kindes sehen seine Lehrkräfte und Ihre Familie.',
     whoApproval: ' Die Lehrkräfte prüfen die Arbeiten, bevor Familien sie sehen.',
-    whoShare: ' Andere Familien der Klasse sehen Fotos Ihres Kindes nur, wenn alle sorgeberechtigten Eltern zugestimmt haben. Nichts ist je öffentlich.',
+    whoShare: ' Andere Familien der Klasse sehen Fotos Ihres Kindes nur, wenn alle sorgeberechtigten Eltern zugestimmt haben. Nichts ist je öffentlich. Fotos der Klasse zeigen auch die Kinder anderer Familien: Bitte teilen Sie sie nicht außerhalb von Dyson Nestbox (zum Beispiel in sozialen Netzwerken oder Chatgruppen).',
     choicesH: 'Ihre Entscheidungen',
     choices: 'Bei Ihrer ersten Anmeldung werden Ihnen diese Fragen zu Ihrem Kind gestellt:',
     q: [
@@ -167,7 +167,7 @@ export const LETTER = {
     whoH: 'Wien gesäit wat',
     who: 'D’Aarbechte vun Ärem Kand gesinn seng Enseignanten an Är Famill.',
     whoApproval: ' D’Enseignante kontrolléieren d’Aarbechten, ier d’Famillje se gesinn.',
-    whoShare: ' Aner Famillen aus der Klass gesi Fotoe vun Ärem Kand nëmmen, wann all d’Elteren, déi d’elterlech Autoritéit hunn, averstane sinn. Näischt ass jee ëffentlech.',
+    whoShare: ' Aner Famillen aus der Klass gesi Fotoe vun Ärem Kand nëmmen, wann all d’Elteren, déi d’elterlech Autoritéit hunn, averstane sinn. Näischt ass jee ëffentlech. Fotoe vun der Klass weisen och d’Kanner vun anere Famillen: Deelt se w.e.g. net ausserhalb vun Dyson Nestbox (zum Beispill an de soziale Medien oder an Chatgruppen).',
     choicesH: 'Är Entscheedungen',
     choices: 'Wann Dir Iech fir d’éischt umellt, kritt Dir dës Froen iwwer Äert Kand gestallt:',
     q: [
@@ -215,7 +215,7 @@ export const LETTER = {
     whoH: 'Quem pode ver o quê',
     who: 'Os trabalhos do seu filho são vistos pelos professores e pela sua família.',
     whoApproval: ' Os professores verificam os trabalhos antes de as famílias os verem.',
-    whoShare: ' As outras famílias da turma só veem fotografias do seu filho se todos os pais com responsabilidade parental tiverem concordado. Nada é público.',
+    whoShare: ' As outras famílias da turma só veem fotografias do seu filho se todos os pais com responsabilidade parental tiverem concordado. Nada é público. As fotografias da turma mostram também os filhos de outras famílias: por favor, não as partilhe fora do Dyson Nestbox (por exemplo nas redes sociais ou em grupos de conversa).',
     choicesH: 'As suas escolhas',
     choices: 'Quando entrar pela primeira vez, são-lhe feitas estas perguntas sobre o seu filho:',
     q: [
@@ -263,7 +263,7 @@ export const LETTER = {
     whoH: 'Chi può vedere che cosa',
     who: 'I lavori di vostro figlio sono visti dagli insegnanti e dalla vostra famiglia.',
     whoApproval: ' Gli insegnanti controllano i lavori prima che le famiglie li vedano.',
-    whoShare: ' Le altre famiglie della classe vedono foto di vostro figlio solo se tutti i genitori con responsabilità genitoriale sono d’accordo. Niente è pubblico.',
+    whoShare: ' Le altre famiglie della classe vedono foto di vostro figlio solo se tutti i genitori con responsabilità genitoriale sono d’accordo. Niente è pubblico. Le foto della classe mostrano anche i figli di altre famiglie: per favore non condividetele al di fuori di Dyson Nestbox (per esempio sui social o nelle chat di gruppo).',
     choicesH: 'Le vostre scelte',
     choices: 'Al primo accesso vi vengono poste queste domande su vostro figlio:',
     q: [

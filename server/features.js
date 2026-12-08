@@ -23,6 +23,7 @@ export const FEATURES = [
   { key: 'reading', group: 'learning' },
   { key: 'books', group: 'learning' }, // 1.19.0: reading books – the class bookshelf
   { key: 'lending', group: 'learning' }, // 1.20.0: the school library – lending printed books
+  { key: 'phonics', group: 'learning' }, // 1.23.0: phonics – sounds and words, in class and at home
   { key: 'vocab', group: 'learning' },
   { key: 'videos', group: 'learning' },
   { key: 'practice', group: 'learning' },
@@ -58,6 +59,7 @@ const RULES = [
   ['times', '*', /^\/api\/times(\/|$)/],
   ['reading', '*', /^\/api\/reading(\/|$)/],
   ['books', '*', /^\/api\/(books|bookshelf|words)(\/|$)/],
+  ['phonics', '*', /^\/api\/phonics(\/|$)/],
   ['lending', '*', /^\/api\/lending(\/|$)/],
   ['vocab', '*', /^\/api\/vocab(\/|$)/],
   ['videos', '*', /^\/api\/videos(\/|$)/],

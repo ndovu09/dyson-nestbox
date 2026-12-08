@@ -21,6 +21,7 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `DEMO_MAX_SESSIONS` | `200` | Maximum simultaneous demo visitors. |
 | `MAX_UPLOAD_MB` | `50` | Largest photo/audio/document upload. |
 | `STARTER_BOOKS_URL` | the file published on Codeberg (`server/books/starter-pack.json`) | (1.20.0) Where **Books → Starter list → Download the starter books** downloads the starter-books file from. Only `https://` addresses; set it to a copy on your own network if the server cannot reach Codeberg. |
+| `GOOGLE_BOOKS_KEY` | (empty) | (1.22.0) An API key for Google Books (Google Cloud console → Books API). Optional: without it the school library's ISBN look-up still works, with Google's lower daily limit. Only the server uses it; it is never sent to browsers. |
 | `STARTER_BOOKS_SHA256` | the SHA-256 published with the release (`server/books/starter-pack.json`) | (1.21.0) The SHA-256 the starter-books file must have, downloaded or uploaded; any other file is refused. Set it empty (`STARTER_BOOKS_SHA256=`) for a copy of your own that differs. |
 | `MAX_VIDEO_MB` | `300` | Largest video upload. |
 | `VIDEO_MAX_SECONDS` | `120` | Pupil and feedback videos are cut to this length when re-encoded (voice recordings to 5×, teacher library videos to 1 hour). |

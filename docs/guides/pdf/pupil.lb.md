@@ -25,7 +25,7 @@ Wann s du deng Aarbecht zréckkriss, lies oder lauschter de Message, maach d’A
 - **Meng Aufgaben**: Tipp op eng Aufgab. **Liest et mir vir** liest se haart vir. Maach se, gëff se of a so, wéi et gaangen ass: **Jo, ech kann et**, **Bal** oder **Nach net**.
 - **Rechtschreiwung**, **Eemol-Eens** an **Üben**: Spiller fir ze üben. Däin Enseignant gesäit, wéi et der geet.
 - **Meng Bicher**: Lies d’Bicher, déi s du kriss. **A−** an **A+** maachen d’Wierder méi kleng oder méi grouss. Tipp op e Wuert, dat s du net kenns, an dann op **Bei meng Wierder**.
-- **Schoulbibliothéik**: Kuck, wéi eng Bicher vun der Bibliothéik s du doheem hues a wéini s du se zréckbrénge muss. Schreif eng Meenung, fir deenen aneren ze soen, wéi s du d’Buch fonnt hues. **Reservéier** e Buch, dat grad fort ass, a léin der selwer Bicher um Bibliothéiksecran: Scann d’Buch, duerno däin Numm.
+- **Schoulbibliothéik**: Kuck, wéi eng Bicher vun der Bibliothéik s du doheem hues a wéini s du se zréckbrénge muss. Schreif eng Meenung, fir deenen aneren ze soen, wéi s du d’Buch fonnt hues. **Reservéier** e Buch, dat grad fort ass, a léin der selwer Bicher um Bibliothéiksecran: Scann d’Buch, duerno däin Numm. An **Lauter a Buschtawen**: Fann de Laut, lies a fann, bau d’Wuert – so all Laut, dann zéi se zesummen.
 
 ## 4. Wann s du fäerdeg bass
 

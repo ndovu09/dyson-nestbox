@@ -691,10 +691,92 @@ CREATE TABLE IF NOT EXISTS lib_settings (
   max_loans INTEGER NOT NULL DEFAULT 2,
   max_renewals INTEGER NOT NULL DEFAULT 2,
   pupils_renew INTEGER NOT NULL DEFAULT 0,
-  sources TEXT NOT NULL DEFAULT '["openlibrary","bnf","dnb","google"]',
+  sources TEXT NOT NULL DEFAULT '["openlibrary","bnf","dnb","loc","google"]',
   next_barcode INTEGER NOT NULL DEFAULT 1,
   barcode_prefix TEXT NOT NULL DEFAULT 'B'
 );
+-- 1.23.0: phonics. What each class (and, if the teacher moves them on or back, each pupil) is learning in each
+-- language; teachers' own recordings of sounds and words; words a school adds or hides; practice and checks.
+CREATE TABLE IF NOT EXISTS phon_classes (
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  set_index INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (class_id, lang)
+);
+CREATE TABLE IF NOT EXISTS phon_pupils (
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  set_index INTEGER NOT NULL,
+  PRIMARY KEY (pupil_id, lang)
+);
+CREATE TABLE IF NOT EXISTS phon_audio (
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  item TEXT NOT NULL,
+  owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  file_id TEXT NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (school_id, lang, item, owner_id)
+);
+CREATE TABLE IF NOT EXISTS phon_words (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  word TEXT NOT NULL,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS phon_hidden (
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  text TEXT NOT NULL,
+  PRIMARY KEY (school_id, lang, text)
+);
+CREATE TABLE IF NOT EXISTS phon_attempts (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  activity TEXT NOT NULL,
+  item TEXT NOT NULL,
+  ok INTEGER NOT NULL,
+  ms INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS phon_attempts_pupil ON phon_attempts(pupil_id, lang, created_at);
+CREATE TABLE IF NOT EXISTS phon_checks (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  item TEXT NOT NULL,
+  ok INTEGER NOT NULL,
+  checked_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS phon_checks_pupil ON phon_checks(pupil_id, lang, created_at);
+-- 1.22.0: what a family is asked to pay for a lost or damaged library book. The title, barcode and amounts are
+-- copied in, so the record stays right if the book is changed or deleted. Deleted with the pupil.
+CREATE TABLE IF NOT EXISTS lib_charges (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  loan_id INTEGER REFERENCES lib_loans(id) ON DELETE SET NULL,
+  copy_id INTEGER REFERENCES lib_copies(id) ON DELETE SET NULL,
+  title TEXT NOT NULL DEFAULT '',
+  barcode TEXT NOT NULL DEFAULT '',
+  reason TEXT NOT NULL DEFAULT 'lost',
+  price_cents INTEGER NOT NULL DEFAULT 0,
+  fee_cents INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'open',
+  note TEXT NOT NULL DEFAULT '',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  done_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  done_at TEXT
+);
+CREATE INDEX IF NOT EXISTS lib_charges_pupil ON lib_charges(pupil_id, status);
 -- 1.18.1: the admin's selection for the yearbook (kept until the file is deleted)
 CREATE TABLE IF NOT EXISTS yearbook_picks (
   file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
@@ -1067,6 +1149,12 @@ const ADDED_COLUMNS = [
   ['users', 'library_card', "TEXT NOT NULL DEFAULT ''"], // 1.20.0: the number on a pupil's library card (kept from Reading Cloud or made here)
   ['lib_settings', 'max_reservations', 'INTEGER NOT NULL DEFAULT 3'], // 1.21.0: books a pupil may reserve at once
   ['lib_settings', 'hold_days', 'INTEGER NOT NULL DEFAULT 7'], // 1.21.0: days a reserved book waits on the pile
+  ['lib_titles', 'price_cents', 'INTEGER'], // 1.22.0: what the book costs to replace (euro cents)
+  ['lib_settings', 'charge_lost', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: ask families to pay for lost books
+  ['lib_settings', 'lost_fee_cents', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: the school's admin fee on top
+  ['lib_settings', 'default_price_cents', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: used when a book has no price
+  ['parent_links', 'bills', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: this parent gets the school's bills (library)
+  ['parent_links', 'apart', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: separated parents – own meetings, not told of the other's
 ];
 
 function migrate(raw) {
@@ -1081,6 +1169,11 @@ function migrate(raw) {
       SELECT u.school_id, u.id, COALESCE(s.consent_round, 1), 'paper:before 1.2.0', 'before 1.2.0', 1, 'import', '{"photos":1,"share":1}', 'before-1.2.0'
       FROM users u JOIN schools s ON s.id = u.school_id WHERE u.role = 'pupil' AND u.image_consent = 1`);
     raw.exec("INSERT INTO meta(key, value) VALUES ('consent_import_1_2', '1')");
+  }
+  // 1.22.0: schools that kept the standard look-up sources also ask the Library of Congress
+  if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'lib_sources_1_22'").get()) {
+    raw.exec(`UPDATE lib_settings SET sources = '["openlibrary","bnf","dnb","loc","google"]' WHERE sources = '["openlibrary","bnf","dnb","google"]'`);
+    raw.exec("INSERT INTO meta(key, value) VALUES ('lib_sources_1_22', '1')");
   }
 }
 

@@ -19,6 +19,7 @@
 6. The school organises events, parent meetings and parents' evenings (in person or by video call, never recorded), and teachers keep notes of meetings and may send families a summary.
 7. Families and staff are told when there is something new (e-mail, phone or browser notifications without content).
 8. (1.20.0) The school library lends printed books: who has which copy until when, what each pupil has read, reviews pupils write (shown to others only after a librarian approves them), and reminders to families about late books. (1.21.0) Reservations (who waits for which book; the family is told by e-mail when it is ready), and a self-service station: a library computer with a pass that can only lend and take back books, where children choose themselves by scanning their name on a printed class barcode list.
+9. (1.23.0) Phonics: children practise reading by sounds in class and at home; their answers and their teachers' checks show the teacher (and, as a summary, the family) which sounds each child knows. Teachers record the sounds in their own voice; children's voices are not recorded.
 
 ## 2. Legal basis
 
@@ -30,7 +31,8 @@
 | Full-quality photos and videos for the printed school yearbook (1.18.0) | Art. 6(1)(a) consent of every parent with parental responsibility; copies removed within an hour of a withdrawal |
 | Parent meetings, video calls, meeting notes and summaries | Same as purposes 1–4 (the school's task / contract and legitimate interest in working with families) |
 | Notifications on a phone or in a browser | Art. 6(1)(a) – each person turns them on themselves and can turn them off |
-| School library: loans, library card numbers, reviews (1.20.0), reservations and self-service stations (1.21.0) | Same as purposes 1–4; showing a review with the pupil's first name to others only with the parents' agreement to share work (Art. 6(1)(a)), otherwise without the name |
+| School library: loans, library card numbers, reviews (1.20.0), reservations and self-service stations (1.21.0), amounts asked for lost or damaged books (1.22.0) | Same as purposes 1–4; showing a review with the pupil's first name to others only with the parents' agreement to share work (Art. 6(1)(a)), otherwise without the name |
+| Phonics (1.23.0): pupils' practice answers and teachers' checks; teachers' recordings of sounds and words | Same as purposes 1–4 (teaching); teachers' recordings: Art. 6(1)(e), part of their work, each teacher records and deletes their own |
 | Safeguarding concerns | Art. 6(1)(e)/(c) and, where relevant, Art. 9(2)(g) with national child-protection law |
 
 ## 3. Categories of data subjects and data

@@ -90,6 +90,14 @@ const ctrl = (rec, tag) => rec.fields.find((f) => f.tag === tag && 'value' in f)
 const tidy = (s) => String(s || '').replace(/\s+/g, ' ').replace(/[\s/:;,=.]+$/, '').replace(/^\[|\]$/g, '').trim();
 const LANG3 = { eng: 'en', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', ltz: 'lb', por: 'pt', ita: 'it', spa: 'es', dut: 'nl', nld: 'nl' };
 export const LANG_TO3 = { en: 'eng', fr: 'fre', de: 'ger', lb: 'ltz', pt: 'por', it: 'ita', es: 'spa', nl: 'dut' };
+/** 1.22.0: a price in euros in cents (“EUR 12.00 (DE)”, “15,50 €”, “12 EUR”), or null – other currencies are not used. */
+export function eurCents(text) {
+  const m = String(text || '').match(/(?:EUR|€)\s*(\d{1,4}(?:[.,]\d{1,2})?)|(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:EUR|€)/i);
+  if (!m) return null;
+  const n = Math.round(parseFloat((m[1] || m[2]).replace(',', '.')) * 100);
+  return n > 0 && n < 100000 ? n : null;
+}
+const firstPrice = (rec, tag, code) => { for (const v of subs(rec, tag, code)) { const c = eurCents(v); if (c) return c; } return null; };
 const year = (s) => (String(s || '').match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[1] || '';
 const pagesOf = (s) => { const n = parseInt((String(s || '').match(/(\d+)\s*(?:p|S|pages|Seiten)\b/i) || String(s || '').match(/(\d+)/) || [])[1], 10); return Number.isFinite(n) && n > 0 && n < 5000 ? n : null; };
 
@@ -140,7 +148,7 @@ export function recordToTitle(rec, { barcodeField } = {}) {
       publisher: tidy(first(rec, '210', 'c') || first(rec, '214', 'c')), year: year(first(rec, '210', 'd') || first(rec, '214', 'd') || first(rec, '100', 'a').slice(9, 13)),
       lang: LANG3[first(rec, '101', 'a')] || '', pages: pagesOf(first(rec, '215', 'a')), summary: tidy(first(rec, '330', 'a')).slice(0, 2000),
       series: tidy(first(rec, '225', 'a')), shelfmark: tidy(first(rec, '676', 'a')), subjects: subs(rec, '606', 'a').map(tidy).slice(0, 8).join('; '),
-      age: '', level: '', extId: ctrl(rec, '001').trim(), copies: copiesOf(rec, barcodeField),
+      age: '', level: '', priceCents: firstPrice(rec, '010', 'd'), extId: ctrl(rec, '001').trim(), copies: copiesOf(rec, barcodeField),
     };
   }
   const f008 = ctrl(rec, '008');
@@ -154,7 +162,7 @@ export function recordToTitle(rec, { barcodeField } = {}) {
     series: tidy(first(rec, '490', 'a') || first(rec, '830', 'a')), shelfmark: tidy(first(rec, '082', 'a') || first(rec, '092', 'a') || first(rec, '090', 'a')),
     subjects: subs(rec, '650', 'a').map(tidy).slice(0, 8).join('; '),
     age: tidy(first(rec, '521', 'a')).slice(0, 20), level: reading ? tidy(reading.sub.find(([c]) => c === 'c')?.[1] || '') : '',
-    extId: ctrl(rec, '001').trim(), copies: copiesOf(rec, barcodeField),
+    priceCents: firstPrice(rec, '020', 'c'), extId: ctrl(rec, '001').trim(), copies: copiesOf(rec, barcodeField),
   };
 }
 
@@ -168,7 +176,7 @@ export function titleToRecord(t, copies = []) {
   const fields = [
     { tag: '001', value: `nestbox-${t.id}` },
     { tag: '008', value: f008 },
-    t.isbn ? F('020', ' ', ' ', [['a', t.isbn]]) : null,
+    t.isbn || t.price_cents ? F('020', ' ', ' ', [['a', t.isbn], ['c', t.price_cents ? `EUR ${(t.price_cents / 100).toFixed(2)}` : '']]) : null,
     t.lang ? F('041', '0', ' ', [['a', LANG_TO3[t.lang] || t.lang]]) : null,
     dewey ? F('082', '0', '4', [['a', t.shelfmark]]) : null,
     t.author ? F('100', '1', ' ', [['a', sortName(t.author)], ['e', 'author']]) : null,

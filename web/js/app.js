@@ -19,6 +19,7 @@ import { outboxBanner, refreshOutbox, flushOutbox, startOutbox } from './outbox.
 import { applyTheme, isDefault } from './theme.js';
 import * as reading from './views/reading.js';
 import * as books from './views/books.js';
+import * as phonics from './views/phonics.js';
 import * as lending from './views/lending.js';
 import * as kiosk from './views/kiosk.js';
 import * as live from './views/live.js';
@@ -86,6 +87,7 @@ route('/practice/:app', byRole({ pupil: practice.appPage }));
 route('/reading', byRole({ pupil: reading.pupilList }));
 route('/reading/:id', byRole({ pupil: reading.pupilRead }));
 route('/books', byRole({ pupil: books.pupilShelf })); // 1.19.0: reading books
+route('/phonics', byRole({ pupil: phonics.pupilPage, staff: phonics.staffPage })); // 1.23.0
 route('/books/:id', byRole({ pupil: books.pupilReader }));
 route('/words', byRole({ pupil: books.pupilWords })); // 1.19.2: my words
 route('/show', byRole({ pupil: showcase.showcase }));
@@ -166,7 +168,7 @@ function navLinks() {
   // 1.16.2: features switched off by the school's admin are left out
   const cal = featureOn('calendar') || featureOn('meetings');
   if (r === 'parent') return [L('#/', 'home', t('Nest')), featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('messages') ? L('#/messages', 'messages', t('Messages')) : null, L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))].filter(Boolean);
-  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Task library')) : null, featureOn('books') ? L('#/books-library', 'books', t('Books')) : null, featureOn('lending') ? L('#/lending', 'lending', t('School library')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
+  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Task library')) : null, featureOn('books') ? L('#/books-library', 'books', t('Books')) : null, featureOn('phonics') ? L('#/phonics', 'phonics', t('Phonics')) : null, featureOn('lending') ? L('#/lending', 'lending', t('School library')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
   if ((state.me.user.canMessageParents || r === 'admin') && featureOn('messages')) out.push(L('#/messages', 'messages', t('Messages')));
   if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', 'concerns', t('Concerns')));
   if (r === 'admin') out.push(L('#/admin', 'admin', t('Admin')));

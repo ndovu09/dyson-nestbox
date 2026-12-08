@@ -51,5 +51,6 @@
 | D’Disk ass bal voll | **Admin → Zoustand** weist déi fräi Plaz. Behaalt Donnéeë méi kuerz, läscht al Videoen oder gitt dem Server eng méi grouss Disk. |
 | Den Test fir erëm hierzestelle feelt | Handelt direkt: Liest de Grond ënner **Admin → Zoustand** a kontrolléiert d’Astellunge vun de Sécherunge mat deem, deen de Server bedreift. |
 | Videoappeller verbanne sech net tëscht Netzer | Kontrolléiert d’TURN-Astellungen a maacht UDP an TCP 3478 an UDP 49160–49200 (TCP 5349 fir TURN iwwer TLS) an all Firewall op. |
+| Getrennt Elteren: deen een soll d’Gespréicher vum aneren net gesinn, oder just een bezilt | **Admin → Kanner → d’Kand → Elteren**: **getrennt – Gespréicher getrennt halen** ukräizen a wien **d’Rechnunge vun der Schoul kritt**. |
 | Eng Funktioun feelt fir jiddereen | **Admin → Funktiounen**: Si ass vläicht ausgeschalt. |
 | D’Websäit geet net op | Um Server: `systemctl status nestbox` an `systemctl status caddy`. `journalctl -u nestbox -n 50` weist déi lescht Feeler. |

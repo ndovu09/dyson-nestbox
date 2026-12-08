@@ -201,6 +201,7 @@ export function register(r, app) {
         times: timesSummary(ctx.db, p.id), practice: practiceOf(ctx.db, p.id),
         vocab: app.vocabFor ? app.vocabFor(ctx.db, p.id, [c.id]) : null, // 1.11.0
         books: app.booksFor ? app.booksFor(ctx.db, p.id, [c.id]) : null, // 1.19.0: reading books
+        phonics: app.phonicsFor ? app.phonicsFor(ctx.db, p.id) : null, // 1.23.0
       };
     });
     return { class: { id: c.id, name: c.name }, tasks, standards: Object.fromEntries([...keys].map((k) => [k, standardInfo(ctx.db, c.school_id, k)])), pupils, apps: appsOut(), bands: BANDS, strands: STRANDS,
@@ -240,7 +241,7 @@ export function register(r, app) {
       tasks: tasks.map((x) => ({ id: x.id, title: x.title, dueDate: x.due_date, work: x.work })),
       quizzes: quizSummary(ctx.db, p.id, classIds), spelling: spellingSummary(ctx.db, p.id, classIds), times: timesSummary(ctx.db, p.id),
       practice: appsOut().filter((a) => practice[a.id]).map((a) => ({ ...a, ...practice[a.id] })), bands: BANDS, strands: STRANDS,
-      proud, reading: readingSeries(ctx.db, p.id), books: app.booksFor ? app.booksFor(ctx.db, p.id, classIds) : null,
+      proud, reading: readingSeries(ctx.db, p.id), books: app.booksFor ? app.booksFor(ctx.db, p.id, classIds) : null, phonics: app.phonicsFor ? app.phonicsFor(ctx.db, p.id) : null,
       vocab: app.vocabFor ? { ...app.vocabFor(ctx.db, p.id, classIds), standards: classes[0] ? vocabStandardsOf(ctx.db, ctx.db.get('SELECT * FROM classes WHERE id = ?', classes[0].id)) : {} } : null,
     };
   });

@@ -40,7 +40,9 @@
 
 At the **Desk**, scan the pupil’s library card or type the name, then scan each book. **Take books back** needs one scan per book. Add books by scanning the ISBN on the back. Approve pupils’ reviews in **Reviews**. The school library guide has the details.
 
-**Self-service station (1.21.0):** in the morning, sign in on the library computer, open **Self-service**, choose a PIN and start the station. Your sign-in ends and the computer can only lend and take back books. Children scan a book to bring it back; to borrow, they scan the book, then their name on the **class barcode list** (print it from **Readers**). A reserved book is not lent: the screen tells them to put it on the **reserved pile**. Close it in the evening with the PIN. **Reservations** shows the pile; **Readers** shows everything a child has borrowed.
+**Self-service station (1.21.0):** in the morning, sign in on the library computer, open **Self-service**, choose a PIN and start the station. Your sign-in ends and the computer can only lend and take back books. Children scan a book to bring it back; to borrow, they scan the book, then their name on the **class barcode list** (print it from **Readers**). A reserved book is not lent: the screen tells them to put it on the **reserved pile**. Close it in the evening with the PIN. **Reservations** shows the pile; **Readers** shows everything a child has borrowed. A book that is lost: **Lost** next to the loan; if the school uses it, the family is asked to pay (settings: price and admin fee), and **Lost books** shows what is still to pay.
+
+**Phonics (1.23.0):** under **Phonics**, choose the language and set for your class. Show sounds and words on the board in your own voice (record them under **Our voices**: the pure sound, “mmm”, not “muh”). **Check a child** sound by sound: once for right, twice for not yet. Children practise with short games in class or at home; **The class** shows who is on which set and can put the result in the mark book.
 
 ## If something goes wrong
 

@@ -51,5 +51,6 @@
 | The disk is nearly full | **Admin → Health** shows the free space. Keep things for less time, delete old videos, or give the server a bigger disk. |
 | The restore test fails | Act now: read the reason in **Admin → Health** and check the backup settings with the server operator. |
 | Video calls do not connect between networks | Check the TURN settings, and open UDP and TCP 3478 and UDP 49160–49200 (TCP 5349 for TURN over TLS) in every firewall. |
+| Separated parents: one should not see the other’s meetings, or only one pays | **Admin → Pupils → the child → Parents**: tick **separated – keep meetings apart** and who **gets the school’s bills**. |
 | A feature is missing for everyone | **Admin → Features**: it may be switched off. |
 | The website does not open | On the server: `systemctl status nestbox` and `systemctl status caddy`. `journalctl -u nestbox -n 50` shows the latest errors. |

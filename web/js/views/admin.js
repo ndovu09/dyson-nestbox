@@ -186,11 +186,20 @@ function editUser(u, classes, reload) {
   if (u.role === 'pupil') {
     f.append(field(t('Year group'), h('input', { name: 'yearGroup', value: u.yearGroup })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)),
       h('div', { class: 'field' }, h('label', null, t('Parents')), u.parents.length ? u.parents.map((p) => {
-        // Only parents with parental responsibility count for the parents' choices (1.2.0).
-        const box = h('input', { type: 'checkbox', checked: p.responsible });
-        box.addEventListener('change', async () => { await api('PUT', `/api/admin/parent-links/${u.id}/${p.id}`, { responsible: box.checked }); toast(t('Saved.')); });
-        return h('label', { class: 'check' }, box, ' ', p.name, ' – ', t('holds parental responsibility'));
-      }) : h('p', { class: 'small muted' }, '–')),
+        // Only parents with parental responsibility count for the parents' choices (1.2.0). 1.22.0: separated parents –
+        // who gets the school's bills, and whether this parent's meetings are kept apart from the other parent's.
+        const tick = (key, label, hint) => {
+          const box = h('input', { type: 'checkbox', checked: p[key] });
+          box.addEventListener('change', async () => { await api('PUT', `/api/admin/parent-links/${u.id}/${p.id}`, { [key]: box.checked }); toast(t('Saved.')); });
+          return h('label', { class: 'check', title: hint || '' }, box, ' ', label);
+        };
+        return h('div', { class: 'parent-link' }, h('strong', null, p.name), p.email ? h('span', { class: 'small muted' }, ' · ', p.email) : null,
+          h('div', { class: 'row wrap small' },
+            tick('responsible', t('holds parental responsibility')),
+            tick('bills', t('gets the school’s bills'), t('If you tick nobody, every parent with parental responsibility gets them.')),
+            tick('apart', t('separated – keep meetings apart'), t('This parent books their own meetings with teachers. Neither parent sees or is told about the other’s bookings and summaries.'))));
+      }) : h('p', { class: 'small muted' }, '–'),
+        u.parents.length > 1 ? h('p', { class: 'small muted' }, t('Separated parents: each parent has their own account and sees only their own answers and messages. See the guide “Separated parents”.')) : null),
       h('button', { class: 'btn small ghost', type: 'button', onclick: () => pupilConsentModal(u.id) }, '🛡️ ', t('Parents’ choices')));
   }
   if (u.role === 'parent') f.append(h('p', { class: 'small' }, t('Children: {list}', { list: u.children.map((c) => c.name).join(', ') || '–' })));
@@ -693,6 +702,7 @@ const FEATURE_TEXT = () => ({
   spelling: ['🐝 ' + t('Weekly spelling'), ''],
   times: ['✖️ ' + t('Times tables'), ''],
   reading: ['📖 ' + t('Reading aloud'), t('Pupils record themselves reading; teachers listen and mark.')],
+  phonics: ['🔤 ' + t('Phonics'), t('Sounds and words in English, French, German and Luxembourgish: sound cards and a sound check in class, short games at home, results in the mark book.')],
   lending: ['🏫 ' + t('School library'), t('Lend the school’s printed books: a library desk with barcode scanning, reviews the librarian approves, and the books each child has and has read for families.')],
   books: ['📚 ' + t('Reading books'), t('A bookshelf for each class: books from the starter list, the school’s own books, and how far each pupil has read.')],
   vocab: ['🗣️ ' + t('Vocabulary'), ''],
