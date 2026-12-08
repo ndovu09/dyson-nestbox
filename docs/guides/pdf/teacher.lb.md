@@ -44,6 +44,10 @@ Bei der **Ausléin** scannt Dir d’Bibliothéikskaart vum Kand oder tippt den N
 
 **Lauter a Buschtawen (1.23.0):** Wielt ënner **Lauter a Buschtawen** d’Sprooch an d’Stuf vun Ärer Klass. Weist Lauter a Wierder un der Tafel mat Ärer eegener Stëmm (ophuelen ënner **Eis Stëmmen**: de purer Laut, „mmm“, net „mö“). **E Kand kontrolléieren** Laut fir Laut: eemol tippe fir richteg, zweemol fir nach net. D’Kanner üben mat kuerze Spiller an der Klass oder doheem; **D’Klass** weist, wie bei wéi enger Stuf ass, a kann d’Resultat an d’Notebuch iwwerhuelen.
 
+**Lauter a Buschtawen: Geschichten a Fichen zum Drécken (1.24.0):** **Geschichten** huet kuerz Bicher fir all Stuf, fir um Tableau ze liesen (op e Laut tippen, fir en ze héieren) oder op den Tablette vun de Kanner; schreift Är eegen, all Wuert gëtt mat de Lauter vun der Stuf gepréift. **Drécken** gëtt Lauttafelen, Lautkaarten, Wuertkaarten a Léierwuertkaarten.
+
+**Doheem liesen, Formulairen a Vertriedungen (1.24.0):** d’Familljen droen d’Liesen doheem an; den Tab **Doheem liesen** vun der Klass weist all Kand an d’**Liesaktioun** vun der Klass (kee Classement). **Formulairen** freet d’Familljen no engem Ausfluch oder enger Aktivitéit: gesinn, wien geäntwert huet, erënneren, Pabeierziedelen androen, d’Lëscht drécken – an do ni no der Gesondheet froen. Ewech? **Astellunge vun der Klass → Vertriedung ginn** gëtt d’Klass bis zu engem Datum engem Kolleg; et hält vu selwer op.
+
 ## Wann eppes net klappt
 
 | Wann … | Probéiert dat |

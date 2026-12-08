@@ -10,7 +10,7 @@ Switch it on or off under **Admin → Features → Phonics**.
 |---|---|---|---|---|
 | English | 7 | 67 | 224 | tricky words; alien (made-up) words for checking decoding |
 | French | 6 | 53 | 138 | mots-outils; syllables |
-| German | 6 | 55 | 120 | Lernwörter; syllables |
+| German | 6 | 56 | 122 | Lernwörter; syllables |
 | Luxembourgish | 6 | 49 | 74 | tricky words; syllables |
 
 The order is Dyson Nestbox's own: no published scheme is followed or copied. It starts with a few frequent single letters that make many short words, then adds the rest, letters that together make one sound (sh, ou, ei, sch …), and finally other spellings of sounds already known. Words are written sound by sound, so they appear with **sound buttons**: a dot under a letter that is one sound, a line under letters that make one sound together, a pale letter that is silent, and a linked pair for a split sound (cake: a…e).
@@ -26,6 +26,27 @@ The order is Dyson Nestbox's own: no published scheme is followed or copied. It 
 ## 🧑‍🏫 On the board
 
 Choose **Sounds**, **Words**, **Tricky words**, **Alien words** (English) or **Syllables** (French, German, Luxembourgish), and a set – tick *and the sets before* for revision. Tap a sound to hear it in your voice; **🔊 The whole word**; **🖼️ Picture** shows the picture after the children have read the word. **🔀 Mix**, **⏱ Speed round** (a new card every 2.5 seconds) and **⛶ Full screen** for the board. Arrow keys or the space bar move on.
+
+## 📖 Stories (1.24.0)
+
+Short **decodable books** for each set: every word can be read with the sounds of that set and the sets before it, or is a tricky word already taught. There is at least one story per set in each language (written for Dyson Nestbox; please have a teacher of the language read the French and Luxembourgish ones through).
+
+- **Read on the board**: one page at a time, big. Tap a sound to hear it in your voice; tricky words are marked (wavy line) – tap one to hear the whole word. Arrow keys or the space bar turn the page.
+- **Children** find **📖 Stories** on their phonics page: only the stories of their set and the sets before it. A star shows the ones they have read; it counts as practice for the teacher.
+- **Write a story**: choose the set, write one or two short sentences a page and an emoji as the picture. As you type, Dyson Nestbox lists the words that use **sounds not taught yet** (⛔) and words that use taught letters but are not in the word lists (👀 – check that they read as they are written, or add them under *Words*).
+- **Children see it**: untick to hide a story (built-in or your own) from the children.
+- **🖨️** prints a story as a little book, two pages to a sheet.
+
+## 🖨️ Print (1.24.0)
+
+Choose the set and print, from a new tab (A4):
+
+- **Sound mat**: every sound taught up to the set, with its picture and hint word – the newest set has a thicker border.
+- **Sound cards**: one big sound per card, eight to a page, to cut out.
+- **Word cards**: the words of the set with sound buttons and pictures.
+- **Tricky word cards**.
+
+The pictures are emoji, so the sheets print in colour or in black and white. No published scheme's cards or pictures are copied.
 
 ## ✅ Check a child
 

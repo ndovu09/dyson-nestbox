@@ -20,6 +20,10 @@
 7. Families and staff are told when there is something new (e-mail, phone or browser notifications without content).
 8. (1.20.0) The school library lends printed books: who has which copy until when, what each pupil has read, reviews pupils write (shown to others only after a librarian approves them), and reminders to families about late books. (1.21.0) Reservations (who waits for which book; the family is told by e-mail when it is ready), and a self-service station: a library computer with a pass that can only lend and take back books, where children choose themselves by scanning their name on a printed class barcode list.
 9. (1.23.0) Phonics: children practise reading by sounds in class and at home; their answers and their teachers' checks show the teacher (and, as a summary, the family) which sounds each child knows. Teachers record the sounds in their own voice; children's voices are not recorded.
+10. (1.24.0) Home reading: families and children note reading at home; the teacher sees it, answers with a word and sets class reading challenges (books counted for the class together, no ranking). School library books a child might like are suggested from what they borrowed – worked out on the school's own server.
+11. (1.24.0) Trip and activity forms: the school asks families whether their child may take part in a trip, activity or club, and a few practical questions; families answer on their child's page or on paper.
+12. (1.24.0) Cover: a member of staff covers a class for some days; their access starts and ends by itself.
+13. (1.24.0) Translation (optional): a parent or teacher asks for a message, news item or form to be translated by a translation service the school runs itself.
 
 ## 2. Legal basis
 
@@ -33,6 +37,10 @@
 | Notifications on a phone or in a browser | Art. 6(1)(a) – each person turns them on themselves and can turn them off |
 | School library: loans, library card numbers, reviews (1.20.0), reservations and self-service stations (1.21.0), amounts asked for lost or damaged books (1.22.0) | Same as purposes 1–4; showing a review with the pupil's first name to others only with the parents' agreement to share work (Art. 6(1)(a)), otherwise without the name |
 | Phonics (1.23.0): pupils' practice answers and teachers' checks; teachers' recordings of sounds and words | Same as purposes 1–4 (teaching); teachers' recordings: Art. 6(1)(e), part of their work, each teacher records and deletes their own |
+| Home reading and reading challenges (1.24.0) | Same as purposes 1–4 (teaching); what families note is given by them and can be deleted by them |
+| Trip and activity forms (1.24.0) | Same as purposes 1–4 (the school's task / contract); the family's answer is the record that they agreed. Health data must not be asked for here (Art. 9) – schools use their own medical form |
+| Cover teachers (1.24.0) | Art. 6(1)(e)/(b) – organising teaching; staff data as for other staff |
+| Translation (1.24.0) | Art. 6(1)(e)/(f) – communicating with families in a language they read; on request only, by a service the school runs itself (no transfer to a third party) |
 | Safeguarding concerns | Art. 6(1)(e)/(c) and, where relevant, Art. 9(2)(g) with national child-protection law |
 
 ## 3. Categories of data subjects and data

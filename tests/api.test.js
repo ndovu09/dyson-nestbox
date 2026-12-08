@@ -3271,3 +3271,217 @@ test('1.23.1: families are asked not to share photos of other children', async (
   for (const [lang, L] of Object.entries(LETTER)) assert.match(L.whoShare, /Dyson Nestbox \(/, `${lang}: the letter asks families not to share class photos`);
   for (const l of ['fr', 'de', 'lb', 'pt', 'it']) assert.ok(JSON.parse(fs.readFileSync(new URL(`../web/i18n/${l}.json`, import.meta.url)))["These photos show other people's children: please don't share them outside Dyson Nestbox."], l);
 });
+
+test('1.24.0: setup networks, cover teachers, moving classes up, trip forms, home reading, decodable stories, translation', async () => {
+  // ---- The setup wizard asks where class QR codes may be used ----
+  const { cleanNetworks, suggestNetwork } = await import('../server/routes/auth.js');
+  assert.equal(cleanNetworks('192.168.1.0/24 10.0.0.0/8'), '192.168.1.0/24, 10.0.0.0/8');
+  assert.equal(cleanNetworks('192.168.1.0/33'), '');
+  assert.deepEqual(suggestNetwork('::ffff:192.168.4.7'), { ip: '192.168.4.7', range: '192.168.4.0/24', private: true });
+  assert.equal(suggestNetwork('203.0.113.9').range, '203.0.113.9/32');
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nestbox-setup-'));
+    const a2 = createApp(loadConfig({ dataDir: dir, baseUrl: 'http://localhost', jobsEnabled: false, demoEnabled: false }));
+    a2.db.meta('setup_token_hash', sha256('n'));
+    const s2 = http.createServer(a2.handle);
+    await new Promise((r) => s2.listen(0, '127.0.0.1', r));
+    const old = base; base = `http://127.0.0.1:${s2.address().port}`;
+    const c = new Client();
+    assert.equal((await c.get('/api/setup')).data.network, null, '127.0.0.1 is not suggested');
+    const body = { setupToken: 'n', schoolName: 'Net School', firstName: 'Ana', email: 'ana@net.lu', password: 'long enough password', networkChoice: 'school' };
+    assert.equal((await c.post('/api/setup', { ...body, classCodeNetworks: 'not a network' })).data.error, 'bad_networks');
+    assert.equal((await c.post('/api/setup', { ...body, classCodeNetworks: '192.168.10.0/24' })).status, 200);
+    assert.equal(a2.db.get('SELECT class_code_networks AS n FROM schools').n, '192.168.10.0/24');
+    base = old; s2.close(); a2.db.close(); fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // ---- Cover teachers ----
+  const { syncCover, nextName } = await import('../server/routes/cover.js');
+  const { zoneDay } = await import('../server/routes/calendar.js');
+  const { sue, classA, classB } = test;
+  const today = zoneDay(), plus = (n) => zoneDay(n);
+  const sueId = app.db.get("SELECT id FROM users WHERE email = 'sue17@school.lu'").id;
+  assert.equal((await sue.get(`/api/phonics/class/${classA}`)).status, 404, 'Sue does not teach class A');
+  assert.equal((await sue.post('/api/cover', { classIds: [classA], userId: sueId, startsOn: today, endsOn: plus(2) })).status, 404, 'only class A’s own teacher or an admin');
+  const cv = await teacher.post('/api/cover', { classIds: [classA], userId: sueId, startsOn: today, endsOn: plus(2), note: 'Tom on a course', pauseAfter: true });
+  assert.equal(cv.status, 200);
+  assert.equal(app.db.get('SELECT pause_after AS p FROM class_cover WHERE id = ?', cv.data.ids[0]).p, 0, 'only admins pause accounts');
+  assert.equal((await sue.get(`/api/phonics/class/${classA}`)).status, 200, 'Sue has class A today');
+  assert.deepEqual((await sue.get('/api/me')).data.cover.map((x) => [x.id, x.endsOn]), [[classA, plus(2)]]);
+  const list = (await teacher.get('/api/cover')).data;
+  assert.equal(list.covers[0].state, 'active');
+  assert.ok(list.covers[0].canEdit);
+  // Admin edits Sue's classes: the cover place stays; it is not made permanent
+  await admin.patch(`/api/admin/users/${sueId}`, { classIds: [classB] });
+  const sueRow = (await admin.get('/api/admin/users?role=staff')).data.users.find((x) => x.id === sueId);
+  assert.deepEqual([sueRow.classIds, sueRow.coverClassIds], [[classB], [classA]]);
+  assert.equal((await sue.get(`/api/phonics/class/${classA}`)).status, 200);
+  // After the last day the place goes by itself
+  syncCover(app.db, plus(3));
+  assert.equal((await sue.get(`/api/phonics/class/${classA}`)).status, 404, 'cover over');
+  assert.equal((await sue.get(`/api/phonics/class/${classB}`)).status, 200, 'own class kept');
+  // An admin's cover for a supply teacher, with the account paused afterwards
+  await admin.post('/api/admin/users', { role: 'teacher', firstName: 'Cleo', lastName: 'Cover', email: 'cleo24@school.lu' });
+  const cleo = await acceptInvite('cleo24@school.lu', 'supply teacher pw 1');
+  const cleoId = app.db.get("SELECT id FROM users WHERE email = 'cleo24@school.lu'").id;
+  const c2 = await admin.post('/api/cover', { classIds: [classA, classB], userId: cleoId, startsOn: today, endsOn: today, pauseAfter: true });
+  assert.equal(c2.data.ids.length, 2);
+  assert.equal((await cleo.get(`/api/phonics/class/${classB}`)).status, 200);
+  assert.equal((await admin.post('/api/cover', { classIds: [classA], userId: cleoId, startsOn: plus(-5), endsOn: plus(-1) })).data.error, 'in_the_past');
+  assert.equal((await admin.post('/api/cover', { classIds: [classA], userId: cleoId, startsOn: today, endsOn: plus(200) })).data.error, 'cover_too_long');
+  syncCover(app.db, plus(1));
+  assert.equal(app.db.get('SELECT paused FROM users WHERE id = ?', cleoId).paused, 1);
+  assert.equal((await cleo.get('/api/me')).data.user, null, 'signed out');
+  assert.equal((await new Client().post('/api/login', { email: 'cleo24@school.lu', password: 'supply teacher pw 1' })).status, 401, 'paused');
+  // A new cover opens the account again; ending it early takes the class away at once
+  const c3 = await admin.post('/api/cover', { classIds: [classB], userId: cleoId, startsOn: today, endsOn: plus(4) });
+  assert.equal(app.db.get('SELECT paused FROM users WHERE id = ?', cleoId).paused, 0);
+  const cleo2 = new Client();
+  assert.equal((await cleo2.post('/api/login', { email: 'cleo24@school.lu', password: 'supply teacher pw 1' })).status, 200);
+  assert.equal((await cleo2.get(`/api/phonics/class/${classB}`)).status, 200);
+  assert.equal((await admin.post(`/api/cover/${c3.data.ids[0]}/end`)).status, 200);
+  assert.equal((await cleo2.get(`/api/phonics/class/${classB}`)).status, 404);
+
+  // ---- Moving classes up ----
+  assert.equal(nextName('Class 2'), 'Class 3');
+  assert.equal(nextName('P2a'), 'P3a');
+  assert.equal(nextName('Robins'), null);
+  const k1 = (await admin.post('/api/admin/classes', { name: 'Kestrel 1', yearGroup: '1' })).data.id;
+  const k2 = (await admin.post('/api/admin/classes', { name: 'Kestrel 2', yearGroup: '2' })).data.id;
+  await admin.put(`/api/phonics/class/${k1}`, { lang: 'fr', set: 2 });
+  const kid = async (name, cid) => (await admin.post('/api/admin/users', { role: 'pupil', firstName: name, lastName: 'Kes', classIds: [cid] })).data.user.id;
+  const [ka, kb, kc, kd] = [await kid('Ada', k1), await kid('Ben', k1), await kid('Cy', k2), await kid('Di', k2)];
+  const mu = (await admin.get('/api/admin/move-up')).data;
+  const mk1 = mu.classes.find((c) => c.id === k1);
+  assert.deepEqual([mk1.suggestName, mk1.suggestYear, mk1.pupils.length], ['Kestrel 2', '2', 2]);
+  const plan = [
+    { classId: k1, how: 'new', name: 'Kestrel 2', yearGroup: '2', staffIds: [sueId], pupils: { [kb]: 'stay' } },
+    { classId: k2, how: 'leave', pupils: { [kd]: `with:${k1}` } },
+  ];
+  const dry = (await admin.post('/api/admin/move-up', { label: '2025–26', plan, dryRun: true })).data;
+  assert.deepEqual([dry.dryRun, dry.summary.newClasses[0].pupils, dry.summary.leaving, dry.summary.staying], [true, 2, 1, ['Ben K.']]);
+  assert.equal(app.db.get('SELECT archived FROM classes WHERE id = ?', k2).archived, 0, 'a dry run changes nothing');
+  assert.equal((await teacher.post('/api/admin/move-up', { plan })).status, 403);
+  const done = (await admin.post('/api/admin/move-up', { label: '2025–26', plan })).data;
+  assert.ok(done.ok);
+  const nk = app.db.get("SELECT * FROM classes WHERE name = 'Kestrel 2' AND archived = 0");
+  assert.deepEqual(app.db.all('SELECT pupil_id FROM class_pupils WHERE class_id = ? ORDER BY pupil_id', nk.id).map((x) => x.pupil_id), [ka, kd].sort((a, b) => a - b));
+  assert.deepEqual(app.db.all('SELECT user_id FROM class_staff WHERE class_id = ?', nk.id).map((x) => x.user_id), [sueId]);
+  assert.equal(app.db.get('SELECT set_index FROM phon_classes WHERE class_id = ? AND lang = ?', nk.id, 'fr').set_index, 2, 'phonics set carried on');
+  assert.deepEqual({ ...app.db.get('SELECT name, archived FROM classes WHERE id = ?', k1) }, { name: 'Kestrel 1', archived: 0 }, 'Ben stays, so Kestrel 1 stays');
+  assert.deepEqual({ ...app.db.get('SELECT name, archived FROM classes WHERE id = ?', k2) }, { name: 'Kestrel 2 (2025–26)', archived: 1 });
+  assert.equal(app.db.get('SELECT status FROM users WHERE id = ?', kc).status, 'leaving');
+  assert.notEqual(nk.qr_token, app.db.get('SELECT qr_token FROM classes WHERE id = ?', k1).qr_token);
+
+  // ---- Trip and activity forms ----
+  const { pupil, pupilId: nora, parent: pia, ivo } = test.f17;
+  const outbox0 = app.db.get('SELECT COUNT(*) AS n FROM outbox WHERE kind = ?', 'form_new').n;
+  const form = await teacher.post('/api/forms', {
+    kind: 'trip', title: 'Natural History Museum', body: 'We go by bus.', place: 'Luxembourg City', startsAt: `${plus(10)}T09:00`, endsAt: `${plus(10)}T15:00`,
+    deadline: plus(5), costCents: 450, payNote: 'Cash in an envelope', classIds: [classA],
+    questions: [{ type: 'choice', label: 'Packed lunch?', options: ['Own lunch', 'School lunch'], required: true }, { type: 'text', label: 'Phone number on the day' }],
+  });
+  assert.equal(form.status, 200);
+  assert.ok(app.db.get('SELECT COUNT(*) AS n FROM outbox WHERE kind = ?', 'form_new').n > outbox0, 'families get an email');
+  assert.equal((await pupil.get('/api/forms/mine')).status, 403);
+  const mine = (await pia.get('/api/forms/mine')).data;
+  assert.equal(mine.todo, 1);
+  const fq = mine.forms[0];
+  assert.equal(fq.children[0].status, 'waiting');
+  assert.equal((await pia.post(`/api/forms/${fq.id}/answer`, { pupilId: nora, answer: 'yes', answers: {}, signedName: 'Pia Nest' })).data.error, 'answer_needed');
+  assert.equal((await pia.post(`/api/forms/${fq.id}/answer`, { pupilId: nora, answer: 'yes', answers: { [fq.questions[0].id]: 'Own lunch' } })).data.error, 'name_needed');
+  const ans = await pia.post(`/api/forms/${fq.id}/answer`, { pupilId: nora, answer: 'yes', answers: { [fq.questions[0].id]: 'Own lunch', [fq.questions[1].id]: '621 000 000' }, signedName: 'Pia Nest' });
+  assert.equal(ans.data.status, 'yes');
+  assert.equal((await pia.post(`/api/forms/${fq.id}/answer`, { pupilId: ivo, answer: 'yes', signedName: 'Pia' })).status, 404, 'not her child');
+  assert.equal((await teacher.post(`/api/forms/${fq.id}/paper`, { pupilId: ivo, answer: 'no' })).data.status, 'no');
+  const view = (await teacher.get(`/api/forms/${fq.id}`)).data;
+  assert.deepEqual([view.form.counts.yes, view.form.counts.no, view.form.counts.total], [1, 1, view.pupils.length]);
+  assert.equal(view.pupils.find((p) => p.id === nora).answers[0].answers[fq.questions[0].id], 'Own lunch');
+  assert.equal((await sue.get(`/api/forms/${fq.id}`)).status, 404, 'Sue does not teach class A any more');
+  assert.equal((await teacher.put(`/api/forms/${fq.id}`, { questions: [] })).data.error, 'already_answered');
+  const csv = await teacher.get(`/api/forms/${fq.id}/export`);
+  assert.match(csv.data.toString(), /Nora/);
+  assert.match(csv.data.toString(), /621 000 000/);
+  assert.ok((await teacher.post(`/api/forms/${fq.id}/remind`)).data.ok);
+  assert.equal((await teacher.post(`/api/forms/${fq.id}/remind`)).data.error, 'reminded_recently');
+  // Deleted 90 days after the day
+  app.db.run('UPDATE forms SET starts_at = ?, ends_at = NULL WHERE id = ?', new Date(Date.now() - 91 * 86400000).toISOString().slice(0, 16), fq.id);
+  sweep(app);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM form_answers WHERE form_id = ?', fq.id).n, 0);
+
+  // ---- Home reading, a class challenge and books Nora might like ----
+  const e1 = await pia.post('/api/home-reading', { pupilId: nora, title: 'The Hungry Hedgehog', minutes: 15, how: 'together', finished: true, comment: 'She read the last page herself!' });
+  assert.equal(e1.status, 200);
+  assert.equal((await pia.post('/api/home-reading', { pupilId: nora, day: plus(1), title: 'Tomorrow' })).data.error, 'bad_date');
+  assert.equal((await pupil.post('/api/home-reading', { title: 'Comics', minutes: 10, how: 'alone' })).status, 200, 'children can note their own reading');
+  assert.equal((await pia.post('/api/home-reading', { pupilId: ivo, title: 'x' })).status, 404);
+  // A library book brought back counts too
+  const tA = app.db.insert("INSERT INTO lib_titles(school_id, title, author, series, subjects, age) VALUES (1, 'Owl Nights', 'Mo Writer', 'Night Animals', 'owls; night', '6-8')");
+  const tB = app.db.insert("INSERT INTO lib_titles(school_id, title, author, series, subjects, age) VALUES (1, 'Bat Nights', 'Mo Writer', 'Night Animals', 'bats; night', '6-8')");
+  const tC = app.db.insert("INSERT INTO lib_titles(school_id, title, author, subjects, age) VALUES (1, 'Tractors', 'Al Other', 'farms', '9-11')");
+  for (const [t, b] of [[tA, 'K24A'], [tB, 'K24B'], [tC, 'K24C']]) app.db.run("INSERT INTO lib_copies(school_id, title_id, barcode) VALUES (1, ?, ?)", t, b);
+  app.db.run('INSERT INTO lib_loans(school_id, title_id, borrower_id, due_date, returned_at) VALUES (1, ?, ?, ?, ?)', tA, nora, today, new Date().toISOString());
+  const ch = await teacher.post('/api/reading-challenges', { classId: classA, title: 'Winter reading', goalBooks: 20, eachBooks: 2, startsOn: plus(-7), endsOn: plus(30) });
+  assert.equal(ch.status, 200);
+  const hr = (await pia.get(`/api/home-reading/${nora}`)).data;
+  assert.equal(hr.entries.length, 2);
+  const titles = hr.challenges[0].mine.map((x) => x.title);
+  assert.ok(titles.includes('The Hungry Hedgehog') && titles.includes('Owl Nights'), 'the finished book and the library book');
+  assert.ok(!titles.includes('Comics'), 'not finished: not counted');
+  assert.ok(hr.challenges[0].total >= titles.length);
+  assert.ok(hr.challenges[0].reachedEach >= 1);
+  assert.ok(!('perPupil' in hr.challenges[0]), 'families never see classmates one by one');
+  assert.equal(hr.streak, 1);
+  const cl = (await teacher.get(`/api/home-reading/class/${classA}`)).data;
+  const nr = cl.pupils.find((p) => p.id === nora);
+  assert.deepEqual([nr.days, nr.minutes, nr.unseen], [1, 25, 2]);
+  assert.equal(cl.challenges[0].perPupil[nora], titles.length);
+  await teacher.post(`/api/home-reading/entry/${e1.data.entry.id}/note`, { note: 'Brilliant!' });
+  assert.equal((await pia.get(`/api/home-reading/${nora}`)).data.entries.find((x) => x.id === e1.data.entry.id).teacherNote, 'Brilliant!');
+  assert.equal((await pupil.del(`/api/home-reading/entry/${e1.data.entry.id}`)).status, 403, 'only the writer changes an entry');
+  const sug = (await pia.get(`/api/lending/suggest/${nora}`)).data.books;
+  assert.equal(sug[0].id, tB, 'same author and series first');
+  assert.ok(sug[0].why.includes('series'));
+  assert.ok(!sug.some((b) => b.id === tA), 'not a book she read');
+  await admin.put('/api/admin/settings', { featuresOff: ['home_reading'] });
+  assert.equal((await pia.get(`/api/home-reading/${nora}`)).data.error, 'feature_off');
+  await admin.put('/api/admin/settings', { featuresOff: [] });
+
+  // ---- Decodable stories ----
+  const { STORIES, storyProblems } = await import('../server/phonics/stories.js');
+  for (const [lang, list] of Object.entries(STORIES)) for (const st of list) assert.deepEqual(storyProblems(lang, st), [], `${lang} "${st.title}": every word can be read`);
+  for (const lang of ['en', 'fr', 'de', 'lb']) assert.ok(STORIES[lang].length >= 6, `${lang}: a story for each set`);
+  const ps = (await pupil.get('/api/phonics/stories?lang=en')).data.stories;
+  assert.deepEqual(ps.map((x) => x.key), ['b0', 'b1'], 'stories up to the class set (2)');
+  const s0 = (await pupil.get('/api/phonics/stories/b0?lang=en')).data;
+  const pip = s0.pages[0].words.find((w) => w.word === 'Pip');
+  assert.deepEqual(pip.parts.map((p) => p.t), ['P', 'i', 'p']);
+  assert.ok(s0.pages[1].words.find((w) => w.word === 'the').tricky);
+  assert.equal((await pupil.get('/api/phonics/stories/b5?lang=en')).status, 404, 'not yet');
+  const chk = (await teacher.post('/api/phonics/stories/check', { lang: 'en', set: 0, title: 'Sam', pages: [{ text: 'Sam sat on a big mat.' }] })).data;
+  assert.deepEqual([chk.notTaught.sort(), chk.check], [['Sam', 'big', 'mat', 'on'], ['a']], 'm, b and o come later; "a" uses a taught letter – the teacher checks it');
+  const own = await teacher.post('/api/phonics/stories', { lang: 'en', set: 1, title: 'A dog', pages: [{ text: 'A dog sat on a mast.', pic: '🐶' }] });
+  assert.deepEqual([own.data.notTaught, own.data.check.sort()], [[], ['A', 'on']], 'the school’s own word "mast" counts');
+  assert.ok((await pupil.get('/api/phonics/stories?lang=en')).data.stories.some((x) => x.key === own.data.key));
+  await teacher.post('/api/phonics/stories/hide', { lang: 'en', key: 'b0', hidden: true });
+  assert.ok(!(await pupil.get('/api/phonics/stories?lang=en')).data.stories.some((x) => x.key === 'b0'));
+  assert.equal((await pupil.post('/api/phonics/attempts', { lang: 'en', results: [{ activity: 'story', item: 'b1', ok: true, ms: 60000 }] })).data.saved, 1);
+  assert.ok((await pupil.get('/api/phonics/stories?lang=en')).data.stories.find((x) => x.key === 'b1').read);
+
+  // ---- Translation with the school's own engine ----
+  assert.deepEqual((await pia.get('/api/translate/languages')).data, { on: false, langs: [] });
+  assert.equal((await pia.post('/api/translate', { text: 'Hello', to: 'fr' })).data.error, 'translate_off');
+  let calls = 0;
+  app.translateFetch = async (p, body) => {
+    if (p === '/languages') return [{ code: 'en' }, { code: 'fr' }, { code: 'de' }];
+    calls++; return { translatedText: `[${body.target}] ${body.q}`, detectedLanguage: { language: 'en', confidence: 90 } };
+  };
+  assert.deepEqual((await pia.get('/api/translate/languages')).data, { on: true, langs: ['en', 'fr', 'de'] });
+  const tr1 = (await pia.post('/api/translate', { text: 'Bring a coat tomorrow.', to: 'fr' })).data;
+  assert.deepEqual([tr1.text, tr1.from], ['[fr] Bring a coat tomorrow.', 'en']);
+  assert.ok((await pia.post('/api/translate', { text: 'Bring a coat tomorrow.', to: 'fr' })).data.cached);
+  assert.equal(calls, 1, 'the same text is not sent twice');
+  assert.equal((await pia.post('/api/translate', { text: 'x', to: 'lb' })).data.error, 'language_not_available');
+  assert.equal((await new Client().post('/api/translate', { text: 'x', to: 'fr' })).status, 401);
+  delete app.translateFetch;
+});

@@ -11,10 +11,11 @@
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireClass, canSeePupil, isStaff, pupilClassIds, fullName, STAFF } from '../perms.js';
 import { PHONICS, PHONICS_LANGS, parseWord, soundIndex, setOfWord, syllables } from '../phonics/content.js';
+import { STORIES, storyOut, storyCheck } from '../phonics/stories.js';
 
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
 const fileUrl = (id) => (id ? `/files/${id}` : null);
-const ACTIVITIES = ['sound', 'read', 'spell', 'tricky', 'syllable'];
+const ACTIVITIES = ['sound', 'read', 'spell', 'tricky', 'syllable', 'story'];
 const KINDS = ['sound', 'word', 'pseudo', 'tricky'];
 const weekAgo = () => new Date(Date.now() - 7 * 86400000).toISOString();
 
@@ -299,4 +300,83 @@ export function register(r, app) {
     else ctx.db.run('DELETE FROM phon_hidden WHERE school_id = ? AND lang = ? AND text = ?', u.school_id, lang, text);
     return { ok: true };
   });
+
+  // ---- Decodable stories (1.24.0) ------------------------------------------------------------------------------------
+  // Built-in stories are "b<number>", a school's own "s<id>". A child sees the stories of their set and the sets before.
+  const ownWordsOf = (db, schoolId, lang) => db.all('SELECT word FROM phon_words WHERE school_id = ? AND lang = ?', schoolId, lang).map((x) => x.word);
+  const storyList = (db, schoolId, lang) => {
+    const hidden = new Set(db.all('SELECT story FROM phon_story_hidden WHERE school_id = ? AND lang = ?', schoolId, lang).map((x) => x.story));
+    return [
+      ...(STORIES[lang] || []).map((st, i) => ({ key: `b${i}`, own: false, story: st })),
+      ...db.all('SELECT * FROM phon_stories WHERE school_id = ? AND lang = ? ORDER BY set_index, id', schoolId, lang)
+        .map((x) => ({ key: `s${x.id}`, own: true, id: x.id, story: { set: x.set_index, title: x.title, pages: JSON.parse(x.pages || '[]'), extra: [] } })),
+    ].map((x) => ({ ...x, hidden: hidden.has(x.key) }));
+  };
+  r.get('/api/phonics/stories', (ctx) => {
+    const u = requireUser(ctx, [...STAFF, 'pupil']);
+    const lang = checkLang(String(ctx.query.lang || 'en'));
+    const staff = isStaff(u);
+    const upTo = staff ? Infinity : pupilSet(ctx.db, u.id, lang);
+    if (upTo === null) return { stories: [] };
+    const own = ownWordsOf(ctx.db, u.school_id, lang);
+    const read = staff ? new Set() : new Set(ctx.db.all("SELECT DISTINCT item FROM phon_attempts WHERE pupil_id = ? AND lang = ? AND activity = 'story'", u.id, lang).map((x) => x.item));
+    return {
+      stories: storyList(ctx.db, u.school_id, lang).filter((x) => (staff || !x.hidden) && x.story.set <= upTo).map((x) => ({
+        key: x.key, own: x.own, hidden: x.hidden, set: x.story.set, title: x.story.title, pages: x.story.pages.length, pic: x.story.pages[0]?.pic || '📖', read: read.has(x.key),
+        ...(staff && x.own ? { problems: storyCheck(lang, x.story, own).notTaught } : {}),
+      })),
+    };
+  });
+  r.get('/api/phonics/stories/:key', (ctx) => {
+    const u = requireUser(ctx, [...STAFF, 'pupil']);
+    const lang = checkLang(String(ctx.query.lang || 'en'));
+    const x = storyList(ctx.db, u.school_id, lang).find((s) => s.key === ctx.params.key);
+    if (!x || (!isStaff(u) && (x.hidden || x.story.set > (pupilSet(ctx.db, u.id, lang) ?? -1)))) fail(404, 'not_found');
+    const own = ownWordsOf(ctx.db, u.school_id, lang);
+    return { key: x.key, own: x.own, lang, ...storyOut(lang, x.story, own), ...(isStaff(u) && x.own ? { raw: x.story, ...storyCheck(lang, x.story, own) } : {}) };
+  });
+  const readStory = (b) => {
+    const lang = checkLang(String(b.lang || ''));
+    const set = Math.max(0, Math.min(PHONICS[lang].sets.length - 1, parseInt(b.set, 10) || 0));
+    const title = String(b.title || '').trim().slice(0, 120);
+    const pages = (Array.isArray(b.pages) ? b.pages : []).slice(0, 20).map((p) => ({ text: String(p.text || '').trim().slice(0, 400), pic: String(p.pic || '').slice(0, 16) })).filter((p) => p.text);
+    if (!title || !pages.length) fail(400, 'missing_fields');
+    return { lang, set, title, pages };
+  };
+  /** Check a story while it is written: words a child on that set cannot read yet. */
+  r.post('/api/phonics/stories/check', async (ctx) => {
+    const u = requireStaff(ctx);
+    const v = readStory(await readJson(ctx.req));
+    return storyCheck(v.lang, { ...v, extra: [] }, ownWordsOf(ctx.db, u.school_id, v.lang));
+  });
+  r.post('/api/phonics/stories', async (ctx) => {
+    const u = requireStaff(ctx);
+    const v = readStory(await readJson(ctx.req));
+    const id = ctx.db.insert('INSERT INTO phon_stories(school_id, lang, set_index, title, pages, created_by) VALUES (?,?,?,?,?,?)', u.school_id, v.lang, v.set, v.title, JSON.stringify(v.pages), u.id);
+    return { key: `s${id}`, ...storyCheck(v.lang, { ...v, extra: [] }, ownWordsOf(ctx.db, u.school_id, v.lang)) };
+  });
+  r.put('/api/phonics/stories/:id', async (ctx) => {
+    const u = requireStaff(ctx);
+    const old = ctx.db.get('SELECT * FROM phon_stories WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!old) fail(404, 'not_found');
+    const v = readStory({ ...(await readJson(ctx.req)), lang: old.lang });
+    ctx.db.run('UPDATE phon_stories SET set_index = ?, title = ?, pages = ? WHERE id = ?', v.set, v.title, JSON.stringify(v.pages), old.id);
+    return { ok: true, ...storyCheck(v.lang, { ...v, extra: [] }, ownWordsOf(ctx.db, u.school_id, v.lang)) };
+  });
+  r.del('/api/phonics/stories/:id', (ctx) => {
+    const u = requireStaff(ctx);
+    ctx.db.run('DELETE FROM phon_stories WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    return { ok: true };
+  });
+  r.post('/api/phonics/stories/hide', async (ctx) => {
+    const u = requireStaff(ctx);
+    const b = await readJson(ctx.req);
+    const lang = checkLang(String(b.lang || ''));
+    const key = String(b.key || '');
+    if (!/^[bs]\d+$/.test(key)) fail(400, 'bad_story');
+    if (b.hidden) ctx.db.run('INSERT OR IGNORE INTO phon_story_hidden(school_id, lang, story) VALUES (?,?,?)', u.school_id, lang, key);
+    else ctx.db.run('DELETE FROM phon_story_hidden WHERE school_id = ? AND lang = ? AND story = ?', u.school_id, lang, key);
+    return { ok: true };
+  });
+
 }

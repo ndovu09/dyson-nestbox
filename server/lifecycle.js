@@ -1,6 +1,9 @@
 // Data lifecycle: Hatch packs, year end, timed deletion, reminders and backups.
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
+import { sweepForms, KEEP_DAYS } from './routes/forms.js';
+import { sweepHomeReading } from './routes/homereading.js';
+import { sweepTranslations } from './routes/translate.js';
 import path from 'node:path';
 import { backupFiles } from './backup.js';
 import { ZipWriter } from './zip.js';
@@ -359,6 +362,11 @@ export function sweep(app, db = app.db) {
     // 1.9.0: problem reports – 90 days after they are closed, at most one year
     db.run("DELETE FROM problem_reports WHERE school_id = ? AND ((status = 'closed' AND closed_at <= ?) OR created_at <= ?)", s.id, addDays(t, -90), addDays(t, -365));
   }
+  // 1.24.0: trip and activity forms 90 days after the day; home reading entries after a year; translations after 30 days
+  for (const f of db.all('SELECT school_id, COUNT(*) AS n FROM forms WHERE COALESCE(ends_at, starts_at, deadline, created_at) <= ? GROUP BY school_id', addDays(t, -KEEP_DAYS).slice(0, 16))) count(f.school_id, 'trip and activity forms', f.n);
+  sweepForms(db);
+  sweepHomeReading(db);
+  sweepTranslations(db);
   // Calendar links nobody has used for 180 days
   db.run('DELETE FROM calendar_feeds WHERE COALESCE(last_used, created_at) <= ?', addDays(t, -180));
   // Orphaned files (for example a draft upload that was never posted) after 2 days; photos and recordings

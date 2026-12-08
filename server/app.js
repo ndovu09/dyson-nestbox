@@ -40,6 +40,10 @@ import * as booksRoutes from './routes/books.js';
 import * as lendingRoutes from './routes/lending.js';
 import * as kioskRoutes from './routes/kiosk.js';
 import * as phonicsRoutes from './routes/phonics.js';
+import * as coverRoutes from './routes/cover.js';
+import * as formsRoutes from './routes/forms.js';
+import * as homeReadingRoutes from './routes/homereading.js';
+import * as translateRoutes from './routes/translate.js';
 import { consentState } from './consent.js';
 import { accessibleClass } from './perms.js';
 
@@ -108,7 +112,8 @@ export function createApp(cfg, deps = {}) {
       app.db.run('DELETE FROM sessions WHERE id = ?', id);
       return;
     }
-    const user = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving')", s.user_id);
+    if (app.syncCover) app.syncCover(); // 1.24.0: cover teachers in or out of their classes (at most every 30 s)
+    const user = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving') AND paused = 0", s.user_id);
     if (!user || (user.role === 'pupil' && user.status !== 'active')) return;
     if (t - Date.parse(s.last_seen) > 30000) app.db.run('UPDATE sessions SET last_seen = ? WHERE id = ?', now(), id);
     ctx.user = user;
@@ -149,7 +154,7 @@ export function createApp(cfg, deps = {}) {
       "SELECT 1 AS x FROM users u JOIN class_pupils a ON a.pupil_id = u.id JOIN class_pupils b ON b.class_id = a.class_id AND b.pupil_id = ? WHERE u.id = ? AND u.status = 'active' AND u.role = 'pupil'", user.id, id));
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes, booksRoutes, lendingRoutes, kioskRoutes, phonicsRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes, booksRoutes, lendingRoutes, kioskRoutes, phonicsRoutes, coverRoutes, formsRoutes, homeReadingRoutes, translateRoutes]) mod.register(app.router, app);
 
   const PUPIL_ALWAYS = ['/api/logout', '/api/class-code', '/api/home-code', '/api/demo', '/api/me'];
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');

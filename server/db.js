@@ -1044,6 +1044,121 @@ CREATE TABLE IF NOT EXISTS outbox (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   sent_at TEXT
 );
+-- 1.24.0: cover teachers. A member of staff takes a class for some days; on the first day they are added to the
+-- class, after the last day they are taken off again (and, if asked, their account is paused).
+CREATE TABLE IF NOT EXISTS class_cover (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  starts_on TEXT NOT NULL,
+  ends_on TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  pause_after INTEGER NOT NULL DEFAULT 0,
+  granted_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  ended_at TEXT
+);
+CREATE INDEX IF NOT EXISTS class_cover_dates ON class_cover(school_id, ends_on);
+-- 1.24.0: decodable stories a school writes itself, and built-in ones it hides
+CREATE TABLE IF NOT EXISTS phon_stories (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  set_index INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  pages TEXT NOT NULL DEFAULT '[]',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS phon_story_hidden (
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  story TEXT NOT NULL,
+  PRIMARY KEY (school_id, lang, story)
+);
+-- 1.24.0: home reading record. A family (or the child, or a teacher) notes a time they read: which book, how long,
+-- how. Kept for the school year: deleted with the pupil, and one year after it was written.
+CREATE TABLE IF NOT EXISTS home_reading (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  by_user INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  by_role TEXT NOT NULL DEFAULT 'parent',
+  day TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  title_id INTEGER REFERENCES lib_titles(id) ON DELETE SET NULL,
+  minutes INTEGER,
+  how TEXT NOT NULL DEFAULT 'together',
+  finished INTEGER NOT NULL DEFAULT 0,
+  comment TEXT NOT NULL DEFAULT '',
+  teacher_note TEXT NOT NULL DEFAULT '',
+  seen_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS home_reading_pupil ON home_reading(pupil_id, day);
+-- 1.24.0: a class reading challenge – read a number of books between two dates, counted for the class together
+CREATE TABLE IF NOT EXISTS reading_challenges (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  goal_books INTEGER NOT NULL DEFAULT 0,
+  each_books INTEGER NOT NULL DEFAULT 0,
+  starts_on TEXT NOT NULL,
+  ends_on TEXT NOT NULL,
+  counts TEXT NOT NULL DEFAULT 'both',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+-- 1.24.0: trip and activity forms. Staff ask families a question about a trip or activity (may my child go?) with
+-- a few questions of their own; each family answers on the child's page. Deleted 90 days after the day itself.
+CREATE TABLE IF NOT EXISTS forms (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'trip',
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  place TEXT NOT NULL DEFAULT '',
+  starts_at TEXT,
+  ends_at TEXT,
+  cost_cents INTEGER NOT NULL DEFAULT 0,
+  pay_note TEXT NOT NULL DEFAULT '',
+  deadline TEXT,
+  questions TEXT NOT NULL DEFAULT '[]',
+  who TEXT NOT NULL DEFAULT 'one',
+  consent TEXT NOT NULL DEFAULT 'yesno',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  closed_at TEXT,
+  reminded_at TEXT
+);
+CREATE TABLE IF NOT EXISTS form_pupils (
+  form_id INTEGER NOT NULL REFERENCES forms(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  class_id INTEGER REFERENCES classes(id) ON DELETE SET NULL,
+  PRIMARY KEY (form_id, pupil_id)
+);
+CREATE TABLE IF NOT EXISTS form_answers (
+  id INTEGER PRIMARY KEY,
+  form_id INTEGER NOT NULL REFERENCES forms(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  parent_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  answer TEXT NOT NULL,
+  answers TEXT NOT NULL DEFAULT '{}',
+  signed_name TEXT NOT NULL DEFAULT '',
+  on_paper INTEGER NOT NULL DEFAULT 0,
+  recorded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (form_id, pupil_id, parent_id)
+);
+-- 1.24.0: translations from the school's own translation engine, kept 30 days so the same text is not sent twice
+CREATE TABLE IF NOT EXISTS translations (
+  hash TEXT PRIMARY KEY,
+  text TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 `;
 
 // A plain-language description of everything Dyson Nestbox stores, used by the
@@ -1074,6 +1189,10 @@ export const STORES = [
   { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
   { item: 'vocab', fields: ['each answer in the French practice app: word, skill, right or wrong, kind of mistake', 'spoken answers (recordings) until the teacher has listened', 'word lists and recordings made by teachers'], why: 'vocab_why', kept: 'kept_until_pack_expiry' },
   { item: 'library', fields: ['books borrowed from the school library: which book, when lent, due and brought back', 'library card number', 'reviews of books (stars, words, approved or not)', 'which members of staff are librarians'], why: 'library_why', kept: 'library_kept' }, // 1.20.0
+  { item: 'home_reading', fields: ['reading noted at home: day, book, minutes, how, finished or not, a comment', 'the teacher’s word back, and whether it was seen', 'class reading challenges (books counted, no ranking)'], why: 'home_reading_why', kept: 'home_reading_kept' }, // 1.24.0
+  { item: 'forms', fields: ['trip and activity forms: what, when, where, cost', 'each family’s answer (yes / no), their answers to the questions and the name they typed', 'paper answers recorded by staff'], why: 'forms_why', kept: 'forms_kept' }, // 1.24.0
+  { item: 'cover', fields: ['who covers which class, from when to when, who arranged it', 'whether the account is paused afterwards'], why: 'cover_why', kept: 'cover_kept' }, // 1.24.0
+  { item: 'translations', fields: ['texts someone asked to translate and the translation (from the school’s own translation service)'], why: 'translations_why', kept: 'translations_kept' }, // 1.24.0
   { item: 'calendar_feed', fields: ['a random calendar link (stored as a hash)', 'when it was made and last used'], why: 'calendar_feed_why', kept: 'calendar_feed_kept' },
   { item: 'audit', fields: ['user number', 'action', 'time'], why: 'audit_why', kept: 'kept_12_months' },
   { item: 'server_logs', fields: ['shortened IP address', 'time', 'page'], why: 'logs_why', kept: 'kept_14_days' },
@@ -1155,6 +1274,8 @@ const ADDED_COLUMNS = [
   ['lib_settings', 'default_price_cents', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: used when a book has no price
   ['parent_links', 'bills', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: this parent gets the school's bills (library)
   ['parent_links', 'apart', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: separated parents – own meetings, not told of the other's
+  ['class_staff', 'cover_id', 'INTEGER'], // 1.24.0: this place in the class is a cover teacher's, for a while
+  ['users', 'paused', 'INTEGER NOT NULL DEFAULT 0'], // 1.24.0: a cover teacher's account, paused after the cover ended
 ];
 
 function migrate(raw) {

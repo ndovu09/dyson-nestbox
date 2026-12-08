@@ -34,6 +34,8 @@
 - A family asks for their data: open the pupil and choose **Download a copy (access request)**.
 - Reading books: once, go to **Books → Starter list** and choose **Download the starter books**.
 
+**New school year (1.24.0):** **Admin → Classes → Move classes up for the new year** moves every class on in one step, with new teachers; children staying down or leaving can be picked one by one, and a summary comes first. Print the new class QR cards afterwards. **Class cover** gives a class to a cover teacher until a date.
+
 ## 6. End of the year
 
 **Admin → Data and year end**: on the date you set, Hatch packs are made and each family gets a private link by email. When the link expires, the data is deleted. Then set the date for next year and update the classes.

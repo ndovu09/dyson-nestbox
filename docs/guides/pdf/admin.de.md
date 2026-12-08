@@ -34,6 +34,8 @@
 - Eine Familie möchte ihre Daten: Öffnen Sie das Kind und wählen Sie **Eine Kopie herunterladen (Auskunftsersuchen)**.
 - Lesebücher: Einmal unter **Bücher → Startliste** **Startbücher herunterladen** wählen.
 
+**Neues Schuljahr (1.24.0):** **Admin → Klassen → Klassen ins neue Schuljahr versetzen** versetzt alle Klassen in einem Schritt, mit neuen Lehrkräften; Kinder, die wiederholen oder gehen, lassen sich einzeln wählen, und zuerst kommt eine Zusammenfassung. Drucken Sie danach die neuen QR-Karten der Klassen. **Vertretungen** gibt eine Klasse bis zu einem Datum einer Vertretung.
+
 ## 6. Schuljahresende
 
 **Admin → Daten und Schuljahresende**: Am gewählten Datum werden die Hatch-Pakete erstellt, und jede Familie bekommt einen privaten Link per E-Mail. Wenn der Link abläuft, werden die Daten gelöscht. Stellen Sie danach das Datum fürs nächste Jahr ein und passen Sie die Klassen an.

@@ -57,7 +57,9 @@ function userRow(db, u) {
     base.children = db.all('SELECT u.id, u.first_name, u.last_name FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ?', u.id)
       .map((p) => ({ id: p.id, name: pupilName(p) }));
   } else {
-    base.classIds = db.all('SELECT class_id FROM class_staff WHERE user_id = ?', u.id).map((r) => r.class_id);
+    base.classIds = db.all('SELECT class_id FROM class_staff WHERE user_id = ? AND cover_id IS NULL', u.id).map((r) => r.class_id);
+    base.coverClassIds = db.all('SELECT class_id FROM class_staff WHERE user_id = ? AND cover_id IS NOT NULL', u.id).map((r) => r.class_id); // 1.24.0
+    base.paused = !!u.paused;
     // Staff who are also parents at the school (1.7.0)
     base.children = db.all('SELECT u.id, u.first_name, u.last_name FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ?', u.id)
       .map((p) => ({ id: p.id, name: pupilName(p) }));
@@ -66,7 +68,7 @@ function userRow(db, u) {
 }
 
 function setLinks(db, table, col, id, classIds, schoolId) {
-  db.run(`DELETE FROM ${table} WHERE ${col} = ?`, id);
+  db.run(`DELETE FROM ${table} WHERE ${col} = ?${table === 'class_staff' ? ' AND cover_id IS NULL' : ''}`, id); // 1.24.0: cover places stay
   for (const cid of [...new Set((classIds || []).map(Number))]) {
     if (db.get('SELECT 1 AS ok FROM classes WHERE id = ? AND school_id = ?', cid, schoolId)) db.run(`INSERT OR IGNORE INTO ${table}(class_id, ${col}) VALUES (?,?)`, cid, id);
   }
@@ -291,7 +293,7 @@ export function register(r, app) {
       classes: rows.map((c) => ({
         id: c.id, name: c.name, yearGroup: c.year_group, archived: !!c.archived, signInMode: c.sign_in_mode, approvalRequired: !!c.approval_required, fromRoster: !!c.ext_id,
         pupils: ctx.db.get('SELECT COUNT(*) AS n FROM class_pupils cp JOIN users u ON u.id = cp.pupil_id WHERE cp.class_id = ? AND u.is_sample = 0', c.id).n,
-        staff: ctx.db.all('SELECT u.id, u.first_name, u.last_name, u.role FROM class_staff s JOIN users u ON u.id = s.user_id WHERE s.class_id = ?', c.id).map((s) => ({ id: s.id, name: fullName(s), role: s.role })),
+        staff: ctx.db.all('SELECT u.id, u.first_name, u.last_name, u.role, s.cover_id FROM class_staff s JOIN users u ON u.id = s.user_id WHERE s.class_id = ?', c.id).map((s) => ({ id: s.id, name: fullName(s), role: s.role, cover: !!s.cover_id })),
       })),
     };
   });
@@ -315,7 +317,7 @@ export function register(r, app) {
     if (b.yearGroup !== undefined) ctx.db.run('UPDATE classes SET year_group = ? WHERE id = ?', String(b.yearGroup).slice(0, 20), c.id);
     if (b.archived !== undefined) ctx.db.run('UPDATE classes SET archived = ? WHERE id = ?', !!b.archived, c.id);
     if (b.staffIds) {
-      ctx.db.run('DELETE FROM class_staff WHERE class_id = ?', c.id);
+      ctx.db.run('DELETE FROM class_staff WHERE class_id = ? AND cover_id IS NULL', c.id); // 1.24.0: cover places stay until the cover ends
       for (const sid of b.staffIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role IN ('admin','teacher','support','specialist')", Number(sid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO class_staff(class_id, user_id) VALUES (?,?)', c.id, Number(sid));
     }
     if (b.pupilIds) {

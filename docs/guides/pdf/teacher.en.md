@@ -44,6 +44,10 @@ At the **Desk**, scan the pupil’s library card or type the name, then scan eac
 
 **Phonics (1.23.0):** under **Phonics**, choose the language and set for your class. Show sounds and words on the board in your own voice (record them under **Our voices**: the pure sound, “mmm”, not “muh”). **Check a child** sound by sound: once for right, twice for not yet. Children practise with short games in class or at home; **The class** shows who is on which set and can put the result in the mark book.
 
+**Phonics: stories and printables (1.24.0):** **Stories** has short books for each set, to read on the board (tap a sound to hear it) or on the children's tablets; write your own and each word is checked against the sounds of the set. **Print** gives sound mats, sound cards, word cards and tricky word cards.
+
+**Home reading, forms and cover (1.24.0):** families note reading at home; the class's **Home reading** tab shows each child and the class **reading challenge** (no ranking). **Forms** asks families about a trip or activity: see who has answered, send a reminder, record paper slips, print the list – and never ask about health there. Away? **Class settings → Give cover** gives the class to a colleague until a date; it ends by itself.
+
 ## If something goes wrong
 
 | If… | Try this |

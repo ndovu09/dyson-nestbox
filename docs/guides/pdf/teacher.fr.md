@@ -44,6 +44,10 @@ Au **Comptoir**, scannez la carte de bibliothèque de l’élève ou tapez son n
 
 **Sons et lettres (1.23.0) :** sous **Sons et lettres**, choisissez la langue et la série de votre classe. Montrez sons et mots au tableau avec votre propre voix (enregistrez-la sous **Nos voix** : le son pur, « mmm », pas « meu »). **Contrôler un enfant** son par son : une fois pour juste, deux fois pour pas encore. Les enfants s’entraînent avec de petits jeux en classe ou à la maison ; **La classe** montre qui en est à quelle série et peut reporter le résultat dans le carnet de notes.
 
+**Sons et lettres : histoires et fiches (1.24.0) :** **Histoires** propose de petits livres pour chaque série, à lire au tableau (touchez un son pour l’entendre) ou sur les tablettes des enfants ; écrivez les vôtres, chaque mot est vérifié avec les sons de la série. **Imprimer** donne les tapis de sons, cartes de sons, cartes de mots et cartes de mots-outils.
+
+**Lecture à la maison, formulaires et remplacements (1.24.0) :** les familles notent la lecture à la maison ; l’onglet **Lecture à la maison** de la classe montre chaque enfant et le **défi lecture** de la classe (sans classement). **Formulaires** interroge les familles sur une sortie ou une activité : voyez qui a répondu, envoyez un rappel, saisissez les coupons papier, imprimez la liste – et n’y posez jamais de questions de santé. Absent ? **Réglages de la classe → Donner un remplacement** confie la classe à un collègue jusqu’à une date ; cela s’arrête tout seul.
+
 ## Si quelque chose ne marche pas
 
 | Si… | Essayez ceci |

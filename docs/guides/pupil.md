@@ -16,6 +16,8 @@ Four languages on one page. Print in colour, A4 landscape.
 | 🔊 | Read it to me | Lis-le-moi | Lies es mir vor | Liest et mir vir |
 | 📖 | Reading aloud | Lecture à voix haute | Vorlesen | Virliesen |
 | 🔤 | Phonics · Find the sound · Read and find · Build the word | Sons et lettres · Trouve le son · Lis et trouve · Construis le mot | Laute und Buchstaben · Finde den Laut · Lies und finde · Bau das Wort | Lauter a Buschtawen · Fann de Laut · Lies a fann · Bau d’Wuert |
+| 📖 | Phonics → Stories: tap a sound to hear it | Sons et lettres → Histoires : touche un son pour l’entendre | Laute und Buchstaben → Geschichten: tippe auf einen Laut, um ihn zu hören | Lauter a Buschtawen → Geschichten: tipp op e Laut, fir en ze héieren |
+| 🏡 | My reading: what did you read today? | Mes lectures : qu’as-tu lu aujourd’hui ? | Mein Lesen: Was hast du heute gelesen? | Mäi Liesen: wat hues du haut gelies? |
 | 🏫 | School library · Books I have now · Write a review | Bibliothèque de l’école · Les livres que j’ai · Écrire un avis | Schulbibliothek · Bücher, die ich habe · Eine Meinung schreiben | Schoulbibliothéik · Bicher, déi ech hunn · Eng Meenung schreiwen |
 | 📚 | My books · A− A+ to change the size of the words | Mes livres · A− A+ pour changer la taille des mots | Meine Bücher · A− A+ für kleinere oder größere Wörter | Meng Bicher · A− A+ fir d’Wierder méi kleng oder méi grouss |
 | 👆📝 | Tap a word you don’t know · Add to my words | Touche un mot que tu ne connais pas · Ajouter à mes mots | Tippe auf ein Wort, das du nicht kennst · Zu meinen Wörtern | Tipp op e Wuert, dat s du net kenns · Bei meng Wierder |

@@ -16,6 +16,8 @@ export const FEATURES = [
   { key: 'family_comments', group: 'families' },
   { key: 'web_push', group: 'families' },
   { key: 'weekly_summary', group: 'families' },
+  { key: 'forms', group: 'families' }, // 1.24.0: trip and activity forms
+  { key: 'translate', group: 'families' }, // 1.24.0: translating messages with the school's own translation engine
   // Learning
   { key: 'quizzes', group: 'learning' },
   { key: 'spelling', group: 'learning' },
@@ -24,6 +26,7 @@ export const FEATURES = [
   { key: 'books', group: 'learning' }, // 1.19.0: reading books – the class bookshelf
   { key: 'lending', group: 'learning' }, // 1.20.0: the school library – lending printed books
   { key: 'phonics', group: 'learning' }, // 1.23.0: phonics – sounds and words, in class and at home
+  { key: 'home_reading', group: 'learning' }, // 1.24.0: home reading record and reading challenges
   { key: 'vocab', group: 'learning' },
   { key: 'videos', group: 'learning' },
   { key: 'practice', group: 'learning' },
@@ -60,6 +63,9 @@ const RULES = [
   ['reading', '*', /^\/api\/reading(\/|$)/],
   ['books', '*', /^\/api\/(books|bookshelf|words)(\/|$)/],
   ['phonics', '*', /^\/api\/phonics(\/|$)/],
+  ['home_reading', '*', /^\/api\/(home-reading|reading-challenges)(\/|$)/],
+  ['forms', '*', /^\/api\/forms(\/|$)/],
+  ['translate', '*', /^\/api\/translate(\/|$)/],
   ['lending', '*', /^\/api\/lending(\/|$)/],
   ['vocab', '*', /^\/api\/vocab(\/|$)/],
   ['videos', '*', /^\/api\/videos(\/|$)/],

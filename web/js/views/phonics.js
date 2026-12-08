@@ -4,7 +4,7 @@
 // Pupils: short games with only the sounds their class has been taught – in class on a tablet, or at home.
 // Families: a short summary on their child's page.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, go, toast, field, modal, query, state, errorText, featureOn, upload, LANGS } from '../core.js';
+import { h, t, get, post, api, go, toast, field, modal, query, state, errorText, featureOn, upload, LANGS, confirmBox } from '../core.js';
 import { speakNow, voiceFor } from '../speak.js';
 import { standardsPicker } from './markbook.js';
 import { howLink } from './common.js';
@@ -57,7 +57,7 @@ function soundWord(d, w, { big = false, tap = true } = {}) {
 // ======================================================================================================================
 // Teachers
 // ======================================================================================================================
-const TABS = () => [['board', '🧑‍🏫', t('On the board')], ['check', '✅', t('Check a child')], ['class', '👥', t('The class')], ['voices', '🎙️', t('Our voices')], ['words', '📝', t('Words')]];
+const TABS = () => [['board', '🧑‍🏫', t('On the board')], ['stories', '📖', t('Stories')], ['check', '✅', t('Check a child')], ['class', '👥', t('The class')], ['voices', '🎙️', t('Our voices')], ['words', '📝', t('Words')], ['print', '🖨️', t('Print')]];
 
 export async function staffPage(main) {
   const classes = (state.me.classes || []).filter((c) => !c.archived);
@@ -90,7 +90,7 @@ export async function staffPage(main) {
   main.append(body);
   const c = await content(lang, tab === 'voices' || tab === 'words');
   const L = d.langs.find((x) => x.lang === lang);
-  await ({ board, check, classTab, voices, words }[tab === 'class' ? 'classTab' : tab])(body, { c, L, d, classId, lang });
+  await ({ board, check, classTab, voices, words, stories: staffStories, print: printTab }[tab === 'class' ? 'classTab' : tab])(body, { c, L, d, classId, lang });
 }
 
 // ---- On the board ---------------------------------------------------------------------------------------------------
@@ -291,6 +291,8 @@ export async function pupilPage(main) {
   const words = await canHearWords(c);
   const game = query().game;
   if (game) return playGame(main, c, game, s);
+  if (query().story) return readStory(main, c, query().story, { back: `#/phonics?lang=${lang}&stories=1`, pupil: true });
+  if (query().stories) return pupilStories(main, c);
   main.append(h('h1', { class: 'center' }, '🔤 ', t('Phonics')),
     me.langs.length > 1 ? h('nav', { class: 'tabs center' }, me.langs.map((L) => h('a', { class: 'tab' + (L.lang === lang ? ' on' : ''), href: `#/phonics?lang=${L.lang}` }, langName(L.lang)))) : null,
     h('p', { class: 'center big-text' }, t('Set {n}', { n: (s.set ?? 0) + 1 }), ' · ', t('{n} sounds I know', { n: s.secure + s.practised })),
@@ -299,7 +301,8 @@ export async function pupilPage(main) {
       gameTile(lang, 'read', '📖', t('Read and find')),
       gameTile(lang, 'spell', '🧩', t('Build the word')),
       words && c.sets.slice(0, (s.set ?? 0) + 1).some((x) => x.tricky.length) ? gameTile(lang, 'tricky', '⭐', t('Tricky words')) : null,
-      lang !== 'en' && (await voiceFor(lang)) ? gameTile(lang, 'syllable', '🔡', t('Syllables')) : null),
+      lang !== 'en' && (await voiceFor(lang)) ? gameTile(lang, 'syllable', '🔡', t('Syllables')) : null,
+      h('a', { class: 'tile', href: `#/phonics?lang=${lang}&stories=1` }, h('span', { class: 'tile-icon' }, '📖'), h('span', { class: 'tile-label' }, t('Stories')))),
     h('div', { class: 'ph-known center', lang }, (s.known || []).map((x) => h('span', { class: 'ph-chip' }, x))));
 }
 const gameTile = (lang, g, icon, label) => h('a', { class: 'tile', href: `#/phonics?lang=${lang}&game=${g}` }, h('span', { class: 'tile-icon' }, icon), h('span', { class: 'tile-label' }, label));
@@ -440,4 +443,173 @@ export function phonicsTable(d) {
       const x = (p.phonics || []).find((y) => y.lang === l);
       return h('td', null, x ? [t('Set {n}', { n: (x.set ?? 0) + 1 }), ' · ', `${x.secure + x.practised}/${x.taught}`, x.reading !== null ? ` · ${x.reading} %` : ''] : '–');
     }))))));
+}
+
+// ======================================================================================================================
+// Decodable stories (1.24.0)
+// ======================================================================================================================
+/** A word of a story: its sounds can be tapped (dots and lines under them); tricky words are marked. */
+function storyWord(c, w, { onTap } = {}) {
+  if (w.gap !== undefined) return document.createTextNode(w.gap);
+  if (w.tricky) return h('button', { class: 'ph-sword tricky', type: 'button', title: t('Tricky word'), onclick: () => { hear(c, 'w', w.word.toLowerCase(), w.word); onTap?.(); } }, w.word);
+  if (!w.parts) return h('span', { class: 'ph-sword unknown', title: t('Not yet decodable') }, w.word);
+  const el = h('span', { class: 'ph-sword' + (w.unchecked ? ' unchecked' : '') }, w.parts.map((p) => {
+    const sid = p.splitStart ? p.id : p.split ? null : p.id;
+    const cls = 'ph-part' + (p.silent ? ' silent' : '') + (p.split || p.splitStart ? ' split' : '') + (p.t.length > 1 && !p.silent ? ' multi' : '');
+    return h(sid ? 'button' : 'span', { class: cls, type: sid ? 'button' : undefined, onclick: sid ? () => hear(c, 's', sid) : undefined }, p.t);
+  }));
+  el.addEventListener('dblclick', () => hear(c, 'w', w.word.toLowerCase(), w.word));
+  return el;
+}
+
+/** One story, a page at a time – big on the board, finger-sized on a tablet. */
+async function readStory(main, c, key, { back, pupil = false } = {}) {
+  const s = await get(`/api/phonics/stories/${key}?lang=${c.lang}`);
+  let i = -1; // -1: the cover
+  const stage = h('div', { class: 'ph-story', lang: c.lang });
+  const counter = h('span', { class: 'small muted' });
+  const t0 = Date.now();
+  const draw = () => {
+    counter.textContent = i < 0 ? '' : `${i + 1} / ${s.pages.length}`;
+    if (i < 0) stage.replaceChildren(h('div', { class: 'ph-story-cover' }, h('p', { class: 'ph-story-pic' }, s.pages[0]?.pic || '📖'), h('h1', { class: 'ph-story-title' }, s.titleWords.map((w) => storyWord(c, w)))));
+    else if (i >= s.pages.length) {
+      stage.replaceChildren(h('div', { class: 'ph-done center' }, h('p', { class: 'ph-stars' }, '⭐⭐⭐'), h('p', { class: 'big-text' }, t('You read the whole story!')),
+        h('div', { class: 'row ph-nav wrap' }, h('button', { class: 'btn ghost big', type: 'button', onclick: () => { i = -1; draw(); } }, '🔁 ', t('Read it again')), h('a', { class: 'btn primary big', href: back }, t('Other stories')))));
+      if (pupil) post('/api/phonics/attempts', { lang: c.lang, results: [{ activity: 'story', item: key, ok: true, ms: Date.now() - t0 }] }).catch(() => {});
+    } else {
+      const p = s.pages[i];
+      stage.replaceChildren(h('div', { class: 'ph-story-page' }, p.pic ? h('p', { class: 'ph-story-pic' }, p.pic) : null, h('p', { class: 'ph-story-text' }, p.words.map((w) => storyWord(c, w)))));
+    }
+  };
+  const move = (n) => { i = Math.max(-1, Math.min(s.pages.length, i + n)); draw(); };
+  const keys = (e) => { if (!stage.isConnected) { document.removeEventListener('keydown', keys); return; } if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); move(1); } if (e.key === 'ArrowLeft') move(-1); };
+  document.addEventListener('keydown', keys);
+  const wrap = h('section', { class: 'card stack ph-board' }, stage,
+    h('div', { class: 'row ph-nav' }, h('button', { class: 'btn big', type: 'button', 'aria-label': t('Back'), onclick: () => move(-1) }, '◀'), counter, h('button', { class: 'btn big primary', type: 'button', 'aria-label': t('Next'), onclick: () => move(1) }, '▶')),
+    h('p', { class: 'small muted' }, t('Tap a sound to hear it; tap a tricky word (marked) to hear the whole word.')));
+  main.append(h('div', { class: 'row between wrap' }, h('a', { class: 'btn ghost', href: back }, '← ', t('Back')),
+    pupil ? null : h('button', { class: 'btn ghost', type: 'button', onclick: () => (document.fullscreenElement ? document.exitFullscreen() : wrap.requestFullscreen?.()) }, '⛶ ', t('Full screen'))), wrap);
+  draw();
+}
+
+async function pupilStories(main, c) {
+  const { stories } = await get(`/api/phonics/stories?lang=${c.lang}`);
+  main.append(h('a', { class: 'btn ghost', href: `#/phonics?lang=${c.lang}` }, '← ', t('Back')), h('h1', { class: 'center' }, '📖 ', t('Stories')));
+  if (!stories.length) return main.append(h('div', { class: 'empty big-text' }, t('No stories yet.')));
+  main.append(h('div', { class: 'tile-grid' }, stories.map((x) => h('a', { class: 'tile', href: `#/phonics?lang=${c.lang}&story=${x.key}` },
+    h('span', { class: 'tile-icon' }, x.pic), h('span', { class: 'tile-label', lang: c.lang }, x.title), x.read ? h('span', { class: 'badge' }, '⭐') : null))));
+}
+
+async function staffStories(body, { c, L, lang, classId }) {
+  const q = query();
+  if (q.story) return readStory(body, c, q.story, { back: `#/phonics?class=${classId}&lang=${lang}&tab=stories` });
+  if (q.write !== undefined) return writeStory(body, c, { lang, classId, key: q.write, set: L.set });
+  const { stories } = await get(`/api/phonics/stories?lang=${lang}`);
+  const reload = () => go(`/phonics?class=${classId}&lang=${lang}&tab=stories&t=${Date.now()}`);
+  body.append(h('div', { class: 'row between wrap' }, h('p', { class: 'muted' }, t('Short books with only the sounds of each set and the sets before it. Children see the stories of their set on their tablet.')),
+    h('a', { class: 'btn primary', href: `#/phonics?class=${classId}&lang=${lang}&tab=stories&write=` }, '✏️ ', t('Write a story'))));
+  for (const set of [...new Set(stories.map((x) => x.set))].sort((a, b) => a - b)) {
+    body.append(h('section', { class: 'card stack small-gap' }, h('h2', null, t('Set {n}', { n: set + 1 })),
+      h('ul', { class: 'plain stack small-gap' }, stories.filter((x) => x.set === set).map((x) => {
+        const show = h('input', { type: 'checkbox', checked: !x.hidden });
+        show.addEventListener('change', act(async () => { await post('/api/phonics/stories/hide', { lang, key: x.key, hidden: !show.checked }); }));
+        return h('li', { class: 'row between wrap' },
+          h('span', null, x.pic, ' ', h('strong', { lang }, x.title), x.own ? h('span', { class: 'pill' }, t('Ours')) : null, x.problems?.length ? h('span', { class: 'pill warn', title: x.problems.join(', ') }, t('{n} words not yet decodable', { n: x.problems.length })) : null),
+          h('span', { class: 'row small-gap' },
+            h('a', { class: 'btn ghost small', href: `#/phonics?class=${classId}&lang=${lang}&tab=stories&story=${x.key}` }, '📖 ', t('Read on the board')),
+            h('a', { class: 'btn ghost small', href: `#/phonics-print?lang=${lang}&kind=story&story=${x.key}`, target: '_blank' }, '🖨️'),
+            x.own ? h('a', { class: 'btn ghost small', href: `#/phonics?class=${classId}&lang=${lang}&tab=stories&write=${x.key}` }, '✏️') : null,
+            x.own ? h('button', { class: 'btn ghost small', type: 'button', 'aria-label': t('Delete'), onclick: act(async () => { if (await confirmBox(t('Delete this story?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/phonics/stories/${x.key.slice(1)}`); reload(); } }) }, '🗑') : null,
+            h('label', { class: 'check small' }, show, ' ', t('Children see it'))));
+      }))));
+  }
+}
+
+/** Writing a story: each word is checked against the sounds of the set as you type. */
+async function writeStory(body, c, { lang, classId, key, set: classSet = 0 }) {
+  const old = key ? await get(`/api/phonics/stories/${key}?lang=${lang}`) : null;
+  const back = `#/phonics?class=${classId}&lang=${lang}&tab=stories`;
+  const title = h('input', { maxlength: 120, value: old?.raw?.title || '', lang });
+  const set = h('select', null, c.sets.map((s) => h('option', { value: s.index, selected: s.index === (old?.raw?.set ?? classSet) }, t('Set {n}', { n: s.index + 1 }), ': ', s.sounds.map((g) => g.display).join(' '))));
+  const pages = h('div', { class: 'stack small-gap' });
+  const addPage = (p = { text: '', pic: '' }) => {
+    const text = h('textarea', { rows: 2, maxlength: 400, lang }, p.text);
+    const pic = h('input', { maxlength: 16, value: p.pic, size: 3, 'aria-label': t('Picture (emoji)'), title: t('Picture (emoji)'), placeholder: '🖼️' });
+    const row = h('div', { class: 'row ph-wpage' }, pic, text, h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Remove'), onclick: () => { row.remove(); check(); } }, '✕'));
+    text.addEventListener('input', () => check());
+    pages.append(row);
+  };
+  for (const p of old?.raw?.pages || [{ text: '' }, { text: '' }, { text: '' }]) addPage(p);
+  const report = h('div', { class: 'small', 'aria-live': 'polite' });
+  const read = () => ({ lang, set: Number(set.value), title: title.value, pages: [...pages.children].map((r) => ({ pic: r.querySelector('input').value, text: r.querySelector('textarea').value })).filter((p) => p.text.trim()) });
+  let timer = null;
+  const check = () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const b = read();
+      if (!b.title || !b.pages.length) { report.replaceChildren(); return; }
+      try {
+        const r = await post('/api/phonics/stories/check', b);
+        report.replaceChildren(
+          !r.problems.length ? h('p', { class: 'ok-text' }, '✓ ', t('Every word can be read with the sounds of this set.')) : null,
+          r.notTaught.length ? h('p', { class: 'warn-text' }, '⛔ ', t('Sounds not taught yet: {words}', { words: r.notTaught.join(', ') })) : null,
+          r.check.length ? h('p', null, '👀 ', t('Not in the word lists – check they read as they are written, or make them tricky words: {words}', { words: r.check.join(', ') })) : null);
+      } catch { /* checked again on save */ }
+    }, 400);
+  };
+  title.addEventListener('input', check); set.addEventListener('change', check);
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+  save.addEventListener('click', act(async () => {
+    const b = read();
+    if (old) await api('PUT', `/api/phonics/stories/${key.slice(1)}`, b); else await post('/api/phonics/stories', b);
+    toast(t('Saved.')); go(back.slice(1) + `&t=${Date.now()}`);
+  }));
+  body.append(h('div', { class: 'row' }, h('a', { class: 'btn ghost', href: back }, '← ', t('Stories'))),
+    h('section', { class: 'card stack' }, h('h2', null, old ? t('Change the story') : t('Write a story')),
+      h('div', { class: 'row wrap' }, field(t('Title'), title), field(t('For set'), set)),
+      h('p', { class: 'small muted' }, t('One or two short sentences a page, with an emoji as the picture. Words the children cannot read yet are shown below; tricky words of the set are fine.')),
+      pages, h('button', { class: 'btn ghost small', type: 'button', onclick: () => addPage() }, '＋ ', t('Page')), report, h('div', { class: 'row end' }, save)));
+  check();
+}
+
+// ======================================================================================================================
+// Printables (1.24.0): sound mats, sound cards, word cards and stories, drawn here and printed by the browser
+// ======================================================================================================================
+async function printTab(body, { c, L, lang }) {
+  const set = h('select', null, c.sets.map((s) => h('option', { value: s.index, selected: s.index === L.set }, t('Set {n}', { n: s.index + 1 }))));
+  const link = (kind, label, hint) => h('a', { class: 'card stack small-gap print-choice', href: '#', onclick: (e) => { e.preventDefault(); window.open(`#/phonics-print?lang=${lang}&set=${set.value}&kind=${kind}`, '_blank'); } }, h('strong', null, label), h('span', { class: 'small muted' }, hint));
+  body.append(h('div', { class: 'card stack' }, field(t('Up to set'), set),
+    h('div', { class: 'grid-2' },
+      link('mat', '🗺️ ' + t('Sound mat'), t('Every sound taught up to this set on one page, with its picture – for the table or the wall.')),
+      link('cards', '🃏 ' + t('Sound cards'), t('One big sound per card, eight to a page, to cut out. Sounds of this set only.')),
+      link('words', '🔤 ' + t('Word cards'), t('Words of this set with sound buttons and pictures, to cut out.')),
+      link('tricky', '⭐ ' + t('Tricky word cards'), t('The tricky words up to this set.'))),
+    h('p', { class: 'small muted' }, t('Each opens in a new tab; print from there (A4). Our own pictures are emoji, so they print in colour or black and white.'))));
+}
+
+export async function printPage(main) {
+  const q = query();
+  const lang = ['en', 'fr', 'de', 'lb'].includes(q.lang) ? q.lang : 'en';
+  const c = await content(lang);
+  const set = Math.max(0, Math.min(c.sets.length - 1, Number(q.set) || 0));
+  document.body.classList.add('print-page');
+  const tools = h('div', { class: 'row wrap no-print' }, h('button', { class: 'btn primary', type: 'button', onclick: () => window.print() }, '🖨️ ', t('Print')), h('button', { class: 'btn ghost', type: 'button', onclick: () => window.close() }, t('Close')));
+  const sheet = h('div', { class: 'ph-print', lang });
+  if (q.kind === 'mat') {
+    sheet.append(h('h1', null, t('Sounds up to set {n}', { n: set + 1 })),
+      h('div', { class: 'ph-mat' }, c.sets.slice(0, set + 1).flatMap((s) => s.sounds.map((g) => h('div', { class: 'ph-mat-cell' + (s.index === set ? ' new' : '') }, h('span', { class: 'ph-mat-pic' }, g.pic), h('strong', null, g.display), h('span', { class: 'small' }, g.hint))))));
+  } else if (q.kind === 'cards') {
+    sheet.append(h('div', { class: 'ph-cards' }, c.sets[set].sounds.map((g) => h('div', { class: 'ph-pcard' }, h('strong', { class: 'ph-pcard-big' }, g.display), h('span', { class: 'ph-pcard-pic' }, g.pic, ' ', g.hint)))));
+  } else if (q.kind === 'words') {
+    sheet.append(h('div', { class: 'ph-cards words' }, c.words.filter((w) => w.set === set && !w.hidden).map((w) => h('div', { class: 'ph-pcard' }, soundWord(c, w, { big: true, tap: false }), w.pic ? h('span', { class: 'ph-pcard-pic' }, w.pic) : null))));
+  } else if (q.kind === 'tricky') {
+    sheet.append(h('div', { class: 'ph-cards words' }, c.sets.slice(0, set + 1).flatMap((s) => s.tricky).map((w) => h('div', { class: 'ph-pcard tricky' }, h('strong', { class: 'ph-pcard-big' }, w), h('span', { class: 'small' }, '⭐')))));
+  } else if (q.kind === 'story' && q.story) {
+    const s = await get(`/api/phonics/stories/${q.story}?lang=${lang}`);
+    const words = (ws) => ws.map((w) => (w.gap !== undefined ? w.gap : w.word)).join('');
+    sheet.append(h('div', { class: 'ph-pbook' },
+      h('div', { class: 'ph-pbook-page cover' }, h('p', { class: 'ph-story-pic' }, s.pages[0]?.pic || '📖'), h('h1', null, words(s.titleWords)), h('p', { class: 'small' }, t('Set {n}', { n: s.set + 1 }))),
+      s.pages.map((p, i) => h('div', { class: 'ph-pbook-page' }, p.pic ? h('p', { class: 'ph-story-pic' }, p.pic) : null, h('p', { class: 'ph-story-text' }, words(p.words)), h('span', { class: 'small muted' }, String(i + 1))))));
+  }
+  main.append(tools, sheet);
 }

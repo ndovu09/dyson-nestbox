@@ -30,6 +30,7 @@ export async function home(main) {
       rd.passages.length ? tile('#/reading', '📖', t('Reading aloud'), readingToDo ? String(readingToDo) : null) : null,
       shelf.books.length ? tile('#/books', '📚', t('My books'), shelf.books.filter((b) => !b.finished).length ? String(shelf.books.filter((b) => !b.finished).length) : null) : null,
       ph.langs.length ? tile('#/phonics', '🔤', t('Phonics'), null) : null,
+      featureOn('home_reading') ? tile('#/reading-record', '🏡', t('My reading'), null) : null,
       featureOn('lending') ? tile('#/my-library', '🏫', t('School library'), lib.current.length ? String(lib.current.length) : null) : null,
       tile('#/show', '⭐', t('Show my nest'), null),
       wall.posts.length ? tile('#/wall', '🧱', t('Class wall'), null) : null,

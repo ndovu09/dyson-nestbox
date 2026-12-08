@@ -107,7 +107,7 @@ export function register(r, app) {
         if (String(claims.hd || '').toLowerCase() !== school.google_domain.toLowerCase()) return back('wrong_domain');
       }
       if (provider === 'microsoft' && school.microsoft_tenant && /^[0-9a-f-]{36}$/i.test(school.microsoft_tenant) && claims.tid !== school.microsoft_tenant) return back('wrong_domain');
-      const user = app.db.get(`SELECT * FROM users WHERE school_id = ? AND email = ? AND status = 'active' AND role IN (${STAFF.map(() => '?').join(',')})`, school.id, email, ...STAFF);
+      const user = app.db.get(`SELECT * FROM users WHERE school_id = ? AND email = ? AND status = 'active' AND paused = 0 AND role IN (${STAFF.map(() => '?').join(',')})`, school.id, email, ...STAFF);
       if (!user) return back('no_staff_account');
       if (user.role === 'admin' && user.totp_enabled) return back('admin_use_password');
       app.createSession(ctx, user);

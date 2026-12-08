@@ -31,6 +31,7 @@ export async function dashboard(main) {
     h('p', { class: 'eyebrow' }, me.user.role === 'admin' ? t('School workspace') : t('Teacher workspace'), ' · ', fmtDate(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })),
     h('h1', { class: 'display' }, hour < 12 ? t('Good morning, {name}', { name: me.user.firstName }) : hour < 18 ? t('Hello {name}', { name: me.user.firstName }) : t('Good evening, {name}', { name: me.user.firstName })),
     h('p', { class: 'lead muted' }, pending.posts.length ? t('Here is what needs your attention today.') : t('Nothing is waiting for you. Enjoy your class!'))));
+  const cb = (await import('./cover.js')).coverBanner(); if (cb) main.append(cb); // 1.24.0
   if (famComments.count) main.append(h('p', { class: 'notice' }, '💬 ', t('{n} comment(s) from families are waiting in “To approve”.', { n: famComments.count })));
   if (shared.count) main.append(h('a', { class: 'notice link-notice', href: '#/shared' }, '👥 ', t('Colleagues have shared {n} piece(s) of work with you.', { n: shared.count })));
   if (today) {
@@ -82,8 +83,8 @@ export async function dashboard(main) {
 // Tab labels start with an emoji; it is shown to pupils' playful look only (hidden in the formal look).
 const tabLabel = (label) => { const m = /^(\S+)\s(.*)$/u.exec(label); return m && /\p{Extended_Pictographic}/u.test(m[1]) ? [h('span', { class: 'tab-ico', 'aria-hidden': 'true' }, m[1]), ' ', m[2]] : [label]; };
 // 1.16.2: sections of features the school switched off are left out
-const FEATURE_OF_TAB = { spelling: 'spelling', times: 'times', reading: 'reading', books: 'books', vocab: 'vocab', quizzes: 'quizzes', videos: 'videos', practice: 'practice' };
-const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['reading', '📖 ' + t('Reading aloud')], ['books', '📚 ' + t('Books')], ['markbook', '📒 ' + t('Mark book')], ['vocab', '🗣️ ' + t('Vocabulary')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['consent', '🛡️ ' + t('Parents’ choices')], ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean).filter(([k]) => !FEATURE_OF_TAB[k] || featureOn(FEATURE_OF_TAB[k]));
+const FEATURE_OF_TAB = { spelling: 'spelling', times: 'times', reading: 'reading', books: 'books', vocab: 'vocab', quizzes: 'quizzes', videos: 'videos', practice: 'practice', homereading: 'home_reading', forms: 'forms' };
+const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['reading', '📖 ' + t('Reading aloud')], ['books', '📚 ' + t('Books')], ['homereading', '🏡 ' + t('Home reading')], ['forms', '📋 ' + t('Forms')], ['markbook', '📒 ' + t('Mark book')], ['vocab', '🗣️ ' + t('Vocabulary')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['consent', '🛡️ ' + t('Parents’ choices')], ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean).filter(([k]) => !FEATURE_OF_TAB[k] || featureOn(FEATURE_OF_TAB[k]));
 
 export async function classPage(main, { id, tab = 'approvals' }) {
   const [d, apps] = await Promise.all([get(`/api/classes/${id}`), practiceApps()]);
@@ -147,6 +148,8 @@ export async function classPage(main, { id, tab = 'approvals' }) {
   if (tab === 'reading') await readingTab(body, id);
   if (tab === 'books') await (await import('./books.js')).booksTab(body, id);
   if (tab === 'markbook') await markbookTab(body, id);
+  if (tab === 'homereading') await (await import('./homereading.js')).classTab(body, id); // 1.24.0
+  if (tab === 'forms') { go(`/forms?class=${id}`); return; } // 1.24.0
   if (tab === 'practice') await practiceTab(body, id);
   if (tab === 'vocab') await (await import('./vocab.js')).vocabTab(body, id);
   if (tab === 'quizzes') await quizzesTab(body, id);
@@ -160,7 +163,8 @@ export async function classPage(main, { id, tab = 'approvals' }) {
     body.append(h('div', { class: 'card stack' },
       field(t('How pupils sign in'), mode),
       h('label', { class: 'check' }, appr, ' ', t('I approve work before families can see it')),
-      h('p', { class: 'small muted' }, t('Staff in this class: {names}', { names: d.staff.map((s) => s.name).join(', ') })), save));
+      h('p', { class: 'small muted' }, t('Staff in this class: {names}', { names: d.staff.map((s) => s.name).join(', ') })), save),
+      ['admin', 'teacher'].includes(state.me.user.role) ? h('div', { class: 'card row between wrap' }, h('div', null, h('strong', null, '🧑‍🏫 ', t('Class cover')), h('p', { class: 'small muted' }, t('Away for a day or a few weeks? Give the class to a colleague or a supply teacher until a date – it ends by itself.'))), h('a', { class: 'btn ghost', href: `#/cover?class=${id}` }, t('Give cover'))) : null);
   }
 }
 

@@ -25,7 +25,7 @@ If your teacher sends your work back, read or listen to the note, make it better
 - **My tasks**: tap a task. **Read it to me** reads it aloud. Do it and hand it in, then say how it went: **Yes, I can**, **Nearly** or **Not yet**.
 - **Spelling**, **Times tables** and **Practice**: games to practise. Your teacher sees how you are doing.
 - **My books**: read the books your teacher gives you. **A−** and **A+** make the words smaller or bigger. Tap a word you don’t know, then **Add to my words**.
-- **School library**: see the library books you have at home and when to bring them back. Write a review to tell others what you thought. **Reserve** a book that is out, and borrow books yourself at the library screen: scan the book, then your name. In **Phonics**, find the sound, read and find, and build the word – say each sound, then blend them.
+- **School library**: see the library books you have at home and when to bring them back. Write a review to tell others what you thought. **Reserve** a book that is out, and borrow books yourself at the library screen: scan the book, then your name. In **Phonics**, find the sound, read and find, and build the word – say each sound, then blend them. In **Stories**, read short books with only the sounds you know: tap a sound to hear it. In **My reading**, write what you read today.
 
 ## 4. When you finish
 

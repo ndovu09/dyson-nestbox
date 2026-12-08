@@ -164,6 +164,14 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 **🔤 Phonics** (1.23.0, Admin → Features): sounds and words in English, French, German and Luxembourgish, used in class and at home, with results in the mark book – see the [phonics guide](phonics.md). ISBN look-ups send only the ISBN, from the server (Open Library, BnF, DNB, Google Books – each can be switched off in the library's settings).
 
+**⬆️ Moving classes up** (1.24.0, Admin → Classes): every class moves on to the new school year in one step – a new class with its new teachers, or the same class renamed; children staying down, changing class or leaving can be chosen one by one; a summary first. See [moving classes up](move-up.md).
+
+**🧑‍🏫 Class cover** (1.24.0, Admin → Classes → Class cover): give any class to a colleague or supply teacher until a date; the access ends by itself and, for supply teachers, the account can be paused afterwards. See [cover](cover.md).
+
+**📋 Trip and activity forms**, **🏡 Home reading** and **🌐 Translate messages** (1.24.0, Admin → Features). Translation needs a translation service the school runs itself – see [translation](../install/translation.md).
+
+**Setup**: from 1.24.0, the setup wizard asks where class QR codes may be used (only on the school's network, or anywhere) and suggests the network the computer is on. The same setting is under Admin → School settings.
+
 ## 6e. Pupil view (1.17.0)
 
 Every member of staff with a class, admins included, can press **🧒 Pupil view** (1.18.0: or **👪 Family view**, or **📺 On the board**) to see a class as its pupils (or families) do, through the class's **sample pupil** (🧪). It has no family, no sign-in pictures or card, never appears on the class QR code, in **Pupils**, in parents' choices or in the counts, and is left out of roster imports and the end of the year. It is deleted with its class. Its work appears in the class's approval list, mark book and class nest so teachers can test tasks; families never see it. Switching is written to the activity log.

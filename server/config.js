@@ -12,6 +12,19 @@ const env = process.env;
 const bool = (v, d) => (v === undefined || v === '' ? d : /^(1|true|yes|on)$/i.test(v));
 const int = (v, d) => (v === undefined || v === '' ? d : parseInt(v, 10));
 
+/** LibreTranslate's address: https anywhere, or http on this machine / a private network. '' if unusable. */
+function translateUrl(v) {
+  const t = String(v || '').trim().replace(/\/+$/, '');
+  if (!t) return '';
+  try {
+    const u = new URL(t);
+    if (u.protocol === 'https:') return t;
+    if (u.protocol === 'http:' && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\]$|[a-z0-9-]+$)/i.test(u.hostname)) return t;
+  } catch { /* fall through */ }
+  console.warn('LIBRETRANSLATE_URL ignored: use https://, or http:// only on this machine or the school network');
+  return '';
+}
+
 export function loadConfig(overrides = {}) {
   const dataDir = path.resolve(overrides.dataDir ?? env.DATA_DIR ?? './data');
   fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
@@ -134,6 +147,10 @@ export function loadConfig(overrides = {}) {
     starterBooksSha256: overrides.starterBooksSha256 ?? env.STARTER_BOOKS_SHA256 ?? null,
     // 1.22.0: an optional Google Books API key – more look-ups a day than without one. Never sent to browsers.
     googleBooksKey: String(overrides.googleBooksKey ?? env.GOOGLE_BOOKS_KEY ?? '').trim(),
+    // 1.24.0: the school's own translation engine (LibreTranslate), for translating messages. Unset: no translating.
+    // http:// only for this machine or the school's own network; text is never sent anywhere else.
+    translateUrl: translateUrl(overrides.translateUrl ?? env.LIBRETRANSLATE_URL ?? ''),
+    translateKey: String(overrides.translateKey ?? env.LIBRETRANSLATE_KEY ?? '').trim(),
     maxVideoMb: int(env.MAX_VIDEO_MB, 300),
     videoMaxSeconds: int(env.VIDEO_MAX_SECONDS, 120),
     ffmpeg: env.FFMPEG_PATH ?? 'ffmpeg',

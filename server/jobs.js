@@ -7,6 +7,7 @@ import { sweep, sendReminders, backup, runYearEnd } from './lifecycle.js';
 import { loadRoster } from './routes/admin.js';
 import { computePlan, applyPlan } from './roster/sync.js';
 import { calendarReminders } from './routes/calendar.js';
+import { formReminders } from './routes/forms.js';
 import { sendWeeklySummaries } from './summary.js';
 
 const DIGEST_TIME = process.env.DIGEST_TIME || '16:30';
@@ -26,6 +27,7 @@ export function startJobs(app) {
       const d = new Date();
       const day = d.toISOString().slice(0, 10);
       const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      app.syncCover?.(true); // 1.24.0: cover teachers in and out of their classes
       await sendQueued(app, 'instant', d);
       await pushPending(app, d); // 1.13.0: Web Push
       if (hm >= DIGEST_TIME) {
@@ -35,7 +37,7 @@ export function startJobs(app) {
       }
       await once('sweep:' + day + 'T' + d.getHours(), async () => { sweep(app); await sendReminders(app); app.files.sealOld(db, 300); /* 1.9.0: encrypt older files */ });
       if (d.getHours() >= 1) await once('backup:' + day, () => backup(app));
-      if (d.getHours() >= 8) await once('calendar:' + day, () => calendarReminders(db)); // 1.8.0: day-before reminders
+      if (d.getHours() >= 8) await once('calendar:' + day, () => { calendarReminders(db); formReminders(db, day); }); // 1.8.0: day-before reminders; 1.24.0: form deadlines
       if (d.getHours() >= 2) {
         await once('yearend:' + day, async () => {
           for (const s of db.all("SELECT * FROM schools WHERE year_end IS NOT NULL AND year_end <= ? AND year_state = 'open'", day)) {

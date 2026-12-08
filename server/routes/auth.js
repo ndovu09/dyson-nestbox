@@ -116,6 +116,8 @@ export async function meInfo(ctx) {
     const ids = staffClassIds(db, user);
     out.classes = ids.length ? db.all(`SELECT id, name, year_group AS yearGroup FROM classes WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY name`, ...ids) : [];
     out.mustSetupTotp = user.role === 'admin' && !user.totp_enabled && !ctx.demo;
+    // 1.24.0: classes this person is covering, and until when
+    out.cover = db.all('SELECT c.id, c.name, v.ends_on AS endsOn FROM class_staff s JOIN class_cover v ON v.id = s.cover_id JOIN classes c ON c.id = s.class_id WHERE s.user_id = ? ORDER BY c.name', user.id);
   }
   if (user.role === 'pupil') {
     out.classes = db.all('SELECT c.id, c.name FROM classes c JOIN class_pupils cp ON cp.class_id = c.id WHERE cp.pupil_id = ?', user.id);
@@ -134,16 +136,32 @@ export async function meInfo(ctx) {
   return out;
 }
 
+/** "192.168.1.0/24, 10.0.0.0/8" → the same, tidied; '' if any part is not an IPv4 range or address. */
+export function cleanNetworks(text) {
+  const list = String(text || '').split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+  const ok = (n) => { const m = n.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\/(\d{1,2}))?$/); return !!m && m.slice(1, 5).every((o) => Number(o) <= 255) && (m[5] === undefined || Number(m[5]) <= 32); };
+  return list.length && list.length <= 20 && list.every(ok) ? list.join(', ') : '';
+}
+/** A private address → its /24 (the school's own network); a public one → that address (the school's internet line). */
+export function suggestNetwork(ip) {
+  const v4 = String(ip || '').replace(/^::ffff:/, '');
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(v4)) return null;
+  if (/^(127\.)/.test(v4)) return null;
+  const priv = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v4);
+  return { ip: v4, range: priv ? v4.replace(/\.\d+$/, '.0/24') : `${v4}/32`, private: priv };
+}
+
 export function register(r, app) {
   const { cfg } = app;
 
   r.get('/api/health', () => ({ ok: true, version: cfg.version }));
 
   // ---- First-run setup -------------------------------------------------------
-  r.get('/api/setup', (ctx) => ({
-    needsSetup: !app.db.get('SELECT 1 AS x FROM users LIMIT 1'),
-    multiSchool: cfg.multiSchool,
-  }));
+  r.get('/api/setup', (ctx) => {
+    const needsSetup = !app.db.get('SELECT 1 AS x FROM users LIMIT 1');
+    // 1.24.0: the network the person setting up is on, as a suggestion for "class QR codes only work at school"
+    return { needsSetup, multiSchool: cfg.multiSchool, network: needsSetup ? suggestNetwork(ctx.ip) : undefined };
+  });
   r.post('/api/setup', async (ctx) => {
     if (app.db.get('SELECT 1 AS x FROM users LIMIT 1')) fail(409, 'already_set_up');
     const b = await readJson(ctx.req);
@@ -163,6 +181,12 @@ export function register(r, app) {
         if (!b.schoolName) fail(400, 'missing_fields');
         const slug = String(b.schoolName).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'school';
         const sid = app.db.insert('INSERT INTO schools(name, slug, default_lang, operator) VALUES (?,?,?,?)', b.schoolName, slug, lang, b.operator || b.schoolName);
+        // 1.24.0: the school's networks, or an explicit "anywhere" – asked in the setup wizard
+        if (b.networkChoice === 'school') {
+          const nets = cleanNetworks(b.classCodeNetworks);
+          if (!nets) fail(400, 'bad_networks');
+          app.db.run('UPDATE schools SET class_code_networks = ? WHERE id = ?', nets, sid);
+        }
         const id = app.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, password_hash, lang) VALUES (?,'admin',?,?,?,?,?)",
           sid, b.firstName, b.lastName || '', email, hashSecret(b.password), lang);
         user = app.db.get('SELECT * FROM users WHERE id = ?', id);
@@ -179,7 +203,7 @@ export function register(r, app) {
     if (!app.limiter.hit('login:' + ctx.ip, 20, 10 * 60000)) fail(429, 'too_many_attempts');
     const email = String(b.email || '').trim().toLowerCase();
     if (!email || !b.password) fail(400, 'missing_fields');
-    let candidates = app.db.all("SELECT u.*, s.slug, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.role != 'pupil'", email);
+    let candidates = app.db.all("SELECT u.*, s.slug, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role != 'pupil'", email);
     if (b.school) candidates = candidates.filter((c) => c.slug === b.school);
     const ok = [];
     for (const c of candidates) {
@@ -318,7 +342,7 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const email = String(b.email || '').trim().toLowerCase();
     if (!app.limiter.hit('magic:' + ctx.ip, 10, 15 * 60000) || !app.limiter.hit('magic:' + email, 3, 15 * 60000)) fail(429, 'too_many_attempts');
-    const users = app.db.all("SELECT u.*, s.name AS school_name FROM users u JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.role IN ('parent','teacher','support','specialist') AND u.totp_enabled = 0", email);
+    const users = app.db.all("SELECT u.*, s.name AS school_name FROM users u JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role IN ('parent','teacher','support','specialist') AND u.totp_enabled = 0", email);
     for (const u of users) {
       const token = randomToken(24);
       app.db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), u.id, 'magic', addMinutes(now(), 15));
@@ -336,7 +360,7 @@ export function register(r, app) {
     const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'magic' AND used = 0", sha256(b.token || ''));
     if (!t || Date.parse(t.expires_at) < Date.now()) fail(400, 'link_expired');
     app.db.run('UPDATE tokens SET used = 1 WHERE id = ?', t.id);
-    const user = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving')", t.user_id);
+    const user = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving') AND paused = 0", t.user_id);
     if (!user) fail(400, 'link_expired');
     const token = app.createSession(ctx, user, { returnToken: b.client === 'app' });
     return b.client === 'app' ? { ok: true, token } : { ok: true };
@@ -348,14 +372,14 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const email = String(b.email || '').trim().toLowerCase();
     if (!app.limiter.hit('reset:' + ctx.ip, 10, 15 * 60000) || !app.limiter.hit('reset:' + email, 3, 60 * 60000)) fail(429, 'too_many_attempts');
-    const users = app.db.all("SELECT u.*, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.role != 'pupil'", email);
+    const users = app.db.all("SELECT u.*, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role != 'pupil'", email);
     for (const u of users) await sendPasswordReset(app, app.db, u, u.school_name || 'Dyson Nestbox');
     return { ok: true };
   }, { noDemo: true });
   const resetToken = (token) => {
     const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'reset' AND used = 0", sha256(token || ''));
     if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'link_expired');
-    const u = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving')", t.user_id);
+    const u = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving') AND paused = 0", t.user_id);
     if (!u) fail(404, 'link_expired');
     return { t, u };
   };

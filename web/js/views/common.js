@@ -16,6 +16,7 @@ import { markedPicture, markUp, markFeedback } from '../annotate.js';
 import { speakButton } from '../speak.js';
 import { accessForm, applyAccess } from '../access.js';
 import { issueNotice, withConsentCheck } from './consent.js';
+import { translateButton } from '../translate.js';
 
 /** "ⓘ How this works" link to the built-in documentation of this version. */
 export const howLink = (docPath, label) => h('a', { href: '/docs/' + docPath, target: '_blank', rel: 'noopener', class: 'how-link' }, 'ⓘ ', label || t('How this works'));
@@ -763,7 +764,7 @@ export async function messageThread(main, { id }) {
   const list = h('div', { class: 'chat' }, d.messages.map((m) => m.event
     ? h('p', { class: 'chat-event small muted' }, (EVENT_TEXT()[m.event] || (() => ''))(m), ' · ', fmtTime(m.at))
     : h('div', { class: 'bubble' + (m.mine ? ' mine' : '') + (m.urgent ? ' urgent' : '') },
-      h('div', { class: 'small muted' }, m.urgent ? h('strong', { class: 'urgent-tag' }, '❗ ', t('Urgent'), ' · ') : null, m.from, ' · ', fmtTime(m.at)), h('p', null, m.body))));
+      h('div', { class: 'small muted' }, m.urgent ? h('strong', { class: 'urgent-tag' }, '❗ ', t('Urgent'), ' · ') : null, m.from, ' · ', fmtTime(m.at)), h('p', null, m.body), m.mine ? null : translateButton(m.body))));
   const input = h('textarea', { rows: 3, maxlength: 5000, placeholder: t('Write a reply…'), 'aria-label': t('Reply') });
   const urgent = isParent ? urgentBox() : null;
   const send = h('button', { class: 'btn primary', type: 'button' }, t('Send'));
@@ -822,6 +823,7 @@ export async function announcements(main) {
     h('div', { class: 'row between' }, h('h2', null, a.kind === 'story' ? '📸 ' : '', a.title), a.canDelete ? h('button', { class: 'icon-btn', 'aria-label': t('Delete'), type: 'button', onclick: async () => { if (await confirmBox(t('Delete this announcement?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/announcements/${a.id}`); go('/news?t=' + Date.now()); } } }, '🗑') : null),
     h('div', { class: 'small muted' }, a.className || t('Whole school'), ' · ', a.author, ' · ', fmtTime(a.at)),
     a.body ? h('p', { class: 'pre' }, a.body) : null,
+    a.body && !a.canDelete ? translateButton([a.title, a.body].join('\n\n')) : null,
     storyPart(a),
     a.families !== undefined ? h('p', { class: 'small muted seen-by' }, '👀 ', t('Seen by {n} of {m} families', { n: a.seen, m: a.families })) : null))) : h('div', { class: 'empty' }, t('No news yet.')));
   // "Seen by" (1.9.0): families tell the school which news they have seen (staff only see a number).

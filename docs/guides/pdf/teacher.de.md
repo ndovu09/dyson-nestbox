@@ -44,6 +44,10 @@ An der **Ausleihe** scannen Sie den Leseausweis des Kindes oder tippen den Namen
 
 **Laute und Buchstaben (1.23.0):** Wählen Sie unter **Laute und Buchstaben** die Sprache und Stufe Ihrer Klasse. Zeigen Sie Laute und Wörter an der Tafel mit Ihrer eigenen Stimme (aufnehmen unter **Unsere Stimmen**: den reinen Laut, „mmm“, nicht „mö“). **Ein Kind prüfen** Laut für Laut: einmal tippen für richtig, zweimal für noch nicht. Die Kinder üben mit kurzen Spielen in der Klasse oder zu Hause; **Die Klasse** zeigt, wer auf welcher Stufe ist, und kann das Ergebnis ins Notenbuch übernehmen.
 
+**Laute und Buchstaben: Geschichten und Druckvorlagen (1.24.0):** **Geschichten** enthält kurze Bücher für jede Stufe, zum Lesen an der Tafel (auf einen Laut tippen, um ihn zu hören) oder auf den Tablets der Kinder; schreiben Sie eigene, jedes Wort wird mit den Lauten der Stufe geprüft. **Drucken** liefert Lauttafeln, Lautkarten, Wortkarten und Lernwortkarten.
+
+**Lesen zu Hause, Formulare und Vertretungen (1.24.0):** Familien tragen das Lesen zu Hause ein; der Tab **Lesen zu Hause** der Klasse zeigt jedes Kind und die **Lesechallenge** der Klasse (keine Rangliste). **Formulare** fragt Familien zu einem Ausflug oder einer Aktivität: sehen, wer geantwortet hat, erinnern, Papierzettel erfassen, die Liste drucken – und dort nie nach Gesundheit fragen. Abwesend? **Klasseneinstellungen → Vertretung geben** gibt die Klasse bis zu einem Datum einer Kollegin oder einem Kollegen; es endet von selbst.
+
 ## Wenn etwas nicht klappt
 
 | Wenn … | Versuchen Sie das |

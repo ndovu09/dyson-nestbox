@@ -34,6 +34,8 @@
 - Eng Famill wëll hir Donnéeën: Maacht d’Kand op a wielt **Eng Kopie eroflueden (Ufro op Zougang)**.
 - Liesbicher: Eemol ënner **Bicher → Startlëscht** **Startbicher eroflueden** wielen.
 
+**Neit Schouljoer (1.24.0):** **Admin → Klassen → Klassen an dat neit Schouljoer versetzen** versetzt all Klassen an engem Schratt, mat neie Léierpersounen; Kanner, déi d’Klass widderhuelen oder fortginn, kënnen eenzel gewielt ginn, an als éischt kënnt e Resumé. Dréckt duerno déi nei QR-Kaarte vun de Klassen. **Vertriedungen** gëtt eng Klass bis zu engem Datum engem Remplaçant.
+
 ## 6. Schouljoresenn
 
 **Admin → Donnéeën a Schouljoresenn**: Um gewielten Datum ginn d’Hatch-Paken gemaach, an all Famill kritt e private Link per E-Mail. Wann de Link ofleeft, ginn d’Donnéeë geläscht. Stellt duerno den Datum fir dat nächst Joer an a passt d’Klassen un.

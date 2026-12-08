@@ -231,6 +231,22 @@ export async function invite(main, { token }) {
   main.append(f);
 }
 
+// 1.24.0: class QR posters let a class sign in with one scan. Asked here so a photo of a poster does not work from home.
+function networkStep(net) {
+  const nets = h('input', { name: 'classCodeNetworks', value: net?.range || '', placeholder: '192.168.1.0/24', disabled: true });
+  const pick = (v) => { nets.disabled = v !== 'school'; nets.required = v === 'school'; };
+  const radio = (v, label, hint, checked) => {
+    const r = h('input', { type: 'radio', name: 'networkChoice', value: v, required: true, checked });
+    r.addEventListener('change', () => pick(v));
+    return h('label', { class: 'check' }, r, ' ', h('span', null, h('strong', null, label), h('br'), h('span', { class: 'small muted' }, hint)));
+  };
+  return h('fieldset', { class: 'stack small-gap' }, h('legend', null, '📶 ', t('Where may class QR codes be used?')),
+    h('p', { class: 'small' }, t('A class QR poster signs a whole class in with one scan. If someone takes a photo of it, it would also work from home – unless you limit it to the school’s network.')),
+    radio('school', t('Only on the school’s network (recommended)'), net ? t('This computer is on {ip}. If you are at school now, the suggested range is probably right; your IT support can tell you for sure.', { ip: net.ip }) : t('Ask your IT support for the school’s network ranges.'), false),
+    nets,
+    radio('anywhere', t('Anywhere – skip this for now'), t('You can set it later under Admin → Settings.'), false));
+}
+
 export async function setup(main) {
   const s = await get('/api/setup');
   if (!s.needsSetup) return go('/');
@@ -247,6 +263,7 @@ export async function setup(main) {
     field(t('Email'), h('input', { name: 'email', type: 'email', required: true, autocomplete: 'email' })),
     field(t('Password'), h('input', { name: 'password', type: 'password', minlength: 10, required: true, autocomplete: 'new-password' }), t('At least 10 characters.')),
     field(t('Language'), h('select', { name: 'lang' }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)))),
+    s.multiSchool ? null : networkStep(s.network),
     btn);
   f.addEventListener('submit', busy(btn, async () => {
     await post('/api/setup', formData(f));
@@ -383,6 +400,10 @@ const STORE_TEXT = () => ({
   seen_by: t('“Seen by” on news'), seen_by_why: t('So teachers know how many families have read a news item. Teachers see only a number, never names.'),
   problem_reports: t('Problem reports'), problem_reports_why: t('So the school can fix what goes wrong. Only the school’s admins read them; nothing is sent to anyone else.'), problem_reports_kept: t('Deleted 90 days after the problem is solved, and after 12 months at the latest'),
   vocab: t('Vocabulary practice'), vocab_why: t('So pupils can practise words with pictures and real voices, and teachers can see which words and skills need more work. Spoken answers are only kept until the teacher has listened, at the latest until the end of the year.'),
+  home_reading: t('Home reading'), home_reading_why: t('So families can note reading at home, children see their progress and the teacher can encourage them.'), home_reading_kept: t('One year, and deleted when the pupil leaves.'),
+  forms: t('Trip and activity forms'), forms_why: t('So the school knows which children may take part and what families answered.'), forms_kept: t('90 days after the day of the trip or activity.'),
+  cover: t('Class cover'), cover_why: t('So a cover teacher can teach a class for a few days and loses access by itself afterwards.'), cover_kept: t('Until 90 days after the cover ended.'),
+  translations: t('Translations'), translations_why: t('So the same message is not sent to the translation service twice. Texts only go to the translation service the school runs itself.'), translations_kept: t('30 days.'),
   library: t('School library'), library_why: t('So the librarian knows who has which book, families see what their child has at home and has read, and approved reviews help others choose. To look a book up, only its ISBN is sent – never who borrows it.'), library_kept: t('While the pupil is at the school. When they leave, their reviews are deleted and their name is removed from books not yet brought back.'),
   calendar_feed: t('Calendar link for a phone'), calendar_feed_why: t('So a phone’s calendar can show school events. Nothing else can be read with it.'), calendar_feed_kept: t('Until the link is stopped, or 180 days unused'),
   audit: t('Activity log'), audit_why: t('So the school can check who changed what (GDPR accountability).'),

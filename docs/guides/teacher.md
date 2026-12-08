@@ -59,6 +59,14 @@ If your school lends printed books with Dyson Nestbox, **🏫 School library** i
 
 **🔤 Phonics** (1.23.0): choose the language(s) and set for your class, show sounds and words on the board in your own recorded voice, check each child sound by sound, and see the class by set; children practise with short games in class or at home, and the results go into the mark book. See the [phonics guide](phonics.md).
 
+**📖 Decodable stories and printables** (1.24.0): **Phonics → Stories** – short books for each set to read on the board or on the children's tablets, and your own (each word is checked against the sounds of the set as you write); **Phonics → Print** – sound mats, sound cards, word cards and tricky word cards. See the [phonics guide](phonics.md).
+
+**🏡 Home reading** (1.24.0): families (and children) note reading at home; the class's **Home reading** tab shows each child, lets you write a word back and set **reading challenges** for the class together. See [home reading](home-reading.md).
+
+**📋 Forms** (1.24.0): ask families about a trip, activity or club; see who has answered, remind the others, record paper slips and print the list. See [trip and activity forms](forms.md).
+
+**🧑‍🏫 Class cover** (1.24.0): away for a day or a few weeks? **Class settings → Give cover** hands the class to a colleague or supply teacher until a date – it ends by itself. See [cover](cover.md).
+
 ## Parents’ choices
 
 Parents decide whether their child may use Dyson Nestbox, whether photos and videos of their child may be kept, whether their child’s voice may be recorded, and whether other families may see photos of their child. Dyson Nestbox enforces their answers. The **🛡️ Parents’ choices** tab on your class page shows them for every pupil:

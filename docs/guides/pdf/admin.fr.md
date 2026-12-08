@@ -34,6 +34,8 @@
 - Une famille demande ses données : ouvrez l’élève et choisissez **Télécharger une copie (demande d’accès)**.
 - Livres de lecture : une seule fois, allez dans **Livres → Liste de départ** et choisissez **Télécharger les livres de départ**.
 
+**Nouvelle année scolaire (1.24.0) :** **Admin → Classes → Faire passer les classes à la nouvelle année** fait passer toutes les classes en une étape, avec leurs nouveaux enseignants ; les enfants qui redoublent ou partent peuvent être choisis un par un, et un résumé s’affiche d’abord. Imprimez ensuite les nouvelles cartes QR des classes. **Remplacements** confie une classe à un remplaçant jusqu’à une date.
+
 ## 6. Fin de l’année
 
 **Admin → Données et fin d’année** : à la date choisie, les Hatch packs sont préparés et chaque famille reçoit un lien privé par e-mail. Quand le lien expire, les données sont supprimées. Ensuite, réglez la date de l’année suivante et mettez à jour les classes.

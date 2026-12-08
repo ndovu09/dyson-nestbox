@@ -67,7 +67,8 @@ export async function people(main, { role }) {
       h('div', { class: 'row small-gap' },
         u.status !== 'active' ? h('span', { class: 'tag' }, { invited: t('Invited'), leaving: t('Leaving'), left: t('Left') }[u.status]) : null,
         u.fromRoster ? h('span', { class: 'tag', title: t('From iSAMS or import') }, '⇅') : null,
-        u.locked ? h('span', { class: 'tag' }, '🔒') : null))));
+        u.locked ? h('span', { class: 'tag' }, '🔒') : null,
+        u.paused ? h('span', { class: 'tag', title: t('Paused after a cover ended') }, '⏸') : null))));
   };
   search.addEventListener('input', paint);
   paint();
@@ -218,6 +219,7 @@ function editUser(u, classes, reload) {
   });
   if (u.role !== 'pupil' && u.totpEnabled) act('🔐 ' + t('Reset two-step sign-in'), async () => { if (await confirmBox(t('They will need to set up two-step sign-in again.'))) { await post(`/api/admin/users/${u.id}/reset-2fa`); toast(t('Done.')); } });
   if (u.locked) act('🔓 ' + t('Unlock'), async () => { await post(`/api/admin/users/${u.id}/unlock`); toast(t('Unlocked.')); reload(); });
+  if (u.paused) act('▶️ ' + t('Open the paused account again'), async () => { await post(`/api/cover/resume/${u.id}`); toast(t('Done.')); reload(); }); // 1.24.0
   if (u.role === 'pupil' && u.status === 'active') {
     act('⬇ ' + t('Download a copy (access request)'), async () => { location.href = `/api/admin/export/${u.id}`; });
     act('🐣 ' + t('Leaving: send Hatch pack'), async () => {
@@ -258,16 +260,16 @@ export async function classes(main) {
     const close = modal(t('New class'), f);
     f.addEventListener('submit', busy(b, async () => { const d = formData(f); await post('/api/admin/classes', { ...d, staffIds: [...f.querySelectorAll('input[name=staffIds]:checked')].map((x) => Number(x.value)) }); close(); reload(); }));
   });
-  main.append(h('div', { class: 'row end' }, add), h('div', { class: 'list' }, list.map((c) => h('div', { class: 'list-item' + (c.archived ? ' muted' : '') },
+  main.append(h('div', { class: 'row end wrap' }, h('a', { class: 'btn ghost', href: '#/admin/move-up' }, '⬆️ ', t('Move classes up for the new year')), h('a', { class: 'btn ghost', href: '#/cover' }, '🧑‍🏫 ', t('Class cover')), add), h('div', { class: 'list' }, list.map((c) => h('div', { class: 'list-item' + (c.archived ? ' muted' : '') },
     h('span', { class: 'avatar' }, '🪺'),
-    h('div', { class: 'grow' }, h('strong', null, c.name), c.fromRoster ? ' ⇅' : '', h('div', { class: 'small muted' }, t('{n} pupils', { n: c.pupils }), ' · ', c.staff.map((s) => s.name).join(', ') || t('No staff'))),
+    h('div', { class: 'grow' }, h('strong', null, c.name), c.fromRoster ? ' ⇅' : '', h('div', { class: 'small muted' }, t('{n} pupils', { n: c.pupils }), ' · ', c.staff.map((s) => (s.cover ? `${s.name} (${t('cover')})` : s.name)).join(', ') || t('No staff'))),
     h('div', { class: 'row' },
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => editClass(c, staff, reload) }, t('Edit')),
       h('a', { class: 'btn ghost small', href: `#/class/${c.id}` }, t('Open')))))));
 }
 function editClass(c, staff, reload) {
   const f = h('form', { class: 'stack' }, field(t('Class name'), h('input', { name: 'name', value: c.name, required: true })), field(t('Year group'), h('input', { name: 'yearGroup', value: c.yearGroup })),
-    h('div', { class: 'field' }, h('label', null, t('Staff')), h('div', { class: 'row wrap' }, staff.map((s) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', name: 'staffIds', value: s.id, checked: c.staff.some((x) => x.id === s.id) }), ' ', s.firstName, ' ', s.lastName)))),
+    h('div', { class: 'field' }, h('label', null, t('Staff')), h('div', { class: 'row wrap' }, staff.map((s) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', name: 'staffIds', value: s.id, checked: c.staff.some((x) => x.id === s.id && !x.cover) }), ' ', s.firstName, ' ', s.lastName)))),
     h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'archived', checked: c.archived }), ' ', t('Archived (hidden)')));
   const b = h('button', { class: 'btn primary', type: 'submit' }, t('Save'));
   const del = h('button', { class: 'btn ghost danger-text', type: 'button' }, t('Delete class'));
@@ -702,6 +704,9 @@ const FEATURE_TEXT = () => ({
   spelling: ['🐝 ' + t('Weekly spelling'), ''],
   times: ['✖️ ' + t('Times tables'), ''],
   reading: ['📖 ' + t('Reading aloud'), t('Pupils record themselves reading; teachers listen and mark.')],
+  home_reading: ['🏡 ' + t('Home reading'), t('A reading record for families ("we read together tonight"), class reading challenges and books each child might like.')],
+  forms: ['📝 ' + t('Trip and activity forms'), t('Ask families about trips, activities and clubs: they answer on their child’s page; you see who has answered, remind the others and print the list.')],
+  translate: ['🌐 ' + t('Translate messages'), t('A “Translate” button on messages, news and forms, using a translation engine your school runs itself (set up by your IT support).')],
   phonics: ['🔤 ' + t('Phonics'), t('Sounds and words in English, French, German and Luxembourgish: sound cards and a sound check in class, short games at home, results in the mark book.')],
   lending: ['🏫 ' + t('School library'), t('Lend the school’s printed books: a library desk with barcode scanning, reviews the librarian approves, and the books each child has and has read for families.')],
   books: ['📚 ' + t('Reading books'), t('A bookshelf for each class: books from the starter list, the school’s own books, and how far each pupil has read.')],

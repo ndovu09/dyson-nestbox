@@ -290,7 +290,7 @@ Languages `en`, `fr`, `de`, `lb`; sets are counted from 0. Feature key `phonics`
 |---|---|---|
 | GET | `/api/phonics/content?lang=` | Staff and pupils: `{ sets: [{ index, sounds: [{ id, display, hint, pic, kind }], tricky, pseudo, syllables }], words: [{ text, pic, parts: [{ t, id, silent?, split?, splitStart? }], set, own, hidden }], voices: { 's:<sound>' \| 'w:<word>': url }, mySet }` – pupils get no hidden words; voices: the viewer's own teachers (or own recordings) first |
 | GET | `/api/phonics/me` | Pupil: `{ langs: [summary] }` – summary: `{ lang, set, sets, taught, secure, practised, learning, known: [sounds], reading (%, after 5 words), weekTries, weekMinutes, lastPractice }` |
-| POST | `/api/phonics/attempts` | Pupil: `{ lang, results: [{ activity: sound\|read\|spell\|tricky\|syllable, item, ok, ms }] }` (≤ 60; `not_learning_this`) |
+| POST | `/api/phonics/attempts` | Pupil: `{ lang, results: [{ activity: sound\|read\|spell\|tricky\|syllable\|story, item, ok, ms }] }` (≤ 60; `not_learning_this`) |
 | GET | `/api/phonics/child/:id` | Parent (or staff): `{ langs: [summary] }` |
 | GET · PUT | `/api/phonics/class/:classId` | Staff of the class: pupils with summaries and own sets · `{ lang, set }` (`set: null` stops the language) |
 | GET · PUT | `/api/phonics/pupil/:pupilId` | Staff: every sound taught so far with `status` (secure, practised, learning, new), checks, practice this week, words missed · `{ lang, set }` (`null`: back to the class set) |
@@ -299,6 +299,11 @@ Languages `en`, `fr`, `de`, `lb`; sets are counted from 0. Feature key `phonics`
 | GET · POST | `/api/phonics/recordings` | Staff: all recordings by item · `{ lang, item: 's:<sound>' \| 'w:<word>', fileId \| null }` (upload purpose `phonics_audio`; `unknown_item`) |
 | POST · DELETE | `/api/phonics/words` · `/api/phonics/words/:id` | Staff: `{ lang, word: 'sh·i·p\|🚢' }` (`sound_not_taught { sounds }`, `word_exists`) |
 | POST | `/api/phonics/hide` | Staff: `{ lang, text, hidden }` |
+| GET | `/api/phonics/stories?lang=` | (1.24.0) Staff: every story; pupils: stories of their set and before, not hidden – `{ stories: [{ key: 'b<n>'\|'s<id>', own, hidden, set, title, pages, pic, read, problems? }] }` |
+| GET | `/api/phonics/stories/:key?lang=` | (1.24.0) `{ title, set, titleWords, pages: [{ pic, words: [{ gap } \| { word, parts } \| { word, tricky } \| { word, unknown }] }] }`; staff get `raw`, `notTaught`, `check` for their own stories |
+| POST | `/api/phonics/stories/check` | (1.24.0) Staff: `{ lang, set, title, pages: [{ text, pic }] }` → `{ problems, notTaught, check }` |
+| POST · PUT · DELETE | `/api/phonics/stories` · `/api/phonics/stories/:id` | (1.24.0) Staff: the school's own stories (same body) |
+| POST | `/api/phonics/stories/hide` | (1.24.0) Staff: `{ lang, key, hidden }` |
 
 The mark book (`GET /api/markbook/:classId`) and report notes (`GET /api/report/:pupilId`) add `phonics` (the summaries).
 
@@ -345,3 +350,56 @@ A station is a computer with an `nb_kiosk` cookie (HttpOnly, SameSite=Strict; th
 ## Platform (multi-school, platform owner)
 
 `GET/POST /api/platform/schools` · `DELETE /api/platform/schools/:id` (body `{ confirmName }`)
+
+
+### Home reading (1.24.0)
+
+Feature key `home_reading` (suggestions need `lending`).
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/home-reading/:pupilId` (`me` for a pupil) | The pupil, their parents, their staff: `{ pupil, today, entries: [{ id, day, title, titleId, minutes, how, finished, comment, teacherNote, seen, byRole, by, mine, canChange }], week: { days, minutes }, streak, challenges: [{ …, total, pupils, reachedEach, mine: [{ title, day, from: record\|library }] }] }` |
+| POST | `/api/home-reading` | `{ pupilId?, day (YYYY-MM-DD, last 60 days), title, titleId?, minutes?, how: together\|to_me\|alone\|listened, finished, comment }` |
+| PUT · DELETE | `/api/home-reading/entry/:id` | The writer, within 14 days (staff may delete) |
+| POST | `/api/home-reading/entry/:id/note` | Staff: `{ note }` – also marks it seen |
+| GET | `/api/home-reading/class/:classId?from&to` | Staff of the class: per pupil `{ days, minutes, finished, unseen, last, entries }`, challenges with `perPupil` |
+| POST | `/api/home-reading/class/:classId/seen` | Staff: marks all as seen |
+| POST · PUT · DELETE | `/api/reading-challenges` · `/:id` | Staff: `{ classId, title, goalBooks, eachBooks, startsOn, endsOn, counts: both\|log\|library }` |
+| GET | `/api/lending/suggest/:pupilId?n=` | `{ books: [title + { why: [author\|series\|subjects\|classmates\|popular], score }] }` |
+
+### Trip and activity forms (1.24.0)
+
+Feature key `forms`. Mail kinds `form_new`, `form_new_open`, `form_reminder`.
+
+| Method | Path | |
+|---|---|---|
+| GET · POST | `/api/forms` | Staff: list (`?classId=`) with `counts` · `{ kind: trip\|activity\|club\|other, title, body, place, startsAt, endsAt, deadline, costCents, payNote, consent: yesno\|seen\|none, who: one\|all, questions: [{ type: yesno\|choice\|text, label, options, required }], classIds, pupilIds }` |
+| GET · PUT · DELETE | `/api/forms/:id` | Staff: the form, `questions`, `pupils: [{ status: yes\|no\|seen\|done\|partly\|waiting, answers }]` · change (questions only before any answer; `closed`) |
+| POST | `/api/forms/:id/remind` | Staff: email those still to answer (429 `reminded_recently` within 12 h) |
+| POST | `/api/forms/:id/paper` | Staff: `{ pupilId, answer \| null }` |
+| GET | `/api/forms/:id/export` | Staff: CSV |
+| GET | `/api/forms/mine` | Parent: `{ forms: [form + { children: [{ id, name, status, mine, onPaper }], open, todo }], todo }` |
+| POST | `/api/forms/:id/answer` | Parent with parental responsibility: `{ pupilId, answer, answers, signedName }` |
+
+### Cover and moving up (1.24.0)
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/cover` | Staff: `{ today, classes (they may give cover for), canPause, covers, mine }` |
+| GET | `/api/cover/staff` | Staff who may give cover: names of staff |
+| POST | `/api/cover` | Admin, or a class's own teacher: `{ classIds, userId, startsOn, endsOn, note, pauseAfter (admin) }` |
+| PUT | `/api/cover/:id` · POST `/api/cover/:id/end` | Change · end now (or call off) |
+| POST | `/api/cover/resume/:userId` | Admin: open a paused account |
+| GET | `/api/admin/move-up` | Admin: classes with pupils, staff and suggested names |
+| POST | `/api/admin/move-up` | Admin: `{ label, dryRun, plan: [{ classId, how: new\|rename\|leave\|none, name, yearGroup, staffIds?, pupils: { id: stay\|leave\|with:<classId> } }] }` → `{ summary }` |
+
+`/api/me` adds `cover: [{ id, name, endsOn }]` for staff. `GET /api/setup` adds `network` (a suggested range); `POST /api/setup` takes `networkChoice: school\|anywhere` and `classCodeNetworks`.
+
+### Translation (1.24.0)
+
+Feature key `translate`; needs `LIBRETRANSLATE_URL`.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/translate/languages` | `{ on, langs }` |
+| POST | `/api/translate` | `{ text (≤ 5000), to }` → `{ text, from, cached? }` – 300 a day per person |

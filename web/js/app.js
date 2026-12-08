@@ -21,6 +21,9 @@ import * as reading from './views/reading.js';
 import * as books from './views/books.js';
 import * as phonics from './views/phonics.js';
 import * as lending from './views/lending.js';
+import * as forms from './views/forms.js';
+import * as cover from './views/cover.js';
+import * as homeReading from './views/homereading.js';
 import * as kiosk from './views/kiosk.js';
 import * as live from './views/live.js';
 import * as showcase from './views/showcase.js';
@@ -88,6 +91,12 @@ route('/reading', byRole({ pupil: reading.pupilList }));
 route('/reading/:id', byRole({ pupil: reading.pupilRead }));
 route('/books', byRole({ pupil: books.pupilShelf })); // 1.19.0: reading books
 route('/phonics', byRole({ pupil: phonics.pupilPage, staff: phonics.staffPage })); // 1.23.0
+route('/phonics-print', byRole({ staff: phonics.printPage })); // 1.24.0: sound mats, cards and stories to print
+route('/reading-record', byRole({ pupil: homeReading.recordPage, parent: homeReading.recordPage })); // 1.24.0: home reading
+route('/forms', byRole({ staff: forms.staffList, parent: forms.parentList })); // 1.24.0: trip and activity forms
+route('/forms/new', byRole({ staff: forms.formEdit }));
+route('/forms/:id', byRole({ staff: forms.formView }));
+route('/cover', byRole({ staff: cover.coverPage })); // 1.24.0: cover teachers
 route('/books/:id', byRole({ pupil: books.pupilReader }));
 route('/words', byRole({ pupil: books.pupilWords })); // 1.19.2: my words
 route('/show', byRole({ pupil: showcase.showcase }));
@@ -140,6 +149,7 @@ route('/consent/:id', byRole({ parent: consent.parentChoices }));
 route('/admin', byRole({ admin: admin.overview }));
 route('/admin/people/:role', byRole({ admin: admin.people }));
 route('/admin/classes', byRole({ admin: admin.classes }));
+route('/admin/move-up', byRole({ admin: (m, p) => cover.moveUpPage(m, { ...p, nav: admin.adminNav }) })); // 1.24.0
 route('/admin/import', byRole({ admin: admin.importPage }));
 route('/admin/settings', byRole({ admin: admin.settingsPage }));
 route('/admin/features', byRole({ admin: admin.featuresPage }));
@@ -167,8 +177,9 @@ function navLinks() {
   if (r === 'platform') return [L('#/platform', 'schools', t('Schools')), L('#/admin/updates', 'updates', t('Updates')), L('#/settings', 'settings', t('Settings'))];
   // 1.16.2: features switched off by the school's admin are left out
   const cal = featureOn('calendar') || featureOn('meetings');
-  if (r === 'parent') return [L('#/', 'home', t('Nest')), featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('messages') ? L('#/messages', 'messages', t('Messages')) : null, L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))].filter(Boolean);
-  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Task library')) : null, featureOn('books') ? L('#/books-library', 'books', t('Books')) : null, featureOn('phonics') ? L('#/phonics', 'phonics', t('Phonics')) : null, featureOn('lending') ? L('#/lending', 'lending', t('School library')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
+  if (r === 'parent') return [L('#/', 'home', t('Nest')), featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('messages') ? L('#/messages', 'messages', t('Messages')) : null, featureOn('forms') ? L('#/forms', 'forms', t('Forms')) : null, L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))].filter(Boolean);
+  const out = [L('#/', 'classes', t('Classes')), featureOn('library') ? L('#/library', 'library', t('Task library')) : null, featureOn('books') ? L('#/books-library', 'books', t('Books')) : null, featureOn('phonics') ? L('#/phonics', 'phonics', t('Phonics')) : null, featureOn('lending') ? L('#/lending', 'lending', t('School library')) : null, featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('forms') ? L('#/forms', 'forms', t('Forms')) : null, featureOn('toolkit') ? L('#/toolkit', 'toolkit', t('Toolkit')) : null].filter(Boolean);
+  if (r === 'admin' || r === 'teacher' || state.me.cover?.length) out.push(L('#/cover', 'cover', t('Class cover'))); // 1.24.0
   if ((state.me.user.canMessageParents || r === 'admin') && featureOn('messages')) out.push(L('#/messages', 'messages', t('Messages')));
   if (r === 'admin' || state.me.user.isSafeguarding) out.push(L('#/concerns', 'concerns', t('Concerns')));
   if (r === 'admin') out.push(L('#/admin', 'admin', t('Admin')));

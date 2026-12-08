@@ -11,6 +11,12 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | School library (1.20.0): a pupil's loans, library card number and reviews; reservations (1.21.0); amounts asked for lost or damaged books (1.22.0) | Same as the pupil account (loans and reviews in the Hatch pack). When the account is deleted, reviews and reservations are deleted (a book on the reserved pile goes to the next person) and the pupil's name is removed from loans not yet brought back (the loan stays, without a name, so the copy can be found) | | automatic |
 | Phonics (1.23.0): a pupil's practice answers and teachers' checks | Same as the pupil account; deleted with it | | automatic |
 | Phonics (1.23.0): a teacher's recordings of sounds and words | Until the teacher deletes them, or their account is deleted | | automatic |
+| Decodable stories a school writes (1.24.0) | Until a teacher deletes them | | automatic |
+| Home reading (1.24.0): reading noted at home, the teacher's word back | One year after the day it was noted; deleted with the pupil | 1 year | automatic |
+| Reading challenges (1.24.0) | Until a teacher deletes them, or the class is deleted | | automatic |
+| Trip and activity forms and answers (1.24.0) | 90 days after the day of the trip or activity (or the deadline, if there is no day); deleted with the pupil | 90 days | automatic |
+| Cover (1.24.0): which class, from when to when, who arranged it | 90 days after the cover ended | 90 days | automatic |
+| Translations (1.24.0) | 30 days | 30 days | automatic |
 | School library catalogue: books, copies, covers, settings | Until a librarian deletes them; covers no book uses are deleted after 2 days | | automatic |
 | Self-service stations (1.21.0): computer name, who started it, when, last use, hashes of the pass and PIN | Until the school is deleted; the pass stops working when the station is closed, stopped or at its end time (midnight, or after at most 14 days) | | automatic |
 | Yearbook files sent to a printer (1.20.0) | Until the printer deletes them after printing, as agreed in the Art. 28 agreement | [30] days after delivery | the agreement with the printer |

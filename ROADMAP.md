@@ -9,15 +9,16 @@ Ideas after 1.20.0, roughly in order. Suggestions are welcome in the issues.
 - Video calls tried across real networks (school Wi-Fi, home broadband, mobile data) with the school's own TURN server.
 - **iSAMS:** confirm with iSAMS whether Batch API requests now need more than the key (reported from 2 November 2026); then a REST API connector with OAuth2 client credentials (no secret in the address), read-only, and a listing in the iSAMS marketplace. Until then, CSV import works.
 - Live testing of the iSAMS and Microsoft 365 connectors with a pilot school.
-- School network ranges asked for in the setup wizard (with “skip” as a clear choice), so a photo of a class QR poster does not work from outside school.
 - CI: pin third-party actions to full commit SHAs.
 - Practice apps served from their own origin or in a sandboxed frame.
 - Accessibility audit against EN 301 549 / WCAG 2.2 AA, including with pupils who use the reading and seeing settings and adults who use screen readers.
 - An independent security review (the pack is ready in docs/review).
 - Follow plandetudes.lu as the Ministry adds digital tools, and offer an import of its descriptors if they are published under an open licence.
 - Reading books in Portuguese and Italian (public domain), and Luxembourgish books made with *Make a book*.
-- School library: an optional weekly e-mail to families about late books; a reading-challenge view for classes; the British Library and Penguin Random House as catalogues once they can be tested; the Luxembourg union catalogue (a-z.lu).
-- Phonics: decodable stories for each set in the Books section; a printable sound mat and sound cards; Portuguese and Italian.
+- School library: an optional weekly e-mail to families about late books; the British Library and Penguin Random House as catalogues once they can be tested; the Luxembourg union catalogue (a-z.lu).
+- Phonics: Portuguese and Italian; more decodable stories for each set, read through by teachers of each language.
+- Forms: optional online payment through the school's own provider; a form linked to a calendar event.
+- Home reading: a printable reading record for families without the app.
 - OneRoster 1.2 next to 1.1; a short guide for a commune or school group hosting many schools (`MULTI_SCHOOL=true`) with a filled-in processor agreement.
 
 ## Practice ideas from other open-source learning apps
@@ -31,9 +32,10 @@ Not planned: KAlgebra (graphing is beyond primary school), Openwords (no longer 
 
 ## Later
 - Teacher-to-teacher sharing of tasks, quizzes and reading texts between schools, without pupil data.
-- Optional translation of teacher messages using a self-hosted engine (for example LibreTranslate), never a third-party cloud by default.
 - Task due dates in the phone calendar link (events and parent meetings are already in it since 1.8.0).
 - Moodle / LTI 1.3 link-out for secondary schools.
+
+Done in 1.24.0: **decodable stories** and **printable** sound mats and cards for phonics; a **home reading record**, class **reading challenges** and **books a child might like**; **trip and activity forms**; **cover teachers** whose access ends by itself; **moving classes up** for the new year in one step; school **network ranges in the setup wizard**; **translation** of messages with the school's own LibreTranslate.
 
 Done in 1.23.0: **phonics** in English, French, German and Luxembourgish – sound cards and a sound check in class, short games at home, results in the mark book.
 
