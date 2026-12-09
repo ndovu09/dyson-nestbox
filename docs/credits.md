@@ -45,3 +45,7 @@ Both are proprietary, so **no pictures, rhymes, mnemonic phrases, cards, word li
 - **Obtainium** and **F-Droid** – ways to install the Android app without Google.
 - **Project Gutenberg** and its volunteer proofreaders (Distributed Proofreaders) – the digital editions of the public-domain books on the reading starter list (1.19.0). Books are downloaded by each school's server when staff add them; none are in this repository. Choices of books were checked against **The Online Books Page** (University of Pennsylvania).
 - **Captain Sharko's Motley Flock** – story © James Dyson, shared with Dyson Nestbox under the EUPL-1.2. The pictures (`web/books/captain-sharko/`) were drawn for it in code by `tools/books/draw_sharko.py`, from photos of the real flock and of Dusty the cat; the photo page is the author's own photos, with their location data removed.
+
+## Fonts for the styles (1.28.0)
+
+Inter (The Inter Project Authors), Nunito (The Nunito Project Authors), Fraunces (The Fraunces Project Authors), Source Sans 3 (Adobe) and Atkinson Hyperlegible (Braille Institute of America), all under the SIL Open Font License 1.1 – licence texts in `web/fonts/styles/`. The latin subsets were taken from the Fontsource packages.

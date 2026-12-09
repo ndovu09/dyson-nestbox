@@ -8,6 +8,7 @@ import { fail, readBody, readJson } from '../http.js';
 import { requireAdmin } from '../perms.js';
 import { sniff, stripPng } from '../files.js';
 import { checkTheme, isDefault } from '../../web/js/theme.js';
+import { cleanStyles } from '../../web/js/styles.js';
 
 const MAX_LOGO_BYTES = 1024 * 1024;
 
@@ -49,6 +50,16 @@ export function register(r, app) {
     ctx.db.run('UPDATE schools SET theme = ? WHERE id = ?', value, u.school_id);
     app.audit(ctx, 'theme_changed', '');
     return { ok: true, theme: parseTheme(value) };
+  });
+
+  /** 1.28.0: the styles people may choose, and the school's default for adults and for pupils. */
+  r.put('/api/admin/branding/styles', async (ctx) => {
+    const u = admin(ctx);
+    const v = cleanStyles(await readJson(ctx.req));
+    const empty = !v.offer.length && v.adults === 'classic' && v.pupils === 'classic';
+    ctx.db.run('UPDATE schools SET styles = ? WHERE id = ?', empty ? '' : JSON.stringify(v), u.school_id);
+    app.audit(ctx, 'styles_changed', JSON.stringify(v));
+    return { ok: true, styles: v };
   });
 
   r.post('/api/admin/branding/logo', async (ctx) => {

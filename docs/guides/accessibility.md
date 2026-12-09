@@ -41,3 +41,7 @@ If the school turns on the *screen-break reminder*, pupils see a calm full-scree
 ## What we chose not to include
 
 **Speech to text** (dictation) is not built in: browsers send the recording to Google or Apple to turn it into text, which is not acceptable for children's voices. Pupils can record their voice instead, which stays on the school's server.
+
+## Styles (1.28.0)
+
+If your school offers them, **Settings → Style** changes the look: for example **Clear** (high contrast, thick borders and the Atkinson Hyperlegible font, made for readers with low vision) or **Night** (always dark). The reading settings above still work with every style. See [styles](styles.md).

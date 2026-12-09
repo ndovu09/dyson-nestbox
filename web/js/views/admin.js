@@ -7,6 +7,8 @@ import { howLink, yearbookConfirm } from './common.js';
 import { qrSvg } from '../qr.js';
 import { pupilConsentModal } from './consent.js';
 import { adminAppCard } from './android.js';
+import { STYLES, cleanStyles } from '../styles.js';
+import { styleName, styleAbout, setPreviewStyle } from '../access.js';
 
 const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: t('Support staff'), specialist: t('Specialist teacher'), parent: t('Parent'), pupil: t('Pupil') });
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
@@ -397,7 +399,7 @@ export async function settingsPage(main) {
     await api('PUT', '/api/admin/settings', v);
     toast(t('Saved.'));
   }));
-  main.append(brandingCard(d), frontInfoCard(d.frontInfo), f, emailCard());
+  main.append(brandingCard(d), stylesCard(d), frontInfoCard(d.frontInfo), f, emailCard());
 }
 
 // ---- Optional text on the front page (1.0.0) -------------------------------------------
@@ -470,6 +472,70 @@ export async function competences(main) {
 // ---- Logo and colours ---------------------------------------------------------------
 // The logo is redrawn as a PNG in the browser (at most 512 px), which removes any hidden
 // data such as location, before it is uploaded. Colours are checked for readability.
+
+/**
+ * 1.28.0: styles. The school chooses which styles people may pick for themselves (Settings → Style), and the default
+ * for staff and families and for pupils. Nothing chosen = Classic everywhere, as before.
+ */
+const SAMPLE = {
+  classic: { top: ['var(--paper)', 'var(--ink)', '3px solid var(--wood)'], ground: '#F6F4F1', card: ['#FFF', '1px solid #E3DCD2', '8px'], btn: ['var(--wood)', '6px'] },
+  calm: { top: ['#FAFAF9', '#1F2328', '0'], ground: '#FAFAF9', card: ['#FFF', '1px solid #E6E8EB', '5px'], btn: ['var(--wood)', '5px'] },
+  compact: { top: ['var(--wood)', 'var(--on-wood)', '0'], ground: '#F3F4F6', card: ['#FFF', '1px solid #D1D5DB', '3px'], btn: ['var(--wood)', '3px'] },
+  playful: { top: ['#FFF', '#3B2414', '3px solid var(--wood)'], ground: '#FFF4DE', card: ['#FFF', '3px solid #E7D6B5', '14px'], btn: ['var(--wood)', '999px'] },
+  notebook: { top: ['#FFFDF8', '#26221D', '0'], ground: '#FBF8F1', card: ['#FFFDF8', '1px solid #26221D', '2px'], btn: ['#26221D', '2px'] },
+  clear: { top: ['#000', '#FFF', '0'], ground: '#FFF', card: ['#FFF', '2px solid #000', '6px'], btn: ['#000', '6px'] },
+  night: { top: ['#1C1713', '#F1E9DF', '0'], ground: '#15110E', card: ['#1C1713', '1px solid #3A3028', '8px'], btn: ['#9A5A2C', '6px'] },
+};
+function styleSample(id) {
+  const v = SAMPLE[id];
+  const top = h('div', { class: 'ss-top' }, 'Dyson Nestbox'), body = h('div', { class: 'ss-body' }), card = h('div', { class: 'ss-card' }), btn = h('div', { class: 'ss-btn' });
+  body.append(card, btn);
+  const box = h('div', { class: 'style-sample', 'aria-hidden': 'true' }, top, body);
+  top.style.background = v.top[0]; top.style.color = v.top[1]; top.style.borderTop = v.top[2];
+  body.style.background = v.ground;
+  card.style.background = v.card[0]; card.style.border = v.card[1]; card.style.borderRadius = v.card[2];
+  btn.style.background = v.btn[0]; btn.style.borderRadius = v.btn[1];
+  return box;
+}
+function stylesCard(d) {
+  const cur = cleanStyles(d.styles);
+  const offer = new Set(cur.offer);
+  const adultsSel = h('select'), pupilsSel = h('select');
+  const sideNote = (s) => (!s.pupils ? t('Staff and families only') : !s.adults ? t('Pupils only') : t('Everyone'));
+  const fill = () => {
+    for (const [sel, side, val] of [[adultsSel, 'adults', adultsSel.value || cur.adults], [pupilsSel, 'pupils', pupilsSel.value || cur.pupils]]) {
+      const ids = ['classic', ...[...offer]].filter((id) => STYLES.find((s) => s.id === id)?.[side]);
+      sel.replaceChildren(...ids.map((id) => h('option', { value: id, selected: id === val }, styleName(id))));
+      if (!ids.includes(val)) sel.value = 'classic';
+    }
+  };
+  const cards = STYLES.map((s) => {
+    const box = h('input', { type: 'checkbox', checked: s.id === 'classic' || offer.has(s.id), disabled: s.id === 'classic' });
+    const tryBtn = h('button', { class: 'btn ghost small', type: 'button' }, t('Try it here'));
+    tryBtn.addEventListener('click', () => { setPreviewStyle(s.id); toast(t('Showing {name} on this page only. Leave the page or press Stop trying to go back.', { name: styleName(s.id) })); stop.hidden = false; });
+    const card = h('div', { class: 'style-card' + (box.checked ? ' on' : '') }, styleSample(s.id),
+      h('label', { class: 'check' }, box, h('strong', null, styleName(s.id))),
+      h('span', { class: 'small muted' }, styleAbout(s.id), ' · ', sideNote(s)), h('div', null, tryBtn));
+    box.addEventListener('change', () => { if (box.checked) offer.add(s.id); else offer.delete(s.id); card.classList.toggle('on', box.checked); fill(); });
+    return card;
+  });
+  const stop = h('button', { class: 'btn ghost', type: 'button', hidden: true, onclick: () => { setPreviewStyle(null); stop.hidden = true; } }, t('Stop trying'));
+  window.addEventListener('hashchange', () => setPreviewStyle(null), { once: true });
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save styles'));
+  save.addEventListener('click', busy(save, async () => {
+    await api('PUT', '/api/admin/branding/styles', { offer: [...offer], adults: adultsSel.value, pupils: pupilsSel.value });
+    setPreviewStyle(null);
+    await refreshLook();
+    render();
+    toast(t('Saved.'));
+  }));
+  fill();
+  return h('div', { class: 'card stack' }, h('h2', null, '🖌️ ', t('Styles')),
+    h('p', { class: 'small muted' }, t('Styles change shapes, type and spacing; your colours stay the same. Tick the styles people may choose for themselves under Settings → Style, and choose the default. Classic is the look Dyson Nestbox has always had.')),
+    h('div', { class: 'style-grid' }, cards),
+    h('div', { class: 'row wrap' }, field(t('Default for staff and families'), adultsSel), field(t('Default for pupils'), pupilsSel)),
+    h('div', { class: 'row wrap' }, save, stop));
+}
 
 async function refreshLook() {
   await refreshMe().catch(() => {});

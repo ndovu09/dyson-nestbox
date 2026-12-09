@@ -2,6 +2,15 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.0] – 2026-12-09
+
+### Added
+- **🖌️ Styles.** Besides its colours, a school can now offer styles that change shapes, type, spacing and the top bar: **Calm** (flat and quiet), **Compact** (dense, for desks; staff and families), **Playful** (chunky and round), **Notebook** (paper, ink and a serif), **Clear** (high contrast with Atkinson Hyperlegible, always light) and **Night** (always dark; staff and families). Admins tick which ones people may choose and set a default for staff and families and one for pupils (**Admin → School settings → Styles**, with *Try it here*). Each person can pick their own under **Settings → Style**, saved with their account. The reading settings (dyslexia font, larger text, contrast, less movement) work with every style.
+- Fonts are served from the school's own server (SIL Open Font License), only downloaded when a style uses them.
+
+### Unchanged
+- **Classic – the look Dyson Nestbox has always had – stays the default** for everyone until an admin chooses otherwise.
+
 ## [1.27.0] – 2026-12-09
 
 Ideas from the other Tes school apps (Clubs and Events, Learning Pathways, AssetWhere, Class Charts, Safeguarding Training), written fresh for Dyson Nestbox; there is no connection with Tes.

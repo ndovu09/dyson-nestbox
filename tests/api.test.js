@@ -4012,3 +4012,33 @@ test('1.27.0: staff training and policies – read, done, expiry, records by the
   assert.equal(trainingReminders(app.db), 0, 'not again the same week');
   void standing;
 });
+
+test('1.28.0: styles – the school offers styles and sets defaults; Classic stays the default', async () => {
+  const { cleanStyles, styleOf } = await import('../web/js/styles.js');
+  assert.deepEqual(cleanStyles(''), { offer: [], adults: 'classic', pupils: 'classic' });
+  assert.deepEqual(cleanStyles({ offer: ['calm', 'nope', 'classic', 'compact'], adults: 'compact', pupils: 'compact' }), { offer: ['calm', 'compact'], adults: 'compact', pupils: 'classic' }, 'compact is not for pupils');
+  assert.equal(cleanStyles({ offer: [], adults: 'calm' }).adults, 'classic', 'a default must be offered');
+  const s = { offer: ['calm', 'night'], adults: 'calm', pupils: 'classic' };
+  assert.equal(styleOf(s, 'adults', 'night'), 'night');
+  assert.equal(styleOf(s, 'pupils', 'night'), 'classic', 'night is not for pupils');
+  assert.equal(styleOf(s, 'adults', 'notebook'), 'calm', 'not offered: the school default');
+  // Nothing set: everyone keeps Classic
+  const me0 = (await teacher.get('/api/me')).data;
+  assert.deepEqual(me0.school.styles, { offer: [], adults: 'classic', pupils: 'classic' });
+  // Admin sets the styles; teachers cannot
+  assert.equal((await teacher.put('/api/admin/branding/styles', { offer: ['calm'] })).status, 403);
+  const r = (await admin.put('/api/admin/branding/styles', { offer: ['calm', 'playful', 'clear'], adults: 'calm', pupils: 'playful' })).data;
+  assert.deepEqual(r.styles, { offer: ['calm', 'playful', 'clear'], adults: 'calm', pupils: 'playful' });
+  assert.deepEqual((await test.f17.pupil.get('/api/me')).data.school.styles.pupils, 'playful');
+  assert.deepEqual((await admin.get('/api/admin/settings')).data.styles.offer, ['calm', 'playful', 'clear']);
+  // A person keeps their own choice with their reading settings
+  await teacher.put('/api/me', { access: { style: 'clear', size: 'large' } });
+  assert.equal((await teacher.get('/api/me')).data.user.access.style, 'clear');
+  await teacher.put('/api/me', { access: { style: 'hacker' } });
+  assert.equal((await teacher.get('/api/me')).data.user.access.style, undefined, 'unknown styles are dropped');
+  // Back to nothing: stored as empty
+  await admin.put('/api/admin/branding/styles', { offer: [] });
+  assert.equal(app.db.get('SELECT styles FROM schools WHERE id = (SELECT school_id FROM users WHERE email = ?)', 'tom@school.lu').styles, '');
+  // The fonts and the stylesheet are served from this server
+  for (const f of ['/css/styles.css', '/fonts/styles/inter-latin-400-normal.woff2', '/fonts/styles/OFL-inter.txt']) assert.equal((await new Client().get(f)).status, 200, f);
+});

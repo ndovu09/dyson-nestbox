@@ -3,6 +3,7 @@
 // tablet to the next. Before signing in, the choices made on this device are used.
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state } from './core.js';
+import { STYLES, styleFor, styleOf, cleanStyles } from './styles.js';
 
 function localAccess() {
   try { return { font: localStorage.getItem('nb_dys') === '1' ? 'easy' : '', contrast: localStorage.getItem('nb_contrast') === '1' }; } catch { return {}; }
@@ -17,9 +18,32 @@ export function applyAccess(a = currentAccess()) {
   b.toggle('text-large', a.size === 'large');
   b.toggle('text-xl', a.size === 'xl');
   b.toggle('reduce-motion', a.motion === 'reduce');
+  // 1.28.0: the style – the person's own choice if the school offers it, else the school's default for their side
+  const style = currentStyle(a);
+  for (const s of STYLES) b.toggle('style-' + s.id, s.id === style && s.id !== 'classic');
   // 1.12.0: dark colours for the staff and parent look – chosen, or following the device's setting.
-  b.toggle('dark', a.theme === 'dark' || (!a.theme && darkQuery?.matches));
+  // Night is always dark; Clear is always light.
+  b.toggle('dark', style === 'night' || (style !== 'clear' && (a.theme === 'dark' || (!a.theme && darkQuery?.matches))));
 }
+/** Which side of Dyson Nestbox this is: children's or adults'. */
+export const sideNow = () => (state.me?.user?.role === 'pupil' ? 'pupils' : 'adults');
+export function currentStyle(a = currentAccess()) {
+  if (previewStyle) return previewStyle;
+  return styleOf(state.me?.school?.styles, sideNow(), a.style);
+}
+let previewStyle = null;
+/** The admin page tries a style on this page only, without saving (null ends it). */
+export function setPreviewStyle(id) { previewStyle = id; applyAccess(); }
+/** The styles a person may choose on their side, with the school's default first. */
+export function stylesOffered(side = sideNow()) {
+  const s = cleanStyles(state.me?.school?.styles);
+  return { def: s[side], list: ['classic', ...s.offer].filter((id) => styleFor(id, side)) };
+}
+export const styleName = (id) => ({ classic: t('Classic'), calm: t('Calm'), compact: t('Compact'), playful: t('Playful'), notebook: t('Notebook'), clear: t('Clear (high contrast)'), night: t('Night') }[id] || id);
+export const styleAbout = (id) => ({
+  classic: t('The look Dyson Nestbox has always had.'), calm: t('Flat and quiet, with more space.'), compact: t('Smaller and denser, for desks and long lists.'),
+  playful: t('Chunky and round, with a rounded font.'), notebook: t('Paper, ink and a serif for headings.'), clear: t('High contrast, thick borders and an easy-to-read font.'), night: t('Dark colours, for evenings and dim rooms.'),
+}[id] || '');
 const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 darkQuery?.addEventListener?.('change', () => applyAccess());
 
@@ -36,7 +60,11 @@ export function accessForm(initial = {}, onChange, { pupil = false } = {}) {
     c.addEventListener('change', () => { a[key] = key === 'motion' ? (c.checked ? 'reduce' : '') : c.checked; onChange({ ...a }); });
     return h('label', { class: 'check' }, c, ' ', label);
   };
+  // 1.28.0: a look of their own, if the school offers more than one
+  const offered = stylesOffered(pupil ? 'pupils' : 'adults');
+  const look = offered.list.length > 1 ? sel('style', [['', t('The school’s choice ({name})', { name: styleName(offered.def) })], ...offered.list.map((id) => [id, styleName(id)])], t('Style')) : null;
   return h('div', { class: 'stack small-gap access-form' },
+    look,
     sel('font', [['', t('Normal')], ['easy', t('Easier to read (wider spacing, no italics)')], ['dyslexic', t('Dyslexia font (OpenDyslexic)')]], t('Letters')),
     sel('size', [['', t('Normal')], ['large', t('Large')], ['xl', t('Very large')]], t('Text size')),
     box('contrast', t('Higher contrast')),

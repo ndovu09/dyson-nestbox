@@ -12,6 +12,7 @@ import { now, addDays } from '../db.js';
 import { fromCsv, fromIsamsBatch, fetchIsams, fetchOneRoster, fromOneRoster } from '../roster/sources.js';
 import { computePlan, applyPlan } from '../roster/sync.js';
 import { parseTheme, logoUrl, removeLogo } from './branding.js';
+import { cleanStyles } from '../../web/js/styles.js';
 
 const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it']; // people's languages (1.9.0: Portuguese, 1.10.0: Italian)
 const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || ''));
@@ -355,7 +356,7 @@ export function register(r, app) {
   r.get('/api/admin/settings', (ctx) => {
     admin(ctx);
     const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id);
-    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
+    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
       // 1.16.2: features the admin can switch on and off, with the practice apps installed on this server
       features: { off: [...featuresOff(s)], list: FEATURES, apps: [...(app.practiceApps?.values() || [])].map((x) => ({ key: 'app:' + x.id, name: x.name, icon: x.icon })) } };
   });

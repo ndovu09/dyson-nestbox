@@ -1507,6 +1507,7 @@ const ADDED_COLUMNS = [
   ['users', 'training_lead', 'INTEGER NOT NULL DEFAULT 0'], // 1.27.0: manages staff training and policies
   ['users', 'training_mailed', 'TEXT'], // 1.27.0: when training reminders were last sent
   ['schools', 'praise_values', "TEXT NOT NULL DEFAULT ''"], // 1.27.0: the school's own words for praise (one per line)
+  ['schools', 'styles', "TEXT NOT NULL DEFAULT ''"], // 1.28.0: styles offered and the defaults ('' = classic everywhere)
 ];
 
 function migrate(raw) {

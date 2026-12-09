@@ -1,0 +1,141 @@
+/* Styles a school can offer (1.28.0): body.style-<id>. "Classic" is app.css alone.
+   Styles change shapes, type, spacing and the header; the school's colours still come from its theme.
+   Colour changes apply only in light mode (not .dark) and only with the default colours (not .theme-custom),
+   so a school's own colours and the dark mode keep working with every style.
+   Fonts are served from this server (SIL Open Font License; see /fonts/styles/OFL-*.txt) and only downloaded
+   when a style that uses them is chosen.
+   SPDX-License-Identifier: EUPL-1.2 */
+@font-face { font-family: 'Inter'; src: url('/fonts/styles/inter-latin-400-normal.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/styles/inter-latin-600-normal.woff2') format('woff2'); font-weight: 550 650; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/styles/inter-latin-700-normal.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/styles/nunito-latin-400-normal.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/styles/nunito-latin-700-normal.woff2') format('woff2'); font-weight: 650 750; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('/fonts/styles/nunito-latin-800-normal.woff2') format('woff2'); font-weight: 800 900; font-display: swap; }
+@font-face { font-family: 'Fraunces'; src: url('/fonts/styles/fraunces-latin-600-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Source Sans 3'; src: url('/fonts/styles/source-sans-3-latin-400-normal.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: 'Source Sans 3'; src: url('/fonts/styles/source-sans-3-latin-600-normal.woff2') format('woff2'); font-weight: 550 900; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('/fonts/styles/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('/fonts/styles/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 550 900; font-display: swap; }
+
+/* The reading settings' "easier to read" and dyslexia fonts always win over a style's font. */
+body[class*="style-"]:not(.dys) { font-family: var(--font); }
+body[class*="style-"]:not(.dys) :is(input, textarea, select, button) { font-family: inherit; }
+
+/* ---- Calm: flat, quiet, lots of air ------------------------------------------------------------- */
+body.style-calm { --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --radius: 6px; --shadow: none; }
+body.style-calm.ui-pro:not(.dark):not(.theme-custom) { --cream: #FAFAF9; --cream-2: #F1F2F3; --line: #E6E8EB; --line-strong: #CDD2D7; --ink: #1F2328; --muted: #59626B; }
+body.style-calm.ui-pro { letter-spacing: -0.006em; }
+body.style-calm.ui-pro main { padding-top: 36px; }
+body.style-calm.ui-pro header.top { border-top: 0; }
+body.style-calm.ui-pro .nav-link { border-bottom: 0; border-radius: 6px; margin: 2px 0 8px; padding: 7px 11px; }
+body.style-calm.ui-pro .nav-link.on { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+body.style-calm.ui-pro .card { padding: 24px 26px; }
+body.style-calm.ui-pro .btn { border-radius: 6px; box-shadow: none; }
+body.style-calm.ui-pro :is(input, select, textarea) { border-radius: 6px; }
+body.style-calm.ui-pro .tabs { border-bottom: 0; gap: 4px; }
+body.style-calm.ui-pro .tab { border-radius: 6px; border-bottom: 0; margin-bottom: 0; padding: 7px 12px; }
+body.style-calm.ui-pro .tab.on { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+body.style-calm.ui-pro h1 { font-weight: 650; }
+body.style-calm:not(.ui-pro) .tile { border-radius: 14px; box-shadow: none; border: 1px solid var(--line); }
+body.style-calm:not(.ui-pro) .card { box-shadow: none; border: 1px solid var(--line); }
+body.style-calm:not(.ui-pro) .btn { border-radius: 8px; }
+
+/* ---- Compact: dense, for desks and long lists (staff and families only) ---------------------------- */
+body.style-compact.ui-pro { --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --radius: 4px; --shadow: none; font-size: 14px; line-height: 1.45; }
+body.style-compact.ui-pro:not(.dark):not(.theme-custom) { --cream: #F3F4F6; --cream-2: #E9EBEE; --line: #D1D5DB; --line-strong: #B4BAC3; --ink: #111827; --muted: #4B5563; }
+body.style-compact.ui-pro main { max-width: 1400px; padding: 16px 18px 48px; }
+body.style-compact.ui-pro h1 { font-size: 1.3rem; margin-bottom: .45em; }
+body.style-compact.ui-pro h2 { font-size: 1rem; }
+body.style-compact.ui-pro .card { padding: 12px 14px; }
+body.style-compact.ui-pro .stack { gap: 10px; }
+body.style-compact.ui-pro .btn { border-radius: 4px; min-height: 34px; padding: 5px 12px; font-size: .86rem; }
+body.style-compact.ui-pro .btn.small { min-height: 28px; padding: 3px 8px; font-size: .8rem; }
+body.style-compact.ui-pro :is(input, select, textarea) { border-radius: 4px; min-height: 34px; padding: 5px 9px; font-size: .9rem; }
+body.style-compact.ui-pro .table :is(td, th) { padding: 6px 10px; font-size: .85rem; }
+body.style-compact.ui-pro .tab { padding: 6px 10px 7px; font-size: .86rem; }
+body.style-compact.ui-pro .tabs { margin-bottom: 12px; }
+body.style-compact.ui-pro .pill { font-size: .74rem; padding: 1px 8px; border-radius: 3px; }
+/* The header in the school's colour */
+body.style-compact.ui-pro header.top { background: var(--wood); color: var(--on-wood); border-top: 0; border-bottom: 0; padding: 6px 18px 0; }
+body.style-compact.ui-pro header.top :is(.brand, .school-name) { color: var(--on-wood); }
+body.style-compact.ui-pro header.top .school-name { border-left-color: color-mix(in srgb, var(--on-wood) 40%, transparent); opacity: .9; }
+body.style-compact.ui-pro .nav-link { color: color-mix(in srgb, var(--on-wood) 86%, transparent); padding: 7px 10px 8px; font-size: .86rem; }
+body.style-compact.ui-pro .nav-link:hover, body.style-compact.ui-pro .nav-link.on { color: var(--on-wood); border-bottom-color: var(--on-wood); }
+body.style-compact.ui-pro .nav-link.on .ico { color: var(--on-wood); }
+
+/* ---- Playful: chunky and round ------------------------------------------------------------------- */
+body.style-playful { --font: 'Nunito', 'Trebuchet MS', system-ui, sans-serif; --radius: 20px; }
+body.style-playful :is(h1, h2, h3) { font-weight: 800; letter-spacing: 0; }
+body.style-playful .btn { border-radius: 999px; font-weight: 800; }
+body.style-playful .btn.primary { box-shadow: 0 4px 0 var(--wood-dark); }
+body.style-playful .btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--wood-dark); }
+body.style-playful .btn.ghost { border-width: 2px; }
+body.style-playful:not(.ui-pro) .tile { border: 3px solid var(--line); box-shadow: 0 5px 0 var(--line); border-radius: 26px; }
+body.style-playful:not(.ui-pro) .tile-main { border-color: color-mix(in srgb, var(--straw) 70%, var(--wood)); box-shadow: 0 5px 0 color-mix(in srgb, var(--straw) 70%, var(--wood)); }
+body.style-playful:not(.ui-pro) .tile-label { font-weight: 800; }
+body.style-playful:not(.ui-pro) .card { border: 3px solid var(--line); box-shadow: none; }
+body.style-playful.ui-pro { --radius: 18px; }
+body.style-playful.ui-pro .card, body.style-playful.ui-pro .table-wrap { border-width: 2px; }
+body.style-playful.ui-pro .nav-link { border-bottom: 0; border-radius: 999px; margin: 2px 0 8px; padding: 7px 14px; font-weight: 700; }
+body.style-playful.ui-pro .nav-link.on { background: var(--wood); color: var(--on-wood); }
+body.style-playful.ui-pro .nav-link.on .ico { color: var(--on-wood); }
+body.style-playful.ui-pro .tabs { border-bottom: 0; gap: 6px; }
+body.style-playful.ui-pro .tab { border: 2px solid var(--line); border-radius: 999px; margin-bottom: 0; padding: 6px 14px; font-weight: 700; }
+body.style-playful.ui-pro .tab.on { background: var(--wood); border-color: var(--wood); color: var(--on-wood); }
+body.style-playful.ui-pro :is(input, select, textarea) { border-width: 2px; border-radius: 14px; }
+body.style-playful.ui-pro .pill { font-weight: 800; }
+
+/* ---- Notebook: paper, ink and a serif --------------------------------------------------------------- */
+body.style-notebook { --font: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif; --serif: 'Fraunces', Georgia, 'Times New Roman', serif; --radius: 3px; }
+body.style-notebook:not(.dark):not(.theme-custom) { --cream: #FBF8F1; --cream-2: #F2ECE0; --paper: #FFFDF8; --line: #D9CFBF; --line-strong: #A89A86; --ink: #26221D; --muted: #5E564C; }
+body.style-notebook:not(.dark) { background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(70, 110, 160, .08) 27px 28px); }
+body.style-notebook :is(h1, h2) { font-family: var(--serif); font-weight: 600; letter-spacing: 0; }
+body.style-notebook.dys :is(h1, h2) { font-family: inherit; }
+body.style-notebook:not(.dark) { --shadow: 3px 3px 0 rgba(38, 34, 29, .14); }
+body.style-notebook.ui-pro :is(.card, .table-wrap, details.card) { border-color: color-mix(in srgb, var(--ink) 55%, var(--line)); }
+body.style-notebook.ui-pro header.top { border-top: 0; border-bottom: 2px solid var(--ink); }
+body.style-notebook .btn { border-radius: 3px; }
+body.style-notebook .btn.primary { box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 70%, transparent); }
+body.style-notebook .btn.ghost { border-color: var(--ink); }
+body.style-notebook :is(input, select, textarea) { border-radius: 3px; }
+body.style-notebook .pill { border-radius: 3px; }
+body.style-notebook:not(.ui-pro) .tile { border-radius: 6px; border: 1px solid var(--ink); box-shadow: 3px 3px 0 rgba(38, 34, 29, .16); }
+body.style-notebook:not(.ui-pro) .tile-label { font-family: var(--serif); font-weight: 600; }
+
+/* ---- Clear: high contrast and big targets (always light) --------------------------------------------- */
+body.style-clear { --font: 'Atkinson Hyperlegible', Verdana, Tahoma, sans-serif; --ink: #000; --muted: #222; --line: #000; --line-strong: #000; --cream: #FFF; --cream-2: #F2F2F2; --paper: #FFF; --shadow: none; --radius: 8px; --focus: #000; }
+body.style-clear.ui-pro { font-size: 17px; }
+body.style-clear a:not(.btn):not(.tab):not(.nav-link):not(.tile):not(.chip) { text-decoration: underline; text-underline-offset: 3px; }
+body.style-clear :is(.card, .table-wrap, details.card, .list-item) { border: 2px solid #000; box-shadow: none; }
+body.style-clear .btn { border: 2px solid #000; }
+body.style-clear .btn.primary { background: #000; color: #FFF; }
+body.style-clear .btn.ghost { background: #FFF; color: #000; }
+body.style-clear :is(input, select, textarea) { border: 2px solid #000; }
+body.style-clear :focus-visible { outline: 3px solid #000 !important; outline-offset: 2px; box-shadow: 0 0 0 6px #FFE066 !important; }
+body.style-clear .pill { border: 2px solid #000; background: #FFF; color: #000; }
+body.style-clear .pill.warn { background: #FFE066; }
+body.style-clear.ui-pro header.top { background: #000; color: #FFF; border-top: 0; border-bottom: 0; }
+body.style-clear.ui-pro header.top :is(.brand, .school-name) { color: #FFF; }
+body.style-clear.ui-pro header.top .school-name { border-left-color: #FFF; }
+body.style-clear.ui-pro .nav-link { color: #FFF; border-bottom-width: 4px; }
+body.style-clear.ui-pro .nav-link.on, body.style-clear.ui-pro .nav-link:hover { color: #FFF; border-bottom-color: #FFE066; }
+body.style-clear.ui-pro .nav-link .ico { color: #FFF; }
+body.style-clear.ui-pro .tabs { border-bottom: 2px solid #000; }
+body.style-clear.ui-pro .tab { color: #000; border-bottom-width: 4px; }
+body.style-clear.ui-pro .tab.on { border-bottom-color: #000; font-weight: 700; }
+body.style-clear .table th { color: #000; }
+body.style-clear:not(.ui-pro) .tile { border: 3px solid #000; box-shadow: none; }
+body.style-clear:not(.ui-pro) header.top { background: #000; color: #FFF; }
+body.style-clear img { filter: none; }
+
+/* ---- Night: the dark colours, always (staff and families only) – see body.ui-pro.dark in app.css ---------- */
+
+/* Style previews on the admin page */
+.style-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.style-card.on { border-color: var(--wood); box-shadow: 0 0 0 2px color-mix(in srgb, var(--wood) 30%, transparent); }
+.style-sample { height: 92px; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #0002; }
+.style-sample .ss-top { height: 20px; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 10px; font-weight: 700; }
+.style-sample .ss-body { flex: 1; display: flex; gap: 6px; padding: 8px; align-items: flex-start; }
+.style-sample .ss-card { flex: 1; height: 44px; }
+.style-sample .ss-btn { width: 46px; height: 18px; flex: none; }
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }

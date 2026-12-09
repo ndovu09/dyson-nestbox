@@ -14,6 +14,7 @@ import { featuresOff } from '../features.js';
 import { ipInNetworks } from '../http.js';
 import * as oidc from '../oidc.js';
 import { parseTheme, logoUrl } from './branding.js';
+import { cleanStyles } from '../../web/js/styles.js';
 import { consentState, unanswered } from '../consent.js';
 import { erasePupil, eraseUser } from '../lifecycle.js';
 
@@ -83,6 +84,7 @@ function schoolPublic(s) {
     theme: parseTheme(s.theme), logoUrl: logoUrl(s), breakMinutes: s.break_minutes || 0,
     frontInfo: front.enabled && Object.keys(front.text).length ? { title: front.title, text: front.text } : null,
     featuresOff: [...featuresOff(s)], // 1.16.2
+    styles: cleanStyles(s.styles), // 1.28.0
   };
 }
 

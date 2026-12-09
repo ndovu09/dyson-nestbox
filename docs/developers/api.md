@@ -479,3 +479,11 @@ Feature keys `clubs`, `plans`, `praise`, `seating`, `training` (faults belong to
 | GET | `/api/training/matrix[?format=csv]` · GET/PUT `/api/training-leads` | |
 
 Mail `plan_review` a week before a plan's review date; `training_due` at most weekly for overdue or soon-due items.
+
+### Styles (1.28.0)
+
+| Method | Path | |
+|---|---|---|
+| PUT | `/api/admin/branding/styles` | Admin (two-step sign-in): `{ offer: [calm\|compact\|playful\|notebook\|clear\|night], adults, pupils }` – defaults must be `classic` or offered, and made for that side (compact and night: adults only) |
+
+`school.styles` in `/api/me` and `/api/admin/settings`; `PUT /api/me { access: { style } }` keeps a person's own choice. Shared rules in `web/js/styles.js`; CSS in `web/css/styles.css` (`body.style-<id>`).
