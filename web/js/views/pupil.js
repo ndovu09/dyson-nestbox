@@ -14,6 +14,8 @@ function instruction(ins) {
 export async function home(main) {
   const [d, sp, tt, apps, rd, steps, wall, shelf, lib] = await Promise.all([get('/api/pupil/home'), get('/api/spelling').catch(() => ({ lists: [] })), get('/api/times').catch(() => ({ sets: [] })), practiceApps(), get('/api/reading').catch(() => ({ passages: [] })), nextStepsCard(state.me.user.id, { big: true }), get('/api/class-wall').catch(() => ({ posts: [] })), featureOn('books') ? get('/api/bookshelf').catch(() => ({ books: [] })) : { books: [] }, featureOn('lending') ? get('/api/lending/mine').catch(() => ({ current: [] })) : { current: [] }]);
   const ph = featureOn('phonics') ? await get('/api/phonics/me').catch(() => ({ langs: [] })) : { langs: [] };
+  // 1.27.0: praise, clubs and own targets
+  const [pr, cl, tg] = await Promise.all([featureOn('praise') ? get('/api/praise/mine?peek=1').catch(() => null) : null, featureOn('clubs') ? get('/api/clubs/mine').catch(() => null) : null, featureOn('plans') ? get(`/api/plans/pupil/${state.me.user.id}`).catch(() => null) : null]);
   const spellingToDo = sp.lists.filter((l) => !l.best).length;
   const readingToDo = rd.passages.filter((p) => !p.attempts.length).length;
   main.append(
@@ -32,6 +34,9 @@ export async function home(main) {
       ph.langs.length ? tile('#/phonics', '🔤', t('Phonics'), null) : null,
       featureOn('home_reading') ? tile('#/reading-record', '🏡', t('My reading'), null) : null,
       featureOn('lending') ? tile('#/my-library', '🏫', t('School library'), lib.current.length ? String(lib.current.length) : null) : null,
+      pr?.praise.length ? tile('#/my-praise', '🌟', t('My praise'), pr.unseen ? String(pr.unseen) : null) : null,
+      cl?.clubs.length ? tile('#/my-clubs', '⚽', t('My clubs'), null) : null,
+      tg?.plans.length ? tile('#/my-targets', '🎯', t('My targets'), null) : null,
       tile('#/show', '⭐', t('Show my nest'), null),
       wall.posts.length ? tile('#/wall', '🧱', t('Class wall'), null) : null,
       tile('#/guide/pupil', h('img', { src: '/guides/pip.svg', alt: '', class: 'tile-img' }), t('Pip’s guide'), null),

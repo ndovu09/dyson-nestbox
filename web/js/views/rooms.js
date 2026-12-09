@@ -21,12 +21,14 @@ const slotsOf = (periods, day) => (periods.length ? periods.filter((p) => !day |
 }));
 
 function tabs(active, info) {
+  info.faults ??= (info.rooms || []).reduce((n, r) => n + (r.faults || 0), 0);
   const L = (href, key, label) => h('a', { class: 'tab' + (active === key ? ' on' : ''), href, 'aria-current': active === key ? 'page' : null }, label);
   return h('div', { class: 'row between wrap' },
     h('h1', null, '🚪 ', t('Rooms and equipment')),
     howLink('guides/rooms.md'),
     h('nav', { class: 'tabs', 'aria-label': t('Rooms and equipment') },
       L('#/rooms', 'day', t('Day')), L('#/rooms/mine', 'mine', t('My bookings')),
+      L('#/rooms/faults', 'faults', info.faults ? t('Faults ({n})', { n: info.faults }) : t('Faults')),
       info.manager ? L('#/rooms/requests', 'requests', info.pending ? t('Requests ({n})', { n: info.pending }) : t('Requests')) : null,
       info.manager ? L('#/rooms/usage', 'usage', t('Usage')) : null,
       info.manager ? L('#/rooms/manage', 'manage', t('Manage')) : null));
@@ -169,18 +171,18 @@ export async function roomsDay(main) {
   main.append(h('div', { class: 'table-wrap' }, h('table', { class: 'table room-grid' },
     h('thead', null, h('tr', null, h('th', { scope: 'col' }, ''), slots.map((s) => h('th', { scope: 'col' }, info.periods.length ? h('span', null, s.label, h('br'), h('span', { class: 'small muted' }, `${s.starts}–${s.ends}`)) : s.starts)))),
     h('tbody', null, rooms.map((r) => {
-      const shut = closedFor(r);
+      const shut = closedFor(r) || (r.out >= r.units ? { label: '🔧 ' + t('Out of use') } : null);
       return h('tr', { class: shut ? 'closed' : null },
-        h('th', { scope: 'row' }, h('a', { href: `#/rooms/room/${r.id}`, class: 'room-name' }, roomPhoto(r, 'room-photo tiny'), h('span', null, r.name, r.units > 1 ? h('span', { class: 'small muted' }, ` ×${r.units}`) : null))),
+        h('th', { scope: 'row' }, h('a', { href: `#/rooms/room/${r.id}`, class: 'room-name' }, roomPhoto(r, 'room-photo tiny'), h('span', null, r.name, r.units > 1 ? h('span', { class: 'small muted' }, ` ×${r.units - r.out}`) : null, r.faults ? h('span', { title: t('Fault reported') }, ' 🔧') : null))),
         shut ? h('td', { colspan: slots.length, class: 'muted small' }, '🚫 ', shut.label || t('Closed')) : slots.map((s) => {
           const here = d.bookings.filter((b) => b.roomId === r.id && hm(b.startsAt) < s.ends && hm(b.endsAt) > s.starts && b.startsAt.slice(0, 10) === day);
           const used = here.reduce((n, b) => n + b.units, 0);
-          const full = used >= r.units;
+          const full = used >= r.units - r.out;
           const cell = h('td', { class: 'room-cell' + (here.length ? (full ? ' full' : ' part') : ' free') + (here.some((b) => b.status === 'pending') ? ' pending' : '') });
           for (const b of here) cell.append(h('button', { class: 'booking' + (b.mine ? ' mine' : ''), type: 'button', onclick: () => bookingDialog(b, r.name, () => nav(day)) },
             b.status === 'pending' ? '⏳ ' : '', b.title || t('Booked'), r.units > 1 ? ` (${b.units})` : '', h('span', { class: 'small muted' }, ' · ', b.by.split(' ')[0])));
           if (!full && !past && r.mayBook) cell.append(h('button', { class: 'book-free', type: 'button', 'aria-label': t('Book {room}, {time}', { room: r.name, time: `${s.starts}–${s.ends}` }), onclick: () => bookDialog(info, { room: r, day, slot: s, onDone: () => nav(day) }) },
-            r.units > 1 && used ? t('{n} free', { n: r.units - used }) : '＋'));
+            r.units > 1 && (used || r.out) ? t('{n} free', { n: r.units - r.out - used }) : '＋'));
           return cell;
         }));
     })))));
@@ -199,7 +201,10 @@ export async function roomWeek(main, { id }) {
   main.append(tabs('', info), h('a', { class: 'btn ghost', href: '#/rooms' }, '← ', t('All rooms')),
     h('div', { class: 'card room-card' }, roomPhoto(r, 'room-photo big'), h('div', { class: 'stack small-gap' }, h('h2', null, r.name), h('span', { class: 'small muted' }, [KIND()[r.kind], r.type, r.building].filter(Boolean).join(' · ')),
       r.description ? h('p', null, r.description) : null, h('span', { class: 'small' }, ruleLine(r)),
-      r.mayBook ? h('div', null, h('button', { class: 'btn primary', type: 'button', onclick: () => bookDialog(info, { room: r, onDone: () => nav(start) }) }, '＋ ', t('Book'))) : h('p', { class: 'small muted' }, '🔒 ', t('Only some staff can book this.')))),
+      h('div', { class: 'row wrap small-gap' }, r.mayBook && r.out < r.units ? h('button', { class: 'btn primary', type: 'button', onclick: () => bookDialog(info, { room: r, onDone: () => nav(start) }) }, '＋ ', t('Book')) : null,
+        !r.mayBook ? h('span', { class: 'small muted' }, '🔒 ', t('Only some staff can book this.')) : null,
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => faultDialog(info, r) }, '🔧 ', t('Report a fault'))),
+      r.faults ? h('a', { class: 'small', href: '#/rooms/faults' }, '🔧 ', t('{n} faults reported', { n: r.faults }), r.out ? ` · ${t('{n} out of use', { n: r.out })}` : '') : null)),
     h('div', { class: 'row wrap small-gap' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => nav(addDays(start, -7)) }, '← ', t('Last week')),
       h('strong', null, t('Week of {date}', { date: fmtDate(start, { day: 'numeric', month: 'long' }) })),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => nav(addDays(start, 7)) }, t('Next week'), ' →')));
@@ -418,10 +423,67 @@ export async function roomsManage(main) {
   // Room managers (admins choose them)
   if (settings.canSetManagers) {
     const boxes = settings.staff.filter((s) => s.role !== 'admin').map((s) => ({ s, box: h('input', { type: 'checkbox', checked: s.manager }) }));
+    const cBoxes = settings.staff.filter((s) => s.role !== 'admin').map((s) => ({ s, box: h('input', { type: 'checkbox', checked: s.caretaker }) }));
     const saveM = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
-    saveM.addEventListener('click', busy(saveM, async () => { await api('PUT', '/api/rooms-settings/managers', { userIds: boxes.filter((b) => b.box.checked).map((b) => b.s.id) }); toast(t('Saved.')); }));
+    saveM.addEventListener('click', busy(saveM, async () => { await api('PUT', '/api/rooms-settings/managers', { userIds: boxes.filter((b) => b.box.checked).map((b) => b.s.id), caretakerIds: cBoxes.filter((b) => b.box.checked).map((b) => b.s.id) }); toast(t('Saved.')); }));
     main.append(h('div', { class: 'card stack' }, h('h2', null, t('Room managers')),
       h('p', { class: 'small muted' }, t('Room managers add rooms, say yes or no to requests, close rooms and see the usage map. Admins always can.')),
-      h('div', { class: 'chips' }, boxes.map(({ s, box }) => h('label', { class: 'chip' }, box, s.name))), h('div', null, saveM)));
+      h('div', { class: 'chips' }, boxes.map(({ s, box }) => h('label', { class: 'chip' }, box, s.name))),
+      h('h3', null, t('Caretakers')), h('p', { class: 'small muted' }, t('Caretakers get an e-mail when a fault is reported and work through the list. Room managers can too.')),
+      h('div', { class: 'chips' }, cBoxes.map(({ s, box }) => h('label', { class: 'chip' }, box, s.name))), h('div', null, saveM)));
   }
+}
+
+// ---- Faults (1.27.0) ----------------------------------------------------------------------------------------------------
+export function faultDialog(info, room = null) {
+  const sel = h('select', null, info.rooms.map((r) => h('option', { value: r.id, selected: r.id === room?.id }, `${r.kind === 'equipment' ? '🧰' : '🚪'} ${r.name}`)));
+  const desc = h('textarea', { rows: 3, maxlength: 1000, placeholder: t('What is wrong? For example: the projector does not switch on') });
+  const out = h('input', { type: 'checkbox' });
+  const units = h('input', { type: 'number', min: 1, value: 1, class: 'short' });
+  const unitsField = field(t('How many are out of use?'), units);
+  const sync = () => { const r = info.rooms.find((x) => String(x.id) === sel.value); units.max = r?.units || 1; unitsField.hidden = !out.checked || !r || r.units <= 1; };
+  sel.addEventListener('change', sync); out.addEventListener('change', sync);
+  let photoId = null;
+  const photo = h('button', { class: 'btn ghost small', type: 'button' }, '📷 ', t('Add a photo (optional)'));
+  photo.addEventListener('click', busy(photo, async () => { const f = await pickFile('image/*', 'environment'); if (!f) return; photoId = (await upload('fault_photo', await imageToJpeg(f, 1400), 'fault')).id; photo.textContent = '✓ ' + t('Photo added'); }));
+  const ok = h('button', { class: 'btn primary', type: 'button' }, t('Report'));
+  const close = modal(t('Report a fault'), [field(t('Room or equipment'), sel), field(t('What is wrong'), desc), photo,
+    h('label', { class: 'check' }, out, t('Out of use – nobody can book it until it is fixed')), unitsField,
+    h('p', { class: 'small muted' }, t('The caretakers and room managers get an e-mail. You get one when it is fixed.')), h('div', { class: 'row end' }, ok)]);
+  sync();
+  ok.addEventListener('click', busy(ok, async () => {
+    if (!desc.value.trim()) { toast(t('Please say what is wrong.'), 'error'); return; }
+    await post(`/api/rooms/${sel.value}/faults`, { description: desc.value, photoFileId: photoId, outOfUse: out.checked, unitsOut: Number(units.value) || 1 });
+    close(); toast(t('Thank you – reported.')); go(`/rooms/faults?t=${Date.now()}`);
+  }));
+}
+
+export async function roomsFaults(main) {
+  const q = query();
+  const [info, d] = await Promise.all([get('/api/rooms'), get(`/api/faults${q.done ? '?status=done' : ''}`)]);
+  main.append(tabs('faults', info),
+    h('div', { class: 'row between wrap' }, h('div', { class: 'row small-gap' },
+      h('a', { class: 'chip' + (q.done ? '' : ' on'), href: '#/rooms/faults' }, t('Open')), h('a', { class: 'chip' + (q.done ? ' on' : ''), href: '#/rooms/faults?done=1' }, t('Closed (90 days)'))),
+      h('button', { class: 'btn primary', type: 'button', onclick: () => faultDialog(info) }, '🔧 ', t('Report a fault'))));
+  if (!d.faults.length) { main.append(h('div', { class: 'empty' }, q.done ? t('Nothing closed lately.') : t('No faults reported. 🎉'))); return; }
+  const STATUS = { open: ['warn', t('Reported')], in_progress: ['', t('Being fixed')], done: ['ok', t('Fixed')], wont_fix: ['', t('Closed without a repair')] };
+  main.append(h('div', { class: 'stack' }, d.faults.map((f) => {
+    const card = h('div', { class: 'card stack small-gap' + (f.unitsOut ? ' fault-out' : '') },
+      h('div', { class: 'row between wrap' }, h('strong', null, '🔧 ', f.room), h('span', { class: 'row small-gap' }, f.unitsOut ? h('span', { class: 'pill warn' }, '🚫 ', f.units > 1 ? t('{n} out of use', { n: f.unitsOut }) : t('Out of use')) : null, h('span', { class: 'pill ' + STATUS[f.status][0] }, STATUS[f.status][1]))),
+      h('p', null, f.description), f.photo ? h('a', { href: f.photo, target: '_blank', rel: 'noopener' }, h('img', { src: f.photo, alt: t('Photo of the fault'), class: 'fault-photo' })) : null,
+      h('span', { class: 'small muted' }, t('Reported by {name}', { name: f.by }), ' · ', fmtDate(f.createdAt), f.assigned ? ` · ${t('With {name}', { name: f.assigned })}` : '', f.doneAt ? ` · ${fmtDate(f.doneAt)}` : ''),
+      f.notes ? h('p', { class: 'small' }, '📝 ', f.notes) : null);
+    if (!q.done && d.caretaker) {
+      const st = h('select', { 'aria-label': t('Status') }, Object.entries(STATUS).map(([k, [, l]]) => h('option', { value: k, selected: k === f.status }, l)));
+      const who = h('select', { 'aria-label': t('Who fixes it') }, h('option', { value: '' }, t('Nobody yet')), d.staff.map((s) => h('option', { value: s.id, selected: s.id === f.assignedTo }, s.name)));
+      const notes = h('input', { value: f.notes, maxlength: 2000, placeholder: t('Notes (sent to the person who reported it when you close it)') });
+      const outN = h('input', { type: 'number', min: 0, max: f.units, value: f.unitsOut, class: 'short', 'aria-label': t('How many are out of use?') });
+      const save = h('button', { class: 'btn small primary', type: 'button' }, t('Save'));
+      save.addEventListener('click', busy(save, async () => { await api('PUT', `/api/faults/${f.id}`, { status: st.value, assignedTo: who.value ? Number(who.value) : null, notes: notes.value, unitsOut: Number(outN.value) || 0 }); toast(t('Saved.')); go(`/rooms/faults?t=${Date.now()}`); }));
+      card.append(h('div', { class: 'row wrap small-gap inline-selects' }, st, who, h('label', { class: 'row small-gap small' }, t('Out of use'), outN), notes, save));
+    } else if (!q.done && f.mine) {
+      card.append(h('div', null, h('button', { class: 'btn small ghost', type: 'button', onclick: async () => { await api('PUT', `/api/faults/${f.id}`, { status: 'done', notes: t('Fixed itself, or I fixed it') }); go(`/rooms/faults?t=${Date.now()}`); } }, '✓ ', t('It works again'))));
+    }
+    return card;
+  })));
 }

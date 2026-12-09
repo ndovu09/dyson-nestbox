@@ -50,6 +50,8 @@ Au **Comptoir**, scannez la carte de bibliothèque de l’élève ou tapez son n
 
 **Salles et vidéos sûres (1.26.0) :** **Salles** réserve la salle des fêtes, la salle informatique ou le chariot d’iPad par période, une fois ou chaque semaine ; si c’est pris, une salle libre du même type est proposée. Dans **Vidéos**, collez un lien YouTube ou Vimeo et appuyez sur **Vérifier**, ou téléversez un fichier ; choisissez le début, la fin et les questions de fin. Les enfants ne voient une vidéo qu’après qu’un membre du personnel a coché qu’il l’a regardée en entier. Des publicités choisies par le propriétaire d’une vidéo YouTube peuvent encore apparaître : pour les plus jeunes, un fichier est plus sûr.
 
+**Clubs, plans, places, félicitations et formations (1.27.0) :** **Clubs** gère places, liste d’attente et appel ; les familles d’un enfant noté absent aujourd’hui reçoivent un e-mail. Les **plans d’apprentissage** (onglet de la classe) sont chiffrés et vus seulement par le personnel de l’enfant, les responsables des plans et les administrateurs ; partagez-en un avec la famille volontairement. **Plan de classe** et **Félicitations** sont des onglets de la classe – avec les mots de l’école, sans points ni classements. **Salles → Signaler un problème** pour ce qui est en panne. **Formations** liste les règlements à lire et les formations à suivre.
+
 ## Si quelque chose ne marche pas
 
 | Si… | Essayez ceci |

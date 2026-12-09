@@ -51,6 +51,12 @@ Admins choose them under **🚪 Rooms → Manage → Room managers**; admins alw
 
 Use it to see where to spend: a second iPad trolley, an extra computer room on Tuesday mornings, or a room nobody books.
 
+## Faults (1.27.0)
+
+Something broken? **🔧 Report a fault** (on a room's page or under **🚪 Rooms → Faults**): choose the room or item, say what is wrong, add a photo if it helps, and tick **Out of use** if nobody should book it – for equipment, say how many are out of use (2 of the 24 iPads). Out-of-use rooms cannot be booked, and broken items are taken off the number that can be booked, until the fault is closed.
+
+**Caretakers** (chosen by admins under **Manage → Room managers**) and room managers get an e-mail, see **Faults**, choose who fixes it, set **Being fixed**, **Fixed** or **Closed without a repair**, and add notes. The person who reported it gets an e-mail when it is closed, with the notes. If something fixes itself, the person who reported it can press **It works again**. Closed faults are kept a year.
+
 ## What is kept
 
 The booking (room, times, who, what for, class, note) and, for the usage map, the times someone was turned away (the room and the time, not who). Both are deleted **a year after the day**. Switch the whole thing off under **Admin → Features → 🚪 Rooms and equipment**.

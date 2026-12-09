@@ -38,6 +38,8 @@
 
 **Räume und Ausstattung (1.26.0):** Unter **Räume → Verwalten** wählen Admins die Raumverwaltung, die Räume und Ausstattung anlegt (Foto, Beschreibung oder nur ein Name), Stunden und Schließtage festlegt und Anfragen freigibt. **Räume → Nutzung** zeigt die vollsten Räume, Tage und Stunden und wie oft Personal abgewiesen wurde. Buchungen werden ein Jahr nach dem Tag gelöscht.
 
+**1.27.0:** Unter **Fortbildungen → Verwalten → Verantwortliche** wählen Admins die Verantwortlichen für Fortbildungen und Förderpläne. Unter **Räume → Verwalten** wählen Sie die Hausmeister. Die Worte der Schule für Lob legen Sie im Tab Lob einer Klasse fest. Bevor Sie Förderpläne nutzen, nehmen Sie sie in die Datenschutzhinweise und das Verarbeitungsverzeichnis auf und prüfen die Rechtsgrundlage mit Ihrer bzw. Ihrem DSB.
+
 ## 6. Schuljahresende
 
 **Admin → Daten und Schuljahresende**: Am gewählten Datum werden die Hatch-Pakete erstellt, und jede Familie bekommt einen privaten Link per E-Mail. Wenn der Link abläuft, werden die Daten gelöscht. Stellen Sie danach das Datum fürs nächste Jahr ein und passen Sie die Klassen an.

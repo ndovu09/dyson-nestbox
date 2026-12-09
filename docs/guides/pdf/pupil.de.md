@@ -27,6 +27,8 @@ Wenn du deine Arbeit zurückbekommst, lies oder hör dir die Nachricht an, mach 
 - **Meine Bücher**: Lies die Bücher, die du bekommst. **A−** und **A+** machen die Wörter kleiner oder größer. Tippe auf ein Wort, das du nicht kennst, dann auf **Zu meinen Wörtern**.
 - **Schulbibliothek**: Sieh, welche Bibliotheksbücher du zu Hause hast und wann du sie zurückbringen musst. Schreib eine Meinung, damit andere wissen, wie du das Buch fandest. **Reserviere** ein Buch, das gerade weg ist, und leih dir Bücher selbst am Bibliotheksbildschirm aus: Scanne das Buch, dann deinen Namen. In **Laute und Buchstaben**: Finde den Laut, lies und finde, bau das Wort – sag jeden Laut, dann zieh sie zusammen. In **Geschichten** liest du kurze Bücher nur mit den Lauten, die du kennst: Tippe auf einen Laut, um ihn zu hören. In **Mein Lesen** schreibst du, was du heute gelesen hast.
 
+- **Mein Lob**: Wenn deine Lehrerin oder dein Lehrer dich lobt, siehst du es hier. **Meine AGs**: deine AGs, der nächste Tag und was du mitbringen sollst. **Meine Ziele**: woran du arbeitest, wenn deine Lehrkraft sie dir zeigt.
+
 ## 4. Wenn du fertig bist
 
 Tippe auf **Ich bin fertig**, damit das nächste Kind das Tablet benutzen kann.

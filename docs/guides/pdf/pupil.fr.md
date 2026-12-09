@@ -27,6 +27,8 @@ Si ton enseignant te renvoie ton travail, lis ou écoute le message, améliore t
 - **Mes livres** : lis les livres que ton enseignant te donne. **A−** et **A+** rendent les mots plus petits ou plus grands. Touche un mot que tu ne connais pas, puis **Ajouter à mes mots**.
 - **Bibliothèque de l’école** : vois les livres de la bibliothèque que tu as à la maison et quand les rapporter. Écris un avis pour dire aux autres ce que tu en as pensé. **Réserve** un livre qui est sorti, et emprunte toi-même des livres à l’écran de la bibliothèque : scanne le livre, puis ton nom. Dans **Sons et lettres**, trouve le son, lis et trouve, construis le mot – dis chaque son, puis assemble-les. Dans **Histoires**, lis de petits livres avec seulement les sons que tu connais : touche un son pour l’entendre. Dans **Mes lectures**, écris ce que tu as lu aujourd’hui.
 
+- **Mes félicitations** : quand ton enseignant te félicite, tu le vois ici. **Mes clubs** : tes clubs, le prochain jour et ce qu’il faut apporter. **Mes objectifs** : ce sur quoi tu travailles, si ton enseignant te le montre.
+
 ## 4. Quand tu as fini
 
 Touche **J’ai fini**, pour que l’élève suivant puisse utiliser la tablette.

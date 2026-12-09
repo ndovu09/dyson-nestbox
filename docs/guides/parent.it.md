@@ -69,6 +69,12 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 - **📸 Storia della classe:** le novità della classe possono avere foto e video della vita in classe. I bambini vengono mostrati solo se la loro famiglia ha accettato che altre famiglie li vedano; se cambi le tue scelte, le foto in cui c’è tuo figlio vengono nascoste subito. Tocca 🤍 per mandare un cuore alla classe. Queste foto mostrano anche i figli di altre famiglie: per favore non condividetele al di fuori di Dyson Nestbox – né sui social, né nelle chat di gruppo.
 - **📖 Diario da stampare:** nella pagina di tuo figlio scegli **Diario da stampare**, un periodo (ultimo mese, ultimi 3 mesi, tutto l’anno) e una lingua, poi stampalo o salvalo in PDF. Contiene i lavori che puoi vedere, con feedback e prossimi passi. Nell’app Android, apri Dyson Nestbox in un browser su un computer o un tablet per stampare.
 
+## Club, lodi e piani di apprendimento
+
+- **⚽ Club:** apri **Club**, scegli tuo figlio e tocca **Chiedere un posto**. Se un club è pieno, tuo figlio va in lista d’attesa e vedi il suo numero; quando si libera un posto, il primo bambino in attesa lo ottiene e ricevi un’e-mail. Se tuo figlio viene segnato assente a un club, ricevi un’e-mail il giorno stesso. In Dyson Nestbox non si paga nulla.
+- **⭐ Lodi:** quando un insegnante loda tuo figlio e lo condivide con te, compare nel nido di tuo figlio. Non ci sono totali di punti né confronti con altri bambini.
+- **🧩 Piano di apprendimento:** se tuo figlio ha un piano di apprendimento individuale e la scuola lo condivide con te, compare nel nido di tuo figlio. Puoi leggerlo con le revisioni e aggiungere un commento per la scuola.
+
 ## Calendario e colloqui con i genitori
 
 **📅 Calendario** nel menu mostra gli eventi della classe di tuo figlio e di tutta la scuola.

@@ -721,6 +721,11 @@ const FEATURE_TEXT = () => ({
   journal: ['📖 ' + t('Printable journal'), ''],
   toolkit: ['🧰 ' + t('Classroom toolkit'), t('Timer, noise meter, name picker, groups, maths and data tools.')],
   capture: ['📷 ' + t('Photos and recordings from the phone apps'), t('“Capture now, add later” in the Android and iPhone apps.')],
+  clubs: ['⚽ ' + t('Clubs'), t('Clubs with places, a waiting list and a register for each session. Families ask for a place; the first child waiting gets one when it comes free. No payments.')],
+  plans: ['🧩 ' + t('Learning plans'), t('Individual plans for children who need extra support. Encrypted, seen only by the child’s staff, plan leads and admins, shared with the family only on purpose.')],
+  praise: ['⭐ ' + t('Praise'), t('Staff praise children in the school’s own words. Children see their own; families see what is shared. No points totals or league tables.')],
+  seating: ['🪑 ' + t('Seating plans'), t('Seating plans for each class, to print or to praise from.')],
+  training: ['🎓 ' + t('Training and policies'), t('Which staff have read which policy and done which training, when it runs out, and weekly reminders.')],
   rooms: ['🚪 ' + t('Rooms and equipment'), t('Staff book rooms and equipment (with photos, repeats, approvals and limits). Room managers see a usage map of the busiest times. Children and families never see it.')],
   yearbook: ['📚 ' + t('School yearbook'), t('Full-quality photos and videos for the yearbook, only for children whose families agreed. When this is off, families are not asked.')],
 });

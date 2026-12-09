@@ -142,6 +142,9 @@ export function canReadFile(db, user, f) {
   if (f.purpose === 'library_cover') return ['admin', 'teacher', 'support', 'specialist', 'pupil', 'parent'].includes(user.role);
   // Rooms and equipment (1.26.0): a photo of a room or a laptop trolley – staff only.
   if (f.purpose === 'room_photo') return isStaff(user) && !!db.get('SELECT 1 AS x FROM rooms WHERE photo_file_id = ?', f.id);
+  // 1.27.0: fault photos and policies for staff; training certificates for their owner and the training leads
+  if (f.purpose === 'fault_photo' || f.purpose === 'policy_file') return isStaff(user);
+  if (f.purpose === 'training_file') return f.owner_id === user.id || user.role === 'admin' || (isStaff(user) && !!user.training_lead);
   // Reading books (1.19.0): every member of staff; pupils when the book is published and given to one of their classes.
   if (f.purpose === 'book_image') {
     if (isStaff(user)) return true;
@@ -282,7 +285,7 @@ export function register(r, app) {
     const purpose = String(ctx.query.purpose || '');
     const allowed = u.role === 'pupil' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'quiz_voice', 'reading_audio', 'vocab_speak']
       : u.role === 'parent' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file']
-        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image', 'book_image', 'library_cover', 'phonics_audio', 'room_photo'];
+        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image', 'book_image', 'library_cover', 'phonics_audio', 'room_photo', 'fault_photo', 'policy_file', 'training_file'];
     if (!allowed.includes(purpose)) fail(403, 'forbidden');
     // Recordings of a child's voice only with the parents' agreement – for every child in a group (1.2.0).
     if (u.role === 'pupil' && ['post_audio', 'post_video', 'quiz_voice', 'reading_audio', 'vocab_speak'].includes(purpose)) {

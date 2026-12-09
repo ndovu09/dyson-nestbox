@@ -84,8 +84,8 @@ export async function dashboard(main) {
 // Tab labels start with an emoji; it is shown to pupils' playful look only (hidden in the formal look).
 const tabLabel = (label) => { const m = /^(\S+)\s(.*)$/u.exec(label); return m && /\p{Extended_Pictographic}/u.test(m[1]) ? [h('span', { class: 'tab-ico', 'aria-hidden': 'true' }, m[1]), ' ', m[2]] : [label]; };
 // 1.16.2: sections of features the school switched off are left out
-const FEATURE_OF_TAB = { spelling: 'spelling', times: 'times', reading: 'reading', books: 'books', vocab: 'vocab', quizzes: 'quizzes', videos: 'videos', practice: 'practice', homereading: 'home_reading', forms: 'forms' };
-const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['reading', '📖 ' + t('Reading aloud')], ['books', '📚 ' + t('Books')], ['homereading', '🏡 ' + t('Home reading')], ['forms', '📋 ' + t('Forms')], ['markbook', '📒 ' + t('Mark book')], ['vocab', '🗣️ ' + t('Vocabulary')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['consent', '🛡️ ' + t('Parents’ choices')], ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean).filter(([k]) => !FEATURE_OF_TAB[k] || featureOn(FEATURE_OF_TAB[k]));
+const FEATURE_OF_TAB = { plans: 'plans', seating: 'seating', praise: 'praise', spelling: 'spelling', times: 'times', reading: 'reading', books: 'books', vocab: 'vocab', quizzes: 'quizzes', videos: 'videos', practice: 'practice', homereading: 'home_reading', forms: 'forms' };
+const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['praise', '⭐ ' + t('Praise')], ['seating', '🪑 ' + t('Seating')], ['plans', '🧩 ' + t('Learning plans')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['reading', '📖 ' + t('Reading aloud')], ['books', '📚 ' + t('Books')], ['homereading', '🏡 ' + t('Home reading')], ['forms', '📋 ' + t('Forms')], ['markbook', '📒 ' + t('Mark book')], ['vocab', '🗣️ ' + t('Vocabulary')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['consent', '🛡️ ' + t('Parents’ choices')], ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean).filter(([k]) => !FEATURE_OF_TAB[k] || featureOn(FEATURE_OF_TAB[k]));
 
 export async function classPage(main, { id, tab = 'approvals' }) {
   const [d, apps] = await Promise.all([get(`/api/classes/${id}`), practiceApps()]);
@@ -143,6 +143,9 @@ export async function classPage(main, { id, tab = 'approvals' }) {
         p.pending ? h('span', { class: 'badge' }, p.pending) : null, p.locked ? h('span', { class: 'tag' }, '🔒') : null,
         p.sample ? null : consentBadges(p.consent)))));
   }
+  if (tab === 'praise') await (await import('./seating.js')).praiseTab(body, id); // 1.27.0
+  if (tab === 'seating') await (await import('./seating.js')).seatingTab(body, id);
+  if (tab === 'plans') await (await import('./plans.js')).plansTab(body, id);
   if (tab === 'tasks') await tasksTab(body, id, d);
   if (tab === 'spelling') await spellingTab(body, id);
   if (tab === 'times') await timesTab(body, id);

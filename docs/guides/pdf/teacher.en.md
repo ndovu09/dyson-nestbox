@@ -50,6 +50,8 @@ At the **Desk**, scan the pupil’s library card or type the name, then scan eac
 
 **Rooms and safe videos (1.26.0):** **Rooms** books the hall, the computer room or the iPad trolley by period, once or every week; if it is taken, a free room of the same type is suggested. In **Videos**, paste a YouTube or Vimeo link and press **Check**, or upload a file; choose the start and stop and the questions for the end. Children see a video only after a member of staff has ticked that they watched all of it. Adverts chosen by a YouTube video's owner may still appear, so files are safer for the youngest.
 
+**Clubs, plans, seating, praise and training (1.27.0):** **Clubs** has places, a waiting list and a register; families of a child marked absent today get an e-mail. **Learning plans** (class tab) are encrypted and seen only by the child's staff, plan leads and admins; share one with the family on purpose. **Seating** and **Praise** are class tabs – praise in the school's words, with no points or league tables. **Rooms → Report a fault** for anything broken. **Training** lists the policies you must read and the training you must do.
+
 ## If something goes wrong
 
 | If… | Try this |

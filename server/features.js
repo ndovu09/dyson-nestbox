@@ -17,6 +17,7 @@ export const FEATURES = [
   { key: 'web_push', group: 'families' },
   { key: 'weekly_summary', group: 'families' },
   { key: 'forms', group: 'families' }, // 1.24.0: trip and activity forms
+  { key: 'clubs', group: 'families' }, // 1.27.0: clubs with places, a waiting list and registers
   { key: 'translate', group: 'families' }, // 1.24.0: translating messages with the school's own translation engine
   // Learning
   { key: 'quizzes', group: 'learning' },
@@ -27,6 +28,8 @@ export const FEATURES = [
   { key: 'lending', group: 'learning' }, // 1.20.0: the school library – lending printed books
   { key: 'phonics', group: 'learning' }, // 1.23.0: phonics – sounds and words, in class and at home
   { key: 'home_reading', group: 'learning' }, // 1.24.0: home reading record and reading challenges
+  { key: 'plans', group: 'learning' }, // 1.27.0: individual learning plans
+  { key: 'praise', group: 'learning' }, // 1.27.0: praise in the school's own words – no points or league tables
   { key: 'vocab', group: 'learning' },
   { key: 'videos', group: 'learning' },
   { key: 'practice', group: 'learning' },
@@ -37,6 +40,8 @@ export const FEATURES = [
   { key: 'journal', group: 'staff' },
   { key: 'toolkit', group: 'staff' },
   { key: 'capture', group: 'staff' },
+  { key: 'seating', group: 'staff' }, // 1.27.0: seating plans
+  { key: 'training', group: 'staff' }, // 1.27.0: staff training and policies
   { key: 'rooms', group: 'staff' }, // 1.26.0: booking rooms and equipment, and the usage map
   { key: 'yearbook', group: 'staff' }, // 1.18.0: full-quality copies for the school yearbook, and the parents' choice for it
 ];
@@ -77,7 +82,12 @@ const RULES = [
   ['library', '*', /^\/api\/library(\/|$)/],
   ['journal', '*', /^\/api\/pupils\/\d+\/book$/],
   ['capture', '*', /^\/api\/files\/waiting$/],
-  ['rooms', '*', /^\/api\/rooms(-settings)?(\/|$)/],
+  ['rooms', '*', /^\/api\/(rooms(-settings)?|faults)(\/|$)/],
+  ['clubs', '*', /^\/api\/clubs(\/|$)/],
+  ['plans', '*', /^\/api\/(plans|plan-leads)(\/|$)/],
+  ['praise', '*', /^\/api\/(praise|admin\/praise-values)(\/|$)/],
+  ['seating', '*', /^\/api\/classes\/\d+\/seating(\/|$)/],
+  ['training', '*', /^\/api\/(training|training-leads)(\/|$)/],
 ];
 
 /** The switched-off feature a request needs, or null. */

@@ -38,6 +38,8 @@
 
 **Rooms and equipment (1.26.0):** under **Rooms → Manage**, admins choose room managers, who add rooms and equipment (a photo, a description or just a name), set the periods and closed days and approve requests. **Rooms → Usage** shows the busiest rooms, days and periods, and how often staff were turned away. Bookings are deleted a year after the day.
 
+**1.27.0:** under **Training → Manage → Leads**, admins choose training leads and plan leads. Under **Rooms → Manage**, choose caretakers. Set the school's words for praise in a class's Praise tab. Before using learning plans, add them to the privacy notice and record of processing and check the legal basis with your DPO.
+
 ## 6. End of the year
 
 **Admin → Data and year end**: on the date you set, Hatch packs are made and each family gets a private link by email. When the link expires, the data is deleted. Then set the date for next year and update the classes.

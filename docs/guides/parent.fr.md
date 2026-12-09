@@ -68,6 +68,12 @@ Si votre enfant a deux parents qui exercent l’autorité parentale, chacun rép
 - **📸 Vie de la classe :** les annonces peuvent contenir des photos et vidéos de la classe. Un enfant n’y apparaît que si sa famille a accepté que d’autres familles le voient ; si vous changez vos choix, les photos où votre enfant apparaît sont masquées tout de suite. Touchez 🤍 pour envoyer un cœur à la classe. Ces photos montrent aussi les enfants d’autres familles : merci de ne pas les partager en dehors de Dyson Nestbox – ni sur les réseaux sociaux, ni dans des groupes de discussion.
 - **📖 Journal à imprimer :** sur la page de votre enfant, choisissez **Journal à imprimer**, une période (dernier mois, 3 derniers mois, toute l’année) et une langue, puis imprimez-le ou enregistrez-le en PDF. Il contient les travaux que vous voyez, avec les commentaires et les prochaines étapes. Dans l’application Android, ouvrez Dyson Nestbox dans un navigateur sur un ordinateur ou une tablette pour imprimer.
 
+## Clubs, félicitations et plans d’apprentissage
+
+- **⚽ Clubs :** ouvrez **Clubs**, choisissez votre enfant et appuyez sur **Demander une place**. Si un club est complet, votre enfant va sur la liste d’attente et vous voyez son numéro ; quand une place se libère, le premier enfant en attente l’obtient et vous recevez un e-mail. Si votre enfant est noté absent à un club, vous recevez un e-mail le jour même. Aucun paiement ne se fait dans Dyson Nestbox.
+- **⭐ Félicitations :** quand un enseignant félicite votre enfant et le partage avec vous, cela apparaît dans le nid de votre enfant. Il n’y a ni totaux de points ni comparaison avec d’autres enfants.
+- **🧩 Plan d’apprentissage :** si votre enfant a un plan d’apprentissage individuel et que l’école le partage avec vous, il apparaît dans le nid de votre enfant. Vous pouvez le lire avec ses bilans et ajouter un commentaire pour l’école.
+
 ## Calendrier et rencontres avec les parents
 
 **📅 Calendrier** dans le menu affiche les événements de la classe de votre enfant et de toute l’école.

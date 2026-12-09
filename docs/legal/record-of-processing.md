@@ -51,10 +51,14 @@
 | Parents/guardians | First and last name, email, language, links to children, notification preferences, messages | School information system, parents |
 | Staff | First and last name, email, role, classes, hashed password, two-step sign-in secret (encrypted), messages | School, staff |
 | All users | Activity log (user number, action, time), sessions (random ID, times; no IP address stored), concern reports | System |
+| Pupils | (1.27.0) Clubs: places, waiting list, who asked, register marks | Families, staff |
+| Pupils | (1.27.0) **Learning plans** – strengths, needs, what helps, support, targets, reviews, family comments; **may reveal special categories (health, disability, special educational needs – art. 9)**; encrypted at rest; access limited to the child's staff, plan leads and admins and logged; shared with the family only by decision of the school | Staff, families |
+| Pupils | (1.27.0) Praise (value, note, by whom, shown to the family or not); seating plans | Staff |
+| Staff | (1.27.0) Fault reports (description, photo, reporter, assignee, notes); training and policy records (item, date, how, certificate file) | Staff |
 | Staff | (1.26.0) Room and equipment bookings (which, when, who, what for, class, note, status, who decided); for the usage map, the times a booking could not be made (room or type and time – not who) | Staff |
 | Families and staff | Calendar replies and volunteer sign-ups; parent meeting bookings (time, teacher, child, chosen language and note), waiting lists; colleagues invited to a video call; the teacher's private meeting notes and the summary sent to families; push-notification addresses of browsers and app installations; photos and recordings captured in the phone app until they are added to a nest | Users |
 
-No special categories of data are collected by design. Pupil work or messages may incidentally reveal such data (e.g. health, religion); teachers approve work before others see it, and pupils are warned when typing personal details.
+No special categories of data are collected by design, except in **learning plans (1.27.0)**, which a school may use for children who need extra support: legal basis [to be confirmed by the DPO – e.g. art. 9(2)(g) GDPR with the Luxembourg laws on education and school inclusion, or explicit parental consent, art. 9(2)(a)]; safeguards: encryption at rest, access limited and logged, sharing with the family only on purpose, deletion with the pupil. Pupil work or messages may incidentally reveal such data (e.g. health, religion); teachers approve work before others see it, and pupils are warned when typing personal details.
 
 ## 4. Recipients
 
@@ -76,7 +80,7 @@ Push services of Apple, Google, Mozilla or Microsoft (only for people who turn n
 
 ## 6. Retention
 
-See [retention schedule](retention.md). In short: pupil data until [30] days after year end or leaving; messages [365] days; calendar events 60 days after they end; meeting times 30 days after the meeting; meeting notes and summaries 365 days; offline captures not added to a nest 7 days; room bookings and the usage map's records 1 year after the day; audit 12 months; backups [30] days.
+See [retention schedule](retention.md). In short: pupil data until [30] days after year end or leaving; messages [365] days; calendar events 60 days after they end; meeting times 30 days after the meeting; meeting notes and summaries 365 days; offline captures not added to a nest 7 days; room bookings and the usage map's records 1 year after the day; clubs 1 year after their last day; praise 1 year; closed fault reports 1 year; learning plans until the pupil's record is deleted; training records with the staff account; audit 12 months; backups [30] days.
 
 ## 7. Security measures (Art. 32)
 

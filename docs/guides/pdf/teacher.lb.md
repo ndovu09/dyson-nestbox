@@ -50,6 +50,8 @@ Bei der **Ausléin** scannt Dir d’Bibliothéikskaart vum Kand oder tippt den N
 
 **Säll a sécher Videoen (1.26.0):** Ënner **Säll** reservéiert Dir de Festsall, de Computersall oder den iPad-Won no Stonnen, eemol oder all Woch; ass eppes besat, gëtt e fräie Sall vun der selwechter Zort proposéiert. Ënner **Videoen** setzt Dir e YouTube- oder Vimeo-Link an an dréckt op **Kontrolléieren**, oder lued e Fichier erop; wielt Start, Stopp an d’Froe fir d’Enn. D’Kanner gesinn e Video eréischt, wann een aus dem Personal ugekräizt huet, datt hien e ganz gekuckt huet. Reklamm, déi de Besëtzer vun engem YouTube-Video gewielt huet, ka trotzdeem optrieden; fir déi Jéngst si Fichieren méi sécher.
 
+**Clubs, Léierpläng, Sëtzpläng, Lob a Formatiounen (1.27.0):** **Clubs** hu Plazen, eng Waardelëscht an d’Presenz; d’Familljen vun engem Kand, dat haut als absent agedroen ass, kréien eng E-Mail. **Léierpläng** (Tab vun der Klass) si verschlësselt an nëmme fir d’Personal vum Kand, d’Responsabel vun de Pläng an d’Admins siichtbar; deelt een bewosst mat der Famill. **Sëtzplang** a **Lob** sinn Tabs vun der Klass – Lob mat de Wierder vun der Schoul, ouni Punkten a Ranglëschten. **Säll → Problem mellen** fir alles, wat futti ass. **Formatiounen** weist d’Reegele fir ze liesen an d’Formatiounen.
+
 ## Wann eppes net klappt
 
 | Wann … | Probéiert dat |

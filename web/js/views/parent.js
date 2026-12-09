@@ -9,6 +9,9 @@ import { parentPhonics } from './phonics.js';
 import { parentFormsCard } from './forms.js';
 import { parentReadingCard } from './homereading.js';
 import { notificationsSuggestion } from '../appnotify.js';
+import { parentClubsCard } from './clubs.js';
+import { parentPlanCard } from './plans.js';
+import { parentPraiseCard } from './seating.js';
 
 export async function feed(main, params = {}) {
   const kids = state.me.children || [];
@@ -16,6 +19,8 @@ export async function feed(main, params = {}) {
   const childId = params.id || query().child || String(kids[0].id);
   const child = kids.find((k) => String(k.id) === String(childId)) || kids[0];
   const [{ posts }, { assignments }, spellingCard, timesCard, stepsCard, libraryCard, phonicsCard, formsCard, readingCard] = await Promise.all([get(`/api/posts?pupilId=${child.id}`), get(`/api/assignments?pupilId=${child.id}`), parentSpelling(child.id), parentTimes(child.id), nextStepsCard(child.id), parentLibrary(child.id, child.firstName), parentPhonics(child.id, child.firstName), featureOn('forms') ? parentFormsCard(child.id) : null, child.status === 'active' ? parentReadingCard(child.id, child.firstName) : null]);
+  // 1.27.0: praise, clubs and a shared learning plan
+  const [praiseCard, clubsCard, planCard] = await Promise.all([featureOn('praise') ? parentPraiseCard(child) : null, featureOn('clubs') ? parentClubsCard(child) : null, featureOn('plans') ? parentPlanCard(child) : null]);
   const s = state.me.school;
   const daysLeft = s?.yearEnd ? Math.ceil((Date.parse(s.yearEnd) - Date.now()) / 86400000) : null;
   main.append(
@@ -30,7 +35,10 @@ export async function feed(main, params = {}) {
     daysLeft !== null && daysLeft >= 0 && daysLeft <= 14 && child.status === 'active' ? h('p', { class: 'notice' }, t('The school year ends on {date}. You will then get a link to download everything.', { date: fmtDate(s.yearEnd) })) : null,
     assignments.filter((a) => !a.done).length ? h('details', { class: 'card' }, h('summary', null, '📝 ', t('Tasks to do: {n}', { n: assignments.filter((a) => !a.done).length })),
       h('ul', null, assignments.filter((a) => !a.done).map((a) => h('li', null, a.title, a.dueDate ? h('span', { class: 'small muted' }, ' · ', t('By {date}', { date: fmtDate(a.dueDate) })) : null)))) : null,
+    praiseCard,
     formsCard,
+    clubsCard,
+    planCard,
     stepsCard,
     readingCard,
     libraryCard,

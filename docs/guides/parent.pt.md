@@ -68,6 +68,12 @@ Se o seu filho tiver dois pais com autoridade parental, cada um responde. Se as 
 - **📸 Vida da turma:** as novidades da turma podem ter fotografias e vídeos. As crianças só aparecem se a família concordou que outras famílias as vejam; se alterar as suas escolhas, as fotografias em que o seu filho aparece são escondidas de imediato. Toque em 🤍 para enviar um coração à turma. Estas fotografias mostram também os filhos de outras famílias: por favor, não as partilhe fora do Dyson Nestbox – nem nas redes sociais, nem em grupos de conversa.
 - **📖 Diário para imprimir:** na página do seu filho escolha **Diário para imprimir**, um período (último mês, últimos 3 meses, o ano todo) e uma língua, e depois imprima-o ou guarde-o em PDF. Contém os trabalhos que pode ver, com comentários e próximos passos.
 
+## Clubes, elogios e planos de aprendizagem
+
+- **⚽ Clubes:** abra **Clubes**, escolha o seu filho e carregue em **Pedir um lugar**. Se um clube estiver cheio, o seu filho fica em lista de espera e vê o número dele; quando vagar um lugar, a primeira criança em espera fica com ele e recebe um e-mail. Se o seu filho for marcado como ausente num clube, recebe um e-mail no próprio dia. Nada é pago no Dyson Nestbox.
+- **⭐ Elogios:** quando um professor elogia o seu filho e o partilha consigo, aparece no ninho do seu filho. Não há totais de pontos nem comparações com outras crianças.
+- **🧩 Plano de aprendizagem:** se o seu filho tiver um plano de aprendizagem individual e a escola o partilhar consigo, aparece no ninho do seu filho. Pode lê-lo com as revisões e acrescentar um comentário para a escola.
+
 ## Calendário e reuniões com os pais
 
 **📅 Calendário** no menu mostra os eventos da turma do seu filho e de toda a escola.

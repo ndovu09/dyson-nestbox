@@ -19,6 +19,12 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | Translations (1.24.0) | 30 days | 30 days | automatic |
 | Room and equipment bookings, and the times a booking could not be made (1.26.0) | One year after the day of the booking | 1 year | automatic |
 | Rooms and equipment: names, descriptions, photos, rules, periods, closed days (1.26.0) | Until a room manager deletes them | | automatic |
+| Clubs, places, waiting lists and registers (1.27.0) | One year after the club's last day; a pupil's places and marks are deleted with the pupil | 1 year | automatic |
+| Learning plans, reviews and comments (1.27.0) | Until a member of staff deletes the plan, or the pupil's record is deleted | | automatic (with the pupil) |
+| Praise (1.27.0) | One year; deleted with the pupil | 1 year | automatic |
+| Seating plans (1.27.0) | Until a teacher deletes them, or the class is deleted | | automatic |
+| Fault reports (1.27.0) | One year after the fault was closed | 1 year | automatic |
+| Staff training and policy records (1.27.0) | While the person works at the school; deleted with their account | | automatic |
 | Class videos (1.26.0): the file, or for a YouTube/Vimeo link its address, title and a copy of its picture; clip times, notes, questions, who ticked it as watched and when | Until a member of staff deletes the video | | automatic |
 | School library catalogue: books, copies, covers, settings | Until a librarian deletes them; covers no book uses are deleted after 2 days | | automatic |
 | Self-service stations (1.21.0): computer name, who started it, when, last use, hashes of the pass and PIN | Until the school is deleted; the pass stops working when the station is closed, stopped or at its end time (midnight, or after at most 14 days) | | automatic |

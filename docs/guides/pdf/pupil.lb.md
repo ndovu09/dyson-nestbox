@@ -27,6 +27,8 @@ Wann s du deng Aarbecht zréckkriss, lies oder lauschter de Message, maach d’A
 - **Meng Bicher**: Lies d’Bicher, déi s du kriss. **A−** an **A+** maachen d’Wierder méi kleng oder méi grouss. Tipp op e Wuert, dat s du net kenns, an dann op **Bei meng Wierder**.
 - **Schoulbibliothéik**: Kuck, wéi eng Bicher vun der Bibliothéik s du doheem hues a wéini s du se zréckbrénge muss. Schreif eng Meenung, fir deenen aneren ze soen, wéi s du d’Buch fonnt hues. **Reservéier** e Buch, dat grad fort ass, a léin der selwer Bicher um Bibliothéiksecran: Scann d’Buch, duerno däin Numm. An **Lauter a Buschtawen**: Fann de Laut, lies a fann, bau d’Wuert – so all Laut, dann zéi se zesummen. An **Geschichten** lies du kuerz Bicher nëmme mat de Lauter, déi s du kenns: tipp op e Laut, fir en ze héieren. An **Mäi Liesen** schreifs du, wat s du haut gelies hues.
 
+- **Mäi Lob**: Wann deng Léierin oder däi Léierer dech lueft, gesäis du et hei. **Meng Clubs**: deng Clubs, den nächsten Dag a wat s du matbrénge solls. **Meng Ziler**: wou s du drun schaffs, wann deng Léierpersoun et dir weist.
+
 ## 4. Wann s du fäerdeg bass
 
 Tipp op **Ech si fäerdeg**, fir datt dat nächst Kand den Tablet benotze kann.

@@ -46,13 +46,18 @@ export function unitsInUse(db, roomId, start, end, exceptId = 0) {
   return most;
 }
 
+/** Items out of use because of an open fault report (1.27.0). */
+export const unitsOut = (db, roomId) => db.get("SELECT COALESCE(SUM(units_out), 0) AS n FROM room_faults WHERE room_id = ? AND status IN ('open','in_progress')", roomId).n;
+const capacity = (db, x) => Math.max(0, x.units - unitsOut(db, x.id));
+
 /** Closed on that day (the whole school, or this room)? */
 const closedOn = (db, schoolId, roomId, day) => db.get('SELECT label FROM room_closures WHERE school_id = ? AND (room_id IS NULL OR room_id = ?) AND starts_on <= ? AND ends_on >= ?', schoolId, roomId, day, day);
 
 /** Sweep: bookings and demand a year after the day. */
 export function sweepRooms(db) {
   const cut = dayPlus(zoneDay(), -366);
-  return Number(db.run('DELETE FROM room_bookings WHERE ends_at < ?', cut).changes) + Number(db.run('DELETE FROM room_demand WHERE ends_at < ?', cut).changes);
+  return Number(db.run('DELETE FROM room_bookings WHERE ends_at < ?', cut).changes) + Number(db.run('DELETE FROM room_demand WHERE ends_at < ?', cut).changes)
+    + Number(db.run("DELETE FROM room_faults WHERE status IN ('done','wont_fix') AND done_at < ?", cut).changes); // 1.27.0: fault reports a year after they were closed
 }
 
 /** Reminders the day before, for bookings that asked for one (called with the calendar reminders). */
@@ -73,6 +78,7 @@ export function register(r, app) {
       photo: x.photo_file_id ? `/files/${x.photo_file_id}` : null, photoFileId: x.photo_file_id, needsApproval: !!x.needs_approval,
       maxWeeksAhead: x.max_weeks_ahead, maxHoursWeek: x.max_hours_week, onlyUsers: only, active: !!x.active,
       mayBook: isRoomManager(u) || !only.length || only.includes(u.id),
+      out: unitsOut(db, x.id), faults: db.get("SELECT COUNT(*) AS n FROM room_faults WHERE room_id = ? AND status IN ('open','in_progress')", x.id).n,
     };
   };
   const bookingOut = (db, b, u) => {
@@ -95,7 +101,7 @@ export function register(r, app) {
 
   /** Free rooms of the same kind and type (and building, if it has one) for a time – suggestions after a clash. */
   const alternatives = (db, x, start, end, units) => db.all("SELECT * FROM rooms WHERE school_id = ? AND id != ? AND active = 1 AND kind = ? AND type = ? ORDER BY building = ? DESC, name", x.school_id, x.id, x.kind, x.type, x.building)
-    .filter((o) => o.units - unitsInUse(db, o.id, start, end) >= units && !closedOn(db, x.school_id, o.id, start.slice(0, 10))).slice(0, 3).map((o) => ({ id: o.id, name: o.name }));
+    .filter((o) => capacity(db, o) - unitsInUse(db, o.id, start, end) >= units && !closedOn(db, x.school_id, o.id, start.slice(0, 10))).slice(0, 3).map((o) => ({ id: o.id, name: o.name }));
 
   // ---- What there is ---------------------------------------------------------------------------------------------------
   r.get('/api/rooms', (ctx) => {
@@ -146,7 +152,9 @@ export function register(r, app) {
     if (!mgr && only.length && !only.includes(u.id)) fail(403, 'room_not_for_you');
     const start = String(b.startsAt || ''), end = String(b.endsAt || '');
     if (!LOCAL.test(start) || !LOCAL.test(end) || end.slice(0, 10) !== start.slice(0, 10) || end <= start) fail(400, 'bad_time');
-    const units = Math.max(1, Math.min(x.units, Math.round(Number(b.units) || 1)));
+    const cap = capacity(ctx.db, x);
+    if (cap <= 0) fail(409, 'room_out_of_use');
+    const units = Math.max(1, Math.min(cap, Math.round(Number(b.units) || 1)));
     let classId = null;
     if (b.classId) { const c = accessibleClass(ctx.db, u, b.classId); if (!c) fail(404, 'class_not_found'); classId = c.id; }
     const days = occurrences(b, start.slice(0, 10));
@@ -169,7 +177,7 @@ export function register(r, app) {
             .reduce((m, o) => m + mins(o.ends_at) - mins(o.starts_at), 0);
           if (used + len > x.max_hours_week * 60) { clashes.push({ day: d, reason: 'hours_week', max: x.max_hours_week }); continue; }
         }
-        if (x.units - unitsInUse(ctx.db, x.id, s, e) < units) {
+        if (cap - unitsInUse(ctx.db, x.id, s, e) < units) {
           noteDemand(ctx.db, x, s, e, 'clash');
           clashes.push({ day: d, reason: 'taken', free: alternatives(ctx.db, x, s, e, units) });
           continue;
@@ -253,7 +261,7 @@ export function register(r, app) {
     const type = clip(ctx.query.type, 60);
     const units = Math.max(1, Number(ctx.query.units) || 1);
     const list = ctx.db.all(`SELECT * FROM rooms WHERE school_id = ? AND active = 1 AND kind = ? ${type ? 'AND type = ?' : ''} ORDER BY name`, u.school_id, kind, ...(type ? [type] : []));
-    const free = list.filter((o) => o.units - unitsInUse(ctx.db, o.id, start, end) >= units && !closedOn(ctx.db, u.school_id, o.id, start.slice(0, 10)));
+    const free = list.filter((o) => capacity(ctx.db, o) - unitsInUse(ctx.db, o.id, start, end) >= units && !closedOn(ctx.db, u.school_id, o.id, start.slice(0, 10)));
     if (list.length && !free.length) ctx.db.run('INSERT INTO room_demand(school_id, room_id, kind, type, starts_at, ends_at, reason) VALUES (?,?,?,?,?,?,?)', u.school_id, null, kind, type, start, end, 'none_free');
     return { free: free.map((o) => roomOut(ctx.db, o, u)) };
   });
@@ -335,8 +343,8 @@ export function register(r, app) {
       periods: periods(ctx.db, u.school_id),
       closures: ctx.db.all('SELECT * FROM room_closures WHERE school_id = ? AND ends_on >= ? ORDER BY starts_on', u.school_id, dayPlus(zoneDay(), -30))
         .map((c) => ({ id: c.id, roomId: c.room_id, startsOn: c.starts_on, endsOn: c.ends_on, label: c.label })),
-      staff: ctx.db.all(`SELECT id, first_name, last_name, role, room_manager FROM users WHERE school_id = ? AND role IN (${STAFF.map(() => '?').join(',')}) AND status IN ('active','invited') AND is_sample = 0 ORDER BY first_name, last_name`, u.school_id, ...STAFF)
-        .map((s) => ({ id: s.id, name: fullName(s), role: s.role, manager: s.role === 'admin' || !!s.room_manager })),
+      staff: ctx.db.all(`SELECT id, first_name, last_name, role, room_manager, caretaker FROM users WHERE school_id = ? AND role IN (${STAFF.map(() => '?').join(',')}) AND status IN ('active','invited') AND is_sample = 0 ORDER BY first_name, last_name`, u.school_id, ...STAFF)
+        .map((s) => ({ id: s.id, name: fullName(s), role: s.role, manager: s.role === 'admin' || !!s.room_manager, caretaker: !!s.caretaker })),
       canSetManagers: u.role === 'admin',
     };
   });
@@ -363,7 +371,12 @@ export function register(r, app) {
     if (u.role !== 'admin') fail(403, 'forbidden');
     const b = await readJson(ctx.req);
     const ids = new Set((Array.isArray(b.userIds) ? b.userIds : []).map(Number));
+    const care = Array.isArray(b.caretakerIds) ? new Set(b.caretakerIds.map(Number)) : null;
     ctx.db.tx(() => {
+      if (care) {
+        ctx.db.run(`UPDATE users SET caretaker = 0 WHERE school_id = ? AND role IN (${STAFF.map(() => '?').join(',')})`, u.school_id, ...STAFF);
+        for (const id of care) ctx.db.run(`UPDATE users SET caretaker = 1 WHERE id = ? AND school_id = ? AND role IN (${STAFF.map(() => '?').join(',')})`, id, u.school_id, ...STAFF);
+      }
       ctx.db.run(`UPDATE users SET room_manager = 0 WHERE school_id = ? AND role IN (${STAFF.map(() => '?').join(',')})`, u.school_id, ...STAFF);
       for (const id of ids) ctx.db.run(`UPDATE users SET room_manager = 1 WHERE id = ? AND school_id = ? AND role IN (${STAFF.map(() => '?').join(',')})`, id, u.school_id, ...STAFF);
     });
@@ -434,6 +447,67 @@ export function register(r, app) {
       return;
     }
     return out;
+  });
+
+  // ---- Faults (1.27.0) ----------------------------------------------------------------------------------------------------
+  // Any member of staff reports a fault on a room or item (with a photo if they like); caretakers and room managers get
+  // an e-mail and work through them. "Out of use" takes the room, or some of the items, out of booking until it is fixed.
+  const isCaretaker = (u) => isRoomManager(u) || (!!u.caretaker && isStaff(u));
+  const faultOut = (db, f, u) => {
+    const who = (id) => { const x = id ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', id) : null; return x ? fullName(x) : ''; };
+    const room = db.get('SELECT name, kind, units FROM rooms WHERE id = ?', f.room_id);
+    return { id: f.id, roomId: f.room_id, room: room?.name || '', kind: room?.kind, units: room?.units || 1, description: f.description, photo: f.photo_file_id ? `/files/${f.photo_file_id}` : null,
+      unitsOut: f.units_out, status: f.status, assignedTo: f.assigned_to, assigned: who(f.assigned_to), notes: f.notes, by: who(f.reported_by), mine: f.reported_by === u.id, createdAt: f.created_at, doneAt: f.done_at };
+  };
+  const caretakers = (db, schoolId) => db.all(`SELECT id FROM users WHERE school_id = ? AND status = 'active' AND is_sample = 0 AND (role = 'admin' OR ((room_manager = 1 OR caretaker = 1) AND role IN (${STAFF.map(() => '?').join(',')})))`, schoolId, ...STAFF).map((x) => x.id);
+  r.post('/api/rooms/:id/faults', async (ctx) => {
+    const u = requireStaff(ctx);
+    const x = getRoom(ctx, ctx.params.id);
+    const b = await readJson(ctx.req);
+    const description = clip(b.description, 1000);
+    if (!description) fail(400, 'missing_fields');
+    let photo = null;
+    if (b.photoFileId) {
+      const f = ctx.db.get("SELECT id FROM files WHERE id = ? AND owner_id = ? AND purpose = 'fault_photo'", String(b.photoFileId), u.id);
+      if (!f) fail(400, 'bad_file');
+      photo = f.id;
+    }
+    const out = b.outOfUse ? Math.max(1, Math.min(x.units, Math.round(Number(b.unitsOut) || x.units))) : 0;
+    const id = ctx.db.insert('INSERT INTO room_faults(school_id, room_id, reported_by, description, photo_file_id, units_out) VALUES (?,?,?,?,?,?)', x.school_id, x.id, u.id, description, photo, out);
+    if (!ctx.demo) for (const m of caretakers(ctx.db, u.school_id)) if (m !== u.id) queue(ctx.db, u.school_id, m, 'fault_reported', { teacher: fullName(u), room: x.name, text: description.slice(0, 200), out: out ? ' 🚫' : '' });
+    app.audit(ctx, 'fault_reported', `${id} ${x.id}`);
+    return { id };
+  });
+  r.get('/api/faults', (ctx) => {
+    const u = requireStaff(ctx);
+    const done = ctx.query.status === 'done';
+    const rows = ctx.db.all(`SELECT * FROM room_faults WHERE school_id = ? AND status ${done ? "IN ('done','wont_fix') AND done_at >= ?" : "IN ('open','in_progress') AND ? IS NOT NULL"} ORDER BY units_out > 0 DESC, created_at`, u.school_id, done ? dayPlus(zoneDay(), -90) : 1);
+    return { faults: rows.map((f) => faultOut(ctx.db, f, u)), caretaker: isCaretaker(u),
+      staff: isCaretaker(u) ? ctx.db.all(`SELECT id, first_name, last_name FROM users WHERE school_id = ? AND status = 'active' AND (caretaker = 1 OR room_manager = 1 OR role = 'admin') AND is_sample = 0 ORDER BY first_name`, u.school_id).map((s) => ({ id: s.id, name: fullName(s) })) : [] };
+  });
+  r.put('/api/faults/:id', async (ctx) => {
+    const u = requireStaff(ctx);
+    const f = ctx.db.get('SELECT * FROM room_faults WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!f) fail(404, 'not_found');
+    const b = await readJson(ctx.req);
+    if (!isCaretaker(u)) {
+      // The person who reported it may add to it, or say it is fixed after all
+      if (f.reported_by !== u.id) fail(403, 'forbidden');
+      if (b.status && b.status !== 'done') fail(403, 'forbidden');
+    }
+    const status = ['open', 'in_progress', 'done', 'wont_fix'].includes(b.status) ? b.status : f.status;
+    const room = ctx.db.get('SELECT * FROM rooms WHERE id = ?', f.room_id);
+    const unitsOutNow = b.unitsOut === undefined ? f.units_out : Math.max(0, Math.min(room.units, Math.round(Number(b.unitsOut)) || 0));
+    let assigned = f.assigned_to;
+    if (b.assignedTo !== undefined && isCaretaker(u)) assigned = b.assignedTo ? (ctx.db.get('SELECT id FROM users WHERE id = ? AND school_id = ?', Number(b.assignedTo), u.school_id)?.id ?? null) : null;
+    const closed = ['done', 'wont_fix'].includes(status);
+    ctx.db.run('UPDATE room_faults SET status = ?, units_out = ?, assigned_to = ?, notes = ?, done_at = ? WHERE id = ?', status, closed ? 0 : unitsOutNow, assigned, clip(b.notes ?? f.notes, 2000), closed ? (f.done_at || new Date().toISOString()) : null, f.id);
+    if (closed && !['done', 'wont_fix'].includes(f.status) && f.reported_by && f.reported_by !== u.id && !ctx.demo) {
+      queue(ctx.db, f.school_id, f.reported_by, status === 'done' ? 'fault_fixed' : 'fault_wont_fix', { room: room.name, text: f.description.slice(0, 120), by: fullName(u), reason: b.notes ? ` “${clip(b.notes, 300)}”` : '' });
+    }
+    if (assigned && assigned !== f.assigned_to && assigned !== u.id && !ctx.demo) queue(ctx.db, f.school_id, assigned, 'fault_assigned', { room: room.name, text: f.description.slice(0, 200), by: fullName(u) });
+    app.audit(ctx, 'fault_changed', `${f.id} ${status}`);
+    return { ok: true };
   });
 
   // ---- In the staff member's calendar feed ---------------------------------------------------------------------------------

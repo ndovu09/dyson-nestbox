@@ -1229,6 +1229,138 @@ CREATE TABLE IF NOT EXISTS room_demand (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS room_demand_school ON room_demand(school_id, starts_at);
+CREATE TABLE IF NOT EXISTS clubs (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  place TEXT NOT NULL DEFAULT '',
+  leader_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  leader_name TEXT NOT NULL DEFAULT '',
+  starts TEXT NOT NULL,
+  ends TEXT NOT NULL,
+  first_day TEXT NOT NULL,
+  last_day TEXT NOT NULL,
+  repeat TEXT NOT NULL DEFAULT 'weekly',
+  places INTEGER NOT NULL DEFAULT 0,
+  year_groups TEXT NOT NULL DEFAULT '[]',
+  open INTEGER NOT NULL DEFAULT 1,
+  bring TEXT NOT NULL DEFAULT '',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS club_sessions (
+  id INTEGER PRIMARY KEY,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  cancelled INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT '',
+  UNIQUE(club_id, day)
+);
+CREATE TABLE IF NOT EXISTS club_members (
+  id INTEGER PRIMARY KEY,
+  club_id INTEGER NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'member',
+  asked_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  asked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE(club_id, pupil_id)
+);
+CREATE TABLE IF NOT EXISTS club_register (
+  session_id INTEGER NOT NULL REFERENCES club_sessions(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mark TEXT NOT NULL,
+  marked_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  marked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (session_id, pupil_id)
+);
+CREATE TABLE IF NOT EXISTS learning_plans (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body_enc TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'active',
+  family_can_see INTEGER NOT NULL DEFAULT 0,
+  pupil_can_see INTEGER NOT NULL DEFAULT 0,
+  review_on TEXT,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS learning_plans_pupil ON learning_plans(pupil_id);
+CREATE TABLE IF NOT EXISTS plan_notes (
+  id INTEGER PRIMARY KEY,
+  plan_id INTEGER NOT NULL REFERENCES learning_plans(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  body_enc TEXT NOT NULL,
+  by_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS room_faults (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  room_id INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+  reported_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  description TEXT NOT NULL,
+  photo_file_id TEXT REFERENCES files(id) ON DELETE SET NULL,
+  units_out INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'open',
+  assigned_to INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  done_at TEXT
+);
+CREATE TABLE IF NOT EXISTS seating_plans (
+  id INTEGER PRIMARY KEY,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  cols INTEGER NOT NULL DEFAULT 6,
+  rows INTEGER NOT NULL DEFAULT 5,
+  seats TEXT NOT NULL DEFAULT '{}',
+  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS praise (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER REFERENCES classes(id) ON DELETE SET NULL,
+  pupil_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  value TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  share_family INTEGER NOT NULL DEFAULT 1,
+  by_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  seen INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS praise_pupil ON praise(pupil_id, created_at);
+CREATE TABLE IF NOT EXISTS training_items (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'policy',
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  link TEXT NOT NULL DEFAULT '',
+  file_id TEXT REFERENCES files(id) ON DELETE SET NULL,
+  every_months INTEGER NOT NULL DEFAULT 0,
+  due_days INTEGER NOT NULL DEFAULT 30,
+  for_roles TEXT NOT NULL DEFAULT '["admin","teacher","support","specialist"]',
+  active INTEGER NOT NULL DEFAULT 1,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS training_records (
+  id INTEGER PRIMARY KEY,
+  item_id INTEGER NOT NULL REFERENCES training_items(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  done_on TEXT NOT NULL,
+  how TEXT NOT NULL DEFAULT 'read',
+  file_id TEXT REFERENCES files(id) ON DELETE SET NULL,
+  recorded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS training_records_user ON training_records(user_id, item_id);
 `;
 
 // A plain-language description of everything Dyson Nestbox stores, used by the
@@ -1263,6 +1395,12 @@ export const STORES = [
   { item: 'forms', fields: ['trip and activity forms: what, when, where, cost', 'each family’s answer (yes / no), their answers to the questions and the name they typed', 'paper answers recorded by staff'], why: 'forms_why', kept: 'forms_kept' }, // 1.24.0
   { item: 'cover', fields: ['who covers which class, from when to when, who arranged it', 'whether the account is paused afterwards'], why: 'cover_why', kept: 'cover_kept' }, // 1.24.0
   { item: 'rooms', fields: ['room and equipment bookings: which, when, who, what for, class, note, the answer to a request', 'for the usage map: when something could not be booked because it was taken (which and when, not who)', 'rooms and equipment: name, description, photo, rules'], why: 'rooms_why', kept: 'rooms_kept' }, // 1.26.0
+  { item: 'clubs', fields: ['clubs: name, when, where, places', 'which children have a place or are waiting, and who asked', 'the register for each session (present, late, absent, excused)'], why: 'clubs_why', kept: 'clubs_kept' }, // 1.27.0
+  { item: 'learning_plans', fields: ['a pupil’s strengths, what is hard, what helps, support (encrypted)', 'targets, how staff will help and how they will know (encrypted)', 'reviews, staff notes, what the child says and family comments (encrypted)', 'whether the family and the child may see it', 'each time staff opened it (activity log)'], why: 'learning_plans_why', kept: 'learning_plans_kept' }, // 1.27.0
+  { item: 'praise', fields: ['who was praised, for what (the school’s words), a short note, by whom, when', 'whether the family may see it'], why: 'praise_why', kept: 'praise_kept' }, // 1.27.0
+  { item: 'seating', fields: ['seating plans: which child sits where'], why: 'seating_why', kept: 'seating_kept' }, // 1.27.0
+  { item: 'faults', fields: ['fault reports on rooms and equipment: what, a photo, who reported it, who fixes it, notes'], why: 'faults_why', kept: 'faults_kept' }, // 1.27.0
+  { item: 'training', fields: ['policies and training staff must do', 'when each member of staff read or did them, and a certificate if they added one'], why: 'training_why', kept: 'training_kept' }, // 1.27.0
   { item: 'class_videos', fields: ['the video file, or a YouTube or Vimeo link with its title and a copy of its picture', 'the part shown, subject, notes for staff, questions', 'who ticked that they watched it all, and when'], why: 'class_videos_why', kept: 'class_videos_kept' }, // 1.26.0
   { item: 'translations', fields: ['texts someone asked to translate and the translation (from the school’s own translation service)'], why: 'translations_why', kept: 'translations_kept' }, // 1.24.0
   { item: 'calendar_feed', fields: ['a random calendar link (stored as a hash)', 'when it was made and last used'], why: 'calendar_feed_why', kept: 'calendar_feed_kept' },
@@ -1364,6 +1502,11 @@ const ADDED_COLUMNS = [
   ['videos', 'checked_by', 'INTEGER'], // 1.26.0: the teacher who watched the whole clip and said it is suitable
   ['videos', 'checked_at', 'TEXT'],
   ['videos', 'channel', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'caretaker', 'INTEGER NOT NULL DEFAULT 0'], // 1.27.0: sees and works through fault reports
+  ['users', 'plan_lead', 'INTEGER NOT NULL DEFAULT 0'], // 1.27.0: sees every learning plan (for example the school's inclusion lead)
+  ['users', 'training_lead', 'INTEGER NOT NULL DEFAULT 0'], // 1.27.0: manages staff training and policies
+  ['users', 'training_mailed', 'TEXT'], // 1.27.0: when training reminders were last sent
+  ['schools', 'praise_values', "TEXT NOT NULL DEFAULT ''"], // 1.27.0: the school's own words for praise (one per line)
 ];
 
 function migrate(raw) {

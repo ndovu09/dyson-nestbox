@@ -68,6 +68,12 @@ Hat Ihr Kind zwei Elternteile mit elterlicher Sorge, antwortet jeder von Ihnen. 
 - **📸 Klassenleben:** Mitteilungen können Fotos und Videos aus der Klasse enthalten. Ein Kind ist nur zu sehen, wenn seine Familie zugestimmt hat, dass andere Familien es sehen dürfen; ändern Sie Ihre Entscheidungen, werden Fotos mit Ihrem Kind sofort ausgeblendet. Tippen Sie auf 🤍, um der Klasse ein Herz zu schicken. Diese Fotos zeigen auch die Kinder anderer Familien: Bitte teilen Sie sie nicht außerhalb von Dyson Nestbox – nicht in sozialen Netzwerken, nicht in Chatgruppen.
 - **📖 Journal zum Drucken:** Wählen Sie auf der Seite Ihres Kindes **Journal zum Drucken**, einen Zeitraum (letzter Monat, letzte 3 Monate, das ganze Jahr) und eine Sprache, und drucken Sie es oder speichern Sie es als PDF. Es enthält die Arbeiten, die Sie sehen, mit Rückmeldungen und nächsten Schritten. In der Android-App öffnen Sie Dyson Nestbox zum Drucken in einem Browser auf einem Computer oder Tablet.
 
+## AGs, Lob und Förderpläne
+
+- **⚽ AGs:** Öffnen Sie **AGs**, wählen Sie Ihr Kind und tippen Sie auf **Nach einem Platz fragen**. Ist eine AG voll, kommt Ihr Kind auf die Warteliste und Sie sehen seine Nummer; wird ein Platz frei, bekommt ihn das erste wartende Kind und Sie erhalten eine E-Mail. Wird Ihr Kind bei einer AG als abwesend eingetragen, erhalten Sie noch am selben Tag eine E-Mail. In Dyson Nestbox wird nichts bezahlt.
+- **⭐ Lob:** Wenn eine Lehrkraft Ihr Kind lobt und das Lob mit Ihnen teilt, erscheint es im Nest Ihres Kindes. Es gibt keine Punktestände und keine Vergleiche mit anderen Kindern.
+- **🧩 Förderplan:** Hat Ihr Kind einen individuellen Förderplan und teilt die Schule ihn mit Ihnen, erscheint er im Nest Ihres Kindes. Sie können ihn mit den Überprüfungen lesen und einen Kommentar für die Schule hinzufügen.
+
 ## Kalender und Elterngespräche
 
 **📅 Kalender** im Menü zeigt die Termine der Klasse Ihres Kindes und der ganzen Schule.

@@ -269,6 +269,39 @@ function seed(db, files, video, secret) {
   const nextWed = [1, 2, 3, 4, 5, 6, 7].find((d) => wd(d) === 3);
   book(hall, nextWed, 4, support, 1, 'Class 3 play rehearsal', 'pending');
 
+  // 1.27.0: clubs, a learning plan shared with the family, praise, a seating plan, a fault, staff training
+  const club = (name, place, wd, starts, ends, places, years, leader, extra = {}) => {
+    const first = day([1, 2, 3, 4, 5, 6, 7].map((n) => n - 21).find((n) => new Date(day(n) + 'T12:00:00Z').getUTCDay() === wd));
+    const id = db.insert('INSERT INTO clubs(school_id, name, description, place, leader_id, leader_name, starts, ends, first_day, last_day, repeat, places, year_groups, bring, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      sid, name, extra.description || '', place, leader, extra.leaderName || '', starts, ends, first, day(120), 'weekly', places, JSON.stringify(years), extra.bring || '', teacher);
+    for (let d = first; d <= day(120); d = new Date(new Date(d + 'T12:00:00Z').getTime() + 7 * 86400000).toISOString().slice(0, 10)) db.run('INSERT OR IGNORE INTO club_sessions(club_id, day) VALUES (?,?)', id, d);
+    return id;
+  };
+  const chess = club('Chess club', 'Library', 2, '15:30', '16:30', 12, ['2', '3'], teacher, { description: 'Learn the moves, then play a friend.' });
+  const foot = club('Football', 'Sports hall', 4, '15:30', '16:30', 2, ['2', '3'], null, { leaderName: 'Coach Marc (FC Quail)', bring: 'Trainers and a water bottle', description: 'Games and skills for beginners.' });
+  club('Choir', 'Music room', 5, '12:30', '13:00', 0, [], support, { description: 'Everyone welcome – no audition.' });
+  for (const [c, k, st] of [[chess, mia, 'member'], [chess, leo, 'member'], [foot, zoe, 'member'], [foot, ids[3], 'member'], [foot, leo, 'waiting']]) db.run('INSERT INTO club_members(club_id, pupil_id, status, asked_by) VALUES (?,?,?,?)', c, k, st, parent);
+  for (const s2 of db.all('SELECT id FROM club_sessions WHERE club_id = ? AND day < ?', chess, day(0))) {
+    db.run("INSERT INTO club_register(session_id, pupil_id, mark, marked_by) VALUES (?,?,'present',?), (?,?,?,?)", s2.id, mia, teacher, s2.id, leo, s2.id % 3 ? 'present' : 'absent', teacher);
+  }
+  const planBody = { strengths: 'Leo loves building and explaining how things work. Kind to younger children.', needs: 'Finds it hard to start writing; gets tired copying from the board.', support: 'Ms Support, 3 × 20 minutes a week (Mon, Wed, Fri).', helps: 'Sitting near the front, a word mat, talking an idea through before writing.',
+    targets: [{ id: 't1', text: 'Writes three sentences about a picture with a word mat', pupilText: 'I can write three sentences with my word mat', strategies: 'Talk first, then write; sentence starters', measure: 'Three sentences, two times a week', status: 'working' },
+      { id: 't2', text: 'Copies a short sentence from a card on the desk', pupilText: 'I can copy a sentence from my card', strategies: 'Card on the desk instead of the board', measure: 'Without help, 4 of 5 times', status: 'achieved' }] };
+  const plan = db.insert('INSERT INTO learning_plans(school_id, pupil_id, title, body_enc, family_can_see, pupil_can_see, review_on, created_by) VALUES (?,?,?,?,?,?,?,?)', sid, leo, 'Writing support', encryptText(secret, 'plan', JSON.stringify(planBody)), 1, 1, day(30), teacher);
+  db.run("INSERT INTO plan_notes(plan_id, kind, body_enc, by_id) VALUES (?, 'review', ?, ?)", plan, encryptText(secret, 'plan', JSON.stringify({ text: 'Leo now copies from his card without help. Next: writing his own sentences.', on: day(-10) })), teacher);
+  for (const [k, v, note, dd] of [[mia, 'Kindness', 'Helped a new classmate find the library', -1], [leo, 'Curiosity', 'Asked brilliant questions about magnets', -2], [zoe, 'Teamwork', '', -3], [mia, 'Effort', 'Kept going with a tricky puzzle', -8]]) {
+    db.run('INSERT INTO praise(school_id, class_id, pupil_id, value, note, by_id, created_at) VALUES (?,?,?,?,?,?,?)', sid, c1, k, v, note, teacher, new Date(Date.now() + dd * 86400000).toISOString());
+  }
+  db.run('INSERT INTO seating_plans(class_id, name, cols, rows, seats, updated_by) VALUES (?,?,?,?,?,?)', c1, 'Tables', 6, 4, JSON.stringify({ '1-0': ids[0], '1-1': ids[1], '1-3': ids[2], '1-4': ids[3], '2-0': ids[4], '2-1': ids[5], '2-3': 0, '2-4': 0 }), teacher);
+  db.run('INSERT INTO room_faults(school_id, room_id, reported_by, description, units_out) VALUES (?,?,?,?,?)', sid, ipads, support, 'Two iPads have cracked screens (numbers 7 and 12).', 2);
+  db.run('INSERT INTO room_faults(school_id, room_id, reported_by, description) VALUES (?,?,?,?)', sid, music, teacher, 'The piano’s middle C sticks.');
+  db.run('UPDATE users SET caretaker = 1 WHERE id = ?', support);
+  const ti = (kind, title, every, roles, description) => db.insert('INSERT INTO training_items(school_id, kind, title, description, every_months, due_days, for_roles, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)', sid, kind, title, description, every, 30, JSON.stringify(roles), admin, new Date(Date.now() - 90 * 86400000).toISOString());
+  const cp = ti('policy', 'Child protection policy', 12, ['admin', 'teacher', 'support', 'specialist'], 'Read it every September.');
+  const os2 = ti('policy', 'Online safety policy', 12, ['admin', 'teacher', 'support', 'specialist'], '');
+  const fa = ti('course', 'First aid (paediatric)', 36, ['teacher', 'support'], 'Two-day course with the Red Cross.');
+  for (const [i, u2, d2] of [[cp, teacher, -60], [cp, support, -20], [os2, teacher, -300], [fa, support, -1050], [cp, admin, -5]]) db.run("INSERT INTO training_records(item_id, user_id, done_on, how, recorded_by) VALUES (?,?,?,'read',?)", i, u2, day(d2), u2);
+
   const classToken = db.get('SELECT qr_token FROM classes WHERE id = ?', c1).qr_token;
   return { roles: { admin, teacher, support, parent, pupil: mia }, classToken };
 }

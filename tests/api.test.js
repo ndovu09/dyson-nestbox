@@ -3810,3 +3810,205 @@ test('1.26.0: safe videos – links checked with YouTube or Vimeo, a part of the
   const csp = (await teacher.get('/')).headers.get('content-security-policy');
   assert.match(csp, /frame-src 'self' https:\/\/www\.youtube-nocookie\.com https:\/\/player\.vimeo\.com/);
 });
+
+test('1.27.0: clubs – places, waiting list, registers, cancelled sessions, families told', async () => {
+  const { zoneDay } = await import('../server/routes/calendar.js');
+  const { sue, classA, f17 } = test;
+  const nora = f17.pupilId, ivo = f17.ivo;
+  app.db.run("UPDATE users SET year_group = '1' WHERE id IN (?, ?)", nora, ivo);
+  const first = zoneDay(-14), last = zoneDay(60);
+  const c = (await teacher.post('/api/clubs', { name: 'Chess club', place: 'Library', starts: '15:30', ends: '16:30', firstDay: first, lastDay: last, repeat: 'weekly', places: 1, yearGroups: ['1', '2'], bring: 'Nothing' })).data;
+  assert.ok(c.id);
+  const detail = (await teacher.get(`/api/clubs/${c.id}`)).data;
+  assert.ok(detail.sessions.length >= 10, 'weekly sessions made');
+  assert.equal((await f17.pupil.post('/api/clubs', { name: 'x' })).status, 403);
+  // A family sees clubs for their child's year, asks for a place
+  const list = (await f17.parent.get(`/api/clubs?pupilId=${nora}`)).data.clubs;
+  assert.ok(list.some((x) => x.id === c.id && x.placesLeft === 1));
+  assert.equal((await f17.parent.post(`/api/clubs/${c.id}/join`, { pupilId: nora })).data.status, 'member');
+  assert.equal((await f17.parent.post(`/api/clubs/${c.id}/join`, { pupilId: f17.workId ? otherPupilId : 0 })).status, 404, 'not their child');
+  // Full: Ivo goes on the waiting list (added by staff without forcing)
+  assert.equal((await teacher.post(`/api/clubs/${c.id}/join`, { pupilId: ivo })).data.status, 'waiting');
+  const fam = (await f17.parent.get(`/api/clubs?pupilId=${nora}`)).data.clubs.find((x) => x.id === c.id);
+  assert.equal(fam.status, 'member'); assert.equal(fam.members, undefined, 'families do not see who else goes');
+  // Nora leaves: Ivo gets the place and his family is told
+  app.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) SELECT parent_id, ? FROM parent_links WHERE pupil_id = ? LIMIT 1', ivo, nora);
+  assert.equal((await f17.parent.post(`/api/clubs/${c.id}/leave`, { pupilId: nora })).data.moved, 1);
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'club_place'"));
+  assert.equal(app.db.get('SELECT status FROM club_members WHERE club_id = ? AND pupil_id = ?', c.id, ivo).status, 'member');
+  // Another year group cannot ask
+  app.db.run("UPDATE users SET year_group = '5' WHERE id = ?", nora);
+  assert.equal((await f17.parent.post(`/api/clubs/${c.id}/join`, { pupilId: nora })).data.error, 'club_not_for_year');
+  app.db.run("UPDATE users SET year_group = '1' WHERE id = ?", nora);
+  // The register: today's session (make one), absent → the family is e-mailed the same day
+  app.db.run('INSERT OR IGNORE INTO club_sessions(club_id, day) VALUES (?, ?)', c.id, zoneDay());
+  const today = (await sue.get(`/api/clubs/${c.id}`)).data.sessions.find((s) => s.day === zoneDay());
+  const reg = (await sue.get(`/api/clubs/${c.id}/register/${today.id}`)).data;
+  assert.deepEqual(reg.pupils.map((p) => p.id), [ivo]);
+  const put = (await sue.put(`/api/clubs/${c.id}/register/${today.id}`, { marks: { [ivo]: 'absent', [otherPupilId]: 'present' } })).data;
+  assert.equal(put.told, 1);
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'club_absent'"));
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM club_register WHERE session_id = ?', today.id).n, 1, 'only members are marked');
+  assert.equal((await sue.put(`/api/clubs/${c.id}/register/${today.id}`, { marks: { [ivo]: 'asleep' } })).data.error, 'bad_mark');
+  const csv = (await teacher.get(`/api/clubs/${c.id}/register.csv`)).data.toString();
+  assert.match(csv, /absent/);
+  // Cancelling a session tells the families of members
+  const next = (await teacher.get(`/api/clubs/${c.id}`)).data.sessions.find((s) => s.day > zoneDay());
+  await teacher.put(`/api/clubs/${c.id}/sessions/${next.id}`, { cancelled: true, note: 'Teacher away' });
+  assert.match(app.db.get("SELECT payload FROM outbox WHERE kind = 'club_cancelled' ORDER BY id DESC").payload, /Teacher away/);
+  // More places: nobody waiting, nothing moves; only the creator, leader or an admin may change it
+  assert.equal((await sue.put(`/api/clubs/${c.id}`, { places: 5 })).status, 403);
+  assert.equal((await teacher.put(`/api/clubs/${c.id}`, { places: 5 })).data.ok, true);
+  // The child sees their club
+  const mine = (await f17.pupil.get('/api/clubs/mine')).data.clubs;
+  assert.ok(Array.isArray(mine));
+  assert.equal((await teacher.post('/api/clubs', { name: 'Bad', starts: '16:00', ends: '15:00', firstDay: first, lastDay: last })).data.error, 'bad_time');
+  void classA;
+});
+
+test('1.27.0: learning plans – encrypted, only the child’s teachers, shared with the family on purpose, logged', async () => {
+  const { sue, classA, f17 } = test;
+  const nora = f17.pupilId;
+  const created = (await teacher.post('/api/plans', { pupilId: nora, title: 'Reading support', strengths: 'Loves stories', needs: 'Finds decoding hard', helps: 'Quiet corner, coloured overlay',
+    targets: [{ text: 'Reads CVC words', pupilText: 'I can read short words', strategies: 'Daily phonics 10 min', measure: '8 of 10 words' }], reviewOn: '2027-02-01' })).data;
+  assert.ok(created.id);
+  const raw = app.db.get('SELECT body_enc FROM learning_plans WHERE id = ?', created.id).body_enc;
+  assert.ok(!raw.includes('decoding'), 'the plan is encrypted in the database');
+  // Sue does not teach Nora's class: she cannot see it, nor list it
+  assert.equal((await sue.get(`/api/plans/pupil/${nora}`)).status, 404);
+  assert.equal((await sue.get(`/api/plans?classId=${classA}`)).status, 404);
+  const staffView = (await teacher.get(`/api/plans/pupil/${nora}`)).data;
+  assert.equal(staffView.plans[0].needs, 'Finds decoding hard');
+  assert.ok(app.db.get("SELECT 1 AS x FROM audit WHERE action = 'plan_viewed'"), 'opening a plan is logged');
+  assert.equal((await teacher.get(`/api/plans?classId=${classA}`)).data.plans[0].title, 'Reading support');
+  // Not shared yet: the family and the child see nothing
+  assert.equal((await f17.parent.get(`/api/plans/pupil/${nora}`)).data.plans.length, 0);
+  assert.equal((await f17.pupil.get(`/api/plans/pupil/${nora}`)).data.plans.length, 0);
+  assert.equal((await f17.parent.post(`/api/plans/${created.id}/notes`, { text: 'hi' })).status, 404);
+  // Shared with the family (they are told) and the child (their own words only)
+  await teacher.put(`/api/plans/${created.id}`, { familyCanSee: true, pupilCanSee: true });
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'plan_shared'"));
+  await teacher.post(`/api/plans/${created.id}/notes`, { kind: 'review', text: 'Good progress', on: '2026-12-01' });
+  await teacher.post(`/api/plans/${created.id}/notes`, { kind: 'staff', text: 'Staff only: talk to the speech therapist' });
+  const fam = (await f17.parent.get(`/api/plans/pupil/${nora}`)).data.plans[0];
+  assert.equal(fam.targets[0].text, 'Reads CVC words');
+  assert.ok(fam.notes.some((n) => n.text === 'Good progress'));
+  assert.ok(!fam.notes.some((n) => n.kind === 'staff'), 'staff-only notes stay with staff');
+  assert.equal(fam.familyCanSee, undefined);
+  await f17.parent.post(`/api/plans/${created.id}/notes`, { text: 'He reads with us every evening.' });
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'plan_comment'"));
+  const kid = (await f17.pupil.get(`/api/plans/pupil/${nora}`)).data.plans[0];
+  assert.deepEqual(kid.targets, [{ text: 'I can read short words', status: 'working' }]);
+  assert.equal(kid.needs, undefined, 'the child sees only their own words');
+  assert.equal((await f17.pupil.get(`/api/plans/pupil/${otherPupilId}`)).status, 404);
+  // A plan lead sees every plan; deleting is for the writer, plan leads and admins
+  const sueId = app.db.get("SELECT id FROM users WHERE email = 'sue17@school.lu'").id;
+  await admin.put('/api/plan-leads', { userIds: [sueId] });
+  assert.equal((await sue.get(`/api/plans/pupil/${nora}`)).status, 200);
+  await admin.put('/api/plan-leads', { userIds: [] });
+  const { planReminders } = await import('../server/routes/plans.js');
+  assert.equal(planReminders(app.db, '2027-02-01'), 1);
+  assert.equal((await teacher.del(`/api/plans/${created.id}`)).status, 200);
+});
+
+test('1.27.0: fault reports take equipment out of booking; caretakers work through them', async () => {
+  const { sue } = test;
+  const rooms = (await admin.get('/api/rooms?all=1')).data.rooms;
+  const ict2 = rooms.find((r) => r.name === 'Computer room 2');
+  const trolley = (await admin.post('/api/rooms', { kind: 'equipment', name: 'Laptop trolley', type: 'Laptops', units: 10 })).data.id;
+  // Report: 4 laptops broken (out of use)
+  const f = (await teacher.post(`/api/rooms/${trolley}/faults`, { description: 'Four laptops do not charge', outOfUse: true, unitsOut: 4 })).data;
+  assert.ok(f.id);
+  const { zoneDay } = await import('../server/routes/calendar.js');
+  let n = 7; while ([0, 6].includes(new Date(zoneDay(n) + 'T12:00:00Z').getUTCDay())) n++;
+  const d = zoneDay(n);
+  assert.equal((await sue.post('/api/rooms/book', { roomId: trolley, units: 8, startsAt: `${d}T09:00`, endsAt: `${d}T10:00` })).data.made, 1, 'units are capped at the 6 working');
+  assert.equal(app.db.get('SELECT units FROM room_bookings WHERE room_id = ? ORDER BY id DESC', trolley).units, 6);
+  assert.equal((await sue.post('/api/rooms/book', { roomId: trolley, units: 1, startsAt: `${d}T09:30`, endsAt: `${d}T09:45` })).data.made, 0);
+  // A whole room out of use cannot be booked
+  await teacher.post(`/api/rooms/${ict2.id}/faults`, { description: 'Water leak', outOfUse: true });
+  assert.equal((await sue.post('/api/rooms/book', { roomId: ict2.id, startsAt: `${d}T13:00`, endsAt: `${d}T14:00` })).data.error, 'room_out_of_use');
+  assert.equal((await sue.get('/api/rooms')).data.rooms.find((r) => r.id === ict2.id).out, 1);
+  // Caretakers: chosen by admins; others cannot change someone else's report
+  await admin.put('/api/rooms-settings/managers', { userIds: [], caretakerIds: [] });
+  const list = (await sue.get('/api/faults')).data;
+  assert.equal(list.faults.length >= 2, true);
+  const leak = list.faults.find((x) => x.description === 'Water leak');
+  assert.equal((await sue.put(`/api/faults/${leak.id}`, { status: 'done' })).status, 403);
+  const sueId = app.db.get("SELECT id FROM users WHERE email = 'sue17@school.lu'").id;
+  await admin.put('/api/rooms-settings/managers', { userIds: [], caretakerIds: [sueId] });
+  assert.equal((await sue.get('/api/faults')).data.caretaker, true);
+  await sue.put(`/api/faults/${leak.id}`, { status: 'done', notes: 'Pipe fixed' });
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'fault_fixed'"));
+  assert.equal((await sue.post('/api/rooms/book', { roomId: ict2.id, startsAt: `${d}T13:00`, endsAt: `${d}T14:00` })).data.made, 1, 'bookable again');
+  assert.ok((await sue.get('/api/faults?status=done')).data.faults.some((x) => x.id === leak.id));
+  assert.equal((await f17Pupil().post(`/api/rooms/${trolley}/faults`, { description: 'x' })).status, 403);
+  function f17Pupil() { return test.f17.pupil; }
+});
+
+test('1.27.0: seating plans and praise – no league tables, families see shared praise', async () => {
+  const { classA, f17, sue } = test;
+  const nora = f17.pupilId, ivo = f17.ivo;
+  const plan = (await teacher.post(`/api/classes/${classA}/seating`, { name: 'Maths groups', cols: 4, rows: 3, seats: { '0-0': nora, '0-1': ivo, '0-2': 0, '5-5': nora, '1-1': nora, '1-2': otherPupilId } })).data;
+  const got = (await teacher.get(`/api/classes/${classA}/seating`)).data.plans.find((p) => p.id === plan.id);
+  assert.deepEqual(got.seats, { '0-0': nora, '0-1': ivo, '0-2': 0 }, 'off the grid, twice, or not in the class: left out');
+  await teacher.put(`/api/classes/${classA}/seating/${plan.id}`, { seats: { '2-3': nora } });
+  assert.deepEqual((await teacher.get(`/api/classes/${classA}/seating`)).data.plans.find((p) => p.id === plan.id).seats, { '2-3': nora });
+  assert.equal((await sue.get(`/api/classes/${classA}/seating`)).status, 404);
+  // Praise: the school's words (defaults until it chooses its own)
+  assert.ok((await teacher.get('/api/praise/values')).data.values.includes('Kindness'));
+  const pv = (await admin.put('/api/admin/praise-values', { values: 'Respect\nCourage\n\nCuriosity' })).data;
+  assert.deepEqual(pv.values, ['Respect', 'Courage', 'Curiosity']);
+  await teacher.post('/api/praise', { pupilIds: [nora, ivo], value: 'Courage', note: 'Read to the class', classId: classA });
+  await teacher.post('/api/praise', { pupilId: nora, value: 'Respect', shareFamily: false });
+  assert.equal((await sue.post('/api/praise', { pupilId: nora, value: 'Respect' })).status, 404, 'only the child’s staff');
+  const cls = (await teacher.get(`/api/praise?classId=${classA}`)).data;
+  assert.equal(cls.pupils.find((p) => p.id === nora).count, 2);
+  assert.ok(cls.pupils.some((p) => !p.thisWeek), 'the teacher sees who has not been praised this week');
+  // The child sees their own (new ones once), never anyone else's
+  const mine = (await f17.pupil.get('/api/praise/mine')).data;
+  assert.equal(mine.unseen, 2);
+  assert.equal(mine.praise[0].by, 'Tom', 'children see the first name');
+  assert.equal((await f17.pupil.get('/api/praise/mine')).data.unseen, 0);
+  assert.equal((await f17.pupil.get(`/api/praise?classId=${classA}`)).status, 403);
+  // The family sees only shared praise
+  const fam = (await f17.parent.get(`/api/praise?pupilId=${nora}`)).data.praise;
+  assert.deepEqual(fam.map((p) => p.value), ['Courage']);
+  await admin.put('/api/admin/praise-values', { values: '' });
+});
+
+test('1.27.0: staff training and policies – read, done, expiry, records by the lead, reminders', async () => {
+  const { sue } = test;
+  const { trainingReminders, standing } = await import('../server/routes/training.js');
+  const pol = (await admin.post('/api/training', { kind: 'policy', title: 'Child protection policy', link: 'https://school.lu/cp.pdf', everyMonths: 12, dueDays: 14 })).data.id;
+  const fa = (await admin.post('/api/training', { kind: 'course', title: 'First aid', everyMonths: 36, dueDays: 60, forRoles: ['teacher'] })).data.id;
+  assert.equal((await admin.post('/api/training', { title: 'x', link: 'javascript:alert(1)' })).data.error, 'bad_link');
+  assert.equal((await teacher.post('/api/training', { title: 'x' })).status, 403);
+  const mine = (await sue.get('/api/training/mine')).data.items;
+  assert.deepEqual(mine.map((i) => i.title).sort(), ['Child protection policy', 'First aid']);
+  assert.equal(mine.find((i) => i.id === pol).state, 'todo');
+  // Sue reads the policy; a course needs a date (not in the future)
+  await sue.post(`/api/training/${pol}/done`, {});
+  assert.equal((await sue.get('/api/training/mine')).data.items.find((i) => i.id === pol).state, 'done');
+  assert.equal((await sue.post(`/api/training/${fa}/done`, { doneOn: '2099-01-01' })).data.error, 'bad_date');
+  // Done three years ago with a 3-year renewal: overdue now
+  await sue.post(`/api/training/${fa}/done`, { doneOn: new Date(Date.now() - 1080 * 86400000).toISOString().slice(0, 10) });
+  assert.equal((await sue.get('/api/training/mine')).data.items.find((i) => i.id === fa).state, 'due_soon');
+  // The lead records a session for several people
+  const tomId = app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id;
+  assert.equal((await admin.post(`/api/training/${fa}/record`, { userIds: [tomId], doneOn: '2026-11-20', note: 'In school' })).data.recorded, 1);
+  const m = (await admin.get('/api/training/matrix')).data;
+  const tomRow = m.staff.find((s) => s.id === tomId);
+  assert.equal(tomRow.cells[m.items.findIndex((i) => i.id === fa)].state, 'done');
+  assert.match((await admin.get('/api/training/matrix?format=csv')).data.toString(), /First aid/);
+  assert.equal((await teacher.get('/api/training/matrix')).status, 403);
+  // Training leads (admins choose them)
+  await admin.put('/api/training-leads', { userIds: [tomId] });
+  assert.equal((await teacher.get('/api/training/matrix')).status, 200);
+  await admin.put('/api/training-leads', { userIds: [] });
+  // Reminders: once a week at most
+  const n1 = trainingReminders(app.db);
+  assert.ok(n1 >= 1);
+  assert.equal(trainingReminders(app.db), 0, 'not again the same week');
+  void standing;
+});

@@ -1348,3 +1348,31 @@ input.short { max-width: 8em; }
 .share-bar > span { display: block; height: 100%; background: var(--focus); border-radius: 4px; }
 .room-toolbar input, .room-toolbar select, .usage-filters input, .usage-filters select { width: auto; }
 .room-grid th[scope=row] { position: sticky; left: 0; z-index: 1; background: var(--paper); }
+/* 1.27.0: clubs, plans, seating, praise, faults, training */
+.pill.bad { background: var(--err-bg); color: var(--err); }
+.club-card { text-decoration: none; color: var(--ink); }
+.register-row .chip.on.mark-present, .register-row .chip.on.mark-late { background: var(--ok-bg); border-color: var(--ok); }
+.register-row .chip.on.mark-absent { background: var(--err-bg); border-color: var(--err); }
+.register-row .chip.on.mark-excused { background: var(--cream-2); border-color: var(--wood); }
+.plan-card.closed { opacity: .75; }
+.plan-note { border-left: 3px solid var(--line); padding-left: 10px; }
+.plan-note.note-staff { border-color: var(--beak); }
+.plan-note.note-family { border-color: var(--focus); }
+.target-edit { background: var(--cream); }
+.seat-grid { display: grid; gap: 6px; }
+.seat { min-height: 64px; border-radius: 10px; border: 2px dashed transparent; background: transparent; font: inherit; color: var(--muted, #888); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; }
+.seat.desk { border: 2px solid var(--line); background: var(--paper); color: var(--ink); }
+.seat.taken { background: var(--cream); }
+.seat.picked { outline: 3px solid var(--focus); }
+.seat-avatar { font-size: 1.4rem; line-height: 1; }
+.seat-name { font-size: .8rem; text-align: center; overflow-wrap: anywhere; }
+.board-label { text-align: center; font-weight: 700; padding: 6px; border-radius: 8px; background: var(--wood); color: var(--on-wood); }
+.name-btn.quiet-week { border-style: dashed; }
+.name-btn.on { outline: 3px solid var(--focus); }
+.praise-card.new { border: 2px solid var(--beak); }
+.praise-chip.on { border-color: var(--beak); background: color-mix(in srgb, var(--beak) 20%, var(--paper)); }
+.fault-photo { max-width: 260px; max-height: 200px; border-radius: 10px; display: block; }
+.fault-out { border-left: 4px solid var(--beak); }
+.training-matrix td { white-space: nowrap; }
+@media print { .seat.gap { visibility: hidden; } .seat { min-height: 56px; } }
+.inline-selects select, .inline-selects input[type=number] { width: auto; }

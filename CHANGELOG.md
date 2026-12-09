@@ -2,6 +2,23 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.27.0] – 2026-12-09
+
+Ideas from the other Tes school apps (Clubs and Events, Learning Pathways, AssetWhere, Class Charts, Safeguarding Training), written fresh for Dyson Nestbox; there is no connection with Tes.
+
+### Added
+- **⚽ Clubs.** Clubs with places, a waiting list, repeating sessions (every week, every two weeks, or once; school closures skipped) and a register for each session (present, late, absent, excused). Families ask for a place for their child and see their number on the waiting list; when a place comes free the first child waiting gets it and the family gets an e-mail. **Families of a child marked absent today get an e-mail at once.** Cancelled sessions are e-mailed. CSV of the register. Children see *My clubs*. No payments.
+- **🧩 Learning plans.** Individual plans for children who need extra support: strengths, what is hard, what helps, support, targets (with the child's own words, how staff will help, how they will know) and reviews. **Encrypted in the database**, opened only by the child's staff, plan leads (chosen by admins) and admins, **every opening logged**; shared with the family only on purpose (they can comment; staff-only notes stay hidden); the child can see their own targets. Reminder a week before the review date.
+- **⭐ Praise** in the school's own words (or *Kindness, Effort, Teamwork…*) for one child or several. Children see theirs on the home screen; families see what is shared. **No totals, points, rankings or league tables.** Teachers privately see who has not been praised this week.
+- **🪑 Seating plans** per class: desks on a grid, tap a child then a desk, mix up, print, and **praise mode** – tap a child at their desk.
+- **🔧 Faults** on rooms and equipment, with a photo and "out of use" (for equipment, how many). Out-of-use rooms and items cannot be booked until fixed. **Caretakers** (chosen by admins) and room managers get an e-mail, assign, and close; the reporter is told.
+- **🎓 Training and policies.** Policies to read and training to do, for chosen roles, renewed every so many months; staff press *I have read and understood it* or record training with an optional certificate; training leads record a session for several people, see everyone's status (CSV) and staff get one reminder e-mail a week when something is overdue or due soon.
+- The demo school has clubs, a shared learning plan, praise, a seating plan, faults and training records.
+
+### Privacy
+- Privacy notices (EN, FR, DE, LB), record of processing, retention schedule and DPIA (risks 35–38) updated. **Learning plans can hold special-category data**: schools confirm the art. 9 legal basis with their DPO before using them (placeholder in the notices).
+- Parent guides in six languages describe clubs, praise and learning plans.
+
 ## [1.26.0] – 2026-12-09
 
 ### Added

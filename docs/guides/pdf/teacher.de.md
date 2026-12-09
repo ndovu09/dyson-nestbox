@@ -50,6 +50,8 @@ An der **Ausleihe** scannen Sie den Leseausweis des Kindes oder tippen den Namen
 
 **Räume und sichere Videos (1.26.0):** Unter **Räume** buchen Sie Aula, Computerraum oder iPad-Wagen nach Stunden, einmal oder jede Woche; ist etwas belegt, wird ein freier Raum gleicher Art vorgeschlagen. Unter **Videos** fügen Sie einen YouTube- oder Vimeo-Link ein und drücken **Prüfen**, oder laden eine Datei hoch; wählen Sie Start, Stopp und die Fragen für das Ende. Kinder sehen ein Video erst, wenn jemand vom Personal angekreuzt hat, es ganz angesehen zu haben. Werbung, die der Eigentümer eines YouTube-Videos gewählt hat, kann trotzdem erscheinen; für die Jüngsten sind Dateien sicherer.
 
+**AGs, Förderpläne, Sitzpläne, Lob und Fortbildungen (1.27.0):** **AGs** haben Plätze, eine Warteliste und Anwesenheitslisten; Familien eines heute als abwesend eingetragenen Kindes erhalten eine E-Mail. **Förderpläne** (Tab der Klasse) sind verschlüsselt und nur für das Personal des Kindes, die Verantwortlichen für Förderpläne und Admins sichtbar; teilen Sie einen bewusst mit der Familie. **Sitzplan** und **Lob** sind Tabs der Klasse – Lob mit den Worten der Schule, ohne Punkte und Ranglisten. **Räume → Mangel melden** für alles, was kaputt ist. **Fortbildungen** zeigt die Regelungen zum Lesen und die Fortbildungen.
+
 ## Wenn etwas nicht klappt
 
 | Wenn … | Versuchen Sie das |

@@ -70,6 +70,12 @@ Huet Äert Kand zwee Elteren mat elterlecher Autoritéit, äntwert all eenzelt. 
 - **📸 Klasseliewen:** Matdeelunge kënne Fotoen a Videoe vun der Klass hunn. E Kand gëtt just gewisen, wann seng Famill zougestëmmt huet, datt aner Famillen et gesinn däerfen; wann Dir Är Wiel ännert, ginn d’Fotoe mat Ärem Kand direkt ausgeblendt. Tippt op 🤍, fir der Klass en Häerz ze schécken. Dës Fotoe weisen och d’Kanner vun anere Famillen: Deelt se w.e.g. net ausserhalb vun Dyson Nestbox – net an de soziale Medien, net an Chatgruppen.
 - **📖 Journal fir ze drécken:** Wielt op der Säit vun Ärem Kand **Journal fir ze drécken**, eng Period (leschte Mount, lescht 3 Méint, dat ganzt Joer) an eng Sprooch, an dréckt et oder späichert et als PDF. Et huet d’Aarbechten, déi Dir gesitt, mat Feedback an nächste Schrëtt. An der Android-App maacht Dyson Nestbox fir ze drécken an engem Browser op engem Computer oder Tablet op.
 
+## Clubs, Lob a Léierpläng
+
+- **⚽ Clubs:** Maacht **Clubs** op, wielt Äert Kand an tippt op **No enger Plaz froen**. Ass e Club voll, kënnt Äert Kand op d’Waardelëscht an Dir gesitt seng Nummer; gëtt eng Plaz fräi, kritt dat éischt Kand op der Lëscht se an Dir kritt eng E-Mail. Gëtt Äert Kand bei engem Club als absent agedroen, kritt Dir nach deeselwechten Dag eng E-Mail. An Dyson Nestbox gëtt näischt bezuelt.
+- **⭐ Lob:** Wann eng Léierpersoun Äert Kand lueft an dat mat Iech deelt, erschéngt et am Nascht vun Ärem Kand. Et gëtt keng Punktestänn a keng Vergläicher mat anere Kanner.
+- **🧩 Léierplang:** Huet Äert Kand en individuelle Léierplang an d’Schoul deelt en mat Iech, erschéngt en am Nascht vun Ärem Kand. Dir kënnt en mat den Iwwerpréiwunge liesen an e Kommentar fir d’Schoul derbäisetzen.
+
 ## Kalenner an Elteregespréicher
 
 **📅 Kalenner** am Menü weist d’Evenementer vun der Klass vun Ärem Kand a vun der ganzer Schoul.

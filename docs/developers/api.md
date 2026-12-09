@@ -447,3 +447,35 @@ Errors: `room_not_active`, `room_not_for_you`, `too_far_ahead`, `bad_time`, `in_
 | DELETE | `/api/videos/:id` | Deletes the video and its file or picture |
 
 Errors: `video_link_not_supported`, `video_not_found`, `video_not_embeddable`, `video_check_failed`, `bad_clip`. The page's CSP adds `frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com`.
+
+### 1.27.0: clubs, learning plans, seating, praise, faults, training
+
+Feature keys `clubs`, `plans`, `praise`, `seating`, `training` (faults belong to `rooms`).
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/clubs` | Staff: all current clubs (`members`, `waiting`, `canEdit`). Parents: `?pupilId=` – clubs open to that child (year groups) or where they have a place, with `status` (member\|waiting\|null) and `position` |
+| GET | `/api/clubs/mine` | Pupils: their clubs with the next day |
+| GET · POST · PUT · DELETE | `/api/clubs[/:id]` | Staff. `{ name, description, place, leaderId \| leaderName, starts, ends, firstDay, lastDay, repeat: weekly\|fortnightly\|once, places (0 = no limit), yearGroups, open, bring }`; sessions follow the days, skipping whole-school closures |
+| POST | `/api/clubs/:id/join` · `/leave` · `/promote` | `{ pupilId }` – parents for their children (`club_closed`, `club_not_for_year`); full → `waiting`; a free place goes to the first waiting child (mail `club_place`) |
+| PUT | `/api/clubs/:id/sessions/:sid` | `{ cancelled, note }` → mail `club_cancelled` |
+| GET · PUT | `/api/clubs/:id/register/:sid` | `{ marks: { pupilId: present\|late\|absent\|excused\|null }, tellFamilies }` → `{ told }` (mail `club_absent` for today's absences) |
+| GET | `/api/clubs/:id/register.csv` | |
+| GET | `/api/plans?classId=` | Staff: titles and review dates only |
+| GET | `/api/plans/pupil/:pupilId` | Staff who teach the child, plan leads, admins (logged `plan_viewed`); parents: shared plans without staff notes; the pupil: `{ helps, targets: [{ text (pupilText), status }] }` if `pupilCanSee` |
+| POST · PUT · DELETE | `/api/plans[/:id]` | `{ pupilId, title, strengths, needs, support, helps, targets: [{ text, pupilText, strategies, measure, status: working\|achieved\|changed }], reviewOn, familyCanSee, pupilCanSee, status: active\|closed }` – body encrypted (`body_enc`); sharing mails `plan_shared` |
+| POST · DELETE | `/api/plans/:id/notes[/:nid]` | Staff `{ kind: review\|voice\|staff, text, on }`; parents of a shared plan `{ text }` (mail `plan_comment`) |
+| PUT | `/api/plan-leads` | Admin: `{ userIds }` |
+| GET · POST · PUT · DELETE | `/api/classes/:id/seating[/:sid]` | `{ name, cols ≤ 12, rows ≤ 10, seats: { "row-col": pupilId \| 0 } }` – only children of the class, once each |
+| GET | `/api/praise/values` · PUT `/api/admin/praise-values` | `{ values, own }` (defaults are English keys, translated in the browser) |
+| POST | `/api/praise` | Staff: `{ pupilIds, value, note, shareFamily, classId }` |
+| GET | `/api/praise?classId=` · `?pupilId=` | Staff: the class's praise (4 weeks) and per child `count`, `thisWeek`; parents: shared praise |
+| GET | `/api/praise/mine[?peek=1]` | Pupils: their praise, `unseen` (marked seen unless `peek`) |
+| POST | `/api/rooms/:id/faults` | Staff: `{ description, photoFileId (fault_photo), outOfUse, unitsOut }` → mail `fault_reported` to caretakers and managers; out-of-use units are not bookable (`room_out_of_use`) |
+| GET · PUT | `/api/faults[?status=done]` · `/api/faults/:id` | Caretakers (`users.caretaker`) and managers: `{ status: open\|in_progress\|done\|wont_fix, assignedTo, notes, unitsOut }`; the reporter may close their own. Mails `fault_fixed`, `fault_wont_fix`, `fault_assigned`. `PUT /api/rooms-settings/managers` takes `caretakerIds` |
+| GET | `/api/training/mine` · POST `/api/training/:id/done` | Staff: items for their role with `state: done\|due_soon\|todo\|overdue`, `due`, `expires`; `{ doneOn, fileId (training_file) }` |
+| GET · POST · PUT · DELETE | `/api/training[/:id]` | Training leads (`users.training_lead`, admins): `{ kind: policy\|course, title, description, link (https), fileId (policy_file), everyMonths, dueDays, forRoles, active }` |
+| POST | `/api/training/:id/record` · DELETE `/api/training/records/:rid` | `{ userIds, doneOn, note }` |
+| GET | `/api/training/matrix[?format=csv]` · GET/PUT `/api/training-leads` | |
+
+Mail `plan_review` a week before a plan's review date; `training_due` at most weekly for overdue or soon-due items.

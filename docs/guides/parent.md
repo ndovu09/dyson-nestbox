@@ -68,6 +68,12 @@ If your child has two parents with parental authority, each of you answers. If y
 - **📸 Class story:** class news can include photos and videos of class life. Children are only shown if their family agreed that other families may see them; if you change your choices, photos showing your child are hidden straight away. Tap 🤍 to send the class a heart. These photos also show other people's children: please don't share them outside Dyson Nestbox – not on social media, not in chat groups.
 - **📖 Printable journal:** on your child's page, choose **Printable journal**, pick a period (last month, last 3 months, the whole year) and a language, then print it or save it as a PDF. It holds the work you can see, with feedback and next steps. In the Android app, open Dyson Nestbox in a browser on a computer or tablet to print.
 
+## Clubs, praise and learning plans
+
+- **⚽ Clubs:** open **Clubs**, choose your child and press **Ask for a place**. If a club is full, your child goes on the waiting list and you see their number; when a place comes free, the first child waiting gets it and you get an e-mail. If your child is marked absent from a club on the day, you get an e-mail straight away. No payments are taken in Dyson Nestbox.
+- **⭐ Praise:** when a teacher praises your child and shares it with you, it appears in your child's nest. There are no points totals and no comparisons with other children.
+- **🧩 Learning plan:** if your child has an individual learning plan and the school shares it with you, it appears in your child's nest. You can read it and its reviews, and add a comment for the school.
+
 ## Calendar and parent meetings
 
 **📅 Calendar** in the menu shows the events for your child's class and the whole school.

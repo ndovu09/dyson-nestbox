@@ -27,6 +27,8 @@ If your teacher sends your work back, read or listen to the note, make it better
 - **My books**: read the books your teacher gives you. **A−** and **A+** make the words smaller or bigger. Tap a word you don’t know, then **Add to my words**.
 - **School library**: see the library books you have at home and when to bring them back. Write a review to tell others what you thought. **Reserve** a book that is out, and borrow books yourself at the library screen: scan the book, then your name. In **Phonics**, find the sound, read and find, and build the word – say each sound, then blend them. In **Stories**, read short books with only the sounds you know: tap a sound to hear it. In **My reading**, write what you read today.
 
+- **My praise**: when your teacher says well done, you see it here. **My clubs**: your clubs, the next day and what to bring. **My targets**: what you are working on, if your teacher shows you.
+
 ## 4. When you finish
 
 Tap **I’m finished**, so the next pupil can use the tablet.

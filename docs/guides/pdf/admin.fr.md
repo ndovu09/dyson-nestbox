@@ -38,6 +38,8 @@
 
 **Salles et matériel (1.26.0) :** sous **Salles → Gérer**, les administrateurs choisissent les gestionnaires des salles, qui ajoutent salles et matériel (une photo, une description ou juste un nom), fixent les périodes et les jours de fermeture et valident les demandes. **Salles → Utilisation** montre les salles, jours et périodes les plus chargés, et combien de fois le personnel n’a pas trouvé de place. Les réservations sont supprimées un an après la date.
 
+**1.27.0 :** sous **Formations → Gérer → Responsables**, les administrateurs choisissent les responsables des formations et des plans. Sous **Salles → Gérer**, choisissez les concierges. Fixez les mots de l’école pour les félicitations dans l’onglet Félicitations d’une classe. Avant d’utiliser les plans d’apprentissage, ajoutez-les à la notice d’information et au registre des traitements et vérifiez la base légale avec votre DPO.
+
 ## 6. Fin de l’année
 
 **Admin → Données et fin d’année** : à la date choisie, les Hatch packs sont préparés et chaque famille reçoit un lien privé par e-mail. Quand le lien expire, les données sont supprimées. Ensuite, réglez la date de l’année suivante et mettez à jour les classes.

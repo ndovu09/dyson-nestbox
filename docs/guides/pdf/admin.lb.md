@@ -38,6 +38,8 @@
 
 **Säll a Material (1.26.0):** Ënner **Säll → Verwalten** wielen d’Admins d’Saalverwalter, déi Säll a Material uleeën (Foto, Beschreiwung oder just en Numm), d’Stonnen an d’zouen Deeg festleeën an d’Ufroen accordéieren. **Säll → Notzung** weist déi vollst Säll, Deeg a Stonnen, a wéi dacks d’Personal ewechgeschéckt gouf. D’Reservatioune ginn ee Joer nom Dag geläscht.
 
+**1.27.0:** Ënner **Formatiounen → Verwalten → Responsabel** wielen d’Admins d’Responsabel fir Formatiounen a Léierpläng. Ënner **Säll → Verwalten** wielt Dir d’Concierge. D’Wierder vun der Schoul fir Lob leet Dir am Tab Lob vun enger Klass fest. Ier Dir Léierpläng benotzt, huelt se an d’Dateschutzerklärung an d’Verzeechnes vun de Veraarbechtungen op a préift d’Rechtsgrondlag mat Ärem DPO.
+
 ## 6. Schouljoresenn
 
 **Admin → Donnéeën a Schouljoresenn**: Um gewielten Datum ginn d’Hatch-Paken gemaach, an all Famill kritt e private Link per E-Mail. Wann de Link ofleeft, ginn d’Donnéeë geläscht. Stellt duerno den Datum fir dat nächst Joer an a passt d’Klassen un.
