@@ -3,6 +3,8 @@
 Current ideas, roughly in order. Suggestions are welcome in the issues.
 
 ## Next
+- **1.27.0** (agreed 9 December 2026): clubs (places, waiting list, a register for each session, repeating clubs – no payments); individual learning plans (targets, strategies, reviews, an optional family view; its own DPIA entry); "Report a fault" on rooms and equipment with a caretaker's job list (broken equipment blocked from booking); seating plans and praise (no public behaviour points or league tables); a record of which staff have read which policy or finished which training, with reminders.
+- Rooms: import the timetable's periods and rooms from the MIS or a CSV; vehicles (the minibus) as equipment with a driver check.
 - Native-speaker review of Luxembourgish, French, German, Portuguese and Italian (interface, guides, e-mails and the plan d'études labels), by people.
 - A pilot term with one school, with a short feedback form for teachers and families.
 - First builds of Android app 1.3.0 and the iPhone app (TestFlight), the Google Play closed test and an F-Droid submission.

@@ -48,6 +48,8 @@ At the **Desk**, scan the pupil’s library card or type the name, then scan eac
 
 **Home reading, forms and cover (1.24.0):** families note reading at home; the class's **Home reading** tab shows each child and the class **reading challenge** (no ranking). **Forms** asks families about a trip or activity: see who has answered, send a reminder, record paper slips, print the list – and never ask about health there. Away? **Class settings → Give cover** gives the class to a colleague until a date; it ends by itself.
 
+**Rooms and safe videos (1.26.0):** **Rooms** books the hall, the computer room or the iPad trolley by period, once or every week; if it is taken, a free room of the same type is suggested. In **Videos**, paste a YouTube or Vimeo link and press **Check**, or upload a file; choose the start and stop and the questions for the end. Children see a video only after a member of staff has ticked that they watched all of it. Adverts chosen by a YouTube video's owner may still appear, so files are safer for the youngest.
+
 ## If something goes wrong
 
 | If… | Try this |

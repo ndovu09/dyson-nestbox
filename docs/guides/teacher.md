@@ -65,6 +65,8 @@ If your school lends printed books with Dyson Nestbox, **🏫 School library** i
 
 **📋 Forms** (1.24.0): ask families about a trip, activity or club; see who has answered, remind the others, record paper slips and print the list. See [trip and activity forms](forms.md).
 
+**🚪 Rooms** (1.26.0): book the hall, the computer room or the iPad trolley by period, once or every week; see [rooms and equipment](rooms.md).
+
 **🧑‍🏫 Class cover** (1.24.0): away for a day or a few weeks? **Class settings → Give cover** hands the class to a colleague or supply teacher until a date – it ends by itself. See [cover](cover.md).
 
 ## Parents’ choices
@@ -326,7 +328,16 @@ Question types: one right answer, several right answers, true or false, type the
 
 ## Videos
 
-Upload a short video (yours, or one you have permission to share). It plays inside Dyson Nestbox with no suggestions, no adverts and no autoplay, and stops with a “Well done!” screen. Do not upload videos showing pupils here unless the school has consent.
+**🎬 Videos** in the class gives children a video without what usually comes with it – other videos, comments, adverts.
+
+- **A file** (yours, or one you are allowed to share) is kept on the school's own server. Nothing comes from anywhere else – the safest choice, especially for the youngest children.
+- **A YouTube or Vimeo link**: paste it and press **🔎 Check**. Dyson Nestbox asks YouTube or Vimeo, from the school's server, whether the video exists and may be shown on other sites, and keeps a copy of its title and picture. Children see only that picture until they press play. Then the privacy-enhanced player (youtube-nocookie.com, or Vimeo's with do-not-track) plays **only the part you chose**, and Dyson Nestbox closes it as soon as that part ends, before anything else is suggested.
+
+For either, choose where to **start** and **stop** (minutes:seconds), a **subject**, **notes for staff** and **questions** the children see at the end (*Think about…*).
+
+**The tick.** Children cannot see a video until a member of staff ticks **I have watched all of this part of the video and it is suitable for this class** – your name and the time are kept, and shown on the video. A new start or stop time needs a new tick. A colleague can add a video and you tick it later.
+
+**What Dyson Nestbox cannot do with YouTube or Vimeo.** It never covers, changes or blocks anything inside their player – YouTube's rules for other sites forbid that – so **adverts chosen by the video's owner may still be shown**, and the player's own buttons (such as the YouTube logo) still work. Watch the part yourself, prefer files for the youngest children, and use channels without adverts where you can. Do not add videos showing pupils here unless the school has consent.
 
 ## Families
 

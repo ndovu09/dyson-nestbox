@@ -147,7 +147,7 @@ function seed(db, files, video, secret) {
     const id = randomToken(18);
     files.set(id, video);
     db.run("INSERT INTO files(id, school_id, owner_id, purpose, mime, size, name, path) VALUES (?,?,?,?,?,?,?,?)", id, sid, teacher, 'library_video', 'video/mp4', video.length, 'colours.mp4', 'mem:' + id);
-    db.run('INSERT INTO videos(school_id, class_id, title, file_id, created_by) VALUES (?,?,?,?,?)', sid, c1, 'Colours and shapes (5 seconds)', id, teacher);
+    db.run("INSERT INTO videos(school_id, class_id, title, file_id, created_by, subject, questions, checked_by, checked_at) VALUES (?,?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'))", sid, c1, 'Colours and shapes (5 seconds)', id, teacher, 'Art', JSON.stringify(['Which colours did you see?', 'Can you find a circle in our classroom?']), teacher);
   }
 
   db.run('INSERT INTO announcements(school_id, class_id, author_id, title, body) VALUES (?,?,?,?,?)', sid, c1, teacher, 'Class trip on Friday', 'We are visiting the Natur Musée. Please bring a packed lunch and a raincoat.');
@@ -227,6 +227,47 @@ function seed(db, files, video, secret) {
   db.run('UPDATE users SET library_card = ? WHERE id = ?', 'N482915733', mia); // 1.25.0: cards are random ("N", 8 digits, check digit)
   db.run("INSERT INTO lib_reviews(school_id, title_id, user_id, stars, body, status, decided_by, decided_at) VALUES (?,?,?,?,?,'approved',?,?)", sid, copyOf['The Tale of Peter Rabbit'].titleId, mia, 5, 'Peter is naughty but funny. I liked the picture of him in the jacket.', teacher, day(-20));
   db.run("INSERT INTO lib_reviews(school_id, title_id, user_id, stars, body, status) VALUES (?,?,?,?,?,'pending')", sid, copyOf['Alice’s Adventures in Wonderland'].titleId, leo, 4, 'Very strange and a bit long, but the tea party is the best part.');
+
+  // 1.26.0: rooms and equipment, the school day, and some weeks of bookings so the usage map has something to show
+  const P = [['1', '08:00', '08:55'], ['2', '08:55', '09:50'], ['3', '10:05', '11:00'], ['4', '11:00', '12:00'], ['5', '14:00', '15:00'], ['6', '15:00', '16:00']];
+  for (const [l, a, b] of P) db.run('INSERT INTO room_periods(school_id, label, starts, ends, days) VALUES (?,?,?,?,?)', sid, l, a, b, l > '4' ? '1245' : '12345');
+  const room = (kind, name, type, extra = {}) => db.insert('INSERT INTO rooms(school_id, kind, name, type, building, capacity, units, description, needs_approval, max_weeks_ahead) VALUES (?,?,?,?,?,?,?,?,?,?)',
+    sid, kind, name, type, extra.building || 'Main building', extra.capacity ?? null, extra.units || 1, extra.description || '', extra.approval ? 1 : 0, extra.weeks || 0);
+  const hall = room('room', 'Hall', 'Hall', { capacity: 200, approval: true, description: 'Stage, piano and 120 chairs. Ask the caretaker a day ahead if you need the chairs out.' });
+  const gym = room('room', 'Sports hall', 'Sports', { building: 'Sports building', capacity: 60 });
+  const ict = room('room', 'Computer room', 'Computer room', { capacity: 26, description: '24 computers and a projector.' });
+  const music = room('room', 'Music room', 'Classroom', { capacity: 30 });
+  const lib = room('room', 'Library', 'Classroom', { capacity: 30, weeks: 6 });
+  const ipads = room('equipment', 'iPad trolley', 'Tablets', { units: 24, description: '24 iPads with Book Creator. Please plug them back in.' });
+  const bots = room('equipment', 'Bee-Bots', 'Robots', { units: 12 });
+  const proj = room('equipment', 'Portable projector', 'Projector', { units: 1 });
+  const wd = (d) => { const w = new Date(day(d) + 'T12:00:00Z').getUTCDay(); return w === 0 ? 7 : w; };
+  const book = (r, d, p, who, units = 1, title = '', status = 'confirmed') => db.run('INSERT INTO room_bookings(school_id, room_id, user_id, starts_at, ends_at, units, title, status) VALUES (?,?,?,?,?,?,?,?)',
+    sid, r, who, `${day(d)}T${P[p][1]}`, `${day(d)}T${P[p][2]}`, units, title, status);
+  let k = 7;
+  const rnd = () => { k = (k * 9301 + 49297) % 233280; return k / 233280; };
+  for (let d = -84; d <= 10; d++) {
+    const w = wd(d);
+    if (w > 5) continue;
+    if (w <= 2) book(gym, d, 1, teacher, 1, 'PE – Quail Class 2');
+    if (w === 4) book(gym, d, 4, teacher, 1, 'PE – Robin Class 3');
+    if (w === 1 || w === 3) book(ict, d, 2, teacher, 1, 'Coding');
+    if (rnd() < 0.5) book(ict, d, rnd() < 0.5 ? 0 : 3, support, 1, 'Reading groups');
+    if (w === 5) book(hall, d, 0, admin, 1, 'Assembly');
+    if (rnd() < 0.35) book(music, d, 4, teacher, 1, 'Singing');
+    if (rnd() < 0.25) book(lib, d, 1, support);
+    if (w === 2 || w === 3) book(ipads, d, 2, teacher, 12, 'Book Creator');
+    if (w === 3 && rnd() < 0.7) book(ipads, d, 2, support, 12);
+    if (rnd() < 0.4) book(bots, d, 3, teacher, 6);
+    if (rnd() < 0.2) book(proj, d, Math.floor(rnd() * 6), support);
+  }
+  for (let d = -80; d <= 0; d += 7) {
+    db.run('INSERT INTO room_demand(school_id, room_id, kind, type, starts_at, ends_at, reason) VALUES (?,?,?,?,?,?,?)', sid, ipads, 'equipment', 'Tablets', `${day(d + 2)}T10:05`, `${day(d + 2)}T11:00`, 'clash');
+    db.run('INSERT INTO room_demand(school_id, room_id, kind, type, starts_at, ends_at, reason) VALUES (?,?,?,?,?,?,?)', sid, gym, 'room', 'Sports', `${day(d)}T08:55`, `${day(d)}T09:50`, 'clash');
+  }
+  db.run('INSERT INTO room_demand(school_id, room_id, kind, type, starts_at, ends_at, reason) VALUES (?,?,?,?,?,?,?)', sid, null, 'room', 'Computer room', `${day(-9)}T10:05`, `${day(-9)}T11:00`, 'none_free');
+  const nextWed = [1, 2, 3, 4, 5, 6, 7].find((d) => wd(d) === 3);
+  book(hall, nextWed, 4, support, 1, 'Class 3 play rehearsal', 'pending');
 
   const classToken = db.get('SELECT qr_token FROM classes WHERE id = ?', c1).qr_token;
   return { roles: { admin, teacher, support, parent, pupil: mia }, classToken };

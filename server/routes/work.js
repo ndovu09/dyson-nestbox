@@ -140,6 +140,8 @@ export function canReadFile(db, user, f) {
   if (f.purpose === 'phonics_audio') return (isStaff(user) || user.role === 'pupil') && !!db.get('SELECT 1 AS x FROM phon_audio WHERE file_id = ?', f.id);
   // School library covers (1.20.0): a picture of a book's cover, not of anyone – everyone at the school.
   if (f.purpose === 'library_cover') return ['admin', 'teacher', 'support', 'specialist', 'pupil', 'parent'].includes(user.role);
+  // Rooms and equipment (1.26.0): a photo of a room or a laptop trolley – staff only.
+  if (f.purpose === 'room_photo') return isStaff(user) && !!db.get('SELECT 1 AS x FROM rooms WHERE photo_file_id = ?', f.id);
   // Reading books (1.19.0): every member of staff; pupils when the book is published and given to one of their classes.
   if (f.purpose === 'book_image') {
     if (isStaff(user)) return true;
@@ -174,6 +176,7 @@ export function canReadFile(db, user, f) {
   }
   const v = db.get('SELECT * FROM videos WHERE file_id = ?', f.id);
   if (v) {
+    if (user.role === 'pupil' && !v.checked_at) return false; // 1.26.0: not before a teacher watched it all
     if (v.class_id === null) return user.role !== 'parent';
     if (isStaff(user)) return !!accessibleClass(db, user, v.class_id);
     if (user.role === 'pupil') return pupilClassIds(db, user.id).includes(v.class_id);
@@ -279,7 +282,7 @@ export function register(r, app) {
     const purpose = String(ctx.query.purpose || '');
     const allowed = u.role === 'pupil' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'quiz_voice', 'reading_audio', 'vocab_speak']
       : u.role === 'parent' ? ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file']
-        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image', 'book_image', 'library_cover', 'phonics_audio'];
+        : u.role === 'platform' ? [] : ['post_photo', 'post_drawing', 'post_audio', 'post_video', 'post_file', 'feedback_audio', 'instruction_audio', 'instruction_image', 'library_video', 'spelling_audio', 'annotation_image', 'story_photo', 'story_video', 'vocab_audio', 'vocab_image', 'book_image', 'library_cover', 'phonics_audio', 'room_photo'];
     if (!allowed.includes(purpose)) fail(403, 'forbidden');
     // Recordings of a child's voice only with the parents' agreement – for every child in a group (1.2.0).
     if (u.role === 'pupil' && ['post_audio', 'post_video', 'quiz_voice', 'reading_audio', 'vocab_speak'].includes(purpose)) {
@@ -1047,32 +1050,7 @@ export function register(r, app) {
   });
 
   // ---- Safe video library ------------------------------------------------------
-  r.get('/api/videos', (ctx) => {
-    const u = requireUser(ctx, ['pupil', 'admin', 'teacher', 'support', 'specialist']);
-    const ids = u.role === 'pupil' ? pupilClassIds(ctx.db, u.id) : staffClassIds(ctx.db, u);
-    const rows = ctx.db.all(`SELECT v.*, f.processing, f.mime FROM videos v JOIN files f ON f.id = v.file_id WHERE v.school_id = ? AND (v.class_id IS NULL OR v.class_id IN ${inList(ids)}) ORDER BY v.id DESC`, u.school_id, ...ids);
-    return { videos: rows.map((v) => ({ id: v.id, title: v.title, classId: v.class_id, url: `/files/${v.file_id}`, processing: !!v.processing, mime: v.mime, createdAt: v.created_at })) };
-  });
-  r.post('/api/videos', async (ctx) => {
-    const u = requireStaff(ctx);
-    const b = await readJson(ctx.req);
-    const f = ctx.db.get("SELECT * FROM files WHERE id = ? AND owner_id = ? AND purpose = 'library_video'", String(b.fileId || ''), u.id);
-    if (!f || !b.title) fail(400, 'missing_fields');
-    let classId = null;
-    if (b.classId) classId = requireClass(ctx, b.classId).id;
-    else if (u.role !== 'admin') fail(403, 'school_wide_admin_only');
-    const id = ctx.db.insert('INSERT INTO videos(school_id, class_id, title, file_id, created_by) VALUES (?,?,?,?,?)', u.school_id, classId, String(b.title).slice(0, 200), f.id, u.id);
-    return { id };
-  });
-  r.del('/api/videos/:id', (ctx) => {
-    const u = requireStaff(ctx);
-    const v = ctx.db.get('SELECT * FROM videos WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
-    if (!v || (v.class_id ? !accessibleClass(ctx.db, u, v.class_id) : u.role !== 'admin')) fail(404, 'not_found');
-    const f = ctx.db.get('SELECT path FROM files WHERE id = ?', v.file_id);
-    ctx.db.run('DELETE FROM files WHERE id = ?', v.file_id);
-    app.files.removePaths([f?.path]);
-    return { ok: true };
-  });
+  // Class videos: see videos.js (1.26.0)
 
   // ---- Pupil home screen -------------------------------------------------------
   r.get('/api/pupil/home', (ctx) => {

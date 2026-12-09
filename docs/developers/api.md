@@ -412,3 +412,38 @@ Feature key `translate`; needs `LIBRETRANSLATE_URL`.
 | POST | `/api/kiosk/forget` | Station: forget the name and the book waiting for a name. `POST /api/kiosk/scan` takes only `{ code }`; the reader and waiting book are kept on the server for each station (30 s) |
 
 Mail kinds `form_changed`, `cover_given` (to admins when a class teacher gives cover). iSAMS roster config takes `clientSecret` (the Batch API key's client secret).
+
+### Rooms and equipment (1.26.0)
+
+Feature key `rooms`; staff only (children and families get 403). Times are school-local `YYYY-MM-DDTHH:MM`. Room managers are admins and staff with `users.room_manager`.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/rooms[?all=1]` | `{ rooms: [{ id, kind: room\|equipment, name, type, building, capacity, units, description, photo, needsApproval, maxWeeksAhead, maxHoursWeek, onlyUsers, active, mayBook }], periods, manager, today, pending }` (`all=1`: managers, hidden ones too) |
+| GET | `/api/rooms/day?day=&days=1..7&roomId=` | `{ bookings, closures }` – the day grid, or a room's week |
+| GET | `/api/rooms/mine` | Your bookings to come |
+| POST | `/api/rooms/book` | `{ roomId, startsAt, endsAt, units, title, classId, note, repeat: none\|daily\|weekly\|fortnightly, until, remind }` → `{ made, ids, status: confirmed\|pending, clashes: [{ day, reason: taken\|hours_week, free: [{ id, name }] }], closed: [{ day, label }] }` – at most 80 dates; checked in one transaction |
+| PUT | `/api/rooms/bookings/:id` | Owner or manager: `{ title, note, remind, classId }` |
+| POST | `/api/rooms/bookings/:id/cancel` | `{ series, reason }` → `{ cancelled }` |
+| GET | `/api/rooms/requests` · POST `/api/rooms/bookings/:id/decide` | Managers: waiting requests · `{ approve, series, reason }` |
+| GET | `/api/rooms/free?kind=&type=&startsAt=&endsAt=&units=` | Free rooms; if none, recorded as demand (`none_free`) |
+| GET | `/api/rooms/usage?from=&to=&kind=[&format=csv]` | Managers: `{ schoolDays, slots, rooms: [{ id, name, share, hours, bookings, demand: { clash, refused }, cells[weekday 0–4][slot] = { share, demand } }], noneFree }` |
+| POST · PUT · DELETE | `/api/rooms[/:id]` | Managers: `{ kind, name, type, building, capacity, units, description, photoFileId (upload purpose room_photo), needsApproval, maxWeeksAhead, maxHoursWeek, onlyUsers, active }`; delete refuses `room_has_bookings` |
+| GET | `/api/rooms-settings` | Managers: `{ periods, closures, staff, canSetManagers }` |
+| PUT | `/api/rooms-settings/periods` | `{ periods: [{ label, starts, ends, days: '12345' }] }` |
+| POST · DELETE | `/api/rooms-settings/closures[/:id]` | `{ startsOn, endsOn, roomId?, label }` → `{ id, affected }` (owners of bookings in it are e-mailed) |
+| PUT | `/api/rooms-settings/managers` | Admin: `{ userIds }` |
+
+Errors: `room_not_active`, `room_not_for_you`, `too_far_ahead`, `bad_time`, `in_the_past`, `room_has_bookings`. Mail kinds `room_request`, `room_approved`, `room_refused`, `room_cancelled`, `room_closed`, `room_reminder`. Bookings appear in the private calendar link. Bookings and demand are deleted a year after the day.
+
+### Safe videos (1.26.0)
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/videos` | Pupils: only ticked videos, without `notes`/`sourceUrl`. Each: `{ id, title, classId, kind: file\|youtube\|vimeo, subject, url (file), picture (link: a copy on this server), player (link: youtube-nocookie.com or player.vimeo.com address for the part), start, end, questions, channel }`; staff also `notes, sourceUrl, checked, checkedAt, checkedBy, canEdit` |
+| POST | `/api/videos/check` | Staff: `{ url }` → `{ kind, title, channel, duration, start, picture (data: URL) }` – asked through oEmbed by the server |
+| POST | `/api/videos` | Staff: `{ url \| fileId, title, classId, start, end (seconds or m:ss), subject, notes, questions: [], checked }` |
+| PUT | `/api/videos/:id` | `{ title, classId, start, end, subject, notes, questions, checked }` – a new start or end clears the tick unless `checked: true` |
+| DELETE | `/api/videos/:id` | Deletes the video and its file or picture |
+
+Errors: `video_link_not_supported`, `video_not_found`, `video_not_embeddable`, `video_check_failed`, `bad_clip`. The page's CSP adds `frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com`.

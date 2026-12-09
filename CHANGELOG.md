@@ -2,6 +2,20 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.26.0] – 2026-12-09
+
+### Added
+- **🚪 Rooms and equipment** (staff only, Admin → Features, on by default). Staff book the hall, the computer room, the iPad trolley or the Bee-Bots by period (or any times), once or every day, week or fortnight until a date – closed days are skipped. A clash books nothing for that day and suggests up to three free rooms of the same type. Equipment can have several items (12 of the 24 iPads). Rules per room: needs approval, only some staff, at most so many weeks ahead, hours a week for each person. Room managers (chosen by admins) add rooms and equipment with a **photo, a description or just a name**, set the school's periods and closed days, and approve requests. E-mails for requests, answers, cancellations, closures and an optional reminder the day before; bookings are in the private calendar link. The idea comes from school room-booking systems such as Tes Room Booking; there is no connection with Tes.
+- **The usage map** (room managers and admins): for each room and item, how much of each weekday and period was booked (a heat map, with the percentage written in every square), the most used rooms and equipment, how often staff were turned away because something was taken, requests not accepted, and times nothing of a type was free. CSV export. Bookings and these records are deleted a year after the day.
+- **Safe videos.** In a class's Videos, paste a **YouTube or Vimeo link** and press Check: the school's server asks YouTube or Vimeo (oEmbed) whether the video exists and may be shown elsewhere, and copies its title and picture. Children see only that picture until they press play; then the privacy-enhanced player (youtube-nocookie.com, or Vimeo's with do-not-track) plays **only the chosen part**, and Dyson Nestbox closes it when that part ends and shows the teacher's questions. Files on the school's server get the same start and stop. Every video can have a subject, notes for staff and questions for the end. Dyson Nestbox never covers or blocks anything inside the player (YouTube's terms forbid it), so adverts chosen by a video's owner may still appear – the guides say so and recommend files for the youngest children.
+
+### Changed
+- **Children see a video only after a member of staff has ticked** *I have watched all of this part of the video and it is suitable for this class* (who and when are kept and shown). A new start or stop time needs a new tick. Videos shared before this version count as ticked by the person who added them.
+- The demo school has rooms, equipment and twelve weeks of bookings, so the usage map has something to show.
+
+### Privacy
+- Privacy notices (EN, FR, DE, LB), record of processing, retention schedule and DPIA (risks 33–34) updated: room bookings; and, for YouTube and Vimeo links, that a child's device contacts their player when play is pressed, and that adverts may be shown.
+
 ## [1.25.0] – 2026-12-09
 
 Fixes from the weekly review of 9 December 2026.

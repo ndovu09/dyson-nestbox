@@ -3596,3 +3596,217 @@ test('1.25.0: iSAMS Batch API with the key’s client secret; admins told about 
   const { tr } = await import('../server/mail.js');
   assert.match(tr('de', 'n_cover_given', { teacher: 'Tom', who: 'Sue', class: 'A', from: '2026-12-10', to: '2026-12-11' }), /Vertretung/);
 });
+
+test('1.26.0: booking rooms and equipment – clashes, units, repeats, closures, approval, limits and the usage map', async () => {
+  const { zoneDay } = await import('../server/routes/calendar.js');
+  const { unitsInUse, sweepRooms, roomReminders } = await import('../server/routes/rooms.js');
+  const { sue, classA, f17 } = test;
+  // A Monday a few weeks ahead (school time)
+  let n = 14; while (new Date(zoneDay(n) + 'T12:00:00Z').getUTCDay() !== 1) n++;
+  const mon = zoneDay(n), day = (k) => zoneDay(n + k);
+  // Only staff; children and families never see it
+  assert.equal((await f17.pupil.get('/api/rooms')).status, 403);
+  assert.equal((await f17.parent.get('/api/rooms')).status, 403);
+  assert.equal((await teacher.post('/api/rooms', { name: 'Hall' })).status, 403, 'only managers add rooms');
+  // Periods and rooms
+  const per = await admin.put('/api/rooms-settings/periods', { periods: [{ label: '1', starts: '08:00', ends: '08:55' }, { label: '2', starts: '08:55', ends: '09:50' }, { label: '3', starts: '10:05', ends: '11:00' }] });
+  assert.equal(per.data.periods.length, 3);
+  assert.equal((await admin.put('/api/rooms-settings/periods', { periods: [{ label: 'x', starts: '09:00', ends: '08:00' }] })).data.error, 'bad_time');
+  const hall = (await admin.post('/api/rooms', { name: 'Hall', type: 'Hall', capacity: 200, needsApproval: true, description: 'Stage and piano' })).data.id;
+  const ict = (await admin.post('/api/rooms', { name: 'Computer room', type: 'Computer room' })).data.id;
+  const ict2 = (await admin.post('/api/rooms', { name: 'Computer room 2', type: 'Computer room' })).data.id;
+  const ipads = (await admin.post('/api/rooms', { kind: 'equipment', name: 'iPad trolley', type: 'Tablets', units: 24 })).data.id;
+  const lab = (await admin.post('/api/rooms', { name: 'Science lab', onlyUsers: [], maxWeeksAhead: 2, maxHoursWeek: 1 })).data.id;
+  const list = (await teacher.get('/api/rooms')).data;
+  assert.equal(list.rooms.length, 5);
+  assert.equal(list.manager, false);
+  assert.equal(list.rooms.find((x) => x.id === hall).description, 'Stage and piano');
+
+  // A booking, then a clash, with a free room of the same type suggested
+  const t = (d, a, b) => ({ startsAt: `${d}T${a}`, endsAt: `${d}T${b}` });
+  const b1 = (await teacher.post('/api/rooms/book', { roomId: ict, ...t(mon, '08:00', '08:55'), title: 'Coding', classId: classA })).data;
+  assert.equal(b1.made, 1); assert.equal(b1.status, 'confirmed');
+  const clash = (await sue.post('/api/rooms/book', { roomId: ict, ...t(mon, '08:30', '09:00') })).data;
+  assert.equal(clash.made, 0);
+  assert.equal(clash.clashes[0].reason, 'taken');
+  assert.deepEqual(clash.clashes[0].free.map((x) => x.id), [ict2], 'the other computer room is suggested');
+  assert.equal((await sue.post('/api/rooms/book', { roomId: ict, ...t(mon, '08:55', '09:50') })).data.made, 1, 'back to back is fine');
+  assert.equal((await sue.post('/api/rooms/book', { roomId: ict, classId: classA, ...t(mon, '11:00', '12:00') })).data.error, 'class_not_found', 'only her own classes');
+  // Equipment with units: 12 + 12 fit, 1 more does not
+  assert.equal((await teacher.post('/api/rooms/book', { roomId: ipads, units: 12, ...t(mon, '10:05', '11:00') })).data.made, 1);
+  assert.equal((await sue.post('/api/rooms/book', { roomId: ipads, units: 12, ...t(mon, '10:30', '11:30') })).data.made, 1);
+  assert.equal((await sue.post('/api/rooms/book', { roomId: ipads, units: 1, ...t(mon, '10:45', '10:50') })).data.made, 0);
+  assert.equal(unitsInUse(app.db, ipads, `${mon}T10:00`, `${mon}T12:00`), 24);
+  assert.equal(unitsInUse(app.db, ipads, `${mon}T11:00`, `${mon}T12:00`), 12, 'ends before starts at the same moment');
+  // Repeats every week, skipping a half-term closure for the whole school
+  await admin.post('/api/rooms-settings/closures', { startsOn: day(14), endsOn: day(18), label: 'Half term' });
+  const rep = (await teacher.post('/api/rooms/book', { roomId: ict2, ...t(mon, '10:05', '11:00'), repeat: 'weekly', until: day(35) })).data;
+  assert.equal(rep.made, 5); assert.equal(rep.closed.length, 1); assert.equal(rep.closed[0].label, 'Half term');
+  const mine = (await teacher.get('/api/rooms/mine')).data.bookings;
+  const series = mine.find((x) => x.roomId === ict2).series;
+  assert.ok(series);
+  // Cancelling the rest of a series
+  const third = mine.filter((x) => x.series === series)[2];
+  assert.equal((await teacher.post(`/api/rooms/bookings/${third.id}/cancel`, { series: true })).data.cancelled, 3);
+  assert.equal((await sue.post(`/api/rooms/bookings/${mine[0].id}/cancel`, {})).status, 404, 'not someone else’s');
+  // Approval: the hall waits for a manager; refused requests count as demand
+  const req = (await teacher.post('/api/rooms/book', { roomId: hall, ...t(day(2), '08:00', '09:50'), title: 'Play rehearsal' })).data;
+  assert.equal(req.status, 'pending');
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'room_request'"), 'managers are told');
+  assert.equal((await sue.post('/api/rooms/book', { roomId: hall, ...t(day(2), '09:00', '09:30') })).data.made, 0, 'a request holds the room');
+  assert.equal((await teacher.get('/api/rooms/requests')).status, 403);
+  const reqs = (await admin.get('/api/rooms/requests')).data.requests;
+  assert.equal(reqs.length, 1);
+  await admin.post(`/api/rooms/bookings/${reqs[0].id}/decide`, { approve: false, reason: 'Hall floor being polished' });
+  const refused = app.db.get("SELECT payload FROM outbox WHERE kind = 'room_refused' ORDER BY id DESC");
+  assert.match(refused.payload, /polished/);
+  const req2 = (await teacher.post('/api/rooms/book', { roomId: hall, ...t(day(3), '08:00', '08:55') })).data;
+  await admin.post(`/api/rooms/bookings/${req2.ids[0]}/decide`, { approve: true });
+  assert.equal(app.db.get('SELECT status FROM room_bookings WHERE id = ?', req2.ids[0]).status, 'confirmed');
+  // A room manager (not an admin) can approve; only admins choose managers
+  const sueId = app.db.get("SELECT id FROM users WHERE email = 'sue17@school.lu'").id;
+  assert.equal((await teacher.put('/api/rooms-settings/managers', { userIds: [sueId] })).status, 403);
+  await admin.put('/api/rooms-settings/managers', { userIds: [sueId] });
+  assert.equal((await sue.get('/api/rooms')).data.manager, true);
+  // Limits: weeks ahead and hours a week (managers are not limited)
+  assert.equal((await teacher.post('/api/rooms/book', { roomId: lab, ...t(day(21), '08:00', '08:55') })).data.error, 'too_far_ahead');
+  assert.equal((await sue.post('/api/rooms/book', { roomId: lab, ...t(day(21), '08:00', '08:55') })).data.made, 1, 'a manager may');
+  let m = 1; while (new Date(zoneDay(m) + 'T12:00:00Z').getUTCDay() !== 1) m++;
+  const labT = (await teacher.post('/api/rooms/book', { roomId: lab, ...t(zoneDay(m), '08:00', '08:55') })).data;
+  assert.equal(labT.made, 1);
+  const lab2 = (await teacher.post('/api/rooms/book', { roomId: lab, ...t(zoneDay(m + 1), '08:00', '08:30') })).data;
+  assert.equal(lab2.made, 0); assert.equal(lab2.clashes[0].reason, 'hours_week');
+  // Only some staff
+  await admin.put(`/api/rooms/${lab}`, { onlyUsers: [sueId] });
+  assert.equal((await teacher.post('/api/rooms/book', { roomId: lab, ...t(day(9), '08:00', '08:55') })).data.error, 'room_not_for_you');
+  assert.equal((await teacher.get('/api/rooms')).data.rooms.find((x) => x.id === lab).mayBook, false);
+  // Bad times and the past
+  assert.equal((await teacher.post('/api/rooms/book', { roomId: ict2, ...t(zoneDay(-1), '08:00', '08:55') })).data.error, 'in_the_past');
+  assert.equal((await teacher.post('/api/rooms/book', { roomId: ict2, startsAt: `${mon}T09:00`, endsAt: `${day(1)}T09:00` })).data.error, 'bad_time');
+  // "Find a free room": if none is free, that is demand too
+  const free = (await teacher.get(`/api/rooms/free?kind=room&type=${encodeURIComponent('Computer room')}&startsAt=${mon}T08:10&endsAt=${mon}T08:40`)).data.free;
+  assert.deepEqual(free.map((x) => x.id), [ict2]);
+  await teacher.post('/api/rooms/book', { roomId: ict2, ...t(mon, '08:00', '08:55') });
+  assert.equal((await teacher.get(`/api/rooms/free?kind=room&type=${encodeURIComponent('Computer room')}&startsAt=${mon}T08:10&endsAt=${mon}T08:40`)).data.free.length, 0);
+  // The day grid and the week of one room
+  const grid = (await sue.get(`/api/rooms/day?day=${mon}`)).data;
+  assert.ok(grid.bookings.some((x) => x.roomId === ict && x.title === 'Coding' && x.className));
+  const week = (await sue.get(`/api/rooms/day?day=${mon}&days=7&roomId=${ict2}`)).data;
+  assert.ok(week.bookings.every((x) => x.roomId === ict2));
+  // Usage map: shares per weekday × period, demand, CSV – managers only
+  assert.equal((await teacher.get('/api/rooms/usage')).status, 403);
+  const use = (await admin.get(`/api/rooms/usage?from=${mon}&to=${day(4)}`)).data;
+  assert.equal(use.slots.length, 3);
+  const u1 = use.rooms.find((x) => x.id === ict);
+  assert.equal(u1.cells[0][0].share, 1, 'Monday period 1 fully booked');
+  assert.equal(u1.cells[0][1].share, 1);
+  assert.equal(u1.cells[0][0].demand, 1, 'and someone was turned away');
+  assert.equal(u1.demand.clash, 1);
+  const uipad = use.rooms.find((x) => x.id === ipads);
+  assert.ok(uipad.cells[0][2].share > 0.5 && uipad.cells[0][2].share <= 1);
+  assert.equal(use.rooms.find((x) => x.id === hall).demand.refused, 1);
+  assert.ok(use.noneFree.some((x) => x.type === 'Computer room'));
+  const csv = await admin.get(`/api/rooms/usage?from=${mon}&to=${day(4)}&format=csv`);
+  assert.match(csv.data.toString(), /Computer room/);
+  // Reminders, the calendar link, closures telling people, deleting, the sweep
+  await teacher.put(`/api/rooms/bookings/${b1.ids[0]}`, { remind: true });
+  assert.equal(roomReminders(app.db, mon), 1);
+  const feed = (await teacher.post('/api/calendar/feed')).data;
+  const ics = (await new Client().get(new URL(feed.url).pathname)).data.toString();
+  assert.match(ics, /Computer room – Coding/);
+  const closed = (await admin.post('/api/rooms-settings/closures', { roomId: ict, startsOn: mon, endsOn: mon, label: 'Painting' })).data;
+  assert.ok(closed.affected >= 1);
+  assert.ok(app.db.get("SELECT 1 AS x FROM outbox WHERE kind = 'room_closed'"));
+  assert.equal((await admin.del(`/api/rooms/${ict}`)).data.error, 'room_has_bookings');
+  assert.equal((await admin.put(`/api/rooms/${ipads}`, { active: false })).status, 200);
+  assert.equal((await teacher.post('/api/rooms/book', { roomId: ipads, ...t(day(1), '08:00', '08:30') })).data.error, 'room_not_active');
+  app.db.run("INSERT INTO room_bookings(school_id, room_id, user_id, starts_at, ends_at) SELECT school_id, id, NULL, '2020-01-06T08:00', '2020-01-06T09:00' FROM rooms WHERE id = ?", ict);
+  assert.ok(sweepRooms(app.db) >= 1);
+  assert.equal(app.db.get("SELECT COUNT(*) AS n FROM room_bookings WHERE starts_at LIKE '2020-%'").n, 0);
+});
+
+test('1.26.0: safe videos – links checked with YouTube or Vimeo, a part of the video, questions, and the teacher’s tick', async () => {
+  const { parseVideoLink, playerUrl, seconds } = await import('../server/routes/videos.js');
+  const { classA, f17, sue } = test;
+  assert.deepEqual(parseVideoLink('https://youtu.be/dQw4w9WgXcQ?t=42'), { kind: 'youtube', id: 'dQw4w9WgXcQ', start: 42 });
+  assert.equal(parseVideoLink('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=x').id, 'dQw4w9WgXcQ');
+  assert.equal(parseVideoLink('https://www.youtube.com/shorts/dQw4w9WgXcQ').id, 'dQw4w9WgXcQ');
+  assert.deepEqual(parseVideoLink('https://vimeo.com/76979871/abcdef1234'), { kind: 'vimeo', id: '76979871', hash: 'abcdef1234', start: null });
+  assert.equal(parseVideoLink('https://evil.example/watch?v=dQw4w9WgXcQ'), null);
+  assert.equal(parseVideoLink('https://www.youtube.com.evil.example/watch?v=dQw4w9WgXcQ'), null);
+  assert.equal(seconds('1:30'), 90); assert.equal(seconds('2m5s'), 125); assert.ok(Number.isNaN(seconds('soon')));
+  const yt = playerUrl({ kind: 'youtube', source_id: 'dQw4w9WgXcQ', start_s: 30, end_s: 90 }, 'https://school.lu');
+  assert.match(yt, /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?/);
+  assert.match(yt, /start=30/); assert.match(yt, /end=90/); assert.match(yt, /rel=0/);
+  assert.match(playerUrl({ kind: 'vimeo', source_id: '76979871', source_hash: 'abc', start_s: 5 }), /player\.vimeo\.com\/video\/76979871\?.*dnt=1.*h=abc.*#t=5s$/);
+
+  // YouTube and Vimeo are asked through the server (tests use a stub)
+  const jpeg = tinyJpegWithExif();
+  const asked = [];
+  const old = app.fetchUrl;
+  app.fetchUrl = async (url, max, hosts) => {
+    asked.push(url);
+    const h = new URL(url).hostname;
+    assert.ok(hosts.includes(h), 'only the allowed hosts');
+    if (url.includes('/oembed') && url.includes('PrivateVid1')) throw Object.assign(new Error('http_401'), { code: 'import_failed_network' });
+    if (url.includes('/oembed') && url.includes('MissingVid1')) throw Object.assign(new Error('gone'), { code: 'import_not_found' });
+    if (url.includes('youtube.com/oembed')) return Buffer.from(JSON.stringify({ title: 'How plants grow', author_name: 'Science Kids' }));
+    if (url.includes('vimeo.com/api/oembed')) return Buffer.from(JSON.stringify({ title: 'Life of a frog', author_name: 'Pond', thumbnail_url: 'https://i.vimeocdn.com/video/1.jpg', duration: 300 }));
+    if (h === 'i.ytimg.com' || h === 'i.vimeocdn.com') return jpeg;
+    throw Object.assign(new Error('no'), { code: 'import_failed_network' });
+  };
+  try {
+    const chk = (await teacher.post('/api/videos/check', { url: 'https://youtu.be/dQw4w9WgXcQ?t=10' })).data;
+    assert.equal(chk.title, 'How plants grow'); assert.equal(chk.channel, 'Science Kids'); assert.equal(chk.start, 10);
+    assert.match(chk.picture, /^data:image\/jpeg;base64,/);
+    assert.equal((await teacher.post('/api/videos/check', { url: 'https://youtu.be/PrivateVid1' })).data.error, 'video_not_embeddable');
+    assert.equal((await teacher.post('/api/videos/check', { url: 'https://youtu.be/MissingVid1' })).data.error, 'video_not_found');
+    assert.equal((await teacher.post('/api/videos/check', { url: 'https://dailymotion.com/video/x1' })).data.error, 'video_link_not_supported');
+    assert.equal((await f17.pupil.post('/api/videos/check', { url: 'https://youtu.be/dQw4w9WgXcQ' })).status, 403);
+
+    // Added without the tick: staff see it, children do not
+    const add = (await teacher.post('/api/videos', { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', classId: classA, start: '0:30', end: '1:30', subject: 'Science', notes: 'Stop before the advert at 1:35', questions: ['What do plants need?', 'Where do roots grow?'] })).data;
+    assert.equal(add.checked, false);
+    let staffList = (await teacher.get('/api/videos')).data.videos;
+    const v = staffList.find((x) => x.id === add.id);
+    assert.equal(v.title, 'How plants grow'); assert.equal(v.kind, 'youtube'); assert.equal(v.start, 30); assert.equal(v.end, 90);
+    assert.equal(v.checked, false); assert.equal(v.notes, 'Stop before the advert at 1:35'); assert.equal(v.channel, 'Science Kids');
+    assert.ok(v.picture.startsWith('/files/'));
+    assert.ok(!(await f17.pupil.get('/api/videos')).data.videos.some((x) => x.id === add.id), 'not before the tick');
+    assert.equal((await f17.pupil.get(v.picture)).status, 404, 'nor its picture');
+    // The picture was copied (without its metadata): children's devices never ask YouTube for it
+    const pic = (await teacher.get(v.picture)).data;
+    assert.ok(!pic.includes(Buffer.from('GPS')));
+    // Ticked: now children see the picture, the questions and the privacy-enhanced player for the part only
+    assert.equal((await teacher.put(`/api/videos/${add.id}`, { checked: true })).data.checked, true);
+    staffList = (await teacher.get('/api/videos')).data.videos;
+    assert.equal(staffList.find((x) => x.id === add.id).checkedBy, 'Tom Teacher');
+    const kid = (await f17.pupil.get('/api/videos')).data.videos.find((x) => x.id === add.id);
+    assert.ok(kid);
+    assert.deepEqual(kid.questions, ['What do plants need?', 'Where do roots grow?']);
+    assert.equal(kid.notes, undefined, 'teacher notes stay with staff');
+    assert.equal(kid.sourceUrl, undefined);
+    assert.match(kid.player, /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?.*start=30.*end=90/);
+    assert.equal((await f17.pupil.get(kid.picture)).status, 200);
+    // A new part of the video needs a new tick
+    assert.equal((await teacher.put(`/api/videos/${add.id}`, { end: '2:00' })).data.checked, false);
+    assert.ok(!(await f17.pupil.get('/api/videos')).data.videos.some((x) => x.id === add.id));
+    assert.equal((await teacher.put(`/api/videos/${add.id}`, { end: '0:10' })).data.error, 'bad_clip');
+    await teacher.put(`/api/videos/${add.id}`, { checked: true });
+    // Vimeo, ticked straight away
+    const vim = (await teacher.post('/api/videos', { url: 'https://vimeo.com/76979871', classId: classA, checked: true, title: 'Frogs' })).data;
+    const vk = (await f17.pupil.get('/api/videos')).data.videos.find((x) => x.id === vim.id);
+    assert.equal(vk.title, 'Frogs'); assert.match(vk.player, /player\.vimeo\.com\/video\/76979871/);
+    // Another class's teacher cannot change or delete them; school-wide is for admins
+    assert.equal((await sue.put(`/api/videos/${add.id}`, { checked: true })).status, 404);
+    assert.equal((await teacher.post('/api/videos', { url: 'https://youtu.be/dQw4w9WgXcQ' })).data.error, 'school_wide_admin_only');
+    // Deleting removes the copied picture too
+    const picId = staffList.find((x) => x.id === add.id).picture.split('/').pop();
+    assert.equal((await teacher.del(`/api/videos/${add.id}`)).status, 200);
+    assert.equal(app.db.get('SELECT COUNT(*) AS n FROM files WHERE id = ?', picId).n, 0);
+    assert.ok(asked.every((u) => /^https:\/\/(www\.youtube\.com|vimeo\.com|i\.ytimg\.com|i\.vimeocdn\.com)\//.test(u)));
+  } finally { app.fetchUrl = old; }
+  // The page may frame only those two players
+  const csp = (await teacher.get('/')).headers.get('content-security-policy');
+  assert.match(csp, /frame-src 'self' https:\/\/www\.youtube-nocookie\.com https:\/\/player\.vimeo\.com/);
+});

@@ -246,7 +246,7 @@ export function register(r, app) {
     const meetings = ctx.db.all('SELECT * FROM meeting_slots WHERE (booked_by = ? OR (staff_id = ? AND booked_by IS NOT NULL)) AND starts_at >= ?', u.id, u.id, zoneDay(-30))
       .map((s) => meetingEvent(ctx.db, s, app.cfg.baseUrl));
     ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
-    ctx.res.end(icsCalendar(school?.name || 'Dyson Nestbox', [...events, ...meetings], host()));
+    ctx.res.end(icsCalendar(school?.name || 'Dyson Nestbox', [...events, ...meetings, ...(app.roomEventsFor?.(ctx.db, u) || [])], host()));
   });
 }
 

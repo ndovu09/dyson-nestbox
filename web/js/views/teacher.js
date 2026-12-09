@@ -3,11 +3,12 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
 import { qrSvg } from '../qr.js';
-import { postCard, addWork, newAnnouncement, safeVideo, howLink, nextStepsCard, bookDialog, tryAsPupil, previewButtons, yearbookConfirm } from './common.js';
+import { postCard, addWork, newAnnouncement, howLink, nextStepsCard, bookDialog, tryAsPupil, previewButtons, yearbookConfirm } from './common.js';
 import { readingTab, readingChart } from './reading.js';
 import { accessForm } from '../access.js';
-import { audioRecorder, pickFile, imageToJpeg, progressBar } from '../media.js';
+import { audioRecorder, pickFile, imageToJpeg } from '../media.js';
 import { spellingTab } from './spelling.js';
+import { videosTab } from './videos.js';
 import { timesTab } from './times.js';
 import { standardsPicker, markbookTab } from './markbook.js';
 import { saveToLibrary } from './library.js';
@@ -416,29 +417,6 @@ export async function quizResults(main, { id }) {
       h('thead', null, h('tr', null, h('th', null, t('Pupil')), h('th', null, t('Score')), h('th', null, t('When')), h('th', null, t('Spoken answers')))),
       h('tbody', null, d.attempts.map((a) => h('tr', { class: a.sample ? 'sample-row' : null }, h('td', null, a.avatar, ' ', a.pupil, a.sample ? h('span', { class: 'small muted' }, ' · ', t('sample, not counted')) : null), h('td', null, `${a.score} / ${a.max}`), h('td', null, fmtTime(a.at)),
         h('td', null, a.voice.map((v) => h('audio', { src: v.url, controls: true, preload: 'none' })))))))) : h('div', { class: 'empty' }, t('No tries yet.')));
-}
-
-async function videosTab(body, classId) {
-  const { videos } = await get('/api/videos');
-  const mine = videos.filter((v) => !v.classId || String(v.classId) === String(classId));
-  const title = h('input', { placeholder: t('Video title'), maxlength: 200 });
-  const prog = progressBar(); prog.el.classList.add('hidden');
-  const addBtn = h('button', { class: 'btn primary', type: 'button' }, '⬆ ', t('Upload a video'));
-  addBtn.addEventListener('click', busy(addBtn, async () => {
-    if (!title.value.trim()) { toast(t('Please add a title.'), 'error'); return; }
-    const f = await pickFile('video/*');
-    if (!f) return;
-    prog.el.classList.remove('hidden');
-    const up = await upload('library_video', f, f.name, prog.set);
-    await post('/api/videos', { title: title.value, fileId: up.id, classId: Number(classId) });
-    toast(t('Video added. It may take a minute to be ready.'));
-    go(`/class/${classId}/videos?t=${Date.now()}`);
-  }));
-  body.append(h('div', { class: 'card stack' }, h('h2', null, t('Add a video')),
-    h('p', { class: 'small muted' }, t('Only use videos you are allowed to share. Videos play inside Dyson Nestbox with no suggestions or adverts, and stop at the end.')), title, prog.el, addBtn));
-  body.append(mine.length ? h('div', { class: 'video-grid' }, mine.map((v) => h('div', { class: 'card stack small-gap' }, h('strong', null, v.title, v.classId ? '' : ' (' + t('whole school') + ')'),
-    v.processing ? h('p', { class: 'small muted' }, '⏳ ', t('Being prepared…')) : safeVideo(v.url),
-    h('button', { class: 'linklike small danger-text', type: 'button', onclick: async () => { if (await confirmBox(t('Delete this video?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/videos/${v.id}`); go(`/class/${classId}/videos?t=${Date.now()}`); } } }, '🗑 ', t('Delete'))))) : h('div', { class: 'empty' }, t('No videos yet.')));
 }
 
 export async function cards(main, { id }) {

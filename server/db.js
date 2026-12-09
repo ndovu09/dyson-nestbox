@@ -1160,6 +1160,75 @@ CREATE TABLE IF NOT EXISTS translations (
   text TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+-- 1.26.0: room and equipment booking, for staff only. A room or a piece of equipment (with a number of units, for
+-- example a trolley of 30 laptops), the school's periods, closures (holidays, a room being painted), bookings and
+-- "demand" – times someone wanted a room and could not have it, for the usage map.
+CREATE TABLE IF NOT EXISTS rooms (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'room',
+  name TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT '',
+  building TEXT NOT NULL DEFAULT '',
+  capacity INTEGER,
+  units INTEGER NOT NULL DEFAULT 1,
+  description TEXT NOT NULL DEFAULT '',
+  photo_file_id TEXT REFERENCES files(id) ON DELETE SET NULL,
+  needs_approval INTEGER NOT NULL DEFAULT 0,
+  max_weeks_ahead INTEGER NOT NULL DEFAULT 0,
+  max_hours_week INTEGER NOT NULL DEFAULT 0,
+  only_users TEXT NOT NULL DEFAULT '[]',
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TABLE IF NOT EXISTS room_periods (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  label TEXT NOT NULL,
+  starts TEXT NOT NULL,
+  ends TEXT NOT NULL,
+  days TEXT NOT NULL DEFAULT '12345'
+);
+CREATE TABLE IF NOT EXISTS room_closures (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  room_id INTEGER REFERENCES rooms(id) ON DELETE CASCADE,
+  starts_on TEXT NOT NULL,
+  ends_on TEXT NOT NULL,
+  label TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS room_bookings (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  room_id INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  starts_at TEXT NOT NULL,
+  ends_at TEXT NOT NULL,
+  units INTEGER NOT NULL DEFAULT 1,
+  title TEXT NOT NULL DEFAULT '',
+  class_id INTEGER REFERENCES classes(id) ON DELETE SET NULL,
+  note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'confirmed',
+  series INTEGER,
+  remind INTEGER NOT NULL DEFAULT 0,
+  decided_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  decided_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS room_bookings_room ON room_bookings(room_id, starts_at);
+CREATE INDEX IF NOT EXISTS room_bookings_user ON room_bookings(user_id, starts_at);
+CREATE TABLE IF NOT EXISTS room_demand (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  room_id INTEGER REFERENCES rooms(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'room',
+  type TEXT NOT NULL DEFAULT '',
+  starts_at TEXT NOT NULL,
+  ends_at TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS room_demand_school ON room_demand(school_id, starts_at);
 `;
 
 // A plain-language description of everything Dyson Nestbox stores, used by the
@@ -1193,6 +1262,8 @@ export const STORES = [
   { item: 'home_reading', fields: ['reading noted at home: day, book, minutes, how, finished or not, a comment', 'the teacher’s word back, and whether it was seen', 'class reading challenges (books counted, no ranking)'], why: 'home_reading_why', kept: 'home_reading_kept' }, // 1.24.0
   { item: 'forms', fields: ['trip and activity forms: what, when, where, cost', 'each family’s answer (yes / no), their answers to the questions and the name they typed', 'paper answers recorded by staff'], why: 'forms_why', kept: 'forms_kept' }, // 1.24.0
   { item: 'cover', fields: ['who covers which class, from when to when, who arranged it', 'whether the account is paused afterwards'], why: 'cover_why', kept: 'cover_kept' }, // 1.24.0
+  { item: 'rooms', fields: ['room and equipment bookings: which, when, who, what for, class, note, the answer to a request', 'for the usage map: when something could not be booked because it was taken (which and when, not who)', 'rooms and equipment: name, description, photo, rules'], why: 'rooms_why', kept: 'rooms_kept' }, // 1.26.0
+  { item: 'class_videos', fields: ['the video file, or a YouTube or Vimeo link with its title and a copy of its picture', 'the part shown, subject, notes for staff, questions', 'who ticked that they watched it all, and when'], why: 'class_videos_why', kept: 'class_videos_kept' }, // 1.26.0
   { item: 'translations', fields: ['texts someone asked to translate and the translation (from the school’s own translation service)'], why: 'translations_why', kept: 'translations_kept' }, // 1.24.0
   { item: 'calendar_feed', fields: ['a random calendar link (stored as a hash)', 'when it was made and last used'], why: 'calendar_feed_why', kept: 'calendar_feed_kept' },
   { item: 'audit', fields: ['user number', 'action', 'time'], why: 'audit_why', kept: 'kept_12_months' },
@@ -1280,6 +1351,19 @@ const ADDED_COLUMNS = [
   ['forms', 'version', 'INTEGER NOT NULL DEFAULT 1'], // 1.25.0: goes up when the trip changes after families answered
   ['form_answers', 'version', 'INTEGER NOT NULL DEFAULT 1'], // 1.25.0: the version of the form this answer agreed to
   ['form_answers', 'agreed', "TEXT NOT NULL DEFAULT ''"], // 1.25.0: a copy of what the family read when they answered
+  ['users', 'room_manager', 'INTEGER NOT NULL DEFAULT 0'], // 1.26.0: manages rooms and approves bookings (besides admins)
+  ['videos', 'kind', "TEXT NOT NULL DEFAULT 'file'"], // 1.26.0: 'file' (on this server), 'youtube' or 'vimeo'
+  ['videos', 'source_id', "TEXT NOT NULL DEFAULT ''"], // 1.26.0: the YouTube or Vimeo video id
+  ['videos', 'source_hash', 'TEXT'], // an unlisted Vimeo video's key
+  ['videos', 'source_url', "TEXT NOT NULL DEFAULT ''"], // for a link, file_id is its picture, copied here so children's devices never ask YouTube
+  ['videos', 'start_s', 'INTEGER NOT NULL DEFAULT 0'],
+  ['videos', 'end_s', 'INTEGER'],
+  ['videos', 'subject', "TEXT NOT NULL DEFAULT ''"],
+  ['videos', 'notes', "TEXT NOT NULL DEFAULT ''"],
+  ['videos', 'questions', "TEXT NOT NULL DEFAULT '[]'"],
+  ['videos', 'checked_by', 'INTEGER'], // 1.26.0: the teacher who watched the whole clip and said it is suitable
+  ['videos', 'checked_at', 'TEXT'],
+  ['videos', 'channel', "TEXT NOT NULL DEFAULT ''"],
 ];
 
 function migrate(raw) {
@@ -1314,6 +1398,11 @@ function migrate(raw) {
       upd.run(code, u.id);
     }
     raw.exec("INSERT INTO meta(key, value) VALUES ('lib_cards_1_25', '1')");
+  }
+  // 1.26.0: videos need a teacher's "I watched it all" before children see them; those already shared were checked
+  if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'videos_checked_1_26'").get()) {
+    raw.exec('UPDATE videos SET checked_by = created_by, checked_at = created_at WHERE checked_at IS NULL');
+    raw.exec("INSERT INTO meta(key, value) VALUES ('videos_checked_1_26', '1')");
   }
 }
 

@@ -1,7 +1,7 @@
 // Pupil screens: big buttons, few words, pictures everywhere.
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, go, fmtDate, featureOn } from '../core.js';
-import { postCard, addWork, quizPlayer, safeVideo, mediaEl, nextStepsCard, icanText } from './common.js';
+import { postCard, addWork, quizPlayer, mediaEl, nextStepsCard, icanText } from './common.js';
 import { practiceApps, appName } from './practice.js';
 import { readable, stopSpeaking } from '../speak.js';
 
@@ -123,16 +123,5 @@ export async function quizzes(main) {
 }
 export const quiz = (main, { id }) => quizPlayer(main, id);
 
-export async function videos(main) {
-  const { videos: list } = await get('/api/videos');
-  main.append(h('h1', null, '🎬 ', t('Videos')));
-  if (!list.length) return main.append(h('div', { class: 'empty big-text' }, t('Videos your teacher adds will appear here.')));
-  main.append(h('div', { class: 'video-grid' }, list.map((v) => h('a', { class: 'card video-card', href: `#/video/${v.id}` }, h('span', { class: 'task-icon' }, '▶️'), h('strong', null, v.title)))));
-}
-export async function video(main, { id }) {
-  const { videos: list } = await get('/api/videos');
-  const v = list.find((x) => String(x.id) === id);
-  if (!v) return go('/videos');
-  main.append(h('a', { class: 'btn ghost', href: '#/videos' }, '← ', t('Videos')), h('h1', null, v.title),
-    v.processing ? h('p', { class: 'notice' }, t('This video is still being prepared. Try again in a minute.')) : safeVideo(v.url, { onBack: () => go('/tasks') }));
-}
+// 1.26.0: the player for checked videos, links and files: videos.js
+export { pupilVideos as videos, pupilVideo as video } from './videos.js';

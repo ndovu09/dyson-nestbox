@@ -7,7 +7,7 @@ Everything about how Dyson Nestbox works, for the version running on this server
 | For | Guide |
 |---|---|
 | Printable guides (PDF) | [Pupils, teachers and admins, in EN, FR, DE and LB](guides/printable.md) |
-| Teachers | [Guide for teachers](guides/teacher.md) · [Starter list of reading books](guides/reading-books.md) · [School library](guides/library.md) · [Phonics](guides/phonics.md) · [Home reading](guides/home-reading.md) · [Trip and activity forms](guides/forms.md) · [Cover](guides/cover.md) |
+| Teachers | [Guide for teachers](guides/teacher.md) · [Starter list of reading books](guides/reading-books.md) · [School library](guides/library.md) · [Phonics](guides/phonics.md) · [Home reading](guides/home-reading.md) · [Trip and activity forms](guides/forms.md) · [Cover](guides/cover.md) · [Rooms and equipment](guides/rooms.md) |
 | School admins | [Guide for school admins](guides/admin.md) · [Moving classes up](guides/move-up.md) · [Translation with LibreTranslate](install/translation.md) |
 | Parents and guardians | [English](guides/parent.md) · [Français](guides/parent.fr.md) · [Deutsch](guides/parent.de.md) · [Lëtzebuergesch](guides/parent.lb.md) · [Português](guides/parent.pt.md) · [Italiano](guides/parent.it.md) |
 | Pupils | [Pupil quick card (four languages)](guides/pupil.md) |

@@ -51,6 +51,7 @@
 | Parents/guardians | First and last name, email, language, links to children, notification preferences, messages | School information system, parents |
 | Staff | First and last name, email, role, classes, hashed password, two-step sign-in secret (encrypted), messages | School, staff |
 | All users | Activity log (user number, action, time), sessions (random ID, times; no IP address stored), concern reports | System |
+| Staff | (1.26.0) Room and equipment bookings (which, when, who, what for, class, note, status, who decided); for the usage map, the times a booking could not be made (room or type and time – not who) | Staff |
 | Families and staff | Calendar replies and volunteer sign-ups; parent meeting bookings (time, teacher, child, chosen language and note), waiting lists; colleagues invited to a video call; the teacher's private meeting notes and the summary sent to families; push-notification addresses of browsers and app installations; photos and recordings captured in the phone app until they are added to a nest | Users |
 
 No special categories of data are collected by design. Pupil work or messages may incidentally reveal such data (e.g. health, religion); teachers approve work before others see it, and pupils are warned when typing personal details.
@@ -66,15 +67,16 @@ No special categories of data are collected by design. Pupil work or messages ma
 - (1.20.0) Book catalogues, if the school library looks books up by ISBN: [Open Library (Internet Archive), Bibliothèque nationale de France, Deutsche Nationalbibliothek, Google Books]. The school's server sends them **only an ISBN**; no personal data. Covers are copied to the school's server.
 - (1.20.0) Printers of the school yearbook, if the school sends them yearbook photos: Art. 28 agreement (see the processor agreement template, “Printers”).
 - lod.lu (Lëtzebuerger Online Dictionnaire, Luxembourg State), if the *Moien, Hong!* practice app is kept: pupils' devices fetch native-speaker recordings from it and it sees their IP address. No other data is sent.
+- (1.26.0) YouTube (Google Ireland / Google LLC) and Vimeo, if teachers add links to their videos: the school's server asks them only about the video (its address) and copies its title and picture; when a pupil presses play, the pupil's device loads their player (youtube-nocookie.com / player.vimeo.com with do-not-track) and they see its IP address. No names are sent. Adverts chosen by the video's owner may be shown. Teachers must tick that they watched the whole part shown before pupils can see it.
 - No other recipients. No data is sold.
 
 ## 5. Transfers outside the EU/EEA
 
-Push services of Apple, Google, Mozilla or Microsoft (only for people who turn notifications on: an empty signal and the device's push address) and [if enabled] Google/Microsoft staff sign-in (sign-in metadata of staff only): EU–US Data Privacy Framework, adequacy decision of 10 July 2023 (GDPR art. 45). [Add any other transfer, with its safeguards.]
+Push services of Apple, Google, Mozilla or Microsoft (only for people who turn notifications on: an empty signal and the device's push address) and [if enabled] Google/Microsoft staff sign-in (sign-in metadata of staff only): EU–US Data Privacy Framework, adequacy decision of 10 July 2023 (GDPR art. 45). (1.26.0) If teachers add YouTube or Vimeo links: the IP address of a pupil's device when play is pressed (Google LLC and Vimeo.com, Inc., United States; check their current certification under the EU–US Data Privacy Framework, or use files on the school's server instead). [Add any other transfer, with its safeguards.]
 
 ## 6. Retention
 
-See [retention schedule](retention.md). In short: pupil data until [30] days after year end or leaving; messages [365] days; calendar events 60 days after they end; meeting times 30 days after the meeting; meeting notes and summaries 365 days; offline captures not added to a nest 7 days; audit 12 months; backups [30] days.
+See [retention schedule](retention.md). In short: pupil data until [30] days after year end or leaving; messages [365] days; calendar events 60 days after they end; meeting times 30 days after the meeting; meeting notes and summaries 365 days; offline captures not added to a nest 7 days; room bookings and the usage map's records 1 year after the day; audit 12 months; backups [30] days.
 
 ## 7. Security measures (Art. 32)
 

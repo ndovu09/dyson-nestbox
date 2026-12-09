@@ -37,7 +37,7 @@ const ALLOWED = {
   video: ['video/mp4', 'video/webm', 'video/quicktime'],
   file: ['application/pdf', 'image/jpeg', 'image/png'],
 };
-export const kindForPurpose = (p) => ({ post_photo: 'photo', post_drawing: 'drawing', post_audio: 'audio', post_video: 'video', post_file: 'file', feedback_audio: 'audio', instruction_audio: 'audio', instruction_image: 'photo', template_audio: 'audio', template_image: 'photo', library_video: 'video', quiz_voice: 'audio', spelling_audio: 'audio', annotation_image: 'drawing', reading_audio: 'audio', story_photo: 'photo', story_video: 'video', vocab_audio: 'audio', vocab_image: 'photo', vocab_speak: 'audio', book_image: 'photo', library_cover: 'photo', phonics_audio: 'audio' }[p]);
+export const kindForPurpose = (p) => ({ post_photo: 'photo', post_drawing: 'drawing', post_audio: 'audio', post_video: 'video', post_file: 'file', feedback_audio: 'audio', instruction_audio: 'audio', instruction_image: 'photo', template_audio: 'audio', template_image: 'photo', library_video: 'video', quiz_voice: 'audio', spelling_audio: 'audio', annotation_image: 'drawing', reading_audio: 'audio', story_photo: 'photo', story_video: 'video', vocab_audio: 'audio', vocab_image: 'photo', vocab_speak: 'audio', book_image: 'photo', library_cover: 'photo', phonics_audio: 'audio', room_photo: 'photo', video_picture: 'photo' }[p]);
 
 // Remove EXIF/XMP/comments from JPEG (APP1, APP12-15, COM segments). Keeps the picture itself.
 export function stripJpeg(buf) {

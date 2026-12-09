@@ -17,6 +17,9 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | Trip and activity forms and answers (1.24.0) | 90 days after the day of the trip or activity (or the deadline, if there is no day); deleted with the pupil | 90 days | automatic |
 | Cover (1.24.0): which class, from when to when, who arranged it | 90 days after the cover ended | 90 days | automatic |
 | Translations (1.24.0) | 30 days | 30 days | automatic |
+| Room and equipment bookings, and the times a booking could not be made (1.26.0) | One year after the day of the booking | 1 year | automatic |
+| Rooms and equipment: names, descriptions, photos, rules, periods, closed days (1.26.0) | Until a room manager deletes them | | automatic |
+| Class videos (1.26.0): the file, or for a YouTube/Vimeo link its address, title and a copy of its picture; clip times, notes, questions, who ticked it as watched and when | Until a member of staff deletes the video | | automatic |
 | School library catalogue: books, copies, covers, settings | Until a librarian deletes them; covers no book uses are deleted after 2 days | | automatic |
 | Self-service stations (1.21.0): computer name, who started it, when, last use, hashes of the pass and PIN | Until the school is deleted; the pass stops working when the station is closed, stopped or at its end time (midnight, or after at most 14 days) | | automatic |
 | Yearbook files sent to a printer (1.20.0) | Until the printer deletes them after printing, as agreed in the Art. 28 agreement | [30] days after delivery | the agreement with the printer |

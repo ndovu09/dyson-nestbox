@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { sweepForms, KEEP_DAYS } from './routes/forms.js';
 import { sweepHomeReading } from './routes/homereading.js';
 import { sweepTranslations } from './routes/translate.js';
+import { sweepRooms } from './routes/rooms.js';
 import path from 'node:path';
 import { backupFiles } from './backup.js';
 import { ZipWriter } from './zip.js';
@@ -367,6 +368,7 @@ export function sweep(app, db = app.db) {
   sweepForms(db);
   sweepHomeReading(db);
   sweepTranslations(db);
+  sweepRooms(db); // 1.26.0: room bookings and demand a year after the day
   // Calendar links nobody has used for 180 days
   db.run('DELETE FROM calendar_feeds WHERE COALESCE(last_used, created_at) <= ?', addDays(t, -180));
   // Orphaned files (for example a draft upload that was never posted) after 2 days; photos and recordings

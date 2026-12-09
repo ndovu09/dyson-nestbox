@@ -37,6 +37,7 @@ export const FEATURES = [
   { key: 'journal', group: 'staff' },
   { key: 'toolkit', group: 'staff' },
   { key: 'capture', group: 'staff' },
+  { key: 'rooms', group: 'staff' }, // 1.26.0: booking rooms and equipment, and the usage map
   { key: 'yearbook', group: 'staff' }, // 1.18.0: full-quality copies for the school yearbook, and the parents' choice for it
 ];
 const KEYS = new Set(FEATURES.map((f) => f.key));
@@ -76,6 +77,7 @@ const RULES = [
   ['library', '*', /^\/api\/library(\/|$)/],
   ['journal', '*', /^\/api\/pupils\/\d+\/book$/],
   ['capture', '*', /^\/api\/files\/waiting$/],
+  ['rooms', '*', /^\/api\/rooms(-settings)?(\/|$)/],
 ];
 
 /** The switched-off feature a request needs, or null. */

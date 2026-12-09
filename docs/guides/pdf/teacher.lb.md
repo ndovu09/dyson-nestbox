@@ -48,6 +48,8 @@ Bei der **Ausléin** scannt Dir d’Bibliothéikskaart vum Kand oder tippt den N
 
 **Doheem liesen, Formulairen a Vertriedungen (1.24.0):** d’Familljen droen d’Liesen doheem an; den Tab **Doheem liesen** vun der Klass weist all Kand an d’**Liesaktioun** vun der Klass (kee Classement). **Formulairen** freet d’Familljen no engem Ausfluch oder enger Aktivitéit: gesinn, wien geäntwert huet, erënneren, Pabeierziedelen androen, d’Lëscht drécken – an do ni no der Gesondheet froen. Ewech? **Astellunge vun der Klass → Vertriedung ginn** gëtt d’Klass bis zu engem Datum engem Kolleg; et hält vu selwer op.
 
+**Säll a sécher Videoen (1.26.0):** Ënner **Säll** reservéiert Dir de Festsall, de Computersall oder den iPad-Won no Stonnen, eemol oder all Woch; ass eppes besat, gëtt e fräie Sall vun der selwechter Zort proposéiert. Ënner **Videoen** setzt Dir e YouTube- oder Vimeo-Link an an dréckt op **Kontrolléieren**, oder lued e Fichier erop; wielt Start, Stopp an d’Froe fir d’Enn. D’Kanner gesinn e Video eréischt, wann een aus dem Personal ugekräizt huet, datt hien e ganz gekuckt huet. Reklamm, déi de Besëtzer vun engem YouTube-Video gewielt huet, ka trotzdeem optrieden; fir déi Jéngst si Fichieren méi sécher.
+
 ## Wann eppes net klappt
 
 | Wann … | Probéiert dat |

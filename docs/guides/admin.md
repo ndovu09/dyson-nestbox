@@ -170,6 +170,10 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 **📋 Trip and activity forms**, **🏡 Home reading** and **🌐 Translate messages** (1.24.0, Admin → Features). Translation needs a translation service the school runs itself – see [translation](../install/translation.md). It is machine translation (a machine-learning system): tell the staff and families who use it that it can make mistakes, and to check anything important – the EU AI Act asks schools that use such tools to make sure staff understand them (AI literacy, Regulation (EU) 2024/1689 art. 4). Each translation is labelled as one.
 
+**🚪 Rooms and equipment** (1.26.0, Admin → Features, on by default): staff book rooms and equipment; choose **room managers** under **🚪 Rooms → Manage**, who add rooms (with a photo, a description or just a name), set the school's periods and closed days, approve requests and see the **usage map** of the busiest rooms, days and periods. See [rooms and equipment](rooms.md).
+
+**🎬 Safe videos** (1.26.0): YouTube and Vimeo links are checked by the server and play only the chosen part; every video needs a member of staff's "I watched it all" tick before children see it (videos already shared before 1.26.0 count as ticked by the person who added them). The page may only frame youtube-nocookie.com and player.vimeo.com. See the teacher guide.
+
 **Cover** (1.25.0): when a class teacher gives cover, the school's admins get an e-mail with who, which class and the dates, and can end it under **Class cover**.
 
 **Setup**: from 1.24.0, the setup wizard asks where class QR codes may be used (only on the school's network, or anywhere) and suggests the network the computer is on. The same setting is under Admin → School settings.

@@ -48,6 +48,8 @@ Au **Comptoir**, scannez la carte de bibliothèque de l’élève ou tapez son n
 
 **Lecture à la maison, formulaires et remplacements (1.24.0) :** les familles notent la lecture à la maison ; l’onglet **Lecture à la maison** de la classe montre chaque enfant et le **défi lecture** de la classe (sans classement). **Formulaires** interroge les familles sur une sortie ou une activité : voyez qui a répondu, envoyez un rappel, saisissez les coupons papier, imprimez la liste – et n’y posez jamais de questions de santé. Absent ? **Réglages de la classe → Donner un remplacement** confie la classe à un collègue jusqu’à une date ; cela s’arrête tout seul.
 
+**Salles et vidéos sûres (1.26.0) :** **Salles** réserve la salle des fêtes, la salle informatique ou le chariot d’iPad par période, une fois ou chaque semaine ; si c’est pris, une salle libre du même type est proposée. Dans **Vidéos**, collez un lien YouTube ou Vimeo et appuyez sur **Vérifier**, ou téléversez un fichier ; choisissez le début, la fin et les questions de fin. Les enfants ne voient une vidéo qu’après qu’un membre du personnel a coché qu’il l’a regardée en entier. Des publicités choisies par le propriétaire d’une vidéo YouTube peuvent encore apparaître : pour les plus jeunes, un fichier est plus sûr.
+
 ## Si quelque chose ne marche pas
 
 | Si… | Essayez ceci |

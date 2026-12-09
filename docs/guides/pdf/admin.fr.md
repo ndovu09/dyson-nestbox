@@ -36,6 +36,8 @@
 
 **Nouvelle année scolaire (1.24.0) :** **Admin → Classes → Faire passer les classes à la nouvelle année** fait passer toutes les classes en une étape, avec leurs nouveaux enseignants ; les enfants qui redoublent ou partent peuvent être choisis un par un, et un résumé s’affiche d’abord. Imprimez ensuite les nouvelles cartes QR des classes. **Remplacements** confie une classe à un remplaçant jusqu’à une date.
 
+**Salles et matériel (1.26.0) :** sous **Salles → Gérer**, les administrateurs choisissent les gestionnaires des salles, qui ajoutent salles et matériel (une photo, une description ou juste un nom), fixent les périodes et les jours de fermeture et valident les demandes. **Salles → Utilisation** montre les salles, jours et périodes les plus chargés, et combien de fois le personnel n’a pas trouvé de place. Les réservations sont supprimées un an après la date.
+
 ## 6. Fin de l’année
 
 **Admin → Données et fin d’année** : à la date choisie, les Hatch packs sont préparés et chaque famille reçoit un lien privé par e-mail. Quand le lien expire, les données sont supprimées. Ensuite, réglez la date de l’année suivante et mettez à jour les classes.

@@ -83,6 +83,8 @@ export function setCookie(res, name, value, { maxAge, secure, httpOnly = true, s
 export function securityHeaders(res, cfg, { sameOriginFrame = false } = {}) {
   res.setHeader('Content-Security-Policy', [
     "default-src 'self'",
+    // 1.26.0: safe videos – only the privacy-enhanced YouTube player and Vimeo's player, and only after "play"
+    "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com",
     "img-src 'self' blob: data:",
     "media-src 'self' blob:",
     "connect-src 'self'",

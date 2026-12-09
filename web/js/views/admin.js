@@ -721,6 +721,7 @@ const FEATURE_TEXT = () => ({
   journal: ['📖 ' + t('Printable journal'), ''],
   toolkit: ['🧰 ' + t('Classroom toolkit'), t('Timer, noise meter, name picker, groups, maths and data tools.')],
   capture: ['📷 ' + t('Photos and recordings from the phone apps'), t('“Capture now, add later” in the Android and iPhone apps.')],
+  rooms: ['🚪 ' + t('Rooms and equipment'), t('Staff book rooms and equipment (with photos, repeats, approvals and limits). Room managers see a usage map of the busiest times. Children and families never see it.')],
   yearbook: ['📚 ' + t('School yearbook'), t('Full-quality photos and videos for the yearbook, only for children whose families agreed. When this is off, families are not asked.')],
 });
 export async function featuresPage(main) {

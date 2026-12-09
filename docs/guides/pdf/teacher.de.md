@@ -48,6 +48,8 @@ An der **Ausleihe** scannen Sie den Leseausweis des Kindes oder tippen den Namen
 
 **Lesen zu Hause, Formulare und Vertretungen (1.24.0):** Familien tragen das Lesen zu Hause ein; der Tab **Lesen zu Hause** der Klasse zeigt jedes Kind und die **Lesechallenge** der Klasse (keine Rangliste). **Formulare** fragt Familien zu einem Ausflug oder einer Aktivität: sehen, wer geantwortet hat, erinnern, Papierzettel erfassen, die Liste drucken – und dort nie nach Gesundheit fragen. Abwesend? **Klasseneinstellungen → Vertretung geben** gibt die Klasse bis zu einem Datum einer Kollegin oder einem Kollegen; es endet von selbst.
 
+**Räume und sichere Videos (1.26.0):** Unter **Räume** buchen Sie Aula, Computerraum oder iPad-Wagen nach Stunden, einmal oder jede Woche; ist etwas belegt, wird ein freier Raum gleicher Art vorgeschlagen. Unter **Videos** fügen Sie einen YouTube- oder Vimeo-Link ein und drücken **Prüfen**, oder laden eine Datei hoch; wählen Sie Start, Stopp und die Fragen für das Ende. Kinder sehen ein Video erst, wenn jemand vom Personal angekreuzt hat, es ganz angesehen zu haben. Werbung, die der Eigentümer eines YouTube-Videos gewählt hat, kann trotzdem erscheinen; für die Jüngsten sind Dateien sicherer.
+
 ## Wenn etwas nicht klappt
 
 | Wenn … | Versuchen Sie das |
