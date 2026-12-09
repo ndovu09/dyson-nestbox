@@ -33,7 +33,7 @@ Both are proprietary, so **no code, pictures, questions or text were copied**: N
 - **[Read Write Inc. Phonics](https://www.ruthmiskin.com)** by **Ruth Miskin** – teaching sounds in sets, sound buttons under words, reading made-up words to check decoding, a short sound check for each child every few weeks, and teaching in groups by stage.
 - **[Reading Eggs](https://readingeggs.com)** – short, self-paced games that children can play on their own, in class or at home, with progress the teacher and the family can see.
 
-Both are proprietary, so **no pictures, rhymes, mnemonic phrases, cards, word lists, order of sounds or text were copied**: the sounds, their order and the words in English, French, German and Luxembourgish were written for Dyson Nestbox, and the sounds are recorded by each school's own teachers. Thank you to both for showing what works.
+Both are proprietary, so **no pictures, rhymes, mnemonic phrases, cards, word lists, order of sounds or text were copied**: the sounds, their order and the words in English, French, German and Luxembourgish were written for Dyson Nestbox, and the sounds are recorded by each school's own teachers. Thank you to both for showing what works. *Read Write Inc.* and *Reading Eggs* are trademarks of their owners; their names are used only to say where ideas came from. Dyson Nestbox has no affiliation with them and is not endorsed by them. The decodable stories (1.24.0) are our own texts too.
 
 ## Other free software and content
 

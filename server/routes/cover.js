@@ -14,6 +14,7 @@ import { requireStaff, requireAdmin, STAFF, fullName, pupilName } from '../perms
 import { randomToken } from '../security.js';
 import { startLeaving } from '../lifecycle.js';
 import { zoneDay } from './calendar.js';
+import { queue } from '../notify.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAYS = 120;
@@ -136,6 +137,13 @@ export function register(r, app) {
     });
     app.syncCover(true);
     app.audit(ctx, 'cover_given', `${who.id} ${classIds.join(',')} ${d.startsOn}..${d.endsOn}`);
+    // 1.25.0: when a class teacher (not an admin) gives cover, the school's admins are told by e-mail
+    if (u.role !== 'admin' && ids.length && !ctx.demo) {
+      const names = ctx.db.all(`SELECT name FROM classes WHERE id IN (${classIds.map(() => '?').join(',')})`, ...classIds).map((c) => c.name).join(', ');
+      for (const a of ctx.db.all("SELECT id FROM users WHERE school_id = ? AND role = 'admin' AND status = 'active' AND is_sample = 0", u.school_id)) {
+        queue(ctx.db, u.school_id, a.id, 'cover_given', { teacher: fullName(u), who: fullName(who), class: names, from: d.startsOn, to: d.endsOn });
+      }
+    }
     return { ok: true, ids, invited: who.status === 'invited' };
   });
   const own = (ctx) => {

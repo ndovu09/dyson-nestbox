@@ -194,11 +194,38 @@ export function fromIsamsBatch(json, mapping = {}) {
   return roster;
 }
 
+/**
+ * iSAMS Batch API. 1.25.0: from 2 November 2026 iSAMS accepts Batch requests only when they authenticate with the
+ * key's own client secret (as the maintained spkm/isams-api client does): first an OAuth2 client-credentials token
+ * from {iSAMS}/auth/connect/token (client ID = the Batch API key, scope "apiv1"), then the Batch request with that
+ * token. iSAMS still wants the key in the address as well. Without a client secret the old key-only request is tried,
+ * and a refusal says the secret is needed. Tokens are kept in memory only, until a minute before they expire.
+ */
+const isamsTokens = new Map(); // base|key → { token, until }
+export async function isamsToken(f, base, key, secret) {
+  const id = `${base}|${key}`;
+  const have = isamsTokens.get(id);
+  if (have && have.until > Date.now()) return have.token;
+  const res = await f(`${base}/auth/connect/token?grant_type=client_credentials`, {
+    method: 'POST', redirect: 'error',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: key, client_secret: secret, scope: 'apiv1' }).toString(),
+  });
+  if (!res.ok) throw new Error(res.status === 400 || res.status === 401 ? 'isams_secret_refused' : 'isams_token_http_' + res.status);
+  const j = await res.json();
+  if (!j.access_token) throw new Error('isams_token_failed');
+  isamsTokens.set(id, { token: j.access_token, until: Date.now() + Math.max(60, Number(j.expires_in) || 3600) * 1000 - 60000 });
+  return j.access_token;
+}
 export async function fetchIsams(app, config) {
   const f = app.fetch ?? globalThis.fetch;
   const base = String(config.url || '').replace(/\/$/, '');
   if (!/^https:\/\//.test(base)) throw new Error('isams_url_must_be_https');
-  const res = await f(`${base}/api/batch/1.0/json.ashx?apiKey=${encodeURIComponent(config.apiKey)}`, { headers: { Accept: 'application/json' } });
+  const headers = { Accept: 'application/json' };
+  if (config.clientSecret) headers.Authorization = 'Bearer ' + await isamsToken(f, base, config.apiKey, config.clientSecret);
+  const res = await f(`${base}/api/batch/1.0/json.ashx?apiKey=${encodeURIComponent(config.apiKey)}`, { headers, redirect: 'error' });
+  if ((res.status === 401 || res.status === 403) && !config.clientSecret) throw new Error('isams_secret_needed');
+  if (res.status === 401 && config.clientSecret) isamsTokens.delete(`${base}|${config.apiKey}`);
   if (!res.ok) throw new Error('isams_http_' + res.status);
   return res.json();
 }

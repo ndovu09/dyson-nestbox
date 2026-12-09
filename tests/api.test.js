@@ -3127,7 +3127,8 @@ test('1.22.0: more catalogues and the best description and cover; prices and wha
   assert.match(found.summary, /^Rescued from/, 'the full description, not the short note');
   assert.equal(found.origin.summary, 'loc');
   assert.equal(found.priceCents, 990, 'a euro price; the dollar price is not used');
-  assert.deepEqual(found.covers, ['https://books.google.com/big.jpg', 'https://books.google.com/small.jpg']);
+  assert.deepEqual(found.covers, [], '1.25.0: Google Books pictures are not kept (its API terms)');
+  assert.equal(found.origin.title, 'loc');
   assert.ok(urls.some((u) => u.includes('key=KEY')) && urls.filter((u) => u.includes('lx2.loc.gov')).length === 2, '13 digits first, then 10');
 
   // ---- Lost books: the price, the school's admin fee, and who is told
@@ -3468,20 +3469,130 @@ test('1.24.0: setup networks, cover teachers, moving classes up, trip forms, hom
   assert.equal((await pupil.post('/api/phonics/attempts', { lang: 'en', results: [{ activity: 'story', item: 'b1', ok: true, ms: 60000 }] })).data.saved, 1);
   assert.ok((await pupil.get('/api/phonics/stories?lang=en')).data.stories.find((x) => x.key === 'b1').read);
 
-  // ---- Translation with the school's own engine ----
+  // ---- Translation with the school's own engine (by item since 1.25.0) ----
+  const news = (await teacher.post('/api/announcements', { classId: classA, title: 'Coats', body: 'Bring a coat tomorrow.' })).data;
+  const newsId = news.id ?? app.db.get("SELECT id FROM announcements WHERE title = 'Coats' ORDER BY id DESC").id;
   assert.deepEqual((await pia.get('/api/translate/languages')).data, { on: false, langs: [] });
-  assert.equal((await pia.post('/api/translate', { text: 'Hello', to: 'fr' })).data.error, 'translate_off');
+  assert.equal((await pia.post('/api/translate', { kind: 'news', id: newsId, to: 'fr' })).data.error, 'translate_off');
   let calls = 0;
   app.translateFetch = async (p, body) => {
     if (p === '/languages') return [{ code: 'en' }, { code: 'fr' }, { code: 'de' }];
     calls++; return { translatedText: `[${body.target}] ${body.q}`, detectedLanguage: { language: 'en', confidence: 90 } };
   };
   assert.deepEqual((await pia.get('/api/translate/languages')).data, { on: true, langs: ['en', 'fr', 'de'] });
-  const tr1 = (await pia.post('/api/translate', { text: 'Bring a coat tomorrow.', to: 'fr' })).data;
-  assert.deepEqual([tr1.text, tr1.from], ['[fr] Bring a coat tomorrow.', 'en']);
-  assert.ok((await pia.post('/api/translate', { text: 'Bring a coat tomorrow.', to: 'fr' })).data.cached);
+  const tr1 = (await pia.post('/api/translate', { kind: 'news', id: newsId, to: 'fr' })).data;
+  assert.deepEqual([tr1.text, tr1.from], ['[fr] Coats\n\nBring a coat tomorrow.', 'en']);
+  const tr2 = (await pia.post('/api/translate', { kind: 'news', id: newsId, to: 'fr' })).data;
+  assert.deepEqual(Object.keys(tr2).sort(), ['from', 'text'], 'no sign of whether someone translated it before');
   assert.equal(calls, 1, 'the same text is not sent twice');
-  assert.equal((await pia.post('/api/translate', { text: 'x', to: 'lb' })).data.error, 'language_not_available');
-  assert.equal((await new Client().post('/api/translate', { text: 'x', to: 'fr' })).status, 401);
+  assert.equal((await pia.post('/api/translate', { text: 'Anything I like', to: 'fr' })).status, 404, 'free text is not translated');
+  assert.equal((await pia.post('/api/translate', { kind: 'news', id: newsId, to: 'lb' })).data.error, 'language_not_available');
+  assert.equal((await pupil.post('/api/translate', { kind: 'news', id: newsId, to: 'fr' })).status, 403, 'not for children');
+  assert.equal((await new Client().post('/api/translate', { kind: 'news', id: newsId, to: 'fr' })).status, 401);
+  // A message only for those in the conversation
+  const th = (await pia.post('/api/threads', { pupilId: nora, staffId: app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'")?.id ?? 0, body: 'Is the trip still on?' })).data;
+  assert.ok(th.id, 'Pia writes to Tom'); {
+    const mid = app.db.get('SELECT id FROM messages WHERE thread_id = ? ORDER BY id DESC', th.id).id;
+    assert.equal((await teacher.post('/api/translate', { kind: 'message', id: mid, to: 'de' })).status, 200);
+    assert.equal((await sue.post('/api/translate', { kind: 'message', id: mid, to: 'de' })).status, 404, 'not in this conversation');
+  }
   delete app.translateFetch;
+});
+
+test('1.25.0: random library cards, the station keeps the reader itself, trip forms changed after answers', async () => {
+  const { luhn, randomCard, cardIsRandom } = await import('../server/routes/lending.js');
+  assert.equal(luhn('7992739871'), '3', 'the usual Luhn example');
+  const c1 = randomCard(app.db, 1);
+  assert.match(c1, /^N\d{9}$/);
+  assert.ok(cardIsRandom(c1));
+  assert.ok(!cardIsRandom('P00042'));
+  assert.ok(!cardIsRandom(c1.slice(0, 9) + String((Number(c1[9]) + 1) % 10)), 'a wrong check digit is caught');
+  // Cards made for a class are random; old ones are flagged and can be reissued
+  const { classA } = test;
+  const leo = otherPupilId;
+  app.db.run('UPDATE users SET library_card = ? WHERE id = ?', 'P00042', leo);
+  const cards = (await teacher.get(`/api/lending/cards?classId=${classA}&make=1`)).data;
+  assert.ok(cards.guessable >= 1);
+  assert.ok(cards.cards.filter((c) => c.card && c.card !== 'P00042').every((c) => cardIsRandom(c.card) || !c.card.startsWith('P')));
+  const re = (await teacher.post('/api/lending/cards/reissue', {})).data; // the whole school
+  assert.ok(re.reissued >= 1);
+  const leoCard = app.db.get('SELECT library_card AS c FROM users WHERE id = ?', leo).c;
+  assert.ok(cardIsRandom(leoCard));
+  assert.equal((await test.f17.pupil.post('/api/lending/cards/reissue', {})).status, 403);
+
+  // The station ignores a reader sent by the browser: only a name scanned at this station counts
+  await teacher.post('/api/lending/titles', { title: 'Station Book', barcodes: ['ST-1', 'ST-2'] });
+  const scan = (body) => teacher.post('/api/kiosk/scan', body).then((r) => r.data);
+  const forged = await scan({ code: 'ST-1', readerId: leo });
+  assert.equal(forged.action, 'need_reader', 'a readerId from the browser is not trusted');
+  await teacher.post('/api/kiosk/forget');
+  const forged2 = await scan({ code: leoCard, copyId: 999999 });
+  assert.equal(forged2.action, 'hello', 'a copyId from the browser is not trusted either');
+  const lent = await scan({ code: 'ST-2' });
+  assert.deepEqual([lent.action, lent.reader.firstName], ['lent', 'Leo']);
+  await scan({ code: 'ST-2' }); // back again
+  for (let i = 0; i < 10; i++) await scan({ code: `N0000000${i}0` });
+  assert.equal((await teacher.post('/api/kiosk/scan', { code: 'N123456780' })).data.error, 'too_many_scans', 'guessing card numbers is slowed down');
+
+  // Trip forms: a change after families answered asks them again
+  const { parent: pia, pupilId: nora } = test.f17;
+  const day = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+  const f = (await teacher.post('/api/forms', { title: 'Zoo', body: 'By bus.', startsAt: `${day}T09:00`, costCents: 500, classIds: [classA] })).data;
+  // Before anyone answers, changes are simply saved
+  assert.equal((await teacher.put(`/api/forms/${f.id}`, { body: 'By bus, back at 3.' })).data.changed, false);
+  const mine = (await pia.get('/api/forms/mine')).data.forms.find((x) => x.id === f.id);
+  assert.equal(mine.version, 1);
+  assert.equal((await pia.post(`/api/forms/${f.id}/answer`, { pupilId: nora, answer: 'yes', signedName: 'Pia Nest', version: 1 })).data.status, 'yes');
+  assert.equal(JSON.parse(app.db.get('SELECT agreed FROM form_answers WHERE form_id = ?', f.id).agreed).cost_cents, 500, 'a copy of what she agreed to');
+  // A new deadline is not a change to the trip
+  assert.equal((await teacher.put(`/api/forms/${f.id}`, { deadline: day })).data.changed, false);
+  const before = app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'form_changed'").n;
+  const ch = (await teacher.put(`/api/forms/${f.id}`, { costCents: 800 })).data;
+  assert.deepEqual([ch.changed, ch.version, ch.asked], [true, 2, 1]);
+  assert.equal(app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'form_changed'").n, before + 1, 'Pia is told');
+  const v = (await teacher.get(`/api/forms/${f.id}`)).data;
+  const row = v.pupils.find((p) => p.id === nora);
+  assert.deepEqual([row.status, row.answers[0].outdated], ['changed', true]);
+  assert.equal(v.form.counts.changed, 1);
+  const m2 = (await pia.get('/api/forms/mine')).data.forms.find((x) => x.id === f.id);
+  assert.ok(m2.todo);
+  assert.ok(m2.children.find((c) => c.id === nora).mine.outdated);
+  assert.equal((await pia.post(`/api/forms/${f.id}/answer`, { pupilId: nora, answer: 'yes', signedName: 'Pia Nest', version: 1 })).data.error, 'form_changed', 'she read the old version');
+  assert.equal((await pia.post(`/api/forms/${f.id}/answer`, { pupilId: nora, answer: 'yes', signedName: 'Pia Nest', version: 2 })).data.status, 'yes');
+  assert.match((await teacher.get(`/api/forms/${f.id}/export`)).data.toString(), /Version \(now 2\)/);
+});
+
+test('1.25.0: iSAMS Batch API with the key’s client secret; admins told about cover', async () => {
+  const { fetchIsams } = await import('../server/roster/sources.js');
+  const calls = [];
+  const fake = { fetch: async (url, opts = {}) => {
+    calls.push({ url, opts });
+    if (url.includes('/auth/connect/token')) {
+      const body = new URLSearchParams(opts.body);
+      const ok = body.get('client_id') === 'KEY1' && body.get('client_secret') === 'SECRET1' && body.get('scope') === 'apiv1' && body.get('grant_type') === 'client_credentials';
+      return ok ? new Response(JSON.stringify({ access_token: 'TOK', expires_in: 3600 }), { status: 200 }) : new Response('{"error":"invalid_client"}', { status: 400 });
+    }
+    if (url.includes('/api/batch/1.0/json.ashx')) return opts.headers?.Authorization === 'Bearer TOK' ? new Response('{"iSAMS":{}}', { status: 200 }) : new Response('', { status: 401 });
+    return new Response('', { status: 404 });
+  } };
+  await assert.rejects(fetchIsams(fake, { url: 'https://s.isams.cloud', apiKey: 'KEY1' }), /isams_secret_needed/);
+  assert.deepEqual(await fetchIsams(fake, { url: 'https://s.isams.cloud', apiKey: 'KEY1', clientSecret: 'SECRET1' }), { iSAMS: {} });
+  const batch = calls.findLast((c) => c.url.includes('json.ashx'));
+  assert.match(batch.url, /apiKey=KEY1/);
+  assert.ok(!calls.some((c) => c.url.includes('SECRET1')), 'the secret never goes in an address');
+  const n = calls.length;
+  await fetchIsams(fake, { url: 'https://s.isams.cloud', apiKey: 'KEY1', clientSecret: 'SECRET1' });
+  assert.equal(calls.length, n + 1, 'the token is kept until it expires');
+  await assert.rejects(fetchIsams(fake, { url: 'https://other.isams.cloud', apiKey: 'KEY1', clientSecret: 'WRONG' }), /isams_secret_refused/);
+
+  // A class teacher gives cover: the admins get an e-mail
+  const { zoneDay } = await import('../server/routes/calendar.js');
+  const sueId = app.db.get("SELECT id FROM users WHERE email = 'sue17@school.lu'").id;
+  const before = app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'cover_given'").n;
+  const cv = await teacher.post('/api/cover', { classIds: [test.classA], userId: sueId, startsOn: zoneDay(), endsOn: zoneDay(1) });
+  assert.equal(cv.status, 200);
+  assert.ok(app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'cover_given'").n > before);
+  await teacher.post(`/api/cover/${cv.data.ids[0]}/end`);
+  const { tr } = await import('../server/mail.js');
+  assert.match(tr('de', 'n_cover_given', { teacher: 'Tom', who: 'Sue', class: 'A', from: '2026-12-10', to: '2026-12-11' }), /Vertretung/);
 });

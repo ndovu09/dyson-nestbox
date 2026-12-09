@@ -95,6 +95,7 @@ route('/phonics-print', byRole({ staff: phonics.printPage })); // 1.24.0: sound 
 route('/reading-record', byRole({ pupil: homeReading.recordPage, parent: homeReading.recordPage })); // 1.24.0: home reading
 route('/forms', byRole({ staff: forms.staffList, parent: forms.parentList })); // 1.24.0: trip and activity forms
 route('/forms/new', byRole({ staff: forms.formEdit }));
+route('/forms/:id/edit', byRole({ staff: forms.formEdit })); // 1.25.0
 route('/forms/:id', byRole({ staff: forms.formView }));
 route('/cover', byRole({ staff: cover.coverPage })); // 1.24.0: cover teachers
 route('/books/:id', byRole({ pupil: books.pupilReader }));

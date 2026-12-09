@@ -374,12 +374,12 @@ Feature key `forms`. Mail kinds `form_new`, `form_new_open`, `form_reminder`.
 | Method | Path | |
 |---|---|---|
 | GET · POST | `/api/forms` | Staff: list (`?classId=`) with `counts` · `{ kind: trip\|activity\|club\|other, title, body, place, startsAt, endsAt, deadline, costCents, payNote, consent: yesno\|seen\|none, who: one\|all, questions: [{ type: yesno\|choice\|text, label, options, required }], classIds, pupilIds }` |
-| GET · PUT · DELETE | `/api/forms/:id` | Staff: the form, `questions`, `pupils: [{ status: yes\|no\|seen\|done\|partly\|waiting, answers }]` · change (questions only before any answer; `closed`) |
+| GET · PUT · DELETE | `/api/forms/:id` | Staff: the form (with `version`), `questions`, `pupils: [{ status: yes\|no\|seen\|done\|partly\|waiting\|changed, answers: [{ …, version, outdated }] }]` · change (questions only before any answer; `closed`). 1.25.0: changing the title, text, place, times, cost or kind after answers → `{ changed: true, version, asked }`, families who answered are e-mailed (`form_changed`) and their answers stop counting until they confirm |
 | POST | `/api/forms/:id/remind` | Staff: email those still to answer (429 `reminded_recently` within 12 h) |
 | POST | `/api/forms/:id/paper` | Staff: `{ pupilId, answer \| null }` |
 | GET | `/api/forms/:id/export` | Staff: CSV |
 | GET | `/api/forms/mine` | Parent: `{ forms: [form + { children: [{ id, name, status, mine, onPaper }], open, todo }], todo }` |
-| POST | `/api/forms/:id/answer` | Parent with parental responsibility: `{ pupilId, answer, answers, signedName }` |
+| POST | `/api/forms/:id/answer` | Parent with parental responsibility: `{ pupilId, answer, answers, signedName, version }` – 409 `form_changed` if `version` is not the form's current one (1.25.0) |
 
 ### Cover and moving up (1.24.0)
 
@@ -402,4 +402,13 @@ Feature key `translate`; needs `LIBRETRANSLATE_URL`.
 | Method | Path | |
 |---|---|---|
 | GET | `/api/translate/languages` | `{ on, langs }` |
-| POST | `/api/translate` | `{ text (≤ 5000), to }` → `{ text, from, cached? }` – 300 a day per person |
+| POST | `/api/translate` | Parents and staff: `{ kind: message\|news\|form, id, to }` → `{ text, from }` – only items the person can read (1.25.0; free text is refused); 300 a day per person; cached per school |
+
+### 1.25.0
+
+| Method | Path | |
+|---|---|---|
+| POST | `/api/lending/cards/reissue` | Librarian: `{ classId?, onlyGuessable (default true) }` → `{ reissued }` – random card numbers ("N" + 8 digits + Luhn check digit); `GET /api/lending/cards` adds `guessable` |
+| POST | `/api/kiosk/forget` | Station: forget the name and the book waiting for a name. `POST /api/kiosk/scan` takes only `{ code }`; the reader and waiting book are kept on the server for each station (30 s) |
+
+Mail kinds `form_changed`, `cover_given` (to admins when a class teacher gives cover). iSAMS roster config takes `clientSecret` (the Batch API key's client secret).

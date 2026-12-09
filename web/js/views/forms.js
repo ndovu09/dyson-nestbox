@@ -9,7 +9,7 @@ import { howLink } from './common.js';
 
 const money = (c) => { const v = ((c || 0) / 100).toFixed(2); return state.lang === 'en' ? `€${v}` : `${v.replace('.', ',')} €`; };
 const KIND = () => ({ trip: ['🚌', t('Trip')], activity: ['🎨', t('Activity')], club: ['⚽', t('Club')], other: ['📋', t('Other')] });
-const STATUS = () => ({ yes: ['ok', '✓ ' + t('Yes')], no: ['warn', '✕ ' + t('No')], seen: ['ok', '✓ ' + t('Read')], done: ['ok', '✓ ' + t('Answered')], partly: ['', '½ ' + t('One parent so far')], waiting: ['', '… ' + t('Waiting')] });
+const STATUS = () => ({ yes: ['ok', '✓ ' + t('Yes')], no: ['warn', '✕ ' + t('No')], seen: ['ok', '✓ ' + t('Read')], done: ['ok', '✓ ' + t('Answered')], partly: ['', '½ ' + t('One parent so far')], waiting: ['', '… ' + t('Waiting')], changed: ['warn', '↻ ' + t('Changed – asked again')] });
 const qLabel = (l) => (/[?:？]\s*$/.test(l) ? `${l} ` : `${l}: `);
 const pill = (st) => { const [c, l] = STATUS()[st] || ['', st]; return h('span', { class: 'pill ' + c }, l); };
 const whenText = (f) => {
@@ -47,12 +47,17 @@ export async function staffList(main) {
     h('div', { class: 'row wrap small-gap' },
       f.counts.yes || f.counts.seen || f.counts.done ? h('span', { class: 'pill ok' }, '✓ ', String(f.counts.yes + f.counts.seen + f.counts.done)) : null,
       f.counts.no ? h('span', { class: 'pill warn' }, '✕ ', String(f.counts.no)) : null,
-      h('span', { class: 'pill' }, '… ', String(f.counts.waiting + f.counts.partly), ' / ', String(f.counts.total)))))));
+      h('span', { class: 'pill' }, '… ', String(f.counts.waiting + f.counts.partly + (f.counts.changed || 0)), ' / ', String(f.counts.total)))))));
 }
 
-export async function formEdit(main) {
+export async function formEdit(main, params = {}) {
   const q = query();
   const classes = (state.me.classes || []).filter((c) => !c.archived);
+  // 1.25.0: changing a form. Once families have answered, the questions stay as they are, and a change to the facts
+  // (day, place, cost, text) asks every family who answered to read it again and confirm.
+  const old = params.id ? await get(`/api/forms/${params.id}`) : null;
+  const of = old?.form;
+  const answered = !!old?.pupils?.some((p) => p.answers.length);
   const title = h('input', { maxlength: 150, required: true, placeholder: t('For example: Visit to the Natural History Museum') });
   const kind = h('select', null, Object.entries(KIND()).map(([k, [i, l]]) => h('option', { value: k }, `${i} ${l}`)));
   const body = h('textarea', { rows: 5, maxlength: 4000, placeholder: t('What will happen, what to bring, how the children travel…') });
@@ -81,7 +86,14 @@ export async function formEdit(main) {
     const item = { type, label, opts, req };
     qs.push(item); qList.append(row);
   };
-  const save = h('button', { class: 'btn primary big', type: 'button' }, '📨 ', t('Send to families'));
+  const save = h('button', { class: 'btn primary big', type: 'button' }, '📨 ', of ? t('Save the changes') : t('Send to families'));
+  if (of) {
+    title.value = of.title; kind.value = of.kind; body.value = of.body; place.value = of.place;
+    day.value = (of.startsAt || '').slice(0, 10); from.value = (of.startsAt || '').slice(11, 16); to.value = (of.endsAt || '').slice(11, 16);
+    endDay.value = of.endsAt && of.endsAt.slice(0, 10) !== (of.startsAt || '').slice(0, 10) ? of.endsAt.slice(0, 10) : '';
+    deadline.value = (of.deadline || '').slice(0, 10); cost.value = of.costCents ? String(of.costCents / 100) : ''; payNote.value = of.payNote;
+    consent.value = of.consent; who.value = of.who; consent.disabled = who.disabled = answered;
+  }
   save.addEventListener('click', busy(save, async () => {
     const classIds = classBoxes.filter(([, b]) => b.checked).map(([c]) => c.id);
     const dt = (d, tm) => (d ? (tm ? `${d}T${tm}` : d) : null);
@@ -92,11 +104,18 @@ export async function formEdit(main) {
     };
     if (/\b(allerg|medic|médic|krank|asthm|diabet|epilep|santé|gesundheit|gesondheet|health)/i.test(body2.questions.map((x) => x.label).join(' '))
       && !(await confirmBox(t('This looks like a question about health. Health details are sensitive: please use your school’s medical form for them, not this form. Send anyway?')))) return;
+    if (of) {
+      if (answered) delete body2.questions; else if (!qs.length) body2.questions = of.questions;
+      const r = await api('PUT', `/api/forms/${of.id}`, body2);
+      toast(r.changed ? t('Saved. {n} families who had answered are asked to read it again and confirm.', { n: r.asked }) : t('Saved.'));
+      return go(`/forms/${of.id}?t=${Date.now()}`);
+    }
     const r = await post('/api/forms', body2);
     toast(t('Sent to the families of {n} children.', { n: r.pupils }));
     go(`/forms/${r.id}`);
   }));
-  main.append(h('a', { class: 'btn ghost', href: '#/forms' }, '← ', t('Forms')), h('h1', null, '📋 ', t('New form')),
+  main.append(h('a', { class: 'btn ghost', href: of ? `#/forms/${of.id}` : '#/forms' }, '← ', of ? of.title : t('Forms')), h('h1', null, '📋 ', of ? t('Change the form') : t('New form')),
+    answered ? h('p', { class: 'notice' }, '↻ ', t('Families have already answered. If you change the day, times, place, cost or text, each family who answered is asked by e-mail to read the form again and confirm – until they do, their answer does not count. The questions cannot be changed.')) : null,
     h('div', { class: 'card stack' },
       h('div', { class: 'row wrap' }, field(t('Title'), title), field(t('Kind'), kind)),
       field(t('What families should know'), body),
@@ -104,13 +123,13 @@ export async function formEdit(main) {
       field(t('Where'), place),
       h('div', { class: 'row wrap' }, field(t('Cost (€)'), cost), field(t('How to pay'), payNote)),
       h('div', { class: 'row wrap' }, field(t('Answers needed by'), deadline, t('Families who have not answered get one reminder the day before.')), field(t('What families answer'), consent), field(t('Who answers'), who))),
-    h('div', { class: 'card stack small-gap' }, h('h2', null, t('Questions (optional)')),
+    answered ? null : h('div', { class: 'card stack small-gap' }, h('h2', null, t('Questions (optional)')),
       h('p', { class: 'small notice' }, '🩺 ', t('Please do not ask about health, allergies or medicines here: these are sensitive details. Use your school’s medical form, which has its own rules for who may see it.')),
       qList, h('div', { class: 'row wrap' },
         h('button', { class: 'btn ghost small', type: 'button', onclick: () => addQ('yesno') }, '＋ ', t('Yes / no question')),
         h('button', { class: 'btn ghost small', type: 'button', onclick: () => addQ('choice') }, '＋ ', t('Choice')),
         h('button', { class: 'btn ghost small', type: 'button', onclick: () => addQ('text') }, '＋ ', t('Written answer')))),
-    h('div', { class: 'card stack small-gap' }, h('h2', null, t('Which classes')),
+    of ? null : h('div', { class: 'card stack small-gap' }, h('h2', null, t('Which classes')),
       classes.length ? h('div', { class: 'row wrap' }, classBoxes.map(([c, b]) => h('label', { class: 'check' }, b, ' ', c.name))) : h('p', { class: 'muted' }, t('You have no class yet.')),
       h('p', { class: 'small muted' }, t('Families of every child in these classes are asked, by email and on their child’s page. Forms and answers are deleted 90 days after the day.'))),
     h('div', { class: 'row end' }, save));
@@ -122,6 +141,7 @@ export async function formView(main, { id }) {
   const reload = () => go(`/forms/${id}?t=${Date.now()}`);
   const answersOf = (p) => (p.answers.length ? p.answers.map((a) => h('div', { class: 'small' },
     a.onPaper ? '📄 ' + t('On paper') : a.by, a.signedName && !a.onPaper ? ` (${t('typed: {name}', { name: a.signedName })})` : '', ' · ', fmtTime(a.at),
+    a.outdated ? h('span', { class: 'pill warn' }, t('earlier version')) : null,
     d.questions.length ? h('ul', { class: 'plain small' }, d.questions.filter((q) => a.answers[q.id]).map((q) => h('li', null, h('span', { class: 'muted' }, qLabel(q.label)), a.answers[q.id]))) : null)) : null);
   const paper = (p) => {
     const choices = f.consent === 'yesno' ? [['yes', t('Yes')], ['no', t('No')]] : [[f.consent === 'seen' ? 'seen' : 'done', t('Answered on paper')]];
@@ -136,6 +156,7 @@ export async function formView(main, { id }) {
   remind.addEventListener('click', busy(remind, async () => { const r = await post(`/api/forms/${id}/remind`); toast(t('{n} reminder(s) sent.', { n: r.sent })); reload(); }));
   const close = h('button', { class: 'btn ghost', type: 'button' }, f.closed ? '🔓 ' + t('Open again') : '🔒 ' + t('Close the form'));
   close.addEventListener('click', busy(close, async () => { await api('PUT', `/api/forms/${id}`, { closed: !f.closed }); reload(); }));
+  const change = h('a', { class: 'btn ghost', href: `#/forms/${id}/edit` }, '✏️ ', t('Change'));
   const del = h('button', { class: 'btn ghost danger-text', type: 'button' }, '🗑 ', t('Delete'));
   del.addEventListener('click', async () => { if (await confirmBox(t('Delete this form and all answers?'), { danger: true, ok: t('Delete') })) { await api('DELETE', `/api/forms/${id}`); go('/forms'); } });
   const c = f.counts;
@@ -143,7 +164,8 @@ export async function formView(main, { id }) {
     h('div', { class: 'row between wrap' }, h('h1', null, KIND()[f.kind]?.[0] || '📋', ' ', f.title), f.closed ? h('span', { class: 'pill' }, t('Closed')) : null),
     h('div', { class: 'card' }, factsOf(f)),
     h('div', { class: 'row wrap no-print' }, remind, h('button', { class: 'btn ghost', type: 'button', onclick: () => window.print() }, '🖨 ', t('Print the list')),
-      h('a', { class: 'btn ghost', href: `/api/forms/${id}/export`, download: true }, '⬇ ', t('Download (CSV)')), close, del),
+      h('a', { class: 'btn ghost', href: `/api/forms/${id}/export`, download: true }, '⬇ ', t('Download (CSV)')), change, close, del),
+    f.version > 1 ? h('p', { class: 'small muted' }, '↻ ', t('Changed after families answered (version {n}). Answers to an earlier version are marked and do not count until the family confirms.', { n: f.version })) : null,
     h('p', { class: 'row wrap small-gap' }, f.consent === 'yesno' ? [pill('yes'), ' ', String(c.yes), ' · ', pill('no'), ' ', String(c.no)] : [pill(f.consent === 'seen' ? 'seen' : 'done'), ' ', String(c.seen + c.done)], ' · ', pill('waiting'), ' ', String(c.waiting + c.partly), ' / ', String(c.total),
       f.remindedAt ? h('span', { class: 'small muted' }, ' · ', t('Last reminder {when}', { when: fmtTime(f.remindedAt) })) : null),
     h('div', { class: 'table-wrap' }, h('table', { class: 'table form-table' },
@@ -177,7 +199,7 @@ export async function parentList(main) {
       h('h2', null, KIND()[f.kind]?.[0] || '📋', ' ', f.title),
       h('p', { class: 'small muted' }, f.by, ' · ', fmtTime(f.createdAt)),
       factsOf(f),
-      translateButton([f.title, f.body, f.place, f.payNote, ...f.questions.map((x) => x.label + (x.options.length ? ` (${x.options.join(' / ')})` : ''))].filter(Boolean).join('\n\n')),
+      translateButton({ kind: 'form', id: f.id }),
       f.children.map((c) => childAnswer(f, c))));
   }
 }
@@ -188,6 +210,10 @@ function childAnswer(f, c) {
     wrap.replaceChildren();
     wrap.append(h('div', { class: 'row between wrap' }, h('strong', null, c.name), pill(c.status)));
     if (c.onPaper && !c.mine) wrap.append(h('p', { class: 'small muted' }, '📄 ', t('The school has your paper answer.')));
+    if (c.mine?.outdated && f.open) {
+      wrap.append(h('p', { class: 'notice' }, '↻ ', t('The school changed this form after you answered. Please read it again and confirm your answer – until then it does not count.')));
+      editing = true;
+    }
     if (c.mine && !editing) {
       wrap.append(h('p', { class: 'small' }, t('You answered: {a}', { a: STATUS()[c.mine.answer]?.[1] || c.mine.answer }), ' · ', fmtTime(c.mine.at)),
         f.questions.length ? h('ul', { class: 'plain small' }, f.questions.filter((q) => c.mine.answers[q.id]).map((q) => h('li', null, h('span', { class: 'muted' }, qLabel(q.label)), c.mine.answers[q.id]))) : null,
@@ -206,8 +232,8 @@ function childAnswer(f, c) {
     const name = h('input', { maxlength: 120, value: c.mine?.signedName || `${state.me.user.firstName} ${state.me.user.lastName || ''}`.trim(), autocomplete: 'name' });
     const send = async (answer) => {
       const answers = Object.fromEntries(inputs.map(([q, el]) => [q.id, el.value]));
-      const r = await post(`/api/forms/${f.id}/answer`, { pupilId: c.id, answer, answers, signedName: name.value });
-      c.mine = { answer, answers, signedName: name.value, at: new Date().toISOString() }; c.status = r.status;
+      const r = await post(`/api/forms/${f.id}/answer`, { pupilId: c.id, answer, answers, signedName: name.value, version: f.version });
+      c.mine = { answer, answers, signedName: name.value, at: new Date().toISOString(), outdated: false }; c.status = r.status;
       toast(t('Thank you – your answer is saved.')); draw(false);
     };
     const btn = (answer, label, cls) => { const b = h('button', { class: 'btn ' + cls, type: 'button' }, label); b.addEventListener('click', busy(b, () => send(answer))); return b; };

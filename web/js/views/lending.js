@@ -634,7 +634,17 @@ function cardsDialog(classId) {
     h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { close(); go(`/lending/cards?classId=${sel.value}&layout=${layout.value}`); } }, t('Show')))));
 }
 export async function cardsPage(main) {
-  const { cards, school } = await get(`/api/lending/cards?classId=${encodeURIComponent(query().classId || '')}&make=1`);
+  const { cards, school, guessable } = await get(`/api/lending/cards?classId=${encodeURIComponent(query().classId || '')}&make=1`);
+  // 1.25.0: cards with old, guessable numbers (P00042, or imported numbers in a row) get random ones before printing
+  if (guessable) {
+    const re = h('button', { class: 'btn primary', type: 'button' }, '🔀 ', t('Give these cards new numbers'));
+    re.addEventListener('click', async () => {
+      if (!(await confirmBox(t('Give {n} cards in this class new random numbers? The old cards and class lists stop working at the station, so print the new ones.', { n: guessable }), { ok: t('New numbers') }))) return;
+      await post('/api/lending/cards/reissue', { classId: Number(query().classId) });
+      go(`/lending/cards?classId=${query().classId}&layout=${query().layout || ''}&t=${Date.now()}`);
+    });
+    main.append(h('div', { class: 'notice row between wrap no-print' }, h('span', null, '⚠️ ', t('{n} cards in this class have old or imported numbers that may be easy to guess. Anyone at the self-service station could type one and borrow in that child’s name.', { n: guessable })), re));
+  }
   main.append(h('div', { class: 'row between wrap no-print' }, h('a', { class: 'btn ghost', href: '#/lending?tab=books' }, '← ', t('Back')), h('h1', null, '🪪 ', query().layout === 'list' ? t('Class barcode list') : t('Library cards')),
     h('button', { class: 'btn primary', type: 'button', onclick: () => window.print() }, '🖨 ', t('Print'))),
   query().layout === 'list' && cards.length ? h('div', { class: 'stack' },

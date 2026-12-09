@@ -274,6 +274,10 @@ export function errorText(e) {
     translate_failed: t('The translation did not work. Please try again later.'),
     language_not_available: t('The school’s translation service does not offer this language.'),
     text_too_long: t('This text is too long to translate in one go.'),
+    form_changed: t('The school changed this form while you were reading it. Please read it again.'),
+    isams_secret_needed: t('iSAMS refused the key. Since November 2026 it also needs the Batch API key’s client secret: add it under Import and iSAMS.'),
+    isams_secret_refused: t('iSAMS did not accept the client secret. Check the Batch API key and its client secret in iSAMS (API Services Manager).'),
+    isams_failed: t('iSAMS could not be reached or gave an error. Try again later, or import a CSV file instead.'),
   };
   return map[code] || t('Something went wrong ({code}).', { code });
 }

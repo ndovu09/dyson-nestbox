@@ -104,21 +104,20 @@ export const SOURCES = {
       if (/^[\w-]{6,20}$/.test(item.id || '')) {
         try { const full = json(await get(`https://www.googleapis.com/books/v1/volumes/${item.id}?${key.slice(1)}`, this.hosts, MB2)); if (full?.volumeInfo?.title) { v = { ...v, ...full.volumeInfo }; sale = full.saleInfo || sale; } } catch { /* the search answer is enough */ }
       }
-      const il = v.imageLinks || {};
-      const fix = (u) => u.replace(/^http:/, 'https:').replace(/&edge=curl/, '');
+      // 1.25.0: Google's terms (Google APIs Terms of Service §5(e)) do not allow keeping copies of its content, so
+      // only the facts about the book are taken – never its description or cover pictures, which are kept here.
       const price = sale?.listPrice?.currencyCode === 'EUR' ? Math.round(Number(sale.listPrice.amount) * 100) || null : null;
       return {
         title: v.title, subtitle: v.subtitle || '', author: (v.authors || []).join(', '), publisher: v.publisher || '',
         year: yearOf(v.publishedDate), pages: Number(v.pageCount || v.printedPageCount) || null, lang: LANG2[v.language] || '',
-        summary: clean(v.description), subjects: (v.categories || []).slice(0, 6).join('; '), priceCents: price,
-        covers: [il.extraLarge, il.large, il.medium, il.thumbnail || il.smallThumbnail].filter(Boolean).map(fix),
+        subjects: (v.categories || []).slice(0, 6).join('; '), priceCents: price,
       };
     },
   },
 };
 export const SOURCE_KEYS = Object.keys(SOURCES);
 export const DEFAULT_SOURCES = ['openlibrary', 'bnf', 'dnb', 'loc', 'google'];
-export const COVER_HOSTS = ['covers.openlibrary.org', '.archive.org', 'books.google.com', 'books.googleusercontent.com'];
+export const COVER_HOSTS = ['covers.openlibrary.org', '.archive.org']; // 1.25.0: no Google Books pictures
 
 function marcHit(rec) {
   const t = recordToTitle(rec);

@@ -34,6 +34,11 @@ function until(days) {
 export function register(r, app) {
   const scans = new Map(); // station → [minute, n]
   const pinTries = new Map(); // station → [time, n]
+  // 1.25.0: who scanned their name a moment ago, and the book waiting for a name, are kept here – per station – and
+  // never taken from the browser. A name stays chosen 30 seconds after the last scan, like on the screen.
+  const READER_MS = 30000;
+  const chosen = new Map(); // station → { readerId, copyId, at }
+  const misses = new Map(); // station → [minute, n] – names typed that match nobody
 
   /** The station behind this request: its pass, or – to try it out – a librarian's own sign-in ("preview"). */
   function station(ctx) {
@@ -144,6 +149,9 @@ export function register(r, app) {
     const quiet = !!ctx.demo;
     db.tx(() => expireHolds(db, sid, s.hold_days, { quiet }));
     const readerById = (id) => id && db.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND status = 'active' AND role IN ('pupil','admin','teacher','support','specialist')", Number(id), sid);
+    const was = chosen.get(k.id);
+    const now = chosen.get(k.id) && Date.now() - was.at < READER_MS ? was : { readerId: null, copyId: null };
+    const keep = (readerId, copyId) => { if (readerId || copyId) chosen.set(k.id, { readerId, copyId, at: Date.now() }); else chosen.delete(k.id); };
 
     const lendTo = (copy, who) => {
       try {
@@ -154,22 +162,24 @@ export function register(r, app) {
         throw e;
       }
       const loan = db.get('SELECT * FROM lib_loans WHERE copy_id = ? AND returned_at IS NULL ORDER BY id DESC LIMIT 1', copy.id);
+      keep(null, null);
       return { action: 'lent', book: bookOut(db, copy), due: loan.due_date, reader: readerOut(db, who) };
     };
 
     // A name: a library card or a line of the class barcode list
     const person = db.get("SELECT * FROM users WHERE school_id = ? AND library_card = ? COLLATE NOCASE AND library_card != '' AND status = 'active' AND role IN ('pupil','admin','teacher','support','specialist')", sid, code);
     if (person) {
-      if (b.copyId) {
-        const copy = db.get('SELECT * FROM lib_copies WHERE id = ? AND school_id = ?', Number(b.copyId), sid);
-        if (copy) return lendTo(copy, person);
+      if (now.copyId) {
+        const copy = db.get('SELECT * FROM lib_copies WHERE id = ? AND school_id = ?', now.copyId, sid);
+        if (copy) { const out = lendTo(copy, person); if (out.action !== 'lent') keep(person.id, null); return out; }
       }
+      keep(person.id, null);
       return { action: 'hello', reader: readerOut(db, person) };
     }
 
     // A book: its own label, or the ISBN on the back
     let copy = db.get('SELECT * FROM lib_copies WHERE school_id = ? AND barcode = ? COLLATE NOCASE', sid, code);
-    const reader = readerById(b.readerId);
+    const reader = readerById(now.readerId);
     if (!copy) {
       const isbn = normaliseIsbn(code);
       const titles = isbn ? db.all('SELECT id FROM lib_titles WHERE school_id = ? AND isbn = ?', sid, isbn) : [];
@@ -187,8 +197,16 @@ export function register(r, app) {
         }
       }
     }
-    if (!copy) return { action: 'unknown' };
+    if (!copy) {
+      // Someone typing made-up card numbers: after 10 unknown codes in a minute the station waits.
+      const [mm, mn] = misses.get(k.id) || [minute, 0];
+      const miss = mm === minute ? mn + 1 : 1;
+      misses.set(k.id, [minute, miss]);
+      if (miss > 10) fail(429, 'too_many_scans');
+      return { action: 'unknown' };
+    }
     const book = bookOut(db, copy);
+    if (reader) keep(reader.id, null); // the name stays chosen a little longer
 
     // Coming back
     const loan = db.get('SELECT * FROM lib_loans WHERE copy_id = ? AND returned_at IS NULL ORDER BY id DESC LIMIT 1', copy.id);
@@ -211,6 +229,13 @@ export function register(r, app) {
       return { action: 'reserved', book };
     }
     if (reader) return lendTo(copy, reader);
+    keep(null, copy.id);
     return { action: 'need_reader', book };
+  });
+  /** "That's not me" or "Cancel" on the screen: forget the name and the waiting book. */
+  r.post('/api/kiosk/forget', (ctx) => {
+    const k = station(ctx);
+    chosen.delete(k.id);
+    return { ok: true };
   });
 }

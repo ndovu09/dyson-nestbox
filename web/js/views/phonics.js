@@ -254,6 +254,7 @@ async function voices(body, { c, lang }) {
   const setNav = h('div', { class: 'row wrap' }, c.sets.map((x) => h('a', { class: 'chip' + (x.index === setIx ? ' on' : ''), href: `#${location.hash.slice(1).replace(/&set=\d+/, '')}&set=${x.index}` }, t('Set {n}', { n: x.index + 1 }))));
   body.append(h('section', { class: 'card stack' },
     h('p', null, t('Record each sound once, as you say it in class: the pure sound, short – “mmm”, not “muh”. Children hear their own teachers’ voices first, then a colleague’s. Words without a recording are read by the device’s voice where it has one (most devices have no Luxembourgish voice).')),
+    h('p', { class: 'small notice' }, '🔒 ', t('Recording is voluntary. Your recordings are heard by the children of your classes, in class and at home. You can delete each one here (🗑) at any time; they are deleted with your account.')),
     setNav,
     h('h3', null, t('Sounds')), h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('tbody', null, s.sounds.map((g) => row(`s:${g.id}`, g.display, `${g.pic} ${g.hint}`, 3))))),
     h('h3', null, t('Words')), h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('tbody', null,

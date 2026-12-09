@@ -1,5 +1,6 @@
 // Database: SQLite through Node's built-in node:sqlite module. No outside libraries.
 // SPDX-License-Identifier: EUPL-1.2
+import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 
@@ -1276,6 +1277,9 @@ const ADDED_COLUMNS = [
   ['parent_links', 'apart', 'INTEGER NOT NULL DEFAULT 0'], // 1.22.0: separated parents – own meetings, not told of the other's
   ['class_staff', 'cover_id', 'INTEGER'], // 1.24.0: this place in the class is a cover teacher's, for a while
   ['users', 'paused', 'INTEGER NOT NULL DEFAULT 0'], // 1.24.0: a cover teacher's account, paused after the cover ended
+  ['forms', 'version', 'INTEGER NOT NULL DEFAULT 1'], // 1.25.0: goes up when the trip changes after families answered
+  ['form_answers', 'version', 'INTEGER NOT NULL DEFAULT 1'], // 1.25.0: the version of the form this answer agreed to
+  ['form_answers', 'agreed', "TEXT NOT NULL DEFAULT ''"], // 1.25.0: a copy of what the family read when they answered
 ];
 
 function migrate(raw) {
@@ -1295,6 +1299,21 @@ function migrate(raw) {
   if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'lib_sources_1_22'").get()) {
     raw.exec(`UPDATE lib_settings SET sources = '["openlibrary","bnf","dnb","loc","google"]' WHERE sources = '["openlibrary","bnf","dnb","google"]'`);
     raw.exec("INSERT INTO meta(key, value) VALUES ('lib_sources_1_22', '1')");
+  }
+  // 1.25.0: library cards made here were "P" + the database number (P00042) – easy to guess at the self-service
+  // station. They get random numbers ("N" + 8 digits + check digit); librarians reprint the cards and class lists.
+  if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'lib_cards_1_25'").get()) {
+    const luhn = (d) => { let sum = 0; for (let i = 0; i < d.length; i++) { let x = Number(d[d.length - 1 - i]); if (i % 2 === 0) { x *= 2; if (x > 9) x -= 9; } sum += x; } return String((10 - (sum % 10)) % 10); };
+    const taken = new Set(raw.prepare("SELECT school_id || ':' || lower(library_card) AS k FROM users WHERE library_card != ''").all().map((r) => r.k));
+    const upd = raw.prepare('UPDATE users SET library_card = ? WHERE id = ?');
+    for (const u of raw.prepare("SELECT id, school_id, library_card FROM users WHERE library_card GLOB 'P[0-9][0-9][0-9][0-9][0-9]*'").all()) {
+      if (!/^P\d{5}(-\d+)?$/.test(u.library_card)) continue;
+      let code;
+      do { const d = String(randomInt(10000000, 100000000)); code = `N${d}${luhn(d)}`; } while (taken.has(`${u.school_id}:${code.toLowerCase()}`));
+      taken.add(`${u.school_id}:${code.toLowerCase()}`);
+      upd.run(code, u.id);
+    }
+    raw.exec("INSERT INTO meta(key, value) VALUES ('lib_cards_1_25', '1')");
   }
 }
 

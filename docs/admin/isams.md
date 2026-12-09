@@ -4,7 +4,7 @@ Dyson Nestbox can fill itself from **iSAMS**: pupils, their forms or teaching se
 
 > Status: built against the iSAMS Batch API’s documented JSON format and tested with sample data. Please test with a copy of your school’s data first, and tell us how it goes.
 >
-> **Important (December 2026):** other iSAMS partners report that, from **2 November 2026**, iSAMS only accepts Batch API requests that also send the key's **client secret**, and that the Batch API is being withdrawn in favour of the **REST API** (OAuth2). Dyson Nestbox 1.16.x still sends the Batch key alone, so the connection may fail with an authentication error. This has not yet been confirmed with iSAMS. Until a REST connector is released, use the **CSV export** from iSAMS (see [importing people](import.md)) if the connection fails.
+> **From 1.25.0: the key's client secret.** From **2 November 2026** iSAMS accepts Batch API requests only when they authenticate with the key's own **client secret** (as the maintained iSAMS client library spkm/isams-api does). Dyson Nestbox 1.25.0 does the same: it asks iSAMS for a short-lived token with the key and its secret (`/auth/connect/token`, scope `apiv1`), then reads the Batch API with that token. Enter the **client secret** next to the key (step 2). The Batch API is expected to give way to the REST API; a REST connector is on the roadmap. If the connection fails, the **CSV export** from iSAMS still works (see [importing people](import.md)).
 
 ## What is read, and what is kept
 
@@ -29,7 +29,7 @@ Ask your iSAMS administrator (in the *Control Panel → API Services Manager →
    - TeachingManager: **Sets**, **Set Lists** (only if you want classes from teaching sets)
 3. Under the key’s filters, limit pupils to the year groups that use Dyson Nestbox if you can.
 4. If iSAMS lets you restrict by IP, allow only your Dyson Nestbox server’s IP.
-5. Copy the key.
+5. Copy the key **and its Client Secret** (shown when you save the key in *Manage Batch API Keys*; iSAMS calls the key the Client ID).
 
 ## 2. Connect in Dyson Nestbox
 
@@ -38,6 +38,7 @@ Ask your iSAMS administrator (in the *Control Panel → API Services Manager →
 - **Source:** iSAMS (Batch API)
 - **iSAMS address:** your iSAMS site, e.g. `https://isams.myschool.lu` (must be https)
 - **Batch API key:** paste the key. It is stored encrypted and shown masked afterwards.
+- **Batch API key’s client secret** (1.25.0): paste the secret. Also stored encrypted and masked; it is only ever sent in the body of the token request, never in an address.
 - **Make classes from:** *Forms (tutor groups)*, *Teaching sets*, or *Both*.
 - **Only these year groups (optional):** e.g. `1, 2, 3`.
 - **Sync automatically every night:** leave off until you are happy with a manual sync.
@@ -67,7 +68,9 @@ Set the source to *Not connected* and save. The stored key is deleted. Pupils al
 | Message | Likely cause |
 |---|---|
 | `isams_url_must_be_https` | The address must start with `https://`. |
-| `isams_http_401` / `403` | Wrong key, or the key lacks a method listed above. |
+| *iSAMS refused the key …* | No client secret entered – iSAMS needs it since November 2026. |
+| *iSAMS did not accept the client secret* | Wrong secret, or a secret from another key. |
+| *iSAMS could not be reached or gave an error* (`isams_http_401` / `403` in the activity log) | Wrong key, the key lacks a method listed above, or iSAMS is down. |
 | No pupils in the preview | The key has no *Current Pupils* method, or a year-group filter excludes everyone. |
 | Parents missing | The contact has no email, is not marked for correspondence, or *Contacts (Filtered)* is not allowed. |
 | Classes have no teacher | The form’s tutor user code does not match a staff member returned by *Current Staff*. |

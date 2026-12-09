@@ -420,7 +420,7 @@ export function register(r, app) {
     if (!entry) fail(404, 'book_not_in_list');
     const buf = await readBody(ctx.req, 40 * 1024 * 1024); // 1.20.0: 40 MB is plenty for a picture book
     let files;
-    try { files = G.readZip(buf, { maxFiles: 400, maxBytes: 80 * 1024 * 1024 }); } catch { fail(400, 'book_bad_zip'); }
+    try { files = await G.readZipAsync(buf, { maxFiles: 400, maxBytes: 80 * 1024 * 1024 }); } catch { fail(400, 'book_bad_zip'); }
     const html = G.htmlInZip(files);
     if (!html) fail(400, 'book_bad_zip');
     const meta = G.readMeta(G.decodeHtml(files.get(html.name)));

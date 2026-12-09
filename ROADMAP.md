@@ -1,13 +1,13 @@
 # Roadmap
 
-Ideas after 1.20.0, roughly in order. Suggestions are welcome in the issues.
+Current ideas, roughly in order. Suggestions are welcome in the issues.
 
 ## Next
 - Native-speaker review of Luxembourgish, French, German, Portuguese and Italian (interface, guides, e-mails and the plan d'études labels), by people.
 - A pilot term with one school, with a short feedback form for teachers and families.
 - First builds of Android app 1.3.0 and the iPhone app (TestFlight), the Google Play closed test and an F-Droid submission.
 - Video calls tried across real networks (school Wi-Fi, home broadband, mobile data) with the school's own TURN server.
-- **iSAMS:** confirm with iSAMS whether Batch API requests now need more than the key (reported from 2 November 2026); then a REST API connector with OAuth2 client credentials (no secret in the address), read-only, and a listing in the iSAMS marketplace. Until then, CSV import works.
+- **iSAMS:** the Batch API with the key's client secret is in 1.25.0 (as iSAMS requires since 2 November 2026); confirm it with iSAMS and a pilot school, then a REST API connector with OAuth2 client credentials (no secret in the address), read-only, and a listing in the iSAMS marketplace. Until then, CSV import works.
 - Live testing of the iSAMS and Microsoft 365 connectors with a pilot school.
 - CI: pin third-party actions to full commit SHAs.
 - Practice apps served from their own origin or in a sandboxed frame.
@@ -34,6 +34,8 @@ Not planned: KAlgebra (graphing is beyond primary school), Openwords (no longer 
 - Teacher-to-teacher sharing of tasks, quizzes and reading texts between schools, without pupil data.
 - Task due dates in the phone calendar link (events and parent meetings are already in it since 1.8.0).
 - Moodle / LTI 1.3 link-out for secondary schools.
+
+Done in 1.25.0: fixes from the weekly review of 9 December – random library card numbers and a station that keeps the reader itself, trip forms that ask families again after a change, translation of items people can read (cached per school), no kept Google Books descriptions or covers, iSAMS Batch API with the key's client secret, admins told about cover.
 
 Done in 1.24.0: **decodable stories** and **printable** sound mats and cards for phonics; a **home reading record**, class **reading challenges** and **books a child might like**; **trip and activity forms**; **cover teachers** whose access ends by itself; **moving classes up** for the new year in one step; school **network ranges in the setup wizard**; **translation** of messages with the school's own LibreTranslate.
 

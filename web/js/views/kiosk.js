@@ -66,7 +66,7 @@ export async function kioskScreen(root) {
       loansList(r),
       r.ready.length ? h('p', { class: 'kiosk-note' }, '📥 ', t('A book you reserved is waiting for you: {list}. Ask the librarian.', { list: r.ready.join(', ') })) : null,
       h('p', { class: 'kiosk-hint' }, t('Scan a book to borrow it or bring it back.')),
-      h('button', { class: 'btn ghost kiosk-small', type: 'button', onclick: () => { setReader(null); idle(); focus(); } }, t('That’s not me')));
+      h('button', { class: 'btn ghost kiosk-small', type: 'button', onclick: () => { post('/api/kiosk/forget').catch(() => {}); setReader(null); idle(); focus(); } }, t('That’s not me')));
   }
 
   async function onCode(code) {
@@ -74,7 +74,7 @@ export async function kioskScreen(root) {
     busy = true;
     clearTimeout(resetTimer);
     let x;
-    try { x = await post('/api/kiosk/scan', { code, readerId: reader?.id, copyId: pending?.copyId }); } catch (e) {
+    try { x = await post('/api/kiosk/scan', { code }); } catch (e) { // 1.25.0: the server keeps who scanned their name
       busy = false;
       if (e.status === 401) return location.reload();
       sound('warn'); show('k-warn', h('div', { class: 'kiosk-big' }, '⚠️'), h('h1', null, errorText(e))); later(); return;
@@ -85,7 +85,7 @@ export async function kioskScreen(root) {
       case 'need_reader':
         sound('ok'); pending = b;
         show('k-ask', cover(b), h('h2', null, b.title), h('h1', null, t('Now scan your name')), h('p', { class: 'kiosk-hint' }, t('Find your name on the class list, or use your library card.')),
-          h('button', { class: 'btn ghost kiosk-small', type: 'button', onclick: () => { pending = null; idle(); focus(); } }, t('Cancel')));
+          h('button', { class: 'btn ghost kiosk-small', type: 'button', onclick: () => { post('/api/kiosk/forget').catch(() => {}); pending = null; idle(); focus(); } }, t('Cancel')));
         later(READER_MS); return;
       case 'hello':
         sound('ok'); setReader(x.reader); helloScreen(x.reader); later(READER_MS); return;

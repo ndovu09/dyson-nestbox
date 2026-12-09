@@ -87,7 +87,7 @@ When `main` has something worth releasing:
 
 ## 3a. The starter books (1.20.0, only when the starter list changes)
 
-Schools' servers never fetch books from gutenberg.org: they download one file with the 80 starter books from a Codeberg release. Build it on your laptop – it asks Project Gutenberg for one ZIP per book, with a pause of 2.5 seconds between requests, and keeps them in `tools/books/out/cache` so a second run asks for nothing again:
+Schools' servers never fetch books from gutenberg.org: they download one file with the 80 starter books from a Codeberg release. Build it on your laptop – since 1.25.0 it asks a **Project Gutenberg mirror** (by default Project Gutenberg's own `https://gutenberg.pglaf.org`; another one from [MIRRORS.ALL](https://www.gutenberg.org/MIRRORS.ALL) with `--mirror URL`) for one ZIP per book, with a pause of 2.5 seconds between requests, and keeps them in `tools/books/out/cache` so a second run asks for nothing again. It refuses `www.gutenberg.org` itself: Project Gutenberg's [robot policy](https://www.gutenberg.org/policy/robot_access.html) allows automated access only through its harvest address, mirrors or the catalogue files. (The 2026-12 pack was built from www.gutenberg.org web paths before this was corrected; the next pack comes from a mirror.)
 
 ```bash
 node tools/books/build-starter-pack.mjs --version 2026-12 --write

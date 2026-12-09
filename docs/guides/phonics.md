@@ -62,6 +62,8 @@ For each child: the set (the class's, or one of their own – move a child on or
 
 Record each sound once, as you say it in class: the **pure sound**, short – “mmm”, not “muh”; “sss”, not “suh”. Then the words and tricky words, if you like. Each teacher can record their own; **children hear their own class teacher's voice first**, then a colleague's. A recording is up to 3 seconds for a sound, 4 for a word.
 
+**Recording is voluntary** (1.25.0 says so on the page): the children of your classes hear your recordings in class and at home; without them the games show a picture and use the device's voice. Delete any recording with 🗑; all are deleted with your account. The staff part of the privacy notice says the same.
+
 ## 📝 Words
 
 Every word of every set, with its sound buttons. **Untick** a word to hide it from children (it stays visible to staff). **＋ Add a word**: write it sound by sound with “·”, “-” or “.” between the sounds, then “|” and an emoji for a picture, for example `sh-i-p|🚢` or `F-i-sch|🐟`; a silent letter gets “°” (`l·ou·p°`). Dyson Nestbox works out from which set children can read it, and refuses a sound that is not in the list.

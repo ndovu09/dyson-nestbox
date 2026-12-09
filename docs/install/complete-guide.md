@@ -279,6 +279,8 @@ systemctl restart nestbox
 
 Check that your provider's firewall (step 1) allows the same ports (and TCP 5349 with `--tls`). With `--tls`, coturn uses the certificate Caddy got for this name in step 7, copied again every week. If you already ran the script without `--tls`, run it again with `--tls`: the secret stays, and it prints the new `MEETING_TURN=` line to put in the settings file. Calls go through the relay by default, so nobody sees another person's IP address (`MEETING_RELAY_ONLY`, see [configuration](configuration.md)). Test with a laptop on school Wi-Fi and a phone on mobile data.
 
+**Very strict school networks (only port 443 open).** Some school firewalls let nothing out but HTTPS on port 443, so TURN on 3478 or 5349 cannot get through. Caddy already uses 443 on this server, so run coturn on a **second small server** (its own address and name, for example `turn.myschool.lu`): copy `deploy/setup-turn.sh` to it, get a certificate for that name there (for example `certbot certonly --standalone -d turn.myschool.lu`, while port 80 is open), then run `CERT=/etc/letsencrypt/live/turn.myschool.lu/fullchain.pem KEY=/etc/letsencrypt/live/turn.myschool.lu/privkey.pem sh setup-turn.sh turn.myschool.lu --tls --tls-port 443`. Open TCP 443 (and 3478) on that server, and put the `MEETING_TURN=` line it prints into **this** server's settings file. Video calls then reach the relay through port 443 like a web page.
+
 ---
 
 ## 10. Legal notice and contacts

@@ -2,6 +2,29 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.25.0] – 2026-12-09
+
+Fixes from the weekly review of 9 December 2026.
+
+### Security
+- **Library cards can no longer be guessed.** Card numbers were "P" plus the person's number in the database (P00042), so anyone at the self-service station could type numbers, see a child's books and borrow in their name – and the family could be asked to pay for a lost book. New cards are **random**: "N", eight digits and a check digit. Cards made here before were given new numbers by the update: **print the cards and class barcode lists again**. Imported numbers (Reading Cloud…) are flagged on the card page with **🔀 Give these cards new numbers** (`POST /api/lending/cards/reissue`).
+- **The station keeps the reader itself.** Who scanned their name a moment ago, and the book waiting for a name, are kept on the server for each station (30 seconds) – a reader or book sent by the browser is ignored. After ten unknown codes in a minute the station waits. *That's not me* and *Cancel* tell the server (`POST /api/kiosk/forget`).
+- **Translation only of what you can read.** `POST /api/translate` now takes `{ kind: message | news | form, id, to }`; the server reads the text and checks the person may see it. Free text is refused, children cannot translate, the cache is kept per school, and the answer no longer says whether a text was translated before.
+
+### Changed
+- **Trip forms changed after families answered.** Each answer now keeps the version of the form and a copy of what the family agreed to (day, times, place, cost, text). When staff change any of these after answers, the form gets a new version, those answers stop counting (**↻ Changed – asked again**), and each family who answered gets an e-mail (six languages) asking them to read it again and confirm. Staff can now **✏️ Change** a form on its page; the questions stay locked once anyone has answered. The CSV shows which version each answer agreed to.
+- **Google Books**: only the facts about a book (title, author, publisher, year, price) are taken – no longer its descriptions or cover pictures, which Google's API terms do not allow keeping. Descriptions or covers taken from Google before can be replaced by editing the book.
+- **iSAMS**: the Batch API now authenticates with the key's **client secret** (an OAuth2 token from iSAMS, as iSAMS requires since 2 November 2026; new field under Admin → Import and iSAMS). Without it, a refusal says the secret is needed. The secret never goes in an address.
+- **Cover**: when a class teacher gives cover, the school's admins get an e-mail.
+- **Teachers' recorded voices**: the phonics page and the privacy notices (EN, FR, DE, LB) say that recording is voluntary, who hears it and how to delete it.
+- Book ZIP files are unpacked in Node's worker pool, not on the main thread.
+- The starter-books builder downloads from a Project Gutenberg **mirror** (default gutenberg.pglaf.org) instead of www.gutenberg.org web paths, as Project Gutenberg's robot policy asks; its comment said otherwise.
+
+### Documentation
+- Privacy notices (EN, FR, DE, LB): the self-service station's pass cookie is named next to the sign-in cookie; teachers' voice recordings. Library guide: random cards, and check the school's own rules before asking families to pay. Admin guide: AI literacy for staff using translation; cover e-mail. Translation guide: run LibreTranslate on the same machine or behind HTTPS; a hosted EU option with a processor agreement; what can be translated. Install guide: a separate TURN server on port 443 for networks that allow nothing else. Credits: trademarks of their owners, no affiliation. Releasing guide: the Gutenberg mirror. ROADMAP header.
+- **Versions without their own tag.** 1.20.0 and 1.20.1 were released inside the signed tag v1.21.0, and 1.22.0 and 1.23.0 inside v1.23.1 (as were 1.13.0, 1.14.0, 1.16.1, 1.16.5, 1.18.0–1.18.2 and 1.19.1 inside the next tag). Published tags are never moved; from 1.25.0 every version gets its own signed tag.
+- The Google Play button stays on: the testing listing is public so that testers can find the app.
+
 ## [1.24.0] – 2026-12-08
 
 ### Added

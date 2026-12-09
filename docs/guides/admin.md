@@ -168,7 +168,9 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 **🧑‍🏫 Class cover** (1.24.0, Admin → Classes → Class cover): give any class to a colleague or supply teacher until a date; the access ends by itself and, for supply teachers, the account can be paused afterwards. See [cover](cover.md).
 
-**📋 Trip and activity forms**, **🏡 Home reading** and **🌐 Translate messages** (1.24.0, Admin → Features). Translation needs a translation service the school runs itself – see [translation](../install/translation.md).
+**📋 Trip and activity forms**, **🏡 Home reading** and **🌐 Translate messages** (1.24.0, Admin → Features). Translation needs a translation service the school runs itself – see [translation](../install/translation.md). It is machine translation (a machine-learning system): tell the staff and families who use it that it can make mistakes, and to check anything important – the EU AI Act asks schools that use such tools to make sure staff understand them (AI literacy, Regulation (EU) 2024/1689 art. 4). Each translation is labelled as one.
+
+**Cover** (1.25.0): when a class teacher gives cover, the school's admins get an e-mail with who, which class and the dates, and can end it under **Class cover**.
 
 **Setup**: from 1.24.0, the setup wizard asks where class QR codes may be used (only on the school's network, or anywhere) and suggests the network the computer is on. The same setting is under Admin → School settings.
 

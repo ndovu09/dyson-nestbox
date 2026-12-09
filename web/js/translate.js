@@ -14,12 +14,13 @@ export function translateLanguages() {
 const name = (l) => { if (UI_LANGS[l]) return UI_LANGS[l]; try { return new Intl.DisplayNames([state.lang || 'en'], { type: 'language' }).of(l) || l; } catch { return LANGS[l] || l; } };
 
 /**
- * A small "Translate" button for a text; the translation appears below it. Returns an element (empty until the
- * school's engine has answered that it is there, and nothing at all when it is not).
+ * A small "Translate" button for a message, news item or form ({ kind, id }); the translation appears below it.
+ * The server reads the text itself, so only what this person can already read is translated. Returns an element
+ * (empty until the school's engine has answered that it is there, and nothing at all when it is not).
  */
-export function translateButton(text) {
+export function translateButton(item, text = 'x') {
   const box = h('div', { class: 'tr-box' });
-  if (!text || !String(text).trim()) return box;
+  if (!item?.id || !text || !String(text).trim() || !['parent', 'admin', 'teacher', 'support', 'specialist'].includes(state.me?.user?.role)) return box;
   translateLanguages().then((list) => {
     if (!list.length) return;
     const mine = state.lang === 'lb' ? null : list.includes(state.lang) ? state.lang : null;
@@ -29,7 +30,7 @@ export function translateButton(text) {
     const go = async () => {
       btn.disabled = true;
       try {
-        const r = await post('/api/translate', { text, to: pick.value });
+        const r = await post('/api/translate', { kind: item.kind, id: item.id, to: pick.value });
         out.lang = pick.value;
         out.replaceChildren(h('p', { class: 'pre' }, r.text), h('p', { class: 'small muted' }, '🌐 ', t('Machine translation by the school’s own translation service. It can contain mistakes – if something matters, ask.')));
         out.hidden = false; hide.hidden = false;

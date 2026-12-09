@@ -86,7 +86,11 @@ export async function loadRoster(app, db, schoolId, body = {}) {
   if (body.kind === 'csv') return { roster: fromCsv({ pupilsCsv: body.pupilsCsv, staffCsv: body.staffCsv }), source: 'csv' };
   const r = rosterConfig(app, db, schoolId);
   if (!r) fail(400, 'roster_not_configured');
-  if (r.kind === 'isams') return { roster: fromIsamsBatch(await fetchIsams(app, r.config), r.mapping), source: 'isams' };
+  if (r.kind === 'isams') {
+    let data;
+    try { data = await fetchIsams(app, r.config); } catch (e) { if (/^isams_/.test(e.message || '')) fail(502, /^isams_(secret_needed|secret_refused)$/.test(e.message) ? e.message : 'isams_failed', { detail: e.message }); throw e; }
+    return { roster: fromIsamsBatch(data, r.mapping), source: 'isams' };
+  }
   if (r.kind === 'oneroster') return { roster: fromOneRoster(await fetchOneRoster(app, r.config), r.mapping), source: 'oneroster' };
   fail(400, 'roster_not_configured');
 }

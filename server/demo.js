@@ -224,7 +224,7 @@ function seed(db, files, video, secret) {
   lend(mia, 'Max und Moritz', -20, -3, null);
   lend(leo, 'Alice’s Adventures in Wonderland', -30, -16, -15);
   lend(leo, 'Emil und die Detektive', -5, 9, null);
-  db.run('UPDATE users SET library_card = ? WHERE id = ?', 'P00001', mia);
+  db.run('UPDATE users SET library_card = ? WHERE id = ?', 'N482915733', mia); // 1.25.0: cards are random ("N", 8 digits, check digit)
   db.run("INSERT INTO lib_reviews(school_id, title_id, user_id, stars, body, status, decided_by, decided_at) VALUES (?,?,?,?,?,'approved',?,?)", sid, copyOf['The Tale of Peter Rabbit'].titleId, mia, 5, 'Peter is naughty but funny. I liked the picture of him in the jacket.', teacher, day(-20));
   db.run("INSERT INTO lib_reviews(school_id, title_id, user_id, stars, body, status) VALUES (?,?,?,?,?,'pending')", sid, copyOf['Alice’s Adventures in Wonderland'].titleId, leo, 4, 'Very strange and a bit long, but the tea party is the best part.');
 

@@ -25,7 +25,15 @@ LIBRETRANSLATE_URL=http://127.0.0.1:5000
 # LIBRETRANSLATE_KEY=…   only if you started LibreTranslate with API keys
 ```
 
-`http://` is accepted only for this machine or a private network address; anything else must be `https://`. Restart Dyson Nestbox. The admin can switch the button off under **Admin → Features → Translate messages**.
+`http://` is accepted only for this machine or a private network address; anything else must be `https://`. **Best: run LibreTranslate on the same machine** (`http://127.0.0.1:5000`), so messages about children never cross the network. If it runs on another machine, put it behind HTTPS (for example with Caddy) even on the school network: over plain `http://` the texts and the API key travel unencrypted. Restart Dyson Nestbox. The admin can switch the button off under **Admin → Features → Translate messages**.
+
+## If the school cannot run it itself
+
+A LibreTranslate server run for the school by a hosting company **in the EU** can be used too (`https://` address). That company then handles the texts for the school: sign a processor agreement with it (GDPR art. 28, see the [processor agreement](../legal/processor-agreement.md)), and name it in the privacy notice. Never use a translation service whose terms let it keep or reuse the texts.
+
+## What is translated (1.25.0)
+
+Only a message, a news item or a trip form that the person can already read – the server reads the text itself; nobody can send other text to be translated. Families and staff can translate; children cannot. Translations are kept per school.
 
 ## Privacy
 

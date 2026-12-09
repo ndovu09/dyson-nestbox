@@ -329,7 +329,9 @@ export async function importPage(main) {
   const classSource = h('select', null, [['forms', t('Forms (tutor groups)')], ['sets', t('Teaching sets')], ['both', t('Both')]].map(([v, l]) => h('option', { value: v, selected: (s?.mapping?.classSource || 'forms') === v }, l)));
   const years = h('input', { value: (s?.mapping?.yearGroups || []).join(', '), placeholder: '1, 2, 3' });
   const auto = h('input', { type: 'checkbox', checked: !!s?.autoSync });
-  const isamsBox = h('div', { class: 'stack small-gap' }, field(t('iSAMS address'), url), field(t('Batch API key'), apiKey));
+  const isamsSecret = h('input', { value: s?.kind === 'isams' ? s?.config?.clientSecret || '' : '', autocomplete: 'off' });
+  const isamsBox = h('div', { class: 'stack small-gap' }, field(t('iSAMS address'), url), field(t('Batch API key'), apiKey),
+    field(t('Batch API key’s client secret'), isamsSecret, t('Since November 2026 iSAMS needs it: API Services Manager → Manage Batch API Keys shows the Client Secret of each key.')));
   const orBox = h('div', { class: 'stack small-gap' }, field(t('OneRoster base URL'), url.cloneNode()), field(t('Token URL'), tokenUrl), field(t('Client ID'), clientId), field(t('Client secret'), clientSecret));
   const orUrl = orBox.querySelector('input'); orUrl.value = url.value;
   const showKind = () => { isamsBox.classList.toggle('hidden', kind.value !== 'isams'); orBox.classList.toggle('hidden', kind.value !== 'oneroster'); };
@@ -338,7 +340,7 @@ export async function importPage(main) {
   saveBtn.addEventListener('click', busy(saveBtn, async () => {
     await api('PUT', '/api/admin/roster', {
       kind: kind.value, autoSync: auto.checked,
-      config: kind.value === 'isams' ? { url: url.value, apiKey: apiKey.value } : { url: orUrl.value, tokenUrl: tokenUrl.value, clientId: clientId.value, clientSecret: clientSecret.value },
+      config: kind.value === 'isams' ? { url: url.value, apiKey: apiKey.value, clientSecret: isamsSecret.value } : { url: orUrl.value, tokenUrl: tokenUrl.value, clientId: clientId.value, clientSecret: clientSecret.value },
       mapping: { classSource: classSource.value, yearGroups: years.value },
     });
     toast(t('Saved.')); go('/admin/import?t=' + Date.now());

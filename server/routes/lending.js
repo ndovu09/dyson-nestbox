@@ -5,6 +5,7 @@
 // each child has at home and has read before. The whole library can be imported from and exported to other
 // library systems (CSV, Excel, MARC 21, MARCXML), for example Reading Cloud.
 // SPDX-License-Identifier: EUPL-1.2
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -59,9 +60,32 @@ function newBarcode(db, schoolId) {
   db.run('UPDATE lib_settings SET next_barcode = ? WHERE school_id = ?', n, schoolId);
   return code;
 }
+/** Luhn check digit of a string of digits (catches a mistyped digit and most swapped pairs). */
+export function luhn(digits) {
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    let d = Number(digits[digits.length - 1 - i]);
+    if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; }
+    sum += d;
+  }
+  return String((10 - (sum % 10)) % 10);
+}
+/**
+ * 1.25.0: a library card number nobody can guess – "N", 8 random digits and a check digit (N48291573 + 6).
+ * Before 1.25.0 a card was "P" + the person's number in the database, so anyone at the station could try P00001,
+ * P00002… and borrow in someone else's name.
+ */
+export function randomCard(db, schoolId) {
+  for (;;) {
+    const d = String(crypto.randomInt(10000000, 100000000));
+    const code = `N${d}${luhn(d)}`;
+    if (!db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND library_card = ? COLLATE NOCASE', schoolId, code)
+      && !db.get('SELECT 1 AS x FROM lib_copies WHERE school_id = ? AND barcode = ? COLLATE NOCASE', schoolId, code)) return code;
+  }
+}
+export const cardIsRandom = (code) => /^N\d{9}$/.test(code || '') && luhn(code.slice(1, 9)) === code[9];
 function newCard(db, user) {
-  let code = `P${String(user.id).padStart(5, '0')}`;
-  for (let i = 1; db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND library_card = ? AND id != ?', user.school_id, code, user.id); i++) code = `P${String(user.id).padStart(5, '0')}-${i}`;
+  const code = randomCard(db, user.school_id);
   db.run('UPDATE users SET library_card = ? WHERE id = ?', code, user.id);
   return code;
 }
@@ -615,7 +639,21 @@ export function register(r, app) {
       ? ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.school_id = ? AND u.status = 'active' AND COALESCE(u.is_sample, 0) = 0 ORDER BY lower(u.first_name), lower(u.last_name)", classId, u.school_id)
       : [];
     if (ctx.query.make === '1') ctx.db.tx(() => { for (const p of pupils) if (!p.library_card) p.library_card = newCard(ctx.db, p); });
-    return { cards: pupils.map((p) => borrowerOut(ctx.db, p)), school: ctx.school?.name || '' };
+    return { cards: pupils.map((p) => borrowerOut(ctx.db, p)), school: ctx.school?.name || '', guessable: pupils.filter((p) => p.library_card && !cardIsRandom(p.library_card)).length };
+  });
+  /** 1.25.0: new random numbers for a class's cards (or the whole school's) – the old cards and lists stop working. */
+  r.post('/api/lending/cards/reissue', async (ctx) => {
+    const u = requireLibrarian(ctx);
+    const b = await readJson(ctx.req);
+    const classId = Number(b.classId) || null;
+    const people = classId
+      ? ctx.db.all("SELECT u.* FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.school_id = ? AND u.status IN ('active','leaving')", classId, u.school_id)
+      : ctx.db.all("SELECT * FROM users WHERE school_id = ? AND library_card != '' AND status IN ('active','leaving')", u.school_id);
+    const only = b.onlyGuessable !== false;
+    let n = 0;
+    ctx.db.tx(() => { for (const p of people) if (p.library_card && (!only || !cardIsRandom(p.library_card))) { newCard(ctx.db, p); n++; } });
+    app.audit(ctx, 'library_cards_reissued', `${classId || 'school'} ${n}`);
+    return { reissued: n };
   });
   r.put('/api/lending/cards/:id', async (ctx) => {
     const u = requireLibrarian(ctx);

@@ -29,15 +29,23 @@ export function answerers(db, pupilId) {
   return (resp.length ? resp : all).map((x) => x.id);
 }
 
-/** Where one pupil stands: 'yes' | 'no' | 'seen' | 'done' | 'partly' | 'waiting'. */
+/** The facts a family agrees to (1.25.0): when one of these changes after answers, families are asked again. */
+export const FACTS = ['title', 'body', 'place', 'starts_at', 'ends_at', 'cost_cents', 'pay_note', 'kind'];
+export const factsOf = (f) => Object.fromEntries(FACTS.map((k) => [k, f[k] ?? null]));
+
+/**
+ * Where one pupil stands: 'yes' | 'no' | 'seen' | 'done' | 'partly' | 'waiting' | 'changed'. Only answers to the form
+ * as it is now count; 'changed' means the family answered an earlier version and has not confirmed the new one.
+ */
 export function pupilStatus(db, form, pupilId) {
-  const rows = db.all('SELECT * FROM form_answers WHERE form_id = ? AND pupil_id = ?', form.id, pupilId);
-  if (!rows.length) return 'waiting';
+  const all = db.all('SELECT * FROM form_answers WHERE form_id = ? AND pupil_id = ?', form.id, pupilId);
+  const rows = all.filter((r) => (r.version || 1) === (form.version || 1));
+  if (!rows.length) return all.length ? 'changed' : 'waiting';
   if (rows.some((r) => r.answer === 'no')) return 'no';
   const done = form.consent === 'yesno' ? 'yes' : form.consent === 'seen' ? 'seen' : 'done';
   if (rows.some((r) => r.on_paper) || form.who !== 'all') return done;
   const need = answerers(db, pupilId);
-  return need.every((id) => rows.some((r) => r.parent_id === id)) ? done : 'partly';
+  return need.every((id) => rows.some((r) => r.parent_id === id)) ? done : all.length > rows.length ? 'changed' : 'partly';
 }
 
 function cleanQuestions(list) {
@@ -80,8 +88,8 @@ function remind(db, f) {
   let n = 0;
   for (const p of db.all("SELECT u.* FROM form_pupils fp JOIN users u ON u.id = fp.pupil_id WHERE fp.form_id = ? AND u.status = 'active'", f.id)) {
     const st = pupilStatus(db, f, p.id);
-    if (st !== 'waiting' && st !== 'partly') continue;
-    const answered = new Set(db.all('SELECT parent_id FROM form_answers WHERE form_id = ? AND pupil_id = ?', f.id, p.id).map((x) => x.parent_id));
+    if (st !== 'waiting' && st !== 'partly' && st !== 'changed') continue;
+    const answered = new Set(db.all('SELECT parent_id FROM form_answers WHERE form_id = ? AND pupil_id = ? AND version = ?', f.id, p.id, f.version || 1).map((x) => x.parent_id));
     for (const pid of answerers(db, p.id)) if (!answered.has(pid)) { queue(db, f.school_id, pid, 'form_reminder', { pupil: p.first_name, title: f.title, date: (f.deadline || '').slice(0, 10) }); n++; }
   }
   db.run('UPDATE forms SET reminded_at = ? WHERE id = ?', now(), f.id);
@@ -92,12 +100,12 @@ export function register(r, app) {
   const formOut = (db, f, extra = {}) => ({
     id: f.id, kind: f.kind, title: f.title, body: f.body, place: f.place, startsAt: f.starts_at, endsAt: f.ends_at,
     costCents: f.cost_cents, payNote: f.pay_note, deadline: f.deadline, questions: parse(f.questions, []), who: f.who, consent: f.consent,
-    closed: !!f.closed_at, remindedAt: f.reminded_at, createdAt: f.created_at,
+    closed: !!f.closed_at, remindedAt: f.reminded_at, createdAt: f.created_at, version: f.version || 1,
     by: (() => { const u = f.created_by && db.get('SELECT first_name, last_name FROM users WHERE id = ?', f.created_by); return u ? fullName(u) : ''; })(),
     ...extra,
   });
   const counts = (db, f) => {
-    const out = { yes: 0, no: 0, seen: 0, done: 0, partly: 0, waiting: 0, total: 0 };
+    const out = { yes: 0, no: 0, seen: 0, done: 0, partly: 0, waiting: 0, changed: 0, total: 0 };
     for (const p of db.all('SELECT pupil_id FROM form_pupils WHERE form_id = ?', f.id)) { out[pupilStatus(db, f, p.pupil_id)]++; out.total++; }
     return out;
   };
@@ -184,12 +192,13 @@ export function register(r, app) {
         .filter((p) => answerers(ctx.db, p.id).includes(u.id))
         .map((p) => {
           const mine = ctx.db.get('SELECT * FROM form_answers WHERE form_id = ? AND pupil_id = ? AND parent_id = ?', f.id, p.id, u.id);
-          const paper = ctx.db.get('SELECT answer FROM form_answers WHERE form_id = ? AND pupil_id = ? AND on_paper = 1', f.id, p.id);
-          return { id: p.id, name: p.first_name, status: pupilStatus(ctx.db, f, p.id), mine: mine ? { answer: mine.answer, answers: parse(mine.answers, {}), signedName: mine.signed_name, at: mine.updated_at } : null, onPaper: paper?.answer || null };
+          const paper = ctx.db.get('SELECT answer FROM form_answers WHERE form_id = ? AND pupil_id = ? AND on_paper = 1 AND version = ?', f.id, p.id, f.version || 1);
+          const outdated = !!mine && (mine.version || 1) !== (f.version || 1);
+          return { id: p.id, name: p.first_name, status: pupilStatus(ctx.db, f, p.id), mine: mine ? { answer: mine.answer, answers: parse(mine.answers, {}), signedName: mine.signed_name, at: mine.updated_at, outdated } : null, onPaper: paper?.answer || null };
         });
       if (!children.length) continue;
       const open = !f.closed_at && (!f.deadline || f.deadline.slice(0, 10) >= new Date().toISOString().slice(0, 10) || children.some((c) => !c.mine));
-      out.push(formOut(ctx.db, f, { children, open, todo: open && children.some((c) => !c.mine && !c.onPaper) }));
+      out.push(formOut(ctx.db, f, { children, open, todo: open && children.some((c) => (!c.mine || c.mine.outdated) && !c.onPaper) }));
     }
     return { forms: out, todo: out.filter((x) => x.todo).length };
   });
@@ -201,7 +210,7 @@ export function register(r, app) {
         id: p.id, name: pupilName(p), firstName: p.first_name, lastName: p.last_name, className: p.class_name || '', status: pupilStatus(ctx.db, f, p.id),
         parents: answerers(ctx.db, p.id).length,
         answers: ctx.db.all('SELECT a.*, u.first_name, u.last_name FROM form_answers a LEFT JOIN users u ON u.id = a.parent_id WHERE a.form_id = ? AND a.pupil_id = ? ORDER BY a.id', f.id, p.id)
-          .map((a) => ({ id: a.id, answer: a.answer, answers: parse(a.answers, {}), by: a.on_paper ? '' : a.first_name ? fullName(a) : '', signedName: a.signed_name, onPaper: !!a.on_paper, at: a.updated_at })),
+          .map((a) => ({ id: a.id, answer: a.answer, answers: parse(a.answers, {}), by: a.on_paper ? '' : a.first_name ? fullName(a) : '', signedName: a.signed_name, onPaper: !!a.on_paper, at: a.updated_at, version: a.version || 1, outdated: (a.version || 1) !== (f.version || 1) })),
       }));
     return { form: formOut(ctx.db, f, { counts: counts(ctx.db, f) }), questions, pupils };
   });
@@ -212,11 +221,24 @@ export function register(r, app) {
     const answered = !!ctx.db.get('SELECT 1 AS x FROM form_answers WHERE form_id = ?', f.id);
     const questions = b.questions !== undefined && !answered ? JSON.stringify(cleanQuestions(b.questions)) : f.questions;
     if (b.questions !== undefined && answered && JSON.stringify(cleanQuestions(b.questions)) !== f.questions) fail(409, 'already_answered');
-    ctx.db.run(`UPDATE forms SET kind = ?, title = ?, body = ?, place = ?, starts_at = ?, ends_at = ?, cost_cents = ?, pay_note = ?, deadline = ?, questions = ?, who = ?, consent = ?,
-      closed_at = ? WHERE id = ?`, v.kind, v.title, v.body, v.place, v.starts_at, v.ends_at, v.cost_cents, v.pay_note, v.deadline, questions,
-    answered ? f.who : v.who, answered ? f.consent : v.consent, b.closed === undefined ? f.closed_at : b.closed ? now() : null, f.id);
-    app.audit(ctx, 'form_changed', f.id);
-    return { ok: true };
+    // 1.25.0: a family's yes is to the trip they read. If the facts change after families answered, the form gets a new
+    // version, their answers no longer count, and they are asked by e-mail to read it again and confirm.
+    const changed = answered && JSON.stringify(factsOf(f)) !== JSON.stringify(factsOf({ ...f, ...v }));
+    const version = (f.version || 1) + (changed ? 1 : 0);
+    let asked = 0;
+    ctx.db.tx(() => {
+      ctx.db.run(`UPDATE forms SET kind = ?, title = ?, body = ?, place = ?, starts_at = ?, ends_at = ?, cost_cents = ?, pay_note = ?, deadline = ?, questions = ?, who = ?, consent = ?,
+        closed_at = ?, version = ?, reminded_at = ? WHERE id = ?`, v.kind, v.title, v.body, v.place, v.starts_at, v.ends_at, v.cost_cents, v.pay_note, v.deadline, questions,
+      answered ? f.who : v.who, answered ? f.consent : v.consent, b.closed === undefined ? f.closed_at : b.closed ? now() : null, version, changed ? null : f.reminded_at, f.id);
+      if (changed) {
+        for (const a of ctx.db.all("SELECT DISTINCT a.parent_id, a.pupil_id, u.first_name FROM form_answers a JOIN users u ON u.id = a.pupil_id WHERE a.form_id = ? AND a.parent_id IS NOT NULL AND u.status = 'active'", f.id)) {
+          if (!ctx.demo) queue(ctx.db, f.school_id, a.parent_id, 'form_changed', { pupil: a.first_name, title: v.title });
+          asked++;
+        }
+      }
+    });
+    app.audit(ctx, changed ? 'form_changed_reconfirm' : 'form_changed', `${f.id}${changed ? ` v${version} ${asked}` : ''}`);
+    return { ok: true, changed, version, asked };
   });
   r.del('/api/forms/:id', (ctx) => {
     const { f } = staffForm(ctx);
@@ -242,8 +264,8 @@ export function register(r, app) {
     if (b.answer) {
       const ok = f.consent === 'yesno' ? ['yes', 'no'] : [f.consent === 'seen' ? 'seen' : 'done'];
       if (!ok.includes(b.answer)) fail(400, 'bad_answer');
-      ctx.db.run('INSERT INTO form_answers(form_id, pupil_id, parent_id, answer, answers, signed_name, on_paper, recorded_by) VALUES (?,?,NULL,?,?,?,1,?)',
-        f.id, pid, b.answer, JSON.stringify(cleanAnswers(parse(f.questions, []), b.answers, false)), String(b.signedName || '').slice(0, 120), u.id);
+      ctx.db.run('INSERT INTO form_answers(form_id, pupil_id, parent_id, answer, answers, signed_name, on_paper, recorded_by, version, agreed) VALUES (?,?,NULL,?,?,?,1,?,?,?)',
+        f.id, pid, b.answer, JSON.stringify(cleanAnswers(parse(f.questions, []), b.answers, false)), String(b.signedName || '').slice(0, 120), u.id, f.version || 1, JSON.stringify({ ...factsOf(f), questions: parse(f.questions, []) }));
     }
     app.audit(ctx, 'form_paper', `${f.id} ${pid} ${b.answer || 'cleared'}`);
     return { ok: true, status: pupilStatus(ctx.db, f, pid) };
@@ -251,14 +273,14 @@ export function register(r, app) {
   r.get('/api/forms/:id/export', (ctx) => {
     const { f } = staffForm(ctx);
     const questions = parse(f.questions, []);
-    const rows = [['Class', 'First name', 'Last name', 'Status', 'Answered by', 'Name typed', 'On paper', 'When', ...questions.map((q) => q.label)]];
+    const rows = [['Class', 'First name', 'Last name', 'Status', 'Answered by', 'Name typed', 'On paper', 'When', `Version (now ${f.version || 1})`, ...questions.map((q) => q.label)]];
     for (const p of ctx.db.all('SELECT u.*, c.name AS class_name FROM form_pupils fp JOIN users u ON u.id = fp.pupil_id LEFT JOIN classes c ON c.id = fp.class_id WHERE fp.form_id = ? ORDER BY c.name, u.first_name', f.id)) {
       const ans = ctx.db.all('SELECT a.*, u.first_name, u.last_name FROM form_answers a LEFT JOIN users u ON u.id = a.parent_id WHERE a.form_id = ? AND a.pupil_id = ?', f.id, p.id);
       const st = pupilStatus(ctx.db, f, p.id);
-      if (!ans.length) rows.push([p.class_name || '', p.first_name, p.last_name, st, '', '', '', '', ...questions.map(() => '')]);
+      if (!ans.length) rows.push([p.class_name || '', p.first_name, p.last_name, st, '', '', '', '', '', ...questions.map(() => '')]);
       for (const a of ans) {
         const v = parse(a.answers, {});
-        rows.push([p.class_name || '', p.first_name, p.last_name, st, a.first_name ? fullName(a) : '', a.signed_name, a.on_paper ? 'yes' : '', a.updated_at, ...questions.map((q) => v[q.id] || '')]);
+        rows.push([p.class_name || '', p.first_name, p.last_name, st, a.first_name ? fullName(a) : '', a.signed_name, a.on_paper ? 'yes' : '', a.updated_at, String(a.version || 1), ...questions.map((q) => v[q.id] || '')]);
       }
     }
     app.audit(ctx, 'form_exported', f.id);
@@ -282,9 +304,11 @@ export function register(r, app) {
     const answers = cleanAnswers(parse(f.questions, []), b.answers, b.answer !== 'no');
     const signed = String(b.signedName || '').trim().slice(0, 120);
     if (!signed) fail(400, 'name_needed');
-    ctx.db.run(`INSERT INTO form_answers(form_id, pupil_id, parent_id, answer, answers, signed_name) VALUES (?,?,?,?,?,?)
-      ON CONFLICT(form_id, pupil_id, parent_id) DO UPDATE SET answer = excluded.answer, answers = excluded.answers, signed_name = excluded.signed_name, updated_at = excluded.updated_at`,
-    f.id, pid, u.id, b.answer, JSON.stringify(answers), signed);
+    if (b.version !== undefined && Number(b.version) !== (f.version || 1)) fail(409, 'form_changed'); // they read an older version
+    ctx.db.run(`INSERT INTO form_answers(form_id, pupil_id, parent_id, answer, answers, signed_name, version, agreed) VALUES (?,?,?,?,?,?,?,?)
+      ON CONFLICT(form_id, pupil_id, parent_id) DO UPDATE SET answer = excluded.answer, answers = excluded.answers, signed_name = excluded.signed_name, updated_at = excluded.updated_at,
+        version = excluded.version, agreed = excluded.agreed`,
+    f.id, pid, u.id, b.answer, JSON.stringify(answers), signed, f.version || 1, JSON.stringify({ ...factsOf(f), questions: parse(f.questions, []) }));
     app.audit(ctx, 'form_answered', `${f.id} ${pid} ${b.answer}`);
     return { ok: true, status: pupilStatus(ctx.db, f, pid) };
   });

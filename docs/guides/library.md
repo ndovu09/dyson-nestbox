@@ -43,6 +43,7 @@ Children run the library themselves, as with Reading Cloud's self-service screen
 - **To bring a book back**, they scan it. The screen says thank you (and, kindly, if it was late).
 - **To borrow a book**, they scan the book, then **their name on the class barcode list** (or their library card). The screen shows the date to bring it back. A child can also scan their name first and then the books.
 - **A reserved book**: if someone has reserved the book – or the copy is on the reserved pile for someone else – it is **not lent**. The screen says *This book is reserved – please put it on the reserved pile*. When a returned book is wanted by someone, the screen says the same, so it goes straight on the pile.
+- **Library cards** (1.25.0): card numbers are random – “N”, eight digits and a check digit – so nobody can guess a classmate's number at the station and borrow in their name. Cards made before 1.25.0 (“P00042”) were given new numbers when the server was updated: **print the cards and class barcode lists again**. Imported numbers (for example from Reading Cloud) may be easy to guess too: the card page warns and offers **🔀 Give these cards new numbers**. The station only lends to a name scanned at that station a moment ago, and slows down after ten unknown codes in a minute.
 - A child who already has as many books as allowed is asked to bring one back first; a copy marked lost, or a barcode the library does not know, goes to the librarian.
 
 The screen is big, has sounds for "done" and "look", and buttons for English, Français, Deutsch and Lëtzebuergesch. **📷 Camera** works on a tablet without a scanner. A few seconds after each scan (half a minute once a name is scanned) it goes back to the start, so the next child does not see the last child's books.
@@ -80,7 +81,7 @@ A copy that is lost: press **📕 Lost** next to the loan (or **📕 Lost or dam
 
 *New in 1.22.0.* Each book can have a **price** (what it costs to replace) – typed in, imported (a *Price* column, or the price in a MARC record), or filled in by the look-up when a catalogue gives a price in euros. In **⚙️ Settings → Lost and damaged books**:
 
-- **Ask families to pay for a book lost while their child had it** – off until you turn it on.
+- **Ask families to pay for a book lost while their child had it** – off until you turn it on. **Before turning it on, check your school's own rules** (and, for a public school, the commune's or ministry's rules) on whether and how much families may be asked to pay: Dyson Nestbox only records and tells; it takes no money.
 - **Admin fee on top** – the same for every lost book (for example €2.50); 0 for none.
 - **Price for books without one** – used when a book has no price.
 
@@ -128,7 +129,7 @@ Nothing changes until you press Import. A book that is already here (same ISBN, 
 | **Bibliothèque nationale de France** | French books | accurate details, the language, sometimes a summary and a price in euros |
 | **Deutsche Nationalbibliothek** | German books | accurate details, a price in euros |
 | **Library of Congress** (new) | English books, especially American and many British children's books | accurate details, often a short summary |
-| **Google Books** | everything | descriptions, big covers, sometimes a price |
+| **Google Books** | everything | title, author, publisher, year and sometimes a price – since 1.25.0 not its descriptions or covers, because Google's API terms do not allow keeping copies of them. Descriptions or covers taken from Google before 1.25.0 can be replaced by editing the book. |
 
 The first catalogue (in the order above) that knows a field fills it in. **The description** is the longest one in the book's own language, so a full blurb beats a one-line note. **The covers** are fetched and the biggest real picture comes first (placeholders are dropped); the choice shows where each one comes from and its size. You can still take a photo of the cover instead.
 
