@@ -8,7 +8,7 @@ This describes what Dyson Nestbox protects, from whom, and how. It helps operato
 2. **Links between children and adults** — who is whose parent.
 3. **Contact details** — staff and parent emails.
 4. **Credentials** — passwords, pupil picture passwords/PINs, TOTP secrets, sessions, integration keys (iSAMS, OneRoster), the server secret key.
-5. **Safeguarding concerns and messages.**
+5. **Safeguarding concerns and messages.** Concerns, learning plans and meeting notes are encrypted at rest (1.28.2); opening them is logged.
 6. **Availability** — teachers relying on it during lessons.
 
 ## Actors
@@ -29,7 +29,7 @@ This describes what Dyson Nestbox protects, from whom, and how. It helps operato
 | Threat | Controls |
 |---|---|
 | **Broken access control** (IDOR) | Every route checks role and relation (`server/perms.js`): staff → class membership; parents → `parent_links`; pupils → self. File downloads check the owning post’s visibility. Tests cover cross-parent and cross-class access. |
-| **Account takeover** | scrypt password hashes; minimum 10 characters; rate limiting per IP and per account with temporary lock-out; TOTP required for admins; admins with TOTP cannot bypass it with Google/Microsoft sign-in; password change signs out other sessions. |
+| **Account takeover** | scrypt password hashes; minimum 10 characters; rate limiting per IP and per account with temporary lock-out; the same answer (and time) for unknown, wrong and locked accounts (1.28.2); TOTP required for admins, safeguarding leads, plan leads and all-classes staff – and all staff if the school chooses – enforced once, in the request pipeline, for every route (1.28.2); a session counts only if it proved the second step (`sessions.two_step`); each TOTP code works once; setting up or replacing TOTP needs the password and a current code, and the new key only replaces the old after its first code; anyone who uses TOTP types their code after Google/Microsoft sign-in too; staff without TOTP may count the school identity provider's own second step (`amr: mfa`), admins never; password change and TOTP set-up sign out other sessions; admin sessions end after 2 hours idle. |
 | **Weak pupil secrets** (3 of 9 pictures ≈ 729 combinations, 4-digit PIN = 10,000) | Only usable together with a valid class code or personal home code; per-pupil lock-out (5 minutes after 5 wrong tries) and at most 20 wrong tries per pupil per day, after which a teacher unlocks or gives new pictures; class codes can be limited to school IP ranges and renewed instantly; pupil sessions short and idle-limited. |
 | **Session theft** | Random 256-bit session IDs stored hashed; `HttpOnly`, `SameSite=Lax`, `Secure` cookies; idle and absolute timeouts per role. |
 | **CSRF** | All state-changing requests require the custom `X-Nestbox: 1` header (cannot be sent cross-site without CORS, which is not enabled) or a Bearer token. |
@@ -45,7 +45,7 @@ This describes what Dyson Nestbox protects, from whom, and how. It helps operato
 | **Supply-chain attack** | No npm dependencies, no CDNs, no third-party scripts or fonts. |
 | **Dangerous content for children** | No open web: no embeds, no recommendations, links only to allow-listed domains, teacher approval, concern reporting, no pupil-to-pupil messaging. |
 | **Insider (admin) misuse** | Activity log of exports, deletions, admin reading of messages (and a banner telling the admin it is logged); safeguarding concerns visible only to admins and designated leads. |
-| **Denial of service** | Request size limits, timeouts, rate limits; demo sessions capped and in memory only. Large-scale DoS must be handled at the network level. |
+| **Denial of service** | Request size limits, timeouts, rate limits; demo sessions capped and in memory only. Large-scale DoS must be handled at the network level. Rate limits are kept in memory: they reset when the service restarts and are per process, which is fine for the single-process server Dyson Nestbox is designed as; per-account lock-outs are stored in the database and survive restarts. |
 
 ## Out of scope / residual risks
 

@@ -2,6 +2,42 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.3] – 2026-12-10
+
+### Added
+- **GDPR compliance document** – `docs/legal/compliance.md`, in English, French, German and Luxembourgish: how Dyson Nestbox meets each GDPR duty article by article (principles, legal basis and consent, people's rights, privacy by design and security, processors and transfers, records, DPIA, breaches, DPO), the Luxembourg rules (CNPD law, Civil Code art. 372-1, ePrivacy, accessibility law of 28 May 2019, e-commerce law), and checklists of what each school and each host must do. Linked from the legal overview, the documentation index, the admin guide and the *What Dyson Nestbox stores* page (in the reader's language).
+
+## [1.28.2] – 2026-12-10
+
+Security and GDPR release, following the security and GDPR review of 1.28.1. **Install it soon**: after updating, every admin, safeguarding lead, learning-plan lead and all-classes member of staff who has not turned on two-step sign-in can only set it up, and admins are signed out after 2 hours without use.
+
+### Security
+- **Two-step sign-in is enforced once, for every page and app**, in the request pipeline. It is required for admins and platform owners, for **safeguarding leads, learning-plan leads and staff who see every class**, and for **all staff** if the school chooses (**Admin → School settings → 🔐 Two-step sign-in**, which also lists who has not turned it on). Until it is on, the account sees only the page to set it up; e-mailed sign-in links never replace it. Before, admins without it could still read message threads, learning plans and safeguarding concerns.
+- A session counts only if it proved the second step. People who use two-step sign-in type their code after **Sign in with Google/Microsoft** too; staff without it may count the school's own sign-in service's second step (`amr: mfa`), admins never.
+- Setting up, moving or turning off two-step sign-in needs the **password** (and a current code when it is on); the new key replaces the old one only after its first code. Turning it on signs out every other session. Each code works **once**.
+- **Admin sessions** end after 2 hours idle (12 hours at most).
+- Sign-in gives the same answer, in the same time, for unknown, wrong and locked accounts (a lock is shown only to someone who knows the password).
+- **WebP photos** now lose their EXIF and XMP data (they could hold a location), like JPEG and PNG. A **video** is shown only after processing; a video or recording whose processing fails is **deleted** instead of being kept with its metadata, and uploads left unprocessed by a restart are processed (or deleted) at start-up.
+- **Safeguarding concerns and parent-meeting notes are encrypted at rest** (AES-256-GCM), like learning plans; existing ones are encrypted at the first start. Opening the concerns list and downloading a concern are written to the activity log. A concern links only to work from the same school.
+- Pupils' picture passwords and PINs use the operating system's secure random numbers.
+- A broken %-escape in an address answers 400 instead of a server error.
+- School settings warn while class QR codes work outside the school's network.
+
+### GDPR and legal
+- **Safeguarding concerns:** **⬇️ Download for the safeguarding record** gives the school a copy for its own child-protection file, and closing a concern reminds the lead to do that first. The 90 days before deletion now count from closing (before: from the report – a concern closed late could be deleted at once).
+- **♿ Accessibility statement** (Admin → School settings), following the official Luxembourg template (law of 28 May 2019, EN 301 549): status, preparation, the school's list of problems in up to six languages, a contact and the enforcement procedure (SIP, Ombudsman). Published at **Accessibility statement** at the bottom of every page (`GET /api/public/accessibility`, `PUT /api/admin/accessibility`).
+- **🔒 My privacy** for pupils: privacy explained in short, child-friendly sentences that can be read aloud (GDPR art. 12).
+- Legal notice: a school's own notice always names the school (anonymous publication is only for a private person, in the server settings); texts now cite the Luxembourg law of 14 August 2000 as well as the French LCEN. The privacy page links to cnpd.public.lu.
+- Legal templates: privacy notices updated in EN, FR, DE and LB, and a new **Portuguese** privacy notice; DPIA risks 3 and 5 updated and 39–41 added; retention schedule, record of processing, threat model and hardening checklist updated.
+
+## [1.28.1] – 2026-12-09
+
+### Added
+- **⚖️ Legal notice in School settings.** Admins can now give their school's own host and/or publisher (name, address, phone, director of publication, contact e-mail – or anonymous publication by a private person) under **Admin → School settings → Legal notice**, without access to the server. The server's `LEGAL_…` settings stay the default for every school; on a server with several schools, each school's notice shows its own details. Changes are written to the activity log (`PUT /api/admin/legal`).
+
+### Fixed
+- The legal notice in a demo session showed the main school instead of the demo school.
+
 ## [1.28.0] – 2026-12-09
 
 ### Added

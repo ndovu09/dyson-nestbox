@@ -17,6 +17,7 @@
 // Families only ever see "free" or "yours", never who booked the other times.
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
+import { sealText, openText } from '../security.js';
 import { fail, readJson } from '../http.js';
 import {
   requireUser, requireStaff, requireAdmin, requireClass, isStaff, staffClassIds, childIds, pupilClassIds, pupilName, fullName, STAFF,
@@ -337,11 +338,14 @@ export function register(r, app) {
   // Meetings are never recorded. Instead the teacher writes notes during or after the meeting: private notes for
   // staff, and if they wish a short summary that the family receives (for example what was agreed).
   const notesOf = (db, slotId) => db.get('SELECT * FROM meeting_notes WHERE slot_id = ?', slotId);
+  // 1.28.2: notes are stored sealed (AES-256-GCM, like learning plans); older plain notes are read as they are.
+  const seal = (x) => sealText(app.cfg.secret, 'meeting-note', x);
+  const open = (x) => openText(app.cfg.secret, 'meeting-note', x);
   r.get('/api/meetings/slots/:id/notes', (ctx) => {
     const { u, s } = requireSlot(ctx);
     if (!canManage(u, s)) fail(403, 'forbidden');
     const n = notesOf(ctx.db, s.id);
-    return { private: n?.private_text || '', shared: n?.shared_text || '', sharedAt: n?.shared_at || null };
+    return { private: open(n?.private_text), shared: open(n?.shared_text), sharedAt: n?.shared_at || null };
   });
   r.put('/api/meetings/slots/:id/notes', async (ctx) => {
     const { u, s } = requireSlot(ctx);
@@ -351,7 +355,7 @@ export function register(r, app) {
     const priv = String(b.private ?? '').slice(0, 5000), shared = String(b.shared ?? '').slice(0, 2000);
     ctx.db.run(`INSERT INTO meeting_notes(school_id, slot_id, staff_id, pupil_id, met_at, private_text, shared_text) VALUES (?,?,?,?,?,?,?)
       ON CONFLICT(slot_id) DO UPDATE SET private_text = excluded.private_text, shared_text = excluded.shared_text, staff_id = excluded.staff_id, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')`,
-      u.school_id, s.id, s.staff_id, s.pupil_id, s.starts_at, priv, shared);
+      u.school_id, s.id, s.staff_id, s.pupil_id, s.starts_at, seal(priv), seal(shared));
     let sent = false;
     if (b.send === true && shared.trim()) {
       ctx.db.run("UPDATE meeting_notes SET shared_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE slot_id = ?", s.id);
@@ -372,13 +376,13 @@ export function register(r, app) {
       return { notes: db.all(`SELECT n.*, s.first_name, s.last_name, p.first_name AS pf, p.last_name AS pl, m.booked_by FROM meeting_notes n LEFT JOIN users s ON s.id = n.staff_id JOIN users p ON p.id = n.pupil_id
           LEFT JOIN meeting_slots m ON m.id = n.slot_id
           WHERE n.pupil_id IN ${inList(kids)} AND n.shared_at IS NOT NULL ORDER BY n.met_at DESC LIMIT 50`, ...kids)
-        .filter((n) => familyShares(db, u.id, n.booked_by, n.pupil_id)).map((n) => ({ id: n.id, met: n.met_at, teacher: fullName(n), pupil: pupilName({ first_name: n.pf, last_name: n.pl }), shared: n.shared_text })) };
+        .filter((n) => familyShares(db, u.id, n.booked_by, n.pupil_id)).map((n) => ({ id: n.id, met: n.met_at, teacher: fullName(n), pupil: pupilName({ first_name: n.pf, last_name: n.pl }), shared: open(n.shared_text) })) };
     }
     const pupilId = Number(ctx.query.pupilId);
     const classes = pupilClassIds(db, pupilId);
     if (!(u.role === 'admin' || classes.some((c) => staffClassIds(db, u).includes(c)))) fail(404, 'not_found');
     return { notes: db.all('SELECT n.*, s.first_name, s.last_name FROM meeting_notes n LEFT JOIN users s ON s.id = n.staff_id WHERE n.pupil_id = ? AND n.school_id = ? ORDER BY n.met_at DESC LIMIT 50', pupilId, u.school_id)
-      .map((n) => ({ id: n.id, met: n.met_at, teacher: fullName(n), private: n.private_text, shared: n.shared_text, sharedAt: n.shared_at })) };
+      .map((n) => ({ id: n.id, met: n.met_at, teacher: fullName(n), private: open(n.private_text), shared: open(n.shared_text), sharedAt: n.shared_at })) };
   });
 
   // ---- Waiting list ----------------------------------------------------------------------------------------

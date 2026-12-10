@@ -104,6 +104,8 @@ export async function api(method, url, body) {
   try { data = await res.json(); } catch {}
   if (!res.ok) {
     if (res.status === 401 && data.error === 'sign_in_required' && state.me) { state.me = null; location.hash = '#/'; }
+    // 1.28.2: this account now needs two-step sign-in (for example a new safeguarding role): show the set-up page
+    if (res.status === 403 && data.error === 'two_factor_required' && state.me && !state.me.demo) { state.me.mustSetupTotp = true; state.me.twoStep = state.me.twoStep || { required: true }; if (!location.hash.startsWith('#/two-step')) location.hash = '#/two-step'; }
     throw new ApiError(res.status, data.error || 'error', data);
   }
   return data;
@@ -192,6 +194,9 @@ export function errorText(e) {
     video_not_embeddable: t('This video is private, or its owner does not allow it to be shown on other sites.'),
     video_check_failed: t('YouTube or Vimeo did not answer. Try again in a moment.'),
     bad_clip: t('Please check the start and stop times (minutes:seconds), with the stop after the start.'),
+    bad_email: t('Please check the e-mail address.'),
+    legal_host_needed: t('Please give the name of the host.'),
+    legal_publisher_needed: t('Please give the publisher’s name and address, or tick that it is published by a private person.'),
     school_wide_admin_only: t('Only admins can add something for the whole school.'),
     yearbook_confirm_needed: t('Please confirm first that no other child can be recognised.'),
     starter_pack_missing: t('The starter books are not on this server yet. Upload this book’s file instead, or ask the admin to download the starter books.'),
@@ -248,6 +253,13 @@ export function errorText(e) {
     invite_expired: t('This invitation has expired. Please ask the school for a new one.'),
     password_too_short: t('Use at least 10 characters for your password.'),
     two_factor_required: t('Please turn on two-step sign-in in Settings first.'),
+    accessibility_details_needed: t('Please give a contact e-mail and the date the statement was prepared.'),
+    processing_failed: t('This recording or video could not be prepared, so it was deleted. Please add it again.'),
+    still_processing: t('Getting this ready… refresh in a minute.'),
+    two_factor_needed_for_role: t('Your account needs two-step sign-in, so it cannot be turned off.'),
+    sign_in_expired: t('This sign-in took too long. Please start again.'),
+    bad_url: t('This address is not valid.'),
+    wrong_password: t('Wrong password.'),
     file_type_not_allowed: t('This type of file cannot be added.'),
     too_large: t('This file is too big.'),
     school_network_only: t('This class code only works on the school network.'),

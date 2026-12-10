@@ -32,7 +32,8 @@ export class Router {
       const m = r.re.exec(pathname);
       if (m) {
         const params = {};
-        r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
+        // 1.28.2: a broken %-escape is the caller's mistake (400), not a server error
+        try { r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); }); } catch { throw new HttpError(400, 'bad_url'); }
         return { ...r, params };
       }
     }

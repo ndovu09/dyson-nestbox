@@ -63,6 +63,7 @@ route('/login', pub.landing);
 route('/setup', pub.setup);
 route('/privacy', pub.privacy);
 route('/legal', pub.legalNotice);
+route('/accessibility', pub.accessibilityStatement); // 1.28.2
 route('/guide/:kind', guide.guidePage);
 route('/android', android.androidPage);
 route('/task-overview/:id', byRole({ staff: teacher.taskOverview }));
@@ -75,6 +76,7 @@ route('/magic/:token', pub.magic);
 route('/invite/:token', pub.invite);
 route('/reset/:token', pub.resetPassword);
 route('/settings', (m) => (state.me ? common.settings(m) : go('/')));
+route('/two-step', (m) => common.twoStepPage(m)); // 1.28.2
 // Pupils
 route('/tasks', byRole({ pupil: pupil.tasks }));
 route('/task/:id', byRole({ pupil: pupil.task }));
@@ -117,6 +119,7 @@ route('/my-clubs', byRole({ pupil: clubs.pupilClubs }));
 route('/plan/:pupilId', byRole({ staff: plans.planPage }));
 route('/my-targets', byRole({ pupil: plans.pupilTargets }));
 route('/my-praise', byRole({ pupil: seating.myPraise }));
+route('/my-privacy', byRole({ pupil: pupil.myPrivacy })); // 1.28.2
 route('/training', byRole({ staff: training.myTraining }));
 route('/training/everyone', byRole({ staff: training.everyone }));
 route('/training/manage', byRole({ staff: training.manage }));
@@ -325,7 +328,7 @@ function frame() {
   } else {
     const langSel = h('select', { class: 'lang-select', 'aria-label': t('Language') }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
     langSel.addEventListener('change', async () => { await setLang(langSel.value); if (state.me) await api('PUT', '/api/me', { lang: langSel.value }).catch(() => {}); render(); });
-    const links = navLinks();
+    const links = state.me?.mustSetupTotp ? [] : navLinks(); // 1.28.2: nothing else to reach until two-step sign-in is on
     const menuBtn = links.length ? h('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-label': t('Menu'), 'aria-expanded': 'false' }, '☰') : null;
     const nav = h('nav', { class: 'main-nav', 'aria-label': t('Main') }, links);
     menuBtn?.addEventListener('click', () => { const o = nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(o)); });
@@ -335,7 +338,7 @@ function frame() {
       h('div', { class: 'top-right' }, viewSwitch(), langSel, menuBtn), nav);
   }
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
-  const banners = [demoBanner(), pupilViewBanner(), state.me?.switchView?.to === 'staff' && !state.me?.preview ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me ? capturedBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, state.me?.mustSetupTotp && !currentPath().startsWith('/settings') ? h('a', { class: 'notice link-notice', href: '#/settings' }, '🔐 ', t('Please turn on two-step sign-in to protect this account.')) : null];
+  const banners = [demoBanner(), pupilViewBanner(), state.me?.switchView?.to === 'staff' && !state.me?.preview ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me ? capturedBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, null];
   const help = helpUrl(r);
   const version = state.me?.version || state.publicInfo?.version;
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;
@@ -348,6 +351,7 @@ function frame() {
     android.androidLinks() && !/^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/android' }, '📱 ', t('Android app')), ' · '] : null,
     h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
     state.me?.legal || state.publicInfo?.legal ? [h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')), ' · '] : null,
+    state.me?.school?.accessibility || state.publicInfo?.school?.accessibility ? [h('a', { href: '#/accessibility' }, '♿ ', t('Accessibility statement')), ' · '] : null,
     r && r !== 'pupil' && !state.me?.demo ? [h('a', { href: '#/report', onclick: (e) => { e.preventDefault(); health.reportProblem(); } }, '🐞 ', t('Report a problem')), ' · '] : null,
     health.feedbackEmail() ? [h('a', { href: '#/feedback', onclick: (e) => { e.preventDefault(); health.sendFeedback(); } }, '💡 ', t('Ideas and feedback')), ' · '] : null,
     source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2',
@@ -355,7 +359,7 @@ function frame() {
     !r && !inApp && state.publicInfo?.donateUrl && !/^\/(c|h)\//.test(currentPath()) ? [' · ', h('a', { href: state.publicInfo.donateUrl, target: '_blank', rel: 'noopener noreferrer', class: 'donate-link' }, '♥ ', t('Support this project'))] : null);
   // 1.12.0: on phones, the most used places sit in a bar at the bottom of the screen, with "More" for
   // the rest (idea from the Trellis phone layout by Aleksandar Gjorgjiev).
-  const bottom = r && r !== 'pupil' ? bottomBar(r) : null;
+  const bottom = r && r !== 'pupil' && !state.me?.mustSetupTotp ? bottomBar(r) : null;
   document.body.classList.toggle('has-bottom-bar', !!bottom);
   app.replaceChildren(skip, header, ...banners.filter(Boolean), main, footer || '', bottom || '');
   return main;
@@ -389,9 +393,11 @@ setRenderer(async (handler, params) => {
     if (outboxUser) refreshCaptured().catch(() => {});
   }
   if (!handler) { main.append(h('div', { class: 'empty' }, t('Page not found.'), ' ', h('a', { href: '#/' }, t('Home')))); return; }
+  // 1.28.2: an account that must use two-step sign-in sees only the page to set it up (and the public pages).
+  if (state.me?.mustSetupTotp && !/^\/(two-step|privacy|legal|accessibility|guide)/.test(currentPath())) return go('/two-step');
   // Parents answer the school's questions first (1.2.0); settings, help and the privacy page stay open.
   const todo = state.me?.user?.role === 'parent' ? state.me.consentNeeded || [] : [];
-  if (todo.length && !/^\/(consent|settings|privacy|legal|guide|android)/.test(currentPath())) return go(`/consent/${todo[0]}`);
+  if (todo.length && !/^\/(consent|settings|privacy|legal|accessibility|guide|android)/.test(currentPath())) return go(`/consent/${todo[0]}`);
   // In the Android app, pages built for a big screen and a keyboard (building tasks and quizzes, the library,
   // exports, report notes, sign-in cards to print, school admin) offer to open in the browser instead (1.3.0).
   if (inApp && WEB_FIRST.some((re) => re.test(currentPath())) && !appStayHere.has(currentPath().split('?')[0])) {

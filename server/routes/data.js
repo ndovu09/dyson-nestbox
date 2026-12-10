@@ -14,6 +14,11 @@ export function register(r, app) {
     const u = requireUser(ctx);
     const f = ctx.db.get('SELECT * FROM files WHERE id = ?', ctx.params.id);
     if (!f || !canReadFile(ctx.db, u, f)) fail(404, 'not_found');
+    // 1.28.2: an upload is shown only once its metadata has been removed; a failed one was deleted
+    if (f.failed) fail(410, 'processing_failed');
+    // Videos from phones often carry a location; they are shown only once processed. (Recordings made in the
+    // browser carry none, and are ready a second later anyway.)
+    if (f.processing && /^video\//.test(f.mime) && !f.path.startsWith('mem:')) fail(409, 'still_processing');
     const src = app.files.read(ctx, f);
     if (!src) fail(404, 'not_found');
     sendFileRange(ctx.req, ctx.res, { ...src, mime: f.mime, name: f.name || f.id, download: ctx.query.download === '1' });

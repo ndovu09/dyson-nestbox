@@ -4,6 +4,8 @@
 import crypto from 'node:crypto';
 
 export const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString('base64url');
+/** 1.28.2: a whole number in [min, max) from the operating system's secure random source. */
+export const secureInt = (min, max) => crypto.randomInt(min, max);
 export const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 export const hmac = (key, s) => crypto.createHmac('sha256', key).update(String(s)).digest('hex');
 export const safeEqual = (a, b) => {
@@ -55,6 +57,16 @@ export function decrypt(master, purpose, blob) {
 }
 export const encryptText = (m, p, s) => encrypt(m, p, s).toString('base64');
 export const decryptText = (m, p, s) => decrypt(m, p, s).toString('utf8');
+// 1.28.2: free text kept in an ordinary column, sealed: '' stays '' (so "is there a note?" still works), anything
+// else becomes "NB1:" + AES-256-GCM. Text written before 1.28.2 is read as it is, and sealed by a one-off job.
+const SEALED = 'NB1:';
+export const isSealed = (s) => typeof s === 'string' && s.startsWith(SEALED);
+export const sealText = (m, p, s) => (s ? SEALED + encryptText(m, p, String(s)) : '');
+export function openText(m, p, s) {
+  if (!s) return '';
+  if (!isSealed(s)) return String(s);
+  try { return decryptText(m, p, s.slice(SEALED.length)); } catch { return ''; }
+}
 
 // TOTP (RFC 6238), SHA-1, 30-second steps, 6 digits.
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -86,9 +98,17 @@ export function totpCode(secretB32, time = Date.now(), step = 30) {
   return String(n % 1_000_000).padStart(6, '0');
 }
 export function verifyTotp(secretB32, code, time = Date.now()) {
+  return totpStep(secretB32, code, time) !== null;
+}
+/** 1.28.2: the 30-second time step a code belongs to (null if wrong), so a code cannot be used twice. */
+export function totpStep(secretB32, code, time = Date.now()) {
   const c = String(code || '').replace(/\s/g, '');
-  if (!/^\d{6}$/.test(c)) return false;
-  return [-1, 0, 1].some((w) => safeEqual(totpCode(secretB32, time + w * 30000), c));
+  if (!/^\d{6}$/.test(c)) return null;
+  for (const w of [-1, 0, 1]) {
+    const t = time + w * 30000;
+    if (safeEqual(totpCode(secretB32, t), c)) return Math.floor(t / 30000);
+  }
+  return null;
 }
 export const newTotpSecret = () => base32Encode(crypto.randomBytes(20));
 

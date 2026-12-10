@@ -1,7 +1,7 @@
 // Public screens: sign in, pupil class code and picture password, home code,
 // email links, invitations, first-run setup, demo and "What Dyson Nestbox stores".
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, UI_LANGS, setLang, query } from '../core.js';
+import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, UI_LANGS, setLang, query, fmtDate } from '../core.js';
 import { guideLink } from './guide.js';
 import { androidCard } from './android.js';
 
@@ -49,6 +49,7 @@ function transparencyStrip(info) {
     h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, '📘 ', t('How Dyson Nestbox works')),
     h('a', { href: '#/privacy' }, '🔍 ', t('What Dyson Nestbox stores')),
     info.legal ? h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')) : null,
+    info.school?.accessibility ? h('a', { href: '#/accessibility' }, '♿ ', t('Accessibility statement')) : null,
     info.sourceUrl ? h('a', { href: info.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, '🧩 ', t('Source code')) : null,
     h('a', { href: '/docs/CHANGELOG.md', target: '_blank', rel: 'noopener' }, '🏷 ', t('Version {v}', { v: info.version || '' })));
 }
@@ -66,6 +67,19 @@ export async function landing(main) {
   const setup = await get('/api/setup').catch(() => ({}));
   if (setup.needsSetup) return go('/setup');
   const err = query().error;
+  // 1.28.2: after "Sign in with Google/Microsoft", people who use two-step sign-in type their code here.
+  const step = query().step;
+  if (step) {
+    const code = h('input', { name: 'totp', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7, required: true });
+    const ok = h('button', { class: 'btn primary big', type: 'submit' }, t('Sign in'));
+    const f = h('form', { class: 'card stack narrow' }, h('h1', null, '🔐 ', t('Two-step sign-in')),
+      h('p', null, t('Type the 6-digit code from your authenticator app.')), field(t('6-digit code'), code), ok,
+      h('a', { href: '#/login' }, t('Back')));
+    f.addEventListener('submit', busy(ok, async () => { await post('/api/login/code', { step, totp: code.value }); await refreshMe(); go('/'); }));
+    main.append(langPicker(), f);
+    code.focus();
+    return;
+  }
   const form = h('form', { class: 'card stack', autocomplete: 'on' });
   const email = h('input', { name: 'email', type: 'email', required: true, autocomplete: 'username', inputmode: 'email' });
   const pw = h('input', { name: 'password', type: 'password', required: true, autocomplete: 'current-password' });
@@ -405,6 +419,7 @@ const STORE_TEXT = () => ({
   cover: t('Class cover'), cover_why: t('So a cover teacher can teach a class for a few days and loses access by itself afterwards.'), cover_kept: t('Until 90 days after the cover ended.'),
   clubs: t('Clubs'), clubs_why: t('So the school knows who goes to which club, who is waiting for a place, and who came each time.'), clubs_kept: t('Until a year after the club’s last day; deleted with the pupil.'),
   learning_plans: t('Learning plans'), learning_plans_why: t('So the staff who teach a child who needs extra support can plan and review it together, and share it with the family. Encrypted; every time staff open it is logged.'), learning_plans_kept: t('Until the pupil leaves (deleted with the pupil), or a member of staff deletes it.'),
+  concerns: t('Safeguarding concerns'), concerns_why: t('So that a worry about a child reaches the school’s safeguarding leads at once. Encrypted; only they and the admins can open it, and every opening is logged.'), concerns_kept: t('90 days after it was dealt with (the school keeps its own child-protection record).'),
   praise: t('Praise'), praise_why: t('So children (and, if the teacher shares it, families) see what they did well. There are no totals or rankings.'), praise_kept: t('One year.'),
   seating: t('Seating plans'), seating_why: t('So teachers can plan where children sit.'), seating_kept: t('Until a teacher deletes it, or the class is deleted.'),
   faults: t('Fault reports'), faults_why: t('So broken rooms and equipment get fixed, and are not booked meanwhile.'), faults_kept: t('One year after the fault was closed.'),
@@ -432,6 +447,8 @@ export async function privacy(main) {
   main.append(
     h('h1', null, t('What Dyson Nestbox stores')),
     h('p', { class: 'lead' }, t('Dyson Nestbox keeps as little as possible, and every item has a deletion date.')),
+    // 1.28.3: the detailed compliance document, in the reader's language where it exists
+    h('p', null, '📋 ', h('a', { href: `/docs/legal/compliance${['fr', 'de', 'lb'].includes(state.lang) ? '.' + state.lang : ''}.md`, target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox meets the GDPR, and what each school must do'))),
     d.school ? h('p', null, t('This service is run by {op} for {school}.', { op: d.school.operator || d.school.name, school: d.school.name }), ' ',
       d.school.contact ? [t('Questions:'), ' ', h('a', { href: 'mailto:' + d.school.contact }, d.school.contact)] : null) : null,
     h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
@@ -460,13 +477,14 @@ export async function privacy(main) {
       h('li', null, h('a', { href: '/docs/transparency.md', target: '_blank', rel: 'noopener' }, t('How to check all of this yourself'))),
       d.sourceUrl ? h('li', null, h('a', { href: d.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, t('Source code (EUPL-1.2)')), d.version ? ' · ' + t('Version {v}', { v: d.version }) : '') : null),
     h('h2', null, t('Your rights')),
-    h('p', null, t('You can ask the school for a copy of your data, to correct it or to delete it (GDPR articles 15 to 21). In Luxembourg, you can also contact the CNPD (cnpd.lu).')));
+    h('p', null, t('You can ask the school for a copy of your data, to correct it or to delete it (GDPR articles 15 to 21). In Luxembourg, you can also contact the CNPD (cnpd.public.lu).')));
 }
 
-/** 1.16.1: the legal notice of this installation (French LCEN art. 1-1, "mentions légales"), from the server settings. */
+/** 1.16.1: the legal notice of this installation (Directive 2000/31/EC art. 5: Luxembourg law of 14 August 2000, French LCEN art. 1-1); 1.28.1: the school's own details where its admin gave them. */
 export async function legalNotice(main) {
   let L;
-  try { L = await get('/api/public/legal'); } catch { main.append(h('div', { class: 'empty' }, t('This installation has no legal notice.'))); return; }
+  const slug = state.publicInfo?.school?.slug || state.me?.school?.slug;
+  try { L = await get('/api/public/legal' + (slug ? '?slug=' + encodeURIComponent(slug) : '')); } catch { main.append(h('div', { class: 'empty' }, t('This installation has no legal notice.'))); return; }
   const row = (label, ...v) => (v.some(Boolean) ? h('div', { class: 'stack small-gap' }, h('strong', null, label), ...v.filter(Boolean).map((x) => h('span', null, x))) : null);
   main.append(h('div', { class: 'card stack' },
     h('h1', null, '⚖️ ', t('Legal notice')),
@@ -480,4 +498,41 @@ export async function legalNotice(main) {
     L.operator ? row(t('School and data controller'), L.school, L.operator !== L.school ? L.operator : '') : null,
     h('p', { class: 'small' }, t('Software: Dyson Nestbox, free software under the European Union Public Licence (EUPL-1.2).'), ' ',
       h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ', h('a', { href: '/docs/legal/terms.md', target: '_blank', rel: 'noopener' }, t('Terms of use')))));
+}
+
+/**
+ * 1.28.2: the school's accessibility statement, following the official Luxembourg template (law of 28 May 2019,
+ * Directive (EU) 2016/2102). The standard sentences are translated here; the list of problems is the school's own.
+ */
+export async function accessibilityStatement(main) {
+  let A;
+  const slug = state.publicInfo?.school?.slug || state.me?.school?.slug;
+  try { A = await get('/api/public/accessibility' + (slug ? '?slug=' + encodeURIComponent(slug) : '')); } catch { main.append(h('div', { class: 'empty' }, t('This school has not published an accessibility statement yet.'))); return; }
+  const status = {
+    full: t('This website is fully compliant with the European standard EN 301 549 V3.2.1.'),
+    partial: t('This website is partially compliant with the European standard EN 301 549 V3.2.1, because of the problems listed below.'),
+    none: t('This website is not yet compliant with the European standard EN 301 549 V3.2.1. The problems are listed below.'),
+  }[A.status];
+  const langs = Object.keys(A.issues || {});
+  const lang = A.issues?.[state.lang] ? state.lang : langs[0];
+  main.append(h('div', { class: 'card stack' },
+    h('h1', null, '♿ ', t('Accessibility statement')),
+    h('p', null, t('{school} is committed to making its Dyson Nestbox website and app accessible, in accordance with the Luxembourg law of 28 May 2019 on the accessibility of websites and mobile applications of public sector bodies.', { school: A.school })),
+    h('p', { class: 'small muted' }, t('This statement applies to {url}.', { url: A.baseUrl })),
+    h('h2', null, t('Compliance status')), h('p', null, status),
+    A.status !== 'full' ? [h('h2', null, t('Content that is not accessible')),
+      lang ? h('div', { lang }, linkifiedText(A.issues[lang])) : h('p', null, t('The school is listing the problems found.'))] : null,
+    h('h2', null, t('What Dyson Nestbox does to help')),
+    h('ul', null, [t('Everything can be used with a keyboard, and works with screen readers.'), t('A dyslexia-friendly font, larger text, higher contrast, a dark mode and less movement, saved with each account.'),
+      t('Texts can be read aloud; pupils can have them read aloud automatically.'), t('The whole interface is available in English, French, German, Luxembourgish, Portuguese and Italian.')].map((x) => h('li', null, x))),
+    h('h2', null, t('Preparation of this statement')),
+    h('p', null, t('This statement was prepared on {date}.', { date: fmtDate(A.prepared, { day: 'numeric', month: 'long', year: 'numeric' }) }), ' ',
+      A.method === 'third' ? t('It is based on an assessment by a third party: {who}.', { who: A.auditor || '–' }) : t('It is based on a self-assessment by the school.'),
+      A.reviewed ? ' ' + t('It was last reviewed on {date}.', { date: fmtDate(A.reviewed, { day: 'numeric', month: 'long', year: 'numeric' }) }) : ''),
+    h('h2', null, t('Feedback and contact')),
+    h('p', null, t('If you find an accessibility problem, or need information in another format, write to us:'), ' ', h('a', { href: 'mailto:' + A.contact }, A.contact)),
+    h('h2', null, t('Enforcement procedure')),
+    h('p', null, t('If you have not had a satisfactory answer, you can contact the Service information et presse (SIP), which monitors digital accessibility in Luxembourg, or the Ombudsman of the Grand Duchy of Luxembourg.'), ' ',
+      h('a', { href: 'https://accessibilite.public.lu/', target: '_blank', rel: 'noopener noreferrer' }, 'accessibilite.public.lu'), ' · ',
+      h('a', { href: 'https://www.ombudsman.lu/', target: '_blank', rel: 'noopener noreferrer' }, 'ombudsman.lu'))));
 }

@@ -33,9 +33,9 @@ Likelihood and severity: low / medium / high. “Residual” is after the measur
 |---|---|---|---|---|---|
 | 1 | A child’s work or image is seen by people outside the family (wrong parent link, shared screen, leaked link) | Medium | High | Parents see only linked children; teacher approval before sharing; emails without content; pack links private, limited downloads and expiry; staff check parent links on import | Low |
 | 2 | Pupil signs in as another pupil (pictures observed) | Medium | Low–Medium | Pictures hashed, lock-out after wrong tries, new pictures in one click, class codes limited to school network, idle sign-out on shared devices | Low |
-| 3 | Account takeover of an admin | Low | High | Mandatory TOTP, rate limiting, audit log, strong passwords | Low |
+| 3 | Account takeover of an admin | Low | High | Mandatory TOTP, enforced on every page since 1.28.2 (an admin without it can only set it up); changing it needs the password and a current code; each code works once; admin sessions end after 2 hours idle (12 hours at most); rate limiting, audit log, strong passwords | Low |
 | 4 | Server compromise / data breach | Low | High | No external dependencies, CSP, hardened service, updates, disk encryption, encrypted backups, breach procedure | Low–Medium |
-| 5 | Location revealed through photo metadata | Medium | High | EXIF/metadata removed from photos; videos/audio re-encoded without metadata | Low |
+| 5 | Location revealed through photo metadata | Medium | High | EXIF/metadata removed from JPEG, PNG and (1.28.2) WebP photos; videos/audio re-encoded without metadata; 1.28.2: a video is shown only once processed, and an upload whose processing fails is deleted, never kept with its metadata | Low |
 | 6 | Children share personal details in work or messages | Medium | Medium | Pupils cannot message each other; warnings for phone numbers, emails and addresses; teacher approval | Low |
 | 7 | Inappropriate or harmful content (incl. from outside videos) | Low | High | Only teacher-uploaded videos; no recommendations or links out; allowed-websites list; concern reporting to safeguarding lead | Low |
 | 8 | Data kept longer than necessary | Medium | Medium | Automatic deletion, deletion log, backup rotation | Low |
@@ -66,9 +66,14 @@ Likelihood and severity: low / medium / high. “Residual” is after the measur
 | 36 | Praise is used to compare or rank children, or a child is never praised | Low | Medium | 1.27.0: no totals, points, rankings or league tables are shown to children, families or other staff; teachers privately see who has not been praised this week | Low |
 | 37 | A club register shows a child absent but nobody notices (safeguarding) | Medium | High | 1.27.0: when today's register marks a child absent, their families get an e-mail at once; cancelled sessions are e-mailed to families | Low–Medium |
 | 38 | Staff training records are used for performance management beyond their purpose | Low | Low | 1.27.0: only training leads and admins see everyone's records; each person sees their own; deleted with the staff account | Low |
+| 39 | Someone with an email account or a stolen password reads safeguarding concerns, learning plans or every class | Medium | High | 1.28.2: two-step sign-in required for admins, safeguarding leads, plan leads and staff who see every class (and for all staff if the school chooses); email sign-in links never replace it; until it is set up, the account can only set it up | Low |
+| 40 | A safeguarding concern is read by the wrong person, from the database or a backup, or lost before the school records it | Medium | High | 1.28.2: concerns and meeting notes are encrypted at rest; only admins and safeguarding leads open concerns, and every opening and download is logged; closing reminds the lead to copy the concern into the school's child-protection record (download offered); deletion counts 90 days from closing | Low |
+| 41 | A disabled pupil, parent or member of staff cannot use the service, or does not know how to report it | Medium | Medium | Accessibility features (keyboard, screen readers, dyslexia font, sizes, contrast, read aloud); 1.28.2: the school publishes an accessibility statement with a contact and the enforcement procedure (law of 28 May 2019) | Low |
 | 18 | Meeting notes contain sensitive details about a child or family | Medium | Medium | Private notes only for staff who teach the child; the family summary is written separately and sent only when the teacher chooses; deleted after 365 days or with the child's account; the teacher guide asks for short, factual notes | Low |
 | 19 | Photos taken offline stay on a lost or shared phone | Medium | Medium | Kept inside the app (not the gallery, not backups), no names stored, sent only to the same signed-in person and then deleted; on shared Android tablets closing the app forgets whose they are | Low |
 | 20 | Notification services learn who uses the school's service | Low | Low | Optional, turned on by each person; pushes are empty (no content, no names); the device then asks the school's server | Low |
+
+> Updated for Dyson Nestbox 1.28.2 (December 2026): risks 3, 5, 39, 40 and 41.
 
 ## 4. Decision
 

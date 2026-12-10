@@ -7,7 +7,7 @@ import {
   Router, HttpError, fail, sendJson, serveStatic, securityHeaders, parseCookies, setCookie, clientIp, shortIp,
 } from './http.js';
 import { openDb, now, addMinutes } from './db.js';
-import { sha256, randomToken, RateLimiter } from './security.js';
+import { sha256, randomToken, RateLimiter, sealText, isSealed } from './security.js';
 import { Mailer } from './mail.js';
 import { FileStore } from './files.js';
 import { DemoManager } from './demo.js';
@@ -51,7 +51,7 @@ import * as planRoutes from './routes/plans.js';
 import * as seatingRoutes from './routes/seating.js';
 import * as trainingRoutes from './routes/training.js';
 import { consentState } from './consent.js';
-import { accessibleClass } from './perms.js';
+import { accessibleClass, twoStepRequired, sessionIsTwoStep } from './perms.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const WEB_ROOT = path.resolve(here, '..', 'web');
@@ -61,8 +61,37 @@ const SESSION_RULES = {
   pupil: (school) => [school?.pupil_idle_minutes ?? 20, 8 * 60],
   parent: () => [30 * 24 * 60, 90 * 24 * 60],
   platform: () => [120, 12 * 60],
+  admin: () => [120, 12 * 60], // 1.28.2: admins can see everything, so their sessions are short: 2 hours idle, 12 hours at most
   staff: () => [12 * 60, 7 * 24 * 60],
 };
+
+// 1.28.2: what someone who must use two-step sign-in, but has not proved it in this session, may still reach:
+// their own account basics, setting up two-step sign-in, and signing out. Everything else answers two_factor_required.
+const TWO_STEP_OPEN = [
+  ['GET', '/api/me'], ['PUT', '/api/me'], ['POST', '/api/me/totp/setup'], ['POST', '/api/me/totp/enable'],
+  ['POST', '/api/me/password'], ['POST', '/api/logout'],
+];
+const twoStepOpen = (method, p) => p.startsWith('/api/public/') || p === '/api/health' || p.startsWith('/.well-known/')
+  || TWO_STEP_OPEN.some(([m, x]) => (m === method || (m === 'GET' && method === 'HEAD')) && p === x);
+
+/**
+ * 1.28.2: safeguarding concerns and meeting notes written before 1.28.2 are sealed (AES-256-GCM) once, at start-up.
+ * PRAGMA secure_delete (set when the database opens) overwrites the plain text that was replaced.
+ */
+function sealOldText(app) {
+  const db = app.db;
+  if (db.meta('sealed_text_1_28_2')) return;
+  db.tx(() => {
+    for (const c of db.all("SELECT id, body FROM concerns WHERE body != ''")) if (!isSealed(c.body)) db.run('UPDATE concerns SET body = ? WHERE id = ?', sealText(secretOf(app), 'concern', c.body), c.id);
+    for (const n of db.all("SELECT id, private_text, shared_text FROM meeting_notes")) {
+      const p = isSealed(n.private_text) ? n.private_text : sealText(secretOf(app), 'meeting-note', n.private_text);
+      const s = isSealed(n.shared_text) ? n.shared_text : sealText(secretOf(app), 'meeting-note', n.shared_text);
+      if (p !== n.private_text || s !== n.shared_text) db.run('UPDATE meeting_notes SET private_text = ?, shared_text = ? WHERE id = ?', p, s, n.id);
+    }
+    db.meta('sealed_text_1_28_2', '1');
+  });
+}
+const secretOf = (app) => app.cfg.secret;
 
 export function createApp(cfg, deps = {}) {
   const app = { cfg };
@@ -72,17 +101,19 @@ export function createApp(cfg, deps = {}) {
   app.files = new FileStore(app);
   app.demos = cfg.demoEnabled ? new DemoManager(app) : null;
   app.router = new Router();
+  sealOldText(app);
 
   app.audit = (ctx, action, target = '') => {
     ctx.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', ctx.user?.school_id ?? null, ctx.realUser?.id ?? ctx.user?.id ?? null, action, String(target));
   };
 
-  app.createSession = (ctx, user, { kind = 'full', returnToken = false } = {}) => {
+  /** twoStep (1.28.2): 1 = the person typed an authenticator code now; 2 = the school's sign-in service used a second step. */
+  app.createSession = (ctx, user, { kind = 'full', returnToken = false, twoStep = 0 } = {}) => {
     const school = user.school_id ? ctx.db.get('SELECT * FROM schools WHERE id = ?', user.school_id) : null;
-    const ruleKey = user.role === 'pupil' ? 'pupil' : user.role === 'parent' ? 'parent' : user.role === 'platform' ? 'platform' : 'staff';
+    const ruleKey = ['pupil', 'parent', 'platform', 'admin'].includes(user.role) ? user.role : 'staff';
     const [idle, absolute] = SESSION_RULES[ruleKey](school);
     const token = randomToken(32);
-    ctx.db.run('INSERT INTO sessions(id, user_id, kind, expires_at, idle_minutes) VALUES (?,?,?,?,?)', sha256(token), user.id, kind, addMinutes(now(), absolute), idle);
+    ctx.db.run('INSERT INTO sessions(id, user_id, kind, expires_at, idle_minutes, two_step) VALUES (?,?,?,?,?,?)', sha256(token), user.id, kind, addMinutes(now(), absolute), idle, twoStep);
     ctx.db.run('UPDATE users SET last_login = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', now(), user.id);
     if (!returnToken) setCookie(ctx.res, 'nb_session', token, { secure: cfg.secureCookies, maxAge: absolute * 60 });
     return token;
@@ -123,6 +154,8 @@ export function createApp(cfg, deps = {}) {
     if (!user || (user.role === 'pupil' && user.status !== 'active')) return;
     if (t - Date.parse(s.last_seen) > 30000) app.db.run('UPDATE sessions SET last_seen = ? WHERE id = ?', now(), id);
     ctx.user = user;
+    ctx.account = user; // 1.28.2: the signed-in account itself, whichever view (parent, pupil, family) it is using
+    ctx.twoStep = s.two_step || 0;
     // Staff who are also parents at the school (1.7.0) can use the parent view in the same session:
     // then they are a parent, with none of their staff powers, until they switch back.
     if (s.acting_role === 'parent' && ['admin', 'teacher', 'support', 'specialist'].includes(user.role)
@@ -179,6 +212,10 @@ export function createApp(cfg, deps = {}) {
         const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
         if (unsafe && !ctx.bearer && req.headers['x-nestbox'] !== '1') fail(403, 'csrf_check_failed');
         if (ctx.demo && route.opts.noDemo) fail(403, 'not_available_in_demo');
+        // 1.28.2: two-step sign-in is enforced here, once, for every page and app: an account that needs it and has
+        // not proved it in this session can only set it up (or sign out) – whatever the role, view or route.
+        if (ctx.account && !ctx.demo && twoStepRequired(ctx.account, ctx.school) && !sessionIsTwoStep(ctx.account, ctx.twoStep)
+          && !twoStepOpen(req.method, p)) fail(403, 'two_factor_required');
         // Parents' choices (1.2.0): until a parent has agreed, a pupil can look around but nothing
         // they do is saved – no work, answers, recordings or scores.
         if (unsafe && ctx.user?.role === 'pupil' && !PUPIL_ALWAYS.some((x) => p === x || p.startsWith(x + '/'))

@@ -5,7 +5,7 @@ Dyson Nestbox is secure by default at the application level. The server around i
 ## Must do
 
 - [ ] **HTTPS only**, with a valid certificate (Caddy does this automatically). `BASE_URL` starts with `https://`.
-- [ ] **Two-step sign-in** on every admin account (enforced) — and encourage it for all staff.
+- [ ] **Two-step sign-in** on every admin, safeguarding lead, learning-plan lead and all-classes account (enforced since 1.28.2: until it is on, they can only set it up) — and consider **Admin → School settings → Two-step sign-in → All staff**.
 - [ ] **Disk encryption** for the data folder and all backups (LUKS, BitLocker, encrypted NAS volume or provider-encrypted disks).
 - [ ] **Backups** of the database *and* `files/`, stored elsewhere, encrypted, and a restore tested. Keep `secret.key` safe and separate.
 - [ ] **Updates**: Dyson Nestbox releases within a week (security releases within 48 hours); the OS automatically (`unattended-upgrades`).
@@ -17,10 +17,12 @@ Dyson Nestbox is secure by default at the application level. The server around i
 
 - [ ] Run as an unprivileged user with the provided systemd unit or the provided Compose file (read-only root, no capabilities, `no-new-privileges`).
 - [ ] Set `TRUST_PROXY=true` only when behind your own reverse proxy.
-- [ ] Limit class QR codes to the school’s IP ranges (School settings).
+- [ ] Limit class QR codes to the school’s IP ranges (School settings; 1.28.2 shows a warning while they work anywhere).
 - [ ] Set *Sign pupils out after inactivity* for shared tablets.
 - [ ] Configure SPF, DKIM and DMARC for the sending domain so notification emails are trusted and harder to spoof.
 - [ ] Enable ClamAV (`CLAMAV_HOST`) if staff upload documents from outside.
+- [ ] Install ffmpeg (Admin → Health checks it): without it, videos are refused, and since 1.28.2 a video or recording whose processing fails is deleted rather than kept with its metadata.
+- [ ] Send mail through an **EU email provider** with signed data processing terms, and name it in the processor agreement and the privacy notice.
 - [ ] Rotate logs after 14 days (`journald`: `MaxRetentionSec=14day`; Docker: `--log-opt max-size`).
 - [ ] Set `SECURITY_CONTACT` so researchers can reach you.
 - [ ] Turn off the demo (`DEMO_ENABLED=false`) on a school’s production server if you don’t need it — it is harmless but adds surface.

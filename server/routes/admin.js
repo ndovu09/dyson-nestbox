@@ -2,9 +2,9 @@
 // roster sync, audit log, concerns, and schools (online multi-school version).
 // SPDX-License-Identifier: EUPL-1.2
 import { FEATURES, featuresOff, isFeatureKey } from '../features.js';
-import { fail, readJson } from '../http.js';
-import { requireUser, requireAdmin, STAFF, pupilName, fullName } from '../perms.js';
-import { hashPicture, encryptText, decryptText, randomToken, hashSecret } from '../security.js';
+import { fail, readJson, sendFileRange } from '../http.js';
+import { requireUser, requireAdmin, STAFF, pupilName, fullName, twoStepRequired, twoStepReason } from '../perms.js';
+import { hashPicture, encryptText, decryptText, randomToken, hashSecret, openText, secureInt } from '../security.js';
 import { compose, tr } from '../mail.js';
 import { sendInvite, sendPasswordReset, randomPictures, pictureKey, PICTURES, AVATARS, parseFrontInfo } from './auth.js';
 import { startLeaving, erasePupil, eraseUser } from '../lifecycle.js';
@@ -13,6 +13,7 @@ import { fromCsv, fromIsamsBatch, fetchIsams, fetchOneRoster, fromOneRoster } fr
 import { computePlan, applyPlan } from '../roster/sync.js';
 import { parseTheme, logoUrl, removeLogo } from './branding.js';
 import { cleanStyles } from '../../web/js/styles.js';
+import { cleanLegal, cleanAccessibility } from '../legal.js';
 
 const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it']; // people's languages (1.9.0: Portuguese, 1.10.0: Italian)
 const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || ''));
@@ -34,7 +35,7 @@ export function pupilSecrets(cfg, user) {
 
 export function resetPupilSecrets(cfg, db, pupilId, mode = 'picture') {
   if (mode === 'pin') {
-    const pin = String(Math.floor(1000 + Math.random() * 9000));
+    const pin = String(secureInt(1000, 10000)); // 1.28.2: secure random
     db.run('UPDATE users SET pin_hash = ?, pin_enc = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', hashPicture(pin), encryptText(cfg.secret, 'pin', pin), pupilId);
     return { pin };
   }
@@ -267,7 +268,7 @@ export function register(r, app) {
     const u = admin(ctx);
     const t = ctx.db.get("SELECT * FROM users WHERE id = ? AND school_id = ? AND role != 'pupil'", Number(ctx.params.id), u.school_id);
     if (!t || t.id === u.id) fail(404, 'not_found');
-    ctx.db.run('UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE id = ?', t.id);
+    ctx.db.run('UPDATE users SET totp_enabled = 0, totp_secret = NULL, totp_pending = NULL WHERE id = ?', t.id);
     ctx.db.run('DELETE FROM sessions WHERE user_id = ?', t.id);
     app.audit(ctx, 'totp_reset', t.id);
     return { ok: true };
@@ -356,9 +357,18 @@ export function register(r, app) {
   r.get('/api/admin/settings', (ctx) => {
     admin(ctx);
     const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id);
-    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
+    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), legal: { own: cleanLegal(s.legal), server: ctx.app.cfg.legal || {} }, twoStep: twoStepInfo(ctx.db, s), accessibility: cleanAccessibility(s.accessibility), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
       // 1.16.2: features the admin can switch on and off, with the practice apps installed on this server
       features: { off: [...featuresOff(s)], list: FEATURES, apps: [...(app.practiceApps?.values() || [])].map((x) => ({ key: 'app:' + x.id, name: x.name, icon: x.icon })) } };
+  });
+  // 1.28.2: two-step sign-in for every member of staff, or only for admins and staff with sensitive access.
+  r.put('/api/admin/two-step', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req);
+    const mode = b.mode === 'all_staff' ? 'all_staff' : '';
+    ctx.db.run('UPDATE schools SET two_step = ? WHERE id = ?', mode, u.school_id);
+    app.audit(ctx, 'two_step_rule_changed', mode || 'sensitive');
+    return { ok: true, twoStep: twoStepInfo(ctx.db, ctx.db.get('SELECT * FROM schools WHERE id = ?', u.school_id)) };
   });
   r.put('/api/admin/settings', async (ctx) => {
     const u = admin(ctx);
@@ -393,19 +403,40 @@ export function register(r, app) {
     const rows = ctx.db.all('SELECT a.*, x.first_name, x.last_name, x.role FROM audit a LEFT JOIN users x ON x.id = a.actor_id WHERE a.school_id = ? ORDER BY a.id DESC LIMIT 300', u.school_id);
     return { entries: rows.map((a) => ({ at: a.created_at, action: a.action, target: a.target, actor: a.first_name ? `${fullName(a)} (${a.role})` : a.actor_id ? `#${a.actor_id}` : 'system' })) };
   });
-  r.get('/api/admin/concerns', (ctx) => {
+  // Safeguarding concerns (1.28.2: sealed at rest, every opening logged, closing reminds to keep the school's record).
+  const concernAccess = (ctx) => {
     const u = requireUser(ctx, STAFF);
     if (u.role !== 'admin' && !u.is_safeguarding) fail(403, 'forbidden');
-    const rows = ctx.db.all('SELECT c.*, r.first_name AS rf, r.last_name AS rl, r.role AS rr, p.first_name AS pf, p.last_name AS pl FROM concerns c LEFT JOIN users r ON r.id = c.reporter_id LEFT JOIN users p ON p.id = c.pupil_id WHERE c.school_id = ? ORDER BY c.status = \'open\' DESC, c.id DESC', u.school_id);
-    return { concerns: rows.map((c) => ({ id: c.id, body: c.body, status: c.status, at: c.created_at, postId: c.post_id, reporter: c.rf ? `${c.rf} ${c.rl} (${c.rr})` : '', pupil: c.pf ? `${c.pf} ${c.pl.slice(0, 1)}.` : '' })) };
+    return u;
+  };
+  const concernRow = (c) => ({ id: c.id, body: openText(cfg.secret, 'concern', c.body), status: c.status, at: c.created_at, closedAt: c.closed_at || null, postId: c.post_id,
+    reporter: c.rf ? `${c.rf} ${c.rl} (${c.rr})` : '', pupil: c.pf ? `${c.pf} ${c.pl.slice(0, 1)}.` : '', pupilFull: c.pf ? `${c.pf} ${c.pl}`.trim() : '' });
+  const CONCERN_SQL = 'SELECT c.*, r.first_name AS rf, r.last_name AS rl, r.role AS rr, p.first_name AS pf, p.last_name AS pl FROM concerns c LEFT JOIN users r ON r.id = c.reporter_id LEFT JOIN users p ON p.id = c.pupil_id';
+  r.get('/api/admin/concerns', (ctx) => {
+    const u = concernAccess(ctx);
+    const rows = ctx.db.all(`${CONCERN_SQL} WHERE c.school_id = ? ORDER BY c.status = 'open' DESC, c.id DESC`, u.school_id);
+    if (rows.length) app.audit(ctx, 'concerns_viewed', String(rows.length));
+    return { concerns: rows.map(concernRow), keepDays: 90 };
   });
   r.patch('/api/admin/concerns/:id', async (ctx) => {
-    const u = requireUser(ctx, STAFF);
-    if (u.role !== 'admin' && !u.is_safeguarding) fail(403, 'forbidden');
+    const u = concernAccess(ctx);
     const b = await readJson(ctx.req);
-    ctx.db.run('UPDATE concerns SET status = ? WHERE id = ? AND school_id = ?', b.status === 'closed' ? 'closed' : 'open', Number(ctx.params.id), u.school_id);
-    app.audit(ctx, 'concern_' + (b.status === 'closed' ? 'closed' : 'reopened'), ctx.params.id);
+    const closed = b.status === 'closed';
+    ctx.db.run(`UPDATE concerns SET status = ?, closed_at = ${closed ? "strftime('%Y-%m-%dT%H:%M:%fZ','now')" : 'NULL'} WHERE id = ? AND school_id = ?`, closed ? 'closed' : 'open', Number(ctx.params.id), u.school_id);
+    app.audit(ctx, 'concern_' + (closed ? 'closed' : 'reopened'), ctx.params.id);
     return { ok: true };
+  });
+  // A concern as a text file, to put into the school's own child-protection record before it is deleted here.
+  r.get('/api/admin/concerns/:id/download', (ctx) => {
+    const u = concernAccess(ctx);
+    const c = ctx.db.get(`${CONCERN_SQL} WHERE c.id = ? AND c.school_id = ?`, Number(ctx.params.id), u.school_id);
+    if (!c) fail(404, 'not_found');
+    const x = concernRow(c);
+    const text = [`Dyson Nestbox – safeguarding concern #${x.id}`, `School: ${ctx.school?.name || ''}`, `Reported: ${x.at}`, `Reported by: ${x.reporter || '–'}`,
+      `About: ${x.pupilFull || '–'}`, `Status: ${x.status}${x.closedAt ? ` (closed ${x.closedAt})` : ''}`, x.postId ? `Linked work: #${x.postId}` : '', '', x.body, '',
+      `Downloaded by ${fullName(u)} on ${new Date().toISOString()}`].filter((l) => l !== null).join('\n');
+    app.audit(ctx, 'concern_downloaded', String(x.id));
+    sendFileRange(ctx.req, ctx.res, { buffer: Buffer.from(text, 'utf8'), mime: 'text/plain; charset=utf-8', name: `concern-${x.id}.txt`, download: true });
   });
   r.get('/api/admin/email-log', (ctx) => {
     admin(ctx);
@@ -504,6 +535,17 @@ export function register(r, app) {
     ctx.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', null, ctx.user.id, 'school_deleted', s.id);
     return { ok: true };
   }, { noDemo: true });
+}
+
+/** 1.28.2: the school's two-step rule and the staff who still have to turn it on. */
+function twoStepInfo(db, school) {
+  const staff = db.all(`SELECT * FROM users WHERE school_id = ? AND status IN ('active','invited') AND is_sample = 0 AND role IN (${STAFF.map(() => '?').join(',')}) ORDER BY first_name, last_name`, school.id, ...STAFF);
+  return {
+    mode: school.two_step || '',
+    missing: staff.filter((x) => twoStepRequired(x, school) && !x.totp_enabled).map((x) => ({ id: x.id, name: fullName(x), role: x.role, reason: twoStepReason(x, school) })),
+    on: staff.filter((x) => x.totp_enabled).length,
+    staff: staff.length,
+  };
 }
 
 function summarizePlan(plan) {

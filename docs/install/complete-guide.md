@@ -293,6 +293,10 @@ In France and Luxembourg a public website must say who publishes it and who host
 
 Write values on one line, without quotes inside them (use the typographic ’ instead of '). Then `systemctl restart nestbox`. The **⚖️ Legal notice** link appears in the footer.
 
+1.28.2: in Luxembourg the duty to publish this comes from the e-commerce Directive as applied by the amended law of 14 August 2000 (in France, the LCEN). A State school also needs an **accessibility statement** (law of 28 May 2019): its admin publishes it under **Admin → School settings → ♿ Accessibility statement**.
+
+Since 1.28.1 these lines are the default for every school on the server. A school's admin can give the school's own host and/or publisher in Dyson Nestbox under **Admin → School settings → Legal notice** – no server access needed – for example when the hosting changes, or when one server runs several schools.
+
 ---
 
 ## 11. Create the school and the first admin

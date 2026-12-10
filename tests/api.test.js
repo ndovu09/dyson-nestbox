@@ -101,7 +101,8 @@ test('admin routes need two-step sign-in, which works with TOTP', async () => {
   const blocked = await admin.get('/api/admin/overview');
   assert.equal(blocked.status, 403);
   assert.equal(blocked.data.error, 'two_factor_required');
-  const s = await admin.post('/api/me/totp/setup');
+  assert.equal((await admin.post('/api/me/totp/setup', { password: 'wrong password!' })).data.error, 'wrong_password', '1.28.2: the password is asked first');
+  const s = await admin.post('/api/me/totp/setup', { password: 'long enough password' });
   adminSecret = s.data.secret;
   assert.equal((await admin.post('/api/me/totp/enable', { code: '000000' })).status, 400);
   assert.equal((await admin.post('/api/me/totp/enable', { code: totpCode(adminSecret) })).status, 200);
@@ -110,8 +111,11 @@ test('admin routes need two-step sign-in, which works with TOTP', async () => {
   const c = new Client();
   const noCode = await c.post('/api/login', { email: 'ann@school.lu', password: 'long enough password' });
   assert.equal(noCode.data.error, 'totp_required');
-  const ok = await c.post('/api/login', { email: 'ann@school.lu', password: 'long enough password', totp: totpCode(adminSecret) });
+  // 1.28.2: the code just used to turn it on cannot be used again
+  assert.equal((await c.post('/api/login', { email: 'ann@school.lu', password: 'long enough password', totp: totpCode(adminSecret) })).data.error, 'wrong_totp');
+  const ok = await c.post('/api/login', { email: 'ann@school.lu', password: 'long enough password', totp: totpCode(adminSecret, Date.now() + 30000) });
   assert.equal(ok.status, 200);
+  app.db.run("UPDATE users SET failed_logins = 0, locked_until = NULL WHERE email = 'ann@school.lu'");
 });
 
 test('admin adds a class, a teacher, pupils and parents; invitations are emailed', async () => {
@@ -589,7 +593,7 @@ test('platform owner can be created in multi-school mode', async () => {
   const old = base; base = b2;
   const c = new Client();
   assert.equal((await c.post('/api/setup', { setupToken: 'm', firstName: 'Paula', email: 'paula@host.eu', password: 'platform password' })).status, 200);
-  const sec = (await c.post('/api/me/totp/setup')).data.secret;
+  const sec = (await c.post('/api/me/totp/setup', { password: 'platform password' })).data.secret;
   await c.post('/api/me/totp/enable', { code: totpCode(sec) });
   const sch = await c.post('/api/platform/schools', { name: 'School A', adminFirstName: 'Al', adminEmail: 'al@a.lu' });
   assert.equal(sch.status, 200);
@@ -3904,7 +3908,13 @@ test('1.27.0: learning plans – encrypted, only the child’s teachers, shared 
   // A plan lead sees every plan; deleting is for the writer, plan leads and admins
   const sueId = app.db.get("SELECT id FROM users WHERE email = 'sue17@school.lu'").id;
   await admin.put('/api/plan-leads', { userIds: [sueId] });
+  // 1.28.2: a plan lead must use two-step sign-in first; until then every page answers two_factor_required
+  const blocked = await sue.get(`/api/plans/pupil/${nora}`);
+  assert.equal(blocked.status, 403); assert.equal(blocked.data.error, 'two_factor_required');
+  assert.equal((await sue.get('/api/me')).data.twoStep.reason, 'role');
+  app.db.run('UPDATE users SET totp_enabled = 1 WHERE id = ?', sueId); app.db.run('UPDATE sessions SET two_step = 1 WHERE user_id = ?', sueId);
   assert.equal((await sue.get(`/api/plans/pupil/${nora}`)).status, 200);
+  app.db.run('UPDATE users SET totp_enabled = 0 WHERE id = ?', sueId); app.db.run('UPDATE sessions SET two_step = 0 WHERE user_id = ?', sueId);
   await admin.put('/api/plan-leads', { userIds: [] });
   const { planReminders } = await import('../server/routes/plans.js');
   assert.equal(planReminders(app.db, '2027-02-01'), 1);
@@ -4041,4 +4051,152 @@ test('1.28.0: styles – the school offers styles and sets defaults; Classic sta
   assert.equal(app.db.get('SELECT styles FROM schools WHERE id = (SELECT school_id FROM users WHERE email = ?)', 'tom@school.lu').styles, '');
   // The fonts and the stylesheet are served from this server
   for (const f of ['/css/styles.css', '/fonts/styles/inter-latin-400-normal.woff2', '/fonts/styles/OFL-inter.txt']) assert.equal((await new Client().get(f)).status, 200, f);
+});
+
+test('1.28.1: a school gives its own host and publisher for the legal notice; the server settings stay the default', async () => {
+  const keep = { ...app.cfg.legal };
+  Object.assign(app.cfg.legal, { hostName: 'Server Host SA', hostAddress: '1 rue du Serveur, Luxembourg', hostPhone: '+352 1', publisher: 'Server Publisher', address: '2 rue', phone: '', director: 'Server Publisher', email: 'legal@server.lu' });
+  try {
+    let L = (await new Client().get('/api/public/legal')).data;
+    assert.equal(L.hostName, 'Server Host SA'); assert.equal(L.publisher, 'Server Publisher');
+    const st = (await admin.get('/api/admin/settings')).data.legal;
+    assert.equal(st.server.hostName, 'Server Host SA'); assert.equal(st.own.ownHost, false);
+    // Teachers cannot; checks on what is given
+    assert.equal((await teacher.put('/api/admin/legal', { ownHost: true, hostName: 'x' })).status, 403);
+    assert.equal((await admin.put('/api/admin/legal', { ownHost: true })).data.error, 'legal_host_needed');
+    assert.equal((await admin.put('/api/admin/legal', { ownPublisher: true, publisher: 'École' })).data.error, 'legal_publisher_needed');
+    assert.equal((await admin.put('/api/admin/legal', { ownPublisher: true, publisher: 'École', address: 'x', email: 'not-an-email' })).data.error, 'bad_email');
+    // Own host only: the publisher still comes from the server
+    await admin.put('/api/admin/legal', { ownHost: true, hostName: 'School Host Sàrl', hostAddress: '3 route d’Arlon', hostPhone: '+352 2' });
+    L = (await admin.get('/api/public/legal')).data;
+    assert.equal(L.hostName, 'School Host Sàrl'); assert.equal(L.publisher, 'Server Publisher');
+    // Own publisher, as a school
+    await admin.put('/api/admin/legal', { ownHost: true, hostName: 'School Host Sàrl', ownPublisher: true, publisher: 'École Quail', address: '4 rue de l’École', director: 'Mme Directrice', email: 'direction@ecole.lu' });
+    L = (await admin.get('/api/public/legal')).data;
+    assert.equal(L.publisher, 'École Quail'); assert.equal(L.director, 'Mme Directrice'); assert.equal(L.contact, 'direction@ecole.lu'); assert.equal(L.anonymous, false);
+    // 1.28.2: a school cannot publish anonymously (only a private person on the server can)
+    assert.equal((await admin.put('/api/admin/legal', { ownPublisher: true, anonymous: true, publisher: 'Hidden' })).data.error, 'legal_publisher_needed');
+    await admin.put('/api/admin/legal', { ownPublisher: true, anonymous: true, publisher: 'École Quail', address: '4 rue de l’École' });
+    L = (await admin.get('/api/public/legal')).data;
+    assert.equal(L.anonymous, false); assert.equal(L.publisher, 'École Quail'); assert.equal(L.hostName, 'Server Host SA', 'no own host now');
+    assert.equal((await admin.get('/api/me')).data.legal, true);
+    // Back to the server's
+    await admin.put('/api/admin/legal', {});
+    assert.equal(app.db.get('SELECT legal FROM schools WHERE id = (SELECT school_id FROM users WHERE email = ?)', 'tom@school.lu').legal, '');
+    assert.ok(app.db.get("SELECT 1 AS x FROM audit WHERE action = 'legal_notice_changed'"));
+  } finally { for (const k of Object.keys(app.cfg.legal)) app.cfg.legal[k] = keep[k] ?? ''; }
+});
+
+test('1.28.2: two-step sign-in is enforced for admins and sensitive roles, everywhere', async () => {
+  const { hashSecret } = await import('../server/security.js');
+  // A second admin, signed in with a password only
+  const made = await admin.post('/api/admin/users', { role: 'admin', firstName: 'Ada', lastName: 'Second', email: 'ada@school.lu' });
+  const adaId = made.data.user?.id || app.db.get("SELECT id FROM users WHERE email = 'ada@school.lu'").id;
+  app.db.run("UPDATE users SET password_hash = ?, status = 'active' WHERE id = ?", hashSecret('ada long password'), adaId);
+  const ada = new Client();
+  assert.equal((await ada.post('/api/login', { email: 'ada@school.lu', password: 'ada long password' })).status, 200);
+  assert.equal(app.db.get('SELECT idle_minutes FROM sessions WHERE user_id = ? ORDER BY created_at DESC', adaId).idle_minutes, 120, 'admin sessions are short');
+  const me = (await ada.get('/api/me')).data;
+  assert.equal(me.mustSetupTotp, true); assert.equal(me.twoStep.reason, 'admin');
+  // Every page that is not about setting it up is refused – also those outside the admin pages
+  for (const url of ['/api/admin/concerns', '/api/threads?all=1', `/api/plans/pupil/${pupilId}`, '/api/admin/move-up', '/api/announcements']) {
+    const r = await ada.get(url);
+    assert.equal(r.status, 403, url); assert.equal(r.data.error, 'two_factor_required', url);
+  }
+  // Setting it up asks for the password; the new key is only used once its first code is typed
+  assert.equal((await ada.post('/api/me/totp/setup', { password: 'nope' })).data.error, 'wrong_password');
+  const sec = (await ada.post('/api/me/totp/setup', { password: 'ada long password' })).data.secret;
+  assert.equal(app.db.get('SELECT totp_enabled FROM users WHERE id = ?', adaId).totp_enabled, 0);
+  assert.equal((await ada.post('/api/me/totp/enable', { code: totpCode(sec) })).status, 200);
+  assert.equal((await ada.get('/api/admin/concerns')).status, 200, 'this session proved the second step');
+  // Admins cannot turn it off; replacing it needs the password and a current code
+  assert.equal((await ada.post('/api/me/totp/disable', { password: 'ada long password', code: totpCode(sec, Date.now() + 30000) })).data.error, 'two_factor_needed_for_role');
+  assert.equal((await ada.post('/api/me/totp/setup', { password: 'ada long password' })).data.error, 'wrong_totp');
+  // School rule: all staff
+  const tomId = app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id;
+  const set = await admin.put('/api/admin/two-step', { mode: 'all_staff' });
+  assert.ok(set.data.twoStep.missing.some((x) => x.id === tomId && x.reason === 'school'));
+  assert.equal((await teacher.get('/api/announcements')).data.error, 'two_factor_required');
+  assert.equal((await teacher.get('/api/me')).data.twoStep.reason, 'school');
+  await admin.put('/api/admin/two-step', { mode: '' });
+  assert.equal((await teacher.get('/api/announcements')).status, 200);
+  // Admin reset of another account's second step signs that account out
+  assert.equal((await admin.post(`/api/admin/users/${adaId}/reset-2fa`)).status, 200);
+  assert.equal((await ada.get('/api/me')).data.user, null);
+  app.db.run("UPDATE users SET status = 'left' WHERE id = ?", adaId);
+});
+
+test('1.28.2: sign-in gives nothing away; codes work once; bad addresses are refused', async () => {
+  const c = new Client();
+  assert.equal((await c.post('/api/login', { email: 'nobody@nowhere.lu', password: 'whatever password' })).data.error, 'wrong_email_or_password');
+  // A locked account answers like a wrong password to someone without the password
+  app.db.run("UPDATE users SET locked_until = ? WHERE email = 'tom@school.lu'", new Date(Date.now() + 600000).toISOString());
+  assert.equal((await c.post('/api/login', { email: 'tom@school.lu', password: 'not his password' })).data.error, 'wrong_email_or_password');
+  app.db.run("UPDATE users SET locked_until = NULL, failed_logins = 0 WHERE email = 'tom@school.lu'");
+  assert.equal((await c.get('/api/class-code/%E0%A4%A')).data.error, 'bad_url');
+  const { totpStep, sealText, openText, isSealed } = await import('../server/security.js');
+  const k = crypto.randomBytes(32);
+  assert.ok(isSealed(sealText(k, 'concern', 'secret')));
+  assert.equal(openText(k, 'concern', sealText(k, 'concern', 'secret')), 'secret');
+  assert.equal(openText(k, 'concern', 'written before 1.28.2'), 'written before 1.28.2');
+  assert.equal(sealText(k, 'concern', ''), '');
+  assert.equal(totpStep('JBSWY3DPEHPK3PXP', '12'), null);
+});
+
+test('1.28.2: safeguarding concerns are sealed, every opening is logged, and they can be kept before closing', async () => {
+  assert.equal((await teacher.post('/api/concerns', { body: 'A child said something worrying at break.', pupilId, postId: 999999 })).status, 200);
+  const row = app.db.get('SELECT * FROM concerns ORDER BY id DESC');
+  assert.ok(row.body.startsWith('NB1:'), 'stored sealed'); assert.ok(!row.body.includes('worrying'));
+  assert.equal(row.post_id, null, 'a post of another school (or none) is not linked');
+  const list = (await admin.get('/api/admin/concerns')).data.concerns;
+  assert.equal(list[0].body, 'A child said something worrying at break.');
+  assert.ok(app.db.get("SELECT 1 AS x FROM audit WHERE action = 'concerns_viewed'"));
+  const file = await admin.get(`/api/admin/concerns/${row.id}/download`);
+  assert.equal(file.status, 200); assert.match(file.data.toString(), /something worrying/);
+  assert.ok(app.db.get("SELECT 1 AS x FROM audit WHERE action = 'concern_downloaded'"));
+  assert.equal((await teacher.get(`/api/admin/concerns/${row.id}/download`)).status, 403);
+  await admin.patch(`/api/admin/concerns/${row.id}`, { status: 'closed' });
+  assert.ok(app.db.get('SELECT closed_at FROM concerns WHERE id = ?', row.id).closed_at);
+  // An old report closed today stays for 90 days from today
+  app.db.run('UPDATE concerns SET created_at = ? WHERE id = ?', new Date(Date.now() - 200 * 86400000).toISOString(), row.id);
+  await sweep(app);
+  assert.ok(app.db.get('SELECT 1 AS x FROM concerns WHERE id = ?', row.id), 'kept: closed only today');
+});
+
+test('1.28.2: WebP photos lose their EXIF and XMP; failed uploads are never shown', async () => {
+  const { stripWebp } = await import('../server/files.js');
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32LE(data.length); return Buffer.concat([Buffer.from(type, 'latin1'), len, data, data.length % 2 ? Buffer.alloc(1) : Buffer.alloc(0)]); };
+  const vp8x = Buffer.alloc(10); vp8x[0] = 0x0c; // EXIF + XMP flags
+  const body = Buffer.concat([chunk('VP8X', vp8x), chunk('VP8L', Buffer.from([0x2f, 0, 0, 0, 0])), chunk('EXIF', Buffer.from('GPS 49.61N 6.13E secret-location')), chunk('XMP ', Buffer.from('<x:xmpmeta>secret-location</x:xmpmeta>'))]);
+  const head = Buffer.alloc(12); head.write('RIFF', 0, 'latin1'); head.writeUInt32LE(body.length + 4, 4); head.write('WEBP', 8, 'latin1');
+  const webp = Buffer.concat([head, body]);
+  const clean = stripWebp(webp);
+  assert.ok(!clean.includes('secret-location'));
+  assert.equal(clean[20] & 0x0c, 0, 'flags cleared');
+  assert.equal(clean.readUInt32LE(4), clean.length - 8, 'RIFF size matches');
+  assert.equal(stripWebp(Buffer.from('not a webp at all')), null);
+  // Through the upload itself
+  const up = await teacher.req('POST', '/api/files?purpose=room_photo&name=x.webp', undefined, { raw: webp, headers: { 'Content-Type': 'application/octet-stream' } });
+  assert.equal(up.status, 200);
+  const f = app.db.get('SELECT * FROM files WHERE id = ?', up.data.id);
+  assert.ok(!app.files.readAll(f).includes('secret-location'), 'stored without the location');
+  // A failed processing: the file is gone and is never served
+  app.db.run('UPDATE files SET failed = 1 WHERE id = ?', f.id);
+  assert.equal((await teacher.get(`/files/${f.id}`)).data.error, 'processing_failed');
+});
+
+test('1.28.2: accessibility statement and the pupils’ privacy page', async () => {
+  assert.equal((await admin.get('/api/public/accessibility')).status, 404);
+  assert.equal((await admin.put('/api/admin/accessibility', { enabled: true, status: 'partial' })).data.error, 'accessibility_details_needed');
+  assert.equal((await teacher.put('/api/admin/accessibility', { enabled: true })).status, 403);
+  const r = await admin.put('/api/admin/accessibility', { enabled: true, status: 'partial', prepared: '2026-12-10', method: 'self', contact: 'a11y@school.lu',
+    issues: { en: 'Some PDF worksheets are not tagged.', fr: 'Certaines fiches PDF ne sont pas balisées.', xx: 'ignored' } });
+  assert.equal(r.status, 200);
+  const A = (await new Client().get('/api/public/accessibility')).data;
+  assert.equal(A.status, 'partial'); assert.equal(A.contact, 'a11y@school.lu'); assert.equal(A.issues.xx, undefined); assert.equal(A.school, 'École Test');
+  assert.equal((await new Client().get('/api/public/school')).data.school.accessibility, true);
+  await admin.put('/api/admin/accessibility', { enabled: false, status: 'partial', prepared: '2026-12-10', contact: 'a11y@school.lu' });
+  assert.equal((await new Client().get('/api/public/accessibility')).status, 404);
+  const web = fs.readFileSync(path.join(process.cwd(), 'web/js/views/pupil.js'), 'utf8');
+  assert.match(web, /export function myPrivacy/);
 });

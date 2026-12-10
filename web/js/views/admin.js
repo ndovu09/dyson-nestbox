@@ -387,6 +387,8 @@ export async function settingsPage(main) {
       field(t('Screen-break reminder for pupils after (minutes, 0 = off)'), inp('breakMinutes', { type: 'number', min: 0, max: 90 }),
         h('span', null, t('Pupils see a calm “time for a screen break” message for one minute. Nothing is recorded.'), ' ', howLink('guides/admin.md#screen-break-reminder'))),
       field(t('Class QR codes only work on these networks (optional)'), inp('classCodeNetworks', { placeholder: '192.168.0.0/16, 10.0.0.0/8' }), t('Comma-separated IP ranges. Leave empty to allow anywhere.')),
+      // 1.28.2: a photographed QR poster then works from anywhere – and shows pupils' first names to anyone who has it
+      s.classCodeNetworks ? null : h('div', { class: 'notice small' }, '⚠️ ', t('Class QR codes now work anywhere. Anyone with a photo of a class QR code can see the pupils’ first names and try their pictures. We recommend limiting them to the school’s network.')),
       field(t('Allowed websites for task links (optional)'), inp('linkDomains', { placeholder: 'ndovu.org.uk, lod.lu' }))),
     h('div', { class: 'card stack' }, h('h2', null, t('Quiet hours for staff')),
       h('div', { class: 'row' }, field(t('From'), inp('quietStart', { type: 'time' })), field(t('To'), inp('quietEnd', { type: 'time' }))), chk('quietWeekends', t('Also at weekends'))),
@@ -399,7 +401,7 @@ export async function settingsPage(main) {
     await api('PUT', '/api/admin/settings', v);
     toast(t('Saved.'));
   }));
-  main.append(brandingCard(d), stylesCard(d), frontInfoCard(d.frontInfo), f, emailCard());
+  main.append(twoStepCard(d.twoStep), brandingCard(d), stylesCard(d), frontInfoCard(d.frontInfo), legalCard(d.legal), accessibilityCard(d.accessibility), f, emailCard());
 }
 
 // ---- Optional text on the front page (1.0.0) -------------------------------------------
@@ -535,6 +537,102 @@ function stylesCard(d) {
     h('div', { class: 'style-grid' }, cards),
     h('div', { class: 'row wrap' }, field(t('Default for staff and families'), adultsSel), field(t('Default for pupils'), pupilsSel)),
     h('div', { class: 'row wrap' }, save, stop));
+}
+
+/** 1.28.2: the accessibility statement (Luxembourg law of 28 May 2019; required of State schools). */
+function accessibilityCard(A = {}) {
+  const v = { enabled: false, status: 'partial', prepared: '', reviewed: '', method: 'self', auditor: '', contact: '', issues: {}, ...A };
+  const on = h('input', { type: 'checkbox', checked: !!v.enabled });
+  const status = h('select', null, [['full', t('Fully compliant')], ['partial', t('Partially compliant')], ['none', t('Not compliant')]].map(([k, l]) => h('option', { value: k, selected: v.status === k }, l)));
+  const prepared = h('input', { type: 'date', value: v.prepared }), reviewed = h('input', { type: 'date', value: v.reviewed });
+  const method = h('select', null, [['self', t('A self-assessment by the school')], ['third', t('An assessment by a third party')]].map(([k, l]) => h('option', { value: k, selected: v.method === k }, l)));
+  const auditor = h('input', { value: v.auditor, maxlength: 200 });
+  const contact = h('input', { type: 'email', value: v.contact, maxlength: 200 });
+  const texts = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 6, maxlength: 4000, lang: l, value: v.issues?.[l] || '' })]));
+  let tab = state.lang;
+  const tabs = h('div', { class: 'row wrap' }), holder = h('div');
+  const paint = () => {
+    tabs.replaceChildren(...Object.entries(LANGS).map(([l, n]) => h('button', { type: 'button', class: 'chip' + (l === tab ? ' on' : ''), onclick: () => { tab = l; paint(); } }, n, texts[l].value.trim() ? ' ✓' : '')));
+    holder.replaceChildren(field(t('Content that is not accessible, and any accessible alternative'), texts[tab]));
+  };
+  paint();
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save the accessibility statement'));
+  save.addEventListener('click', busy(save, async () => {
+    await api('PUT', '/api/admin/accessibility', { enabled: on.checked, status: status.value, prepared: prepared.value, reviewed: reviewed.value, method: method.value, auditor: auditor.value, contact: contact.value,
+      issues: Object.fromEntries(Object.entries(texts).map(([l, x]) => [l, x.value])) });
+    await publicInfo(true).catch(() => {});
+    await refreshMe().catch(() => {});
+    toast(t('Saved.'));
+  }));
+  return h('div', { class: 'card stack' }, h('h2', null, '♿ ', t('Accessibility statement')),
+    h('p', { class: 'small muted' }, t('State schools in Luxembourg must publish an accessibility statement (law of 28 May 2019). Dyson Nestbox writes the standard parts in every language; you give the status, how you checked, a contact, and the problems you found – in as many languages as you can.'), ' ',
+      h('a', { href: 'https://accessibilite.public.lu/en/obligations.html', target: '_blank', rel: 'noopener noreferrer' }, 'accessibilite.public.lu'), ' · ', h('a', { href: '#/accessibility', target: '_blank', rel: 'noopener' }, t('See the statement'))),
+    h('label', { class: 'check' }, on, ' ', t('Publish the accessibility statement (link at the bottom of every page)')),
+    h('div', { class: 'row wrap' }, field(t('Compliance status'), status), field(t('Prepared on'), prepared), field(t('Last reviewed on'), reviewed)),
+    h('div', { class: 'row wrap' }, field(t('Based on'), method), field(t('Who assessed it (third party)'), auditor)),
+    field(t('Contact e-mail for accessibility problems'), contact), tabs, holder, h('div', null, save));
+}
+
+/** 1.28.2: two-step sign-in – who must use it, and who has not turned it on yet. */
+function twoStepCard(ts = { mode: '', missing: [], on: 0, staff: 0 }) {
+  const box = h('div', { class: 'stack small-gap' });
+  const mk = (val, label) => { const r = h('input', { type: 'radio', name: 'two-step-mode', value: val, checked: (ts.mode || '') === val }); return h('label', { class: 'check' }, r, label); };
+  const reasons = { admin: t('admin'), role: t('sensitive records'), school: t('school rule') };
+  function status() {
+    box.replaceChildren(h('p', null, t('{on} of {staff} staff use two-step sign-in.', { on: ts.on, staff: ts.staff })),
+      ts.missing.length ? h('div', { class: 'notice' }, h('strong', null, t('Still to turn it on (they can only do that until they have):')),
+        h('ul', null, ts.missing.map((x) => h('li', null, `${x.name} – ${reasons[x.reason] || ''}`)))) : h('p', null, '✅ ', t('Everyone who needs two-step sign-in uses it.')));
+  }
+  const options = h('div', { class: 'stack small-gap' },
+    mk('', t('Admins and staff with sensitive access only (safeguarding leads, learning-plan leads, staff who see every class)')),
+    mk('all_staff', t('All staff')));
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+  save.addEventListener('click', busy(save, async () => {
+    const mode = options.querySelector('input:checked')?.value || '';
+    ts = (await api('PUT', '/api/admin/two-step', { mode })).twoStep;
+    status();
+    toast(t('Saved.'));
+  }));
+  status();
+  return h('div', { class: 'card stack' }, h('h2', null, '🔐 ', t('Two-step sign-in')),
+    h('p', { class: 'small muted' }, t('Admins, safeguarding leads, learning-plan leads and staff who see every class must always use two-step sign-in: until they turn it on, they can only set it up. You can ask every member of staff to use it too.')),
+    options, h('div', null, save), box);
+}
+
+/**
+ * 1.28.1: the legal notice ("mentions légales"). The server's LEGAL_* settings are the default; the school can give
+ * its own host and/or its own publisher here.
+ */
+function legalCard(L) {
+  const own = { ...(L?.own || {}) }, srv = L?.server || {};
+  const inp = (key, label, attrs = {}) => { const i = h('input', { value: own[key] || '', maxlength: attrs.max || 200, type: attrs.type || 'text' }); i.addEventListener('input', () => { own[key] = i.value; }); return field(label, i, attrs.hint); };
+  const serverLine = (...xs) => xs.filter(Boolean).join(' · ') || t('Not set on the server');
+  const choice = (key, a, b) => {
+    const wrap = h('div', { class: 'stack small-gap' });
+    const mk = (val, label) => { const r = h('input', { type: 'radio', name: 'legal-' + key, checked: !!own[key] === val }); r.addEventListener('change', () => { own[key] = val; sync(); }); return h('label', { class: 'check' }, r, label); };
+    wrap.append(mk(false, a), mk(true, b));
+    return wrap;
+  };
+  const hostFields = h('div', { class: 'stack small-gap' }, inp('hostName', t('Host (company name)')), inp('hostAddress', t('Address'), { max: 300 }), inp('hostPhone', t('Phone'), { max: 60 }));
+  const pubFields = h('div', { class: 'stack small-gap' }, inp('publisher', t('Publisher (the school, organisation or person)')), inp('address', t('Address'), { max: 300 }), inp('phone', t('Phone'), { max: 60 }),
+    inp('director', t('Director of publication'), { hint: t('For a school or organisation: the person responsible, for example the head teacher.') }));
+  const emailField = inp('email', t('Contact e-mail'), { type: 'email' });
+  // 1.28.2: a school always names itself as publisher (publishing anonymously is only for private people).
+  const pubWrap = h('div', { class: 'stack small-gap' }, pubFields, emailField);
+  function sync() { hostFields.hidden = !own.ownHost; pubWrap.hidden = !own.ownPublisher; }
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save the legal notice'));
+  save.addEventListener('click', busy(save, async () => {
+    await api('PUT', '/api/admin/legal', { ...own, anonymous: false });
+    await publicInfo(true).catch(() => {});
+    toast(t('Saved.'));
+  }));
+  sync();
+  return h('div', { class: 'card stack' }, h('h2', null, '⚖️ ', t('Legal notice')),
+    h('p', { class: 'small muted' }, t('A public website must say who publishes it and who hosts it. By default the details come from the server settings; give your own here if they are different for your school. The notice is shown at the Legal notice link at the bottom of every page.'), ' ',
+      h('a', { href: '#/legal', target: '_blank', rel: 'noopener' }, t('See the notice'))),
+    h('h3', null, t('Host')), choice('ownHost', t('As on the server: {details}', { details: serverLine(srv.hostName, srv.hostAddress, srv.hostPhone) }), t('Our own host')), hostFields,
+    h('h3', null, t('Publisher')), choice('ownPublisher', t('As on the server: {details}', { details: srv.hostName && !srv.publisher ? t('published anonymously') : serverLine(srv.publisher, srv.address) }), t('Our own publisher')), pubWrap,
+    h('div', null, save));
 }
 
 async function refreshLook() {

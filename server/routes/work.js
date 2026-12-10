@@ -44,8 +44,8 @@ const STICKERS = ['⭐', '🌟', '👏', '💡', '❤️', '🐣', '🏆', '🎨
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
 
 function filesForPost(db, postId) {
-  return db.all('SELECT f.id, f.mime, f.name, f.size, f.processing FROM post_files pf JOIN files f ON f.id = pf.file_id WHERE pf.post_id = ? ORDER BY pf.position', postId)
-    .map((f) => ({ id: f.id, mime: f.mime, name: f.name, size: f.size, processing: !!f.processing, url: `/files/${f.id}` }));
+  return db.all('SELECT f.id, f.mime, f.name, f.size, f.processing, f.failed FROM post_files pf JOIN files f ON f.id = pf.file_id WHERE pf.post_id = ? ORDER BY pf.position', postId)
+    .map((f) => ({ id: f.id, mime: f.mime, name: f.name, size: f.size, processing: !!f.processing, failed: !!f.failed, url: `/files/${f.id}` }));
 }
 export function postOut(db, p, { forParent = false, forStaff = false, school = null, viewer = null } = {}) {
   const pupil = db.get('SELECT first_name, last_name, avatar FROM users WHERE id = ?', p.pupil_id);

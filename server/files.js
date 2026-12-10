@@ -72,6 +72,30 @@ export function stripPng(buf) {
   return Buffer.concat(out);
 }
 
+// 1.28.2: remove EXIF and XMP from WebP (RIFF chunks "EXIF" and "XMP "), and clear their flags in the VP8X header.
+// Anything that does not parse as WebP is refused rather than kept with its metadata.
+export function stripWebp(buf) {
+  if (buf.length < 12 || buf.toString('latin1', 0, 4) !== 'RIFF' || buf.toString('latin1', 8, 12) !== 'WEBP') return null;
+  const parts = [];
+  let i = 12;
+  while (i + 8 <= buf.length) {
+    const type = buf.toString('latin1', i, i + 4);
+    const len = buf.readUInt32LE(i + 4);
+    const end = i + 8 + len + (len & 1);
+    if (end > buf.length + (len & 1)) return null;
+    if (type !== 'EXIF' && type !== 'XMP ') {
+      const chunk = Buffer.from(buf.subarray(i, Math.min(end, buf.length)));
+      if (type === 'VP8X' && chunk.length > 8) chunk[8] &= ~0x0c; // EXIF (0x08) and XMP (0x04) flags
+      parts.push(chunk);
+    }
+    i = end;
+  }
+  const body = Buffer.concat(parts);
+  const head = Buffer.alloc(12);
+  head.write('RIFF', 0, 'latin1'); head.writeUInt32LE(body.length + 4, 4); head.write('WEBP', 8, 'latin1');
+  return Buffer.concat([head, body]);
+}
+
 // Optional ClamAV scan through clamd's INSTREAM command.
 export function clamScan(cfg, buf) {
   if (!cfg.clamav) return Promise.resolve('skipped');
@@ -165,6 +189,7 @@ export class FileStore {
     if (!mime || !ALLOWED[kind].includes(mime)) throw new HttpError(415, 'file_type_not_allowed');
     if (mime === 'image/jpeg') buffer = stripJpeg(buffer);
     if (mime === 'image/png') buffer = stripPng(buffer);
+    if (mime === 'image/webp') { buffer = stripWebp(buffer); if (!buffer) throw new HttpError(415, 'file_type_not_allowed'); }
     const scan = await clamScan(this.app.cfg, buffer);
     if (scan === 'infected') throw new HttpError(422, 'file_rejected_virus');
 
@@ -188,6 +213,20 @@ export class FileStore {
       id, schoolId, ctx.user.id, purpose, mime, buffer.length, String(name).slice(0, 120), filePath, needsProcessing ? 1 : 0);
     if (needsProcessing) this.process(ctx.db, id, kind, { edit: kind === 'video' ? edit : null, keepFull: kind === 'video' && keepFull }).catch(() => {});
     return { id, mime, size: buffer.length, processing: needsProcessing };
+  }
+
+  /**
+   * 1.28.2: uploads still waiting to be processed when the server stopped are processed now – or, without ffmpeg,
+   * deleted, because their metadata could not be removed.
+   */
+  async resumeProcessing(db) {
+    const ready = await hasFfmpeg(this.app.cfg);
+    for (const f of db.all("SELECT * FROM files WHERE processing = 1 AND path NOT LIKE 'mem:%'")) {
+      const kind = kindForPurpose(f.purpose);
+      if (ready && (kind === 'video' || kind === 'audio')) { await this.process(db, f.id, kind).catch(() => {}); continue; }
+      try { fs.unlinkSync(f.path); } catch {}
+      db.run('UPDATE files SET processing = 0, failed = 1, size = 0 WHERE id = ?', f.id);
+    }
   }
 
   /** 1.18.0: stores a full-quality picture next to a file (for the yearbook), without its metadata. */
@@ -262,8 +301,12 @@ export class FileStore {
         fs.renameSync(out, f.path);
         db.run('UPDATE files SET processing = 0, mime = ?, size = ? WHERE id = ?', kind === 'video' ? 'video/mp4' : 'audio/mp4', plainSize, id);
       } else {
+        // 1.28.2: the original may carry metadata (even a location), so it is never kept: the upload is deleted
+        // and the person is asked to add it again.
         try { fs.unlinkSync(out); } catch {}
-        db.run('UPDATE files SET processing = 0 WHERE id = ?', id);
+        try { fs.unlinkSync(f.path); } catch {}
+        try { fs.unlinkSync(f.path + '.full'); } catch {}
+        db.run('UPDATE files SET processing = 0, failed = 1, size = 0, full_size = NULL WHERE id = ?', id);
       }
     } catch { /* file was deleted meanwhile */ }
   }

@@ -40,6 +40,7 @@ export async function home(main) {
       tile('#/show', '⭐', t('Show my nest'), null),
       wall.posts.length ? tile('#/wall', '🧱', t('Class wall'), null) : null,
       tile('#/guide/pupil', h('img', { src: '/guides/pip.svg', alt: '', class: 'tile-img' }), t('Pip’s guide'), null),
+      tile('#/my-privacy', '🔒', t('My privacy'), null), // 1.28.2
       apps.map((a) => tile(`#/practice/${a.id}`, a.iconUrl ? h('img', { src: a.iconUrl, alt: '', class: 'tile-img' }) : a.icon, appName(a), null))),
     steps || '');
 }
@@ -130,3 +131,23 @@ export const quiz = (main, { id }) => quizPlayer(main, id);
 
 // 1.26.0: the player for checked videos, links and files: videos.js
 export { pupilVideos as videos, pupilVideo as video } from './videos.js';
+
+/**
+ * 1.28.2: privacy explained for children (GDPR art. 12: "clear and plain language … in particular for a child").
+ * Short sentences, read aloud on request, in the child's language.
+ */
+export function myPrivacy(main) {
+  const points = [
+    ['🪺', t('Your nest is yours. Your teachers, your family and the school can see your work. Other children see it only if your teacher shares it.')],
+    ['📸', t('Other families see photos of you only if your family says yes.')],
+    ['🗺️', t('When you add a photo or a video, Dyson Nestbox removes the hidden information that could show where it was taken.')],
+    ['🎂', t('We never ask for your birthday, your address, your phone number or where you are.')],
+    ['🚫', t('There are no adverts here, and nobody follows what you do. If you press play on a YouTube or Vimeo video, that website can see your device.')],
+    ['🤫', t('Do not write secrets in your work: no addresses, phone numbers or passwords.')],
+    ['🧑‍🏫', t('If something online worries you, tell your teacher or a grown-up you trust.')],
+    ['✋', t('You and your family can ask the school what it keeps about you, and ask for it to be changed or deleted.')],
+  ];
+  main.append(h('h1', null, '🔒 ', t('My privacy')),
+    h('div', { class: 'stack' }, points.map(([icon, text]) => { const r = readable(text, state.lang, { big: false }); return h('div', { class: 'card row privacy-point' }, h('span', { class: 'big-icon', 'aria-hidden': 'true' }, icon), h('div', { class: 'stack small-gap' }, r.el, r.button)); })),
+    h('p', null, h('a', { class: 'btn ghost', href: '#/' }, '🏠 ', t('Home'))));
+}

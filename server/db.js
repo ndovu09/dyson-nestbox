@@ -1381,7 +1381,7 @@ export const STORES = [
   { item: 'consent', fields: ['each parent’s answers', 'parent account or paper form', 'date', 'who recorded a paper form'], why: 'consent_why', kept: 'kept_with_pupil' },
   { item: 'reading_settings', fields: ['easier font', 'larger text', 'higher contrast', 'less movement', 'read aloud automatically'], why: 'reading_settings_why', kept: 'kept_with_account' },
   { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children', 'Friday summary choices'], why: 'parents_why', kept: 'kept_with_last_child' },
-  { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes'], why: 'staff_why', kept: 'kept_staff_grace' },
+  { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes', 'two-step sign-in key (encrypted)'], why: 'staff_why', kept: 'kept_staff_grace' },
   { item: 'messages', fields: ['messages', 'announcements'], why: 'messages_why', kept: 'kept_message_retention' },
   { item: 'class_story', fields: ['class photos and videos', 'which children can be seen', 'hearts from families (count)'], why: 'class_story_why', kept: 'kept_message_retention' },
   { item: 'family_comments', fields: ['hearts on a child’s work', 'comments from the child’s family and classmates (1.9.0)', 'which teacher approved a comment'], why: 'family_comments_why', kept: 'kept_until_pack_expiry' },
@@ -1404,6 +1404,7 @@ export const STORES = [
   { item: 'class_videos', fields: ['the video file, or a YouTube or Vimeo link with its title and a copy of its picture', 'the part shown, subject, notes for staff, questions', 'who ticked that they watched it all, and when'], why: 'class_videos_why', kept: 'class_videos_kept' }, // 1.26.0
   { item: 'translations', fields: ['texts someone asked to translate and the translation (from the school’s own translation service)'], why: 'translations_why', kept: 'translations_kept' }, // 1.24.0
   { item: 'calendar_feed', fields: ['a random calendar link (stored as a hash)', 'when it was made and last used'], why: 'calendar_feed_why', kept: 'calendar_feed_kept' },
+  { item: 'concerns', fields: ['what was reported (encrypted)', 'who reported it, about which child, when', 'whether it was dealt with, and when'], why: 'concerns_why', kept: 'concerns_kept' }, // 1.28.2
   { item: 'audit', fields: ['user number', 'action', 'time'], why: 'audit_why', kept: 'kept_12_months' },
   { item: 'server_logs', fields: ['shortened IP address', 'time', 'page'], why: 'logs_why', kept: 'kept_14_days' },
 ];
@@ -1508,6 +1509,14 @@ const ADDED_COLUMNS = [
   ['users', 'training_mailed', 'TEXT'], // 1.27.0: when training reminders were last sent
   ['schools', 'praise_values', "TEXT NOT NULL DEFAULT ''"], // 1.27.0: the school's own words for praise (one per line)
   ['schools', 'styles', "TEXT NOT NULL DEFAULT ''"], // 1.28.0: styles offered and the defaults ('' = classic everywhere)
+  ['schools', 'legal', "TEXT NOT NULL DEFAULT ''"], // 1.28.1: the school's own host/publisher for the legal notice ('' = the server's)
+  ['sessions', 'two_step', 'INTEGER NOT NULL DEFAULT 0'], // 1.28.2: 1 = a code from an authenticator app, 2 = the school's sign-in service with a second step
+  ['users', 'totp_pending', 'TEXT'], // 1.28.2: a new authenticator key, kept apart until its first code is typed
+  ['users', 'totp_last', 'INTEGER NOT NULL DEFAULT 0'], // 1.28.2: the last time step used, so a code works once
+  ['schools', 'two_step', "TEXT NOT NULL DEFAULT ''"], // 1.28.2: '' = admins and sensitive roles; 'all_staff' = every member of staff
+  ['schools', 'accessibility', "TEXT NOT NULL DEFAULT ''"], // 1.28.2: the school's accessibility statement (law of 28 May 2019)
+  ['files', 'failed', 'INTEGER NOT NULL DEFAULT 0'], // 1.28.2: processing failed; the upload was deleted
+  ['concerns', 'closed_at', 'TEXT'], // 1.28.2: deletion counts 90 days from closing, not from the report
 ];
 
 function migrate(raw) {
@@ -1542,6 +1551,11 @@ function migrate(raw) {
       upd.run(code, u.id);
     }
     raw.exec("INSERT INTO meta(key, value) VALUES ('lib_cards_1_25', '1')");
+  }
+  // 1.28.2: sessions of people who already use two-step sign-in were opened with their code.
+  if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'two_step_1_28_2'").get()) {
+    raw.exec('UPDATE sessions SET two_step = 1 WHERE user_id IN (SELECT id FROM users WHERE totp_enabled = 1)');
+    raw.exec("INSERT INTO meta(key, value) VALUES ('two_step_1_28_2', '1')");
   }
   // 1.26.0: videos need a teacher's "I watched it all" before children see them; those already shared were checked
   if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'videos_checked_1_26'").get()) {

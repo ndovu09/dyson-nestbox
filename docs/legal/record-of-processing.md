@@ -58,7 +58,7 @@
 | Staff | (1.26.0) Room and equipment bookings (which, when, who, what for, class, note, status, who decided); for the usage map, the times a booking could not be made (room or type and time – not who) | Staff |
 | Families and staff | Calendar replies and volunteer sign-ups; parent meeting bookings (time, teacher, child, chosen language and note), waiting lists; colleagues invited to a video call; the teacher's private meeting notes and the summary sent to families; push-notification addresses of browsers and app installations; photos and recordings captured in the phone app until they are added to a nest | Users |
 
-No special categories of data are collected by design, except in **learning plans (1.27.0)**, which a school may use for children who need extra support: legal basis [to be confirmed by the DPO – e.g. art. 9(2)(g) GDPR with the Luxembourg laws on education and school inclusion, or explicit parental consent, art. 9(2)(a)]; safeguards: encryption at rest, access limited and logged, sharing with the family only on purpose, deletion with the pupil. Pupil work or messages may incidentally reveal such data (e.g. health, religion); teachers approve work before others see it, and pupils are warned when typing personal details.
+No special categories of data are collected by design, except in **learning plans (1.27.0)** and possibly in **safeguarding concerns** reported to the safeguarding lead (encrypted since 1.28.2, kept 90 days after closing once copied into the school's child-protection record), which a school may use for children who need extra support: legal basis [to be confirmed by the DPO – e.g. art. 9(2)(g) GDPR with the Luxembourg laws on education and school inclusion, or explicit parental consent, art. 9(2)(a)]; safeguards: encryption at rest, access limited and logged, sharing with the family only on purpose, deletion with the pupil. Pupil work or messages may incidentally reveal such data (e.g. health, religion); teachers approve work before others see it, and pupils are warned when typing personal details.
 
 ## 4. Recipients
 
@@ -86,7 +86,9 @@ See [retention schedule](retention.md). In short: pupil data until [30] days aft
 
 - Hosted [on school premises in a locked room] / [in an ISO 27001-certified EU data centre]; full-disk encryption [yes/no].
 - HTTPS only; HSTS; strict Content Security Policy; no third-party scripts.
-- Passwords and pupil sign-in secrets hashed with scrypt; two-step sign-in mandatory for admins.
+- Passwords and pupil sign-in secrets hashed with scrypt; two-step sign-in mandatory for admins, safeguarding leads, learning-plan leads and staff who see every class, enforced on every page (1.28.2; optionally all staff); each code works once; admin sessions end after 2 hours idle.
+- Learning plans, safeguarding concerns and meeting notes encrypted at rest (AES-256-GCM); every opening of a learning plan or of the concerns list is logged (1.28.2).
+- Location and other metadata removed from JPEG, PNG and WebP photos; videos and recordings re-encoded without metadata, and deleted if that fails (1.28.2).
 - Role-based access; parents limited to their own children; work approval before sharing.
 - Rate limiting and lock-outs; class codes limited to the school network [yes/no].
 - Photo/video metadata (incl. location) removed; uploads checked by content; [ClamAV scanning].

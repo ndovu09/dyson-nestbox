@@ -1,6 +1,6 @@
 # Privacy notice template — Dyson Nestbox
 
-> Template. Replace everything in [square brackets], delete what does not apply, and have it checked by your DPO. Versions: [Français](privacy-notice.fr.md) · [Deutsch](privacy-notice.de.md) · [Lëtzebuergesch](privacy-notice.lb.md)
+> Template. Replace everything in [square brackets], delete what does not apply, and have it checked by your DPO. Versions: [Français](privacy-notice.fr.md) · [Deutsch](privacy-notice.de.md) · [Lëtzebuergesch](privacy-notice.lb.md) · [Português](privacy-notice.pt.md)
 
 ---
 
@@ -66,13 +66,14 @@ The live, complete list is always available on the page **“What Dyson Nestbox 
 - [If the school library is used:] **Library loans** are seen by the school's librarians, by your child and by you. **Reviews** are seen by others only after a librarian has approved them, with your child's first name and year only if you agreed to share your child's work (otherwise as "a reader in year …"). To look a book up, the school's server sends **only the book's ISBN** to book catalogues [Open Library, Bibliothèque nationale de France, Deutsche Nationalbibliothek, Google Books] – never who borrows it. [If the self-service station is used:] at the library computer, children borrow and bring back books by scanning the book and their name on a class barcode list; after a name is scanned, the screen shows that child's first name and their books for a few seconds. That computer can do nothing else.
 - [If the school prints a yearbook and uses a printer:] the printer receives only photos of children whose families agreed, under a contract that limits it to printing and requires it to delete the files afterwards (Art. 28).
 - **Notifications:** browsers and phones receive an empty signal through their maker's push service (Apple, Google, Mozilla or Microsoft), then ask the school's server what is new; the push service never sees any content or names.
-- **Meeting notes:** private notes are seen only by staff who teach the child; the summary is seen by the child's parents once the teacher sends it.
+- **Meeting notes:** private notes are seen only by staff who teach the child; the summary is seen by the child's parents once the teacher sends it. Both are stored encrypted.
+- **Safeguarding concerns** that a parent or member of staff reports go only to the school's safeguarding leads and admins. They are stored encrypted, every opening is logged, and they are deleted from Dyson Nestbox 90 days after being closed, once the school has put them into its own child-protection record.
 
 We do not sell or share data with anyone else. The service itself runs in the EU. Two optional features involve companies based outside the EU: **notifications** on a phone or in a browser go through the push service of the device's maker (Apple, Google, Mozilla or Microsoft), which receives only an empty signal and a technical address – never names or content; and [if enabled] **staff sign-in** with Google or Microsoft. These companies are certified under the EU–US Data Privacy Framework (European Commission adequacy decision of 10 July 2023, GDPR art. 45). [If teachers add YouTube or Vimeo videos:] the video players of YouTube (Google) and Vimeo, which a child's device contacts only when play is pressed. [Add any other transfer.] **Video calls** go through the school's own relay server [if MEETING_RELAY_ONLY is on], so participants do not see each other's internet (IP) address.
 
 ## How long we keep it
 
-At the end of each school year [or: when your child leaves the school], everything in your child’s nest is packed into a **Hatch pack** that you can download for [30] days. After that, your child’s account and all their work are **deleted automatically**. Messages are deleted after [365] days; staff accounts [30] days after they leave; the activity log after 12 months. Encrypted backups are kept for [30] days, so deleted data disappears from them after that time. Full details: [link to retention schedule]. Calendar events are deleted 60 days after they end, meeting times 30 days after the meeting, and teachers' meeting notes and summaries after 365 days (or earlier, with the child's account). Photos and recordings taken offline in the app and not added to a nest within 7 days are deleted.
+At the end of each school year [or: when your child leaves the school], everything in your child’s nest is packed into a **Hatch pack** that you can download for [30] days. After that, your child’s account and all their work are **deleted automatically**. Messages are deleted after [365] days; staff accounts [30] days after they leave; the activity log after 12 months. Encrypted backups are kept for [30] days, so deleted data disappears from them after that time. Full details: [link to retention schedule]. Calendar events are deleted 60 days after they end, meeting times 30 days after the meeting, and teachers' meeting notes and summaries after 365 days (or earlier, with the child's account). Photos and recordings taken offline in the app and not added to a nest within 7 days are deleted. Safeguarding concerns are deleted 90 days after they are closed.
 
 ## Your rights
 
@@ -82,6 +83,6 @@ You can also complain to the **Commission nationale pour la protection des donn�
 
 ## Security
 
-Passwords are stored scrambled; staff with access to all data must use two-step sign-in; connections are encrypted (HTTPS); the server is [in a locked room / in an ISO 27001 data centre] with encrypted backups. Dyson Nestbox is open-source software, so anyone can check how it works. Uploaded files are stored encrypted, and video calls are encrypted from device to device.
+Passwords are stored scrambled; admins and staff who can see sensitive records (safeguarding concerns, learning plans or every class) must use two-step sign-in, and admins are signed out after 2 hours without use; learning plans, safeguarding concerns and meeting notes are encrypted in the database; photos and videos have their location data removed before anyone sees them; connections are encrypted (HTTPS); the server is [in a locked room / in an ISO 27001 data centre] with encrypted backups. Dyson Nestbox is open-source software, so anyone can check how it works. Uploaded files are stored encrypted, and video calls are encrypted from device to device.
 
 *Last updated: [date]*

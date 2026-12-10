@@ -9,6 +9,7 @@ import { requireAdmin } from '../perms.js';
 import { sniff, stripPng } from '../files.js';
 import { checkTheme, isDefault } from '../../web/js/theme.js';
 import { cleanStyles } from '../../web/js/styles.js';
+import { cleanLegal, cleanAccessibility } from '../legal.js';
 
 const MAX_LOGO_BYTES = 1024 * 1024;
 
@@ -60,6 +61,32 @@ export function register(r, app) {
     ctx.db.run('UPDATE schools SET styles = ? WHERE id = ?', empty ? '' : JSON.stringify(v), u.school_id);
     app.audit(ctx, 'styles_changed', JSON.stringify(v));
     return { ok: true, styles: v };
+  });
+
+  /** 1.28.1: the school's own host and/or publisher for the legal notice (the server's LEGAL_* settings otherwise). */
+  r.put('/api/admin/legal', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req);
+    const v = cleanLegal(b);
+    if (b.email && !v.email) fail(400, 'bad_email');
+    if (v.ownHost && !v.hostName) fail(400, 'legal_host_needed');
+    if (v.ownPublisher && (!v.publisher || !v.address)) fail(400, 'legal_publisher_needed');
+    const empty = !v.ownHost && !v.ownPublisher;
+    ctx.db.run('UPDATE schools SET legal = ? WHERE id = ?', empty ? '' : JSON.stringify(v), u.school_id);
+    app.audit(ctx, 'legal_notice_changed', `${v.ownHost ? 'host' : '-'} ${v.ownPublisher ? 'publisher' : '-'}`);
+    return { ok: true, legal: v };
+  });
+
+  // 1.28.2: the accessibility statement (Admin → School settings → Accessibility statement)
+  r.put('/api/admin/accessibility', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req, 100_000);
+    const v = cleanAccessibility(b);
+    if (b.contact && !v.contact) fail(400, 'bad_email');
+    if (v.enabled && (!v.contact || !v.prepared)) fail(400, 'accessibility_details_needed');
+    ctx.db.run('UPDATE schools SET accessibility = ? WHERE id = ?', JSON.stringify(v), u.school_id);
+    app.audit(ctx, 'accessibility_statement_changed', v.enabled ? v.status : 'off');
+    return { ok: true, accessibility: v };
   });
 
   r.post('/api/admin/branding/logo', async (ctx) => {

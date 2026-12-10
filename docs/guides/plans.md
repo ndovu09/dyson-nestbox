@@ -10,7 +10,7 @@ A plan can show that a child has special educational needs, a disability or a he
 - The **family** only if you tick **Share with the family**. They are told by e-mail, can read the plan and its reviews, and can add a comment. **Staff only** notes are never shown to them.
 - The **child** only if you tick **Let the child see their targets in their own words**: they see **🎯 My targets** – the child-friendly line you wrote for each target, and *What helps me* – nothing else.
 
-The text is **encrypted** in the database, and the plan is deleted when the child's record is deleted.
+The text is **encrypted** in the database, and the plan is deleted when the child's record is deleted. Since 1.28.2, **plan leads** (and staff who see every class) must use **two-step sign-in**: until they turn it on under Settings, Dyson Nestbox shows them only the page to set it up.
 
 ## Writing a plan
 

@@ -1376,3 +1376,8 @@ input.short { max-width: 8em; }
 .training-matrix td { white-space: nowrap; }
 @media print { .seat.gap { visibility: hidden; } .seat { min-height: 56px; } }
 .inline-selects select, .inline-selects input[type=number] { width: auto; }
+
+/* 1.28.2: the pupils' privacy page */
+.privacy-point { align-items: center; gap: 1rem; }
+.privacy-point > .big-icon { font-size: 2.4rem; line-height: 1; flex: 0 0 auto; }
+.privacy-point .readable { margin: 0; }

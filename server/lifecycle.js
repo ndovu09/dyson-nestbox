@@ -354,7 +354,7 @@ export function sweep(app, db = app.db) {
     db.run('DELETE FROM threads WHERE school_id = ? AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.thread_id = threads.id) AND created_at <= ?', s.id, cutoff);
     const a = db.run('DELETE FROM announcements WHERE school_id = ? AND created_at <= ?', s.id, cutoff);
     count(s.id, 'announcements', Number(a.changes));
-    db.run("DELETE FROM concerns WHERE school_id = ? AND status = 'closed' AND created_at <= ?", s.id, addDays(t, -90));
+    db.run("DELETE FROM concerns WHERE school_id = ? AND status = 'closed' AND COALESCE(closed_at, created_at) <= ?", s.id, addDays(t, -90)); // 1.28.2: from closing
     // 1.8.0: calendar events (with replies and sign-ups) 60 days after they end; meeting times after 30 days
     const ev = db.run('DELETE FROM events WHERE school_id = ? AND COALESCE(ends_at, starts_at) <= ?', s.id, addDays(t, -60));
     count(s.id, 'calendar events', Number(ev.changes));

@@ -20,6 +20,32 @@ export function requireLibrarian(ctx) {
 }
 export const requireAdmin = (ctx) => requireUser(ctx, ['admin']);
 
+// 1.28.2: who must use two-step sign-in. Admins and platform owners always; staff who can read the most sensitive
+// records (safeguarding concerns, every learning plan, every class) always; all staff when the school says so.
+export function twoStepRequired(user, school) {
+  if (!user) return false;
+  if (user.role === 'platform' || user.role === 'admin') return true;
+  if (!STAFF.includes(user.role)) return false;
+  if (user.is_safeguarding || user.plan_lead || user.all_classes) return true;
+  return school?.two_step === 'all_staff';
+}
+/** Why two-step sign-in is needed ('admin', 'role' or 'school'), for the explanation shown to the person. */
+export function twoStepReason(user, school) {
+  if (!twoStepRequired(user, school)) return null;
+  if (user.role === 'platform' || user.role === 'admin') return 'admin';
+  if (user.is_safeguarding || user.plan_lead || user.all_classes) return 'role';
+  return 'school';
+}
+/**
+ * Did this session prove the second step? sessions.two_step: 1 = the person typed a code from their authenticator,
+ * 2 = the school's Google or Microsoft account said it used a second step (staff only, never admins).
+ */
+export function sessionIsTwoStep(user, twoStep) {
+  if (twoStep === 1) return !!user.totp_enabled;
+  if (twoStep === 2) return STAFF.includes(user.role) && user.role !== 'admin';
+  return false;
+}
+
 export function staffClassIds(db, user) {
   if (user.role === 'admin' || user.all_classes) {
     return db.all('SELECT id FROM classes WHERE school_id = ? AND archived = 0', user.school_id).map((r) => r.id);
@@ -86,7 +112,7 @@ export function cleanAccess(v) {
 export const publicUser = (u) => u && ({
   id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
   schoolId: u.school_id, totpEnabled: !!u.totp_enabled, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
-  isSafeguarding: !!u.is_safeguarding, isLibrarian: !!u.is_librarian || u.role === 'admin', digest: u.digest, status: u.status, yearGroup: u.year_group, access: cleanAccess(u.access),
+  isSafeguarding: !!u.is_safeguarding, hasPassword: !!u.password_hash, isLibrarian: !!u.is_librarian || u.role === 'admin', digest: u.digest, status: u.status, yearGroup: u.year_group, access: cleanAccess(u.access),
   weeklySummary: u.weekly_summary !== 0, weeklyPicture: !!u.weekly_picture,
 });
 

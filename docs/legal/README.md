@@ -15,7 +15,8 @@
 
 | Document | Purpose | GDPR |
 |---|---|---|
-| [Privacy notice](privacy-notice.md) ([FR](privacy-notice.fr.md), [DE](privacy-notice.de.md), [LB](privacy-notice.lb.md)) | Tell families and staff what happens to their data | Art. 12–14 |
+| **[GDPR compliance](compliance.md)** ([FR](compliance.fr.md), [DE](compliance.de.md), [LB](compliance.lb.md)) | **Start here.** How Dyson Nestbox meets each GDPR duty, article by article, and checklists of what each school and each host must do | Art. 5–49 |
+| [Privacy notice](privacy-notice.md) ([FR](privacy-notice.fr.md), [DE](privacy-notice.de.md), [LB](privacy-notice.lb.md), [PT](privacy-notice.pt.md)) | Tell families and staff what happens to their data | Art. 12–14 |
 | [Terms of use](terms.md) | Short terms for the app and website (EN, FR, DE, LB): school rules first, kind and lawful use, no warranty (EUPL). Linked from Google Play | – |
 | [Deleting your account and data](delete-your-data.md) | For families and staff (EN, FR, DE, LB): how to ask for deletion, what is deleted and what is kept for how long. Linked from Google Play | Art. 17 |
 | [Android app privacy policy](android-app-privacy.md) | The app's own policy for Google Play and other app stores (EN, FR, DE, LB): the app sends data only to the school's server | Art. 12–13 |
@@ -24,6 +25,7 @@
 | [Processor agreement](processor-agreement.md) | Contract between the school and whoever hosts it | Art. 28 |
 | [Retention schedule](retention.md) | How long each kind of data is kept, matching the software | Art. 5(1)(e) |
 | [Breach procedure](breach-procedure.md) | What to do if something goes wrong | Art. 33–34 |
+| Legal notice and accessibility statement | Published from **Admin → School settings** (1.28.1, 1.28.2): who publishes and hosts the site (Directive 2000/31/EC art. 5; Luxembourg law of 14 August 2000), and – for State schools – the accessibility statement required by the Luxembourg law of 28 May 2019 | – |
 | [Parents’ choices form](image-consent.md) | Paper version of the choices parents make in the app (use of Nestbox, photos, voice, the yearbook, sharing with other families); see [Parents’ choices](../admin/consent.md) | Art. 6(1)(a), 7; Civil Code art. 372-1 |
 
 ## Luxembourg specifics
@@ -32,7 +34,10 @@
 - National law: *Loi du 1er août 2018 portant organisation de la CNPD et mise en œuvre du RGPD*.
 - Public schools in Luxembourg generally process pupil data to carry out a task in the public interest (Art. 6(1)(e)), based on the education laws. Private and international schools usually rely on the enrolment contract (Art. 6(1)(b)) and/or legitimate interests (Art. 6(1)(f)). Check with your DPO which applies.
 - Consent is only used where the school offers a genuine choice — in Dyson Nestbox, letting **other families** see photos in which a child appears.
-- Offer the privacy notice in the languages families use. Templates are provided in English, French, German and Luxembourgish.
+- Offer the privacy notice in the languages families use. Templates are provided in English, French, German, Luxembourgish and (1.28.2) Portuguese.
+- Safeguarding concerns in Dyson Nestbox are a reporting channel: copy each one into the school's own child-protection record before closing it (it is deleted 90 days later).
+- State schools publish an accessibility statement (law of 28 May 2019; template at <https://accessibilite.public.lu>); Dyson Nestbox has a card for it in School settings.
+- Transfers to the US (only optional features) rely on the EU–US Data Privacy Framework; an appeal against it is pending at the Court of Justice (case C-703/25 P). If it falls, switch off push notifications, YouTube/Vimeo videos and Google/Microsoft sign-in.
 - If you plan to enable Google or Microsoft sign-in for staff, consider the transfers this involves and document them.
 
 ## How Dyson Nestbox supports compliance (privacy by design, Art. 25)

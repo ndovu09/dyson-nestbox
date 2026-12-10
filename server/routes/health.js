@@ -42,7 +42,7 @@ export function register(r, app) {
     add('data', 'ok', { files: files.n, fileBytes: files.bytes, databaseBytes: dbSize });
     // Encryption of stored files (sample of up to 3000 files)
     if (!ctx.demo) {
-      const sample = db.all("SELECT path FROM files WHERE path NOT LIKE 'mem:%' ORDER BY RANDOM() LIMIT 3000");
+      const sample = db.all("SELECT path FROM files WHERE path NOT LIKE 'mem:%' AND failed = 0 ORDER BY RANDOM() LIMIT 3000");
       const plain = sample.filter((f) => fs.existsSync(f.path) && !isEncryptedFile(f.path)).length;
       add('encryption', !cfg.fileEncryption ? 'bad' : plain ? 'warn' : 'ok', { on: cfg.fileEncryption, plainInSample: plain, sample: sample.length });
       add('key', process.env.SECRET_KEY ? 'ok' : 'warn', { fromEnvironment: !!process.env.SECRET_KEY });

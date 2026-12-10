@@ -487,3 +487,19 @@ Mail `plan_review` a week before a plan's review date; `training_due` at most we
 | PUT | `/api/admin/branding/styles` | Admin (two-step sign-in): `{ offer: [calm\|compact\|playful\|notebook\|clear\|night], adults, pupils }` – defaults must be `classic` or offered, and made for that side (compact and night: adults only) |
 
 `school.styles` in `/api/me` and `/api/admin/settings`; `PUT /api/me { access: { style } }` keeps a person's own choice. Shared rules in `web/js/styles.js`; CSS in `web/css/styles.css` (`body.style-<id>`).
+
+### Legal notice (1.28.1)
+
+| Method | Path | |
+|---|---|---|
+| PUT | `/api/admin/legal` | Admin (two-step sign-in): `{ ownHost, hostName, hostAddress, hostPhone, ownPublisher, publisher, address, phone, director, email }` – `legal_host_needed`, `legal_publisher_needed`, `bad_email`; `{}` = the server's `LEGAL_…` settings; 1.28.2: a school's own publisher is never anonymous |
+| PUT | `/api/admin/accessibility` | 1.28.2. Admin (two-step sign-in): `{ enabled, status: full\|partial\|none, prepared, reviewed, method: self\|third, auditor, contact, issues: { en, fr, de, lb, pt, it } }` – `accessibility_details_needed` (contact and date needed to publish), `bad_email` |
+| GET | `/api/public/accessibility?slug=` | 1.28.2. The school's accessibility statement, or 404 when not published |
+| PUT | `/api/admin/two-step` | 1.28.2. Admin: `{ mode: '' \| 'all_staff' }` – who must use two-step sign-in; answers `{ twoStep: { mode, missing: [{ id, name, role, reason }], on, staff } }` |
+| POST | `/api/login/code` | 1.28.2. `{ step, totp }` – the code after Google/Microsoft sign-in for people who use two-step sign-in (`step` comes in the `#/login?step=` address) |
+| GET | `/api/admin/concerns/:id/download` | 1.28.2. Admin or safeguarding lead: the concern as a text file for the school's child-protection record (logged) |
+
+**1.28.2 – two-step sign-in everywhere.** For an account that must use two-step sign-in (`twoStep.required` in `/api/me`) and whose session has not proved it (`mustSetupTotp: true`), every route answers `403 two_factor_required` except `GET/PUT /api/me`, `POST /api/me/totp/setup` (`{ password, code? }`), `POST /api/me/totp/enable` (`{ code }`), `POST /api/me/password`, `POST /api/logout`, `/api/public/*`, `/api/health` and `/.well-known/*`. `POST /api/me/totp/disable` needs `{ password, code }` and answers `two_factor_needed_for_role` for those who must keep it. `/files/:id` answers `409 still_processing` for a video still being processed and `410 processing_failed` for a deleted failed upload.
+| GET | `/api/public/legal[?slug=]` | The notice for the signed-in person's school (or the slug, or the first school): the school's own parts where given, the server's otherwise; 404 without a host |
+
+`/api/admin/settings` adds `legal: { own, server }`.

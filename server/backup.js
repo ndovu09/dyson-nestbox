@@ -22,7 +22,7 @@ export function backupFiles(app) {
   fs.mkdirSync(mirror, { recursive: true, mode: 0o700 });
   let copied = 0, total = 0, bytes = 0, removed = 0, failed = 0;
   const known = new Set();
-  for (const f of db.all("SELECT id, school_id, path, size FROM files WHERE path NOT LIKE 'mem:%' AND processing = 0")) {
+  for (const f of db.all("SELECT id, school_id, path, size FROM files WHERE path NOT LIKE 'mem:%' AND processing = 0 AND failed = 0")) {
     known.add(`${f.school_id}/${f.id}`);
     if (!fs.existsSync(f.path)) continue;
     total++;
@@ -109,7 +109,7 @@ export function restoreTest(app, { sample = 50 } = {}) {
         posts: db.get('SELECT COUNT(*) AS n FROM posts').n,
         files: db.get("SELECT COUNT(*) AS n FROM files WHERE path NOT LIKE 'mem:%'").n,
       };
-      const files = db.all("SELECT id, school_id FROM files WHERE path NOT LIKE 'mem:%' AND processing = 0");
+      const files = db.all("SELECT id, school_id FROM files WHERE path NOT LIKE 'mem:%' AND processing = 0 AND failed = 0");
       const missing = files.filter((f) => !findCopy(cfg, f.school_id, f.id));
       result.missingFiles = missing.length;
       if (missing.length) result.errors.push('files_missing_from_backup');
@@ -155,7 +155,7 @@ export function restore(cfg, backupFile, fileKey) {
   const root = path.join(cfg.dataDir, 'files');
   let restored = 0, present = 0, missing = 0, moved = 0;
   try {
-    for (const f of db.all("SELECT id, school_id, path FROM files WHERE path NOT LIKE 'mem:%'")) {
+    for (const f of db.all("SELECT id, school_id, path FROM files WHERE path NOT LIKE 'mem:%' AND failed = 0")) {
       const want = path.join(root, String(f.school_id), f.id); // the data folder may be different on a new server
       if (f.path !== want) { db.run('UPDATE files SET path = ? WHERE id = ?', want, f.id); moved++; }
       if (fs.existsSync(want)) { present++; continue; }

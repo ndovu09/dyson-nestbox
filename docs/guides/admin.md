@@ -1,12 +1,17 @@
 # Guide for school admins
 
-You look after your school’s Dyson Nestbox: people, classes, settings and the end of the year. Admins can see all of the school’s data, so your account must use **two-step sign-in**.
+You look after your school’s Dyson Nestbox: people, classes, settings and the end of the year. Admins can see all of the school’s data, so your account must use **two-step sign-in**. Since 1.28.2, an admin who has not turned it on can do nothing else until they have, and admin sessions end after 2 hours without use.
 
 ## 1. Protect your account
 
 1. Sign in, open **⚙️ Settings**, and choose **Turn on two-step sign-in**.
 2. Scan the QR code with an authenticator app (Aegis, FreeOTP, Google Authenticator or Microsoft Authenticator), then type the 6-digit code.
 3. Admin pages unlock. If you lose your phone, another admin can **Reset two-step sign-in** for you in *Staff*; the server operator can also run `server/cli.js reset-admin-2fa you@school.lu`.
+4. To move it to a new phone: **Settings → Two-step sign-in**, type your password and a current code, then **Move to a new phone**. The old phone keeps working until the new one's first code is typed.
+
+### Who must use two-step sign-in (1.28.2)
+
+**Admin → School settings → 🔐 Two-step sign-in.** Admins, **safeguarding leads**, **learning-plan leads** and staff who see **every class** must always use it: they can see the most sensitive records about children. Until they turn it on, Dyson Nestbox shows them only the page to set it up. You can choose **All staff** to ask everyone. The card lists who still has to turn it on. Staff who sign in with the school's Google or Microsoft account type their code afterwards; e-mailed sign-in links never replace the code.
 
 ## 2. School settings
 
@@ -25,7 +30,7 @@ You look after your school’s Dyson Nestbox: people, classes, settings and the 
 | Quiet hours for staff | Staff are not emailed during these hours; parents are told teachers reply during school hours. |
 | Delete messages and announcements after / Delete accounts of staff who left after | Retention periods. Shorter is better. |
 | Allowed websites for task links | Teachers can only link to these domains, e.g. `ndovu.org.uk, rtl.lu`. |
-| Class QR codes only work on these networks | Your school’s IP ranges, so class codes don’t work if shared outside school. |
+| Class QR codes only work on these networks | Your school’s IP ranges, so class codes don’t work if shared outside school. Strongly recommended: while it is empty, the settings page shows a warning (1.28.2). |
 | Sign pupils out after inactivity | For shared tablets. 15–30 minutes is typical. |
 | Screen-break reminder for pupils | Minutes of use after which pupils are invited to take a short break (0 = off). See below. |
 | Google Workspace domain / Microsoft Entra tenant ID | Turns on staff sign-in with those accounts (the server operator must add app keys too — see [staff sign-in](../admin/staff-sign-in.md)). |
@@ -108,7 +113,11 @@ Other switches stay where they were: approval of work, parents' choices and sign
 
 ## 5. Concerns (safeguarding)
 
-When a pupil’s work or a message worries someone, they use **Report a concern**. The report goes to the safeguarding leads by email and appears under **Concerns**. Mark it dealt with when done. Closed concerns are deleted after 90 days — record anything that must be kept in the school’s own safeguarding system. In an emergency, call 112.
+When a pupil’s work or a message worries someone, they use **Report a concern**. The report goes to the safeguarding leads by email (the email says only that there is a concern, never what it is) and appears under **Concerns**.
+
+- Concerns are stored **encrypted**, and only admins and safeguarding leads can open them. Each time the list is opened, and each download, is written to the activity log (1.28.2).
+- Dyson Nestbox is the reporting channel, not the school's child-protection file. **Before you mark a concern dealt with, put it into the school's own child-protection record**: **⬇️ Download for the safeguarding record** gives a text file with everything in it. Closed concerns are deleted from Dyson Nestbox 90 days after being closed.
+- In an emergency, call 112.
 
 ## 6. Data requests
 
@@ -170,6 +179,10 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 **📋 Trip and activity forms**, **🏡 Home reading** and **🌐 Translate messages** (1.24.0, Admin → Features). Translation needs a translation service the school runs itself – see [translation](../install/translation.md). It is machine translation (a machine-learning system): tell the staff and families who use it that it can make mistakes, and to check anything important – the EU AI Act asks schools that use such tools to make sure staff understand them (AI literacy, Regulation (EU) 2024/1689 art. 4). Each translation is labelled as one.
 
+**⚖️ Legal notice** (1.28.1, Admin → School settings): who publishes the site and who hosts it, shown at **Legal notice** at the bottom of every page. The server's settings (`LEGAL_…` in the settings file) are the default; choose **Our own host** and/or **Our own publisher** if your school's details are different – for example when one server runs several schools, or the hosting changes. A school always gives its name, address, director of publication (usually the head teacher) and a contact e-mail (1.28.2: a school cannot publish anonymously; that is only for a private person, on the server). In Luxembourg, this information follows from the e-commerce Directive as applied by the amended law of 14 August 2000; in France from the LCEN. Changes are written to the activity log.
+
+**♿ Accessibility statement** (1.28.2, Admin → School settings): State schools in Luxembourg must publish one (law of 28 May 2019 on the accessibility of websites and mobile applications of public sector bodies). Dyson Nestbox writes the standard parts in all six languages – the commitment, the compliance status against EN 301 549, what Dyson Nestbox does for accessibility, and the enforcement procedure (SIP and the Ombudsman). You choose the status, the date and how you checked (self-assessment or a third party), give a contact e-mail, and list the problems you found in as many languages as you can. Tick **Publish** to show **Accessibility statement** at the bottom of every page. Review it at least once a year. Template and guidance: [accessibilite.public.lu](https://accessibilite.public.lu/en/obligations.html).
+
 **🖌️ Styles** (1.28.0, Admin → School settings): offer styles besides your colours – Calm, Compact, Playful, Notebook, Clear (high contrast) and Night – and choose the default for staff and families and for pupils. Nothing changes until you choose: Classic stays the default. See [styles](styles.md).
 
 **1.27.0** (Admin → Features, all on by default): **⚽ Clubs** ([clubs](clubs.md)); **🧩 Learning plans** – sensitive data: encrypted, only the child's staff, **plan leads** and admins, every opening logged, shared with the family only on purpose ([learning plans](plans.md)); **⭐ Praise** in the school's own words (set them at the bottom of a class's Praise tab) and **🪑 Seating plans** ([seating and praise](seating-praise.md)); **🔧 faults** on rooms and equipment, with **caretakers** chosen under Rooms → Manage; **🎓 Training and policies** with **training leads** and weekly reminders ([training](training.md)). Choose training leads and plan leads under **🎓 Training → Manage → Leads**. Before using learning plans, add them to your privacy notice and record of processing (templates updated) and check the legal basis with your DPO.
@@ -203,7 +216,11 @@ Every member of staff with a class, admins included, can press **🧒 Pupil view
 
 ## 9. Before you start with pupils — checklist
 
-- [ ] Two-step sign-in on for every admin
+The full list, with the reasons behind it, is in [GDPR compliance](../legal/compliance.md) ([FR](../legal/compliance.fr.md), [DE](../legal/compliance.de.md), [LB](../legal/compliance.lb.md)).
+
+- [ ] Two-step sign-in on for every admin, safeguarding lead and learning-plan lead (Admin → School settings → Two-step sign-in shows who is missing)
+- [ ] Class QR codes limited to the school's network
+- [ ] Legal notice and (State schools) accessibility statement published
 - [ ] School settings complete, privacy notice published and linked
 - [ ] Record of processing and DPIA filled in (templates in `docs/legal/`)
 - [ ] Article 28 agreement signed if someone else hosts the server

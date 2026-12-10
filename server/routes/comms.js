@@ -2,6 +2,7 @@
 // and Hatch pack downloads from the parent's account.
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
+import { sealText } from '../security.js';
 import { fail, readJson, sendFileRange } from '../http.js';
 import {
   requireUser, requireStaff, requireClass, isStaff, staffClassIds, childIds, pupilClassIds, staffForPupil, canSeePupil, pupilName, fullName, STAFF,
@@ -56,7 +57,7 @@ export function register(r, app) {
     return !a.photos || !a.share;
   });
   function storyOut(ctx, a, u) {
-    const files = ctx.db.all('SELECT f.id, f.mime, f.processing FROM announcement_files af JOIN files f ON f.id = af.file_id WHERE af.announcement_id = ? ORDER BY af.position', a.id);
+    const files = ctx.db.all('SELECT f.id, f.mime, f.processing, f.failed FROM announcement_files af JOIN files f ON f.id = af.file_id WHERE af.announcement_id = ? ORDER BY af.position', a.id);
     if (!files.length) return { kind: a.kind || 'news' };
     const shown = ctx.db.all('SELECT p.id, p.first_name, p.last_name FROM announcement_pupils ap JOIN users p ON p.id = ap.pupil_id WHERE ap.announcement_id = ?', a.id);
     const blocked = storyBlockers(ctx, shown.map((x) => x.id));
@@ -66,7 +67,7 @@ export function register(r, app) {
       blockedNames: blocked.length && isStaff(u) ? shown.filter((x) => blocked.includes(x.id)).map(pupilName) : undefined,
       shownNames: isStaff(u) ? shown.map(pupilName) : undefined,
       noChildren: !!a.no_children,
-      files: blocked.length && !isStaff(u) ? [] : files.map((f) => ({ url: `/files/${f.id}`, mime: f.mime, processing: !!f.processing })),
+      files: blocked.length && !isStaff(u) ? [] : files.map((f) => ({ url: `/files/${f.id}`, mime: f.mime, processing: !!f.processing, failed: !!f.failed })),
       hearts: ctx.db.get('SELECT COUNT(*) AS n FROM announcement_hearts WHERE announcement_id = ?', a.id).n,
       hearted: !!ctx.db.get('SELECT 1 AS x FROM announcement_hearts WHERE announcement_id = ? AND user_id = ?', a.id, u.id),
       canHeart: u.role === 'parent',
@@ -349,7 +350,9 @@ export function register(r, app) {
     if (!body) fail(400, 'missing_fields');
     let pupilId = b.pupilId ? Number(b.pupilId) : null;
     if (pupilId && !canSeePupil(ctx.db, u, pupilId)) pupilId = null;
-    const id = ctx.db.insert('INSERT INTO concerns(school_id, reporter_id, pupil_id, post_id, body) VALUES (?,?,?,?,?)', u.school_id, u.id, pupilId, b.postId ? Number(b.postId) : null, body);
+    // 1.28.2: a post is linked only if it belongs to this school; the text is stored sealed (AES-256-GCM)
+    const postId = b.postId && ctx.db.get('SELECT 1 AS x FROM posts WHERE id = ? AND school_id = ?', Number(b.postId), u.school_id) ? Number(b.postId) : null;
+    const id = ctx.db.insert('INSERT INTO concerns(school_id, reporter_id, pupil_id, post_id, body) VALUES (?,?,?,?,?)', u.school_id, u.id, pupilId, postId, sealText(cfg.secret, 'concern', body));
     if (!ctx.demo) {
       const leads = ctx.db.all("SELECT * FROM users WHERE school_id = ? AND status = 'active' AND (is_safeguarding = 1 OR role = 'admin') AND email IS NOT NULL", u.school_id);
       for (const l of leads) {

@@ -25,6 +25,7 @@ export const isStaffRole = (r) => ['admin', 'teacher', 'support', 'specialist'].
 
 // ---- Media --------------------------------------------------------------------
 export function mediaEl(f) {
+  if (f.failed) return h('div', { class: 'notice small error' }, '⚠️ ', t('This recording or video could not be prepared, so it was deleted. Please add it again.')); // 1.28.2
   if (f.processing) return h('div', { class: 'notice small' }, '⏳ ', t('Getting this ready… refresh in a minute.'));
   if (f.mime.startsWith('image/')) return h('img', { src: f.url, alt: '', loading: 'lazy', class: 'post-img' });
   if (f.mime.startsWith('audio/') || (f.mime === 'video/webm' && f.kind === 'audio')) return h('audio', { src: f.url, controls: true, preload: 'none' });
@@ -89,7 +90,7 @@ export function postCard(p, { onChange, showPupil = true, staff = false, parent 
     p.assignment ? h('div', { class: 'small task-label' }, '📝 ', p.assignment) : null,
     p.title ? h('h3', { class: 'post-title' }, p.title) : null,
     p.body ? h('p', { class: 'post-body' }, p.body) : null,
-    h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing ? markedPicture(f, marks) : mediaEl(f)))),
+    h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing && !f.failed ? markedPicture(f, marks) : mediaEl(f)))),
     describeLine(p, { canEdit: staff || (canStar && me?.role === 'pupil') }),
     reflectionLine(p, { canChange: canStar && me?.role === 'pupil' }),
     fb,
@@ -980,25 +981,62 @@ export async function settings(main) {
   main.append(h('div', { class: 'card stack' }, h('h2', null, t('Privacy')), h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), out));
 }
 function twoFactorCard(me) {
+  // 1.28.2: changing two-step sign-in asks for the password (and a current code when it is already on); people
+  // whose role needs it cannot turn it off, only move it to a new phone.
+  const required = !!state.me.twoStep?.required;
   const card = h('div', { class: 'card stack' }, h('h2', null, t('Two-step sign-in')));
+  const pwField = () => { const i = h('input', { type: 'password', autocomplete: 'current-password' }); return [i, me.hasPassword ? field(t('Current password'), i) : null]; };
+  const codeField = () => { const i = h('input', { inputmode: 'numeric', maxlength: 7, autocomplete: 'one-time-code' }); return [i, field(t('Current code'), i)]; };
+  function startSetup(body) {
+    return async () => {
+      const s = await post('/api/me/totp/setup', body());
+      const code = h('input', { inputmode: 'numeric', maxlength: 7, autocomplete: 'one-time-code' });
+      const ok = h('button', { class: 'btn primary', type: 'button' }, t('Confirm'));
+      card.replaceChildren(h('h2', null, t('Two-step sign-in')), h('p', null, t('1. Scan this code with your authenticator app.')), h('div', { class: 'qr-box' }, qrSvg(s.uri, { size: 200, label: t('Authenticator QR code') })),
+        h('p', { class: 'small' }, t('Or type this key:'), ' ', h('code', null, s.secret)), h('p', null, t('2. Enter the 6-digit code it shows.')), code, ok);
+      code.focus();
+      ok.addEventListener('click', busy(ok, async () => { await post('/api/me/totp/enable', { code: code.value }); await refreshMe(); toast(t('Two-step sign-in is on.')); go('/'); }));
+    };
+  }
   if (me.totpEnabled) {
-    const code = h('input', { inputmode: 'numeric', maxlength: 6, autocomplete: 'one-time-code' });
-    const b = h('button', { class: 'btn ghost', type: 'button' }, t('Turn off'));
-    b.addEventListener('click', busy(b, async () => { await post('/api/me/totp/disable', { code: code.value }); await refreshMe(); go('/settings?t=' + Date.now()); }));
-    card.append(h('p', null, '✅ ', t('Two-step sign-in is on.')), me.role === 'admin' ? h('p', { class: 'small muted' }, t('Admins must keep two-step sign-in on.')) : h('div', { class: 'stack small-gap' }, field(t('Current code'), code), b));
+    const [pw, pwBox] = pwField();
+    const [code, codeBox] = codeField();
+    const move = h('button', { class: 'btn', type: 'button' }, '📱 ', t('Move to a new phone'));
+    move.addEventListener('click', busy(move, startSetup(() => ({ password: pw.value, code: code.value }))));
+    const off = required ? null : h('button', { class: 'btn ghost', type: 'button' }, t('Turn off'));
+    off?.addEventListener('click', busy(off, async () => { await post('/api/me/totp/disable', { password: pw.value, code: code.value }); await refreshMe(); go('/settings?t=' + Date.now()); }));
+    card.append(h('p', null, '✅ ', t('Two-step sign-in is on.')),
+      required ? h('p', { class: 'small muted' }, t('Your account needs two-step sign-in, so it cannot be turned off.')) : null,
+      h('div', { class: 'stack small-gap' }, pwBox, codeBox, h('div', { class: 'row wrap' }, move, off)));
     return card;
   }
+  const [pw, pwBox] = pwField();
   const start = h('button', { class: 'btn primary', type: 'button' }, t('Turn on two-step sign-in'));
-  card.append(h('p', null, t('Use an authenticator app (for example Aegis, FreeOTP, Google or Microsoft Authenticator) to make your account much safer.')), start);
-  start.addEventListener('click', busy(start, async () => {
-    const s = await post('/api/me/totp/setup');
-    const code = h('input', { inputmode: 'numeric', maxlength: 6, autocomplete: 'one-time-code' });
-    const ok = h('button', { class: 'btn primary', type: 'button' }, t('Confirm'));
-    card.replaceChildren(h('h2', null, t('Two-step sign-in')), h('p', null, t('1. Scan this code with your authenticator app.')), h('div', { class: 'qr-box' }, qrSvg(s.uri, { size: 200, label: t('Authenticator QR code') })),
-      h('p', { class: 'small' }, t('Or type this key:'), ' ', h('code', null, s.secret)), h('p', null, t('2. Enter the 6-digit code it shows.')), code, ok);
-    ok.addEventListener('click', busy(ok, async () => { await post('/api/me/totp/enable', { code: code.value }); await refreshMe(); toast(t('Two-step sign-in is on.')); go('/'); }));
-  }));
+  card.append(h('p', null, t('Use an authenticator app (for example Aegis, FreeOTP, Google or Microsoft Authenticator) to make your account much safer.')), pwBox, h('div', null, start));
+  start.addEventListener('click', busy(start, startSetup(() => ({ password: pw.value }))));
   return card;
+}
+
+/** 1.28.2: the only page for someone who must use two-step sign-in and has not set it up (or not used it) yet. */
+export async function twoStepPage(main) {
+  if (!state.me) return go('/');
+  const ts = state.me.twoStep || {};
+  if (!state.me.mustSetupTotp) return go('/');
+  const why = {
+    admin: t('As an admin you can see all of the school’s data, so your account needs a second step when you sign in.'),
+    role: t('Your account can see sensitive records about children (safeguarding concerns, learning plans or every class), so it needs a second step when you sign in.'),
+    school: t('Your school asks every member of staff to use a second step when they sign in.'),
+  }[ts.reason] || '';
+  const out = h('button', { class: 'btn ghost', type: 'button' }, t('Sign out'));
+  out.addEventListener('click', busy(out, signOut));
+  main.append(h('h1', null, '🔐 ', t('Two-step sign-in')),
+    h('div', { class: 'card stack' }, h('p', null, why),
+      h('p', { class: 'small muted' }, t('You need an authenticator app on your phone, for example Aegis or FreeOTP (free and open source), Google Authenticator or Microsoft Authenticator. Each time you sign in, you type your password and the 6-digit code the app shows.'))));
+  if (ts.enabled) {
+    main.append(h('div', { class: 'card stack' }, h('p', null, t('You already use two-step sign-in. Please sign out and sign in again with your password and your code.')), h('div', null, out)));
+    return;
+  }
+  main.append(twoFactorCard({ ...state.me.user, totpEnabled: false }), h('div', { class: 'card stack' }, h('div', null, out)));
 }
 
 // 1.16.5: staff see a class as a pupil does, through the class's sample pupil, and come back with one tap.

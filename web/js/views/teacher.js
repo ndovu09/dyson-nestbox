@@ -479,13 +479,19 @@ export async function pupilPage(main, { id }) {
 
 export async function concerns(main) {
   const { concerns: list } = await get('/api/admin/concerns');
-  main.append(h('h1', null, '⚑ ', t('Concerns')), h('p', { class: 'small muted' }, t('Closed concerns are deleted after 90 days. Record anything that needs keeping in the school’s safeguarding system.')));
+  main.append(h('h1', null, '⚑ ', t('Concerns')), h('p', { class: 'small muted' }, t('Closed concerns are deleted 90 days after they were closed. Put every concern into the school’s child-protection record before closing it. Each time this page is opened, it is noted in the activity log.')));
   if (!list.length) return main.append(h('div', { class: 'empty' }, t('No concerns reported.')));
   main.append(list.map((c) => h('div', { class: 'card stack small-gap' + (c.status === 'open' ? ' open-concern' : '') },
     h('div', { class: 'row between' }, h('strong', null, c.pupil || t('No pupil named')), h('span', { class: 'tag' }, c.status === 'open' ? t('Open') : t('Closed'))),
     h('div', { class: 'small muted' }, t('From {who}', { who: c.reporter }), ' · ', fmtTime(c.at)),
     h('p', { class: 'pre' }, c.body),
-    h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { await api('PATCH', `/api/admin/concerns/${c.id}`, { status: c.status === 'open' ? 'closed' : 'open' }); go('/concerns?t=' + Date.now()); } }, c.status === 'open' ? t('Mark as dealt with') : t('Reopen')))));
+    // 1.28.2: download for the school's own child-protection record; closing reminds the lead to keep that record
+    h('div', { class: 'row wrap' },
+      h('a', { class: 'btn ghost small', href: `/api/admin/concerns/${c.id}/download`, download: `concern-${c.id}.txt` }, '⬇️ ', t('Download for the safeguarding record')),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+        if (c.status === 'open' && !(await confirmBox(t('Before closing: put this concern into the school’s child-protection record (download it first if you need to). Closed concerns are deleted from Dyson Nestbox after 90 days.'), { ok: t('Mark as dealt with') }))) return;
+        await api('PATCH', `/api/admin/concerns/${c.id}`, { status: c.status === 'open' ? 'closed' : 'open' }); go('/concerns?t=' + Date.now());
+      } }, c.status === 'open' ? t('Mark as dealt with') : t('Reopen'))))));
 }
 
 

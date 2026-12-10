@@ -3,7 +3,7 @@
 // tenant are accepted, and only for staff the school admin has already added.
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
-import { redirect, fail } from './http.js';
+import { redirect, fail, readJson as readJsonBody } from './http.js';
 import { randomToken, sha256 } from './security.js';
 import { now, addMinutes } from './db.js';
 import { STAFF } from './perms.js';
@@ -75,6 +75,26 @@ export function register(r, app) {
     redirect(ctx.res, `${disc.authorization_endpoint}?${p}`);
   });
 
+  // 1.28.2: the second step after a Google or Microsoft sign-in, for people who use two-step sign-in.
+  r.post('/api/login/code', async (ctx) => {
+    if (!app.limiter.hit('login:' + ctx.ip, 20, 10 * 60000)) fail(429, 'too_many_attempts');
+    const b = await readJsonBody(ctx.req);
+    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'oidc_code' AND used = 0", sha256(String(b.step || '')));
+    if (!t || Date.parse(t.expires_at) < Date.now()) fail(400, 'sign_in_expired');
+    const user = app.db.get("SELECT * FROM users WHERE id = ? AND status = 'active' AND paused = 0", t.user_id);
+    if (!user || !user.totp_enabled) fail(400, 'sign_in_expired');
+    if (!app.checkTotp(app.db, user, b.totp)) {
+      const tries = Number(app.db.get('SELECT data FROM tokens WHERE id = ?', t.id)?.data?.split(':')[1] || 0) + 1;
+      if (tries >= 5) app.db.run('UPDATE tokens SET used = 1 WHERE id = ?', t.id);
+      else app.db.run('UPDATE tokens SET data = ? WHERE id = ?', `${t.data.split(':')[0]}:${tries}`, t.id);
+      fail(401, 'wrong_totp');
+    }
+    app.db.run('UPDATE tokens SET used = 1 WHERE id = ?', t.id);
+    app.createSession(ctx, user, { twoStep: 1 });
+    app.audit({ db: app.db, user }, 'sign_in_' + t.data.split(':')[0], user.id);
+    return { ok: true };
+  }, { noDemo: true });
+
   r.get('/auth/oidc/:provider/callback', async (ctx) => {
     const back = (code) => redirect(ctx.res, `/#/login?error=${encodeURIComponent(code)}`);
     const provider = ctx.params.provider;
@@ -109,8 +129,16 @@ export function register(r, app) {
       if (provider === 'microsoft' && school.microsoft_tenant && /^[0-9a-f-]{36}$/i.test(school.microsoft_tenant) && claims.tid !== school.microsoft_tenant) return back('wrong_domain');
       const user = app.db.get(`SELECT * FROM users WHERE school_id = ? AND email = ? AND status = 'active' AND paused = 0 AND role IN (${STAFF.map(() => '?').join(',')})`, school.id, email, ...STAFF);
       if (!user) return back('no_staff_account');
-      if (user.role === 'admin' && user.totp_enabled) return back('admin_use_password');
-      app.createSession(ctx, user);
+      // 1.28.2: someone who uses two-step sign-in types their authenticator code next (the school's account alone
+      // is not enough). Otherwise a second step reported by the school's sign-in service ("amr": "mfa") counts
+      // for staff – never for admins, who always use their own authenticator.
+      if (user.totp_enabled) {
+        const step = randomToken(24);
+        app.db.run('INSERT INTO tokens(id, user_id, kind, data, expires_at) VALUES (?,?,?,?,?)', sha256(step), user.id, 'oidc_code', provider, addMinutes(now(), 5));
+        return redirect(ctx.res, `/#/login?step=${encodeURIComponent(step)}`);
+      }
+      const mfa = Array.isArray(claims.amr) && claims.amr.includes('mfa') && user.role !== 'admin';
+      app.createSession(ctx, user, { twoStep: mfa ? 2 : 0 });
       app.audit({ db: app.db, user }, 'sign_in_' + provider, user.id);
       redirect(ctx.res, '/#/');
     } catch (e) {

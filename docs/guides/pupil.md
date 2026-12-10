@@ -10,6 +10,7 @@ Four languages on one page. Print in colour, A4 landscape.
 | 👫 | Working together? Tap all your names | Vous travaillez ensemble ? Touchez tous vos prénoms | Arbeitet ihr zusammen? Tippt auf alle eure Namen | Schafft dir zesummen? Tippt op all är Nimm |
 | 🥚 | Add to my nest | Mettre dans mon nid | In mein Nest legen | A mäi Nascht leeën |
 | 📝 | My tasks | Mes tâches | Meine Aufgaben | Meng Aufgaben |
+| 🔒 | My privacy: who can see my work, and how to stay safe | Ma vie privée : qui voit mon travail, et comment rester prudent | Meine Privatsphäre: wer meine Arbeiten sieht und wie ich sicher bleibe | Meng Privatsphär: wien meng Aarbechte gesäit, a wéi ech sécher bleiwen |
 | 🐝 | Spelling | Orthographe | Rechtschreibung | Rechtschreiwung |
 | ✖️ | Times tables | Tables de multiplication | Einmaleins | Eemol-Eens |
 | ⌨️ | Typing | Dactylo | Tippen | Tippen |

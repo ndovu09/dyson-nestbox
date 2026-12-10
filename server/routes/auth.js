@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson, sendJson, setCookie } from '../http.js';
 import {
-  hashSecret, verifySecret, hashPicture, passwordProblem, sha256, randomToken, newTotpSecret, verifyTotp,
-  encryptText, decryptText,
+  hashSecret, verifySecret, hashPicture, passwordProblem, sha256, randomToken, newTotpSecret, totpStep,
+  encryptText, decryptText, secureInt,
 } from '../security.js';
 import { now, addMinutes, addDays, STORES, NEVER_STORED } from '../db.js';
-import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess, accessibleClass } from '../perms.js';
+import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess, accessibleClass, twoStepRequired, twoStepReason, sessionIsTwoStep } from '../perms.js';
 import { compose, tr } from '../mail.js';
 import { queue } from '../notify.js';
 import { featuresOff } from '../features.js';
@@ -15,6 +15,7 @@ import { ipInNetworks } from '../http.js';
 import * as oidc from '../oidc.js';
 import { parseTheme, logoUrl } from './branding.js';
 import { cleanStyles } from '../../web/js/styles.js';
+import { legalFor, cleanAccessibility } from '../legal.js';
 import { consentState, unanswered } from '../consent.js';
 import { erasePupil, eraseUser } from '../lifecycle.js';
 
@@ -29,7 +30,7 @@ export function pictureKey(pics) {
 export function randomPictures() {
   const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8];
   const out = [];
-  while (out.length < 3) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  while (out.length < 3) out.push(pool.splice(secureInt(0, pool.length), 1)[0]); // 1.28.2: secure random
   return out;
 }
 
@@ -85,6 +86,7 @@ function schoolPublic(s) {
     frontInfo: front.enabled && Object.keys(front.text).length ? { title: front.title, text: front.text } : null,
     featuresOff: [...featuresOff(s)], // 1.16.2
     styles: cleanStyles(s.styles), // 1.28.0
+    accessibility: cleanAccessibility(s.accessibility).enabled, // 1.28.2: the school publishes an accessibility statement
   };
 }
 
@@ -104,7 +106,7 @@ export function partnersOut(db, ids) {
 
 export async function meInfo(ctx) {
   const { db, user } = ctx;
-  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '', legal: !!ctx.app.cfg.legal?.hostName };
+  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '', legal: !!legalFor(ctx.app.cfg, ctx.school).hostName };
   if (user.role === 'parent') {
     out.children = childIds(db, user.id).map((id) => {
       const p = db.get('SELECT * FROM users WHERE id = ?', id);
@@ -117,7 +119,7 @@ export async function meInfo(ctx) {
   if (isStaff(user)) {
     const ids = staffClassIds(db, user);
     out.classes = ids.length ? db.all(`SELECT id, name, year_group AS yearGroup FROM classes WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY name`, ...ids) : [];
-    out.mustSetupTotp = user.role === 'admin' && !user.totp_enabled && !ctx.demo;
+    out.mustSetupTotp = false; // 1.28.2: set below for everyone who must use two-step sign-in
     // 1.24.0: classes this person is covering, and until when
     out.cover = db.all('SELECT c.id, c.name, v.ends_on AS endsOn FROM class_staff s JOIN class_cover v ON v.id = s.cover_id JOIN classes c ON c.id = s.class_id WHERE s.user_id = ? ORDER BY c.name', user.id);
   }
@@ -128,7 +130,12 @@ export async function meInfo(ctx) {
     out.consent = { ...consentState(db, ctx.school, user.id).allowed };
     if ((ctx.partnerIds || []).some((id) => !consentState(db, ctx.school, id).allowed.voice)) out.consent.voice = false;
   }
-  if (user.role === 'platform') out.mustSetupTotp = !user.totp_enabled;
+  // 1.28.2: two-step sign-in, decided for the account itself (not the parent or pupil view it may be using)
+  const account = ctx.account || user;
+  if (!ctx.demo && twoStepRequired(account, ctx.school)) {
+    out.twoStep = { required: true, reason: twoStepReason(account, ctx.school), done: sessionIsTwoStep(account, ctx.twoStep || 0), enabled: !!account.totp_enabled };
+    out.mustSetupTotp = !out.twoStep.done;
+  }
   // Staff who are also parents here (1.7.0): offer the other view.
   if (ctx.realRole) out.switchView = { to: 'staff', role: ctx.realRole, ...(ctx.pupilPreview ? { from: ctx.pupilPreview.as } : {}) };
   else if (isStaff(user) && !ctx.demo && db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', user.id)) out.switchView = { to: 'parent' };
@@ -200,6 +207,19 @@ export function register(r, app) {
   }, { noDemo: true });
 
   // ---- Email + password ------------------------------------------------------
+  // A password check for an address with no account, so the answer takes as long either way (1.28.2).
+  const DUMMY_HASH = hashSecret(randomToken(16));
+  /** 1.28.2: checks a code against the person's authenticator; each code works once (no replay within its 90 s). */
+  app.checkTotp = (db, user, code, secret = user.totp_secret) => {
+    if (!secret) return false;
+    let plain; try { plain = decryptText(cfg.secret, 'totp', secret); } catch { return false; }
+    const step = totpStep(plain, code);
+    if (step === null || step <= (user.totp_last || 0)) return false;
+    db.run('UPDATE users SET totp_last = ? WHERE id = ?', step, user.id);
+    user.totp_last = step;
+    return true;
+  };
+
   r.post('/api/login', async (ctx) => {
     const b = await readJson(ctx.req);
     if (!app.limiter.hit('login:' + ctx.ip, 20, 10 * 60000)) fail(429, 'too_many_attempts');
@@ -207,20 +227,25 @@ export function register(r, app) {
     if (!email || !b.password) fail(400, 'missing_fields');
     let candidates = app.db.all("SELECT u.*, s.slug, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role != 'pupil'", email);
     if (b.school) candidates = candidates.filter((c) => c.slug === b.school);
+    if (!candidates.length) { verifySecret(b.password, DUMMY_HASH); fail(401, 'wrong_email_or_password'); }
     const ok = [];
+    let locked = null;
     for (const c of candidates) {
-      checkLock(c);
-      if (c.password_hash && verifySecret(b.password, c.password_hash)) ok.push(c);
+      const right = !!c.password_hash && verifySecret(b.password, c.password_hash);
+      // 1.28.2: a locked account says so only to someone who knows its password; anyone else gets the usual answer
+      if (c.locked_until && Date.parse(c.locked_until) > Date.now()) { if (right) locked = c; continue; }
+      if (right) ok.push(c);
       else recordFailure(app.db, c, 5, 15);
     }
+    if (!ok.length && locked) fail(429, 'account_locked', { until: locked.locked_until });
     if (!ok.length) fail(401, 'wrong_email_or_password');
     if (ok.length > 1) fail(409, 'choose_school', { schools: ok.map((c) => ({ slug: c.slug, name: c.school_name })) });
     const user = ok[0];
     if (user.totp_enabled) {
       if (!b.totp) fail(401, 'totp_required');
-      if (!verifyTotp(decryptText(cfg.secret, 'totp', user.totp_secret), b.totp)) { recordFailure(app.db, user, 5, 15); fail(401, 'wrong_totp'); }
+      if (!app.checkTotp(app.db, user, b.totp)) { recordFailure(app.db, user, 5, 15); fail(401, 'wrong_totp'); }
     }
-    const token = app.createSession(ctx, user, { returnToken: b.client === 'app' });
+    const token = app.createSession(ctx, user, { returnToken: b.client === 'app', twoStep: user.totp_enabled ? 1 : 0 });
     return b.client === 'app' ? { ok: true, token } : { ok: true };
   }, { noDemo: true });
 
@@ -314,27 +339,44 @@ export function register(r, app) {
     return { ok: true };
   }, { noDemo: true });
 
-  r.post('/api/me/totp/setup', (ctx) => {
-    const u = requireUser(ctx);
+  // 1.28.2: setting up (or replacing) two-step sign-in asks for the password, and for a current code when it is
+  // already on. The new key waits in totp_pending: the old protection stays until the new app's first code is typed.
+  r.post('/api/me/totp/setup', async (ctx) => {
+    const u = ctx.account || requireUser(ctx);
+    requireUser(ctx);
     if (u.role === 'pupil') fail(403, 'forbidden');
+    const b = await readJson(ctx.req);
+    if (!app.limiter.hit('totp:' + u.id, 10, 15 * 60000)) fail(429, 'too_many_attempts');
+    if (u.password_hash && !verifySecret(b.password || '', u.password_hash)) fail(401, 'wrong_password');
+    if (u.totp_enabled && !app.checkTotp(ctx.db, u, b.code)) fail(400, 'wrong_totp');
     const secret = newTotpSecret();
-    ctx.db.run('UPDATE users SET totp_secret = ?, totp_enabled = 0 WHERE id = ?', encryptText(cfg.secret, 'totp', secret), u.id);
+    ctx.db.run('UPDATE users SET totp_pending = ? WHERE id = ?', encryptText(cfg.secret, 'totp', secret), u.id);
     const label = encodeURIComponent(`Dyson Nestbox:${u.email}`);
     return { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Dyson%20Nestbox&algorithm=SHA1&digits=6&period=30` };
   }, { noDemo: true });
   r.post('/api/me/totp/enable', async (ctx) => {
-    const u = requireUser(ctx);
+    requireUser(ctx);
+    const u = ctx.account || ctx.user;
     const b = await readJson(ctx.req);
-    if (!u.totp_secret || !verifyTotp(decryptText(cfg.secret, 'totp', u.totp_secret), b.code)) fail(400, 'wrong_totp');
-    ctx.db.run('UPDATE users SET totp_enabled = 1 WHERE id = ?', u.id);
-    app.audit(ctx, 'totp_enabled', u.id);
+    if (!app.limiter.hit('totp:' + u.id, 10, 15 * 60000)) fail(429, 'too_many_attempts');
+    if (!u.totp_pending || !app.checkTotp(ctx.db, u, b.code, u.totp_pending)) fail(400, 'wrong_totp');
+    ctx.db.run('UPDATE users SET totp_secret = totp_pending, totp_pending = NULL, totp_enabled = 1 WHERE id = ?', u.id);
+    // This session has just proved the second step; every other session of this account is signed out.
+    if (ctx.sessionId) {
+      ctx.db.run('UPDATE sessions SET two_step = 1 WHERE id = ?', ctx.sessionId);
+      ctx.db.run('DELETE FROM sessions WHERE user_id = ? AND id != ?', u.id, ctx.sessionId);
+    }
+    app.audit(ctx, u.totp_enabled ? 'totp_replaced' : 'totp_enabled', u.id);
     return { ok: true };
   }, { noDemo: true });
   r.post('/api/me/totp/disable', async (ctx) => {
-    const u = requireUser(ctx);
+    requireUser(ctx);
+    const u = ctx.account || ctx.user;
     const b = await readJson(ctx.req);
-    if (!u.totp_enabled || !verifyTotp(decryptText(cfg.secret, 'totp', u.totp_secret), b.code)) fail(400, 'wrong_totp');
-    ctx.db.run('UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE id = ?', u.id);
+    if (twoStepRequired(u, ctx.school)) fail(403, 'two_factor_needed_for_role');
+    if (u.password_hash && !verifySecret(b.password || '', u.password_hash)) fail(401, 'wrong_password');
+    if (!u.totp_enabled || !app.checkTotp(ctx.db, u, b.code)) fail(400, 'wrong_totp');
+    ctx.db.run('UPDATE users SET totp_enabled = 0, totp_secret = NULL, totp_pending = NULL WHERE id = ?', u.id);
     app.audit(ctx, 'totp_disabled', u.id);
     return { ok: true };
   }, { noDemo: true });
@@ -569,10 +611,25 @@ export function register(r, app) {
   });
   // 1.16.1: the legal notice ("mentions légales") of this installation, when the operator has filled it in.
   r.get('/api/public/legal', (ctx) => {
-    const L = cfg.legal || {};
+    // 1.28.1: the school's own details where its admin gave them (Admin → School settings → Legal notice)
+    const db = ctx.db || app.db; // a demo session has its own database
+    const s = (ctx.user?.school_id && db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id))
+      || (ctx.query.slug && db.get('SELECT * FROM schools WHERE slug = ?', String(ctx.query.slug)))
+      || db.get('SELECT * FROM schools ORDER BY id LIMIT 1');
+    const L = legalFor(cfg, s);
     if (!L.hostName) fail(404, 'not_found');
-    const s = app.db.get('SELECT name, operator, contact_email FROM schools ORDER BY id LIMIT 1');
-    return { ...L, anonymous: !L.publisher, school: s?.name || '', operator: s?.operator || '', contact: L.email || s?.contact_email || '', baseUrl: cfg.baseUrl };
+    return { publisher: L.publisher, address: L.address, phone: L.phone, director: L.director, email: L.email, hostName: L.hostName, hostAddress: L.hostAddress, hostPhone: L.hostPhone,
+      anonymous: !L.publisher, school: s?.name || '', operator: s?.operator || '', contact: L.email || s?.contact_email || '', baseUrl: cfg.baseUrl };
+  });
+  // 1.28.2: the school's accessibility statement (law of 28 May 2019), when its admin has published one.
+  r.get('/api/public/accessibility', (ctx) => {
+    const db = ctx.db || app.db;
+    const s = (ctx.user?.school_id && db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id))
+      || (ctx.query.slug && db.get('SELECT * FROM schools WHERE slug = ?', String(ctx.query.slug)))
+      || db.get('SELECT * FROM schools ORDER BY id LIMIT 1');
+    const A = cleanAccessibility(s?.accessibility);
+    if (!A.enabled) fail(404, 'not_found');
+    return { ...A, school: s.name, operator: s.operator || '', baseUrl: cfg.baseUrl };
   });
   r.get('/.well-known/security.txt', (ctx) => {
     const contact = process.env.SECURITY_CONTACT || 'mailto:security@' + new URL(cfg.baseUrl).hostname;
@@ -593,7 +650,7 @@ export function register(r, app) {
   r.get('/api/public/school', (ctx) => {
     const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
       : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
-    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!cfg.legal?.hostName };
+    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!legalFor(cfg, s).hostName };
   });
 
   oidc.register(r, app);

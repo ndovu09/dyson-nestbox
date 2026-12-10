@@ -40,16 +40,16 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | Calendar events, replies and volunteer sign-ups | 60 days after the event ends | | fixed |
 | Parent meeting times and bookings, parents' evenings, colleagues invited to a call | 30 days after the meeting (or the evening) | | fixed |
 | Waiting lists for parent meetings | 60 days | | fixed |
-| Teachers' meeting notes and the summaries sent to families | 365 days after the meeting, or earlier with the child's account | | fixed |
+| Teachers' meeting notes and the summaries sent to families (encrypted since 1.28.2) | 365 days after the meeting, or earlier with the child's account | | fixed |
 | Video call set-up messages | In memory only, gone 1 minute after the call's end (never stored, never recorded) | | fixed |
 | Private calendar links for phones | 180 days after last use (or when turned off) | | fixed |
 | Phone and browser notification addresses | Until notifications are turned off, the person signs out or the account is closed; the app's notification key after 90 days unused | | fixed |
 | Photos and recordings captured in the phone app | On the phone: until sent to the school (then deleted). On the server: 7 days if not added to a nest | | fixed |
 | Problem reports (🐞) | 90 days after being closed, at most 365 days | | fixed |
-| Concern reports | 90 days after being closed | 90 days | fixed |
+| Safeguarding concern reports (encrypted) | 90 days after being closed (1.28.2: counted from the day of closing). **Before closing, the safeguarding lead copies the concern into the school's own child-protection record**, which follows the school's child-protection retention rules – Dyson Nestbox is only the reporting channel | 90 days | fixed |
 | Activity (audit) log | Age | 12 months | fixed |
 | Deletion log (counts only, no names) | Age | 24 months | fixed |
-| Sessions | Expiry: pupils at idle timeout or 8 hours; staff 7 days; parents 90 days (30 days idle) | | fixed |
+| Sessions | Expiry: pupils at idle timeout or 8 hours; admins 12 hours (2 hours idle, 1.28.2); other staff 7 days; parents 90 days (30 days idle) | | fixed |
 | Sign-in links and invitations | 15 minutes (sign-in link), 7 days (invitation) | | fixed |
 | Uploaded files never attached to work (including unsaved pen layers, voice notes and reading recordings) | 2 days | | fixed |
 | Email queue records | 30 days after sending | | fixed |

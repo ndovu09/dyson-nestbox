@@ -25,6 +25,8 @@ server.listen(cfg.port, cfg.host, () => {
   if (!cfg.smtp) console.log('No SMTP server set: emails are saved in data/outbox instead of being sent.');
 });
 if (cfg.jobsEnabled) startJobs(app);
+// 1.28.2: uploads that were still being processed when the server stopped
+setTimeout(() => { app.files.resumeProcessing(app.db).catch((e) => console.error('resume processing', e.message)); }, 3000).unref();
 
 const stop = () => { server.close(() => { app.db.close(); process.exit(0); }); setTimeout(() => process.exit(0), 5000).unref(); };
 process.on('SIGTERM', stop);
