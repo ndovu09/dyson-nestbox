@@ -40,21 +40,38 @@ const ALLOWED = {
 export const kindForPurpose = (p) => ({ post_photo: 'photo', post_drawing: 'drawing', post_audio: 'audio', post_video: 'video', post_file: 'file', feedback_audio: 'audio', instruction_audio: 'audio', instruction_image: 'photo', template_audio: 'audio', template_image: 'photo', library_video: 'video', quiz_voice: 'audio', spelling_audio: 'audio', annotation_image: 'drawing', reading_audio: 'audio', story_photo: 'photo', story_video: 'video', vocab_audio: 'audio', vocab_image: 'photo', vocab_speak: 'audio', book_image: 'photo', library_cover: 'photo', phonics_audio: 'audio', room_photo: 'photo', video_picture: 'photo', fault_photo: 'photo', policy_file: 'file', training_file: 'file' }[p]);
 
 // Remove EXIF/XMP/comments from JPEG (APP1, APP12-15, COM segments). Keeps the picture itself.
+// Fill bytes (0xFF before a marker, ITU-T T.81 B.1.1.2) are allowed. Anything that does not parse is
+// refused (null) rather than stored with its metadata.
+// 1.28.4: the file ends at the end-of-image marker. Whatever phones append after it – the video of a "motion
+// photo", a depth or gain map, a maker's trailer – is not the picture and can carry a location, so it is cut off
+// (with the APP2 "MPF" index that points to it). Segments between the scans of a progressive JPEG are checked too.
 export function stripJpeg(buf) {
-  if (buf[0] !== 0xff || buf[1] !== 0xd8) return buf;
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
   const out = [buf.subarray(0, 2)];
   let i = 2;
-  while (i < buf.length - 4) {
-    if (buf[i] !== 0xff) return buf; // malformed; keep original rather than corrupt it
+  while (i < buf.length - 1) {
+    if (buf[i] !== 0xff) return null;
+    while (buf[i + 1] === 0xff && i < buf.length - 2) i++; // skip fill bytes
     const marker = buf[i + 1];
-    if (marker === 0xda) { out.push(buf.subarray(i)); return Buffer.concat(out); }
-    if (marker === 0xd8 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) { out.push(buf.subarray(i, i + 2)); i += 2; continue; }
+    if (marker === 0xd9) { out.push(buf.subarray(i, i + 2)); return Buffer.concat(out); } // end of image: nothing after it is kept
+    if ((marker >= 0xd0 && marker <= 0xd8) || marker === 0x01) { out.push(buf.subarray(i, i + 2)); i += 2; continue; }
+    if (marker < 0xc0 || i + 4 > buf.length) return null;
     const len = buf.readUInt16BE(i + 2);
-    const drop = marker === 0xe1 || (marker >= 0xec && marker <= 0xef) || marker === 0xfe;
+    if (len < 2 || i + 2 + len > buf.length) return null;
+    const drop = marker === 0xe1 || (marker >= 0xec && marker <= 0xef) || marker === 0xfe
+      || (marker === 0xe2 && buf.toString('latin1', i + 4, i + 8) === 'MPF\0');
     if (!drop) out.push(buf.subarray(i, i + 2 + len));
     i += 2 + len;
+    if (marker === 0xda) {
+      // Entropy-coded data runs to the next real marker: 0xFF00 (a stuffed byte) and restart markers belong to it.
+      let j = i;
+      while (j < buf.length - 1 && !(buf[j] === 0xff && buf[j + 1] !== 0x00 && !(buf[j + 1] >= 0xd0 && buf[j + 1] <= 0xd7))) j++;
+      if (j >= buf.length - 1) { out.push(buf.subarray(i)); return Buffer.concat(out); } // no end marker: the picture is cut short, nothing follows it
+      out.push(buf.subarray(i, j));
+      i = j;
+    }
   }
-  return Buffer.concat(out);
+  return null;
 }
 
 // Remove text, time and EXIF chunks from PNG.
@@ -187,7 +204,7 @@ export class FileStore {
     if (mime === 'video/webm' && kind === 'audio') mime = 'audio/webm';
     if (mime === 'video/mp4' && kind === 'audio') mime = 'audio/mp4';
     if (!mime || !ALLOWED[kind].includes(mime)) throw new HttpError(415, 'file_type_not_allowed');
-    if (mime === 'image/jpeg') buffer = stripJpeg(buffer);
+    if (mime === 'image/jpeg') { buffer = stripJpeg(buffer); if (!buffer) throw new HttpError(415, 'file_type_not_allowed'); }
     if (mime === 'image/png') buffer = stripPng(buffer);
     if (mime === 'image/webp') { buffer = stripWebp(buffer); if (!buffer) throw new HttpError(415, 'file_type_not_allowed'); }
     const scan = await clamScan(this.app.cfg, buffer);
@@ -233,7 +250,7 @@ export class FileStore {
   saveFull(ctx, file, buffer) {
     let mime = sniff(buffer);
     if (!['image/jpeg', 'image/png'].includes(mime)) throw new HttpError(415, 'file_type_not_allowed');
-    if (mime === 'image/jpeg') buffer = stripJpeg(buffer);
+    if (mime === 'image/jpeg') { buffer = stripJpeg(buffer); if (!buffer) throw new HttpError(415, 'file_type_not_allowed'); }
     if (mime === 'image/png') buffer = stripPng(buffer);
     if (file.path.startsWith('mem:')) return { ok: true, demo: true }; // the demo keeps nothing
     const full = file.path + '.full';

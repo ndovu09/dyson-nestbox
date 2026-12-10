@@ -55,6 +55,11 @@ This describes what Dyson Nestbox protects, from whom, and how. It helps operato
 - Google/Microsoft availability and metadata when those sign-ins are enabled.
 - Browser and device security (shared tablets should use device management and the idle sign-out).
 
+## Automated checks (1.28.4)
+
+- **Fuzz and property tests** (`tests/fuzz.test.js`, part of `npm test`; no dependencies): random and malformed input for file-type detection, the JPEG, PNG and WebP metadata strippers, CSV import, the Markdown renderer, sealed secrets and encrypted files. A location planted in the metadata must never survive; changed or cut-short encrypted data must always be noticed. `FUZZ_RUNS` sets the number of cases, `FUZZ_SEED` repeats a run.
+- **GitHub mirror, `.github/workflows/security.yml`:** on every push and pull request, Semgrep (pull requests fail only on new findings), Gitleaks over the whole history, a short fuzz run and Trivy on the image and Dockerfile; every Monday and on demand, a long fuzz run, an OWASP ZAP baseline scan of a throw-away demo server and mobsfscan on the Android app. Findings appear under Security → Code scanning. CodeQL uses GitHub's *Default setup* (no file). Tools run in CI only: the app keeps its rule of no dependencies.
+
 ## Reviewing the code
 
 Start with `server/app.js` (request pipeline, sessions, CSRF), `server/perms.js`, `server/routes/work.js` (`canReadFile`, posts), `server/routes/auth.js` (all sign-in paths), `server/files.js` and `server/lifecycle.js` (deletion). Report findings per [SECURITY.md](../../SECURITY.md).

@@ -23,7 +23,8 @@ Requirements: Node.js 24 (22.13 or newer also works until Node.js 22 ends on 30 
 git clone https://codeberg.org/ndovu09/dyson-nestbox.git
 cd dyson-nestbox
 npm run dev          # restarts on changes; open http://localhost:8080
-npm test             # API and unit tests (node:test)
+npm test             # API, unit and fuzz tests (node:test)
+FUZZ_RUNS=20000 node --test tests/fuzz.test.js   # a long fuzz run; FUZZ_SEED=<seed> repeats a failure
 npm run i18n         # checks translations
 ```
 

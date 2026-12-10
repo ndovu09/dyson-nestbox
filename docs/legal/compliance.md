@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.3 · December 2026*
+*Dyson Nestbox 1.28.4 · December 2026*
 
 ## Summary
 
@@ -92,7 +92,8 @@ The safe choice is the default everywhere, and the security measures below are b
 | Permissions | Checked on the server for every request: staff see their classes, parents their own children, pupils their own nest |
 | Encryption at rest | Every uploaded file, every backup, learning plans, safeguarding concerns and meeting notes: AES-256-GCM |
 | Encryption in transit | HTTPS with HSTS; video calls encrypted from device to device |
-| Metadata | Location and other metadata removed from JPEG, PNG and WebP photos; videos and recordings re-encoded without metadata, and deleted if that fails |
+| Metadata | Location and other metadata removed from JPEG, PNG and WebP photos, and anything a phone appends after the picture (such as a motion-photo video) cut off; a photo that cannot be read cleanly is refused rather than stored; videos and recordings re-encoded without metadata, and deleted if that fails |
+| Checks | Automated tests on every change, including fuzz tests that feed the photo metadata removers, imports and encryption with random and damaged files; code, secret and container scans on the GitHub mirror |
 | Web protections | Strict Content-Security-Policy, no framing, no referrer, cross-site request protection |
 | Accountability | Activity log for a year: sign-ins with outside accounts, settings changes, every opening of a learning plan or the concerns list, admin reading of messages |
 | Resilience | Nightly encrypted backups of the database and files, a restore test in **Admin → Health**, signed releases checked before each update |

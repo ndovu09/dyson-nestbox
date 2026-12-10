@@ -1,0 +1,144 @@
+# Automated security checks for Dyson Nestbox.
+#
+#   every push and pull request: code scan (Semgrep), leaked-secret scan (Gitleaks), short fuzz run,
+#                                container image and Dockerfile scan (Trivy)
+#   every Monday and on demand:  all of the above, plus a long fuzz run, a scan of a running server
+#                                (OWASP ZAP baseline) and a scan of the Android app's source (mobsfscan)
+#
+# Pull requests fail only on NEW Semgrep findings, so existing ones can be triaged without blocking work.
+# Findings appear under Security → Code scanning (free for public repositories).
+# CodeQL is not in this file: turn on its "Default setup" in Settings → Code security instead.
+#
+# Tools run as containers or pip packages in CI only; nothing is added to the app, which keeps
+# its rule of no runtime or build dependencies.
+# SPDX-License-Identifier: EUPL-1.2
+name: Security
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1' # Mondays 03:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Code scan (Semgrep)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    container: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Scan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          set -- --config p/javascript --config p/nodejsscan --config p/owasp-top-ten --config p/secrets \
+                 --metrics=off --sarif --output semgrep.sarif server web scripts deploy
+          if [ -n "$BASE" ]; then
+            # Pull request: fail on findings that are new compared with the target branch.
+            semgrep scan "$@" --baseline-commit "$BASE" --error
+          else
+            semgrep scan "$@"
+          fi
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('semgrep.sarif') != ''
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+  secrets:
+    name: Leaked secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the whole history: a secret removed later is still leaked
+      - name: Scan the history
+        run: |
+          docker run --rm -v "$PWD:/repo" --entrypoint sh ghcr.io/gitleaks/gitleaks:latest -c \
+            'git config --global --add safe.directory /repo && gitleaks git --redact --verbose /repo'
+
+  fuzz:
+    name: Fuzz tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Fuzz (short on pushes, long on the weekly run)
+        env:
+          FUZZ_RUNS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '20000' || '1000' }}
+        # The seed is printed first; to repeat a failure locally: FUZZ_SEED=<seed> node --test tests/fuzz.test.js
+        run: node --no-warnings=ExperimentalWarning --test tests/fuzz.test.js
+
+  container:
+    name: Container and Dockerfile (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the image
+        run: docker build -t dyson-nestbox:scan .
+      - name: Known vulnerabilities in the image (Node.js, Alpine, ffmpeg)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
+            --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 dyson-nestbox:scan
+      - name: Misconfigurations in the Dockerfile and compose file
+        run: |
+          docker run --rm -v "$PWD:/src" aquasec/trivy:latest config --severity HIGH,CRITICAL --exit-code 1 /src
+
+  zap:
+    name: Running server (OWASP ZAP baseline)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Start a throw-away server (demo on, no real data)
+        run: |
+          DATA_DIR="$RUNNER_TEMP/nb" PORT=8080 BASE_URL=http://localhost:8080 DEMO_ENABLED=true \
+            nohup node --no-warnings=ExperimentalWarning server/index.js > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/api/health && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/server.log"; exit 1
+      - name: Passive scan of the public pages
+        run: |
+          mkdir -p zap && chmod 777 zap
+          # -I: warnings are reported, not failures. Remove it once the first report is triaged.
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:8080 -r zap-report.html -J zap-report.json -I
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-report
+          path: zap/
+
+  android:
+    name: Android app source (mobsfscan)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Scan
+        run: |
+          pip install mobsfscan
+          mobsfscan android/ --sarif -o mobsfscan.sarif || true  # report only, triage first
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('mobsfscan.sarif') != ''
+        with:
+          sarif_file: mobsfscan.sarif
+          category: mobsfscan

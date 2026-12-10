@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.3 · décembre 2026*
+*Dyson Nestbox 1.28.4 · décembre 2026*
 
 ## Résumé
 
@@ -92,7 +92,8 @@ Le choix le plus sûr est le réglage par défaut partout, et les mesures de sé
 | Droits | Vérifiés sur le serveur à chaque requête : le personnel voit ses classes, les parents leurs enfants, les élèves leur propre nid |
 | Chiffrement au repos | Chaque fichier envoyé, chaque sauvegarde, les plans d’apprentissage, les signalements de protection et les notes de rendez-vous : AES-256-GCM |
 | Chiffrement en transit | HTTPS avec HSTS ; appels vidéo chiffrés d’un appareil à l’autre |
-| Métadonnées | Localisation et autres métadonnées retirées des photos JPEG, PNG et WebP ; vidéos et enregistrements réencodés sans métadonnées, et supprimés si cela échoue |
+| Métadonnées | Localisation et autres métadonnées retirées des photos JPEG, PNG et WebP, et tout ce qu’un téléphone ajoute après l’image (par exemple la vidéo d’une « photo animée ») coupé ; une photo qui ne peut pas être lue proprement est refusée au lieu d’être enregistrée ; vidéos et enregistrements réencodés sans métadonnées, et supprimés si cela échoue |
+| Contrôles | Tests automatiques à chaque modification, dont des tests à données aléatoires (fuzzing) qui soumettent aux outils de retrait des métadonnées, aux imports et au chiffrement des fichiers aléatoires ou abîmés ; analyses du code, des secrets et du conteneur sur le miroir GitHub |
 | Protections web | Content-Security-Policy stricte, pas d’intégration dans d’autres sites, pas de référent, protection contre les requêtes intersites |
 | Traçabilité | Journal d’activité pendant un an : connexions avec des comptes externes, changements de réglages, chaque ouverture d’un plan d’apprentissage ou de la liste des signalements, lecture de messages par un administrateur |
 | Résilience | Sauvegardes chiffrées chaque nuit de la base et des fichiers, test de restauration dans **Administration → État**, versions signées vérifiées avant chaque mise à jour |

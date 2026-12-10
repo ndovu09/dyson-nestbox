@@ -105,6 +105,9 @@ export function openStored(key, filePath) {
     fs.readSync(fd, sealed, 0, sealed.length, HEAD + i * (CHUNK + TAG));
     return openChunk(key, prefix, i, sealed, i === n - 1);
   };
+  // An empty file has no data to read, but its single chunk still carries a tag: check it, so that a file
+  // cut down to an empty-looking one, or a changed nonce, is noticed.
+  if (size === 0) { const fd = fs.openSync(filePath, 'r'); try { chunkAt(fd, 0); } finally { fs.closeSync(fd); } }
   const read = (start = 0, end = size - 1) => {
     if (size === 0 || end < start) return Buffer.alloc(0);
     const fd = fs.openSync(filePath, 'r');

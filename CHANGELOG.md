@@ -2,6 +2,18 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.4] – 2026-12-11
+
+### Security and privacy
+- **A valid photo could keep its GPS location.** JPEG files may put fill bytes (0xFF) before a metadata block, which the format allows; the metadata stripper then gave up and stored the file with its EXIF data. It did the same with any damaged JPEG. It now skips fill bytes, and **refuses** a JPEG it cannot read cleanly instead of storing it (found by the new fuzz tests).
+- **Nothing after the end of a JPEG is kept.** Phones append a "motion photo" video, a depth or gain map or a maker's trailer after the picture, and these can carry a location; they are now cut off at the end-of-image marker, with the index that points to them. Metadata between the scans of a progressive JPEG is removed too.
+- An encrypted file cut down to an empty-looking one was read as empty without an error; it is now refused like any other damaged file.
+
+### Tests and checks
+- **Fuzz and property tests** (`tests/fuzz.test.js`, run by `npm test`, no dependencies): file-type detection, the JPEG/PNG/WebP metadata strippers, CSV import, the Markdown renderer, sealed secrets and encrypted files. `FUZZ_RUNS` and `FUZZ_SEED` for long or repeated runs.
+- **Security workflow for the GitHub mirror** (`.github/workflows/security.yml`): Semgrep, Gitleaks, Trivy and a short fuzz run on every push; a long fuzz run, an OWASP ZAP baseline scan of a demo server and mobsfscan on the Android app every week.
+- A test for uploads: JPEGs with fill bytes or a motion-photo trailer are stored without their location; an unreadable one is refused.
+
 ## [1.28.3] – 2026-12-10
 
 ### Added

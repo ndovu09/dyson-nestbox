@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.3 · Dezember 2026*
+*Dyson Nestbox 1.28.4 · Dezember 2026*
 
 ## Zusammenfassung
 
@@ -92,7 +92,8 @@ Die sichere Wahl ist überall voreingestellt, und die folgenden Sicherheitsmaßn
 | Rechte | Bei jeder Anfrage auf dem Server geprüft: Personal sieht seine Klassen, Eltern ihre Kinder, Kinder ihr eigenes Nest |
 | Verschlüsselung gespeicherter Daten | Jede hochgeladene Datei, jede Sicherung, Förderpläne, Kinderschutzmeldungen und Gesprächsnotizen: AES-256-GCM |
 | Verschlüsselung bei der Übertragung | HTTPS mit HSTS; Videogespräche von Gerät zu Gerät verschlüsselt |
-| Metadaten | Standort und andere Metadaten aus JPEG-, PNG- und WebP-Fotos entfernt; Videos und Aufnahmen ohne Metadaten neu kodiert und gelöscht, wenn das misslingt |
+| Metadaten | Standort und andere Metadaten aus JPEG-, PNG- und WebP-Fotos entfernt, und alles, was ein Handy hinter dem Bild anhängt (etwa das Video eines „Bewegungsfotos“), abgeschnitten; ein Foto, das sich nicht sauber lesen lässt, wird abgelehnt statt gespeichert; Videos und Aufnahmen ohne Metadaten neu kodiert und gelöscht, wenn das misslingt |
+| Prüfungen | Automatische Tests bei jeder Änderung, darunter Fuzz-Tests, die die Entfernung von Foto-Metadaten, Importe und Verschlüsselung mit zufälligen und beschädigten Dateien prüfen; Scans von Code, Geheimnissen und Container auf dem GitHub-Spiegel |
 | Web-Schutz | Strenge Content-Security-Policy, keine Einbettung in fremde Seiten, kein Referrer, Schutz vor seitenübergreifenden Anfragen |
 | Nachvollziehbarkeit | Aktivitätsprotokoll für ein Jahr: Anmeldungen mit externen Konten, geänderte Einstellungen, jedes Öffnen eines Förderplans oder der Meldungsliste, Lesen von Nachrichten durch Admins |
 | Belastbarkeit | Nächtliche verschlüsselte Sicherungen von Datenbank und Dateien, ein Wiederherstellungstest unter **Verwaltung → Zustand**, signierte Versionen, die vor jedem Update geprüft werden |

@@ -2868,7 +2868,7 @@ test('1.20.0: school library – ISBN look-up, the desk, reviews the librarian a
   assert.equal(normaliseIsbn('978207061275851299'), '9782070612758', 'a price add-on is dropped');
   assert.equal(normaliseIsbn('9782070612759'), null, 'wrong check digit');
 
-  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x01, 0xf4, 0x01, 0x4a, 0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01]), crypto.randomBytes(3000), Buffer.from([0xff, 0xd9])]); // 330×500
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x01, 0xf4, 0x01, 0x4a, 0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00]), crypto.randomBytes(3000).map((b) => (b === 0xff ? 0 : b)), Buffer.from([0xff, 0xd9])]); // 330×500, a well-formed JPEG
   const bnf = `<srw:searchRetrieveResponse xmlns:srw="http://www.loc.gov/zing/srw/"><srw:records><srw:record><srw:recordData>
     <mxc:record xmlns:mxc="info:lc/xmlns/marcxchange-v2" format="UNIMARC" type="Bibliographic"><mxc:leader>     cam  22        450 </mxc:leader>
     <mxc:datafield tag="010" ind1=" " ind2=" "><mxc:subfield code="a">978-2-07-061275-8</mxc:subfield></mxc:datafield>
@@ -4199,4 +4199,23 @@ test('1.28.2: accessibility statement and the pupils’ privacy page', async () 
   assert.equal((await new Client().get('/api/public/accessibility')).status, 404);
   const web = fs.readFileSync(path.join(process.cwd(), 'web/js/views/pupil.js'), 'utf8');
   assert.match(web, /export function myPrivacy/);
+});
+
+test('1.28.4: uploaded JPEGs lose their location even with fill bytes or a motion-photo trailer; unreadable ones are refused', async () => {
+  const seg = (m, p) => { const head = Buffer.from([0xff, m, 0, 0]); head.writeUInt16BE(p.length + 2, 2); return Buffer.concat([head, p]); };
+  const gps = Buffer.from('Exif\0\0GPS 49.4669N 6.1236E secret-location');
+  const scan = Buffer.concat([Buffer.from([0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00]), crypto.randomBytes(400).map((b) => (b === 0xff ? 0 : b))]);
+  const frame = seg(0xc0, Buffer.from([0x08, 0x00, 0x10, 0x00, 0x10, 0x01, 0x01, 0x11, 0x00]));
+  const fill = Buffer.concat([Buffer.from([0xff, 0xd8]), frame, Buffer.from([0xff, 0xff, 0xff]), seg(0xe1, gps), scan, Buffer.from([0xff, 0xd9])]);
+  const motion = Buffer.concat([Buffer.from([0xff, 0xd8]), frame, scan, Buffer.from([0xff, 0xd9]), Buffer.from('\0\0\0\x18ftypmp42 udta secret-location', 'latin1')]);
+  for (const [name, bytes] of [['fill', fill], ['motion', motion]]) {
+    const up = await teacher.req('POST', `/api/files?purpose=room_photo&name=${name}.jpg`, undefined, { raw: bytes, headers: { 'Content-Type': 'application/octet-stream' } });
+    assert.equal(up.status, 200, name);
+    const stored = app.files.readAll(app.db.get('SELECT * FROM files WHERE id = ?', up.data.id));
+    assert.ok(!stored.includes('secret-location'), `${name}: stored without the location`);
+    assert.deepEqual([...stored.subarray(-2)], [0xff, 0xd9], `${name}: still a complete JPEG`);
+  }
+  const broken = Buffer.concat([Buffer.from([0xff, 0xd8]), frame, Buffer.from([0x12, 0x34]), seg(0xe1, gps), scan, Buffer.from([0xff, 0xd9])]);
+  const refused = await teacher.req('POST', '/api/files?purpose=room_photo&name=broken.jpg', undefined, { raw: broken, headers: { 'Content-Type': 'application/octet-stream' } });
+  assert.equal(refused.status, 415, 'a JPEG that cannot be read cleanly is refused, not stored with its metadata');
 });

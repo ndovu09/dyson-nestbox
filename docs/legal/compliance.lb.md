@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.3 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
+*Dyson Nestbox 1.28.4 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
 
 ## Resumé
 
@@ -92,7 +92,8 @@ De séchere Choix ass iwwerall virastallt, an d’Sécherheetsmesuren hei ënnen
 | Rechter | Bei all Ufro um Server gepréift: Personal gesäit seng Klassen, Elteren hir Kanner, Kanner hiert eegent Nascht |
 | Verschlësselung vu gespäicherten Donnéeën | All eropgeluede Fichier, all Sécherung, Léierpläng, Kannerschutzmeldungen an Notizen zu Gespréicher: AES-256-GCM |
 | Verschlësselung beim Iwwerdroen | HTTPS mat HSTS; Videogespréicher vun Apparat zu Apparat verschlësselt |
-| Metadonnéeën | Standuert an aner Metadonnéeën aus JPEG-, PNG- a WebP-Fotoen ewechgeholl; Videoen an Opnamen ouni Metadonnéeën nei kodéiert a geläscht, wann dat net geet |
+| Metadonnéeën | Standuert an aner Metadonnéeën aus JPEG-, PNG- a WebP-Fotoen ewechgeholl, an alles, wat en Handy hannert d’Bild hänkt (zum Beispill de Video vun enger „Beweegungsfoto“), ofgeschnidden; eng Foto, déi net propper gelies ka ginn, gëtt refuséiert amplaz gespäichert; Videoen an Opnamen ouni Metadonnéeën nei kodéiert a geläscht, wann dat net geet |
+| Kontrollen | Automatesch Tester bei all Ännerung, dorënner Fuzz-Tester, déi d’Ewechhuele vu Foto-Metadonnéeën, Importer a Verschlësselung mat zoufällegen a futtisse Fichieren testen; Scane vu Code, Geheimnisser a Container um GitHub-Spigel |
 | Web-Schutz | Strikt Content-Security-Policy, keen Abannen an aner Säiten, kee Referrer, Schutz géint Ufroe vun anere Säiten |
 | Nofollegbarkeet | Aktivitéitsprotokoll fir ee Joer: Umeldunge mat externe Konten, geännert Astellungen, all Opmaache vun engem Léierplang oder der Lëscht vun de Meldungen, Liese vu Messagen duerch Administrateuren |
 | Widderstandsfäegkeet | All Nuecht verschlësselt Sécherunge vun der Datebank an de Fichieren, en Test fir d’Restauratioun ënner **Administratioun → Zoustand**, ënnerschriwwe Versiounen, déi virun all Update gepréift ginn |
