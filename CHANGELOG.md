@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security checks
+- **Gitleaks:** a `.gitleaks.toml` with the default rules and a short, commented list of public values that only look like secrets (the Android release certificate's fingerprint, migration and storage names); the workflow uses it.
+- **Container image:** npm, npx, corepack and yarn are removed from the image (the server only needs node), so their bundled packages are no longer scanned or shipped; Alpine packages are upgraded at build time, and the security scan always builds on the newest `node:24-alpine`.
+
 ## [1.28.4] – 2026-12-11
 
 ### Security and privacy

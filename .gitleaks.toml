@@ -1,0 +1,18 @@
+# Gitleaks settings for Dyson Nestbox (used by .github/workflows/security.yml).
+# The default rules, plus a short list of values that look like secrets but are public or not secret at all.
+# Never add a real key or password here: if Gitleaks finds one, change that key or password instead.
+# SPDX-License-Identifier: EUPL-1.2
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public: SHA-256 fingerprint of the Android release certificate (F-Droid metadata; also shown in the app and the docs)"
+regexes = ['''^d02ed66a22d3d5f1be40dafac99f67ef8630417c6490da7b3c20ff9b9a16c5a4$''']
+
+[[allowlists]]
+description = "Not secrets: names of one-off database migrations and of browser storage slots"
+regexTarget = "line"
+regexes = [
+  '''FROM meta WHERE key = '[a-z0-9_]+''',
+  '''\b(?:STORAGE_)?KEY\s*=\s*['"][A-Za-z0-9_.-]+['"]''',
+]

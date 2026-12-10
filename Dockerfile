@@ -5,7 +5,12 @@ FROM node:24-alpine
 
 # ffmpeg: re-encodes uploaded videos and removes their metadata (location, device).
 # tzdata: jobs such as email digests and year end run on local school time.
-RUN apk add --no-cache ffmpeg font-dejavu tzdata && addgroup -S nestbox && adduser -S nestbox -G nestbox
+# The server needs only node: npm, npx, corepack and yarn are removed, so their bundled packages (and any known
+# flaws in them) are not in the image. apk upgrade brings Alpine's security fixes in.
+RUN apk upgrade --no-cache && apk add --no-cache ffmpeg font-dejavu tzdata \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx \
+           /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-* \
+ && addgroup -S nestbox && adduser -S nestbox -G nestbox
 
 ENV NODE_ENV=production \
     TZ=Europe/Luxembourg \

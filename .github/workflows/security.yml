@@ -62,8 +62,10 @@ jobs:
           fetch-depth: 0 # the whole history: a secret removed later is still leaked
       - name: Scan the history
         run: |
+          # .gitleaks.toml lists the few public values that look like secrets (e.g. the Android certificate fingerprint).
+          # A finding is printed below with its file, line and commit (the value itself is redacted).
           docker run --rm -v "$PWD:/repo" --entrypoint sh ghcr.io/gitleaks/gitleaks:latest -c \
-            'git config --global --add safe.directory /repo && gitleaks git --redact --verbose /repo'
+            'git config --global --add safe.directory /repo && gitleaks git --config /repo/.gitleaks.toml --redact --verbose /repo'
 
   fuzz:
     name: Fuzz tests
@@ -85,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build the image
-        run: docker build -t dyson-nestbox:scan .
+        run: docker build --pull -t dyson-nestbox:scan . # --pull: always the newest node:24-alpine, with its fixes
       - name: Known vulnerabilities in the image (Node.js, Alpine, ffmpeg)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
