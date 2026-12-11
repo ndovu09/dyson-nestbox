@@ -4432,3 +4432,26 @@ test('1.29.0: server status for admins only – numbers, limits and alerts at mo
   assert.equal(app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'server_alert_cpu'").n, once, 'not again within 6 hours');
   m.minutes.length = 0;
 });
+
+test('1.29.1: a problem report can carry a screenshot the person made; only admins and the sender see it, and it goes with the report', async () => {
+  const before = (await teacher.get('/api/me')).data.user;
+  const up = (await raw(teacher, 'problem_shot', tinyPng())).data;
+  assert.ok(up.id, 'staff can upload a screenshot for a report');
+  assert.equal((await test.f17.pupil.req('POST', '/api/files?purpose=problem_shot', undefined, { raw: tinyPng(), headers: { 'Content-Type': 'application/octet-stream' } })).status, 403, 'pupils cannot report problems');
+  const other = (await raw(admin, 'problem_shot', tinyPng())).data;
+  assert.equal((await teacher.post('/api/problems', { body: 'Button cut off', details: { page: '#/class/1' }, shotId: other.id })).status, 400, 'not someone else’s picture');
+  const r = await teacher.post('/api/problems', { body: 'Button cut off', details: { page: '#/class/1' }, shotId: up.id });
+  assert.equal(r.status, 200);
+  assert.equal((await teacher.post('/api/problems', { body: 'Again', shotId: up.id })).status, 400, 'one report per picture');
+  const listed = (await admin.get('/api/admin/problems')).data.problems.find((p) => p.id === r.data.id);
+  assert.equal(listed.shot, `/files/${up.id}`);
+  assert.equal((await admin.req('GET', listed.shot)).status, 200, 'admins can open it');
+  assert.equal((await parent.req('GET', listed.shot)).status, 404, 'other people cannot');
+  // Deleting the report deletes the picture; an unsent picture is cleared after a day.
+  assert.equal((await admin.del(`/api/admin/problems/${r.data.id}`)).status, 200);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM files WHERE id = ?', up.id).n, 0);
+  app.db.run("UPDATE files SET created_at = '2020-01-01T00:00:00Z' WHERE id = ?", other.id);
+  sweep(app);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM files WHERE id = ?', other.id).n, 0);
+  assert.ok(before);
+});

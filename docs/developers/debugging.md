@@ -64,7 +64,7 @@ delete localStorage.nestboxDebug         // off again
 
 - `recentErrors()` lists the last errors on the page. A problem report sends them to the school's admins.
 - The **Network** tab shows each `/api/…` call; the response body holds the error code.
-- **🐞 Report a problem** at the bottom of every page attaches the same details, for staff and parents.
+- **🐞 Report a problem** at the bottom of every page attaches the same details, for staff and parents, and (1.29.1) an optional screenshot with circles and drawings on what is wrong. The page address in the report and the time let you find the matching server log lines (`journalctl -u nestbox --since … --until …`).
 
 ## 5. The database
 

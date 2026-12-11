@@ -2,6 +2,14 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.29.1] – 2026-12-11
+
+### Added
+- **Screenshots in problem reports.** **🐞 Report a problem** can now carry a screenshot: **📸 Take a picture of this page** on a computer (the browser shares this tab once, takes one frame and stops), or **🖼 Add a screenshot** made with the device's own buttons (phones, tablets and the Android app). Then **⭕ Circle** or **✏️ Draw** on what is wrong, **⬛ Hide** names, photos or anything private, **↩ Undo**. The sender must tick that nothing private is visible. Only the finished picture is sent, as a new JPEG without metadata, stored encrypted; only the school's admins and the sender can open it; it is deleted with the report, and a picture that was never sent after a day. Admins see it in **Admin → Health → Problem reports** and click it to open it full size.
+
+### Changed
+- Parent guides (six languages), admin guide, *Who sees what*, retention schedule, DPIA (risk 45) and the debugging guide mention screenshots.
+
 ## [1.29.0] – 2026-12-11
 
 ### Added

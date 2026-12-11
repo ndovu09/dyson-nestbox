@@ -1437,3 +1437,9 @@ body.ui-pro.dark .status-chart-box { --s1: #338ced; --s2: #e76624; --s3: #00a888
 .status-legend { display: flex; gap: 4px 12px; flex-wrap: wrap; color: var(--muted); margin: 4px 0 2px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
 .status-tip { position: absolute; top: 8px; min-width: 150px; white-space: nowrap; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 0.85rem; box-shadow: var(--shadow); pointer-events: none; }
+
+/* ---- 1.29.1: a screenshot with a problem report (web/js/screenshot.js) ---- */
+.shot-part { border-top: 1px solid var(--line); padding-top: 10px; }
+.shot-canvas { width: 100%; height: auto; max-height: calc(var(--vh, 1vh) * 55); object-fit: contain; border: 1px solid var(--line); border-radius: 8px; touch-action: none; cursor: crosshair; background: #fff; }
+.shot-part .btn.on { background: var(--straw); color: var(--ink); }
+.shot-thumb img { display: block; max-width: min(360px, 100%); max-height: 240px; border: 1px solid var(--line); border-radius: 8px; }

@@ -380,6 +380,9 @@ export function sweep(app, db = app.db) {
   sweepPraise(db); // 1.27.0: praise after a year
   // Calendar links nobody has used for 180 days
   db.run('DELETE FROM calendar_feeds WHERE COALESCE(last_used, created_at) <= ?', addDays(t, -180));
+  // 1.29.1: screenshots for problem reports that were never sent, or whose report was deleted, after a day
+  const shots = db.all("SELECT id, path FROM files f WHERE purpose = 'problem_shot' AND created_at <= ? AND NOT EXISTS (SELECT 1 FROM problem_reports p WHERE p.shot_file = f.id)", addDays(t, -1));
+  if (shots.length) { app.files.removePaths(shots.map((o) => o.path)); for (const o of shots) db.run('DELETE FROM files WHERE id = ?', o.id); }
   // Orphaned files (for example a draft upload that was never posted) after 2 days; photos and recordings
   // captured in the phone apps (named capture-…) wait 7 days for their owner to add them to a nest (1.15.0).
   const orphans = db.all(`SELECT id, path, school_id FROM files f WHERE created_at <= ? AND purpose LIKE 'post_%'

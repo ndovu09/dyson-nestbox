@@ -110,13 +110,26 @@ export function register(r, app) {
     }
     return o;
   };
+  const removeFile = (ctx, id) => {
+    const f = ctx.db.get('SELECT id, path FROM files WHERE id = ?', id);
+    if (!f) return;
+    if (!ctx.demo) app.files.removePaths([f.path]); else ctx.demo.files.delete(f.path.slice(4));
+    ctx.db.run('DELETE FROM files WHERE id = ?', f.id);
+  };
   r.post('/api/problems', async (ctx) => {
     const u = requireUser(ctx, ['parent', 'teacher', 'support', 'specialist', 'admin']);
     if (!app.limiter.hit('problem:' + u.id, 10, 3600000)) fail(429, 'too_many_requests');
     const b = await readJson(ctx.req);
     const body = String(b.body || '').trim().slice(0, 3000);
     if (!body) fail(400, 'missing_fields');
-    const id = ctx.db.insert('INSERT INTO problem_reports(school_id, user_id, body, details) VALUES (?,?,?,?)', u.school_id, u.id, body, JSON.stringify(cleanDetails(b.details)));
+    // 1.29.1: an optional screenshot – only one the person uploaded themselves for this, and not used by another report
+    let shot = null;
+    if (b.shotId) {
+      const f = ctx.db.get("SELECT id FROM files WHERE id = ? AND owner_id = ? AND purpose = 'problem_shot' AND school_id = ?", String(b.shotId), u.id, u.school_id);
+      if (!f || ctx.db.get('SELECT 1 AS x FROM problem_reports WHERE shot_file = ?', f.id)) fail(400, 'bad_file');
+      shot = f.id;
+    }
+    const id = ctx.db.insert('INSERT INTO problem_reports(school_id, user_id, body, details, shot_file) VALUES (?,?,?,?,?)', u.school_id, u.id, body, JSON.stringify(cleanDetails(b.details)), shot);
     for (const a of ctx.db.all("SELECT id FROM users WHERE school_id = ? AND role = 'admin' AND status = 'active'", u.school_id)) {
       if (a.id !== u.id) queue(ctx.db, u.school_id, a.id, 'problem_report', { name: fullName(u) });
     }
@@ -126,7 +139,7 @@ export function register(r, app) {
     const u = adminOnly(ctx);
     const rows = ctx.db.all(`SELECT p.*, x.first_name, x.last_name, x.role, x.email FROM problem_reports p LEFT JOIN users x ON x.id = p.user_id
       WHERE p.school_id = ? ORDER BY p.status = 'open' DESC, p.created_at DESC LIMIT 200`, u.school_id);
-    return { problems: rows.map((p) => ({ id: p.id, body: p.body, details: json(p.details) || {}, status: p.status, at: p.created_at, from: p.first_name ? fullName(p) : '–', role: p.role || '', email: p.email || '' })) };
+    return { problems: rows.map((p) => ({ id: p.id, body: p.body, details: json(p.details) || {}, status: p.status, at: p.created_at, from: p.first_name ? fullName(p) : '–', role: p.role || '', email: p.email || '', shot: p.shot_file ? `/files/${p.shot_file}` : null })) };
   });
   r.post('/api/admin/problems/:id/close', async (ctx) => {
     const u = adminOnly(ctx);
@@ -138,7 +151,9 @@ export function register(r, app) {
   });
   r.del('/api/admin/problems/:id', (ctx) => {
     const u = adminOnly(ctx);
+    const p = ctx.db.get('SELECT shot_file FROM problem_reports WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
     ctx.db.run('DELETE FROM problem_reports WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (p?.shot_file) removeFile(ctx, p.shot_file); // 1.29.1: the screenshot goes with the report
     return { ok: true };
   });
 }

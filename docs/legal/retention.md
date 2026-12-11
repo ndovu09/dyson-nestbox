@@ -48,7 +48,7 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | Private calendar links for phones | 180 days after last use (or when turned off) | | fixed |
 | Phone and browser notification addresses | Until notifications are turned off, the person signs out or the account is closed; the app's notification key after 90 days unused | | fixed |
 | Photos and recordings captured in the phone app | On the phone: until sent to the school (then deleted). On the server: 7 days if not added to a nest | | fixed |
-| Problem reports (🐞) | 90 days after being closed, at most 365 days | | fixed |
+| Problem reports (🐞), with a screenshot if the person added one (1.29.1) | 90 days after being closed, at most 365 days; a deleted report's screenshot at once; a screenshot never sent after 1 day | | fixed |
 | Safeguarding concern reports (encrypted) | 90 days after being closed (1.28.2: counted from the day of closing). **Before closing, the safeguarding lead copies the concern into the school's own child-protection record**, which follows the school's child-protection retention rules – Dyson Nestbox is only the reporting channel | 90 days | fixed |
 | Activity (audit) log | Age | 12 months | fixed |
 | Deletion log (counts only, no names) | Age | 24 months | fixed |

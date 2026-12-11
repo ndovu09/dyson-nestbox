@@ -191,7 +191,7 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 |---|---|---|
 | GET | `/api/admin/health` | Admin (TOTP): `{ checks: [{ key, status: ok\|warn\|bad\|unknown, value }] }` for `disk`, `data`, `encryption`, `key`, `backup`, `restoreTest`, `email`, `jobs`, `version`, `problems` |
 | POST | `/api/admin/health/restore-test` | Admin: runs the restore test → `{ result }` |
-| POST | `/api/problems` | Parents and staff: `{ body, details }` – only `version, appVersion, page, screen, viewport, pixelRatio, browser, language, online, standalone, errors, time` are kept; 10 an hour |
+| POST | `/api/problems` | Parents and staff: `{ body, details, shotId? }` (1.29.1: `shotId` = a file uploaded with `purpose=problem_shot` by the same person, used by one report only; admins get it as `shot: '/files/<id>'` in `/api/admin/problems`) – only `version, appVersion, page, screen, viewport, pixelRatio, browser, language, online, standalone, errors, time` are kept; 10 an hour |
 | GET | `/api/admin/problems` | Admin |
 | POST | `/api/admin/problems/:id/close` | Admin: `{ open? }` |
 | DELETE | `/api/admin/problems/:id` | Admin |

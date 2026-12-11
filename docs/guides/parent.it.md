@@ -58,7 +58,7 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 - **⭐ Mostra il mio nido**: una presentazione dei lavori di cui tuo figlio è più fiero (li sceglie con una stella). Aprila dalla pagina di tuo figlio.
 - **Accessibilità**: nelle Impostazioni puoi scegliere un carattere per la dislessia (OpenDyslexic), un carattere più facile da leggere, testo più grande, contrasto più forte o meno movimento.
 - **Riepilogo del venerdì**: ogni venerdì ricevi una breve email con quanti lavori, commenti e prossimi passi ci sono stati. Disattivalo nelle Impostazioni. Puoi anche scegliere di ricevere un’**immagine del lavoro migliore della settimana** – ma un’immagine in un’email esce da Dyson Nestbox e resta nella tua casella di posta.
-- **🐞 Segnala un problema**: se qualcosa non funziona, usa il link in fondo a ogni pagina. Vedi i dettagli tecnici che vengono inviati alla scuola. **🩺 Controlla questo dispositivo** mostra se il tuo telefono o tablet può fare tutto ciò che serve a Dyson Nestbox.
+- **🐞 Segnala un problema**: se qualcosa non funziona, usa il link in fondo a ogni pagina. Vedi i dettagli tecnici che vengono inviati alla scuola. Puoi aggiungere uno screenshot (1.29.1) e cerchiare ciò che non va; prima copri tutto ciò che è privato con **⬛ Nascondi**. **🩺 Controlla questo dispositivo** mostra se il tuo telefono o tablet può fare tutto ciò che serve a Dyson Nestbox.
 - **💡 Idee e suggerimenti**: hai un’idea per migliorare Dyson Nestbox? Il link in fondo a ogni pagina (e in Impostazioni) apre il tuo programma di posta con un messaggio per chi sviluppa Dyson Nestbox, non per la scuola. Vedi tutto prima di inviare; non scrivere nomi di bambini.
 
 ## Incoraggiare tuo figlio

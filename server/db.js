@@ -1431,7 +1431,7 @@ export const STORES = [
   { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings (with the language and note a family chose, and colleagues invited to a video call)', 'waiting lists for parent meetings', 'the teacher’s notes after a meeting (private) and the summary sent to the family'], why: 'calendar_why', kept: 'calendar_kept' },
   { item: 'comment_bank', fields: ['saved feedback comments of each teacher'], why: 'comment_bank_why', kept: 'comment_bank_kept' },
   { item: 'seen_by', fields: ['which family has opened which news item'], why: 'seen_by_why', kept: 'kept_message_retention' },
-  { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
+  { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages', 'a screenshot, only if you chose to add one, with your marks (1.29.1)'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
   { item: 'vocab', fields: ['each answer in the French practice app: word, skill, right or wrong, kind of mistake', 'spoken answers (recordings) until the teacher has listened', 'word lists and recordings made by teachers'], why: 'vocab_why', kept: 'kept_until_pack_expiry' },
   { item: 'library', fields: ['books borrowed from the school library: which book, when lent, due and brought back', 'library card number', 'reviews of books (stars, words, approved or not)', 'which members of staff are librarians'], why: 'library_why', kept: 'library_kept' }, // 1.20.0
   { item: 'home_reading', fields: ['reading noted at home: day, book, minutes, how, finished or not, a comment', 'the teacher’s word back, and whether it was seen', 'class reading challenges (books counted, no ranking)'], why: 'home_reading_why', kept: 'home_reading_kept' }, // 1.24.0
@@ -1559,6 +1559,7 @@ const ADDED_COLUMNS = [
   ['schools', 'two_step', "TEXT NOT NULL DEFAULT ''"], // 1.28.2: '' = admins and sensitive roles; 'all_staff' = every member of staff
   ['schools', 'accessibility', "TEXT NOT NULL DEFAULT ''"], // 1.28.2: the school's accessibility statement (law of 28 May 2019)
   ['files', 'failed', 'INTEGER NOT NULL DEFAULT 0'], // 1.28.2: processing failed; the upload was deleted
+  ['problem_reports', 'shot_file', 'TEXT'], // 1.29.1: a screenshot the person chose to add, with their marks (files.id)
   ['concerns', 'closed_at', 'TEXT'], // 1.28.2: deletion counts 90 days from closing, not from the report
 ];
 

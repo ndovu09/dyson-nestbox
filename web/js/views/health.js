@@ -1,6 +1,7 @@
 // School health (admin) and "Report a problem" (everyone except pupils) – 1.9.0.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, state, toast, modal, field, busy, confirmBox, fmtTime, inApp, appCan, recentErrors } from '../core.js';
+import { h, t, get, post, api, state, toast, modal, field, busy, confirmBox, fmtTime, inApp, appCan, recentErrors, upload } from '../core.js';
+import { screenshotPart } from '../screenshot.js';
 import { adminNav, needs2fa } from './admin.js';
 
 const GB = (b) => (b / 1e9).toFixed(1).replace('.0', '') + ' GB';
@@ -65,6 +66,7 @@ export async function healthPage(main) {
   main.append(h('div', { class: 'stack' }, problems.map((p) => h('div', { class: 'card stack small-gap' + (p.status === 'closed' ? ' faded' : '') },
     h('div', { class: 'row between wrap' }, h('strong', null, p.from), h('span', { class: 'small muted' }, fmtTime(p.at), p.status === 'closed' ? ' · ' + t('Closed') : '')),
     h('p', { class: 'pre' }, p.body),
+    p.shot ? h('a', { href: p.shot, target: '_blank', rel: 'noopener', class: 'shot-thumb', title: t('Open the screenshot') }, h('img', { src: p.shot, alt: t('Screenshot sent with the report'), loading: 'lazy' })) : null,
     h('details', null, h('summary', { class: 'small' }, t('Technical details')), h('dl', { class: 'details-list small' }, Object.entries(p.details).map(([k, v]) => [h('dt', null, k), h('dd', null, Array.isArray(v) ? v.join(' | ') || '–' : String(v))]))),
     h('div', { class: 'row wrap' },
       p.email ? h('a', { class: 'btn small ghost', href: `mailto:${p.email}` }, '✉️ ', t('Reply by email')) : null,
@@ -95,16 +97,25 @@ export function reportProblem() {
   const details = problemDetails();
   const text = h('textarea', { rows: 5, maxlength: 3000, placeholder: t('What did you do, what happened, and what did you expect?') });
   const send = h('button', { class: 'btn primary', type: 'button' }, t('Send to the school'));
+  let shot = null; // 1.29.1: an optional screenshot with the person's marks (web/js/screenshot.js)
+  const shotSlot = h('div');
   const close = modal(t('Report a problem'), [
     h('p', null, t('Your report goes to the school’s Dyson Nestbox admin only. Please do not include anything about a child here.')),
     h('p', { class: 'small' }, h('a', { href: '#/device-check', onclick: () => close() }, '🩺 ', t('Check this device')), ' – ', t('see whether this device can do everything Dyson Nestbox needs.')),
     field(t('What went wrong?'), text),
+    shotSlot,
     h('details', null, h('summary', { class: 'small' }, t('These technical details are sent with it')),
       h('dl', { class: 'details-list small' }, Object.entries(details).map(([k, v]) => [h('dt', null, k), h('dd', null, Array.isArray(v) ? v.join(' | ') || '–' : v)]))),
     h('div', { class: 'row end' }, send)]);
+  shot = screenshotPart(shotSlot.closest('dialog'));
+  shotSlot.append(shot.el);
   send.addEventListener('click', busy(send, async () => {
     if (!text.value.trim()) { toast(t('Please describe the problem.'), 'error'); return; }
-    await post('/api/problems', { body: text.value, details });
+    if (!shot.ready()) { toast(t('Please hide anything private in the screenshot and tick the box, or remove the screenshot.'), 'error'); return; }
+    let shotId = null;
+    const blob = await shot.blob();
+    if (blob) shotId = (await upload('problem_shot', blob, 'screenshot.jpg')).id;
+    await post('/api/problems', { body: text.value, details, shotId });
     close(); toast(t('Thank you – the school has your report.'));
   }));
 }
