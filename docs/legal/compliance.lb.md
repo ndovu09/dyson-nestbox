@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.4 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
+*Dyson Nestbox 1.28.5 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
 
 ## Resumé
 

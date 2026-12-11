@@ -348,7 +348,7 @@ For either, choose where to **start** and **stop** (minutes:seconds), a **subjec
 - **📅 Calendar:** see [Calendar and parent meetings](#calendar-and-parent-meetings).
 - **Messages**: parents can message the staff of their child’s class. You are not notified during quiet hours. You do not need to reply outside school hours.
   - **➕ Add a colleague** brings another member of staff into the conversation (for example the head teacher or a specialist teacher); they see all earlier messages.
-  - **↪ Pass on to a colleague** hands it over when it reached the wrong person: they take over and you leave it. **🚪 Leave conversation** works as long as someone from the school stays in it.
+  - **↪ Pass on to a colleague** hands it over when it reached the wrong person: they take over and you leave it. *(1.28.5)* You keep a **read-only copy** of the messages up to the hand-over, marked *your copy* in your messages – you do not see new ones, and you can **🗑 Delete my copy** at any time. If it is passed back to you, you are in the conversation again. **🚪 Leave conversation** works as long as someone from the school stays in it.
   - The parent always sees who joined, who it was passed to and who left.
   - **❗ Urgent**: parents can mark a message urgent. It goes to the top of your list in red, and everyone from the school in the conversation gets an email straight away, also in quiet hours (the email says only that there is an urgent message, not what it says). Replying, or **✓ Mark urgent message as dealt with** (for example after a phone call), clears it. Admins see how many urgent messages are waiting on the admin overview. Parents are reminded to phone the school for emergencies.
 

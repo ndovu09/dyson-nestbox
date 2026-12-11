@@ -693,6 +693,7 @@ export async function messagesList(main) {
     threads.length ? h('div', { class: 'list' }, threads.map((th) => h('a', { class: 'list-item' + (th.unread ? ' unread' : '') + (th.urgent && me.role !== 'parent' ? ' urgent' : ''), href: `#/messages/${th.id}` },
       h('span', { class: 'avatar' }, th.pupilAvatar),
       h('div', { class: 'grow' }, th.urgent ? h('span', { class: 'urgent-tag' }, '❗ ', t('Urgent')) : null, h('strong', null, me.role === 'parent' ? th.staff : th.parent), h('div', { class: 'small muted' }, t('About {name}', { name: th.pupil }), th.subject ? ' · ' + th.subject : ''),
+        th.kept ? h('div', { class: 'small muted' }, '↪ ', t('Passed on to {who} · your copy', { who: th.kept.to })) : null,
         th.last ? h('div', { class: 'small' }, (th.last.mine ? t('You') + ': ' : '') + th.last.body) : null),
       h('div', { class: 'small muted' }, th.last ? fmtTime(th.last.at) : '', th.unread ? h('span', { class: 'badge' }, th.unread) : null))))
       : h('div', { class: 'empty' }, t('No messages yet.')));
@@ -792,8 +793,22 @@ export async function messageThread(main, { id }) {
     d.thread.urgent && !isParent ? h('p', { class: 'notice urgent' }, '❗ ', t('The parent marked this as urgent.')) : null,
     tools,
     list,
-    d.readOnly ? h('p', { class: 'notice' }, t('You are viewing this conversation as an admin. Your view is logged.')) : h('div', { class: 'stack small-gap' }, input, urgent, h('div', { class: 'row end' }, send)));
+    d.kept ? keptNotice(d, id)
+      : d.readOnly ? h('p', { class: 'notice' }, t('You are viewing this conversation as an admin. Your view is logged.')) : h('div', { class: 'stack small-gap' }, input, urgent, h('div', { class: 'row end' }, send)));
   list.lastChild?.scrollIntoView?.({ block: 'end' });
+}
+
+// 1.28.5: the read-only copy kept after passing a conversation on, and a way to delete it.
+function keptNotice(d, id) {
+  const del = h('button', { class: 'btn small ghost', type: 'button' }, '🗑 ', t('Delete my copy'));
+  del.addEventListener('click', busy(del, async () => {
+    if (!(await confirmBox(t('Delete your copy of this conversation? The conversation itself goes on with {who}.', { who: d.thread.kept.to }), { danger: true, ok: t('Delete') }))) return;
+    await api('DELETE', `/api/threads/${id}/kept`);
+    toast(t('Deleted.')); go('/messages');
+  }));
+  return h('div', { class: 'notice stack small-gap' },
+    h('p', null, '↪ ', t('You passed this conversation on to {who} on {date}. This is your read-only copy of the messages up to then; you do not see new ones.', { who: d.thread.kept.to, date: fmtTime(d.thread.kept.at) })),
+    h('div', { class: 'row' }, del));
 }
 
 async function colleaguePicker(d, leave, done) {
@@ -805,7 +820,7 @@ async function colleaguePicker(d, leave, done) {
   const ok = h('button', { class: 'btn primary', type: 'button' }, leave ? t('Pass on') : t('Add'));
   const close = modal(leave ? t('Pass on to a colleague') : t('Add a colleague'), [
     h('p', null, leave
-      ? t('Your colleague takes over this conversation and you leave it. They see all earlier messages. The parent sees that it was passed on.')
+      ? t('Your colleague takes over this conversation. They see all earlier messages. You keep a read-only copy of the messages up to now, but do not see new ones. The parent sees that it was passed on.')
       : t('Your colleague joins this conversation and sees all earlier messages. The parent sees who joined.')),
     field(t('Colleague'), sel), h('div', { class: 'row end' }, ok)]);
   ok.addEventListener('click', busy(ok, async () => {

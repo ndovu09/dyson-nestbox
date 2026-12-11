@@ -163,10 +163,21 @@ export function register(r, app) {
       ? db.get("SELECT COUNT(*) AS n FROM messages WHERE thread_id = ? AND author_id IS NOT ? AND kind = 'text' AND id > ?", t.id, uid, r.last_id).n
       : db.get("SELECT COUNT(*) AS n FROM messages WHERE thread_id = ? AND author_id IS NOT ? AND kind = 'text' AND read_at IS NULL", t.id, uid).n;
   };
-  const threadOut = (db, t, me) => {
+  const threadOut = (db, t, me, kept = null) => {
     const parent = db.get('SELECT first_name, last_name FROM users WHERE id = ?', t.parent_id);
-    const staff = staffIdsOf(db, t).map((id) => db.get('SELECT id, first_name, last_name, role FROM users WHERE id = ?', id)).filter(Boolean);
     const pupil = db.get('SELECT first_name, last_name, avatar FROM users WHERE id = ?', t.pupil_id);
+    if (kept) {
+      // A kept copy shows the conversation as it was when it was passed on, and nothing after.
+      const last = db.get("SELECT body, created_at, author_id FROM messages WHERE thread_id = ? AND kind = 'text' AND id <= ? ORDER BY id DESC LIMIT 1", t.id, kept.until_id);
+      const to = kept.passed_to ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', kept.passed_to) : null;
+      return {
+        id: t.id, subject: t.subject, updatedAt: kept.created_at, parent: fullName(parent), staff: '', staffList: [],
+        pupil: pupilName(pupil), pupilAvatar: pupil?.avatar, pupilId: t.pupil_id, urgent: false,
+        last: last ? { body: last.body.slice(0, 120), at: last.created_at, mine: last.author_id === me.id } : null,
+        unread: 0, kept: { to: to ? fullName(to) : '–', at: kept.created_at },
+      };
+    }
+    const staff = staffIdsOf(db, t).map((id) => db.get('SELECT id, first_name, last_name, role FROM users WHERE id = ?', id)).filter(Boolean);
     const last = db.get("SELECT body, created_at, author_id FROM messages WHERE thread_id = ? AND kind = 'text' ORDER BY id DESC LIMIT 1", t.id);
     return {
       id: t.id, subject: t.subject, updatedAt: t.updated_at, parent: fullName(parent),
@@ -176,13 +187,16 @@ export function register(r, app) {
       unread: unreadFor(db, t, me.id),
     };
   };
-  function requireThread(ctx, id) {
+  // 1.28.5: the copy kept by someone who passed the conversation on (null when there is none)
+  const keptOf = (db, t, uid) => db.get('SELECT * FROM thread_kept WHERE thread_id = ? AND user_id = ?', t.id, uid) || null;
+  function requireThread(ctx, id, { allowKept = false } = {}) {
     const t = ctx.db.get('SELECT * FROM threads WHERE id = ? AND school_id = ?', Number(id), ctx.user.school_id);
     if (!t) fail(404, 'not_found');
     const u = ctx.user;
     const mine = isMember(ctx.db, t, u.id);
-    if (!mine && u.role !== 'admin') fail(404, 'not_found');
-    return { t, mine };
+    const kept = !mine && allowKept ? keptOf(ctx.db, t, u.id) : null;
+    if (!mine && !kept && u.role !== 'admin') fail(404, 'not_found');
+    return { t, mine, kept };
   }
   const event = (db, t, actorId, e) => db.insert("INSERT INTO messages(thread_id, author_id, body, kind) VALUES (?,?,?,'event')", t.id, actorId, JSON.stringify(e));
   const touch = (db, t) => db.run('UPDATE threads SET updated_at = ? WHERE id = ?', new Date().toISOString(), t.id);
@@ -210,7 +224,13 @@ export function register(r, app) {
     const rows = u.role === 'admin' && ctx.query.all === '1'
       ? ctx.db.all('SELECT * FROM threads WHERE school_id = ? ORDER BY urgent_open DESC, updated_at DESC LIMIT 200', u.school_id)
       : ctx.db.all('SELECT * FROM threads WHERE parent_id = ? OR staff_id = ? OR id IN (SELECT thread_id FROM thread_staff WHERE user_id = ?) ORDER BY urgent_open DESC, updated_at DESC LIMIT 200', u.id, u.id, u.id);
-    return { threads: rows.map((t) => threadOut(ctx.db, t, u)) };
+    const threads = rows.map((t) => threadOut(ctx.db, t, u));
+    // 1.28.5: copies of conversations this person passed on, after their live ones
+    if (u.role !== 'parent' && ctx.query.all !== '1') {
+      const kept = ctx.db.all('SELECT t.*, k.until_id AS k_until, k.passed_to AS k_to, k.created_at AS k_at FROM thread_kept k JOIN threads t ON t.id = k.thread_id WHERE k.user_id = ? AND t.school_id = ? ORDER BY k.created_at DESC LIMIT 200', u.id, u.school_id);
+      for (const t of kept) threads.push(threadOut(ctx.db, t, u, { until_id: t.k_until, passed_to: t.k_to, created_at: t.k_at }));
+    }
+    return { threads };
   });
   r.post('/api/threads', async (ctx) => {
     const u = requireUser(ctx, ['parent', ...STAFF]);
@@ -242,26 +262,37 @@ export function register(r, app) {
   });
   r.get('/api/threads/:id', (ctx) => {
     requireUser(ctx, ['parent', ...STAFF]);
-    const { t, mine } = requireThread(ctx, ctx.params.id);
+    const { t, mine, kept } = requireThread(ctx, ctx.params.id, { allowKept: true });
+    if (kept) {
+      // Their own copy of what they already took part in: read-only, not logged as an admin view.
+      const msgs = ctx.db.all('SELECT m.*, u.first_name, u.last_name, u.role FROM messages m LEFT JOIN users u ON u.id = m.author_id WHERE m.thread_id = ? AND m.id <= ? ORDER BY m.id', t.id, kept.until_id);
+      return { thread: threadOut(ctx.db, t, ctx.user, kept), readOnly: true, kept: true, canManage: false, messages: msgs.map((m) => messageOut(ctx, m)) };
+    }
     if (mine) {
       ctx.db.run('UPDATE messages SET read_at = ? WHERE thread_id = ? AND author_id IS NOT ? AND read_at IS NULL', new Date().toISOString(), t.id, ctx.user.id);
       const maxId = ctx.db.get('SELECT COALESCE(MAX(id), 0) AS m FROM messages WHERE thread_id = ?', t.id).m;
       ctx.db.run('INSERT INTO thread_reads(thread_id, user_id, last_id) VALUES (?,?,?) ON CONFLICT(thread_id, user_id) DO UPDATE SET last_id = excluded.last_id', t.id, ctx.user.id, maxId);
     } else app.audit(ctx, 'thread_viewed_by_admin', t.id);
     const msgs = ctx.db.all('SELECT m.*, u.first_name, u.last_name, u.role FROM messages m LEFT JOIN users u ON u.id = m.author_id WHERE m.thread_id = ? ORDER BY m.id', t.id);
-    const nameOf = (id) => fullName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', id)) || '–';
     const isStaffMember = mine && ctx.user.id !== t.parent_id;
-    return {
-      thread: threadOut(ctx.db, t, ctx.user), readOnly: !mine, canManage: isStaffMember,
-      messages: msgs.map((m) => {
-        if (m.kind === 'event') {
-          let e = {};
-          try { e = JSON.parse(m.body); } catch { /* old or damaged: show nothing */ }
-          return { id: m.id, event: e.type, by: fullName(m) || '–', who: e.who ? nameOf(e.who) : '', at: m.created_at };
-        }
-        return { id: m.id, body: m.body, at: m.created_at, mine: m.author_id === ctx.user.id, from: fullName(m), role: m.role, read: !!m.read_at, urgent: !!m.urgent };
-      }),
-    };
+    return { thread: threadOut(ctx.db, t, ctx.user), readOnly: !mine, canManage: isStaffMember, messages: msgs.map((m) => messageOut(ctx, m)) };
+  });
+  function messageOut(ctx, m) {
+    if (m.kind === 'event') {
+      let e = {};
+      try { e = JSON.parse(m.body); } catch { /* old or damaged: show nothing */ }
+      const who = e.who ? fullName(ctx.db.get('SELECT first_name, last_name FROM users WHERE id = ?', e.who)) || '–' : '';
+      return { id: m.id, event: e.type, by: fullName(m) || '–', who, at: m.created_at };
+    }
+    return { id: m.id, body: m.body, at: m.created_at, mine: m.author_id === ctx.user.id, from: fullName(m), role: m.role, read: !!m.read_at, urgent: !!m.urgent };
+  }
+  // 1.28.5: delete my kept copy of a conversation I passed on (the conversation itself goes on).
+  r.del('/api/threads/:id/kept', (ctx) => {
+    const u = requireStaff(ctx);
+    const t = ctx.db.get('SELECT id FROM threads WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!t || !ctx.db.run('DELETE FROM thread_kept WHERE thread_id = ? AND user_id = ?', t.id, u.id).changes) fail(404, 'not_found');
+    app.audit(ctx, 'thread_copy_deleted', t.id);
+    return { ok: true };
   });
   r.post('/api/threads/:id/messages', async (ctx) => {
     const u = requireUser(ctx, ['parent', ...STAFF]);
@@ -303,7 +334,11 @@ export function register(r, app) {
           ctx.db.run('INSERT INTO thread_staff(thread_id, user_id, added_by) VALUES (?,?,?)', t.id, target.id, u.id);
         }
       } else ctx.db.run('INSERT INTO thread_staff(thread_id, user_id, added_by) VALUES (?,?,?)', t.id, target.id, u.id);
-      event(ctx.db, t, u.id, { type: b.leave ? 'passed' : 'added', who: target.id });
+      const eid = event(ctx.db, t, u.id, { type: b.leave ? 'passed' : 'added', who: target.id });
+      // 1.28.5: whoever passes it on keeps a read-only copy up to and including this hand-over;
+      // someone who comes back into the conversation needs no copy any more.
+      if (b.leave) ctx.db.run('INSERT INTO thread_kept(thread_id, user_id, until_id, passed_to) VALUES (?,?,?,?) ON CONFLICT(thread_id, user_id) DO UPDATE SET until_id = excluded.until_id, passed_to = excluded.passed_to, created_at = excluded.created_at', t.id, u.id, eid, target.id);
+      ctx.db.run('DELETE FROM thread_kept WHERE thread_id = ? AND user_id = ?', t.id, target.id);
       touch(ctx.db, t);
     });
     queue(ctx.db, u.school_id, target.id, 'thread_added', { from: fullName(u) });

@@ -21,7 +21,8 @@ export function itemText(db, u, kind, id) {
     const m = db.get("SELECT m.* FROM messages m JOIN threads t ON t.id = m.thread_id WHERE m.id = ? AND t.school_id = ? AND COALESCE(m.kind, 'text') != 'event'", id, u.school_id);
     if (!m) return null;
     const t = db.get('SELECT * FROM threads WHERE id = ?', m.thread_id);
-    const member = t.parent_id === u.id || t.staff_id === u.id || !!db.get('SELECT 1 AS x FROM thread_staff WHERE thread_id = ? AND user_id = ?', t.id, u.id);
+    const member = t.parent_id === u.id || t.staff_id === u.id || !!db.get('SELECT 1 AS x FROM thread_staff WHERE thread_id = ? AND user_id = ?', t.id, u.id)
+      || !!db.get('SELECT 1 AS x FROM thread_kept WHERE thread_id = ? AND user_id = ? AND until_id >= ?', t.id, u.id, m.id); // 1.28.5: own kept copy
     return member ? m.body : null;
   }
   if (kind === 'news') {

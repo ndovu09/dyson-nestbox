@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.4 · décembre 2026*
+*Dyson Nestbox 1.28.5 · décembre 2026*
 
 ## Résumé
 

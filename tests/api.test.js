@@ -1452,13 +1452,60 @@ test('1.7.0: colleagues in parent conversations, passing on, urgent messages', a
   assert.equal((await sue.post(`/api/threads/${t.data.id}/leave`)).data.error, 'last_staff_in_conversation');
   // Pass on: Sue hands it to Tom and leaves.
   assert.equal((await sue.post(`/api/threads/${t.data.id}/staff`, { userId: tomId, leave: true })).status, 200);
-  assert.equal((await sue.get(`/api/threads/${t.data.id}`)).status, 404);
+  const sueCopy = await sue.get(`/api/threads/${t.data.id}`);
+  assert.equal(sueCopy.status, 200, '1.28.5: Sue keeps a read-only copy');
+  assert.equal(sueCopy.data.kept, true);
+  assert.equal(sueCopy.data.readOnly, true);
+  assert.equal((await sue.post(`/api/threads/${t.data.id}/messages`, { body: 'still here?' })).status, 404, 'a copy cannot be written to');
+  Object.assign(test.f17, { threadId: t.data.id, tomId });
   const final = await parent.get(`/api/threads/${t.data.id}`);
   assert.deepEqual(final.data.messages.filter((m) => m.event).map((m) => m.event), ['added', 'left', 'passed']);
   assert.equal(final.data.thread.staffList.map((s) => s.id).join(), String(tomId));
   // Only parents can mark messages urgent.
   await teacher.post(`/api/threads/${t.data.id}/messages`, { body: 'x', urgent: true });
   assert.equal((await teacher.get(`/api/threads/${t.data.id}`)).data.thread.urgent, false);
+});
+
+test('1.28.5: passing a conversation on keeps a read-only copy up to then, which can be deleted', async () => {
+  const { threadId, tomId, parent } = test.f17;
+  const sue = test.sue;
+  const copy = (await sue.get(`/api/threads/${threadId}`)).data;
+  assert.equal(copy.messages.at(-1).event, 'passed', 'the copy ends with the hand-over');
+  assert.ok(copy.thread.kept.to.startsWith('Tom'));
+  assert.equal(copy.canManage, false);
+  // New messages after the hand-over are not in the copy.
+  const after = (await parent.post(`/api/threads/${threadId}/messages`, { body: 'Secret after hand-over' })).data.id;
+  const again = (await sue.get(`/api/threads/${threadId}`)).data;
+  assert.ok(!again.messages.some((m) => m.body === 'Secret after hand-over'));
+  const listed = (await sue.get('/api/threads')).data.threads.find((x) => x.id === threadId);
+  assert.ok(listed?.kept, 'listed as a copy');
+  assert.equal(listed.unread, 0);
+  assert.notEqual(listed.last?.body, 'Secret after hand-over');
+  assert.equal((await sue.post(`/api/threads/${threadId}/staff`, { userId: tomId })).status, 404, 'no adding colleagues from a copy');
+  assert.equal((await sue.post(`/api/threads/${threadId}/leave`)).status, 404);
+  // Translation: an earlier message yes, the later one no.
+  const { itemText } = await import('../server/routes/translate.js');
+  const sueUser = app.db.get("SELECT * FROM users WHERE email = 'sue17@school.lu'");
+  const early = app.db.get("SELECT id FROM messages WHERE thread_id = ? AND body = 'Noted, thank you'", threadId).id;
+  assert.equal(itemText(app.db, sueUser, 'message', early), 'Noted, thank you');
+  assert.equal(itemText(app.db, sueUser, 'message', after), null);
+  // The parent sees no copy and nothing new.
+  assert.ok(!(await parent.get('/api/threads')).data.threads.some((x) => x.kept));
+  assert.equal((await parent.del(`/api/threads/${threadId}/kept`)).status, 403);
+  // Tom passes it back to Sue: she is in the conversation again, without a copy, and Tom keeps one.
+  assert.equal((await teacher.post(`/api/threads/${threadId}/staff`, { userId: sueUser.id, leave: true })).status, 200);
+  const back = (await sue.get(`/api/threads/${threadId}`)).data;
+  assert.equal(back.kept, undefined);
+  assert.equal(back.canManage, true);
+  assert.ok(back.messages.some((m) => m.body === 'Secret after hand-over'));
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM thread_kept WHERE thread_id = ? AND user_id = ?', threadId, sueUser.id).n, 0);
+  assert.equal((await teacher.get(`/api/threads/${threadId}`)).data.kept, true);
+  // Tom deletes his copy; the conversation goes on.
+  assert.equal((await teacher.del(`/api/threads/${threadId}/kept`)).status, 200);
+  assert.equal((await teacher.get(`/api/threads/${threadId}`)).status, 404);
+  assert.equal((await teacher.del(`/api/threads/${threadId}/kept`)).status, 404);
+  assert.equal((await sue.get(`/api/threads/${threadId}`)).status, 200);
+  assert.ok(app.db.get("SELECT 1 AS x FROM audit WHERE action = 'thread_copy_deleted'"), 'deleting a copy is logged');
 });
 
 test('1.7.0: one task for several classes, repeating until an end date, hidden until its day', async () => {

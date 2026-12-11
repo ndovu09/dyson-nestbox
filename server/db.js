@@ -384,6 +384,16 @@ CREATE TABLE IF NOT EXISTS thread_reads (
   last_id INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (thread_id, user_id)
 );
+-- 1.28.5: staff who pass a conversation on keep a read-only copy of it up to then (until_id is the
+-- 'passed' event). It is only a right to read those messages: they go with the usual message retention.
+CREATE TABLE IF NOT EXISTS thread_kept (
+  thread_id INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  until_id INTEGER NOT NULL,
+  passed_to INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (thread_id, user_id)
+);
 -- 1.7.0: a colleague tagged on a piece of work can see that piece, read-only
 CREATE TABLE IF NOT EXISTS post_shares (
   post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
@@ -1382,7 +1392,7 @@ export const STORES = [
   { item: 'reading_settings', fields: ['easier font', 'larger text', 'higher contrast', 'less movement', 'read aloud automatically'], why: 'reading_settings_why', kept: 'kept_with_account' },
   { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children', 'Friday summary choices'], why: 'parents_why', kept: 'kept_with_last_child' },
   { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes', 'two-step sign-in key (encrypted)'], why: 'staff_why', kept: 'kept_staff_grace' },
-  { item: 'messages', fields: ['messages', 'announcements'], why: 'messages_why', kept: 'kept_message_retention' },
+  { item: 'messages', fields: ['messages', 'announcements', 'a read-only copy for staff who passed a conversation on (up to then)'], why: 'messages_why', kept: 'kept_message_retention' },
   { item: 'class_story', fields: ['class photos and videos', 'which children can be seen', 'hearts from families (count)'], why: 'class_story_why', kept: 'kept_message_retention' },
   { item: 'family_comments', fields: ['hearts on a child’s work', 'comments from the child’s family and classmates (1.9.0)', 'which teacher approved a comment'], why: 'family_comments_why', kept: 'kept_until_pack_expiry' },
   { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings (with the language and note a family chose, and colleagues invited to a video call)', 'waiting lists for parent meetings', 'the teacher’s notes after a meeting (private) and the summary sent to the family'], why: 'calendar_why', kept: 'calendar_kept' },

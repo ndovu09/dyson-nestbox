@@ -2,7 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.28.5] – 2026-12-11
+
+### Changed
+- **Passing a conversation on keeps a copy.** A member of staff who passes a parent conversation on to a colleague now keeps a **read-only copy** of the messages up to the hand-over, marked *your copy* in their messages. They do not see later messages, cannot write in it, add colleagues or translate later messages, and can **🗑 Delete my copy** at any time (recorded in the activity log). The copy is not a second set of messages, only the right to read the earlier ones, so it is deleted with them under the school's message retention. Passing the conversation back makes that person a full member again. The parent still sees who it was passed to; nothing else changes for them.
+- Privacy notices (EN, FR, DE, LB, PT), parent guides (all six languages), the teacher guide, *Who sees what* and the API reference say so; the confirmation when passing on explains it.
 
 ### Security checks
 - **Gitleaks:** a `.gitleaks.toml` with the default rules and a short, commented list of public values that only look like secrets (the Android release certificate's fingerprint, migration and storage names); the workflow uses it.
