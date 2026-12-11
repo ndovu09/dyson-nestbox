@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.6] – 2026-12-11
+
+### Changed
+- **One "View as" menu for staff.** The separate *Parent view*, *Staff view* and *Pupil view* buttons at the top are now one menu, **View as ▾**, with 🏫 Staff, 👪 Parent (only for staff whose own children are at the school) and 🧒 Pupil (only for staff with classes). It goes straight from any view to another – for example from the parent view to a class's pupil view – and ticks the view you are in. In the pupil view's purple bar the same menu also offers 🏡 Family, the class's family view; **🏫 Back to staff view** stays there, and on the board it is still the only button. On small phones the button shows just the current view. Works with the keyboard (arrow keys, Escape) and screen readers.
+- Admin and teacher guides and the API reference describe the menu.
+
 ## [1.28.5] – 2026-12-11
 
 ### Changed

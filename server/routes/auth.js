@@ -142,6 +142,17 @@ export async function meInfo(ctx) {
   if (ctx.pupilPreview) out.preview = { ...ctx.pupilPreview };
   // 1.16.5: staff with classes can look at a class as a pupil sees it.
   if (isStaff(user) && !ctx.demo && out.classes?.length) out.pupilView = true;
+  // 1.28.6: one "View as" menu at the top for staff – their own staff view, the parent view (only for staff
+  // with their own children here) and the pupil view (only for staff with classes). Worked out from the
+  // signed-in account, whichever view it is using now; family = the sample family of a class.
+  const real = ctx.account || user;
+  if (isStaff(real) && !ctx.demo) {
+    const options = ['staff'];
+    if (db.get('SELECT 1 AS x FROM parent_links WHERE parent_id = ?', real.id)) options.push('parent');
+    if (staffClassIds(db, real).length) options.push('pupil');
+    const current = ctx.pupilPreview ? ctx.pupilPreview.as : ctx.realRole ? 'parent' : 'staff';
+    if (options.length > 1 || current !== 'staff') out.viewAs = { current, options };
+  }
   return out;
 }
 

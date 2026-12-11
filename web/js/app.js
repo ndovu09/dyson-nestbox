@@ -232,22 +232,74 @@ function bottomBar(r) {
   return h('nav', { class: 'bottom-bar', 'aria-label': t('Quick menu') }, sheet, ...items, rest.length ? more : null);
 }
 
-// Staff who are also parents at the school (1.7.0): one tap between the staff and parent views.
+// 1.28.6: one "View as" menu for staff – Staff, Parent (staff with their own children here, 1.7.0) and
+// Pupil (the sample pupil of a class, 1.16.5) – in place of separate buttons. The family view of a class stays
+// in the pupil view's purple bar and on the class page.
+const VIEW_LABELS = () => ({ staff: '🏫 ' + t('Staff'), parent: '👪 ' + t('Parent'), pupil: '🧒 ' + t('Pupil'), family: '🏡 ' + t('Family') });
 function viewSwitch() {
-  const sv = state.me?.switchView;
-  if (!sv) {
-    // 1.16.5: staff can open the pupil view of one of their classes.
-    if (!state.me?.pupilView) return null;
-    return h('button', { class: 'btn small view-switch', type: 'button', title: t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.'), onclick: () => common.pupilViewDialog() }, '🧒 ' + t('Pupil view'));
-  }
-  const b = h('button', { class: 'btn small view-switch', type: 'button', title: sv.to === 'parent' ? t('See your own children as a parent') : t('Back to your staff account') },
-    sv.to === 'parent' ? '👪 ' + t('Parent view') : '🏫 ' + t('Staff view'));
-  b.addEventListener('click', async () => {
-    b.disabled = true;
-    try { await post('/api/me/view', { as: sv.to }); await pub.refreshMe(); go('/'); render(); }
-    catch (e) { toast(errorText(e), 'error'); b.disabled = false; }
+  const va = state.me?.viewAs;
+  if (!va) return null;
+  const labels = VIEW_LABELS();
+  const btn = h('button', { class: 'btn small view-switch', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: t('Switch between your staff view, your own children as a parent, and a class as a pupil sees it') },
+    h('span', { class: 'view-as-label' }, t('View as:'), ' '), labels[va.current] || labels.staff, ' ▾');
+  const hints = { staff: t('Your own account, with everything you can do as staff'), parent: t('Your own children, as other parents see them'), pupil: t('A class as its pupils see it, with a sample pupil'), family: t('The same class as its families see it, with a sample family') };
+  // In the pupil or family view of a class (shown in its purple bar), the family view of that class is offered too.
+  const preview = va.current === 'pupil' || va.current === 'family';
+  const options = preview ? [...va.options, 'family'] : va.options;
+  const items = options.map((o) => {
+    const on = o === va.current;
+    const b = h('button', { class: 'view-as-item' + (on ? ' on' : ''), type: 'button', role: 'menuitemradio', 'aria-checked': String(on) },
+      h('span', { class: 'view-as-tick', 'aria-hidden': 'true' }, on ? '✓' : ''), h('span', null, h('strong', null, labels[o]), h('span', { class: 'small muted' }, hints[o])));
+    b.addEventListener('click', async () => {
+      close();
+      if (o === va.current) return;
+      btn.disabled = true;
+      try { await switchViewTo(o, va); } catch (e) { toast(errorText(e), 'error'); btn.disabled = false; }
+    });
+    return b;
   });
-  return b;
+  const menu = h('div', { class: 'view-as-menu hidden', role: 'menu', 'aria-label': t('View as') }, items);
+  const wrap = h('div', { class: 'view-as' }, btn, menu);
+  const outside = (e) => { if (!wrap.contains(e.target)) close(); };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { close(); btn.focus(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement);
+      items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+    }
+  };
+  function close() {
+    menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', outside, true); document.removeEventListener('keydown', onKey);
+  }
+  btn.addEventListener('click', () => {
+    if (!menu.classList.contains('hidden')) return close();
+    menu.classList.remove('hidden'); btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('click', outside, true); document.addEventListener('keydown', onKey);
+    (items.find((b) => b.classList.contains('on')) || items[0])?.focus();
+  });
+  return wrap;
+}
+async function switchViewTo(to, va) {
+  const inPreview = va.current === 'pupil' || va.current === 'family';
+  if (to === 'staff') {
+    if (inPreview) return common.leavePupilView();
+    await post('/api/me/view', { as: 'staff' });
+    await pub.refreshMe(); go('/'); render();
+    return;
+  }
+  if (to === 'parent') {
+    if (inPreview) { try { if (document.fullscreenElement) await document.exitFullscreen(); sessionStorage.removeItem('nestbox.board'); } catch {} }
+    await post('/api/me/view', { as: 'parent' });
+    await pub.refreshMe(); go('/'); render();
+    return;
+  }
+  // Pupil or family: in the pupil or family view, the same class; from the parent view, back to staff first to pick a class.
+  if (to === 'family' && state.me?.preview?.classId) return common.enterPupilView(state.me.preview.classId, { as: 'family' });
+  if (va.current === 'family' && state.me?.preview?.classId) return common.enterPupilView(state.me.preview.classId);
+  if (va.current === 'parent') { await post('/api/me/view', { as: 'staff' }); await pub.refreshMe(); go('/'); render(); }
+  return common.pupilViewDialog();
 }
 
 // 1.16.5: shown while a member of staff looks at a class through its sample pupil (1.18.0: or its sample family).
@@ -264,7 +316,8 @@ function pupilViewBanner() {
   try { board = sessionStorage.getItem('nestbox.board') === '1'; } catch {}
   // On the board only a small way back stays on screen.
   if (board && p.as === 'pupil') return h('div', { class: 'pupil-preview board', role: 'status' }, back);
-  const other = p.as === 'family'
+  // 1.28.6: the "View as" menu switches between the pupil and family views (and the parent view, if any).
+  const other = state.me?.viewAs ? viewSwitch() : p.as === 'family'
     ? act('🧒 ' + t('Pupil view'), () => common.enterPupilView(p.classId))
     : act('👪 ' + t('Family view'), () => common.enterPupilView(p.classId, { as: 'family' }));
   const settings = act('⚙️ ' + t('Settings'), async () => common.sampleSettings());

@@ -1574,6 +1574,36 @@ test('1.7.0: a teacher who is also a parent switches to the parent view and back
   assert.equal((await test.f17.parent.post('/api/me/view', { as: 'parent' })).status, 403, 'only staff can switch');
 });
 
+test('1.28.6: one "View as" menu – staff, parent and pupil views, straight from one to another', async () => {
+  const cls = test.classA;
+  const view = async () => (await teacher.get('/api/me')).data.viewAs;
+  assert.deepEqual(await view(), { current: 'staff', options: ['staff', 'parent', 'pupil'] }, 'Tom teaches and has a child here');
+  assert.equal((await teacher.post('/api/me/view', { as: 'parent' })).status, 200);
+  assert.deepEqual(await view(), { current: 'parent', options: ['staff', 'parent', 'pupil'] });
+  // From the parent view straight into the pupil view of a class, and from there straight to the parent view.
+  assert.equal((await teacher.post('/api/me/view', { as: 'pupil', classId: cls })).status, 200);
+  assert.equal((await view()).current, 'pupil');
+  assert.equal((await teacher.post('/api/me/view', { as: 'family', classId: cls })).status, 200);
+  assert.equal((await view()).current, 'family');
+  assert.equal((await teacher.post('/api/me/view', { as: 'parent' })).status, 200);
+  const me = (await teacher.get('/api/me')).data;
+  assert.equal(me.user.role, 'parent');
+  assert.equal(me.preview, undefined, 'the pupil view is left');
+  assert.equal(me.viewAs.current, 'parent');
+  assert.equal((await teacher.post('/api/me/view', { as: 'staff' })).status, 200);
+  assert.equal((await view()).current, 'staff');
+  // Only staff get the menu, and only with a choice to make.
+  assert.equal((await test.f17.parent.get('/api/me')).data.viewAs, undefined, 'parents');
+  assert.equal((await test.f17.pupil.get('/api/me')).data.viewAs, undefined, 'pupils');
+  assert.deepEqual((await admin.get('/api/me')).data.viewAs, { current: 'staff', options: ['staff', 'pupil'] }, 'admins see all classes');
+  await admin.post('/api/admin/users', { role: 'support', firstName: 'Nia', lastName: 'Noclass', email: 'nia1286@school.lu' });
+  const nia = await acceptInvite('nia1286@school.lu');
+  assert.equal((await nia.get('/api/me')).data.viewAs, undefined, 'no classes and no children: nothing to switch to');
+  // Tidy up for the later tests: the sample pupil and family made here, and Nia.
+  for (const x of app.db.all("SELECT u.id FROM users u JOIN class_pupils cp ON cp.pupil_id = u.id WHERE cp.class_id = ? AND u.is_sample = 1", cls)) app.eraseSample(x.id);
+  await admin.del(`/api/admin/users/${app.db.get("SELECT id FROM users WHERE email = 'nia1286@school.lu'").id}`);
+});
+
 test('1.8.0: worksheet tasks, "I can…" reflection and next steps', async () => {
   const { pupil, parent: pia, pupilId } = test.f17;
   const img = (await raw(teacher, 'instruction_image', tinyJpegWithExif())).data.id;

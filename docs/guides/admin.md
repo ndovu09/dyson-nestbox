@@ -125,7 +125,7 @@ Families can ask for a copy of their data (GDPR Art. 15). Open the pupil, choose
 
 ## 6a. Staff who are also parents
 
-If a member of staff has their own child at the school, there is no need for a second account or email address. Open them under **Staff**, and in **Own children at this school** add their children. They then see a **👪 Parent view** button at the top: in the parent view they see exactly what other parents see – their children’s nests, news, messages as a parent, the parents’ choices to answer – and none of their staff access. **🏫 Staff view** takes them back. They are listed under **Parents** too, and count as a parent with parental responsibility for the choices (you can change that on the child’s page). If they leave the school and their staff account is deleted, link the children to a parent account instead.
+If a member of staff has their own child at the school, there is no need for a second account or email address. Open them under **Staff**, and in **Own children at this school** add their children. They then have **👪 Parent** in the **View as ▾** menu at the top (1.28.6; before, a separate *Parent view* button): in the parent view they see exactly what other parents see – their children’s nests, news, messages as a parent, the parents’ choices to answer – and none of their staff access. **View as ▾ → 🏫 Staff** takes them back; **🧒 Pupil** opens a class’s pupil view from either. They are listed under **Parents** too, and count as a parent with parental responsibility for the choices (you can change that on the child’s page). If they leave the school and their staff account is deleted, link the children to a parent account instead.
 
 ## 6b. Letter to parents
 
@@ -197,7 +197,7 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 ## 6e. Pupil view (1.17.0)
 
-Every member of staff with a class, admins included, can press **🧒 Pupil view** (1.18.0: or **👪 Family view**, or **📺 On the board**) to see a class as its pupils (or families) do, through the class's **sample pupil** (🧪). It has no family, no sign-in pictures or card, never appears on the class QR code, in **Pupils**, in parents' choices or in the counts, and is left out of roster imports and the end of the year. It is deleted with its class. Its work appears in the class's approval list, mark book and class nest so teachers can test tasks; families never see it. Switching is written to the activity log.
+Every member of staff with a class, admins included, can choose **View as ▾ → 🧒 Pupil** at the top or press **🧒 Pupil view** on the class page (1.18.0: or **👪 Family view**, or **📺 On the board**) to see a class as its pupils (or families) do, through the class's **sample pupil** (🧪). It has no family, no sign-in pictures or card, never appears on the class QR code, in **Pupils**, in parents' choices or in the counts, and is left out of roster imports and the end of the year. It is deleted with its class. Its work appears in the class's approval list, mark book and class nest so teachers can test tasks; families never see it. Switching is written to the activity log.
 
 ## 7. The end of the school year
 
