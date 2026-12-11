@@ -91,6 +91,16 @@ Se o seu filho tiver dois pais com autoridade parental, cada um responde. Se as 
 
 O **cartão de entrada** do seu filho tem um código QR pessoal para casa. Leia-o, e o seu filho toca nas suas três imagens. Guarde o cartão em segurança — funciona como uma chave.
 
+## Aulas em direto em casa (1.29.0)
+
+Num dia de neve ou durante um confinamento, o professor do seu filho pode dar aulas à turma online. Recebe um e-mail ou uma notificação, e o seu feed mostra **Aula em direto agora**. O seu filho entra com o cartão de entrada em casa (ver acima) e carrega no botão vermelho **Aula em direto**. De cada vez, escolhe se entra com ou sem câmara.
+
+- O professor vê as crianças que têm a câmara ligada. As crianças só veem quem está a apresentar – o professor, ou uma criança que o professor escolhe –, nunca as casas umas das outras.
+- Os microfones ficam desligados até o professor deixar uma criança falar. O professor decide tudo o que acontece na aula.
+- Nada é gravado. A imagem e o som vão diretamente entre os aparelhos, não pelo servidor da escola. Por favor, também não grave nem fotografe a aula: outras crianças podem estar a apresentar.
+- A escola guarda quem participou e quando (uma lista de presenças) durante 90 dias.
+- Serve um computador, tablet ou telemóvel com um navegador recente. Permita a câmara e o microfone quando o navegador pedir.
+
 ## O fim do ano letivo: o Hatch pack
 
 No último dia do ano letivo (ou quando o seu filho sair da escola), tudo o que está no ninho do seu filho é colocado num **Hatch pack**. Recebe um e-mail com uma ligação privada para descarregar, válida durante um tempo limitado (normalmente 30 dias). O ficheiro abre em qualquer navegador, mesmo sem internet. Guarde-o no seu computador ou numa pen USB.

@@ -35,6 +35,10 @@ Tipp op **Ech si fäerdeg**, fir datt dat nächst Kand den Tablet benotze kann.
 
 > Denk drun: Deng Biller sinn e Geheimnis. Schreif net, wou s du wunns, an och keng Telefonsnummer. Hues du Suergen? So et engem Erwuessenen.
 
+## 5. Eng Live-Stonn doheem
+
+Wann deng Klass eng Live-Stonn huet, ass op dengem Nestbox e roude Knäppchen **Live-Stonn elo – maach mat!**. Mell dech mat denger Umeldekaart fir doheem un, tipp drop a wiel **mat menger Kamera** oder **ouni meng Kamera**. Du gesäis, wie grad presentéiert. Däi Mikro ass aus: Tipp op **Hand op** a waart, bis deng Léierpersoun dech schwätze léisst. Näischt gëtt opgeholl – huel d’Stonn w.e.g. net op a maach keng Fotoe vun hir.
+
 ## Wann eppes net klappt
 
 | Wann … | Probéier dat |
@@ -47,3 +51,4 @@ Tipp op **Ech si fäerdeg**, fir datt dat nächst Kand den Tablet benotze kann.
 | Do steet, ech dierf dat net | Deng Famill huet nach net Jo gesot (zum Beispill fir Fotoen oder d’Stëmm). Fro däin Enseignant. |
 | D’Säit hänkt oder ass eidel | Kuck de WLAN no. Zéi dann d’Säit no ënnen, oder maach d’App zou an nees op. |
 | Ech fannen eppes net | Fro däin Enseignant. Verschidden Deeler sinn an denger Schoul vläicht ausgeschalt. |
+| Ech héieren oder gesinn d’Live-Stonn net | Erlaab Kamera a Mikro, wann den Tablet freet. Kuck, ob den Toun un ass. Fro en Erwuessenen ëm Hëllef. |

@@ -93,6 +93,16 @@ Huet Äert Kand zwee Elteren mat elterlecher Autoritéit, äntwert all eenzelt. 
 
 D’**Umeldekaart** vun Ärem Kand huet e perséinleche QR-Code fir doheem. Scannt en, an Äert Kand tippt op seng dräi Biller. Haalt d’Kaart sécher op – si funktionéiert wéi e Schlëssel.
 
+## Live-Stonnen doheem (1.29.0)
+
+Un engem Schnéidag oder während engem Lockdown kann d’Léierpersoun vun Ärem Kand d’Klass online ënnerriichten. Dir kritt eng E-Mail oder Notifikatioun, an an Ärem Fil steet **Live-Stonn elo**. Äert Kand mellt sech mat senger Umeldekaart fir doheem un (kuckt uewen) an tippt op de roude Knäppchen **Live-Stonn**. All Kéier wielt et, ob et mat oder ouni Kamera matmécht.
+
+- D’Léierpersoun gesäit d’Kanner, deenen hir Kamera un ass. D’Kanner gesinn nëmmen, wie presentéiert – d’Léierpersoun oder e Kand, dat si auswielt –, ni d’Doheem vun deenen aneren.
+- D’Mikroe bleiwen aus, bis d’Léierpersoun e Kand schwätze léisst. D’Léierpersoun decidéiert alles, wat an der Stonn geschitt.
+- Näischt gëtt opgeholl. Bild an Toun ginn direkt tëscht den Apparater, net iwwer de Server vun der Schoul. Huelt d’Stonn w.e.g. och selwer net op a maacht keng Fotoe vun hir: Aner Kanner kënne grad presentéieren.
+- D’Schoul behält, wien wéini deelgeholl huet (eng Presenzlëscht), 90 Deeg laang.
+- E Computer, Tablet oder Handy mat engem aktuelle Browser geet. Erlaabt Kamera a Mikro, wann de Browser freet.
+
 ## D’Enn vum Schouljoer: den Hatch-Pak
 
 Um leschten Dag vum Schouljoer (oder wann Äert Kand d’Schoul verléisst) gëtt alles aus sengem Nascht an en **Hatch-Pak** gepaakt. Dir kritt eng E-Mail mat engem private Link fir erofzelueden, deen nëmmen eng Zäit laang gëllt (meeschtens 30 Deeg). De Fichier geet an all Browser op, och offline, an alle véier Sproochen. Späichert en op Ärem Computer oder engem USB-Stick.

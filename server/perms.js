@@ -1,4 +1,8 @@
 // Who may see and change what. Every route goes through these checks.
+//
+// DEBUGGING: a 404 where you expected a 403 is deliberate – what someone may not see "does not exist" for them.
+// When a page says "not found", check the person's role and links first: class_staff (staff ↔ classes),
+// class_pupils (pupils ↔ classes), parent_links (parents ↔ children), users.all_classes and users.status.
 // SPDX-License-Identifier: EUPL-1.2
 import { fail } from './http.js';
 

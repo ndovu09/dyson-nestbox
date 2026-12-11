@@ -52,6 +52,8 @@ At the **Desk**, scan the pupil’s library card or type the name, then scan eac
 
 **Clubs, plans, seating, praise and training (1.27.0):** **Clubs** has places, a waiting list and a register; families of a child marked absent today get an e-mail. **Learning plans** (class tab) are encrypted and seen only by the child's staff, plan leads and admins; share one with the family on purpose. **Seating** and **Praise** are class tabs – praise in the school's words, with no points or league tables. **Rooms → Report a fault** for anything broken. **Training** lists the policies you must read and the training you must do.
 
+**Live lessons (1.29.0):** on a snow day or during a lockdown, teach the class online. On the class page, choose **Live lessons**, then **Start now** or **Plan for later**; families are told. Pupils join from home with their home sign-in card. You see every pupil; they see only whoever presents – you (camera, or **Share my screen**) or a pupil you choose. Click a pupil to let them speak or present, to ask them to turn their camera on, or to take them out of the lesson. **Close to new pupils** keeps latecomers out. Nothing is recorded; **Who joined** is the register, kept for 90 days. Use a computer on a good connection: you send the lesson to every pupil.
+
 ## If something goes wrong
 
 | If… | Try this |
@@ -66,4 +68,5 @@ At the **Desk**, scan the pupil’s library card or type the name, then scan eac
 | A menu or tab is missing | The admin may have switched it off in **Admin → Features**. |
 | A pupil joins or leaves | The admin adds or moves pupils. A leaver’s family gets a Hatch pack. |
 | The library station is still running, and nobody knows the PIN | Any librarian: **School library → Self-service → Stop** next to it. It also stops by itself at midnight. |
+| A pupil cannot connect to a live lesson | They sign in with their home sign-in card and allow the camera and microphone. If they stay on “Connecting…”, the admin checks the TURN server. |
 | Something else is wrong | Use **Report a problem** at the bottom of the page. It reaches the admin with the details they need. |

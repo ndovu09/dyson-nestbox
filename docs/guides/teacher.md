@@ -226,6 +226,10 @@ Names keep their capital letter (Sharko); other words are stored in small letter
 
 Show the question, let the class answer together, press **Show the answer**, then **We got it** or **Not this time**. There is one class score, no names, no pupil devices – and nothing is saved.
 
+## Live lessons: home learning (1.29.0)
+
+On a snow day or during a lockdown, teach your class online: **📡 Live lessons** on the class page. You see every pupil; pupils see only whoever presents (you, or a pupil you choose); you decide who speaks and who presents; nothing is recorded; **Who joined** is the register. Everything is in the [home learning guide](home-learning.md).
+
 ## Weekly spelling (🐝 Spelling tab)
 
 1. **New spelling list**: a title, the week, the test day and the language of the words. Add words one by one or paste several (one per line; add an example sentence after a `|`, for example `because | I stayed in because it rained.`). Up to 30 words.

@@ -42,6 +42,9 @@ These periods are enforced automatically by Dyson Nestbox (hourly deletion job).
 | Waiting lists for parent meetings | 60 days | | fixed |
 | Teachers' meeting notes and the summaries sent to families (encrypted since 1.28.2) | 365 days after the meeting, or earlier with the child's account | | fixed |
 | Video call set-up messages | In memory only, gone 1 minute after the call's end (never stored, never recorded) | | fixed |
+| Live lessons (1.29.0): the lesson (class, title, times, who ran it) and its register (who joined, first and last seen) | 90 days after the lesson ended or was cancelled | 90 days | automatic |
+| Live lesson set-up messages and state (who presents, who may speak, raised hands) (1.29.0) | In memory only, while the lesson runs (never stored, never recorded) | | fixed |
+| Server status figures (1.29.0): processor, memory, disk, network, response times, numbers of people online – no personal data | 24 hours (one point a minute, in DATA_DIR/monitor.json) | 24 hours | fixed |
 | Private calendar links for phones | 180 days after last use (or when turned off) | | fixed |
 | Phone and browser notification addresses | Until notifications are turned off, the person signs out or the account is closed; the app's notification key after 90 days unused | | fixed |
 | Photos and recordings captured in the phone app | On the phone: until sent to the school (then deleted). On the server: 7 days if not added to a nest | | fixed |

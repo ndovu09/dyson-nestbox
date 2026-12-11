@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.6 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
+*Dyson Nestbox 1.29.0 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
 
 ## Resumé
 
@@ -94,6 +94,8 @@ De séchere Choix ass iwwerall virastallt, an d’Sécherheetsmesuren hei ënnen
 | Verschlësselung beim Iwwerdroen | HTTPS mat HSTS; Videogespréicher vun Apparat zu Apparat verschlësselt |
 | Metadonnéeën | Standuert an aner Metadonnéeën aus JPEG-, PNG- a WebP-Fotoen ewechgeholl, an alles, wat en Handy hannert d’Bild hänkt (zum Beispill de Video vun enger „Beweegungsfoto“), ofgeschnidden; eng Foto, déi net propper gelies ka ginn, gëtt refuséiert amplaz gespäichert; Videoen an Opnamen ouni Metadonnéeën nei kodéiert a geläscht, wann dat net geet |
 | Kontrollen | Automatesch Tester bei all Ännerung, dorënner Fuzz-Tester, déi d’Ewechhuele vu Foto-Metadonnéeën, Importer a Verschlësselung mat zoufällegen a futtisse Fichieren testen; Scane vu Code, Geheimnisser a Container um GitHub-Spigel |
+| Live-Stonnen | Bild an Toun ginn verschlësselt (WebRTC) tëscht de Browseren, ni iwwer de Server oder op hien; all Kand verbënnt sech nëmme mat der Léierpersoun, sou datt d’Kanner nëmme gesinn, wien d’Léierpersoun presentéiere léisst, ni sech géigesäiteg; Mikroen aus, bis d’Léierpersoun et erlaabt; d’Kamera wielt d’Kand all Kéier selwer; näischt gëtt opgeholl; d’Presenzlëscht gëtt 90 Deeg opgehalen; en optionale Relais verstoppt d’IP-Adresse vun de Kanner |
+| Disponibilitéit | **Admin → Serverstatus** weist Prozessor, Aarbechtsspäicher, Disk, Netzwierk an Äntwertzäit (nëmmen Zuelen, keng perséinlech Donnéeën) a schéckt den Admins eng E-Mail, ier d’Disk voll ass oder wann de Server iwwerlaascht bleift (Art. 32 (1) b)) |
 | Web-Schutz | Strikt Content-Security-Policy, keen Abannen an aner Säiten, kee Referrer, Schutz géint Ufroe vun anere Säiten |
 | Nofollegbarkeet | Aktivitéitsprotokoll fir ee Joer: Umeldunge mat externe Konten, geännert Astellungen, all Opmaache vun engem Léierplang oder der Lëscht vun de Meldungen, Liese vu Messagen duerch Administrateuren |
 | Widderstandsfäegkeet | All Nuecht verschlësselt Sécherunge vun der Datebank an de Fichieren, en Test fir d’Restauratioun ënner **Administratioun → Zoustand**, ënnerschriwwe Versiounen, déi virun all Update gepréift ginn |
@@ -160,6 +162,7 @@ Ier richteg Kanner Dyson Nestbox benotzen, mam DSB vun der Schoul erleedegen, an
 - [ ] **Umeldung an zwee Schrëtt** fir all Administrateur, all Responsabele fir de Kannerschutz an all Responsabele fir d’Léierpläng ageschalt (**Administratioun → Astellunge vun der Schoul → 🔐 Umeldung an zwee Schrëtt** weist, wien nach feelt); **Dat ganzt Personal** iwwerleeën.
 - [ ] **Astellunge vun der Schoul:** Numm, *Bedriwwe vun*, Kontakt-E-Mail fir Froen iwwer Donnéeën, Delaie fir d’Läschen, Ofmelle vun de Kanner bei Inaktivitéit, QR-Coden vun de Klassen op d’Netz vun der Schoul limitéiert.
 - [ ] **Funktiounen:** alles ausschalten, wat d’Schoul net benotzt, virun allem Funktioune mat externe Servicer.
+- [ ] **Live-Stonnen** [wa se benotzt ginn]: Dateschutzinformatioun a Verzeechnes vun de Veraarbechtungen ergänzt; Famillje gesot, datt d’Kamera fräiwëlleg ass an näischt opgeholl gëtt; Personal gefrot, sech sou ze setzen, datt näischt Privates ze gesinn ass, a bei allem, wat een an engem Doheem gesäit oder héiert, d’Kannerschutzprozedur ze befollegen.
 - [ ] **Responsabel fir de Kannerschutz** genannt; all Meldung an d’Kannerschutzakt vun der Schoul iwwerholl, ier se ofgeschloss gëtt.
 - [ ] **Impressum** nogekuckt an (ëffentlech Schoulen) **Deklaratioun iwwer d’Accessibilitéit** publizéiert.
 - [ ] **Choix vun den Elteren** mam DSB nogekuckt; **Elterebréif** an de Sprooche vun de Famillen geschéckt.

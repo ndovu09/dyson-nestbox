@@ -39,3 +39,7 @@ Four languages on one page. Print in colour, A4 landscape.
 🏠 Don’t write where you live or your phone number. · N’écris pas ton adresse ni ton numéro. · Schreib nicht, wo du wohnst, und keine Telefonnummer. · Schreif net, wou s du wunns, an och keng Telefonsnummer.
 🙋 Worried? Tell a grown-up. · Inquiet ? Parle à un adulte. · Sorgen? Sag es einem Erwachsenen. · Suergen? So et engem Erwuessenen.
 🔐 Games and videos about your privacy · Jeux et vidéos sur ta vie privée · Spiele und Videos über deine Privatsphäre · Spiller a Videoe iwwer deng Privatsphär: **edpb.europa.eu/privacy-for-kids_en** (EDPB, ages 3–10 · 11–15)
+
+## A live lesson at home (1.29.0)
+
+When your class has a live lesson, a red **Live lesson now – join!** tile is on your page. Sign in with your home sign-in card, tap the tile and choose **with my camera** or **without my camera**. You see whoever is presenting. Your teacher sees you if your camera is on; your classmates do not. Your microphone is off: tap **✋ Put my hand up** and wait until your teacher lets you speak, then tap **🎤**. Nothing is recorded – please don’t record or take photos of the lesson.

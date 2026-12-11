@@ -40,6 +40,8 @@
 
 **1.27.0 :** sous **Formations → Gérer → Responsables**, les administrateurs choisissent les responsables des formations et des plans. Sous **Salles → Gérer**, choisissez les concierges. Fixez les mots de l’école pour les félicitations dans l’onglet Félicitations d’une classe. Avant d’utiliser les plans d’apprentissage, ajoutez-les à la notice d’information et au registre des traitements et vérifiez la base légale avec votre DPO.
 
+**État du serveur et cours en direct (1.29.0) :** **Admin → État du serveur** montre le processeur, la mémoire, l’espace disque, le réseau et la rapidité de réponse de Nestbox, sur la dernière heure ou les dernières 24 heures – surveillez-le pendant les réunions de parents et les cours en direct. Les admins reçoivent un e-mail quand le disque est presque plein ou que le serveur reste surchargé. Les cours en direct utilisent le même serveur STUN/TURN que les visioconférences ; désactivez-les dans **Admin → Fonctions** si l’école n’en veut pas. Ajoutez-les à la notice d’information et au registre des traitements avant le premier cours.
+
 ## 6. Fin de l’année
 
 **Admin → Données et fin d’année** : à la date choisie, les Hatch packs sont préparés et chaque famille reçoit un lien privé par e-mail. Quand le lien expire, les données sont supprimées. Ensuite, réglez la date de l’année suivante et mettez à jour les classes.
@@ -60,3 +62,4 @@
 | Parents séparés : l’un ne doit pas voir les rendez-vous de l’autre, ou un seul paie | **Admin → Élèves → l’enfant → Parents** : cochez **séparés – rendez-vous séparés** et qui **reçoit les factures de l’école**. |
 | Une fonction manque pour tout le monde | **Admin → Fonctions** : elle est peut-être désactivée. |
 | Le site ne s’ouvre pas | Sur le serveur : `systemctl status nestbox` et `systemctl status caddy`. `journalctl -u nestbox -n 50` montre les dernières erreurs. |
+| Le serveur est lent pendant les réunions de parents ou les cours en direct | **Admin → État du serveur** : si le processeur ou la réponse restent élevés, choisissez un serveur plus grand ; si le réseau est élevé, le serveur TURN relaie beaucoup de vidéo – donnez-lui sa propre machine ou plus de bande passante. |

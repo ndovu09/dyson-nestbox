@@ -40,6 +40,8 @@
 
 **1.27.0:** Unter **Fortbildungen → Verwalten → Verantwortliche** wählen Admins die Verantwortlichen für Fortbildungen und Förderpläne. Unter **Räume → Verwalten** wählen Sie die Hausmeister. Die Worte der Schule für Lob legen Sie im Tab Lob einer Klasse fest. Bevor Sie Förderpläne nutzen, nehmen Sie sie in die Datenschutzhinweise und das Verarbeitungsverzeichnis auf und prüfen die Rechtsgrundlage mit Ihrer bzw. Ihrem DSB.
 
+**Serverstatus und Live-Stunden (1.29.0):** **Admin → Serverstatus** zeigt Prozessor, Arbeitsspeicher, Speicherplatz, Netzwerk und wie schnell Nestbox antwortet, für die letzte Stunde oder die letzten 24 Stunden – behalten Sie ihn bei Elternabenden und Live-Stunden im Blick. Admins bekommen eine E-Mail, wenn die Festplatte fast voll ist oder der Server überlastet bleibt. Live-Stunden nutzen denselben STUN/TURN-Server wie Videogespräche; schalten Sie sie unter **Admin → Funktionen** aus, wenn die Schule sie nicht möchte. Nehmen Sie sie vor der ersten Stunde in die Datenschutzhinweise und das Verarbeitungsverzeichnis auf.
+
 ## 6. Schuljahresende
 
 **Admin → Daten und Schuljahresende**: Am gewählten Datum werden die Hatch-Pakete erstellt, und jede Familie bekommt einen privaten Link per E-Mail. Wenn der Link abläuft, werden die Daten gelöscht. Stellen Sie danach das Datum fürs nächste Jahr ein und passen Sie die Klassen an.
@@ -60,3 +62,4 @@
 | Getrennte Eltern: einer soll die Gespräche des anderen nicht sehen, oder nur einer bezahlt | **Admin → Kinder → das Kind → Eltern**: **getrennt – Gespräche getrennt halten** ankreuzen und wer **die Rechnungen der Schule erhält**. |
 | Eine Funktion fehlt bei allen | **Admin → Funktionen**: Sie ist vielleicht ausgeschaltet. |
 | Die Website öffnet sich nicht | Auf dem Server: `systemctl status nestbox` und `systemctl status caddy`. `journalctl -u nestbox -n 50` zeigt die letzten Fehler. |
+| Der Server ist bei Elternabenden oder Live-Stunden langsam | **Admin → Serverstatus**: Bleiben Prozessor oder Antwortzeit hoch, wählen Sie einen größeren Server; ist das Netzwerk hoch, leitet der TURN-Server viel Video weiter – geben Sie ihm eine eigene Maschine oder mehr Bandbreite. |

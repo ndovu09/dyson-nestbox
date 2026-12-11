@@ -407,6 +407,7 @@ const STORE_TEXT = () => ({
   parents: t('Parents and guardians'), parents_why: t('To show families their own child’s work and send updates.'),
   staff: t('Staff'), staff_why: t('To give staff access to their classes.'),
   messages: t('Messages and announcements'), messages_why: t('Communication between home and school.'),
+  live_lessons: t('Home learning: live lessons'), live_why: t('So a class can be taught online, for example on a snow day, and the school knows who took part. The picture and sound go straight between the devices and are never recorded or stored.'), live_kept: t('Deleted 90 days after the lesson'),
   class_story: t('Class story'), class_story_why: t('So families can see class life. Only children whose families agreed can be shown; if a family changes its mind, the photos are hidden.'),
   family_comments: t('Family hearts and comments'), family_comments_why: t('So families can encourage their own child. A teacher reads each comment before the child sees it; other families never see it.'),
   calendar: t('Calendar'), calendar_why: t('So families know what is happening, can reply, help out and book parent meetings.'), calendar_kept: t('Deleted 60 days after the event (meetings: 30 days)'),

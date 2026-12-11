@@ -35,6 +35,10 @@ Tap **I’m finished**, so the next pupil can use the tablet.
 
 > Remember: your pictures are a secret. Don’t write where you live or your phone number. Worried about something? Tell a grown-up.
 
+## 5. A live lesson at home
+
+When your class has a live lesson, a red **Live lesson now – join!** button is on your Nestbox. Sign in with your home sign-in card, tap it and choose **with my camera** or **without my camera**. You see whoever is presenting. Your microphone is off: tap **Put my hand up** and wait until your teacher lets you speak. Nothing is recorded – please don’t record or take photos of the lesson.
+
 ## If something goes wrong
 
 | If… | Try this |
@@ -47,3 +51,4 @@ Tap **I’m finished**, so the next pupil can use the tablet.
 | It says I can’t do this | Your family has not said yes to this yet (for example photos or voice). Ask your teacher. |
 | The page is stuck or empty | Check the wifi. Then pull the page down, or close the app and open it again. |
 | I can’t find something | Ask your teacher. Some parts may be switched off at your school. |
+| I can’t hear or see the live lesson | Allow the camera and microphone when the tablet asks. Check the sound is on. Ask a grown-up to help. |

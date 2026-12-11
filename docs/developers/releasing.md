@@ -23,6 +23,16 @@ npm run i18n                   # lists interface texts that still need translati
 
 New interface text must use `t('English text')`. Run `npm run i18n -- --write` to add new texts to the translation files, then translate them (French, German, Luxembourgish).
 
+### 1a. Applying a release zip (1.29.0)
+
+When a version comes as a zip (for example one prepared with Claude), do not copy it over your repository by hand. Use:
+
+```bash
+scripts/apply-release.sh ~/Downloads/dyson-nestbox-1.29.0.zip
+```
+
+It stops if you have changes that are not committed, then brings your copy up to date from Codeberg. Next it reads which Codeberg commit the zip was built on (the file `.nestbox-base` in the zip). If anything was changed on Codeberg after that, by you or a colleague, and the zip would undo it, it **stops without changing anything** and lists the files. Those changes are then merged into the release first. Otherwise it copies the zip in (never deleting files) and shows what changed. Then test, commit and tag as below.
+
 ## 2. Save the change
 
 ```bash

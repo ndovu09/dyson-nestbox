@@ -1,6 +1,7 @@
 // Pupil screens: big buttons, few words, pictures everywhere.
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, go, fmtDate, featureOn } from '../core.js';
+import { myLessons, pupilTile } from './lessons.js';
 import { postCard, addWork, quizPlayer, mediaEl, nextStepsCard, icanText } from './common.js';
 import { practiceApps, appName } from './practice.js';
 import { readable, stopSpeaking } from '../speak.js';
@@ -13,6 +14,7 @@ function instruction(ins) {
 
 export async function home(main) {
   const [d, sp, tt, apps, rd, steps, wall, shelf, lib] = await Promise.all([get('/api/pupil/home'), get('/api/spelling').catch(() => ({ lists: [] })), get('/api/times').catch(() => ({ sets: [] })), practiceApps(), get('/api/reading').catch(() => ({ passages: [] })), nextStepsCard(state.me.user.id, { big: true }), get('/api/class-wall').catch(() => ({ posts: [] })), featureOn('books') ? get('/api/bookshelf').catch(() => ({ books: [] })) : { books: [] }, featureOn('lending') ? get('/api/lending/mine').catch(() => ({ current: [] })) : { current: [] }]);
+  const live = await myLessons(); // 1.29.0: a live lesson running now or later today
   const ph = featureOn('phonics') ? await get('/api/phonics/me').catch(() => ({ langs: [] })) : { langs: [] };
   // 1.27.0: praise, clubs and own targets
   const [pr, cl, tg] = await Promise.all([featureOn('praise') ? get('/api/praise/mine?peek=1').catch(() => null) : null, featureOn('clubs') ? get('/api/clubs/mine').catch(() => null) : null, featureOn('plans') ? get(`/api/plans/pupil/${state.me.user.id}`).catch(() => null) : null]);
@@ -22,6 +24,7 @@ export async function home(main) {
     h('h1', { class: 'center pupil-hello' }, h('span', { class: 'avatar big' }, d.me.avatar), ' ', t('Hello {name}!', { name: [d.me.firstName, ...(state.me.partners || []).map((x) => x.firstName)].join(' & ') })),
     state.me.consent && !state.me.consent.account ? h('p', { class: 'notice big-text center' }, '🐣 ', t('Your grown-ups need to say yes before your work can be saved. You can still look around.')) : null,
     h('div', { class: 'tile-grid' },
+      pupilTile(live),
       !state.me.consent || state.me.consent.account ? tile('#/add', '🥚', t('Add to my nest'), null, 'tile-main') : null,
       tile('#/tasks', '📝', t('My tasks'), d.todo ? String(d.todo) : null),
       tile('#/nest', '🪺', t('My nest'), d.newFeedback ? '💬' : null),

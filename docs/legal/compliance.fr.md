@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.6 · décembre 2026*
+*Dyson Nestbox 1.29.0 · décembre 2026*
 
 ## Résumé
 
@@ -94,6 +94,8 @@ Le choix le plus sûr est le réglage par défaut partout, et les mesures de sé
 | Chiffrement en transit | HTTPS avec HSTS ; appels vidéo chiffrés d’un appareil à l’autre |
 | Métadonnées | Localisation et autres métadonnées retirées des photos JPEG, PNG et WebP, et tout ce qu’un téléphone ajoute après l’image (par exemple la vidéo d’une « photo animée ») coupé ; une photo qui ne peut pas être lue proprement est refusée au lieu d’être enregistrée ; vidéos et enregistrements réencodés sans métadonnées, et supprimés si cela échoue |
 | Contrôles | Tests automatiques à chaque modification, dont des tests à données aléatoires (fuzzing) qui soumettent aux outils de retrait des métadonnées, aux imports et au chiffrement des fichiers aléatoires ou abîmés ; analyses du code, des secrets et du conteneur sur le miroir GitHub |
+| Cours en direct | L’image et le son passent entre les navigateurs, chiffrés (WebRTC), jamais par le serveur ni sur celui-ci ; chaque élève se connecte uniquement à l’enseignant, si bien que les élèves ne voient que la personne que l’enseignant laisse présenter, jamais les autres ; micros coupés jusqu’à ce que l’enseignant le permette ; la caméra est au choix de l’élève à chaque fois ; rien n’est enregistré ; la liste de présence est conservée 90 jours ; un relais facultatif masque l’adresse IP des élèves |
+| Disponibilité | **Admin → État du serveur** montre le processeur, la mémoire, le disque, le réseau et le temps de réponse (uniquement des chiffres, aucune donnée personnelle) et envoie un e-mail aux admins avant que le disque ne soit plein ou quand le serveur reste surchargé (art. 32(1)(b)) |
 | Protections web | Content-Security-Policy stricte, pas d’intégration dans d’autres sites, pas de référent, protection contre les requêtes intersites |
 | Traçabilité | Journal d’activité pendant un an : connexions avec des comptes externes, changements de réglages, chaque ouverture d’un plan d’apprentissage ou de la liste des signalements, lecture de messages par un administrateur |
 | Résilience | Sauvegardes chiffrées chaque nuit de la base et des fichiers, test de restauration dans **Administration → État**, versions signées vérifiées avant chaque mise à jour |
@@ -160,6 +162,7 @@ Les familles au Luxembourg parlent de nombreuses langues : l’interface existe 
 - [ ] **Connexion en deux étapes** activée pour chaque administrateur, responsable de la protection de l’enfance et responsable des plans d’apprentissage (**Administration → Paramètres de l’école → 🔐 Connexion en deux étapes** indique qui manque) ; envisager **Tout le personnel**.
 - [ ] **Paramètres de l’école :** nom, *Géré par*, e-mail de contact pour les questions de données, durées de conservation, déconnexion des élèves après inactivité, codes QR des classes limités au réseau de l’école.
 - [ ] **Fonctions :** désactiver tout ce que l’école n’utilise pas, surtout ce qui fait appel à des services externes.
+- [ ] **Cours en direct** [si utilisés] : notice d’information et registre des traitements mis à jour ; familles informées que la caméra est facultative et que rien n’est enregistré ; personnel invité à s’installer là où rien de privé n’est visible et à suivre la procédure de protection de l’enfance pour tout ce qui est vu ou entendu chez un élève.
 - [ ] **Responsable(s) de la protection de l’enfance** désigné(s) ; chaque signalement versé au dossier de protection de l’école avant d’être clos.
 - [ ] **Mentions légales** vérifiées et (écoles publiques) **déclaration d’accessibilité** publiée.
 - [ ] **Choix des parents** revus avec le DPD ; **lettre aux parents** envoyée dans les langues des familles.

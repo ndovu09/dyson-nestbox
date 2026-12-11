@@ -531,6 +531,8 @@ export function register(r, app) {
     push(r0, { to: 'all', from: '', kind: 'end', data: null });
     setTimeout(() => rooms.delete(id), 30000).unref?.();
   }
+  /** For the server status page (server/monitor.js): video calls with someone in them, and how many people. */
+  app.meetingStats = () => ({ calls: [...rooms.values()].filter((r0) => r0.peers.size).length, people: [...rooms.values()].reduce((n, r0) => n + r0.peers.size, 0) });
   const sweep = setInterval(() => { const now = Date.now(); for (const [id, r0] of rooms) { if (r0.until < now) { for (const w of r0.waiters) w(); rooms.delete(id); } else dropStale(r0); } }, 15000);
   sweep.unref?.();
 

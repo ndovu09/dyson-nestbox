@@ -52,6 +52,8 @@ Au **Comptoir**, scannez la carte de bibliothèque de l’élève ou tapez son n
 
 **Clubs, plans, places, félicitations et formations (1.27.0) :** **Clubs** gère places, liste d’attente et appel ; les familles d’un enfant noté absent aujourd’hui reçoivent un e-mail. Les **plans d’apprentissage** (onglet de la classe) sont chiffrés et vus seulement par le personnel de l’enfant, les responsables des plans et les administrateurs ; partagez-en un avec la famille volontairement. **Plan de classe** et **Félicitations** sont des onglets de la classe – avec les mots de l’école, sans points ni classements. **Salles → Signaler un problème** pour ce qui est en panne. **Formations** liste les règlements à lire et les formations à suivre.
 
+**Cours en direct (1.29.0) :** un jour de neige ou pendant un confinement, faites cours à la classe en ligne. Sur la page de la classe, choisissez **Cours en direct**, puis **Commencer maintenant** ou **Prévoir pour plus tard** ; les familles sont prévenues. Les élèves rejoignent le cours depuis la maison avec leur carte de connexion à la maison. Vous voyez tous les élèves ; eux ne voient que la personne qui présente – vous (caméra ou **Partager mon écran**) ou un élève que vous choisissez. Cliquez sur un élève pour le laisser parler ou présenter, lui demander d’allumer sa caméra ou le retirer du cours. **Fermer aux nouveaux élèves** empêche les retardataires d’entrer. Rien n’est enregistré ; **Qui a participé** est la liste de présence, conservée 90 jours. Utilisez un ordinateur avec une bonne connexion : c’est vous qui envoyez le cours à chaque élève.
+
 ## Si quelque chose ne marche pas
 
 | Si… | Essayez ceci |
@@ -66,4 +68,5 @@ Au **Comptoir**, scannez la carte de bibliothèque de l’élève ou tapez son n
 | Un menu ou un onglet manque | L’administrateur l’a peut-être désactivé dans **Admin → Fonctions**. |
 | Un élève arrive ou part | L’administrateur ajoute ou déplace les élèves. La famille d’un élève qui part reçoit un Hatch pack. |
 | La borne de la bibliothèque tourne encore et personne ne connaît le code PIN | Un·e bibliothécaire : **Bibliothèque de l’école → Libre-service → Arrêter** à côté. Elle s’arrête aussi toute seule à minuit. |
+| Un élève n’arrive pas à rejoindre un cours en direct | Il se connecte avec sa carte de connexion à la maison et autorise la caméra et le micro. S’il reste sur « Connexion… », l’admin vérifie le serveur TURN. |
 | Autre chose ne marche pas | Utilisez **Signaler un problème** en bas de la page. Le signalement arrive chez l’administrateur avec les détails utiles. |

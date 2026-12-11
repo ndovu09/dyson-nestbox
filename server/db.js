@@ -1,4 +1,13 @@
 // Database: SQLite through Node's built-in node:sqlite module. No outside libraries.
+//
+// HOW THE DATABASE CHANGES BETWEEN VERSIONS (no migration files):
+//  - every table is created with CREATE TABLE IF NOT EXISTS at each start (SCHEMA below);
+//  - new columns of existing tables are listed in ADDED_COLUMNS and added when missing;
+//  - one-off data changes run once and leave a marker in the meta table (SELECT key, value FROM meta).
+// DEBUGGING: look inside a live database without risk, read-only:
+//   sudo -u nestbox sqlite3 -readonly "$DATA_DIR/nestbox.sqlite" '.tables'
+// Never change a live database by hand; if you must, stop the service and take a backup first
+// (deploy/nestbox-cli.sh backup). Which data is kept and for how long: STORES (near the end) and lifecycle.js.
 // SPDX-License-Identifier: EUPL-1.2
 import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
@@ -383,6 +392,29 @@ CREATE TABLE IF NOT EXISTS thread_reads (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   last_id INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (thread_id, user_id)
+);
+-- 1.29.0: home learning – live lessons taught online. Only the lesson and who joined when are kept (90 days);
+-- the picture and sound go between the browsers and are never stored. See server/routes/live.js.
+CREATE TABLE IF NOT EXISTS live_lessons (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL, -- the host: whoever runs it now
+  title TEXT NOT NULL DEFAULT '',
+  starts_at TEXT,                -- planned start, school time 'YYYY-MM-DDTHH:MM'; NULL when started straight away
+  minutes INTEGER NOT NULL DEFAULT 45,
+  status TEXT NOT NULL DEFAULT 'planned', -- planned | live | ended | cancelled
+  started_at TEXT,
+  ended_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS live_lessons_class ON live_lessons(class_id, status);
+CREATE TABLE IF NOT EXISTS live_attendance (
+  lesson_id INTEGER NOT NULL REFERENCES live_lessons(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  first_joined TEXT NOT NULL,
+  last_seen TEXT NOT NULL,
+  PRIMARY KEY (lesson_id, user_id)
 );
 -- 1.28.5: staff who pass a conversation on keep a read-only copy of it up to then (until_id is the
 -- 'passed' event). It is only a right to read those messages: they go with the usual message retention.
@@ -1393,6 +1425,7 @@ export const STORES = [
   { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children', 'Friday summary choices'], why: 'parents_why', kept: 'kept_with_last_child' },
   { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes', 'two-step sign-in key (encrypted)'], why: 'staff_why', kept: 'kept_staff_grace' },
   { item: 'messages', fields: ['messages', 'announcements', 'a read-only copy for staff who passed a conversation on (up to then)'], why: 'messages_why', kept: 'kept_message_retention' },
+  { item: 'live_lessons', fields: ['lesson title, class, times and who ran it', 'which pupils joined, and when they first joined and were last seen'], why: 'live_why', kept: 'live_kept' }, // 1.29.0 – no picture or sound is ever stored
   { item: 'class_story', fields: ['class photos and videos', 'which children can be seen', 'hearts from families (count)'], why: 'class_story_why', kept: 'kept_message_retention' },
   { item: 'family_comments', fields: ['hearts on a child’s work', 'comments from the child’s family and classmates (1.9.0)', 'which teacher approved a comment'], why: 'family_comments_why', kept: 'kept_until_pack_expiry' },
   { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings (with the language and note a family chose, and colleagues invited to a video call)', 'waiting lists for parent meetings', 'the teacher’s notes after a meeting (private) and the summary sent to the family'], why: 'calendar_why', kept: 'calendar_kept' },

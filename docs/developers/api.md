@@ -503,3 +503,29 @@ Mail `plan_review` a week before a plan's review date; `training_due` at most we
 | GET | `/api/public/legal[?slug=]` | The notice for the signed-in person's school (or the slug, or the first school): the school's own parts where given, the server's otherwise; 404 without a host |
 
 `/api/admin/settings` adds `legal: { own, server }`.
+
+### Live lessons – home learning (1.29.0)
+
+Staff of the class plan and run lessons; pupils of the class join. Needs `MEETING_STUN` or `MEETING_TURN` + `MEETING_TURN_SECRET` (else `409 live_network_missing`). Feature key `live`. See `server/routes/live.js` for the star topology.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/live/class/:classId` | Staff of the class: `{ className, network, maxPeople, lessons: [{ id, title, status: planned\|live\|ended\|cancelled, startsAt, minutes, teacher, mine, joined, people }] }` (running, planned, and ended in the last 14 days) |
+| POST | `/api/live/class/:classId` | `{ title, minutes, now: true }` starts a lesson (`409 live_already_running` if one runs), or `{ title, minutes, startsAt: 'YYYY-MM-DDTHH:MM' }` plans one (`400 date_in_past`); `tellFamilies` (default true) queues `live_lesson` / `live_planned` for the class's parents |
+| POST | `/api/live/:id/start` | Start a planned lesson (from 10 minutes before; `409 live_too_early`); whoever starts it is the host |
+| POST | `/api/live/:id/take-over` | Another staff member of the class becomes the host; the old host's browser gets `cmd: not_host` |
+| POST | `/api/live/:id/end` | Ends a running lesson (everyone gets `end`) or cancels a planned one |
+| GET | `/api/live/:id/register` | Staff: `{ pupils: [{ id, name, joined, lastSeen }] }` – the register, kept 90 days |
+| GET | `/api/live/mine` | Pupils and parents: running lessons of their (children's) classes and today's planned ones |
+| GET | `/api/live/:id` | Pupils and staff of the class: `{ role: host\|staff\|pupil, iceServers, iceTransportPolicy, … }` (`pupilsInClass` for staff only) |
+| POST | `/api/live/:id/signal` | `{ kind: hello\|offer\|answer\|ice\|bye, sid, data: { to, sdp, c } }` – only the host may address someone else; everyone else may only address the host (`403`). Refusals: `live_removed`, `live_locked`, `live_full`, `live_not_running` |
+| GET | `/api/live/:id/signal?since=&sid=` | Long poll (20 s): `{ msgs: [{ n, kind: hello\|offer\|answer\|ice\|bye\|state\|roster\|cmd\|end, from, data }], n }`. `state` (everyone): `{ host, presenter, speakers, hands, locked, people }`; `roster` (host only): who is there; `cmd` (one person): `mute`, `camera_off`, `ask_camera`, `removed`, `not_host` |
+| POST | `/api/live/:id/control` | Host only: `{ action: present\|speak\|mute_all\|camera_off\|ask_camera\|lower_hand\|lower_all\|lock\|remove\|let_back, sid?, on?, uid? }` |
+| POST | `/api/live/:id/hand` | `{ sid, up }` – raise or lower one's own hand |
+
+### Server status (1.29.0)
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/admin/status` | Admin (two-step sign-in) or platform: `{ now: { cpu, proc, mem, memTotal, procMem, diskFree, diskTotal, rx, tx, loop, people, live, calls }, minutes: [one point a minute, 24 h], sizes: { database, files, backups }, status: { cpu, memory, disk, loop: { value, level: ok\|warn\|bad\|unknown } }, limits, school: { signedIn: { role: n }, liveLessons } }`. `?since=<ms>` returns only newer minutes. Numbers only. |
+

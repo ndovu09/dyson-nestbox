@@ -1,4 +1,8 @@
 // Small HTTP toolkit: router, body reading, cookies, security headers, static files.
+//
+// DEBUGGING: routes are matched in the order they are registered (app.js), with :name parts as ctx.params.
+// readJson() refuses bodies over its limit (413 too_large) and bad JSON (400 bad_json). fail(status, code, extra)
+// is the only way a route should refuse something: the code is what the browser shows (web/js/core.js errorText).
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

@@ -92,6 +92,16 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 
 La **scheda di accesso** di tuo figlio ha un codice QR personale per casa. Inquadralo e tuo figlio tocca le sue tre immagini. Conserva la scheda al sicuro — funziona come una chiave.
 
+## Lezioni in diretta da casa (1.29.0)
+
+In un giorno di neve o durante un lockdown, l’insegnante di tuo figlio può fare lezione alla classe online. Ricevi un’email o una notifica, e il tuo feed mostra **Lezione in diretta adesso**. Tuo figlio accede con la sua tessera di accesso da casa (vedi sopra) e tocca il pulsante rosso **Lezione in diretta**. Ogni volta sceglie se entrare con o senza fotocamera.
+
+- L’insegnante vede i bambini che hanno la fotocamera accesa. I bambini vedono solo chi sta presentando – l’insegnante, o un bambino che l’insegnante sceglie –, mai le case degli altri.
+- I microfoni restano spenti finché l’insegnante non fa parlare un bambino. L’insegnante decide tutto ciò che succede nella lezione.
+- Niente viene registrato. Immagine e suono passano direttamente tra i dispositivi, non dal server della scuola. Per favore non registrare e non fotografare nemmeno tu la lezione: altri bambini potrebbero stare presentando.
+- La scuola conserva chi ha partecipato e quando (un registro) per 90 giorni.
+- Va bene un computer, un tablet o un telefono con un browser recente. Consenti fotocamera e microfono quando il browser lo chiede.
+
 ## La fine dell’anno scolastico: l’Hatch pack
 
 L’ultimo giorno dell’anno scolastico (o quando tuo figlio lascia la scuola), tutto ciò che c’è nel nido di tuo figlio viene raccolto in un **Hatch pack**. Ricevi un’email con un link privato per scaricarlo, valido per un tempo limitato (di solito 30 giorni). Il file si apre in qualsiasi browser, anche offline, anche in italiano. Salvalo sul tuo computer o su una chiavetta USB.

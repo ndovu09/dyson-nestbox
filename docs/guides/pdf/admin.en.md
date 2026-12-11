@@ -40,6 +40,8 @@
 
 **1.27.0:** under **Training → Manage → Leads**, admins choose training leads and plan leads. Under **Rooms → Manage**, choose caretakers. Set the school's words for praise in a class's Praise tab. Before using learning plans, add them to the privacy notice and record of processing and check the legal basis with your DPO.
 
+**Server status and live lessons (1.29.0):** **Admin → Server status** shows the processor, memory, disk space, network and how quickly Nestbox answers, over the last hour or 24 hours – watch it during parents’ evenings and live lessons. Admins get an email when the disk is nearly full or the server stays overloaded. Live lessons use the same STUN/TURN server as video meetings; switch them off in **Admin → Features** if the school does not want them. Add them to the privacy notice and record of processing before the first one.
+
 ## 6. End of the year
 
 **Admin → Data and year end**: on the date you set, Hatch packs are made and each family gets a private link by email. When the link expires, the data is deleted. Then set the date for next year and update the classes.
@@ -60,3 +62,4 @@
 | Separated parents: one should not see the other’s meetings, or only one pays | **Admin → Pupils → the child → Parents**: tick **separated – keep meetings apart** and who **gets the school’s bills**. |
 | A feature is missing for everyone | **Admin → Features**: it may be switched off. |
 | The website does not open | On the server: `systemctl status nestbox` and `systemctl status caddy`. `journalctl -u nestbox -n 50` shows the latest errors. |
+| The server is slow during parents’ evenings or live lessons | **Admin → Server status**: if the processor or response stays high, choose a larger server; if the network is high, the TURN server relays a lot of video – give it its own machine or more bandwidth. |

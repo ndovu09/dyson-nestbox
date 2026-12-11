@@ -52,6 +52,8 @@ Bei der **Ausléin** scannt Dir d’Bibliothéikskaart vum Kand oder tippt den N
 
 **Clubs, Léierpläng, Sëtzpläng, Lob a Formatiounen (1.27.0):** **Clubs** hu Plazen, eng Waardelëscht an d’Presenz; d’Familljen vun engem Kand, dat haut als absent agedroen ass, kréien eng E-Mail. **Léierpläng** (Tab vun der Klass) si verschlësselt an nëmme fir d’Personal vum Kand, d’Responsabel vun de Pläng an d’Admins siichtbar; deelt een bewosst mat der Famill. **Sëtzplang** a **Lob** sinn Tabs vun der Klass – Lob mat de Wierder vun der Schoul, ouni Punkten a Ranglëschten. **Säll → Problem mellen** fir alles, wat futti ass. **Formatiounen** weist d’Reegele fir ze liesen an d’Formatiounen.
 
+**Live-Stonnen (1.29.0):** Un engem Schnéidag oder während engem Lockdown ënnerriicht Dir d’Klass online. Wielt op der Klassesäit **Live-Stonnen**, dann **Elo ufänken** oder **Fir méi spéit plangen**; d’Famillje kréien Bescheed. D’Kanner maache vun doheem aus mat hirer Umeldekaart fir doheem mat. Dir gesitt all d’Kanner; si gesinn nëmmen, wie presentéiert – Dir (Kamera oder **Mäi Bildschierm deelen**) oder e Kand, dat Dir auswielt. Klickt op e Kand, fir et schwätzen oder presentéieren ze loossen, et ze froen, d’Kamera unzemaachen, oder et aus der Stonn ze huelen. **Fir nei Kanner zoumaachen** hält déi, déi ze spéit kommen, dobaussen. Näischt gëtt opgeholl; **Wien deelgeholl huet** ass d’Presenzlëscht, 90 Deeg opgehalen. Benotzt e Computer mat enger gudder Verbindung: Dir schéckt d’Stonn un all Kand.
+
 ## Wann eppes net klappt
 
 | Wann … | Probéiert dat |
@@ -66,4 +68,5 @@ Bei der **Ausléin** scannt Dir d’Bibliothéikskaart vum Kand oder tippt den N
 | E Menü oder en Tab feelt | Den Administrateur huet en vläicht ënner **Admin → Funktiounen** ausgeschalt. |
 | E Kand kënnt nei oder geet fort | Den Administrateur setzt Kanner derbäi oder verréckelt se. D’Famill vun engem Kand, dat fortgeet, kritt en Hatch-Pak. |
 | D’Bibliothéiksstatioun leeft nach, a keen weess d’PIN | All Bibliothekär: **Schoulbibliothéik → Selwerausléin → Stopp** dernieft. Um Mëtternuecht stoppt se och vum selwen. |
+| E Kand kënnt net an d’Live-Stonn | Et mellt sech mat senger Umeldekaart fir doheem un an erlaabt Kamera a Mikro. Bleift et bei „Verbannen…“, kuckt den Admin den TURN-Server no. |
 | Soss eppes funktionéiert net | Benotzt **E Problem mellen** ënnen op der Säit. D’Meldung erreecht den Administrateur mat den néidegen Detailer. |

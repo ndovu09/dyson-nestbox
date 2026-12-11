@@ -10,6 +10,7 @@ import { parentFormsCard } from './forms.js';
 import { parentReadingCard } from './homereading.js';
 import { notificationsSuggestion } from '../appnotify.js';
 import { parentClubsCard } from './clubs.js';
+import { myLessons, familyNotice } from './lessons.js'; // 1.29.0
 import { parentPlanCard } from './plans.js';
 import { parentPraiseCard } from './seating.js';
 
@@ -21,10 +22,12 @@ export async function feed(main, params = {}) {
   const [{ posts }, { assignments }, spellingCard, timesCard, stepsCard, libraryCard, phonicsCard, formsCard, readingCard] = await Promise.all([get(`/api/posts?pupilId=${child.id}`), get(`/api/assignments?pupilId=${child.id}`), parentSpelling(child.id), parentTimes(child.id), nextStepsCard(child.id), parentLibrary(child.id, child.firstName), parentPhonics(child.id, child.firstName), featureOn('forms') ? parentFormsCard(child.id) : null, child.status === 'active' ? parentReadingCard(child.id, child.firstName) : null]);
   // 1.27.0: praise, clubs and a shared learning plan
   const [praiseCard, clubsCard, planCard] = await Promise.all([featureOn('praise') ? parentPraiseCard(child) : null, featureOn('clubs') ? parentClubsCard(child) : null, featureOn('plans') ? parentPlanCard(child) : null]);
+  const liveNotice = familyNotice(await myLessons()); // 1.29.0: live lessons for the children's classes
   const s = state.me.school;
   const daysLeft = s?.yearEnd ? Math.ceil((Date.parse(s.yearEnd) - Date.now()) / 86400000) : null;
   main.append(
     notificationsSuggestion() || '',
+    liveNotice,
     kids.length > 1 ? h('nav', { class: 'tabs', 'aria-label': t('Children') }, kids.map((k) => h('a', { class: 'tab' + (k.id === child.id ? ' on' : ''), href: `#/child/${k.id}` }, k.avatar, ' ', k.firstName))) : null,
     h('div', { class: 'row between wrap' }, h('h1', null, child.avatar, ' ', t('{name}’s nest', { name: child.firstName })),
       h('div', { class: 'row wrap' },

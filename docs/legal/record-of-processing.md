@@ -24,6 +24,8 @@
 11. (1.24.0) Trip and activity forms: the school asks families whether their child may take part in a trip, activity or club, and a few practical questions; families answer on their child's page or on paper.
 12. (1.24.0) Cover: a member of staff covers a class for some days; their access starts and ends by itself.
 13. (1.24.0) Translation (optional): a parent or teacher asks for a message, news item or form to be translated by a translation service the school runs itself.
+14. (1.29.0) Live lessons (home learning, optional): a teacher teaches a class online, for example on a snow day or during a lockdown; the school keeps a register of who joined. The picture and sound go between the devices and are never recorded or stored.
+15. (1.29.0) Server status: the server's own load and free space are measured (numbers only, no personal data) so admins can keep the service available.
 
 ## 2. Legal basis
 
@@ -41,6 +43,7 @@
 | Trip and activity forms (1.24.0) | Same as purposes 1–4 (the school's task / contract); the family's answer is the record that they agreed. Health data must not be asked for here (Art. 9) – schools use their own medical form |
 | Cover teachers (1.24.0) | Art. 6(1)(e)/(b) – organising teaching; staff data as for other staff |
 | Translation (1.24.0) | Art. 6(1)(e)/(f) – communicating with families in a language they read; on request only, by a service the school runs itself (no transfer to a third party) |
+| Live lessons (1.29.0): the lesson and its register | Same as purposes 1–4 (the school's educational task / contract); taking part with a camera is the pupil's choice each time; nothing is recorded |
 | Safeguarding concerns | Art. 6(1)(e)/(c) and, where relevant, Art. 9(2)(g) with national child-protection law |
 
 ## 3. Categories of data subjects and data
@@ -56,6 +59,7 @@
 | Pupils | (1.27.0) Praise (value, note, by whom, shown to the family or not); seating plans | Staff |
 | Staff | (1.27.0) Fault reports (description, photo, reporter, assignee, notes); training and policy records (item, date, how, certificate file) | Staff |
 | Staff | (1.26.0) Room and equipment bookings (which, when, who, what for, class, note, status, who decided); for the usage map, the times a booking could not be made (room or type and time – not who) | Staff |
+| Pupils and staff | (1.29.0) Live lessons: class, title, times, which teacher ran it; register of the pupils who joined (first joined, last seen); removals written to the activity log. **No picture or sound is stored.** | Staff, system |
 | Families and staff | Calendar replies and volunteer sign-ups; parent meeting bookings (time, teacher, child, chosen language and note), waiting lists; colleagues invited to a video call; the teacher's private meeting notes and the summary sent to families; push-notification addresses of browsers and app installations; photos and recordings captured in the phone app until they are added to a nest | Users |
 
 No special categories of data are collected by design, except in **learning plans (1.27.0)** and possibly in **safeguarding concerns** reported to the safeguarding lead (encrypted since 1.28.2, kept 90 days after closing once copied into the school's child-protection record), which a school may use for children who need extra support: legal basis [to be confirmed by the DPO – e.g. art. 9(2)(g) GDPR with the Luxembourg laws on education and school inclusion, or explicit parental consent, art. 9(2)(a)]; safeguards: encryption at rest, access limited and logged, sharing with the family only on purpose, deletion with the pupil. Pupil work or messages may incidentally reveal such data (e.g. health, religion); teachers approve work before others see it, and pupils are warned when typing personal details.
@@ -68,6 +72,7 @@ No special categories of data are collected by design, except in **learning plan
 - Sub-processors: [data centre provider], [email provider], [Google/Microsoft for staff sign-in, if enabled].
 - Push services of the browser or phone maker (Apple, Google, Mozilla, Microsoft), only if a person turns on notifications: they receive an empty signal and the device's push address, never content or names.
 - Video calls: the picture and sound go directly between the participants' devices (encrypted); if needed they are relayed, still encrypted, by [the school's own TURN server / name the operator].
+- Live lessons (1.29.0): the picture and sound go directly between each pupil's device and the teacher's (encrypted); pupils see only whoever the teacher lets present. If needed they are relayed by the school's own TURN server, which cannot read them.
 - (1.20.0) Book catalogues, if the school library looks books up by ISBN: [Open Library (Internet Archive), Bibliothèque nationale de France, Deutsche Nationalbibliothek, Google Books]. The school's server sends them **only an ISBN**; no personal data. Covers are copied to the school's server.
 - (1.20.0) Printers of the school yearbook, if the school sends them yearbook photos: Art. 28 agreement (see the processor agreement template, “Printers”).
 - lod.lu (Lëtzebuerger Online Dictionnaire, Luxembourg State), if the *Moien, Hong!* practice app is kept: pupils' devices fetch native-speaker recordings from it and it sees their IP address. No other data is sent.

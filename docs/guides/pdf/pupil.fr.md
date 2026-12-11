@@ -35,6 +35,10 @@ Touche **J’ai fini**, pour que l’élève suivant puisse utiliser la tablette
 
 > N’oublie pas : tes images sont un secret. N’écris pas ton adresse ni ton numéro de téléphone. Quelque chose t’inquiète ? Parle à un adulte.
 
+## 5. Un cours en direct à la maison
+
+Quand ta classe a un cours en direct, un bouton rouge **Cours en direct maintenant – rejoins-le !** apparaît sur ton Nestbox. Connecte-toi avec ta carte de connexion à la maison, appuie dessus et choisis **avec ma caméra** ou **sans ma caméra**. Tu vois la personne qui présente. Ton micro est coupé : appuie sur **Lever la main** et attends que ton enseignant te laisse parler. Rien n’est enregistré – n’enregistre pas le cours et ne le prends pas en photo, s’il te plaît.
+
 ## Si quelque chose ne marche pas
 
 | Si… | Essaie ceci |
@@ -47,3 +51,4 @@ Touche **J’ai fini**, pour que l’élève suivant puisse utiliser la tablette
 | Le message dit que je ne peux pas faire cela | Ta famille n’a pas encore dit oui (par exemple pour les photos ou la voix). Demande à ton enseignant. |
 | La page est bloquée ou vide | Vérifie le wifi. Puis tire la page vers le bas, ou ferme l’application et rouvre-la. |
 | Je ne trouve pas quelque chose | Demande à ton enseignant. Certaines parties sont peut-être désactivées dans ton école. |
+| Je n’entends pas ou ne vois pas le cours en direct | Autorise la caméra et le micro quand la tablette le demande. Vérifie que le son est allumé. Demande de l’aide à un adulte. |

@@ -1,4 +1,19 @@
 // The Dyson Nestbox application: request pipeline, sessions and route registration.
+//
+// HOW A REQUEST IS HANDLED (app.handle, at the end of this file). The order matters when you debug a refusal:
+//   1. security headers (http.js)               2. the route is found (http.js Router; /api/… only)
+//   3. the session: cookie nb_session or "Authorization: Bearer" → table sessions → ctx.user and ctx.school
+//      (the demo uses cookie nb_demo and its own in-memory database: ctx.demo)
+//   4. CSRF: every POST, PUT and DELETE needs the header "X-Nestbox: 1"           → 403 csrf_check_failed
+//   5. two-step sign-in for accounts that need it                                    → 403 two_factor_required
+//   6. pupils whose parents have not agreed cannot save anything                    → 403 consent_needed
+//   7. the sample family may not write to real staff                                 → 403 sample_view_only
+//   8. features the school switched off (features.js)                                → 403 feature_off
+//   9. the route's own handler – it checks roles and classes (perms.js) and throws fail(status, 'code')
+// A route answers JSON; a thrown fail() becomes { error: 'code' }; anything else is logged with its stack trace as
+// "… error GET /api/…" and answered 500 server_error. To find where a code is raised: npm run errors -- <code>.
+// More output: LOG_REQUESTS=1 logs every request (status and time); NESTBOX_DEBUG=<areas> adds debug lines
+// (server/debug.js). See docs/developers/debugging.md.
 // SPDX-License-Identifier: EUPL-1.2
 import { blockedFeature } from './features.js';
 import path from 'node:path';
@@ -50,7 +65,10 @@ import * as clubRoutes from './routes/clubs.js';
 import * as planRoutes from './routes/plans.js';
 import * as seatingRoutes from './routes/seating.js';
 import * as trainingRoutes from './routes/training.js';
+import * as liveRoutes from './routes/live.js';
+import * as statusRoutes from './routes/status.js';
 import { consentState } from './consent.js';
+import { Monitor } from './monitor.js';
 import { accessibleClass, twoStepRequired, sessionIsTwoStep } from './perms.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -101,6 +119,7 @@ export function createApp(cfg, deps = {}) {
   app.files = new FileStore(app);
   app.demos = cfg.demoEnabled ? new DemoManager(app) : null;
   app.router = new Router();
+  app.monitor = new Monitor(app); // 1.29.0: server status; sampling starts in index.js (not in tests)
   sealOldText(app);
 
   app.audit = (ctx, action, target = '') => {
@@ -193,7 +212,7 @@ export function createApp(cfg, deps = {}) {
       "SELECT 1 AS x FROM users u JOIN class_pupils a ON a.pupil_id = u.id JOIN class_pupils b ON b.class_id = a.class_id AND b.pupil_id = ? WHERE u.id = ? AND u.status = 'active' AND u.role = 'pupil'", user.id, id));
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes, booksRoutes, lendingRoutes, kioskRoutes, phonicsRoutes, coverRoutes, formsRoutes, homeReadingRoutes, translateRoutes, roomRoutes, videoRoutes, clubRoutes, planRoutes, seatingRoutes, trainingRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes, booksRoutes, lendingRoutes, kioskRoutes, phonicsRoutes, coverRoutes, formsRoutes, homeReadingRoutes, translateRoutes, roomRoutes, videoRoutes, clubRoutes, planRoutes, seatingRoutes, trainingRoutes, liveRoutes, statusRoutes]) mod.register(app.router, app);
 
   const PUPIL_ALWAYS = ['/api/logout', '/api/class-code', '/api/home-code', '/api/demo', '/api/me'];
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');
@@ -257,6 +276,7 @@ export function createApp(cfg, deps = {}) {
         if (!res.headersSent) sendJson(res, 500, { error: 'server_error' });
       }
     }
+    app.monitor.request(res.statusCode, Date.now() - started, /\/signal$/.test(p)); // 1.29.0: requests per minute, errors, slowest
     if (logRequests) console.log(`${new Date().toISOString()} ${shortIp(ctx.ip)} ${req.method} ${p.replace(/\/(pack|c|h)\/[^/]+/, '/$1/…')} ${res.statusCode} ${Date.now() - started}ms`);
   };
 

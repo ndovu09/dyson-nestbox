@@ -1,4 +1,7 @@
 // Data lifecycle: Hatch packs, year end, timed deletion, reminders and backups.
+//
+// DEBUGGING: sweep() (hourly) deletes what has reached its retention period and returns counts per school;
+// run it by hand with deploy/nestbox-cli.sh sweep to see what it would remove next.
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import { sweepForms, KEEP_DAYS } from './routes/forms.js';
@@ -362,6 +365,8 @@ export function sweep(app, db = app.db) {
     db.run('DELETE FROM meeting_evenings WHERE school_id = ? AND day <= ?', s.id, addDays(t, -30)); // 1.14.0
     db.run('DELETE FROM meeting_waitlist WHERE school_id = ? AND created_at <= ?', s.id, addDays(t, -60));
     db.run('DELETE FROM meeting_notes WHERE school_id = ? AND met_at <= ?', s.id, addDays(t, -365)); // 1.15.0
+    // 1.29.0: live lessons (home learning) and who joined them, 90 days after the lesson
+    db.run("DELETE FROM live_lessons WHERE school_id = ? AND status IN ('ended','cancelled') AND COALESCE(ended_at, created_at) <= ?", s.id, addDays(t, -90));
     // 1.9.0: problem reports – 90 days after they are closed, at most one year
     db.run("DELETE FROM problem_reports WHERE school_id = ? AND ((status = 'closed' AND closed_at <= ?) OR created_at <= ?)", s.id, addDays(t, -90), addDays(t, -365));
   }

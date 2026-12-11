@@ -1,5 +1,9 @@
 // Core helpers for the Dyson Nestbox web app: DOM building, API calls, translations,
 // routing, dialogs and small formatting helpers. No outside libraries.
+//
+// DEBUGGING IN THE BROWSER: in the console, localStorage.nestboxDebug = 'api' logs every API call with its status
+// and time ('api,live' for live lessons too; delete the key to stop). recentErrors() holds the last errors, which a
+// problem report (🐞) sends to the school's admins. errorText() turns an error code from the server into words.
 // SPDX-License-Identifier: EUPL-1.2
 
 // Let element.append()/replaceChildren() take arrays and skip null/false children.
@@ -95,13 +99,21 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 export class ApiError extends Error {
   constructor(status, code, data) { super(code); this.status = status; this.code = code; this.data = data; }
 }
+/** Console lines for developers, off unless localStorage.nestboxDebug names the area ('api', 'live' or '*'). */
+export function debugLog(area, ...args) {
+  let on = '';
+  try { on = localStorage.getItem('nestboxDebug') || ''; } catch { return; }
+  if (on === '*' || on.split(',').includes(area)) console.log(`[${area}]`, ...args);
+}
 export async function api(method, url, body) {
   const opts = { method, headers: { 'X-Nestbox': '1', Accept: 'application/json' }, credentials: 'same-origin' };
   if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
   let res;
-  try { res = await fetch(url, opts); } catch { throw new ApiError(0, 'offline'); }
+  const t0 = performance.now();
+  try { res = await fetch(url, opts); } catch { debugLog('api', method, url, 'offline'); throw new ApiError(0, 'offline'); }
   let data = {};
   try { data = await res.json(); } catch {}
+  debugLog('api', method, url, res.status, `${Math.round(performance.now() - t0)} ms`, res.ok ? '' : data.error || '');
   if (!res.ok) {
     if (res.status === 401 && data.error === 'sign_in_required' && state.me) { state.me = null; location.hash = '#/'; }
     // 1.28.2: this account now needs two-step sign-in (for example a new safeguarding role): show the set-up page
@@ -142,6 +154,17 @@ export function errorText(e) {
   const map = {
     offline: t('You seem to be offline. Please try again when you are connected.'),
     feature_off: t('Your school has switched this off.'),
+    // 1.29.0: live lessons (home learning)
+    live_network_missing: t('Live lessons need a STUN/TURN server. Ask your admin to set one up (the same one as for video meetings).'),
+    live_already_running: t('A live lesson is already running for this class. Join it or end it first.'),
+    live_not_planned: t('This lesson cannot be started any more.'),
+    live_too_early: t('This lesson can be started 10 minutes before its time.'),
+    live_not_running: t('This live lesson is not running.'),
+    live_not_host: t('Only the teacher running the lesson can do this.'),
+    live_removed: t('Your teacher has taken you out of this lesson.'),
+    live_locked: t('Your teacher has closed this lesson to new people.'),
+    live_full: t('This lesson is full.'),
+    date_in_past: t('This time has already passed.'),
     // 1.19.0: reading books
     book_flagged: t('The word check found words to look at. Read those pages first.'),
     // 1.20.0: the school library

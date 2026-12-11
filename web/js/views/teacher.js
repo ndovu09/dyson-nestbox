@@ -96,6 +96,7 @@ export async function classPage(main, { id, tab = 'approvals' }) {
       h('div', { class: 'row wrap' },
         h('a', { class: 'btn ghost', href: `#/class/${id}/cards` }, '🔳 ', t('Class QR and sign-in cards')),
         h('a', { class: 'btn ghost', href: `#/live/${id}` }, '📺 ', t('Live class practice')),
+        featureOn('live') ? h('a', { class: 'btn ghost', href: `#/live-lessons/${id}` }, '📡 ', t('Live lessons')) : null, // 1.29.0: home learning
         state.me?.pupilView ? previewButtons(Number(id)) : null,
         featureOn('toolkit') ? h('a', { class: 'btn ghost', href: `#/toolkit?class=${id}` }, '🧰 ', t('Toolkit')) : null,
         featureOn('class_wall') ? h('a', { class: 'btn ghost', href: `#/wall?class=${id}` }, '🧱 ', t('Class wall')) : null,

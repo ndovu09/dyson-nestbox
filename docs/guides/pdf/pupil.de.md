@@ -35,6 +35,10 @@ Tippe auf **Ich bin fertig**, damit das nächste Kind das Tablet benutzen kann.
 
 > Denk daran: Deine Bilder sind geheim. Schreib nicht, wo du wohnst, und keine Telefonnummer. Hast du Sorgen? Sag es einem Erwachsenen.
 
+## 5. Eine Live-Stunde zu Hause
+
+Wenn deine Klasse eine Live-Stunde hat, ist auf deinem Nestbox ein roter Knopf **Live-Stunde jetzt – mach mit!**. Melde dich mit deiner Anmeldekarte für zu Hause an, tipp darauf und wähle **mit meiner Kamera** oder **ohne meine Kamera**. Du siehst, wer gerade präsentiert. Dein Mikrofon ist aus: Tipp auf **Hand hoch** und warte, bis deine Lehrkraft dich sprechen lässt. Nichts wird aufgezeichnet – bitte nimm die Stunde nicht auf und mach keine Fotos davon.
+
 ## Wenn etwas nicht klappt
 
 | Wenn … | Versuch das |
@@ -47,3 +51,4 @@ Tippe auf **Ich bin fertig**, damit das nächste Kind das Tablet benutzen kann.
 | Da steht, ich darf das nicht | Deine Familie hat noch nicht Ja gesagt (zum Beispiel zu Fotos oder Sprachaufnahmen). Frag deine Lehrerin oder deinen Lehrer. |
 | Die Seite hängt oder ist leer | Prüfe das WLAN. Zieh dann die Seite nach unten oder schließ die App und öffne sie wieder. |
 | Ich finde etwas nicht | Frag deine Lehrerin oder deinen Lehrer. Manche Teile sind an deiner Schule vielleicht ausgeschaltet. |
+| Ich höre oder sehe die Live-Stunde nicht | Erlaube Kamera und Mikrofon, wenn das Tablet fragt. Prüfe, ob der Ton an ist. Frag einen Erwachsenen um Hilfe. |

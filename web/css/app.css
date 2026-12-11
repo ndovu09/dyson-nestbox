@@ -1392,3 +1392,48 @@ input.short { max-width: 8em; }
 .privacy-point { align-items: center; gap: 1rem; }
 .privacy-point > .big-icon { font-size: 2.4rem; line-height: 1; flex: 0 0 auto; }
 .privacy-point .readable { margin: 0; }
+
+/* ---- 1.29.0: home learning – live lessons (web/js/views/lessons.js) ---- */
+.tile-live { grid-column: 1 / -1; flex-direction: row; gap: 18px; min-height: 110px; background: var(--cream-2); }
+.tile-live.on { background: #d93a3a; color: #fff; animation: live-pulse 2s ease-in-out infinite; }
+@keyframes live-pulse { 50% { box-shadow: 0 0 0 8px rgba(217, 58, 58, 0.25); } }
+@media (prefers-reduced-motion: reduce) { .tile-live.on { animation: none; } }
+body.less-motion .tile-live.on { animation: none; }
+.live-notice p { margin: 0; }
+.live-lobby ul { padding-left: 0; list-style: none; }
+.live-host { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); gap: 12px; align-items: start; }
+@media (max-width: 900px) { .live-host { grid-template-columns: 1fr; } }
+.live-presenter, .live-stage { position: relative; background: #111; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; width: 100%; }
+.live-stage { max-width: 960px; margin: 0 auto; max-height: calc(var(--vh, 1vh) * 70); }
+.live-self, .live-big { width: 100%; height: 100%; object-fit: contain; display: block; background: #111; }
+.live-self-small { position: absolute; right: 12px; bottom: 12px; width: 24%; max-width: 200px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 2px solid #fff; background: #333; transform: scaleX(-1); }
+.live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.live-tile { position: relative; aspect-ratio: 4 / 3; background: #222; border: 3px solid transparent; border-radius: 10px; overflow: hidden; padding: 0; cursor: pointer; color: #fff; font: inherit; }
+.live-tile video { width: 100%; height: 100%; object-fit: cover; display: block; transform: scaleX(-1); }
+.live-tile.hand { border-color: var(--beak); }
+.live-tile.presenting { border-color: #3aa0ff; }
+.live-tile.waiting { opacity: 0.6; }
+.live-tile:focus-visible { outline: 3px solid var(--wood); outline-offset: 2px; }
+.live-initials { display: grid; place-items: center; height: 100%; font-size: 1.6rem; font-weight: 700; color: #ddd; }
+.live-tile-name { position: absolute; left: 4px; right: 4px; bottom: 4px; background: rgba(0, 0, 0, 0.65); border-radius: 6px; padding: 1px 6px; font-size: 0.8rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-tile-state { position: absolute; top: 4px; left: 4px; font-size: 0.7rem; background: rgba(0, 0, 0, 0.65); border-radius: 6px; padding: 0 5px; }
+.meet-controls .btn.on { background: var(--straw); color: var(--ink); }
+
+/* ---- 1.29.0: server status (web/js/views/status.js). Chart colours: a validated colour-blind-safe set ---- */
+.status-big { font-size: 1.8rem; font-weight: 700; margin: 4px 0; }
+.status-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.status-chart-box { margin: 0; --s1: #257de0; --s2: #f47230; --s3: #00b894; }
+body.ui-pro.dark .status-chart-box { --s1: #338ced; --s2: #e76624; --s3: #00a888; }
+.status-plot { position: relative; }
+.status-chart { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.status-chart .grid { stroke: var(--line); stroke-width: 1; }
+.status-chart .axis { fill: var(--muted); font-size: 12px; }
+.status-chart .warn-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.status-chart .series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.status-chart .s1, .dot.s1 { stroke: var(--s1); background: var(--s1); }
+.status-chart .s2, .dot.s2 { stroke: var(--s2); background: var(--s2); }
+.status-chart .s3, .dot.s3 { stroke: var(--s3); background: var(--s3); }
+.status-chart .hover-line { stroke: var(--ink); stroke-width: 1; opacity: 0.5; }
+.status-legend { display: flex; gap: 4px 12px; flex-wrap: wrap; color: var(--muted); margin: 4px 0 2px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
+.status-tip { position: absolute; top: 8px; min-width: 150px; white-space: nowrap; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 0.85rem; box-shadow: var(--shadow); pointer-events: none; }

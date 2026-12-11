@@ -53,6 +53,9 @@ All data stays on the school's own server: a database file and a folder of uploa
 | A colleague tagged on one piece of work (1.7.0) | That piece of work only, read-only, until the tag is removed or the work is deleted. Tagging is recorded in the activity log. |
 | Staff added to a parent conversation (1.7.0) | That conversation, including earlier messages. The parent sees who joined, who it was passed to and who left. |
 | Staff who passed a parent conversation on (1.28.5) | A read-only copy of that conversation up to the moment they passed it on – never later messages. It goes with the usual message retention, or earlier if they delete it; deleting it is recorded in the activity log. |
+| Teacher running a live lesson (1.29.0) | The pupils of the class who joined with their camera on, live, and anyone they let speak; the register (who joined, first and last seen). Never recorded. |
+| Pupils in a live lesson (1.29.0) | Only whoever the teacher lets present – the teacher, or one pupil – never the other pupils, and only those the teacher lets speak. |
+| Admins (1.29.0) | **Server status**: numbers only – load, free space, how many people are signed in (no names). |
 | School leaders' competence overview | Numbers only, never pupil names. |
 | Other families in the class (1.8.0) | Class story photos only of children whose families allowed it; hidden at once if a family changes its mind. Never another child's work, hearts, comments, replies or meeting times. |
 | The child's family (1.8.0) | Their hearts and comments on the child's own work; a teacher reads each comment before the child sees it. |

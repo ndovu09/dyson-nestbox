@@ -31,6 +31,8 @@ import * as seating from './views/seating.js';
 import * as training from './views/training.js';
 import * as kiosk from './views/kiosk.js';
 import * as live from './views/live.js';
+import * as lessons from './views/lessons.js'; // 1.29.0: home learning – live lessons
+import * as status from './views/status.js'; // 1.29.0: server status
 import * as showcase from './views/showcase.js';
 import * as consent from './views/consent.js';
 import { installAppSpeech } from './app-speech.js';
@@ -157,6 +159,9 @@ route('/report/:pupilId', byRole({ staff: markbook.reportPage }));
 route('/concerns', byRole({ staff: teacher.concerns }));
 route('/reading-review/:id', byRole({ staff: reading.review }));
 route('/live/:classId', byRole({ staff: live.livePage }));
+route('/live-lessons/:id', byRole({ staff: lessons.classLessons })); // 1.29.0: a class's live lessons
+route('/lesson/:id', byRole({ pupil: lessons.lessonPage, staff: lessons.lessonPage })); // 1.29.0
+route('/admin/status', byRole({ admin: status.statusPage, platform: status.statusPage })); // 1.29.0
 // Parents and staff
 route('/messages', byRole({ staff: common.messagesList, parent: common.messagesList }));
 route('/messages/:id', byRole({ staff: common.messageThread, parent: common.messageThread }));

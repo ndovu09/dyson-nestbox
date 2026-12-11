@@ -40,6 +40,8 @@
 
 **1.27.0:** Ënner **Formatiounen → Verwalten → Responsabel** wielen d’Admins d’Responsabel fir Formatiounen a Léierpläng. Ënner **Säll → Verwalten** wielt Dir d’Concierge. D’Wierder vun der Schoul fir Lob leet Dir am Tab Lob vun enger Klass fest. Ier Dir Léierpläng benotzt, huelt se an d’Dateschutzerklärung an d’Verzeechnes vun de Veraarbechtungen op a préift d’Rechtsgrondlag mat Ärem DPO.
 
+**Serverstatus a Live-Stonnen (1.29.0):** **Admin → Serverstatus** weist de Prozessor, den Aarbechtsspäicher, d’Späicherplaz, d’Netzwierk a wéi séier Nestbox äntwert, fir déi lescht Stonn oder déi lescht 24 Stonnen – kuckt en während Elterenowender a Live-Stonnen. Admins kréien eng E-Mail, wann d’Disk bal voll ass oder de Server iwwerlaascht bleift. Live-Stonne benotzen deeselwechten STUN/TURN-Server wéi Videogespréicher; schalt se ënner **Admin → Funktiounen** aus, wann d’Schoul se net wëll. Huelt se virun der éischter Stonn an d’Dateschutzinformatioun an an d’Verzeechnes vun de Veraarbechtungen op.
+
 ## 6. Schouljoresenn
 
 **Admin → Donnéeën a Schouljoresenn**: Um gewielten Datum ginn d’Hatch-Paken gemaach, an all Famill kritt e private Link per E-Mail. Wann de Link ofleeft, ginn d’Donnéeë geläscht. Stellt duerno den Datum fir dat nächst Joer an a passt d’Klassen un.
@@ -60,3 +62,4 @@
 | Getrennt Elteren: deen een soll d’Gespréicher vum aneren net gesinn, oder just een bezilt | **Admin → Kanner → d’Kand → Elteren**: **getrennt – Gespréicher getrennt halen** ukräizen a wien **d’Rechnunge vun der Schoul kritt**. |
 | Eng Funktioun feelt fir jiddereen | **Admin → Funktiounen**: Si ass vläicht ausgeschalt. |
 | D’Websäit geet net op | Um Server: `systemctl status nestbox` an `systemctl status caddy`. `journalctl -u nestbox -n 50` weist déi lescht Feeler. |
+| De Server ass lues während Elterenowender oder Live-Stonnen | **Admin → Serverstatus**: Bleiwen de Prozessor oder d’Äntwertzäit héich, wielt e méi grousse Server; ass d’Netzwierk héich, leet den TURN-Server vill Video weider – gitt him eng eege Maschinn oder méi Bandbreet. |

@@ -1,7 +1,11 @@
 // Email: a small SMTP client (STARTTLS or TLS, AUTH PLAIN) and the email texts in
 // English, French, German and Luxembourgish. Emails never contain pupil work, only a link.
 // Without SMTP settings, emails are written to data/outbox as .eml files instead.
+//
+// DEBUGGING: NESTBOX_DEBUG=mail logs each email sent (its subject and the result – never the address). Admin → Health
+// shows the last emails and errors. Without SMTP settings, open the .eml files in DATA_DIR/outbox with any mail program.
 // SPDX-License-Identifier: EUPL-1.2
+import { debug } from './debug.js';
 import net from 'node:net';
 import tls from 'node:tls';
 import fs from 'node:fs';
@@ -87,6 +91,11 @@ export const T = {
     n_meeting_booked: '{from} booked a meeting about {pupil} at {date}.',
     n_meeting_cancelled: 'The meeting at {date} has been cancelled ({from}).',
     n_meeting_reminder: 'Tomorrow: your meeting with {from} at {date}.',
+    n_live_lesson: '{from} has started a live lesson for {class}: {title}. Your child can join now from their own Nestbox, with their home sign-in card.',
+    n_live_planned: '{from} has planned a live lesson for {class} on {date}: {title}. Your child joins from their own Nestbox, with their home sign-in card.',
+    n_server_alert_disk: 'The Nestbox server is running out of disk space ({value}% free). Please look at Admin → Server status.',
+    n_server_alert_cpu: 'The Nestbox server has been very busy for 10 minutes (processor at {value}%). Please look at Admin → Server status.',
+    n_server_alert_memory: 'The Nestbox server is short of memory ({value}% in use). Please look at Admin → Server status.',
     n_returned: 'A piece of work was sent back to {pupil} to improve.',
     pack_subject: "{pupil}'s Hatch pack is ready",
     pack_body: "The school year has ended. {pupil}'s work from Dyson Nestbox is ready to download as a Hatch pack. It opens in any web browser, even offline.",
@@ -182,6 +191,11 @@ export const T = {
     n_meeting_booked: '{from} a réservé une rencontre au sujet de {pupil} le {date}.',
     n_meeting_cancelled: 'La rencontre du {date} est annulée ({from}).',
     n_meeting_reminder: 'Demain : votre rencontre avec {from} le {date}.',
+    n_live_lesson: '{from} a commencé un cours en direct pour {class} : {title}. Votre enfant peut le rejoindre maintenant depuis son propre Nestbox, avec sa carte de connexion à la maison.',
+    n_live_planned: '{from} a prévu un cours en direct pour {class} le {date} : {title}. Votre enfant le rejoint depuis son propre Nestbox, avec sa carte de connexion à la maison.',
+    n_server_alert_disk: 'Le serveur Nestbox manque d’espace disque ({value} % libre). Veuillez consulter Admin → État du serveur.',
+    n_server_alert_cpu: 'Le serveur Nestbox est très chargé depuis 10 minutes (processeur à {value} %). Veuillez consulter Admin → État du serveur.',
+    n_server_alert_memory: 'Le serveur Nestbox manque de mémoire ({value} % utilisée). Veuillez consulter Admin → État du serveur.',
     n_returned: 'Un travail a été renvoyé à {pupil} pour être amélioré.',
     pack_subject: 'Le Hatch pack de {pupil} est prêt',
     pack_body: 'L’année scolaire est terminée. Les travaux de {pupil} sur Dyson Nestbox sont prêts à être téléchargés sous forme de Hatch pack. Il s’ouvre dans n’importe quel navigateur, même hors ligne.',
@@ -277,6 +291,11 @@ export const T = {
     n_meeting_booked: '{from} hat ein Gespräch über {pupil} am {date} gebucht.',
     n_meeting_cancelled: 'Das Gespräch am {date} wurde abgesagt ({from}).',
     n_meeting_reminder: 'Morgen: Ihr Gespräch mit {from} am {date}.',
+    n_live_lesson: '{from} hat eine Live-Stunde für {class} begonnen: {title}. Ihr Kind kann jetzt über sein eigenes Nestbox teilnehmen, mit seiner Anmeldekarte für zu Hause.',
+    n_live_planned: '{from} hat eine Live-Stunde für {class} am {date} geplant: {title}. Ihr Kind nimmt über sein eigenes Nestbox teil, mit seiner Anmeldekarte für zu Hause.',
+    n_server_alert_disk: 'Auf dem Nestbox-Server wird der Speicherplatz knapp ({value} % frei). Bitte sehen Sie unter Admin → Serverstatus nach.',
+    n_server_alert_cpu: 'Der Nestbox-Server ist seit 10 Minuten sehr ausgelastet (Prozessor bei {value} %). Bitte sehen Sie unter Admin → Serverstatus nach.',
+    n_server_alert_memory: 'Dem Nestbox-Server wird der Arbeitsspeicher knapp ({value} % belegt). Bitte sehen Sie unter Admin → Serverstatus nach.',
     n_returned: 'Eine Arbeit wurde zur Überarbeitung an {pupil} zurückgegeben.',
     pack_subject: 'Das Hatch-Paket von {pupil} ist bereit',
     pack_body: 'Das Schuljahr ist zu Ende. Die Arbeiten von {pupil} aus Dyson Nestbox stehen als Hatch-Paket zum Herunterladen bereit. Es öffnet sich in jedem Browser, auch offline.',
@@ -372,6 +391,11 @@ export const T = {
     n_meeting_booked: '{from} huet e Gespréich iwwer {pupil} den {date} reservéiert.',
     n_meeting_cancelled: 'D’Gespréich den {date} ass ofgesot ({from}).',
     n_meeting_reminder: 'Muer: Äert Gespréich mat {from} den {date}.',
+    n_live_lesson: '{from} huet eng Live-Stonn fir {class} ugefaangen: {title}. Äert Kand kann elo iwwer säin eegent Nestbox matmaachen, mat senger Umeldekaart fir doheem.',
+    n_live_planned: '{from} huet eng Live-Stonn fir {class} den {date} geplangt: {title}. Äert Kand mécht iwwer säin eegent Nestbox mat, mat senger Umeldekaart fir doheem.',
+    n_server_alert_disk: 'Um Nestbox-Server gëtt d’Späicherplaz knapp ({value} % fräi). Kuckt w.e.g. ënner Admin → Serverstatus.',
+    n_server_alert_cpu: 'Den Nestbox-Server ass zënter 10 Minutte ganz staark beschäftegt (Prozessor op {value} %). Kuckt w.e.g. ënner Admin → Serverstatus.',
+    n_server_alert_memory: 'Dem Nestbox-Server gëtt den Aarbechtsspäicher knapp ({value} % am Gebrauch). Kuckt w.e.g. ënner Admin → Serverstatus.',
     n_returned: 'Eng Aarbecht gouf un {pupil} zeréckgeschéckt, fir se ze verbesseren.',
     pack_subject: 'Den Hatch-Pak fir {pupil} ass prett',
     pack_body: "D'Schouljoer ass eriwwer. D'Aarbechte vun {pupil} op Dyson Nestbox sinn als Hatch-Pak prett zum Eroflueden. E geet an all Browser op, och offline.",
@@ -467,6 +491,11 @@ export const T = {
     n_meeting_booked: '{from} reservou uma reunião sobre {pupil} a {date}.',
     n_meeting_cancelled: 'A reunião de {date} foi cancelada ({from}).',
     n_meeting_reminder: 'Amanhã: a sua reunião com {from} a {date}.',
+    n_live_lesson: '{from} começou uma aula em direto para {class}: {title}. O seu filho pode juntar-se agora a partir do seu próprio Nestbox, com o cartão de entrada em casa.',
+    n_live_planned: '{from} planeou uma aula em direto para {class} a {date}: {title}. O seu filho junta-se a partir do seu próprio Nestbox, com o cartão de entrada em casa.',
+    n_server_alert_disk: 'O servidor Nestbox está a ficar sem espaço em disco ({value} % livre). Veja Admin → Estado do servidor.',
+    n_server_alert_cpu: 'O servidor Nestbox está muito ocupado há 10 minutos (processador a {value} %). Veja Admin → Estado do servidor.',
+    n_server_alert_memory: 'O servidor Nestbox tem pouca memória ({value} % em uso). Veja Admin → Estado do servidor.',
     n_returned: 'Um trabalho foi devolvido a {pupil} para melhorar.',
     pack_subject: 'O Hatch pack de {pupil} está pronto',
     pack_body: 'O ano letivo terminou. Os trabalhos de {pupil} no Dyson Nestbox estão prontos para descarregar como Hatch pack. Abre em qualquer navegador, mesmo sem internet.',
@@ -562,6 +591,11 @@ export const T = {
     n_meeting_booked: '{from} ha prenotato un colloquio su {pupil} il {date}.',
     n_meeting_cancelled: 'Il colloquio del {date} è stato annullato ({from}).',
     n_meeting_reminder: 'Domani: il tuo colloquio con {from} il {date}.',
+    n_live_lesson: '{from} ha iniziato una lezione in diretta per {class}: {title}. Tuo figlio può partecipare ora dal proprio Nestbox, con la sua tessera di accesso da casa.',
+    n_live_planned: '{from} ha programmato una lezione in diretta per {class} il {date}: {title}. Tuo figlio partecipa dal proprio Nestbox, con la sua tessera di accesso da casa.',
+    n_server_alert_disk: 'Il server Nestbox sta esaurendo lo spazio su disco ({value} % libero). Guarda Admin → Stato del server.',
+    n_server_alert_cpu: 'Il server Nestbox è molto occupato da 10 minuti (processore al {value} %). Guarda Admin → Stato del server.',
+    n_server_alert_memory: 'Il server Nestbox ha poca memoria ({value} % in uso). Guarda Admin → Stato del server.',
     n_returned: 'Un lavoro è stato restituito a {pupil} per migliorarlo.',
     pack_subject: 'L’Hatch pack di {pupil} è pronto',
     pack_body: 'L’anno scolastico è finito. I lavori di {pupil} su Dyson Nestbox sono pronti da scaricare come Hatch pack. Si apre in qualsiasi browser, anche senza internet.',
@@ -731,6 +765,7 @@ export class Mailer {
       fs.mkdirSync(this.outbox, { recursive: true, mode: 0o700 });
       fs.writeFileSync(path.join(this.outbox, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.eml`), mime, { mode: 0o600 });
       entry.status = 'outbox';
+      debug('mail', 'written to outbox', JSON.stringify(subject).slice(0, 80));
       return 'written_to_outbox';
     }
     try {
@@ -738,9 +773,11 @@ export class Mailer {
       try { helo = new URL(this.cfg.baseUrl).hostname || helo; } catch {}
       await smtpSession({ ...this.cfg.smtp, helo }, from, to, mime);
       entry.status = 'sent';
+      debug('mail', 'sent', JSON.stringify(subject).slice(0, 80));
       return 'sent';
     } catch (e) {
       entry.status = 'failed';
+      debug('mail', 'failed', e.code || String(e.message || e).slice(0, 120));
       entry.error = String(e.message || e).replace(/AUTH \S+ \S+/g, 'AUTH …').slice(0, 300);
       throw e;
     }

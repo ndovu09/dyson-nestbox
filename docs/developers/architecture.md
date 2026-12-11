@@ -37,6 +37,9 @@ browser (PWA, ES modules)            server (Node.js 24)                     dis
 | `routes/spelling.js` | Weekly spelling lists, word recordings, games, server-marked tests, results. |
 | `routes/library.js` | School task and quiz library (copies, sharing, reuse in many classes). |
 | `routes/export.js`, `xlsx.js` | Assessment export: iSAMS layout (one row per pupil, School ID), filters, preview, Excel/CSV without libraries. |
+| `routes/live.js` | Home learning (1.29.0): live lessons. Planning, the register, the host's controls and the set-up messages of a star around the host's browser (kept in memory only). |
+| `monitor.js`, `routes/status.js` | Server status (1.29.0): CPU, memory, disk, network, response delay and people online, one point a minute for 24 hours; email alerts to admins. |
+| `debug.js` | Debug lines by area, switched on with `NESTBOX_DEBUG` – never with personal data. See [Debugging](debugging.md). |
 | `routes/updates.js` | Release check and update requests; the root side is `deploy/web-update.sh` with `nestbox-update.path/.service`. |
 | `routes/standards.js` | Curriculum frameworks (built-in in `standards/builtin.js`, imported per school), task links, 4-step marks, class mark book, report notes. |
 | `routes/times.js` | Times tables sets, server-checked game answers, personal bests and ranks, heat maps. No leaderboards. |

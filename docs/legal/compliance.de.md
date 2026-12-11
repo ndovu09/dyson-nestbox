@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.6 · Dezember 2026*
+*Dyson Nestbox 1.29.0 · Dezember 2026*
 
 ## Zusammenfassung
 
@@ -94,6 +94,8 @@ Die sichere Wahl ist überall voreingestellt, und die folgenden Sicherheitsmaßn
 | Verschlüsselung bei der Übertragung | HTTPS mit HSTS; Videogespräche von Gerät zu Gerät verschlüsselt |
 | Metadaten | Standort und andere Metadaten aus JPEG-, PNG- und WebP-Fotos entfernt, und alles, was ein Handy hinter dem Bild anhängt (etwa das Video eines „Bewegungsfotos“), abgeschnitten; ein Foto, das sich nicht sauber lesen lässt, wird abgelehnt statt gespeichert; Videos und Aufnahmen ohne Metadaten neu kodiert und gelöscht, wenn das misslingt |
 | Prüfungen | Automatische Tests bei jeder Änderung, darunter Fuzz-Tests, die die Entfernung von Foto-Metadaten, Importe und Verschlüsselung mit zufälligen und beschädigten Dateien prüfen; Scans von Code, Geheimnissen und Container auf dem GitHub-Spiegel |
+| Live-Stunden | Bild und Ton gehen verschlüsselt (WebRTC) zwischen den Browsern, nie über den Server oder auf ihn; jedes Kind verbindet sich nur mit der Lehrkraft, sodass die Kinder nur sehen, wen die Lehrkraft präsentieren lässt, nie einander; Mikrofone aus, bis die Lehrkraft es erlaubt; die Kamera wählt das Kind jedes Mal selbst; nichts wird aufgezeichnet; die Anwesenheitsliste wird 90 Tage aufbewahrt; ein optionales Relais verbirgt die IP-Adressen der Kinder |
+| Verfügbarkeit | **Admin → Serverstatus** zeigt Prozessor, Arbeitsspeicher, Festplatte, Netzwerk und Antwortzeit (nur Zahlen, keine personenbezogenen Daten) und schickt den Admins eine E-Mail, bevor die Festplatte voll ist oder wenn der Server überlastet bleibt (Art. 32 Abs. 1 lit. b) |
 | Web-Schutz | Strenge Content-Security-Policy, keine Einbettung in fremde Seiten, kein Referrer, Schutz vor seitenübergreifenden Anfragen |
 | Nachvollziehbarkeit | Aktivitätsprotokoll für ein Jahr: Anmeldungen mit externen Konten, geänderte Einstellungen, jedes Öffnen eines Förderplans oder der Meldungsliste, Lesen von Nachrichten durch Admins |
 | Belastbarkeit | Nächtliche verschlüsselte Sicherungen von Datenbank und Dateien, ein Wiederherstellungstest unter **Verwaltung → Zustand**, signierte Versionen, die vor jedem Update geprüft werden |
@@ -160,6 +162,7 @@ Vor dem Einsatz mit echten Kindern zusammen mit der/dem DSB erledigen und jedes 
 - [ ] **Zwei-Schritt-Anmeldung** für jeden Admin, jede/n Kinderschutzbeauftragte/n und jede/n Verantwortliche/n für Förderpläne eingeschaltet (**Verwaltung → Schuleinstellungen → 🔐 Zwei-Schritt-Anmeldung** zeigt, wer fehlt); **Gesamtes Personal** in Betracht ziehen.
 - [ ] **Schuleinstellungen:** Name, *Betrieben von*, Kontakt-E-Mail für Datenschutzfragen, Löschfristen, Abmeldung der Kinder bei Inaktivität, Klassen-QR-Codes auf das Netz der Schule beschränkt.
 - [ ] **Funktionen:** alles ausschalten, was die Schule nicht nutzt, vor allem Funktionen mit externen Diensten.
+- [ ] **Live-Stunden** [falls genutzt]: Datenschutzhinweise und Verarbeitungsverzeichnis ergänzt; Familien informiert, dass die Kamera freiwillig ist und nichts aufgezeichnet wird; Personal gebeten, sich so zu setzen, dass nichts Privates zu sehen ist, und bei allem, was in einem Zuhause zu sehen oder zu hören ist, das Kinderschutzverfahren zu befolgen.
 - [ ] **Kinderschutzbeauftragte** benannt; jede Meldung vor dem Abschließen in die Kinderschutzakte der Schule übernommen.
 - [ ] **Impressum** geprüft und (öffentliche Schulen) **Erklärung zur Barrierefreiheit** veröffentlicht.
 - [ ] **Entscheidungen der Eltern** mit der/dem DSB durchgesehen; **Elternbrief** in den Sprachen der Familien versendet.

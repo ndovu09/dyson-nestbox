@@ -10,3 +10,6 @@ node_modules/
 *.iml
 tools/books/out/
 __pycache__/
+
+# 1.29.0: the Codeberg commit a release zip was built on (read by scripts/apply-release.sh)
+.nestbox-base

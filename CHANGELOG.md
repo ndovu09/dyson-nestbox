@@ -2,6 +2,17 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.29.0] – 2026-12-11
+
+### Added
+- **Home learning: live lessons.** A teacher can teach a class online, for example on a snow day or during a lockdown: **📡 Live lessons** on the class page, to start now or plan for later (families are told). Pupils join from home with their home sign-in card, from a red **Live lesson now** tile; families see it on their feed. The teacher sees every pupil whose camera is on. Pupils see only whoever presents – the teacher (camera or shared screen) or one pupil the teacher chooses – never each other. **All control is with the teacher:** who speaks, who presents, muting everyone, lowering hands, asking for or turning off a camera, closing the lesson to newcomers, taking a pupil out (they cannot come back unless let back in), ending it. Another teacher of the class can take over. Each pupil connects only to the teacher's browser (a star), which passes on the presenter's picture and mixes the sound, so nothing is decided by the pupils' devices. The camera is the pupil's choice each time, microphones are off until the teacher allows, and **nothing is recorded**: the picture and sound never pass through or onto the server. The school keeps the lesson and a register (who joined, first and last seen) for 90 days. Uses the same STUN/TURN server as video meetings; feature key `live`. Up to 40 people; the page shows how much the teacher is sending.
+- **Server status** (**Admin → Server status**): processor (the whole server and Nestbox), memory, free disk space with the size of the database, files and backups, network in and out, response delay, and people signed in, in live lessons and in video meetings – now, and as graphs for the last hour or 24 hours (one point a minute, kept across restarts), with a table view and advice. Numbers only, no personal data. Admins get an email when the disk is nearly full or the processor or memory stays very high for 10 minutes, at most once every 6 hours (platform admins on shared servers).
+- **Debugging help for developers:** every main module now starts with how it works and a *DEBUGGING* note; `NESTBOX_DEBUG=live,monitor,mail,jobs` adds log lines (never personal data); `localStorage.nestboxDebug = 'api'` logs every API call in the browser; `npm run errors -- <code>` shows where an error code is raised and what the browser says; new guide *docs/developers/debugging.md*.
+- **Safer releases:** `scripts/apply-release.sh <zip>` brings the copy up to date from Codeberg first and refuses to copy a release zip that would undo a change made on Codeberg after the zip was built (the zip says which commit it was built on, in `.nestbox-base`).
+
+### Changed
+- Privacy notices (EN, FR, DE, LB, PT), the GDPR compliance document (EN, FR, DE, LB), the DPIA (risks 42–44), record of processing, retention schedule, *Who sees what*, the parent guides (all six languages), the printable teacher, admin and pupil guides (EN, FR, DE, LB), the admin, teacher and pupil guides and a new *Home learning* guide describe live lessons and server status.
+
 ## [1.28.6] – 2026-12-11
 
 ### Changed

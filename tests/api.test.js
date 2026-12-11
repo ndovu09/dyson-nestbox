@@ -4296,3 +4296,139 @@ test('1.28.4: uploaded JPEGs lose their location even with fill bytes or a motio
   const refused = await teacher.req('POST', '/api/files?purpose=room_photo&name=broken.jpg', undefined, { raw: broken, headers: { 'Content-Type': 'application/octet-stream' } });
   assert.equal(refused.status, 415, 'a JPEG that cannot be read cleanly is refused, not stored with its metadata');
 });
+
+test('1.29.0: home learning – a live lesson the teacher controls, pupils who only reach the teacher, and a register', async () => {
+  // A class of its own: Tom teaches it, Zoe and Max are in it, Pat is Zoe's parent.
+  const classId = (await admin.post('/api/admin/classes', { name: 'Owl Class 3', yearGroup: '3' })).data.id;
+  const tomId = app.db.get("SELECT id FROM users WHERE email = 'tom@school.lu'").id;
+  app.db.run('INSERT INTO class_staff(class_id, user_id) VALUES (?,?)', classId, tomId);
+  const zoe = (await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Zoe', lastName: 'Live', classIds: [classId] })).data;
+  const max = (await admin.post('/api/admin/users', { role: 'pupil', firstName: 'Max', lastName: 'Live', classIds: [classId] })).data;
+  const pupilId = zoe.user?.id ?? zoe.id, otherPupilId = max.user?.id ?? max.id;
+  app.db.run('INSERT INTO parent_links(parent_id, pupil_id, responsible) VALUES ((SELECT id FROM users WHERE email = ?), ?, 1)', 'pat@home.lu', pupilId);
+  assert.equal((await parent.put(`/api/consent/${pupilId}`, { answers: { account: 1, photos: 0, voice: 0, share: 0, yearbook: 0 } })).status, 200);
+  const card = (await teacher.get(`/api/classes/${classId}/cards`)).data.cards.find((c) => c.id === pupilId);
+  const pupil = new Client();
+  assert.equal((await pupil.post(`/api/home-code/${card.homeUrl.split('/h/')[1]}/login`, { pictures: card.pictures })).status, 200);
+  test.pupil = pupil;
+  const ice = app.cfg.meetingIce;
+  ice.stun.length = 0;
+  assert.equal((await teacher.post(`/api/live/class/${classId}`, { title: 'Fractions', now: true })).status, 409, 'no STUN/TURN server: refused');
+  ice.stun.push('stun:turn.school.lu:3478');
+  try {
+    const before = app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'live_lesson'").n;
+    const made = await teacher.post(`/api/live/class/${classId}`, { title: 'Fractions', now: true, minutes: 45 });
+    assert.equal(made.status, 200);
+    const id = made.data.lesson.id;
+    assert.equal(made.data.lesson.status, 'live');
+    assert.ok(app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'live_lesson'").n > before, 'families are told');
+    assert.equal((await teacher.post(`/api/live/class/${classId}`, { title: 'Again', now: true })).status, 409, 'one live lesson per class at a time');
+    // Pupils and families see it; a parent cannot join it.
+    assert.ok((await test.pupil.get('/api/live/mine')).data.lessons.some((l) => l.id === id && l.live));
+    assert.ok((await parent.get('/api/live/mine')).data.lessons.some((l) => l.id === id));
+    assert.equal((await parent.get(`/api/live/${id}`)).status, 403);
+    const pInfo = (await test.pupil.get(`/api/live/${id}`)).data;
+    assert.equal(pInfo.role, 'pupil');
+    assert.equal(pInfo.pupilsInClass, undefined, 'pupils are not told about the class');
+    assert.equal((await teacher.get(`/api/live/${id}`)).data.role, 'host');
+
+    const sig = (c, kind, sid, data = {}) => c.post(`/api/live/${id}/signal`, { kind, sid, data });
+    const poll = async (c, sid, since = 0) => (await c.get(`/api/live/${id}/signal?since=${since}&sid=${sid}`)).data.msgs;
+    assert.equal((await sig(teacher, 'hello', 'host00001')).status, 200);
+    assert.equal((await sig(test.pupil, 'hello', 'pupil0001')).status, 200);
+    const toHost = await poll(teacher, 'host00001');
+    assert.ok(toHost.some((m) => m.kind === 'hello' && m.data.sid === 'pupil0001' && m.data.name === 'Zoe L.'), 'the host hears the pupil, with their name from the server');
+    assert.ok(toHost.some((m) => m.kind === 'roster' && m.data.people.some((p) => p.sid === 'pupil0001')));
+    const toPupil = await poll(test.pupil, 'pupil0001');
+    assert.ok(toPupil.some((m) => m.kind === 'hello' && m.data.role === 'host'));
+    assert.ok(!toPupil.some((m) => m.kind === 'roster'), 'pupils never get the list of who is there');
+    // A star: an admin joins as a helper; the pupil may not talk to them directly, only to the host.
+    assert.equal((await sig(admin, 'hello', 'staff0001')).status, 200);
+    assert.equal((await sig(test.pupil, 'offer', 'pupil0001', { to: 'staff0001', sdp: { type: 'offer', sdp: 'x' } })).status, 403);
+    assert.equal((await sig(test.pupil, 'answer', 'pupil0001', { to: 'host00001', sdp: { type: 'answer', sdp: 'x' } })).status, 200);
+    assert.equal((await sig(test.pupil, 'ice', 'host00001', { to: 'host00001' })).status, 409, 'nobody can speak with someone else’s session');
+    // Only the host controls the lesson.
+    assert.equal((await test.pupil.post(`/api/live/${id}/control`, { action: 'lock', on: true })).status, 403);
+    assert.equal((await admin.post(`/api/live/${id}/control`, { action: 'lock', on: true })).status, 403, 'a helper does not control the lesson');
+    const ctl = (action, extra = {}) => teacher.post(`/api/live/${id}/control`, { action, ...extra });
+    assert.equal((await test.pupil.post(`/api/live/${id}/hand`, { sid: 'pupil0001', up: true })).status, 200);
+    assert.equal((await ctl('speak', { sid: 'pupil0001', on: true })).status, 200);
+    assert.equal((await ctl('present', { sid: 'pupil0001' })).status, 200);
+    let state = (await poll(test.pupil, 'pupil0001')).filter((m) => m.kind === 'state').at(-1).data;
+    assert.deepEqual(state.speakers, ['pupil0001']);
+    assert.equal(state.presenter.sid, 'pupil0001');
+    assert.deepEqual(state.hands, ['pupil0001']);
+    assert.equal((await ctl('present', { sid: '' })).status, 200, 'the host presents again');
+    assert.equal((await ctl('mute_all')).status, 200);
+    state = (await poll(test.pupil, 'pupil0001')).filter((m) => m.kind === 'state').at(-1).data;
+    assert.equal(state.presenter, null);
+    assert.deepEqual(state.speakers, []);
+    // Taken out: cannot come back until the host lets them; a locked lesson still lets back someone who was there.
+    assert.equal((await ctl('remove', { sid: 'pupil0001' })).status, 200);
+    assert.ok((await poll(test.pupil, 'pupil0001')).some((m) => m.kind === 'cmd' && m.data.cmd === 'removed'));
+    assert.equal((await sig(test.pupil, 'hello', 'pupil0002')).status, 403);
+    assert.equal((await ctl('let_back', { uid: pupilId })).status, 200);
+    assert.equal((await ctl('lock', { on: true })).status, 200);
+    assert.equal((await sig(test.pupil, 'hello', 'pupil0002')).status, 200, 'already in this lesson before, so a locked lesson lets them back');
+    assert.ok(app.db.get("SELECT 1 AS x FROM audit WHERE action = 'live_removed'"));
+    // The register: who joined and when.
+    const reg = (await teacher.get(`/api/live/${id}/register`)).data;
+    assert.ok(reg.pupils.find((p) => p.id === pupilId).joined);
+    assert.equal(reg.pupils.find((p) => p.id === otherPupilId)?.joined ?? null, null);
+    assert.equal((await test.pupil.get(`/api/live/${id}/register`)).status, 403);
+    // Another teacher of the class takes over; the first one no longer controls it.
+    assert.equal((await admin.post(`/api/live/${id}/take-over`)).status, 200);
+    assert.equal((await ctl('lock', { on: false })).status, 403);
+    assert.equal((await admin.post(`/api/live/${id}/control`, { action: 'lock', on: false })).status, 200);
+    // The end: everyone is told; nothing can be sent any more.
+    assert.equal((await teacher.post(`/api/live/${id}/end`)).status, 200);
+    assert.ok((await poll(test.pupil, 'pupil0002')).some((m) => m.kind === 'end'));
+    assert.equal((await sig(test.pupil, 'hello', 'pupil0003')).status, 409);
+    assert.ok(!(await test.pupil.get('/api/live/mine')).data.lessons.some((l) => l.id === id));
+    // Planning ahead: not in the past, and not started too early.
+    assert.equal((await teacher.post(`/api/live/class/${classId}`, { title: 'Late', startsAt: '2020-01-01T09:00' })).status, 400);
+    const d = new Date(Date.now() + 3 * 86400000);
+    const later = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T09:00`;
+    const planned = await teacher.post(`/api/live/class/${classId}`, { title: 'Reading', startsAt: later, tellFamilies: false });
+    assert.equal(planned.data.lesson.status, 'planned');
+    assert.equal((await teacher.post(`/api/live/${planned.data.lesson.id}/start`)).status, 409);
+    assert.equal((await teacher.post(`/api/live/${planned.data.lesson.id}/end`)).status, 200);
+    assert.equal(app.db.get('SELECT status FROM live_lessons WHERE id = ?', planned.data.lesson.id).status, 'cancelled');
+    // Kept 90 days after the lesson, with its register.
+    app.db.run("UPDATE live_lessons SET ended_at = '2020-01-01T00:00:00Z' WHERE id = ?", id);
+    sweep(app);
+    assert.equal(app.db.get('SELECT COUNT(*) AS n FROM live_attendance WHERE lesson_id = ?', id).n, 0);
+    assert.equal(app.db.get('SELECT COUNT(*) AS n FROM live_lessons WHERE id = ?', id).n, 0);
+  } finally {
+    ice.stun.length = 0;
+  }
+});
+
+test('1.29.0: server status for admins only – numbers, limits and alerts at most every 6 hours', async () => {
+  app.monitor.sample();
+  app.monitor.sample();
+  assert.equal((await teacher.get('/api/admin/status')).status, 403);
+  const st = await admin.get('/api/admin/status');
+  assert.equal(st.status, 200);
+  assert.ok(st.data.now.cpu != null || st.data.now.cpu === null);
+  assert.ok(st.data.now.memTotal > 0);
+  assert.deepEqual(Object.keys(st.data.status).sort(), ['cpu', 'disk', 'loop', 'memory']);
+  assert.equal(st.data.limits.cpu.warn, 70);
+  assert.ok(st.data.school.signedIn.admin >= 1, 'who is signed in in this school, as numbers');
+  assert.ok(!JSON.stringify(st.data).includes('@'), 'no email addresses or names');
+  // Minutes are added as time passes; ?since only returns newer ones.
+  const m = app.monitor;
+  const t0 = Date.now() - 20 * 60000;
+  for (let i = 0; i < 12; i++) m.addMinute([{ t: t0 + i * 60000, cpu: 97, proc: 10, mem: 50, procMem: 1, diskFree: 5e10, diskTotal: 1e11, rx: 1, tx: 1, req: 3, err: 0, slow: 5, loop: 10, people: 2, live: { people: 0 }, calls: { people: 0 } }]);
+  assert.equal(m.status().cpu.level, 'bad');
+  const since = (await admin.get(`/api/admin/status?since=${t0 + 10 * 60000}`)).data.minutes;
+  assert.ok(since.every((x) => x.t > t0 + 10 * 60000));
+  const before = app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'server_alert_cpu'").n;
+  m.checkAlerts();
+  m.checkAlerts();
+  assert.ok(app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'server_alert_cpu'").n > before, 'admins are told');
+  const once = app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'server_alert_cpu'").n;
+  m.checkAlerts();
+  assert.equal(app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'server_alert_cpu'").n, once, 'not again within 6 hours');
+  m.minutes.length = 0;
+});

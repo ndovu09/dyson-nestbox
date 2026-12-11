@@ -12,7 +12,7 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `SECURE_COOKIES` | on if `BASE_URL` is https | Sets the `Secure` flag on cookies. |
 | `TRUST_PROXY` | `false` | Trust `X-Forwarded-For` from a reverse proxy. Needed for correct rate limiting and network-restricted class codes. Never enable without a proxy. |
 | `TRUSTED_PROXY_HOPS` | `1` | (1.16.1) How many of your own proxies add to `X-Forwarded-For` (Caddy or nginx alone: 1; a CDN in front of nginx: 2). The address is read that many places from the right, so a client cannot choose its own. |
-| `MEETING_RELAY_ONLY` | `all` when a TURN server is set | (1.16.1) `all`: every video call goes through your TURN relay, so nobody sees another person's IP address. `families`: only parents' devices. `off`: direct connections when possible (less load on the server). |
+| `MEETING_RELAY_ONLY` | `all` when a TURN server is set | (1.16.1) `all`: every video call goes through your TURN relay, so nobody sees another person's IP address. `families`: only parents' devices. `off`: direct connections when possible (less load on the server). Live lessons (1.29.0) treat pupils like families. |
 | `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_HOST_PHONE` | – | (1.16.1) The hosting company, for the **⚖️ Legal notice** page (`#/legal`; Directive 2000/31/EC art. 5 – in Luxembourg the amended law of 14 August 2000 on electronic commerce, in France the LCEN art. 1-1). The page and its link appear once `LEGAL_HOST_NAME` is set. 1.28.1: these are the default for every school on the server; a school's admin can give its own host and/or publisher under **Admin → School settings → Legal notice**. |
 | `LEGAL_PUBLISHER_NAME`, `LEGAL_PUBLISHER_ADDRESS`, `LEGAL_PUBLISHER_PHONE`, `LEGAL_PUBLICATION_DIRECTOR`, `LEGAL_CONTACT_EMAIL` | – | (1.16.1) Who publishes the service. A person must give name, home address and phone; a person publishing on a non-professional basis may leave these empty and stay anonymous (the page then says so) if they have given their identity to the host (French LCEN). A school or company gives its name, registered address, phone and director of publication; a school's own notice (Admin → School settings) can never be anonymous (1.28.2). |
 | `SECURITY_CONTACT` | `mailto:security@<your domain>` | The contact in `/.well-known/security.txt`. Set it to an address that is read, for example `mailto:it@myschool.lu`. |
@@ -57,6 +57,7 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `DOCS_URL` | `homepage` in package.json | Address of the project’s documentation (Codeberg or GitHub repository). Adds a **Help** link in the footer that opens the guide for the person’s role. Must start with `https://`. |
 | `SETUP_TOKEN` | random | Choose the first-run setup code yourself (useful for automated installs). |
 | `LOG_REQUESTS` | `false` | Log each request (method, path, status, time). Tokens in paths are hidden and IP addresses are shortened (last part removed). |
+| `NESTBOX_DEBUG` | – | (1.29.0) Extra log lines by area, separated by commas: `live`, `monitor`, `mail`, `jobs`, or `*` for all. Never contains personal data. See [Debugging](../developers/debugging.md). |
 
 ### Email checklist
 

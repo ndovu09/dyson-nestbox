@@ -32,6 +32,7 @@ export const FEATURES = [
   { key: 'praise', group: 'learning' }, // 1.27.0: praise in the school's own words – no points or league tables
   { key: 'vocab', group: 'learning' },
   { key: 'videos', group: 'learning' },
+  { key: 'live', group: 'learning' }, // 1.29.0: home learning – live lessons taught online
   { key: 'practice', group: 'learning' },
   { key: 'class_wall', group: 'learning' },
   { key: 'group_work', group: 'learning' },
@@ -57,6 +58,7 @@ export const featureOn = (school, key) => !featuresOff(school).has(key);
 const RULES = [
   ['news', '*', /^\/api\/announcements(\/|$)/],
   ['family_comments', 'POST', /^\/api\/announcements\/\d+\/heart$/],
+  ['live', '*', /^\/api\/live(\/|$)/],
   ['messages', '*', /^\/api\/(threads|messaging)(\/|$)/],
   ['calendar', '*', /^\/api\/(events|calendar\/feed)(\/|$)/],
   ['video', '*', /^\/api\/meetings\/slots\/\d+\/(call|signal)$/],

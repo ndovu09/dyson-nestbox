@@ -1,7 +1,12 @@
 // Background jobs, checked once a minute: notification emails, hourly clean-up,
 // pack reminders, nightly backups, year end and roster sync.
+//
+// DEBUGGING: each job runs at most once per key – its marker is in the meta table (key 'job:<name>:<day>'). To run
+// today's backup again, delete that marker or use deploy/nestbox-cli.sh backup. NESTBOX_DEBUG=jobs logs each round.
+// Errors in a job are logged as "jobs …" and never stop the others.
 // SPDX-License-Identifier: EUPL-1.2
 import { sendQueued } from './notify.js';
+import { debug } from './debug.js';
 import { pushPending } from './webpush.js';
 import { sweep, sendReminders, backup, runYearEnd } from './lifecycle.js';
 import { loadRoster } from './routes/admin.js';
@@ -29,8 +34,11 @@ export function startJobs(app) {
     try {
       const d = new Date();
       const day = d.toISOString().slice(0, 10);
+      debug('jobs', 'tick', d.toISOString());
       const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       app.syncCover?.(true); // 1.24.0: cover teachers in and out of their classes
+      app.liveHousekeeping?.(db); // 1.29.0: close planned live lessons nobody started, and forgotten running ones
+      app.monitor?.checkAlerts(); // 1.29.0: tell admins when the server is short of space or very busy
       await sendQueued(app, 'instant', d);
       await pushPending(app, d); // 1.13.0: Web Push
       if (hm >= DIGEST_TIME) {
@@ -73,6 +81,7 @@ export function startJobs(app) {
       db.run("DELETE FROM meta WHERE key LIKE 'job:%' AND value <= ?", new Date(Date.now() - 7 * 86400000).toISOString());
     } catch (e) {
       console.error('jobs', e);
+      debug('jobs', 'failed', e.stack || e);
     } finally {
       running = false;
     }

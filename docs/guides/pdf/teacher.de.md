@@ -52,6 +52,8 @@ An der **Ausleihe** scannen Sie den Leseausweis des Kindes oder tippen den Namen
 
 **AGs, Förderpläne, Sitzpläne, Lob und Fortbildungen (1.27.0):** **AGs** haben Plätze, eine Warteliste und Anwesenheitslisten; Familien eines heute als abwesend eingetragenen Kindes erhalten eine E-Mail. **Förderpläne** (Tab der Klasse) sind verschlüsselt und nur für das Personal des Kindes, die Verantwortlichen für Förderpläne und Admins sichtbar; teilen Sie einen bewusst mit der Familie. **Sitzplan** und **Lob** sind Tabs der Klasse – Lob mit den Worten der Schule, ohne Punkte und Ranglisten. **Räume → Mangel melden** für alles, was kaputt ist. **Fortbildungen** zeigt die Regelungen zum Lesen und die Fortbildungen.
 
+**Live-Stunden (1.29.0):** An einem Schneetag oder während eines Lockdowns unterrichten Sie die Klasse online. Wählen Sie auf der Klassenseite **Live-Stunden**, dann **Jetzt beginnen** oder **Für später planen**; die Familien werden informiert. Die Kinder nehmen von zu Hause mit ihrer Anmeldekarte für zu Hause teil. Sie sehen alle Kinder; die Kinder sehen nur, wer präsentiert – Sie (Kamera oder **Bildschirm teilen**) oder ein Kind, das Sie auswählen. Klicken Sie auf ein Kind, um es sprechen oder präsentieren zu lassen, es zu bitten, die Kamera einzuschalten, oder es aus der Stunde zu nehmen. **Für neue Kinder schließen** hält Nachzügler draußen. Nichts wird aufgezeichnet; **Wer teilgenommen hat** ist die Anwesenheitsliste, 90 Tage aufbewahrt. Nutzen Sie einen Computer mit guter Verbindung: Sie senden die Stunde an jedes Kind.
+
 ## Wenn etwas nicht klappt
 
 | Wenn … | Versuchen Sie das |
@@ -66,4 +68,5 @@ An der **Ausleihe** scannen Sie den Leseausweis des Kindes oder tippen den Namen
 | Ein Menü oder Tab fehlt | Der Admin hat es vielleicht unter **Admin → Funktionen** ausgeschaltet. |
 | Ein Kind kommt neu oder verlässt die Schule | Der Admin fügt Kinder hinzu oder verschiebt sie. Die Familie eines Kindes, das geht, bekommt ein Hatch-Paket. |
 | Die Bibliotheksstation läuft noch, und niemand kennt die PIN | Jede Bibliothekarin, jeder Bibliothekar: **Schulbibliothek → Selbstausleihe → Stopp** daneben. Um Mitternacht stoppt sie auch von selbst. |
+| Ein Kind kommt nicht in die Live-Stunde | Es meldet sich mit seiner Anmeldekarte für zu Hause an und erlaubt Kamera und Mikrofon. Bleibt es bei „Verbinden…“, prüft der Admin den TURN-Server. |
 | Etwas anderes funktioniert nicht | Nutzen Sie **Problem melden** unten auf der Seite. Die Meldung erreicht den Admin mit den nötigen Einzelheiten. |

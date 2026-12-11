@@ -14,7 +14,7 @@ const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: 
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
-  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['features', t('Features')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ...(featureOn('yearbook') ? [['yearbook', t('Yearbook')]] : []), ['letter', t('Letter to parents')], ['updates', t('Updates')], ['health', t('Health')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
+  const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['features', t('Features')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ...(featureOn('yearbook') ? [['yearbook', t('Yearbook')]] : []), ['letter', t('Letter to parents')], ['updates', t('Updates')], ['health', t('Health')], ['status', t('Server status')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
 }
 export function needs2fa(main, e) {
@@ -866,6 +866,7 @@ const FEATURE_TEXT = () => ({
   family_comments: ['❤️ ' + t('Hearts and comments from families'), t('On their own child’s work and on the class story. Teachers approve comments first.')],
   web_push: ['🔔 ' + t('Notifications in the browser'), t('Empty pushes; the device then asks this server what is new.')],
   weekly_summary: ['📬 ' + t('Friday summary email'), t('A short weekly summary for families who chose it.')],
+  live: ['📡 ' + t('Live lessons (home learning)'), t('Teach a class online, for example on a snow day or during a lockdown. Needs a STUN/TURN server on this installation as well.')],
   quizzes: ['❓ ' + t('Quizzes'), ''],
   spelling: ['🐝 ' + t('Weekly spelling'), ''],
   times: ['✖️ ' + t('Times tables'), ''],

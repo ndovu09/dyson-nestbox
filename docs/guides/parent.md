@@ -92,6 +92,16 @@ If your child has two parents with parental authority, each of you answers. If y
 
 Your child’s **sign-in card** has a personal QR code for home. Scan it, and your child taps their three pictures. Please keep the card safe — it works like a key.
 
+## Live lessons at home (1.29.0)
+
+On a snow day or during a lockdown, your child’s teacher may teach the class online. You get an email or notification, and your feed shows **Live lesson now**. Your child signs in with their home sign-in card (above) and taps the red **Live lesson** button. They choose whether to join with or without their camera, every time.
+
+- The teacher sees the children who have their camera on. Children see only whoever is presenting – the teacher, or a child the teacher chooses – never each other’s homes.
+- Microphones stay off until the teacher lets a child speak. The teacher decides everything that happens in the lesson.
+- Nothing is recorded. The picture and sound go straight between the devices, not through the school’s server. Please do not record or photograph the lesson either: other children may be presenting.
+- The school keeps who joined and when (a register) for 90 days.
+- A computer, tablet or phone with a recent browser works. Allow the camera and microphone when the browser asks.
+
 ## The end of the school year: the Hatch pack
 
 On the last day of the school year (or when your child leaves the school), everything in your child’s nest is packed into a **Hatch pack**. You receive an email with a private download link, valid for a limited time (usually 30 days). The file opens in any web browser, even offline, in all four languages. Save it on your computer or a USB stick.

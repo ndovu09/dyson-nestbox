@@ -36,7 +36,7 @@ Everything about how Dyson Nestbox works, for the version running on this server
 
 ## For developers
 
-- [Architecture](developers/architecture.md) · [HTTP API](developers/api.md) · [Practice apps](developers/practice-apps.md) · [Translating](developers/translating.md) · [Making a release](developers/releasing.md) · [Android app](developers/android-app.md) · [iPhone and iPad app](developers/ios-app.md) · [Google Play](developers/google-play.md)
+- [Architecture](developers/architecture.md) · [HTTP API](developers/api.md) · [Practice apps](developers/practice-apps.md) · [Translating](developers/translating.md) · [Making a release](developers/releasing.md) · [Debugging](developers/debugging.md) · [Android app](developers/android-app.md) · [iPhone and iPad app](developers/ios-app.md) · [Google Play](developers/google-play.md)
 
 ## About the project
 

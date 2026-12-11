@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.28.6 · December 2026*
+*Dyson Nestbox 1.29.0 · December 2026*
 
 ## Summary
 
@@ -94,6 +94,8 @@ The safe choice is the default everywhere, and the security measures below are b
 | Encryption in transit | HTTPS with HSTS; video calls encrypted from device to device |
 | Metadata | Location and other metadata removed from JPEG, PNG and WebP photos, and anything a phone appends after the picture (such as a motion-photo video) cut off; a photo that cannot be read cleanly is refused rather than stored; videos and recordings re-encoded without metadata, and deleted if that fails |
 | Checks | Automated tests on every change, including fuzz tests that feed the photo metadata removers, imports and encryption with random and damaged files; code, secret and container scans on the GitHub mirror |
+| Live lessons | Picture and sound go between the browsers, encrypted (WebRTC), never through or onto the server; each pupil connects only to the teacher, so pupils see only whoever the teacher lets present, never each other; microphones off until the teacher allows; the camera is the pupil's choice each time; nothing recorded; the register is kept 90 days; an optional relay hides pupils' IP addresses |
+| Availability | **Admin → Server status** shows processor, memory, disk, network and response time (numbers only, no personal data) and e-mails the admins before the disk fills or when the server stays overloaded (Art. 32(1)(b)) |
 | Web protections | Strict Content-Security-Policy, no framing, no referrer, cross-site request protection |
 | Accountability | Activity log for a year: sign-ins with outside accounts, settings changes, every opening of a learning plan or the concerns list, admin reading of messages |
 | Resilience | Nightly encrypted backups of the database and files, a restore test in **Admin → Health**, signed releases checked before each update |
@@ -160,6 +162,7 @@ Complete these before real pupils use Dyson Nestbox, with the school's DPO, and 
 - [ ] **Two-step sign-in** on for every admin, safeguarding lead and learning-plan lead (**Admin → School settings → 🔐 Two-step sign-in** lists who is missing); consider **All staff**.
 - [ ] **School settings:** name, *Run by*, contact e-mail for data questions, retention periods, idle sign-out for pupils, class QR codes limited to the school's network.
 - [ ] **Features:** switch off everything the school does not use, especially those with outside services.
+- [ ] **Live lessons** [if used]: privacy notice and record of processing updated; families told that the camera is optional and nothing is recorded; staff told to sit where nothing private shows and to follow the safeguarding procedure for anything seen or heard in a pupil's home.
 - [ ] **Safeguarding lead(s)** named; every concern copied into the school's child-protection file before it is closed.
 - [ ] **Legal notice** checked, and (State schools) **accessibility statement** published.
 - [ ] **Parents' choices** reviewed with the DPO; **letter to parents** sent in the families' languages.

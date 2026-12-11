@@ -157,6 +157,16 @@ Choose the language and date, add who signs it and anything else you need, then 
 - **Problem reports:** parents and staff can use **🐞 Report a problem** at the bottom of every page. The report goes to the school's admins only (you get an email that there is one, not what it says), with the technical details the person was shown before sending: version, page, screen size, browser, language and recent error messages. Nothing is sent outside the school's server. **Mark as solved** when it is dealt with; solved reports are deleted after 90 days and all reports after 12 months.
 - **Check this device** (`#/device-check`, linked from the report window) tests whether a phone or tablet can do everything Dyson Nestbox needs: screen height, pop-ups, drawing, voice recording, uploads, calendar, storage and working offline. Nothing is kept.
 
+## 6i. Server status (1.29.0)
+
+**Admin → Server status** shows how busy the server is and how much room it has left: the processor (the whole server and Nestbox itself), memory, free disk space with the size of the database, files and backups, network traffic in and out, and the **response delay** (how much later Nestbox answers because it is busy; under 200 ms is fine). It also shows how many people are signed in, in live lessons and in video meetings. Graphs cover the last hour or 24 hours, refresh every 15 seconds, and can be read as a table. Only numbers are shown, never who.
+
+Watch it during parents’ evenings and live lessons. Admins get an email when the disk is nearly full or the processor or memory stays very high for 10 minutes, at most once every 6 hours for each problem. The page lists what to do in each case. On a server shared by several schools, the alerts go to the platform admins.
+
+## 6j. Live lessons (1.29.0)
+
+Teachers can teach a class online from the class page (**📡 Live lessons**), for example on a snow day: see the [home learning guide](home-learning.md). Live lessons need the same STUN/TURN server as video meetings, and can be switched off under **Features**. Before the first one, make sure the school's privacy notice and record of processing mention them (the templates in `docs/legal` do), and that families have their children's home sign-in cards.
+
 ## 6f. School yearbook (1.18.0)
 
 **Admin → Features → 📚 School yearbook** (on by default). When it is on, families are asked a fifth question – photos and videos of their child in the printed school yearbook – which every parent with parental responsibility must answer yes to, like sharing with other families. Existing families are asked it the next time they sign in; their other answers stay. Full-quality copies of photos and videos are kept only for children with that yes, and deleted within an hour of a no. Teachers choose work for the yearbook and download it from the class's **📚 Yearbook** page (see the teacher guide).

@@ -91,6 +91,16 @@ Hat Ihr Kind zwei Elternteile mit elterlicher Sorge, antwortet jeder von Ihnen. 
 
 Die **Anmeldekarte** Ihres Kindes hat einen persönlichen QR-Code für zu Hause. Scannen Sie ihn, dann tippt Ihr Kind auf seine drei Bilder. Bewahren Sie die Karte sicher auf – sie funktioniert wie ein Schlüssel.
 
+## Live-Stunden zu Hause (1.29.0)
+
+An einem Schneetag oder während eines Lockdowns kann die Lehrkraft Ihres Kindes die Klasse online unterrichten. Sie bekommen eine E-Mail oder Benachrichtigung, und in Ihrem Verlauf steht **Live-Stunde jetzt**. Ihr Kind meldet sich mit seiner Anmeldekarte für zu Hause an (siehe oben) und tippt auf den roten Knopf **Live-Stunde**. Jedes Mal wählt es, ob es mit oder ohne Kamera teilnimmt.
+
+- Die Lehrkraft sieht die Kinder, deren Kamera an ist. Die Kinder sehen nur, wer präsentiert – die Lehrkraft oder ein Kind, das sie auswählt –, nie das Zuhause der anderen.
+- Die Mikrofone bleiben aus, bis die Lehrkraft ein Kind sprechen lässt. Die Lehrkraft entscheidet alles, was in der Stunde geschieht.
+- Nichts wird aufgezeichnet. Bild und Ton gehen direkt zwischen den Geräten, nicht über den Server der Schule. Bitte nehmen Sie die Stunde auch selbst nicht auf und fotografieren Sie sie nicht: Andere Kinder können gerade präsentieren.
+- Die Schule bewahrt auf, wer wann teilgenommen hat (eine Anwesenheitsliste), 90 Tage lang.
+- Ein Computer, Tablet oder Handy mit einem aktuellen Browser genügt. Erlauben Sie Kamera und Mikrofon, wenn der Browser fragt.
+
 ## Das Schuljahresende: das Hatch-Paket
 
 Am letzten Schultag (oder wenn Ihr Kind die Schule verlässt) wird alles aus seinem Nest in ein **Hatch-Paket** gepackt. Sie erhalten eine E-Mail mit einem privaten Download-Link, der nur begrenzt gültig ist (meist 30 Tage). Die Datei öffnet sich in jedem Browser, auch offline, in allen vier Sprachen. Speichern Sie sie auf Ihrem Computer oder einem USB-Stick.

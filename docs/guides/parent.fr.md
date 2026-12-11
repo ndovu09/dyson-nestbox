@@ -91,6 +91,16 @@ Si votre enfant a deux parents qui exercent l’autorité parentale, chacun rép
 
 La **carte de connexion** de votre enfant contient un code QR personnel pour la maison. Scannez-le, puis votre enfant touche ses trois images. Gardez la carte en lieu sûr : elle fonctionne comme une clé.
 
+## Cours en direct à la maison (1.29.0)
+
+Un jour de neige ou pendant un confinement, l’enseignant de votre enfant peut faire cours à la classe en ligne. Vous recevez un e-mail ou une notification, et votre fil affiche **Cours en direct maintenant**. Votre enfant se connecte avec sa carte de connexion à la maison (voir ci-dessus) et appuie sur le bouton rouge **Cours en direct**. À chaque fois, il choisit de rejoindre le cours avec ou sans sa caméra.
+
+- L’enseignant voit les enfants dont la caméra est allumée. Les enfants ne voient que la personne qui présente – l’enseignant, ou un enfant qu’il choisit –, jamais l’intérieur des autres maisons.
+- Les micros restent coupés jusqu’à ce que l’enseignant laisse un enfant parler. L’enseignant décide de tout ce qui se passe pendant le cours.
+- Rien n’est enregistré. L’image et le son passent directement entre les appareils, pas par le serveur de l’école. Merci de ne pas enregistrer ni photographier le cours non plus : d’autres enfants peuvent présenter.
+- L’école garde qui a participé et quand (une liste de présence) pendant 90 jours.
+- Un ordinateur, une tablette ou un téléphone avec un navigateur récent convient. Autorisez la caméra et le micro quand le navigateur le demande.
+
 ## La fin de l’année : le Hatch pack
 
 Le dernier jour de l’année scolaire (ou quand votre enfant quitte l’école), tout le contenu de son nid est rassemblé dans un **Hatch pack**. Vous recevez un e-mail avec un lien de téléchargement privé, valable un temps limité (en général 30 jours). Le fichier s’ouvre dans n’importe quel navigateur, même hors ligne, dans les quatre langues. Enregistrez-le sur votre ordinateur ou une clé USB.
