@@ -13,10 +13,13 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "21" }
-      - uses: android-actions/setup-android@v3
+      # 1.30.3: no android-actions/setup-android – GitHub's ubuntu runners come with the Android SDK installed and its
+      # licences accepted (ANDROID_HOME), and that action stopped because it asks for the retired package "tools".
+      - name: Android SDK (already on the runner)
+        run: echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME/platforms" || true
       - name: Build the debug APK
         run: ./gradlew --no-daemon assembleDebug
       - name: Build the release APK (signed only if the keystore secrets are set)
@@ -45,10 +48,10 @@ jobs:
     if: ${{ vars.RUN_EMULATOR == 'true' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "21" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: "24" }
       - name: Enable KVM
         run: |
