@@ -2,6 +2,23 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.30.1] – 2026-12-12
+
+### Added
+- **Working together safely.** With two or more people changing Dyson Nestbox, every change now goes in through a pull request on Codeberg, so one person's change cannot quietly break another's:
+  - **Tests on every pull request** (`.forgejo/workflows/test.yml`): Codeberg runs `npm test` and the translation check on each pull request and each push to `main`, on its free shared runners (switch on *Actions* in the repository's settings once). A red result can block the merge.
+  - **`npm run i18n -- --strict`** also fails when a sentence is still the English copy that `--write` puts in, so nothing reaches `main` untranslated.
+  - **`scripts/apply-release.sh`** now puts a release zip on its own branch (`release/X.Y.Z`) instead of `main`, after the same check that it would not undo anything changed on Codeberg, and prints the commands and the link to open the pull request.
+  - **`scripts/tag-release.sh`**, after the release pull request is merged: brings `main` up to date, checks the version and the changelog, checks that Codeberg's tests passed on exactly that commit, then signs and pushes the tag and makes the Codeberg release.
+  - New guide *docs/developers/working-together.md*: setting up Codeberg (Actions, a collaborator, protecting `main` and the release tags), the everyday branch → pull request → review routine, what to do when `main` moved, the files that clash most and how to keep them easy to merge, and who can sign releases (servers trust only the keys in their own `allowed_signers`, never one added in a pull request).
+
+- **Two equal maintainers, each with their own release key.** James and Alek can both review, approve, change settings and sign releases – never with a shared key. `deploy/update.sh` now knows a list of maintainer fingerprints (`RELEASE_KEY_FPS`): a new server trusts each published maintainer key after checking it on its own, and ignores any other line in `deploy/allowed_signers` (before, only the first key was checked and the whole file installed). New **`deploy/trust-signer.sh`** lets a server admin list, add (`SHA256:…`, taken only from the installed `deploy/allowed_signers`) or remove a maintainer's key; it refuses to remove the last one. `SECURITY.md` lists each maintainer's fingerprint, the new `MAINTAINERS.md` lists the maintainers, and `GOVERNANCE.md` gives them equal say (with two maintainers a decision needs both; the founder no longer breaks ties); the working-together guide explains how Alek's key is added and checked, and how to give both of you equal access on Codeberg (administrator now, or an organisation that owns the repository).
+
+### Changed
+- CONTRIBUTING, the pull request checklist and the release guide describe the pull-request routine; changelog lines now go under `## [Unreleased]` until a release.
+
 ## [1.30.0] – 2026-12-12
 
 ### Added

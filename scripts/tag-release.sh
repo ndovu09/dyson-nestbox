@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Signs and publishes a release once its pull request is merged into main (1.30.1).
+#   scripts/tag-release.sh                    # the version in package.json on main
+#   scripts/tag-release.sh --skip-test-check  # only if Codeberg's tests cannot run (Actions switched off)
+#
+# What it does:
+#   1. Stops if this copy has changes that are not committed; switches to main and brings it up to date.
+#   2. Checks the release is complete: package.json, web/sw.js and CHANGELOG.md all name the same new version,
+#      and its tag does not exist yet (a published tag is never moved – a mistake gets the next version).
+#   3. Asks Codeberg whether its tests passed on exactly this commit of main. Green → goes on; still running →
+#      stops, try again in a minute; red or none → stops.
+#   4. Signs the tag with the release key (ssh-add it first), checks the signature, pushes the tag and makes the
+#      Codeberg release with the printable guides (scripts/codeberg-release.mjs). Prints the server command.
+#
+# DEBUGGING: the test check is a plain GET of https://codeberg.org/api/v1/repos/<owner>/<repo>/commits/<sha>/status
+# (no token needed for a public repository); open it in a browser to see what Codeberg reports.
+# SPDX-License-Identifier: EUPL-1.2
+set -euo pipefail
+skip="${1:-}"
+cd "$(git rev-parse --show-toplevel)"
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Stop: this copy has changes that are not committed:"; git status --short | head -20; exit 1
+fi
+echo "Fetching Codeberg…"
+git fetch -q origin --tags
+git switch -q main
+git merge -q --ff-only origin/main || { echo "Stop: this copy's main and Codeberg have gone different ways (git log origin/main..main)."; exit 1; }
+version=$(node -p "require('./package.json').version")
+tag="v$version"
+if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+  echo "Stop: $tag already exists. Has the release pull request been merged? (A published tag is never moved.)"; exit 1
+fi
+grep -q "nestbox-v$version'" web/sw.js || { echo "Stop: web/sw.js does not say nestbox-v$version."; exit 1; }
+grep -q "^## \[$version\]" CHANGELOG.md || { echo "Stop: CHANGELOG.md has no section for $version."; exit 1; }
+sha=$(git rev-parse HEAD)
+url=$(git remote get-url origin | sed -E 's#^git@codeberg.org:#https://codeberg.org/#; s#^https://[^@/]*@#https://#; s#\.git$##')
+repo=${url#https://codeberg.org/}
+if [ "$skip" = "--skip-test-check" ]; then
+  echo "Not checking Codeberg's tests (--skip-test-check). Run npm test yourself first."
+else
+  state=$(node -e '
+    fetch(process.argv[1]).then((r) => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+      .then((s) => console.log((s.statuses || []).length ? s.state : "none"))
+      .catch((e) => console.log("unreachable " + e.message));
+  ' "https://codeberg.org/api/v1/repos/$repo/commits/$sha/status")
+  case "$state" in
+    success) echo "Codeberg's tests passed on ${sha:0:7}." ;;
+    pending) echo "Stop: Codeberg's tests are still running on ${sha:0:7}. Try again in a minute: $url/actions"; exit 1 ;;
+    none) echo "Stop: Codeberg has no test result for ${sha:0:7}. Are Actions switched on (Settings → Units)? See $url/actions"; exit 1 ;;
+    unreachable*) echo "Stop: could not ask Codeberg ($state). Check the connection, or use --skip-test-check after npm test."; exit 1 ;;
+    *) echo "Stop: Codeberg's tests did not pass on ${sha:0:7} ($state): $url/actions"; exit 1 ;;
+  esac
+fi
+echo "Signing $tag (the release key must be loaded: ssh-add ~/Documents/keys/nestbox-release)…"
+git tag -s "$tag" -m "Dyson Nestbox $version"
+git tag -v "$tag"
+git push origin "$tag"
+node scripts/codeberg-release.mjs
+cat <<EOF
+
+Released $tag. On each server:
+  sudo /opt/dyson-nestbox/deploy/update.sh $tag
+EOF

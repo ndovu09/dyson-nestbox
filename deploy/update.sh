@@ -18,7 +18,11 @@ APP_DIR=${APP_DIR:-/opt/dyson-nestbox}
 ENV_FILE=${ENV_FILE:-/etc/dyson-nestbox.env}
 SIGNERS=${SIGNERS:-/etc/dyson-nestbox/allowed_signers}
 SERVICE=${SERVICE:-nestbox}
-RELEASE_KEY_FP='SHA256:croTeZdqPXD4BZXp3QPnVWmMwqOVg1Zrv4HNWqZvHLM' # SECURITY.md
+# 1.30.1: the release keys of the project's maintainers, one fingerprint each, separated by spaces – the same as in
+# SECURITY.md. Each maintainer signs with their own key; keys are never shared. A first install trusts only the lines
+# of deploy/allowed_signers whose key is listed here; a server that already trusts keys adds another one with
+# deploy/trust-signer.sh. Add a fingerprint only in a pull request approved by another maintainer.
+RELEASE_KEY_FPS='SHA256:croTeZdqPXD4BZXp3QPnVWmMwqOVg1Zrv4HNWqZvHLM'
 PORT=$(grep -E '^PORT=' "$ENV_FILE" 2>/dev/null | cut -d= -f2 || true)
 PORT=${PORT:-8080}
 
@@ -63,17 +67,31 @@ TARGET=${1:-$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)}
 case "$TARGET" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "Not a release name: $TARGET"; exit 1 ;; esac
 if [ ! -f "$SIGNERS" ] && [ "${ALLOW_UNSIGNED:-0}" != 1 ]; then
   KEYFILE="$APP_DIR/deploy/allowed_signers"
-  FP=''
-  [ -f "$KEYFILE" ] && FP=$(grep -o 'ssh-ed25519 [A-Za-z0-9+/=]*' "$KEYFILE" | head -n 1 | ssh-keygen -lf /dev/stdin 2>/dev/null | awk '{print $2}' || true)
-  if [ -n "$FP" ] && [ "$FP" = "$RELEASE_KEY_FP" ]; then
+  # Only the lines whose key is one of the maintainers' published fingerprints (RELEASE_KEY_FPS) are trusted.
+  TRUSTED=$(mktemp); FOUND=''; OTHERS=''
+  if [ -f "$KEYFILE" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      key=$(printf '%s\n' "$line" | grep -o 'ssh-ed25519 [A-Za-z0-9+/=]*' || true)
+      [ -n "$key" ] || continue
+      fp=$(printf '%s\n' "$key" | ssh-keygen -lf /dev/stdin 2>/dev/null | awk '{print $2}' || true)
+      case " $RELEASE_KEY_FPS " in
+        *" $fp "*) [ -n "$fp" ] && { printf '%s\n' "$line" >> "$TRUSTED"; FOUND="$FOUND $fp"; } ;;
+        *) OTHERS="$OTHERS ${fp:-unreadable}" ;;
+      esac
+    done < "$KEYFILE"
+  fi
+  if [ -s "$TRUSTED" ]; then
     mkdir -p "$(dirname "$SIGNERS")"
-    install -m 644 "$KEYFILE" "$SIGNERS"
-    echo "     Installed the project's release key to $SIGNERS"
-    echo "     Fingerprint $FP – the same as in SECURITY.md. From now on only signed releases are installed."
+    install -m 644 "$TRUSTED" "$SIGNERS"
+    echo "     Installed the project's release keys to $SIGNERS:$FOUND"
+    echo "     The same as in SECURITY.md. From now on only signed releases are installed."
+    [ -z "$OTHERS" ] || echo "     Not trusted (not a published maintainer key):$OTHERS"
+    rm -f "$TRUSTED"
   else
-    echo "Stop: $SIGNERS is missing, and the release key could not be checked."
+    rm -f "$TRUSTED"
+    echo "Stop: $SIGNERS is missing, and no release key could be checked."
     [ -f "$KEYFILE" ] || echo "     $KEYFILE is not there."
-    [ -n "$FP" ] && echo "     Its fingerprint is $FP, not $RELEASE_KEY_FP as published in SECURITY.md."
+    [ -z "$OTHERS" ] || echo "     Its keys have the fingerprints$OTHERS – none of the published ones ($RELEASE_KEY_FPS, SECURITY.md)."
     command -v ssh-keygen >/dev/null 2>&1 || echo "     ssh-keygen is missing: apt install -y openssh-client"
     echo "     See docs/install/updating.md (Signed releases). For your own fork without signed tags: ALLOW_UNSIGNED=1 $0"
     exit 1
@@ -85,6 +103,8 @@ if [ -f "$SIGNERS" ]; then
   else
     cat "$VER"
     echo "Stop: release $TARGET is not signed by a key in $SIGNERS."
+    echo "     If it was signed by a maintainer this server does not trust yet, check their fingerprint in SECURITY.md"
+    echo "     and on their Codeberg profile, then: sudo $APP_DIR/deploy/trust-signer.sh SHA256:… (see docs/install/updating.md)."
     exit 1
   fi
 else

@@ -14,13 +14,13 @@ Please include the version (`/api/health`), steps to reproduce and the impact yo
 
 ## Release signing key (1.16.1)
 
-Server releases from 1.16.1 on are tags signed with the project's SSH key, listed in [`deploy/allowed_signers`](deploy/allowed_signers). Its fingerprint is:
+Server releases from 1.16.1 on are tags signed with a maintainer's SSH key, listed in [`deploy/allowed_signers`](deploy/allowed_signers). Since 1.30.1 each maintainer signs with their own key (never a shared one):
 
-```
-256 SHA256:croTeZdqPXD4BZXp3QPnVWmMwqOVg1Zrv4HNWqZvHLM Dyson Nestbox releases (ED25519)
-```
+| Maintainer | Release key fingerprint |
+|---|---|
+| James Dyson | `SHA256:croTeZdqPXD4BZXp3QPnVWmMwqOVg1Zrv4HNWqZvHLM` (ED25519) |
 
-Servers can refuse anything not signed with it – see [docs/install/updating.md](docs/install/updating.md#signed-releases-1161).
+A new maintainer's key is added here, in `deploy/allowed_signers` and in `RELEASE_KEY_FPS` in `deploy/update.sh` in one pull request approved by another maintainer; it is also published on their Codeberg profile, so a fingerprint can be checked in two places. Servers can refuse anything not signed with a key they trust – see [docs/install/updating.md](docs/install/updating.md#signed-releases-1161).
 
 ## What happens next
 

@@ -23,15 +23,15 @@ npm run i18n                   # lists interface texts that still need translati
 
 New interface text must use `t('English text')`. Run `npm run i18n -- --write` to add new texts to the translation files, then translate them (French, German, Luxembourgish).
 
-### 1a. Applying a release zip (1.29.0)
+### 1a. Applying a release zip (1.29.0, on a branch since 1.30.1)
 
 When a version comes as a zip (for example one prepared with Claude), do not copy it over your repository by hand. Use:
 
 ```bash
-scripts/apply-release.sh ~/Downloads/dyson-nestbox-1.29.0.zip
+scripts/apply-release.sh ~/Downloads/dyson-nestbox-X.Y.Z.zip
 ```
 
-It stops if you have changes that are not committed, then brings your copy up to date from Codeberg. Next it reads which Codeberg commit the zip was built on (the file `.nestbox-base` in the zip). If anything was changed on Codeberg after that, by you or a colleague, and the zip would undo it, it **stops without changing anything** and lists the files. Those changes are then merged into the release first. Otherwise it copies the zip in (never deleting files) and shows what changed. Then test, commit and tag as below.
+It stops if you have changes that are not committed, then brings `main` up to date from Codeberg. Next it reads which Codeberg commit the zip was built on (the file `.nestbox-base` in the zip). If anything was changed on Codeberg after that and the zip would undo it, it stops without changing anything and lists the files, so they can be merged into the release first. Otherwise it makes the branch `release/X.Y.Z` and copies the zip onto it (never deleting files). Then: `npm test`, commit, push the branch and open the pull request – it prints the commands and the link. After the pull request is merged: `scripts/tag-release.sh` (section 3).
 
 ## 2. Save the change
 
@@ -42,12 +42,14 @@ git commit -s -m "Short description of the change"
 git push
 ```
 
-Small changes can go straight to `main`. For bigger ones, use a branch and a pull request on Codeberg so others can review first:
+Since 1.30.1 every change goes in through a pull request, so the tests run against everyone's latest work and someone else reviews it – nobody pushes to `main`:
 
 ```bash
 git switch -c my-change
 git push -u origin my-change   # then open a pull request on Codeberg
 ```
+
+Branches, reviews, conflicts and who signs releases: [working together](working-together.md).
 
 ## 3. Publish a release
 
@@ -58,7 +60,7 @@ When `main` has something worth releasing:
    - `0.3.0` — new features
 2. Update it in `package.json` (`"version"`) and `web/sw.js` (`VERSION`), so phones and tablets pick up the new app files.
 3. Add a section at the top of `CHANGELOG.md`: what was added, changed and fixed, and any data-protection impact.
-4. Commit, tag **with a signature** and push (1.16.1):
+4. Since 1.30.1: put steps 1–3 in a release pull request (branch `release/X.Y.Z`). When it is merged, `scripts/tag-release.sh` does this step and step 5: it checks the version and the changelog, waits for Codeberg's tests to have passed on that commit of `main`, signs and pushes the tag and makes the Codeberg release. By hand, it is (1.16.1):
 
    ```bash
    git commit -s -am "Release 0.3.0"
