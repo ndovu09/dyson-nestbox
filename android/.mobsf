@@ -1,0 +1,16 @@
+# mobsfscan settings for the Dyson Nestbox app (1.30.2). Every entry says why; the triage is recorded in
+# docs/security/threat-model.md ("Triage of the scanners' findings"). Remove an entry when its reason stops being true.
+---
+- ignore-paths:
+    # Instrumentation tests and debug builds are never in a published APK (release builds use src/main only).
+    # androidTest: the emulator check logs its own pass/fail report. debug: allows HTTP to the emulator's host
+    # (10.0.2.2, localhost) for tests; release builds allow HTTPS only.
+    - androidTest
+    - debug
+  ignore-rules:
+    # SafetyNet (now Play Integrity) needs Google Play services; the app is deliberately free of Google services (F-Droid).
+    # The server never trusts the app: every permission is checked on the server for every request.
+    - android_safetynet
+    # Pinning cannot work for an app that connects to whichever school server the user enters, whose certificates
+    # renew every 90 days. Release builds: HTTPS only, system certificate authorities only (no user-added ones).
+    - android_ssl_pinning

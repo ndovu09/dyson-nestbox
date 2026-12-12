@@ -4464,7 +4464,9 @@ test('1.30.0: older databases accept the IT admin role – widened in place, or 
     raw.exec("PRAGMA foreign_keys = ON; CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, role TEXT NOT NULL CHECK (role IN ('platform','admin','teacher','support','specialist','parent','pupil'))); CREATE INDEX users_email ON users(email); CREATE TABLE sessions (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE);");
     raw.exec("INSERT INTO users(id, email, role) VALUES (1, 'a@x', 'admin'); INSERT INTO sessions VALUES ('s1', 1);");
     assert.throws(() => raw.exec("INSERT INTO users(email, role) VALUES ('b@x', 'it')"), 'refused before');
-    assert.equal(widenUserRoles(raw, { rebuild }), rebuild ? 'rebuilt' : 'in place');
+    // In place where SQLite allows editing the schema; newer SQLite (Node 24) refuses that, and the table is rebuilt.
+    const how = widenUserRoles(raw, { rebuild });
+    assert.ok(rebuild ? how === 'rebuilt' : ['in place', 'rebuilt'].includes(how), how);
     raw.exec("INSERT INTO users(email, role) VALUES ('b@x', 'it')");
     assert.throws(() => raw.exec("INSERT INTO users(email, role) VALUES ('c@x', 'nobody')"), 'other roles still refused');
     assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 1, 'rows that point at users are kept');

@@ -221,7 +221,8 @@ export function createApp(cfg, deps = {}) {
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');
 
   app.handle = async (req, res) => {
-    securityHeaders(res, cfg, { sameOriginFrame: /^\/(index\.html)?\?a11ycheck=1$/.test(req.url) });
+    // The accessibility check opens the app in a frame of its own page (1.12.0); 1.30.2: an exact comparison, no regex.
+    securityHeaders(res, cfg, { sameOriginFrame: req.url === '/?a11ycheck=1' || req.url === '/index.html?a11ycheck=1' });
     let url;
     try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end(); }
     const p = url.pathname;

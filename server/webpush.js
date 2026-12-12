@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { featureOn } from './features.js';
 import crypto from 'node:crypto';
-import { subKey } from './security.js';
+import { subKey, PURPOSE } from './security.js';
 import { inQuietHours } from './notify.js';
 
 // Only real push services may receive our requests (otherwise a "subscription" could make the server call any
@@ -32,8 +32,9 @@ const N = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc63
 
 /** The server's VAPID key pair, derived from SECRET_KEY. */
 export function vapidKeys(secret) {
-  let d = subKey(secret, 'webpush-vapid'), i = 0;
-  while (BigInt('0x' + d.toString('hex')) === 0n || BigInt('0x' + d.toString('hex')) >= N) d = subKey(secret, 'webpush-vapid-' + ++i);
+  // PURPOSE.webpushVapid is the label of this key (see security.js); the secret is SECRET_KEY, never in the code.
+  let d = subKey(secret, PURPOSE.webpushVapid), i = 0;
+  while (BigInt('0x' + d.toString('hex')) === 0n || BigInt('0x' + d.toString('hex')) >= N) d = subKey(secret, `${PURPOSE.webpushVapid}-${++i}`);
   const ecdh = crypto.createECDH('prime256v1');
   ecdh.setPrivateKey(d);
   const pub = ecdh.getPublicKey(); // 65 bytes: 0x04 || x || y

@@ -143,7 +143,7 @@ export function register(r, app) {
         const pics = randomPictures();
         id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, year_group, avatar, picture_hash, picture_enc, home_code, lang, image_consent) VALUES (?,'pupil',?,?,?,?,?,?,?,?,?)",
           u.school_id, String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), String(b.yearGroup || '').slice(0, 20),
-          AVATARS.includes(b.avatar) ? b.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)],
+          AVATARS.includes(b.avatar) ? b.avatar : AVATARS[secureInt(0, AVATARS.length)],
           hashPicture(pics.join('-')), encryptText(cfg.secret, 'picture', pics.join('-')), randomToken(12), lang, 0); // parents' choices are recorded separately (1.2.0)
         setLinks(ctx.db, 'class_pupils', 'pupil_id', id, b.classIds, u.school_id);
         secrets = { pictures: pics };

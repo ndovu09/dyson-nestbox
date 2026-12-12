@@ -1,7 +1,7 @@
 // Roster sync: compare a roster (from CSV, iSAMS or OneRoster) with the database,
 // show the admin a preview, then apply it. One-way only: nothing is written back.
 // SPDX-License-Identifier: EUPL-1.2
-import { hmac, randomToken, hashPicture, encryptText } from '../security.js';
+import { hmac, randomToken, hashPicture, encryptText, secureInt } from '../security.js';
 import { now, addDays } from '../db.js';
 import { sendInvite, randomPictures, AVATARS } from '../routes/auth.js';
 import { startLeaving } from '../lifecycle.js';
@@ -105,7 +105,7 @@ export async function applyPlan(app, db, school, plan, { sendInvites = true, dem
     for (const p of plan.pupils.add) {
       const s = newPupilSecrets(cfg);
       const id = db.insert("INSERT INTO users(school_id, role, first_name, last_name, year_group, ext_id, avatar, picture_hash, picture_enc, home_code, lang) VALUES (?,'pupil',?,?,?,?,?,?,?,?,?)",
-        school.id, p.firstName, p.lastName, p.yearGroup, p.ext, AVATARS[Math.floor(Math.random() * AVATARS.length)], s.picture_hash, s.picture_enc, s.home_code, school.default_lang);
+        school.id, p.firstName, p.lastName, p.yearGroup, p.ext, AVATARS[secureInt(0, AVATARS.length)], s.picture_hash, s.picture_enc, s.home_code, school.default_lang);
       setClasses('class_pupils', 'pupil_id', id, p.classExts);
       remember(p.ext);
     }

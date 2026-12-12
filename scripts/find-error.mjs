@@ -20,7 +20,9 @@ for (const f of walk(path.join(root, 'server'))) {
   });
 }
 const core = fs.readFileSync(path.join(root, 'web/js/core.js'), 'utf8');
-const shown = (code) => core.match(new RegExp(`\\n\\s*${code}: t\\('((?:[^'\\\\]|\\\\.)*)'`))?.[1] || null;
+// 1.30.2: the code is escaped, so a typed code can only ever be matched as plain text.
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const shown = (code) => core.match(new RegExp(`\\n\\s*${esc(code)}: t\\('((?:[^'\\\\]|\\\\.)*)'`))?.[1] || null;
 if (want) {
   const places = raised.get(want) || [];
   console.log(places.length ? `"${want}" is raised in ${places.length} place(s):` : `"${want}" is not raised with fail() in server/ – check the spelling, or search: grep -rn "${want}" server web/js`);

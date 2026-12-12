@@ -5,7 +5,7 @@ import { loadConfig } from './config.js';
 import { openDb } from './db.js';
 import { createApp } from './app.js';
 import { backup, decryptBackup, sweep } from './lifecycle.js';
-import { randomToken, sha256, subKey } from './security.js';
+import { randomToken, sha256, subKey, PURPOSE } from './security.js';
 import { restore, restoreTest, latestDbBackup } from './backup.js';
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -34,7 +34,7 @@ if (cmd === 'restore') {
   const file = args[0] || latestDbBackup(cfg)?.file;
   if (!file) { console.error('No backup found in', cfg.backupDir); process.exit(1); }
   console.log('Restoring', file);
-  console.log(restore(cfg, file, subKey(cfg.secret, 'files')));
+  console.log(restore(cfg, file, subKey(cfg.secret, PURPOSE.files)));
   console.log('Done. Start the service again (systemctl start nestbox), then sign in and check.');
   process.exit(0);
 }

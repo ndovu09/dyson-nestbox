@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { decrypt } from './security.js';
+import { decrypt, shuffled } from './security.js';
 import { encryptBuffer, isEncryptedFile, verifyStored } from './filecrypt.js';
 import { Db } from './db.js';
 
@@ -114,7 +114,7 @@ export function restoreTest(app, { sample = 50 } = {}) {
       result.missingFiles = missing.length;
       if (missing.length) result.errors.push('files_missing_from_backup');
       // Decrypt a sample completely (every chunk is checked) and compare it with the live file.
-      const pick = files.filter((f) => !missing.includes(f)).sort(() => Math.random() - 0.5).slice(0, sample);
+      const pick = shuffled(files.filter((f) => !missing.includes(f))).slice(0, sample); // 1.30.2: a fair shuffle
       let checked = 0, different = 0;
       for (const f of pick) {
         try {

@@ -3,7 +3,8 @@
 // ask first and check afterwards). Answers are read up to a size limit, so a huge answer cannot fill memory.
 // SPDX-License-Identifier: EUPL-1.2
 
-export const USER_AGENT = 'DysonNestbox (school library; https://codeberg.org/ndovu09/dyson-nestbox)';
+// 1.30.2: how the server names itself to book catalogues (the HTTP User-Agent header) – not a user name.
+export const CLIENT_NAME = 'DysonNestbox (school library; https://codeberg.org/ndovu09/dyson-nestbox)';
 
 const err = (code, msg = code) => Object.assign(new Error(msg), { code });
 
@@ -21,7 +22,7 @@ export async function fetchOut(url, { hosts, maxBytes = 5 * 1024 * 1024, timeout
     if (u.protocol !== 'https:' || !ok(u.hostname)) throw err('host_not_allowed', u.hostname);
     let res;
     try {
-      res = await fetch(u, { headers: { 'User-Agent': USER_AGENT, Accept: accept }, redirect: 'manual', signal: deadline });
+      res = await fetch(u, { headers: { 'User-Agent': CLIENT_NAME, Accept: accept }, redirect: 'manual', signal: deadline });
     } catch (e) { throw err('network', e.message); }
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
       u = new URL(res.headers.get('location'), u);

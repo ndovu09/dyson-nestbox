@@ -54,11 +54,29 @@ This describes what Dyson Nestbox protects, from whom, and how. It helps operato
 - Someone physically watching a pupil enter their pictures. Teach pupils to keep them secret; renew when needed.
 - Google/Microsoft availability and metadata when those sign-ins are enabled.
 - Browser and device security (shared tablets should use device management and the idle sign-out).
+- **Android app ≤ 1.3.x: the JavaScript bridge reaches embedded video frames.** The app gives the school's pages a bridge (`window.NestboxApp`); every call checks that the page open is the school's own address. Android also puts the bridge into frames inside that page, and the only outside frames the website allows are the YouTube (no-cookie) and Vimeo players of teacher-checked class videos. A script in such a frame (an advert, or a compromised player) could therefore call it: open an https page in the browser, start the QR scanner, read aloud, offer a calendar entry or print, or turn off phone notifications and read their key. Fix planned for app 1.4.0: Android's web message channel (`WebViewCompat.addWebMessageListener`), given only to frames from the school's address.
 
 ## Automated checks (1.28.4)
 
 - **Fuzz and property tests** (`tests/fuzz.test.js`, part of `npm test`; no dependencies): random and malformed input for file-type detection, the JPEG, PNG and WebP metadata strippers, CSV import, the Markdown renderer, sealed secrets and encrypted files. A location planted in the metadata must never survive; changed or cut-short encrypted data must always be noticed. `FUZZ_RUNS` sets the number of cases, `FUZZ_SEED` repeats a run.
 - **GitHub mirror, `.github/workflows/security.yml`:** on every push and pull request, Semgrep (pull requests fail only on new findings), Gitleaks over the whole history, a short fuzz run and Trivy on the image and Dockerfile; every Monday and on demand, a long fuzz run, an OWASP ZAP baseline scan of a throw-away demo server and mobsfscan on the Android app. Findings appear under Security → Code scanning. CodeQL uses GitHub's *Default setup* (no file). Tools run in CI only: the app keeps its rule of no dependencies.
+
+### Triage of the scanners' findings (1.30.2)
+
+| Finding | Decision |
+|---|---|
+| Semgrep `gcm-no-tag-length`, `server/security.js` and `server/filecrypt.js` | **Fixed – a real weakness.** Without a fixed tag length, Node accepts an AES-GCM tag shorter than 16 bytes, so a value or file chunk cut short could pass a much weaker check. Every encryption and decryption now fixes the tag at 16 bytes, and anything too short to hold it is refused first (new test in `tests/fuzz.test.js`). |
+| Semgrep `node_insecure_random_generator` (`Math.random`) | No security use (quiz order, avatars, seating, which backups to spot-check), but every use now takes the secure generator (`crypto.randomInt`, `crypto.getRandomValues`), and the two biased "sort by random" shuffles are now fair. |
+| Semgrep `regex_injection_dos`, the page router and the server router | Not exploitable – route patterns come from the code – but both routers now match an address part by part, with no regular expression (checked: the same result as before for all 132 page routes and 399 server routes). `scripts/find-error.mjs` escapes the code it is given. The other regular expressions built at runtime use text from the code or escape it first. |
+| Semgrep `regex_dos` | Flags every regular expression that sees any input. Replaced by `tests/regex-safety.test.js`, which fails on nested repetition – the shape that really can take exponential time – across all ~1,100 regular expressions; the three with that shape are reviewed there (each repeat starts with a character the part before cannot match). The rule is excluded in `.github/workflows/security.yml`. |
+| Semgrep `node_secret`, `server/webpush.js`, `server/files.js`, `server/cli.js` | False positive: the "secret" is the label of a key derived from `SECRET_KEY` (which is only in the server's settings). The labels are now named in one place, `PURPOSE` in `server/security.js`; the keys are unchanged. The other `encrypt…(secret, 'label', …)` calls are the same pattern and are not renamed, because a changed label would change a key. |
+| Semgrep `node_sha1`, `server/http.js` | Not a security use (a cache tag, ETag, for the size and date of a static file); now SHA-256 anyway. |
+| Semgrep `node_username`, `server/fetchout.js` | False positive: the HTTP User-Agent the server sends to book catalogues. Renamed `CLIENT_NAME`. |
+| mobsfscan task hijacking (StrandHogg 1.0 and 2.0), `AndroidManifest.xml` | Fixed for the next app build: `taskAffinity=""` on the app and its main screen. The app targets Android 16; the scanner reports the *minimum* version (26). Devices on Android 8–9 were exposed. |
+| mobsfscan `android_kotlin_webview` (`addJavascriptInterface`) | Real, limited: see the residual risk above. Fixed in app 1.4.0. |
+| mobsfscan `android_kotlin_logging` (emulator test), cleartext domains (`src/debug`) | Test and debug code only, never in a published APK. Skipped in `android/.mobsf`. |
+| mobsfscan `android_safetynet` | Not applicable: it needs Google Play services, which the app deliberately does not use (F-Droid), and the server never trusts the app anyway. Switched off in `android/.mobsf`. |
+| mobsfscan `android_ssl_pinning` | Not applicable: the app connects to whichever school server the user enters, and certificates renew every 90 days. Release builds use HTTPS only and the system's certificate authorities only. Switched off in `android/.mobsf`. |
 
 ## Reviewing the code
 

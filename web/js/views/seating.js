@@ -1,6 +1,6 @@
 // Seating plans and praise (1.27.0). No points totals for others, no league tables, no behaviour marks.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, query, state } from '../core.js';
+import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, query, state, shuffled } from '../core.js';
 import { howLink } from './common.js';
 
 // The default words, translated; a school's own words are shown as they wrote them.
@@ -88,7 +88,7 @@ export async function seatingTab(body, classId) {
   };
   for (const el of [cols, rows]) el.addEventListener('change', draw);
   const shuffle = h('button', { class: 'btn ghost', type: 'button', onclick: () => {
-    const desks = Object.keys(seats), list = [...kids].sort(() => Math.random() - 0.5);
+    const desks = Object.keys(seats), list = shuffled(kids); // 1.30.2: a fair shuffle
     for (const k of desks) seats[k] = 0;
     desks.forEach((k, i) => { if (list[i]) seats[k] = list[i].id; });
     draw();

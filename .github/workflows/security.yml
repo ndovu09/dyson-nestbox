@@ -39,7 +39,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # 1.30.2: njsscan's regex_dos flags every regular expression that sees any input (hundreds, almost all
+          # harmless). It is replaced by tests/regex-safety.test.js, which fails on the shape that really is slow
+          # (nested repetition) – see docs/security/threat-model.md, "Triage of the scanners' findings".
           set -- --config p/javascript --config p/nodejsscan --config p/owasp-top-ten --config p/secrets \
+                 --exclude-rule ajinabraham.njsscan.dos.regex_dos.regex_dos \
                  --metrics=off --sarif --output semgrep.sarif server web scripts deploy
           if [ -n "$BASE" ]; then
             # Pull request: fail on findings that are new compared with the target branch.
@@ -138,7 +142,8 @@ jobs:
       - name: Scan
         run: |
           pip install mobsfscan
-          mobsfscan android/ --sarif -o mobsfscan.sarif || true  # report only, triage first
+          # android/.mobsf: test and debug code skipped, rules that do not fit this app switched off – each with its reason.
+          mobsfscan --config android/.mobsf android/ --sarif -o mobsfscan.sarif || true  # report only, triage first
       - uses: github/codeql-action/upload-sarif@v4
         if: always() && hashFiles('mobsfscan.sarif') != ''
         with:

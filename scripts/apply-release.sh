@@ -13,7 +13,8 @@
 #      moved on since, it lists the new commits, and STOPS if copying the zip would undo any of them. Nothing is
 #      changed then: send the listed files (or the output of the git diff it prints) so they are merged first.
 #   4. Makes a branch release/<version> from main and copies the zip onto it with rsync (never deleting files, so
-#      deploy/allowed_signers and anything else only on this laptop stays). Prints the next steps: npm test,
+#      deploy/allowed_signers and anything else only on this laptop stays). 1.30.2: files the release removes or
+#      moves are listed in .nestbox-remove in the zip, and removed with git rm. Prints the next steps: npm test,
 #      commit, push the branch, open the pull request. After it is merged: scripts/tag-release.sh.
 # Add --force as a second argument only when you are sure the listed changes should be replaced.
 #
@@ -71,7 +72,15 @@ else
   echo "Codeberg has not changed since this zip was built."
 fi
 git switch -q -c "$branch"
-rsync -a --exclude '.nestbox-base' "$src/" ./
+rsync -a --exclude '.nestbox-base' --exclude '.nestbox-remove' "$src/" ./
+# 1.30.2: rsync never deletes, so a release that removes or moves a file lists it in .nestbox-remove (one path per
+# line). Only files that git tracks, inside this repository, are removed – and git rm shows them in the commit.
+if [ -f "$src/.nestbox-remove" ]; then
+  while IFS= read -r f || [ -n "$f" ]; do
+    case "$f" in ''|'#'*) continue ;; /*|*..*) echo "Skipped (not a path inside the repository): $f"; continue ;; esac
+    if git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then git rm -q -- "$f" && echo "Removed (listed by the release): $f"; fi
+  done < "$src/.nestbox-remove"
+fi
 echo; git status --short | head -60
 url=$(git remote get-url origin | sed -E 's#^git@codeberg.org:#https://codeberg.org/#; s#\.git$##')
 cat <<EOF

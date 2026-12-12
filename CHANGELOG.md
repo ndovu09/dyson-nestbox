@@ -4,6 +4,26 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.30.2] – 2026-12-12
+
+### Security
+- **AES-GCM authentication tags are fixed at 16 bytes** (Semgrep `gcm-no-tag-length`). Before, Node would also have accepted a shorter tag, so a sealed value (notes, concerns, PINs, settings) or a stored file chunk that had been cut short could pass a much weaker integrity check. Every encryption and decryption now fixes the length, and anything too short is refused before decrypting. Existing data is unchanged and still opens.
+- **Scanner findings from the GitHub mirror, triaged**, each decision recorded in *docs/security/threat-model.md*:
+  - Both routers (pages and API) match an address part by part instead of building a regular expression from each route – the same result as before for all 132 page routes and 399 server routes.
+  - Every random number comes from the secure generator (quizzes, avatars, seating plans, backup spot-checks, the practice apps); the seating and backup shuffles are now fair.
+  - A new test, `tests/regex-safety.test.js`, fails on any regular expression with nested repetition (the shape that can freeze a server on unlucky input); it replaces Semgrep's very noisy `regex_dos` rule, now excluded.
+  - False alarms made clear in the code: the labels of keys derived from `SECRET_KEY` are named in one place (`PURPOSE`, keys unchanged), the catalogue User-Agent is `CLIENT_NAME`, and static files' cache tags use SHA-256 instead of SHA-1.
+  - `android/.mobsf`: mobsfscan skips test and debug code, and two rules that cannot apply (SafetyNet needs Google services; certificate pinning cannot work with any school's own server), each with its reason.
+  - **Android app (next build):** its screens get an empty task affinity, so another app cannot slip its own screen into Dyson Nestbox's task and pretend to be it (task hijacking, StrandHogg 1.0/2.0). Android 10 and later block this anyway; this protects Android 8 and 9.
+  - **Known, to be fixed in app 1.4.0:** in the Android app, the YouTube and Vimeo players of class videos can reach the app's JavaScript bridge (mobsfscan `android_kotlin_webview`). Every bridge call checks the school's address, but that check sees the page, not the frame inside it. App 1.4.0 will use Android's web message channel, which only frames from the school's address receive.
+
+### Fixed
+- **Tests on Node 24:** the 1.30.0 test for upgrading the users table expected the quick in-place change, which Node 24's SQLite does not allow; the table is then rebuilt, which works (the test now accepts both, and still checks the result). All tests pass on Node 22 and Node 24.
+- `scripts/tag-release.sh` says plainly when the release pull request has not been merged yet, instead of naming the previous version's tag.
+
+### Changed
+- The Android app's build workflow moved from `.forgejo/workflows/` to `.github/workflows/`: Codeberg's shared runners do not offer the machine it needs (it showed a warning there and never ran), while the GitHub mirror does. Its artifact upload uses the current `upload-artifact@v4`.
+
 ## [1.30.1] – 2026-12-12
 
 ### Added

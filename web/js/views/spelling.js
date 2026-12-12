@@ -2,7 +2,7 @@
 // Words are heard from the teacher's own recording, or the device's voice for that
 // language if it has one. Without either, games use the example sentence or a quick look.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText } from '../core.js';
+import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText, randomInt } from '../core.js';
 import { audioRecorder } from '../media.js';
 import { tryAsPupil } from './common.js';
 import { voiceFor as findVoice } from '../speak.js';
@@ -47,7 +47,7 @@ export function spellingMatch(typed, word, caseSensitive = false) {
 }
 function shuffle(a) {
   const x = a.slice();
-  for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; }
+  for (let i = x.length - 1; i > 0; i--) { const j = randomInt(i + 1); [x[i], x[j]] = [x[j], x[i]]; }
   return x;
 }
 // No spell-check, autocorrect or suggestions: those would do the spelling for the pupil.

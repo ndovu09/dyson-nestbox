@@ -21,6 +21,22 @@ export const state = { me: null, lang: 'en', strings: {}, publicInfo: null };
 // Running inside the Dyson Nestbox Android app (1.3.0)? The app adds "DysonNestboxApp/<n>" to its user agent
 // and offers window.NestboxApp. Pages that work better on a computer then offer to open in the browser.
 export const inApp = /\bDysonNestboxApp\/\d/.test(navigator.userAgent);
+// 1.30.2: random numbers from the browser's secure generator (no bias), for games, shuffles and ids.
+/** A whole number from 0 to n − 1. */
+export function randomInt(n) {
+  if (!(n > 1)) return 0;
+  const limit = Math.floor(0x100000000 / n) * n, buf = new Uint32Array(1);
+  do crypto.getRandomValues(buf); while (buf[0] >= limit);
+  return buf[0] % n;
+}
+/** A fair shuffle (Fisher–Yates); returns a new array. */
+export function shuffled(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/** True about half the time. */
+export const coinFlip = () => randomInt(2) === 1;
 // The last few error messages on this page, for "Report a problem" (1.9.0). Kept in memory only.
 const ERRORS = [];
 window.addEventListener('error', (e) => { ERRORS.push(`${e.message || 'error'} @ ${(e.filename || '').split('/').pop()}:${e.lineno || 0}`); ERRORS.splice(0, ERRORS.length - 5); });
@@ -333,10 +349,22 @@ export function errorText(e) {
 
 // ---- Routing ----------------------------------------------------------------
 const routes = [];
+// 1.30.2: a route is matched part by part ('/class/:id' = "class", then any one part, called id), never by building a
+// regular expression, so nothing in an address can change how it is matched. The query (?…) is ignored here.
 export function route(pattern, handler) {
-  const keys = [];
-  const re = new RegExp('^' + pattern.replace(/:(\w+)/g, (_, k) => { keys.push(k); return '([^/?]+)'; }) + '(?:\\?.*)?$');
-  routes.push({ re, keys, handler });
+  routes.push({ parts: pattern.split('/'), handler });
+}
+export function matchRoute(parts, path) {
+  const segs = path.split('?')[0].split('/');
+  if (segs.length !== parts.length) return null;
+  const params = {};
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i].startsWith(':')) {
+      if (!segs[i]) return null;
+      params[parts[i].slice(1)] = decodeURIComponent(segs[i]);
+    } else if (parts[i] !== segs[i]) return null;
+  }
+  return params;
 }
 export function currentPath() { return (location.hash || '#/').slice(1) || '/'; }
 export function query() { const q = currentPath().split('?')[1] || ''; return Object.fromEntries(new URLSearchParams(q)); }
@@ -346,12 +374,8 @@ export function setRenderer(fn) { renderer = fn; }
 export async function render() {
   const path = currentPath();
   for (const r of routes) {
-    const m = r.re.exec(path);
-    if (m) {
-      const params = {};
-      r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
-      return renderer(r.handler, params);
-    }
+    const params = matchRoute(r.parts, path);
+    if (params) return renderer(r.handler, params);
   }
   return renderer(null, {});
 }
@@ -424,7 +448,7 @@ export function personalInfoWarning(text) {
 
 // Form helpers
 export function field(label, input, hint) {
-  const id = input.id || 'f' + Math.random().toString(36).slice(2, 9);
+  const id = input.id || 'f' + randomInt(2 ** 31).toString(36);
   input.id = id;
   return h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('div', { class: 'hint' }, hint) : null);
 }

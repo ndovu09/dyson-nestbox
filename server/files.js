@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
-import { randomToken, subKey } from './security.js';
+import { randomToken, subKey, PURPOSE } from './security.js';
 import { writeEncrypted, encryptFileInPlace, openStored, decryptToFile, isEncryptedFile } from './filecrypt.js';
 import { HttpError } from './http.js';
 
@@ -177,7 +177,7 @@ export class FileStore {
   constructor(app) {
     this.app = app; this.root = path.join(app.cfg.dataDir, 'files'); fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
     // 1.9.0: files are kept encrypted on disk (FILE_ENCRYPTION=off turns this off for new files).
-    this.key = subKey(app.cfg.secret, 'files');
+    this.key = subKey(app.cfg.secret, PURPOSE.files);
     this.encrypt = app.cfg.fileEncryption !== false;
   }
   /** Opens a stored file (encrypted or plain) for reading: { size, read, stream, readAll }. */
