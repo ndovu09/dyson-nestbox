@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.30.3] – 2026-12-12
+
+### Fixed
+- **The Android app's build on the GitHub mirror** (first run after 1.30.2 moved it there) stopped in `android-actions/setup-android`, which asks for the retired SDK package `tools`. The step is gone: GitHub's ubuntu runners already have the Android SDK with its licences accepted. The workflow's actions are updated to the current versions (`checkout@v5`, `setup-java@v5`, `setup-node@v5`), which removes GitHub's deprecation warnings. The website is unchanged.
+
 ## [1.30.2] – 2026-12-12
 
 ### Security
