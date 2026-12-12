@@ -61,7 +61,7 @@ Settings:
 
 ## Signed releases (1.16.1)
 
-Every server release tag (`v1.16.1` and later) is signed with the project's SSH signing key, and a published release tag is never changed. Your server can check this before installing anything, so even someone who took over the project's Codeberg account could not push code onto your server.
+Every server release tag (`v1.16.1` and later) is signed with a maintainer's SSH signing key (1.30.1: each maintainer has their own), and a published release tag is never changed. Your server can check this before installing anything, so even someone who took over the project's Codeberg account could not push code onto your server.
 
 **1.20.0: this is now automatic.** If `/etc/dyson-nestbox/allowed_signers` is missing when `deploy/update.sh` runs, it checks the key in the installed copy of `deploy/allowed_signers` against the fingerprint published in `SECURITY.md` (written into `update.sh`), installs it there and says so – then every update must be signed. If the fingerprint does not match, or `ssh-keygen` is missing (`apt install -y openssh-client`), the update stops. For your own fork without signed tags: `ALLOW_UNSIGNED=1 deploy/update.sh`. You can still do it by hand:
 
@@ -78,6 +78,20 @@ Every server release tag (`v1.16.1` and later) is signed with the project's SSH 
    ```
 
 From then on, `deploy/update.sh` checks the signature of the release it installs and stops if it is missing or wrong (1.20.0: always, unless `ALLOW_UNSIGNED=1`) (`git verify-tag` with that file). Updates from the admin page **require** this file. **Admin → Health → Updates** shows whether releases are checked. If the project ever changes its key, it announces the new key in a release signed with the old one; replace the file by hand.
+
+### More than one maintainer (1.30.1)
+
+The project has more than one maintainer, and each signs releases with their own key (listed in `SECURITY.md`). A new server trusts all the published maintainer keys from the start: `update.sh` installs only the lines of `deploy/allowed_signers` whose fingerprint is one of those written into it (`RELEASE_KEY_FPS`), and ignores any other line.
+
+A server that already trusts keys is never changed by an update. When a new maintainer's key is announced, update to the release that adds it (signed by a key you already trust), check the fingerprint in `SECURITY.md` and on that maintainer's Codeberg profile, then:
+
+```sh
+sudo /opt/dyson-nestbox/deploy/trust-signer.sh --list                 # what this server trusts, and what the project publishes
+sudo /opt/dyson-nestbox/deploy/trust-signer.sh SHA256:<fingerprint>   # trust that maintainer's releases too
+sudo /opt/dyson-nestbox/deploy/trust-signer.sh --remove SHA256:<fingerprint>   # for a maintainer who left
+```
+
+If an update stops with *not signed by a key in /etc/dyson-nestbox/allowed_signers*, it was probably signed by a maintainer this server does not trust yet: check `--list` and the fingerprints, then trust the key and run the update again.
 
 If a release tag is moved on the code host after it was published, `update.sh` stops with *a release tag was changed*. That should never happen; tell the project. (If you moved a tag yourself on your own fork, run `git fetch --force origin 'refs/tags/v*:refs/tags/v*'` once.)
 

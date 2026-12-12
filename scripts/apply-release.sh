@@ -1,32 +1,52 @@
 #!/usr/bin/env bash
-# Puts a release zip into this repository safely (1.29.0), so a change made on Codeberg is never undone by mistake.
-#   scripts/apply-release.sh ~/Downloads/dyson-nestbox-1.29.0.zip
+# Puts a release zip into this repository safely, on its own branch, ready for a pull request.
+#   scripts/apply-release.sh ~/Downloads/dyson-nestbox-1.30.1.zip
+#
+# 1.29.0: never undoes a change made on Codeberg. 1.30.1: never touches main – with two or more people working on
+# Dyson Nestbox, every change (a release zip too) goes in through a pull request, so the tests run against
+# everyone's latest work and someone else looks at it first. See docs/developers/working-together.md.
+#
 # What it does:
 #   1. Stops if this copy has changes that are not committed.
-#   2. Fetches Codeberg (origin) and brings this copy up to date – only if that needs no merge.
+#   2. Fetches Codeberg (origin) and brings main up to date – only if that needs no merge.
 #   3. Reads which Codeberg commit the zip was built on (the file .nestbox-base inside the zip). If Codeberg has
 #      moved on since, it lists the new commits, and STOPS if copying the zip would undo any of them. Nothing is
 #      changed then: send the listed files (or the output of the git diff it prints) so they are merged first.
-#   4. Copies the zip in with rsync (never deleting files, so deploy/allowed_signers and the keys stay) and shows
-#      what changed. Then: npm test, commit, sign the tag – as in the install guide.
+#   4. Makes a branch release/<version> from main and copies the zip onto it with rsync (never deleting files, so
+#      deploy/allowed_signers and anything else only on this laptop stays). Prints the next steps: npm test,
+#      commit, push the branch, open the pull request. After it is merged: scripts/tag-release.sh.
 # Add --force as a second argument only when you are sure the listed changes should be replaced.
+#
+# DEBUGGING: "gone different ways" = commits on this laptop's main that are not on Codeberg (git log origin/main..main):
+# put them on a branch (git switch -c my-work; git switch main; git reset --hard origin/main) and open a pull request.
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail
 zip="${1:?Usage: scripts/apply-release.sh <release zip> [--force]}"
 force="${2:-}"
 [ -f "$zip" ] || { echo "Stop: $zip not found."; exit 1; }
+zip="$(cd "$(dirname "$zip")" && pwd)/$(basename "$zip")"
 cd "$(git rev-parse --show-toplevel)"
 if [ -n "$(git status --porcelain)" ]; then
   echo "Stop: this copy has changes that are not committed:"; git status --short | head -20
-  echo "Commit them (or put them aside with git stash) first."; exit 1
+  echo "Commit them on a branch (or put them aside with git stash) first."; exit 1
 fi
 echo "Fetching Codeberg…"
 git fetch -q origin --tags
-git merge -q --ff-only origin/main || { echo "Stop: this copy and Codeberg have gone different ways (git log origin/main..main). Sort that out first."; exit 1; }
+git switch -q main
+git merge -q --ff-only origin/main || { echo "Stop: this copy's main and Codeberg have gone different ways (git log origin/main..main). Sort that out first – see the DEBUGGING note at the top of this script."; exit 1; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 unzip -q "$zip" -d "$tmp"
 src="$tmp/dyson-nestbox"
 [ -d "$src" ] || { echo "Stop: this zip does not hold a dyson-nestbox folder."; exit 1; }
+version=$(node -p "require('$src/package.json').version")
+branch="release/$version"
+if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+  echo "Stop: v$version is already released. A published version is never changed – ask for the next version."; exit 1
+fi
+if git rev-parse -q --verify "refs/heads/$branch" >/dev/null || git rev-parse -q --verify "refs/remotes/origin/$branch" >/dev/null; then
+  echo "Stop: the branch $branch already exists (here or on Codeberg). If it is an old attempt, delete it first:"
+  echo "  git branch -D $branch; git push origin --delete $branch"; exit 1
+fi
 base=$(tr -d '[:space:]' < "$src/.nestbox-base" 2>/dev/null || true)
 if [ -z "$base" ]; then
   echo "Note: this zip does not say which commit it was built on, so changes on Codeberg cannot be checked."
@@ -50,6 +70,17 @@ elif [ "$(git rev-parse HEAD)" != "$(git rev-parse "$base")" ]; then
 else
   echo "Codeberg has not changed since this zip was built."
 fi
+git switch -q -c "$branch"
 rsync -a --exclude '.nestbox-base' "$src/" ./
 echo; git status --short | head -60
-echo; echo "Copied. Next: npm test, then commit and sign the tag (see the install guide)."
+url=$(git remote get-url origin | sed -E 's#^git@codeberg.org:#https://codeberg.org/#; s#\.git$##')
+cat <<EOF
+
+Copied onto the new branch $branch (main is unchanged). Next:
+  npm test
+  git add -A && git status --short | head -40
+  git commit -s -m "Release $version: <what it adds>"
+  git push -u origin $branch
+Then open the pull request:  $url/compare/main...$branch
+When the tests are green and it has been approved and merged:  scripts/tag-release.sh
+EOF

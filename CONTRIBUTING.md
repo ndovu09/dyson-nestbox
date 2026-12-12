@@ -44,8 +44,13 @@ Read [docs/developers/architecture.md](docs/developers/architecture.md) before l
 
 ## Pull requests
 
-- One topic per pull request. Describe what and why.
-- `npm test` and `npm run i18n` must pass. New strings may be left in English (`npm run i18n -- --write`); translators will follow.
+Every change goes in through a pull request – nobody pushes to `main`. How the branch, the review and the release fit together: [docs/developers/working-together.md](docs/developers/working-together.md).
+
+- One topic per pull request, small enough to review in one sitting. Describe what and why.
+- Start from the latest `main` and keep your branch up to date with it (`git fetch origin && git rebase origin/main`).
+- `npm test` and `npm run i18n -- --strict` must pass; Codeberg runs both on every pull request and a red result blocks the merge. Every interface text must be in all the languages (English, French, German, Luxembourgish, Portuguese and Italian); `npm run i18n -- --write` adds new texts in English for you to translate.
+- Add your changelog lines under `## [Unreleased]` in `CHANGELOG.md`. Only release pull requests change the version.
+- Someone other than the author approves the pull request before it is merged.
 - By contributing you agree that your work is licensed under the EUPL-1.2. Add a `Signed-off-by:` line ([Developer Certificate of Origin](https://developercertificate.org/)) to your commits (`git commit -s`).
 
 ## Security issues
