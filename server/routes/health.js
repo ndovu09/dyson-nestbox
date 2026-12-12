@@ -8,7 +8,7 @@ import { featureOn } from '../features.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fail, readJson } from '../http.js';
-import { requireUser, requireAdmin, fullName } from '../perms.js';
+import { requireUser, fullName, TECH_ROLES, techContacts } from '../perms.js';
 import { queue } from '../notify.js';
 import { latestDbBackup, restoreTest } from '../backup.js';
 import { isEncryptedFile } from '../filecrypt.js';
@@ -18,8 +18,9 @@ const json = (s) => { try { return JSON.parse(s || 'null'); } catch { return nul
 const started = new Date().toISOString();
 
 export function register(r, app) {
+  // 1.30.0: admins and IT admins (TECH_ROLES), both with two-step sign-in
   const adminOnly = (ctx) => {
-    const u = requireAdmin(ctx);
+    const u = requireUser(ctx, TECH_ROLES);
     if (!ctx.demo && !u.totp_enabled) fail(403, 'two_factor_required');
     return u;
   };
@@ -90,7 +91,10 @@ export function register(r, app) {
     add('version', 'ok', { version: cfg.version, node: process.versions.node, startedAt: started, androidApp: cfg.androidLatest });
     const open = db.get("SELECT COUNT(*) AS n FROM problem_reports WHERE school_id = ? AND status = 'open'", u.school_id).n;
     add('problems', open ? 'warn' : 'ok', { open });
-    return { checks, at: new Date().toISOString() };
+    // 1.30.0: who gets problem reports and server alerts – the IT team, or all admins while there is none
+    const team = u.school_id ? techContacts(db, u.school_id).map((x) => db.get('SELECT first_name, last_name, role FROM users WHERE id = ?', x.id)) : [];
+    const techTeam = { people: team.map((x) => ({ name: fullName(x), role: x.role })), allAdmins: !!u.school_id && !db.get("SELECT 1 AS x FROM users WHERE school_id = ? AND status = 'active' AND (role = 'it' OR (role = 'admin' AND it_contact = 1))", u.school_id) };
+    return { checks, at: new Date().toISOString(), techTeam };
   });
 
   r.post('/api/admin/health/restore-test', (ctx) => {
@@ -117,7 +121,7 @@ export function register(r, app) {
     ctx.db.run('DELETE FROM files WHERE id = ?', f.id);
   };
   r.post('/api/problems', async (ctx) => {
-    const u = requireUser(ctx, ['parent', 'teacher', 'support', 'specialist', 'admin']);
+    const u = requireUser(ctx, ['parent', 'teacher', 'support', 'specialist', 'admin', 'it']);
     if (!app.limiter.hit('problem:' + u.id, 10, 3600000)) fail(429, 'too_many_requests');
     const b = await readJson(ctx.req);
     const body = String(b.body || '').trim().slice(0, 3000);
@@ -130,7 +134,8 @@ export function register(r, app) {
       shot = f.id;
     }
     const id = ctx.db.insert('INSERT INTO problem_reports(school_id, user_id, body, details, shot_file) VALUES (?,?,?,?,?)', u.school_id, u.id, body, JSON.stringify(cleanDetails(b.details)), shot);
-    for (const a of ctx.db.all("SELECT id FROM users WHERE school_id = ? AND role = 'admin' AND status = 'active'", u.school_id)) {
+    // 1.30.0: only the school's IT admins (and admins marked "also IT admin") are told; with none, all admins
+    for (const a of techContacts(ctx.db, u.school_id)) {
       if (a.id !== u.id) queue(ctx.db, u.school_id, a.id, 'problem_report', { name: fullName(u) });
     }
     return { id };

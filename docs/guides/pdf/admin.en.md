@@ -8,8 +8,9 @@
 1. Sign in and, in **Settings**, choose **Turn on two-step sign-in**. The admin pages need it.
 2. **Admin → School settings**: name, “Run by”, contact email, default language, privacy notice link, last day of the school year, how long things are kept, and the school networks where class QR codes work.
 3. **Admin → Features**: switch off what your school does not use. Nothing is deleted.
-4. **Admin → Staff**: add staff with their role. Tick **Safeguarding lead** and **Librarian** for the right people.
+4. **Admin → Staff**: add staff with their role. Tick **Safeguarding lead** and **Librarian** for the right people. Choose the role **IT admin** for whoever looks after Dyson Nestbox: they see only Health and Server status, and only they get problem reports and server alerts.
 5. Add **pupils** and **parents** one by one, or with **Import and iSAMS** (CSV, iSAMS, OneRoster). You always see a preview first.
+6. If staff have school Microsoft or Google accounts: **Admin → School settings → How staff sign in → Staff must use the school’s account**. Parents keep their email and password; pupils their pictures or PIN.
 
 ## 2. Before pupils start
 

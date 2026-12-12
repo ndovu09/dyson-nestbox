@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { FEATURES, featuresOff, isFeatureKey } from '../features.js';
 import { fail, readJson, sendFileRange } from '../http.js';
-import { requireUser, requireAdmin, STAFF, pupilName, fullName, twoStepRequired, twoStepReason } from '../perms.js';
+import { requireUser, requireAdmin, STAFF, SCHOOL_ACCOUNTS, IT, pupilName, fullName, twoStepRequired, twoStepReason } from '../perms.js';
 import { hashPicture, encryptText, decryptText, randomToken, hashSecret, openText, secureInt } from '../security.js';
 import { compose, tr } from '../mail.js';
 import { sendInvite, sendPasswordReset, randomPictures, pictureKey, PICTURES, AVATARS, parseFrontInfo } from './auth.js';
@@ -50,6 +50,7 @@ function userRow(db, u) {
     status: u.status, yearGroup: u.year_group, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
     isSafeguarding: !!u.is_safeguarding, isLibrarian: !!u.is_librarian, deleteAfter: u.delete_after, lastLogin: u.last_login,
     totpEnabled: !!u.totp_enabled, fromRoster: !!u.ext_id, locked: !!(u.locked_until && Date.parse(u.locked_until) > Date.now()),
+    itContact: !!u.it_contact,
   };
   if (u.role === 'pupil') {
     base.classIds = db.all('SELECT class_id FROM class_pupils WHERE pupil_id = ?', u.id).map((r) => r.class_id);
@@ -105,7 +106,7 @@ export function register(r, app) {
     const c = (sql, ...p) => ctx.db.get(sql, ...p).n;
     return {
       pupils: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role = 'pupil' AND status = 'active' AND is_sample = 0", u.school_id),
-      staff: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist') AND status != 'left'", u.school_id),
+      staff: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND role IN ('admin','teacher','support','specialist','it') AND status != 'left'", u.school_id),
       parents: c("SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND (role = 'parent' OR id IN (SELECT parent_id FROM parent_links)) AND is_sample = 0", u.school_id),
       classes: c('SELECT COUNT(*) AS n FROM classes WHERE school_id = ? AND archived = 0', u.school_id),
       pending: c("SELECT COUNT(*) AS n FROM posts WHERE school_id = ? AND status = 'pending'", u.school_id),
@@ -121,7 +122,7 @@ export function register(r, app) {
   r.get('/api/admin/users', (ctx) => {
     const u = admin(ctx);
     const role = ctx.query.role;
-    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist')" : role === 'pupil' ? "role = 'pupil' AND is_sample = 0" : role === 'parent' ? "(role = 'parent' OR id IN (SELECT parent_id FROM parent_links)) AND is_sample = 0" : 'is_sample = 0';
+    const where = role === 'staff' ? "role IN ('admin','teacher','support','specialist','it')" : role === 'pupil' ? "role = 'pupil' AND is_sample = 0" : role === 'parent' ? "(role = 'parent' OR id IN (SELECT parent_id FROM parent_links)) AND is_sample = 0" : 'is_sample = 0';
     const rows = ctx.db.all(`SELECT * FROM users WHERE school_id = ? AND ${where} ORDER BY first_name, last_name`, u.school_id);
     return { users: rows.map((x) => userRow(ctx.db, x)) };
   });
@@ -130,7 +131,7 @@ export function register(r, app) {
     const u = admin(ctx);
     const b = await readJson(ctx.req);
     const role = b.role;
-    if (![...STAFF, 'parent', 'pupil'].includes(role)) fail(400, 'bad_role');
+    if (![...SCHOOL_ACCOUNTS, 'parent', 'pupil'].includes(role)) fail(400, 'bad_role'); // 1.30.0: 'it' = IT admin
     if (!b.firstName) fail(400, 'missing_fields');
     const email = b.email ? String(b.email).trim().toLowerCase() : null;
     if (role !== 'pupil' && !emailOk(email)) fail(400, 'email_required');
@@ -149,7 +150,8 @@ export function register(r, app) {
       } else {
         id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, lang, status, all_classes, can_message_parents, is_safeguarding, is_librarian) VALUES (?,?,?,?,?,?,'invited',?,?,?,?)",
           u.school_id, role, String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), email, lang,
-          !!b.allClasses, b.canMessageParents !== false, !!b.isSafeguarding, !!b.isLibrarian);
+          role === IT ? 0 : !!b.allClasses, role === IT ? 0 : b.canMessageParents !== false, role === IT ? 0 : !!b.isSafeguarding, role === IT ? 0 : !!b.isLibrarian);
+        if (role === 'admin' && b.itContact) ctx.db.run('UPDATE users SET it_contact = 1 WHERE id = ?', id);
         if (STAFF.includes(role)) setLinks(ctx.db, 'class_staff', 'user_id', id, b.classIds, u.school_id);
         if (role === 'parent') for (const pid of b.childIds || []) {
           if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) ctx.db.run('INSERT OR IGNORE INTO parent_links(parent_id, pupil_id) VALUES (?,?)', id, Number(pid));
@@ -196,15 +198,23 @@ export function register(r, app) {
         }
       }
     }
-    if (STAFF.includes(t.role)) {
+    // 1.30.0: staff can become IT admins and back. An IT admin has no classes and none of the staff rights.
+    if (t.role === IT || (STAFF.includes(t.role) && b.role === IT)) {
+      if (b.role && SCHOOL_ACCOUNTS.includes(b.role) && t.id !== u.id) set('role', b.role);
+      if (b.role === IT || (!b.role && t.role === IT)) {
+        set('all_classes', 0); set('can_message_parents', 0); set('is_safeguarding', 0); set('is_librarian', 0); set('it_contact', 0);
+        ctx.db.run('DELETE FROM class_staff WHERE user_id = ?', t.id);
+      }
+    } else if (STAFF.includes(t.role)) {
       if (b.role && STAFF.includes(b.role) && t.id !== u.id) set('role', b.role);
+      if (b.itContact !== undefined && (b.role || t.role) === 'admin') set('it_contact', !!b.itContact); // 1.30.0
       if (b.allClasses !== undefined) set('all_classes', !!b.allClasses);
       if (b.canMessageParents !== undefined) set('can_message_parents', !!b.canMessageParents);
       if (b.isSafeguarding !== undefined) set('is_safeguarding', !!b.isSafeguarding);
       if (b.isLibrarian !== undefined) set('is_librarian', !!b.isLibrarian);
       if (b.classIds) setLinks(ctx.db, 'class_staff', 'user_id', t.id, b.classIds, u.school_id);
     }
-    if ((t.role === 'parent' || STAFF.includes(t.role)) && b.childIds) {
+    if ((t.role === 'parent' || SCHOOL_ACCOUNTS.includes(t.role)) && b.childIds) {
       const kept = new Map(ctx.db.all('SELECT pupil_id, responsible, bills, apart FROM parent_links WHERE parent_id = ?', t.id).map((l) => [l.pupil_id, l]));
       ctx.db.run('DELETE FROM parent_links WHERE parent_id = ?', t.id);
       for (const pid of b.childIds) if (ctx.db.get("SELECT 1 AS ok FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pid), u.school_id)) {
@@ -357,9 +367,31 @@ export function register(r, app) {
   r.get('/api/admin/settings', (ctx) => {
     admin(ctx);
     const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id);
-    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), legal: { own: cleanLegal(s.legal), server: ctx.app.cfg.legal || {} }, twoStep: twoStepInfo(ctx.db, s), accessibility: cleanAccessibility(s.accessibility), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
+    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), legal: { own: cleanLegal(s.legal), server: ctx.app.cfg.legal || {} }, twoStep: twoStepInfo(ctx.db, s), staffSignIn: staffSignInInfo(ctx.db, s), accessibility: cleanAccessibility(s.accessibility), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
       // 1.16.2: features the admin can switch on and off, with the practice apps installed on this server
       features: { off: [...featuresOff(s)], list: FEATURES, apps: [...(app.practiceApps?.values() || [])].map((x) => ({ key: 'app:' + x.id, name: x.name, icon: x.icon })) } };
+  });
+  // 1.30.0: staff sign in only with the school's Microsoft or Google accounts ('school'), or may also use a password
+  // ('any'). Parents are never affected; admins with two-step sign-in keep their password as a way in.
+  const staffSignInInfo = (db, s) => ({
+    mode: s.staff_sign_in === 'school' ? 'school' : 'any',
+    google: !!cfg.oidc.google && !!s.google_domain, microsoft: !!cfg.oidc.microsoft && !!s.microsoft_tenant,
+    serverGoogle: !!cfg.oidc.google, serverMicrosoft: !!cfg.oidc.microsoft,
+    passwordStaff: db.get(`SELECT COUNT(*) AS n FROM users WHERE school_id = ? AND status = 'active' AND role IN (${SCHOOL_ACCOUNTS.map(() => '?').join(',')}) AND role != 'admin'`, s.id, ...SCHOOL_ACCOUNTS).n,
+  });
+  r.put('/api/admin/staff-sign-in', async (ctx) => {
+    const u = admin(ctx);
+    const b = await readJson(ctx.req);
+    const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', u.school_id);
+    const mode = b.mode === 'school' ? 'school' : 'any';
+    const info = staffSignInInfo(ctx.db, s);
+    if (mode === 'school' && !info.google && !info.microsoft) fail(409, 'school_sign_in_not_set_up');
+    if (mode === 'school' && !u.totp_enabled) fail(403, 'two_factor_required');
+    ctx.db.run('UPDATE schools SET staff_sign_in = ? WHERE id = ?', mode, u.school_id);
+    // Staff signed in with a password are signed out once, to sign in again with the school's account.
+    if (mode === 'school' && s.staff_sign_in !== 'school') ctx.db.run(`DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE school_id = ? AND role IN (${SCHOOL_ACCOUNTS.map(() => '?').join(',')}) AND role != 'admin')`, u.school_id, ...SCHOOL_ACCOUNTS);
+    app.audit(ctx, 'staff_sign_in_changed', mode);
+    return { ok: true, staffSignIn: staffSignInInfo(ctx.db, ctx.db.get('SELECT * FROM schools WHERE id = ?', u.school_id)) };
   });
   // 1.28.2: two-step sign-in for every member of staff, or only for admins and staff with sensitive access.
   r.put('/api/admin/two-step', async (ctx) => {

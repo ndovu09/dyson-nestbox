@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.29.1 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
+*Dyson Nestbox 1.30.0 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
 
 ## Resumé
 
@@ -89,6 +89,8 @@ De séchere Choix ass iwwerall virastallt, an d’Sécherheetsmesuren hei ënnen
 | Umeldung | Passwierder mat scrypt gehasht; Biller a PINe vun de Kanner gehasht, limitéiert a mat Spär; déiselwecht Äntwert fir en onbekannte Kont, e falscht Passwuert oder e gespaarte Kont |
 | Umeldung an zwee Schrëtt | Op all Säit Flicht fir Administrateuren, Responsabel fir de Kannerschutz, Responsabel fir d’Léierpläng a Personal dat all Klasse gesäit – an dat ganzt Personal, wann d’Schoul dat wielt; all Code gëllt nëmmen eemol; Ännerunge brauchen d’Passwuert an en aktuelle Code |
 | Sessiounen | Zoufälleg Schlësselen, nëmme gehasht gespäichert, an HttpOnly-Cookien; Sessioune vun Administrateuren hale no 2 Stonnen ouni Benotzung op; e neit Passwuert mellt all aner Sessiounen of |
+| IT-Administrateuren (1.30.0) | E Kont als *IT-Administrateur* gesäit nëmmen Zoustand, Serverstatus a Problemmeldungen – keng Klassen, Schüler, Famillen oder Messagen – a brauch d’Umeldung an zwee Schrëtt. Problemmeldungen a Serverwarnunge ginn nëmmen un d’IT-Team, also u manner Leit (Art. 5(1)(c), 25(2)) |
+| Schoulkonte fir d’Personal (1.30.0) | D’Schoul ka virschreiwen, datt d’Personal sech nëmme mam Microsoft- oder Google-Kont vun der Schoul umellt: wien d’Schoul verléisst, verléiert mam Schoulkont och den Zougang. Elteren behalen E-Mail a Passwuert, Schüler hir Biller oder PIN |
 | Rechter | Bei all Ufro um Server gepréift: Personal gesäit seng Klassen, Elteren hir Kanner, Kanner hiert eegent Nascht |
 | Verschlësselung vu gespäicherten Donnéeën | All eropgeluede Fichier, all Sécherung, Léierpläng, Kannerschutzmeldungen an Notizen zu Gespréicher: AES-256-GCM |
 | Verschlësselung beim Iwwerdroen | HTTPS mat HSTS; Videogespréicher vun Apparat zu Apparat verschlësselt |
@@ -160,6 +162,7 @@ Ier richteg Kanner Dyson Nestbox benotzen, mam DSB vun der Schoul erleedegen, an
 ### An Dyson Nestbox
 
 - [ ] **Umeldung an zwee Schrëtt** fir all Administrateur, all Responsabele fir de Kannerschutz an all Responsabele fir d’Léierpläng ageschalt (**Administratioun → Astellunge vun der Schoul → 🔐 Umeldung an zwee Schrëtt** weist, wien nach feelt); **Dat ganzt Personal** iwwerleeën.
+- [ ] [Fräiwëlleg] Konte als **IT-Administrateur** fir déi Leit, déi sech ëm d’Plattform këmmeren (**Administratioun → Personal**), fir datt Problemmeldungen a Serverwarnungen nëmmen un si ginn; a, wann d’Schoul Microsoft 365 oder Google Workspace benotzt, **Administratioun → Astellunge vun der Schoul → 🏫 Wéi d’Personal sech umellt** op de Schoulkont stellen.
 - [ ] **Astellunge vun der Schoul:** Numm, *Bedriwwe vun*, Kontakt-E-Mail fir Froen iwwer Donnéeën, Delaie fir d’Läschen, Ofmelle vun de Kanner bei Inaktivitéit, QR-Coden vun de Klassen op d’Netz vun der Schoul limitéiert.
 - [ ] **Funktiounen:** alles ausschalten, wat d’Schoul net benotzt, virun allem Funktioune mat externe Servicer.
 - [ ] **Live-Stonnen** [wa se benotzt ginn]: Dateschutzinformatioun a Verzeechnes vun de Veraarbechtungen ergänzt; Famillje gesot, datt d’Kamera fräiwëlleg ass an näischt opgeholl gëtt; Personal gefrot, sech sou ze setzen, datt näischt Privates ze gesinn ass, a bei allem, wat een an engem Doheem gesäit oder héiert, d’Kannerschutzprozedur ze befollegen.

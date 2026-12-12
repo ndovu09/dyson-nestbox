@@ -34,6 +34,7 @@ You look after your school’s Dyson Nestbox: people, classes, settings and the 
 | Sign pupils out after inactivity | For shared tablets. 15–30 minutes is typical. |
 | Screen-break reminder for pupils | Minutes of use after which pupils are invited to take a short break (0 = off). See below. |
 | Google Workspace domain / Microsoft Entra tenant ID | Turns on staff sign-in with those accounts (the server operator must add app keys too — see [staff sign-in](../admin/staff-sign-in.md)). |
+| 🏫 How staff sign in (1.30.0) | *Staff may use the school’s account or an email and password* (as before), or *Staff must use the school’s Microsoft or Google account*: then staff, including IT admins, cannot use a password, an emailed sign-in link or a password reset, and invitations open with the Microsoft/Google buttons. Admins with two-step sign-in keep their password as a way in. Parents and pupils are not affected. See [staff sign-in](../admin/staff-sign-in.md#requiring-the-schools-account-1300). |
 
 ### School name and web address
 
@@ -68,6 +69,7 @@ You can add people one by one, or import them.
   - *Class teacher* — their classes; approves work, sets tasks, messages parents.
   - *Specialist teacher* — like a class teacher, for subjects across several classes.
   - *Support staff* — sees and helps in their classes; cannot message parents unless you tick *Can message parents*.
+  - *IT admin* (1.30.0) — only **Health**, **Server status** and problem reports; no classes, pupils, families or messages. See [IT admins](#6k-it-admins-and-who-gets-problem-reports-1300).
   Tick **Can see all classes** or choose classes. Tick **Safeguarding lead** for the person who receives concern reports. They get an email invitation in their language, valid 7 days. If email is not set up yet, you are shown the invitation link to pass on yourself.
 - **Pupils → Add pupil.** First name, last name, class, year group. They automatically get three sign-in pictures and a PIN. Parents answer the [parents’ choices](../admin/consent.md) in the app; you or the teacher can record a paper form. On the pupil’s page, untick **holds parental responsibility** for a linked parent who does not have it; for separated parents tick who **gets the school’s bills** and **separated – keep meetings apart** ([separated parents](../admin/separated-parents.md), 1.22.0).
 - **Parents → Add parent.** Email, language, and the children they are linked to. Parents only ever see their own children.
@@ -153,15 +155,27 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 **Admin → Health** shows in one place whether the server is well: free disk space, stored data, whether uploaded files are encrypted, the last backup (database and files), the last **restore test**, the last email sent or failed, background jobs, the version (and the newest Android app) and open problem reports. Anything marked ⛔ needs attention now.
 
-- **Run a restore test now** once, and then every term and then every term (or `deploy/nestbox-cli.sh restore-test` on the server). It opens the latest backup in a temporary folder, checks the database and a sample of the backed-up files, and deletes the copy. A backup only helps if it can be restored.
-- **Problem reports:** parents and staff can use **🐞 Report a problem** at the bottom of every page. The report goes to the school's admins only (you get an email that there is one, not what it says), with the technical details the person was shown before sending: version, page, screen size, browser, language and recent error messages. *(1.29.1)* Staff and parents can add a **screenshot** – taken from the page on a computer, or made with the device's own buttons – and circle or draw on what is wrong; they black out anything private with **⬛ Hide** and must tick that nothing private is visible. Click the picture to open it full size. It is stored encrypted, only admins and the sender can open it, and it is deleted with the report. Nothing is sent outside the school's server. **Mark as solved** when it is dealt with; solved reports are deleted after 90 days and all reports after 12 months.
+- **Run a restore test now** once, and then every term (or `deploy/nestbox-cli.sh restore-test` on the server). It opens the latest backup in a temporary folder, checks the database and a sample of the backed-up files, and deletes the copy. A backup only helps if it can be restored.
+- **Problem reports:** parents and staff can use **🐞 Report a problem** at the bottom of every page. The report goes only to the school's **IT team** (1.30.0 – see below; you get an email that there is one, not what it says), with the technical details the person was shown before sending: version, page, screen size, browser, language and recent error messages. *(1.29.1)* Staff and parents can add a **screenshot** – taken from the page on a computer, or made with the device's own buttons – and circle or draw on what is wrong; they black out anything private with **⬛ Hide** and must tick that nothing private is visible. Click the picture to open it full size. It is stored encrypted, only admins and the sender can open it, and it is deleted with the report. Nothing is sent outside the school's server. **Mark as solved** when it is dealt with; solved reports are deleted after 90 days and all reports after 12 months.
 - **Check this device** (`#/device-check`, linked from the report window) tests whether a phone or tablet can do everything Dyson Nestbox needs: screen height, pop-ups, drawing, voice recording, uploads, calendar, storage and working offline. Nothing is kept.
 
 ## 6i. Server status (1.29.0)
 
 **Admin → Server status** shows how busy the server is and how much room it has left: the processor (the whole server and Nestbox itself), memory, free disk space with the size of the database, files and backups, network traffic in and out, and the **response delay** (how much later Nestbox answers because it is busy; under 200 ms is fine). It also shows how many people are signed in, in live lessons and in video meetings. Graphs cover the last hour or 24 hours, refresh every 15 seconds, and can be read as a table. Only numbers are shown, never who.
 
-Watch it during parents’ evenings and live lessons. Admins get an email when the disk is nearly full or the processor or memory stays very high for 10 minutes, at most once every 6 hours for each problem. The page lists what to do in each case. On a server shared by several schools, the alerts go to the platform admins.
+Watch it during parents’ evenings and live lessons. The IT team (1.30.0; all admins if there is none) gets an email when the disk is nearly full or the processor or memory stays very high for 10 minutes, at most once every 6 hours for each problem. The page lists what to do in each case. On a server shared by several schools, the alerts go to the platform admins.
+
+## 6k. IT admins and who gets problem reports (1.30.0)
+
+Whoever looks after Dyson Nestbox – a technician, the IT coordinator, an outside company – does not need to see children. Give them the role **IT admin** (**Admin → Staff → Add staff → Role**):
+
+- They see only **Health**, **Server status** and **problem reports** (with screenshots), can reply to a report by email, mark it solved or delete it, and run the restore test.
+- They see no classes, pupils, families, messages, concerns, settings or activity log; the server refuses everything else, whatever page they try.
+- They must use two-step sign-in, like admins.
+
+**Problem reports and server alerts go only to the IT team:** the IT admins, plus any admin you tick as **Also gets problem reports and server alerts (IT team)** on their staff page. If there is nobody in the IT team, they go to all admins as before. **Admin → Health** shows at the top who receives them. On a server shared by several schools, server alerts still go to the platform admins.
+
+To change an IT admin into a teacher (or the other way), edit them and change the role: classes and staff rights are cleared when someone becomes an IT admin.
 
 ## 6j. Live lessons (1.29.0)
 

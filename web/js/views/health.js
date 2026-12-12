@@ -38,9 +38,13 @@ function describe(c) {
 }
 
 export async function healthPage(main) {
-  main.append(h('h1', null, t('School admin')), adminNav('health'));
+  main.append(h('h1', null, state.me?.user?.role === 'it' ? t('IT admin') : t('School admin')), adminNav('health'));
   let d;
   try { d = await get('/api/admin/health'); } catch (e) { return needs2fa(main, e); }
+  // 1.30.0: who is told about problem reports and server alerts
+  if (d.techTeam) main.append(h('p', { class: 'small' }, '📬 ', d.techTeam.allAdmins
+    ? t('Problem reports and server alerts go to all admins, because no IT admin has been chosen. To send them to fewer people, add an IT admin or tick “IT team” on an admin under Admin → Staff.')
+    : t('Problem reports and server alerts go only to the IT team: {names}.', { names: d.techTeam.people.map((p) => p.name).join(', ') })));
   const worst = d.checks.some((c) => c.status === 'bad') ? 'bad' : d.checks.some((c) => c.status === 'warn') ? 'warn' : 'ok';
   main.append(h('p', { class: 'notice' }, ICON[worst], ' ', worst === 'ok' ? t('Everything looks fine.') : worst === 'warn' ? t('Some things need a look (marked ⚠️).') : t('Something needs attention now (marked ⛔).')));
   const grid = h('div', { class: 'health-grid' });
@@ -96,11 +100,11 @@ export function problemDetails() {
 export function reportProblem() {
   const details = problemDetails();
   const text = h('textarea', { rows: 5, maxlength: 3000, placeholder: t('What did you do, what happened, and what did you expect?') });
-  const send = h('button', { class: 'btn primary', type: 'button' }, t('Send to the school'));
+  const send = h('button', { class: 'btn primary', type: 'button' }, t('Send to the IT team'));
   let shot = null; // 1.29.1: an optional screenshot with the person's marks (web/js/screenshot.js)
   const shotSlot = h('div');
   const close = modal(t('Report a problem'), [
-    h('p', null, t('Your report goes to the school’s Dyson Nestbox admin only. Please do not include anything about a child here.')),
+    h('p', null, t('Your report goes only to the school’s IT team – the people who look after Dyson Nestbox. Please do not include anything about a child here.')),
     h('p', { class: 'small' }, h('a', { href: '#/device-check', onclick: () => close() }, '🩺 ', t('Check this device')), ' – ', t('see whether this device can do everything Dyson Nestbox needs.')),
     field(t('What went wrong?'), text),
     shotSlot,

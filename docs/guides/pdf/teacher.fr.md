@@ -5,7 +5,7 @@
 
 ## 1. Avant le premier cours
 
-1. Acceptez l’invitation reçue par e-mail et choisissez un mot de passe (ou connectez-vous avec Google ou Microsoft si votre école l’a prévu). Dans **Paramètres**, choisissez **Activer la connexion en deux étapes**.
+1. Acceptez l’invitation reçue par e-mail et choisissez un mot de passe (ou connectez-vous avec Google ou Microsoft si votre école l’a prévu – si votre école exige son compte, utilisez ce bouton : il n’y a pas de mot de passe séparé). Dans **Paramètres**, choisissez **Activer la connexion en deux étapes**.
 2. Ouvrez votre classe et vérifiez la liste des élèves. Un élève manque ou n’est pas dans la bonne classe ? Demandez à l’administrateur de l’école.
 3. Choisissez **Code QR de la classe et cartes de connexion**. Imprimez l’affiche du code QR pour le mur, et une carte de connexion par élève (à envoyer à la maison sous enveloppe fermée).
 4. Vérifiez que les familles ont reçu la **lettre aux parents** et ont répondu aux **choix des parents**. Chaque élève peut utiliser Dyson Nestbox, les photos, la voix et le partage seulement dans la mesure où sa famille l’a accepté.
@@ -69,4 +69,4 @@ Au **Comptoir**, scannez la carte de bibliothèque de l’élève ou tapez son n
 | Un élève arrive ou part | L’administrateur ajoute ou déplace les élèves. La famille d’un élève qui part reçoit un Hatch pack. |
 | La borne de la bibliothèque tourne encore et personne ne connaît le code PIN | Un·e bibliothécaire : **Bibliothèque de l’école → Libre-service → Arrêter** à côté. Elle s’arrête aussi toute seule à minuit. |
 | Un élève n’arrive pas à rejoindre un cours en direct | Il se connecte avec sa carte de connexion à la maison et autorise la caméra et le micro. S’il reste sur « Connexion… », l’admin vérifie le serveur TURN. |
-| Autre chose ne marche pas | Utilisez **Signaler un problème** en bas de la page. Le signalement arrive chez l’administrateur avec les détails utiles. |
+| Autre chose ne marche pas | Utilisez **Signaler un problème** en bas de la page. Le signalement arrive à l’équipe informatique de l’école avec les détails utiles. |

@@ -4455,3 +4455,143 @@ test('1.29.1: a problem report can carry a screenshot the person made; only admi
   assert.equal(app.db.get('SELECT COUNT(*) AS n FROM files WHERE id = ?', other.id).n, 0);
   assert.ok(before);
 });
+
+test('1.30.0: older databases accept the IT admin role – widened in place, or rebuilt where SQLite refuses', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { widenUserRoles } = await import('../server/db.js');
+  for (const rebuild of [false, true]) {
+    const raw = new DatabaseSync(':memory:');
+    raw.exec("PRAGMA foreign_keys = ON; CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, role TEXT NOT NULL CHECK (role IN ('platform','admin','teacher','support','specialist','parent','pupil'))); CREATE INDEX users_email ON users(email); CREATE TABLE sessions (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE);");
+    raw.exec("INSERT INTO users(id, email, role) VALUES (1, 'a@x', 'admin'); INSERT INTO sessions VALUES ('s1', 1);");
+    assert.throws(() => raw.exec("INSERT INTO users(email, role) VALUES ('b@x', 'it')"), 'refused before');
+    assert.equal(widenUserRoles(raw, { rebuild }), rebuild ? 'rebuilt' : 'in place');
+    raw.exec("INSERT INTO users(email, role) VALUES ('b@x', 'it')");
+    assert.throws(() => raw.exec("INSERT INTO users(email, role) VALUES ('c@x', 'nobody')"), 'other roles still refused');
+    assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 1, 'rows that point at users are kept');
+    raw.exec('DELETE FROM users WHERE id = 1');
+    assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 0, 'and foreign keys still work');
+    assert.ok(raw.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'users_email'").get(), 'indexes kept');
+    assert.equal(widenUserRoles(raw), 'nothing to do', 'only once');
+    raw.close();
+  }
+});
+
+test('1.30.0: IT admins – only the technical pages, two-step sign-in, and the only ones told about problem reports', async () => {
+  const made = await admin.post('/api/admin/users', { role: 'it', firstName: 'Ivy', lastName: 'Tech', email: 'ivy@school.lu', classIds: [classId], isSafeguarding: true, allClasses: true });
+  assert.equal(made.status, 200);
+  const ivyRow = app.db.get("SELECT * FROM users WHERE email = 'ivy@school.lu'");
+  assert.equal(ivyRow.role, 'it');
+  assert.equal(ivyRow.is_safeguarding, 0, 'no staff rights for an IT admin');
+  assert.equal(ivyRow.all_classes, 0);
+  assert.equal(app.db.get('SELECT COUNT(*) AS n FROM class_staff WHERE user_id = ?', ivyRow.id).n, 0);
+  assert.ok((await admin.get('/api/admin/users?role=staff')).data.users.some((x) => x.role === 'it'), 'listed with the staff');
+  const ivy = await acceptInvite('ivy@school.lu', 'ivy password 12');
+  assert.equal((await ivy.get('/api/admin/health')).data.error, 'two_factor_required', 'two-step sign-in first');
+  const s = (await ivy.post('/api/me/totp/setup', { password: 'ivy password 12' })).data;
+  assert.equal((await ivy.post('/api/me/totp/enable', { code: totpCode(s.secret) })).status, 200);
+  assert.equal((await ivy.get('/api/admin/health')).status, 200);
+  assert.equal((await ivy.get('/api/admin/status')).status, 200);
+  assert.equal((await ivy.get('/api/admin/problems')).status, 200);
+  // Nothing about pupils, families, classes or messages
+  for (const url of ['/api/admin/users', '/api/admin/settings', `/api/classes/${classId}`, '/api/threads', '/api/announcements', '/api/admin/audit']) {
+    assert.ok([401, 403, 404].includes((await ivy.get(url)).status), url);
+  }
+  assert.equal((await ivy.post('/api/problems', { body: 'The status page is slow' })).status, 200, 'and can report a problem themselves');
+  // Problem reports go only to the IT team now
+  const kinds = () => app.db.all("SELECT user_id FROM outbox WHERE kind = 'problem_report'").map((x) => x.user_id);
+  const before = kinds().length;
+  assert.equal((await teacher.post('/api/problems', { body: 'The printer page is blank' })).status, 200);
+  const got = kinds().slice(before);
+  assert.deepEqual(got, [ivyRow.id], 'only the IT admin');
+  assert.ok((await admin.get('/api/admin/health')).data.techTeam.people.some((p) => p.name.startsWith('Ivy')));
+  // An admin ticked as IT team gets them too; without any IT team, all admins do
+  const annId = app.db.get("SELECT id FROM users WHERE email = 'ann@school.lu'").id;
+  assert.equal((await admin.patch(`/api/admin/users/${annId}`, { itContact: true })).status, 200);
+  const before2 = kinds().length;
+  await teacher.post('/api/problems', { body: 'Again' });
+  assert.deepEqual(kinds().slice(before2).sort(), [annId, ivyRow.id].sort());
+  await admin.patch(`/api/admin/users/${annId}`, { itContact: false });
+  await admin.patch(`/api/admin/users/${ivyRow.id}`, { role: 'teacher' });
+  assert.equal(app.db.get('SELECT role FROM users WHERE id = ?', ivyRow.id).role, 'teacher', 'and back to a teacher');
+  const before3 = kinds().length;
+  await teacher.post('/api/problems', { body: 'Third' });
+  const admins = app.db.all("SELECT id FROM users WHERE school_id = 1 AND role = 'admin' AND status = 'active'").map((x) => x.id);
+  assert.deepEqual(kinds().slice(before3).sort(), admins.sort(), 'no IT team: every admin');
+  assert.ok((await admin.get('/api/admin/health')).data.techTeam.allAdmins);
+  app.db.run('DELETE FROM users WHERE id = ?', ivyRow.id);
+});
+
+test('1.30.0: staff can be made to sign in with the school’s Microsoft or Google account; parents keep their password', async () => {
+  const school = app.db.get('SELECT * FROM schools WHERE id = 1');
+  assert.equal((await admin.put('/api/admin/staff-sign-in', { mode: 'school' })).status, 409, 'nothing set up yet');
+  // Google sign-in, with Google's side played by this test
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k9', alg: 'RS256' };
+  const sign = (claims) => {
+    const hd = Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'k9' })).toString('base64url');
+    const p = Buffer.from(JSON.stringify(claims)).toString('base64url');
+    return `${hd}.${p}.${crypto.sign('RSA-SHA256', Buffer.from(hd + '.' + p), privateKey).toString('base64url')}`;
+  };
+  let nonce = '', email = '';
+  const oldFetch = app.fetch;
+  app.fetch = async (url, opts) => {
+    const json = (v) => ({ ok: true, json: async () => v });
+    if (url.includes('openid-configuration')) return json({ issuer: 'https://accounts.google.com', authorization_endpoint: 'https://accounts.google.com/auth', token_endpoint: 'https://oauth2.googleapis.com/token', jwks_uri: 'https://www.googleapis.com/oauth2/v3/certs-test130' });
+    if (url.includes('certs-test130')) return json({ keys: [jwk] });
+    if (url.includes('/token')) return json({ id_token: sign({ iss: 'https://accounts.google.com', aud: 'client-g', exp: Math.floor(Date.now() / 1000) + 300, nonce, email, hd: 'school.lu', email_verified: true }) });
+    throw new Error('unexpected ' + url);
+  };
+  app.cfg.oidc.google = { clientId: 'client-g', clientSecret: 'secret-g' };
+  app.db.run("UPDATE schools SET google_domain = 'school.lu' WHERE id = 1");
+  const googleSignIn = async (who) => {
+    const c = new Client();
+    const start = await c.get('/auth/oidc/google/start');
+    const loc = new URL(start.headers.get('location'));
+    nonce = loc.searchParams.get('nonce'); email = who;
+    const back = await c.get(`/auth/oidc/google/callback?state=${loc.searchParams.get('state')}&code=abc`);
+    return { c, to: back.headers.get('location') };
+  };
+  try {
+    const on = await admin.put('/api/admin/staff-sign-in', { mode: 'school' });
+    assert.equal(on.status, 200);
+    assert.equal(on.data.staffSignIn.mode, 'school');
+    assert.equal((await teacher.get('/api/me')).data.user, null, 'staff signed in with a password are signed out once');
+    // Passwords, emailed sign-in links and password resets no longer work for staff…
+    assert.equal((await new Client().post('/api/login', { email: 'tom@school.lu', password: 'family password 1' })).data.error, 'use_school_sign_in');
+    assert.equal((await new Client().post('/api/login', { email: 'tom@school.lu', password: 'wrong password 9' })).data.error, 'wrong_email_or_password', 'a wrong password says nothing more');
+    const mails = app.mailer.sent.length;
+    await new Client().post('/api/magic-link', { email: 'tom@school.lu' });
+    await new Client().post('/api/password-reset', { email: 'tom@school.lu' });
+    assert.equal(app.mailer.sent.filter((m, i) => i >= mails && m.to === 'tom@school.lu').length, 0);
+    // …but Google does, also for someone invited who has never signed in
+    const tom = await googleSignIn('tom@school.lu');
+    assert.equal(tom.to, '/#/');
+    assert.equal((await tom.c.get('/api/me')).data.user.role, 'teacher');
+    await admin.post('/api/admin/users', { role: 'support', firstName: 'Sam', email: 'sam130@school.lu' });
+    const samToken = 'test-sam-' + crypto.randomBytes(4).toString('hex');
+    const samId = app.db.get("SELECT id FROM users WHERE email = 'sam130@school.lu'").id;
+    app.db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(samToken), samId, 'invite', new Date(Date.now() + 86400000).toISOString());
+    const inv = (await new Client().get('/api/invite/' + samToken)).data;
+    assert.equal(inv.schoolSignIn.google, true, 'the invitation says to use Google');
+    assert.equal((await new Client().post('/api/invite/' + samToken, { password: 'sam password 12' })).data.error, 'use_school_sign_in');
+    const sam = await googleSignIn('sam130@school.lu');
+    assert.equal(sam.to, '/#/');
+    assert.equal(app.db.get('SELECT status FROM users WHERE id = ?', samId).status, 'active');
+    assert.equal((await googleSignIn('stranger@school.lu')).to, '/#/login?error=no_staff_account');
+    // Parents are not affected; admins with two-step sign-in keep their password as a way in
+    assert.equal((await new Client().post('/api/login', { email: 'pat@home.lu', password: 'family password 1' })).status, 200);
+    app.db.run("UPDATE users SET totp_last = 0 WHERE email = 'ann@school.lu'");
+    assert.equal((await new Client().post('/api/login', { email: 'ann@school.lu', password: 'long enough password', totp: totpCode(adminSecret) })).status, 200);
+    assert.equal((await new Client().get('/api/public/school')).data.staffSignIn, 'school', 'the sign-in page can say so');
+    assert.ok(app.db.get("SELECT 1 AS x FROM audit WHERE action = 'staff_sign_in_changed'"));
+    app.db.run("DELETE FROM users WHERE email = 'sam130@school.lu'");
+  } finally {
+    assert.equal((await admin.put('/api/admin/staff-sign-in', { mode: 'any' })).status, 200);
+    app.db.run('UPDATE schools SET google_domain = ? WHERE id = 1', school.google_domain);
+    delete app.cfg.oidc.google;
+    app.fetch = oldFetch;
+  }
+  assert.equal((await new Client().post('/api/login', { email: 'tom@school.lu', password: 'family password 1' })).status, 200, 'passwords work again');
+  teacher = new Client();
+  assert.equal((await teacher.post('/api/login', { email: 'tom@school.lu', password: 'family password 1' })).status, 200);
+});

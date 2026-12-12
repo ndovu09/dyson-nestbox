@@ -96,6 +96,8 @@ export async function landing(main) {
       h('button', { class: 'linklike', type: 'button', onclick: () => magicLinkDialog(email.value) }, t('Email me a sign-in link instead'))));
   if (info.oidc?.google || info.oidc?.microsoft) {
     const slug = info.school?.slug ? `?school=${encodeURIComponent(info.school.slug)}` : '';
+    // 1.30.0: at a school where staff must use the school's account, say so plainly
+    if (info.staffSignIn === 'school') form.append(h('p', { class: 'notice small' }, '🏫 ', t('Staff: sign in with the school’s account below. Email and password are for parents.')));
     form.append(h('div', { class: 'or' }, t('or, for staff')),
       info.oidc.google ? h('a', { class: 'btn ghost big', href: `/auth/oidc/google/start${slug}` }, t('Sign in with Google')) : null,
       info.oidc.microsoft ? h('a', { class: 'btn ghost big', href: `/auth/oidc/microsoft/start${slug}` }, t('Sign in with Microsoft')) : null);
@@ -225,6 +227,17 @@ export async function invite(main, { token }) {
     return main.append(h('div', { class: 'card stack center' }, h('h2', null, errorText(e)), h('a', { class: 'btn primary', href: '#/' }, t('Back to sign in'))));
   }
   if (info.lang && info.lang !== state.lang) await setLang(info.lang);
+  // 1.30.0: staff of a school that uses Microsoft or Google sign-in start there – no password to choose
+  if (info.schoolSignIn) {
+    const slug = `?school=${encodeURIComponent(info.schoolSignIn.slug || '')}`;
+    return main.append(h('div', { class: 'card stack narrow' },
+      h('h1', null, t('Welcome, {name}!', { name: info.firstName })),
+      h('p', null, t('You have been invited to Dyson Nestbox at {school}.', { school: info.school })),
+      h('p', null, t('Sign in with your school account ({email}). There is no separate password for Dyson Nestbox.', { email: info.email })),
+      info.schoolSignIn.microsoft ? h('a', { class: 'btn primary big', href: `/auth/oidc/microsoft/start${slug}` }, t('Sign in with Microsoft')) : null,
+      info.schoolSignIn.google ? h('a', { class: 'btn primary big', href: `/auth/oidc/google/start${slug}` }, t('Sign in with Google')) : null,
+      h('p', { class: 'small muted' }, h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')))));
+  }
   const pw = h('input', { type: 'password', name: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
   const pw2 = h('input', { type: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
   const lang = h('select', { name: 'lang' }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)));
@@ -413,7 +426,7 @@ const STORE_TEXT = () => ({
   calendar: t('Calendar'), calendar_why: t('So families know what is happening, can reply, help out and book parent meetings.'), calendar_kept: t('Deleted 60 days after the event (meetings: 30 days)'),
   comment_bank: t('Comment bank'), comment_bank_why: t('So teachers can use their own feedback comments again. Each teacher decides whether colleagues may use a comment too.'), comment_bank_kept: t('Deleted with the teacher’s account'),
   seen_by: t('“Seen by” on news'), seen_by_why: t('So teachers know how many families have read a news item. Teachers see only a number, never names.'),
-  problem_reports: t('Problem reports'), problem_reports_why: t('So the school can fix what goes wrong. Only the school’s admins read them; nothing is sent to anyone else.'), problem_reports_kept: t('Deleted 90 days after the problem is solved, and after 12 months at the latest'),
+  problem_reports: t('Problem reports'), problem_reports_why: t('So the school can fix what goes wrong. Only the school’s IT team reads them (the admins, if there is no IT team); nothing is sent to anyone else.'), problem_reports_kept: t('Deleted 90 days after the problem is solved, and after 12 months at the latest'),
   vocab: t('Vocabulary practice'), vocab_why: t('So pupils can practise words with pictures and real voices, and teachers can see which words and skills need more work. Spoken answers are only kept until the teacher has listened, at the latest until the end of the year.'),
   home_reading: t('Home reading'), home_reading_why: t('So families can note reading at home, children see their progress and the teacher can encourage them.'), home_reading_kept: t('One year, and deleted when the pupil leaves.'),
   forms: t('Trip and activity forms'), forms_why: t('So the school knows which children may take part and what families answered.'), forms_kept: t('90 days after the day of the trip or activity.'),

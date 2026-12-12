@@ -5,7 +5,7 @@
 
 ## 1. Before the first lesson
 
-1. Accept the email invitation and choose a password (or sign in with Google or Microsoft if your school set it up). In **Settings**, choose **Turn on two-step sign-in**.
+1. Accept the email invitation and choose a password (or sign in with Google or Microsoft if your school set it up – if your school requires its account, use that button: there is no separate password). In **Settings**, choose **Turn on two-step sign-in**.
 2. Open your class and check the list of pupils. Someone missing or in the wrong class? Ask the school’s admin.
 3. Choose **Class QR and sign-in cards**. Print the class QR poster for the wall, and a sign-in card for each pupil (send them home in a sealed envelope).
 4. Check that families have the **letter to parents** and have answered the **parents’ choices**. Each pupil can use Dyson Nestbox, photos, voice and sharing only as far as their family agreed.
@@ -69,4 +69,4 @@ At the **Desk**, scan the pupil’s library card or type the name, then scan eac
 | A pupil joins or leaves | The admin adds or moves pupils. A leaver’s family gets a Hatch pack. |
 | The library station is still running, and nobody knows the PIN | Any librarian: **School library → Self-service → Stop** next to it. It also stops by itself at midnight. |
 | A pupil cannot connect to a live lesson | They sign in with their home sign-in card and allow the camera and microphone. If they stay on “Connecting…”, the admin checks the TURN server. |
-| Something else is wrong | Use **Report a problem** at the bottom of the page. It reaches the admin with the details they need. |
+| Something else is wrong | Use **Report a problem** at the bottom of the page. It reaches the school’s IT team with the details they need. |

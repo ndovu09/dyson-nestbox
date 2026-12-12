@@ -189,12 +189,20 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 
 | Method | Path | Who |
 |---|---|---|
-| GET | `/api/admin/health` | Admin (TOTP): `{ checks: [{ key, status: ok\|warn\|bad\|unknown, value }] }` for `disk`, `data`, `encryption`, `key`, `backup`, `restoreTest`, `email`, `jobs`, `version`, `problems` |
+| GET | `/api/admin/health` | Admin or IT admin (TOTP); 1.30.0 adds `techTeam: { people: [{ id, name, role }], allAdmins }` – who gets problem reports and server alerts: `{ checks: [{ key, status: ok\|warn\|bad\|unknown, value }] }` for `disk`, `data`, `encryption`, `key`, `backup`, `restoreTest`, `email`, `jobs`, `version`, `problems` |
 | POST | `/api/admin/health/restore-test` | Admin: runs the restore test → `{ result }` |
 | POST | `/api/problems` | Parents and staff: `{ body, details, shotId? }` (1.29.1: `shotId` = a file uploaded with `purpose=problem_shot` by the same person, used by one report only; admins get it as `shot: '/files/<id>'` in `/api/admin/problems`) – only `version, appVersion, page, screen, viewport, pixelRatio, browser, language, online, standalone, errors, time` are kept; 10 an hour |
-| GET | `/api/admin/problems` | Admin |
-| POST | `/api/admin/problems/:id/close` | Admin: `{ open? }` |
-| DELETE | `/api/admin/problems/:id` | Admin |
+| GET | `/api/admin/problems` | Admin or IT admin |
+| POST | `/api/admin/problems/:id/close` | Admin or IT admin: `{ open? }` |
+| DELETE | `/api/admin/problems/:id` | Admin or IT admin |
+
+## IT admins and staff sign-in (1.30.0)
+
+- Role `it`: created with `POST /api/admin/users { role: 'it', … }` (staff flags and classes are ignored and cleared). Two-step sign-in is required. An IT admin may call only `/api/me…`, `/api/logout`, `/api/push/…`, `/api/public/…`, `POST /api/problems`, `POST /api/files?purpose=problem_shot`, `/api/admin/health…`, `/api/admin/status` and `/api/admin/problems…`; everything else answers `403 it_admin_not_allowed`. `/files/:id` serves them only `problem_shot` files.
+- `PATCH /api/admin/users/:id { itContact }` (admins only): also gets problem reports and server alerts. Problem notifications go to `techContacts()` in *server/perms.js*: active IT admins and admins with `it_contact`, otherwise every admin.
+- `PUT /api/admin/staff-sign-in { mode: 'any' | 'school' }` – admin with two-step sign-in. `409 school_sign_in_not_set_up` without a Google domain or Microsoft tenant and server keys. Switching to `school` ends the sessions of staff and IT admins (not admins). Audited as `staff_sign_in_changed`. `GET /api/admin/settings` returns `staffSignIn: { mode, google, microsoft, serverGoogle, serverMicrosoft, passwordStaff }`; `/api/public/school` returns `staffSignIn: 'any' | 'school'`.
+- With `school`: `POST /api/login` for staff/IT admins answers `403 use_school_sign_in` after a correct password (a wrong one still says `wrong_email_or_password`); magic links and password resets are not sent; `GET /api/invite/:token` returns `schoolSignIn: { slug, google, microsoft }` and `POST` answers `403 use_school_sign_in`. Admins with two-step sign-in are not affected.
+- `/auth/oidc/:provider/callback` also accepts staff whose invitation is still open, activates them and marks the invitation used.
 
 ## 1.12.0
 

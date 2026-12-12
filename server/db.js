@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS schools (
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
   school_id INTEGER REFERENCES schools(id) ON DELETE CASCADE,
-  role TEXT NOT NULL CHECK (role IN ('platform','admin','teacher','support','specialist','parent','pupil')),
+  role TEXT NOT NULL CHECK (role IN ('platform','admin','teacher','support','specialist','parent','pupil','it')),
   first_name TEXT NOT NULL,
   last_name TEXT NOT NULL DEFAULT '',
   email TEXT,
@@ -1559,11 +1559,58 @@ const ADDED_COLUMNS = [
   ['schools', 'two_step', "TEXT NOT NULL DEFAULT ''"], // 1.28.2: '' = admins and sensitive roles; 'all_staff' = every member of staff
   ['schools', 'accessibility', "TEXT NOT NULL DEFAULT ''"], // 1.28.2: the school's accessibility statement (law of 28 May 2019)
   ['files', 'failed', 'INTEGER NOT NULL DEFAULT 0'], // 1.28.2: processing failed; the upload was deleted
+  ['users', 'it_contact', 'INTEGER NOT NULL DEFAULT 0'], // 1.30.0: an admin who also gets the technical messages
+  ['schools', 'staff_sign_in', "TEXT NOT NULL DEFAULT 'any'"], // 1.30.0: 'school' = staff sign in with Microsoft or Google only
   ['problem_reports', 'shot_file', 'TEXT'], // 1.29.1: a screenshot the person chose to add, with their marks (files.id)
   ['concerns', 'closed_at', 'TEXT'], // 1.28.2: deletion counts 90 days from closing, not from the report
 ];
 
+// 1.30.0: users.role may also be 'it' (IT admins). SQLite cannot change a CHECK constraint with ALTER TABLE, so the
+// stored definition is widened in place – SQLite's documented way for a change that leaves every stored row valid
+// (sqlite.org/lang_altertable.html, "Making Other Kinds Of Table Schema Changes"). Where that is refused (a
+// "defensive" SQLite), the table is rebuilt instead, with foreign keys paused and checked afterwards.
+const OLD_ROLES = "CHECK (role IN ('platform','admin','teacher','support','specialist','parent','pupil'))";
+const NEW_ROLES = "CHECK (role IN ('platform','admin','teacher','support','specialist','parent','pupil','it'))";
+export function widenUserRoles(raw, { rebuild = false } = {}) {
+  const row = raw.prepare("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'users'").get();
+  if (!row || !row.sql.includes(OLD_ROLES)) return 'nothing to do';
+  const sql = row.sql.replace(OLD_ROLES, NEW_ROLES);
+  let how = 'in place';
+  try {
+    if (rebuild) throw new Error('rebuild asked for');
+    const v = raw.prepare('PRAGMA schema_version').get().schema_version;
+    raw.exec('PRAGMA writable_schema = ON');
+    raw.prepare("UPDATE sqlite_schema SET sql = ? WHERE type = 'table' AND name = 'users'").run(sql);
+    raw.exec(`PRAGMA schema_version = ${v + 1}`);
+    raw.exec('PRAGMA writable_schema = OFF');
+  } catch {
+    try { raw.exec('PRAGMA writable_schema = OFF'); } catch { /* was not on */ }
+    how = 'rebuilt';
+    const extra = raw.prepare("SELECT sql FROM sqlite_schema WHERE tbl_name = 'users' AND type IN ('index','trigger') AND sql IS NOT NULL").all();
+    raw.exec('PRAGMA foreign_keys = OFF');
+    try {
+      raw.exec('BEGIN');
+      raw.exec(sql.replace(/^CREATE TABLE\s+"?users"?/i, 'CREATE TABLE users_new'));
+      raw.exec('INSERT INTO users_new SELECT * FROM users');
+      raw.exec('DROP TABLE users');
+      raw.exec('ALTER TABLE users_new RENAME TO users');
+      for (const x of extra) raw.exec(x.sql);
+      if (raw.prepare('PRAGMA foreign_key_check').all().length) throw new Error('foreign key check failed');
+      raw.exec('COMMIT');
+    } catch (e) {
+      try { raw.exec('ROLLBACK'); } catch { /* nothing open */ }
+      throw e;
+    } finally {
+      raw.exec('PRAGMA foreign_keys = ON');
+    }
+  }
+  const ok = raw.prepare('PRAGMA integrity_check').get();
+  if (Object.values(ok)[0] !== 'ok') throw new Error('users role upgrade: integrity check failed');
+  return how;
+}
+
 function migrate(raw) {
+  widenUserRoles(raw); // 1.30.0: IT admins
   for (const [table, column, type] of ADDED_COLUMNS) {
     const cols = raw.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
     if (!cols.includes(column)) raw.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);

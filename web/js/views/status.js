@@ -3,7 +3,7 @@
 // Charts are drawn here as plain SVG (no outside libraries): one chart per measure, each with its own axis,
 // a hover line that shows the values, and a table view of the same numbers for screen readers.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, fmtBytes, fmtTime } from '../core.js';
+import { h, t, get, fmtBytes, fmtTime, state } from '../core.js';
 import { adminNav, needs2fa } from './admin.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -18,7 +18,7 @@ let timer = null;
 
 export async function statusPage(main) {
   clearInterval(timer);
-  main.append(h('h1', null, t('School admin')), adminNav('status'));
+  main.append(h('h1', null, state.me?.user?.role === 'it' ? t('IT admin') : t('School admin')), adminNav('status'));
   let d;
   try { d = await get('/api/admin/status'); } catch (e) { return needs2fa(main, e); }
   let range = 60; // minutes shown: 60 or 24 × 60

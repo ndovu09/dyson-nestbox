@@ -7,6 +7,30 @@
 import { fail } from './http.js';
 
 export const STAFF = ['admin', 'teacher', 'support', 'specialist'];
+// 1.30.0: IT admins look after the technical side – Health, Server status, problem reports – and nothing else: no
+// classes, pupils, families or messages. They are not in STAFF, so every route that needs STAFF refuses them.
+export const IT = 'it';
+/** Everyone who works at the school and has a staff account: STAFF and IT admins (staff lists, school sign-in). */
+export const SCHOOL_ACCOUNTS = [...STAFF, IT];
+/** Admins and IT admins: who may open the technical pages. */
+export const TECH_ROLES = ['admin', IT];
+/**
+ * Who gets technical messages (problem reports, server alerts) for a school: its IT admins and the admins marked
+ * "also IT admin". If the school has none, all its admins – so nothing is ever lost.
+ */
+export function techContacts(db, schoolId) {
+  const it = db.all("SELECT id FROM users WHERE school_id = ? AND status = 'active' AND (role = 'it' OR (role = 'admin' AND it_contact = 1))", schoolId);
+  return it.length ? it : db.all("SELECT id FROM users WHERE school_id = ? AND status = 'active' AND role = 'admin'", schoolId);
+}
+/**
+ * 1.30.0: may this account sign in with a password? Not when the school says staff use its Microsoft or Google
+ * accounts – except admins who use two-step sign-in, so the school can never be locked out (for example when the
+ * school's Microsoft or Google sign-in is down or set up wrongly). Parents always may.
+ */
+export function mustUseSchoolSignIn(user, school) {
+  if (!user || school?.staff_sign_in !== 'school' || !SCHOOL_ACCOUNTS.includes(user.role)) return false;
+  return !(user.role === 'admin' && user.totp_enabled);
+}
 export const isStaff = (u) => !!u && STAFF.includes(u.role);
 
 export function requireUser(ctx, roles) {
@@ -28,7 +52,7 @@ export const requireAdmin = (ctx) => requireUser(ctx, ['admin']);
 // records (safeguarding concerns, every learning plan, every class) always; all staff when the school says so.
 export function twoStepRequired(user, school) {
   if (!user) return false;
-  if (user.role === 'platform' || user.role === 'admin') return true;
+  if (user.role === 'platform' || user.role === 'admin' || user.role === IT) return true; // 1.30.0: IT admins too
   if (!STAFF.includes(user.role)) return false;
   if (user.is_safeguarding || user.plan_lead || user.all_classes) return true;
   return school?.two_step === 'all_staff';
@@ -36,7 +60,7 @@ export function twoStepRequired(user, school) {
 /** Why two-step sign-in is needed ('admin', 'role' or 'school'), for the explanation shown to the person. */
 export function twoStepReason(user, school) {
   if (!twoStepRequired(user, school)) return null;
-  if (user.role === 'platform' || user.role === 'admin') return 'admin';
+  if (user.role === 'platform' || user.role === 'admin' || user.role === IT) return 'admin';
   if (user.is_safeguarding || user.plan_lead || user.all_classes) return 'role';
   return 'school';
 }
@@ -46,7 +70,7 @@ export function twoStepReason(user, school) {
  */
 export function sessionIsTwoStep(user, twoStep) {
   if (twoStep === 1) return !!user.totp_enabled;
-  if (twoStep === 2) return STAFF.includes(user.role) && user.role !== 'admin';
+  if (twoStep === 2) return (STAFF.includes(user.role) && user.role !== 'admin') || user.role === IT; // IT admins: their school account's second step counts
   return false;
 }
 

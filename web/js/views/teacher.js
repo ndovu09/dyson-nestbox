@@ -238,7 +238,7 @@ export async function taskEdit(main, { id }) {
   const cls = await get(`/api/classes/${classId}`);
   if (!isNew) main.append(tryAsPupil(classId, `/task/${id}`));
   const title = h('input', { name: 'title', required: true, maxlength: 200, value: a?.title || '' });
-  let langTab = state.lang;
+  let langTab = LANGS[state.lang] ? state.lang : 'en'; // 1.30.0: no Portuguese or Italian tab – those are interface languages only
   const ins = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 5, maxlength: 5000, lang: l, value: a?.instructions?.[l] || '' })]));
   // 1.8.0: "I can…" in the same languages, shown with the language buttons
   const ican = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('input', { type: 'text', maxlength: 200, lang: l, value: a?.ican?.[l] || '', placeholder: t('for example: add two numbers up to 20'), 'aria-label': t('I can…') + ' – ' + LANGS[l] })]));

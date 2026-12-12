@@ -49,7 +49,8 @@ async function runChecks({ mic }) {
   // 5. Upload (signed in, not a pupil; a tiny drawing, cleaned up overnight)
   if (!state.me || state.me.user.role === 'pupil' || state.me.user.role === 'parent') add('upload', 'skip', t('Sign in as staff to test uploads.'));
   else {
-    try { const r = await upload('post_drawing', blob, 'device-check.png'); add('upload', r?.id ? 'ok' : 'bad', r?.id ? 'ok' : 'no id'); } catch (e) { add('upload', 'bad', e.code || e.message); }
+    // 1.30.0: IT admins may only upload screenshots (an unsent one is removed after a day)
+    try { const r = await upload(state.me.user.role === 'it' ? 'problem_shot' : 'post_drawing', blob, 'device-check.png'); add('upload', r?.id ? 'ok' : 'bad', r?.id ? 'ok' : 'no id'); } catch (e) { add('upload', 'bad', e.code || e.message); }
   }
   // 6. Calendar and news (the pages people open most)
   if (state.me && ['parent', 'teacher', 'admin', 'support', 'specialist'].includes(state.me.user.role)) {

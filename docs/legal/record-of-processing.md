@@ -66,7 +66,7 @@ No special categories of data are collected by design, except in **learning plan
 
 ## 4. Recipients
 
-- School staff according to role (see privacy notice).
+- School staff according to role (see privacy notice). (1.30.0) IT admins: only the server's health and status and the problem reports people send – no pupil, family or class data.
 - Parents: only their own children’s approved work.
 - Processor: [hosting organisation] — Art. 28 agreement dated [date].
 - Sub-processors: [data centre provider], [email provider], [Google/Microsoft for staff sign-in, if enabled].

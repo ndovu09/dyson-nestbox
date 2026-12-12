@@ -60,7 +60,7 @@ const byRole = (map) => (main, p) => {
   if (!fn) return go('/');
   return fn(main, p);
 };
-route('/', byRole({ public: pub.landing, pupil: pupil.home, staff: teacher.dashboard, parent: parent.feed, platform: admin.platform }));
+route('/', byRole({ public: pub.landing, pupil: pupil.home, staff: teacher.dashboard, parent: parent.feed, platform: admin.platform, it: health.healthPage })); // 1.30.0: IT admins start on Health
 route('/login', pub.landing);
 route('/setup', pub.setup);
 route('/privacy', pub.privacy);
@@ -161,7 +161,7 @@ route('/reading-review/:id', byRole({ staff: reading.review }));
 route('/live/:classId', byRole({ staff: live.livePage }));
 route('/live-lessons/:id', byRole({ staff: lessons.classLessons })); // 1.29.0: a class's live lessons
 route('/lesson/:id', byRole({ pupil: lessons.lessonPage, staff: lessons.lessonPage })); // 1.29.0
-route('/admin/status', byRole({ admin: status.statusPage, platform: status.statusPage })); // 1.29.0
+route('/admin/status', byRole({ admin: status.statusPage, platform: status.statusPage, it: status.statusPage })); // 1.29.0
 // Parents and staff
 route('/messages', byRole({ staff: common.messagesList, parent: common.messagesList }));
 route('/messages/:id', byRole({ staff: common.messageThread, parent: common.messageThread }));
@@ -192,7 +192,7 @@ route('/admin/consent', byRole({ admin: (m, p) => consent.adminConsent(m, { ...p
 route('/admin/data', byRole({ admin: admin.dataPage }));
 route('/admin/audit', byRole({ admin: admin.audit }));
 route('/admin/letter', byRole({ admin: letter.letterPage }));
-route('/admin/health', byRole({ admin: health.healthPage }));
+route('/admin/health', byRole({ admin: health.healthPage, it: health.healthPage }));
 route('/device-check', devicecheck.deviceCheckPage);
 route('/a11y-check', (main, params) => import('./views/a11ycheck.js').then((m) => m.a11yCheckPage(main, params))); // 1.12.0
 route('/platform', byRole({ platform: admin.platform }));
@@ -206,6 +206,8 @@ function navLinks() {
   };
   if (!r) return [];
   if (r === 'platform') return [L('#/platform', 'schools', t('Schools')), L('#/admin/updates', 'updates', t('Updates')), L('#/settings', 'settings', t('Settings'))];
+  // 1.30.0: IT admins see only the technical pages
+  if (r === 'it') return [L('#/admin/health', 'admin', t('Health')), L('#/admin/status', 'updates', t('Server status')), L('#/settings', 'settings', t('Settings'))];
   // 1.16.2: features switched off by the school's admin are left out
   const cal = featureOn('calendar') || featureOn('meetings');
   if (r === 'parent') return [L('#/', 'home', t('Nest')), featureOn('news') ? L('#/news', 'news', t('News')) : null, cal ? L('#/calendar', 'calendar', t('Calendar')) : null, featureOn('messages') ? L('#/messages', 'messages', t('Messages')) : null, featureOn('forms') ? L('#/forms', 'forms', t('Forms')) : null, featureOn('clubs') ? L('#/clubs', 'clubs', t('Clubs')) : null, L('#/packs', 'packs', t('Hatch packs')), L('#/settings', 'settings', t('Settings'))].filter(Boolean);
@@ -220,7 +222,7 @@ function navLinks() {
 
 function bottomBar(r) {
   const here = ('#' + currentPath()).split('?')[0];
-  const want = r === 'parent' ? ['#/', '#/news', '#/calendar', '#/messages'] : r === 'platform' ? ['#/platform', '#/admin/updates'] : ['#/', '#/calendar', state.me.user.canMessageParents || r === 'admin' ? '#/messages' : '#/news', r === 'admin' ? '#/admin' : '#/toolkit'];
+  const want = r === 'parent' ? ['#/', '#/news', '#/calendar', '#/messages'] : r === 'platform' ? ['#/platform', '#/admin/updates'] : r === 'it' ? ['#/admin/health', '#/admin/status', '#/settings'] : ['#/', '#/calendar', state.me.user.canMessageParents || r === 'admin' ? '#/messages' : '#/news', r === 'admin' ? '#/admin' : '#/toolkit'];
   const all = navLinks();
   const items = want.map((href) => all.find((a) => a.getAttribute('href') === href)).filter(Boolean).map((a) => {
     const b = a.cloneNode(true);

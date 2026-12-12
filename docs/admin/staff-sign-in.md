@@ -4,7 +4,9 @@ Staff can sign in with their school Google or Microsoft account instead of a pas
 
 Dyson Nestbox uses OpenID Connect with PKCE, checks the token’s signature, issuer, audience, expiry and nonce, and only asks for `openid email profile`.
 
-Admins who have turned on two-step sign-in must still sign in with password + code, so a compromised Google/Microsoft account cannot open admin pages.
+Anyone who has turned on two-step sign-in types their authenticator code after Google or Microsoft (1.28.2), so a compromised Google/Microsoft account alone cannot open admin pages.
+
+Since 1.30.0 someone the admin has added but who has never signed in can accept their invitation simply by signing in with the school account: the account becomes active and the invitation link stops working.
 
 Two people are involved: the **server operator** registers the app once; each **school admin** turns it on for their school.
 
@@ -44,6 +46,25 @@ For a multi-school server, choose User type **External** on the consent screen (
    ```
 
 **School admin:** *School settings → Microsoft Entra tenant ID* = the school’s *Directory (tenant) ID* (a GUID, shown on the Entra overview page).
+
+## Requiring the school's account (1.30.0)
+
+**Admin → School settings → 🏫 How staff sign in:**
+
+- *Staff may use the school’s account or an email and password* – as before.
+- *Staff must use the school’s Microsoft or Google account* – for staff, including IT admins:
+  - signing in with a password is refused (“Staff at this school sign in with the school’s Microsoft or Google account”), but only after the password was right, so the message does not reveal who works at the school;
+  - emailed sign-in links and password resets are not sent;
+  - an invitation shows the Microsoft/Google buttons instead of *choose a password*;
+  - staff signed in with a password are signed out once, when you switch it on.
+
+This can only be chosen once the school's Google domain or Microsoft tenant is filled in and the server operator has set up the app keys, and it needs your two-step sign-in. It is recorded in the activity log.
+
+**Not affected:** parents (email and password, or a sign-in link), pupils (pictures or PIN, the class QR or their home sign-in card), and **admins who use two-step sign-in** – they keep their password and code as a way in if Microsoft or Google is down or the settings break. Keep at least two admins with two-step sign-in.
+
+**Leavers:** when the school closes someone's Microsoft or Google account, they can no longer sign in to Dyson Nestbox either. Still mark them as left in **Admin → Staff**, so their sessions end at once and their data is handled by the retention rules.
+
+**The Android app:** Microsoft and Google sign-in works in the web browser on phones, tablets and computers. In the Android app 1.3.0 it opens outside the app and cannot return, so with this setting staff use Dyson Nestbox in the browser (it can be added to the home screen) until a later app version supports it. Parents and pupils can keep using the app.
 
 ## Data protection note
 

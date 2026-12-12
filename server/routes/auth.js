@@ -7,7 +7,7 @@ import {
   encryptText, decryptText, secureInt,
 } from '../security.js';
 import { now, addMinutes, addDays, STORES, NEVER_STORED } from '../db.js';
-import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess, accessibleClass, twoStepRequired, twoStepReason, sessionIsTwoStep } from '../perms.js';
+import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess, accessibleClass, twoStepRequired, twoStepReason, sessionIsTwoStep, mustUseSchoolSignIn } from '../perms.js';
 import { compose, tr } from '../mail.js';
 import { queue } from '../notify.js';
 import { featuresOff } from '../features.js';
@@ -252,6 +252,9 @@ export function register(r, app) {
     if (!ok.length) fail(401, 'wrong_email_or_password');
     if (ok.length > 1) fail(409, 'choose_school', { schools: ok.map((c) => ({ slug: c.slug, name: c.school_name })) });
     const user = ok[0];
+    // 1.30.0: staff of a school that uses its Microsoft or Google accounts sign in there (asked only after the right
+    // password, so this tells nothing to someone guessing). Admins with two-step sign-in keep a way in.
+    if (mustUseSchoolSignIn(user, app.db.get('SELECT staff_sign_in FROM schools WHERE id = ?', user.school_id))) fail(403, 'use_school_sign_in');
     if (user.totp_enabled) {
       if (!b.totp) fail(401, 'totp_required');
       if (!app.checkTotp(app.db, user, b.totp)) { recordFailure(app.db, user, 5, 15); fail(401, 'wrong_totp'); }
@@ -397,8 +400,9 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const email = String(b.email || '').trim().toLowerCase();
     if (!app.limiter.hit('magic:' + ctx.ip, 10, 15 * 60000) || !app.limiter.hit('magic:' + email, 3, 15 * 60000)) fail(429, 'too_many_attempts');
-    const users = app.db.all("SELECT u.*, s.name AS school_name FROM users u JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role IN ('parent','teacher','support','specialist') AND u.totp_enabled = 0", email);
+    const users = app.db.all("SELECT u.*, s.name AS school_name, s.staff_sign_in FROM users u JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role IN ('parent','teacher','support','specialist') AND u.totp_enabled = 0", email);
     for (const u of users) {
+      if (mustUseSchoolSignIn(u, u)) continue; // 1.30.0: staff who sign in with the school's Microsoft or Google account
       const token = randomToken(24);
       app.db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), u.id, 'magic', addMinutes(now(), 15));
       const mail = compose({
@@ -417,6 +421,7 @@ export function register(r, app) {
     app.db.run('UPDATE tokens SET used = 1 WHERE id = ?', t.id);
     const user = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving') AND paused = 0", t.user_id);
     if (!user) fail(400, 'link_expired');
+    if (mustUseSchoolSignIn(user, app.db.get('SELECT staff_sign_in FROM schools WHERE id = ?', user.school_id))) fail(403, 'use_school_sign_in'); // 1.30.0: a link sent before the change
     const token = app.createSession(ctx, user, { returnToken: b.client === 'app' });
     return b.client === 'app' ? { ok: true, token } : { ok: true };
   }, { noDemo: true });
@@ -428,7 +433,11 @@ export function register(r, app) {
     const email = String(b.email || '').trim().toLowerCase();
     if (!app.limiter.hit('reset:' + ctx.ip, 10, 15 * 60000) || !app.limiter.hit('reset:' + email, 3, 60 * 60000)) fail(429, 'too_many_attempts');
     const users = app.db.all("SELECT u.*, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role != 'pupil'", email);
-    for (const u of users) await sendPasswordReset(app, app.db, u, u.school_name || 'Dyson Nestbox');
+    for (const u of users) {
+      // 1.30.0: no password to reset for staff who sign in with the school's Microsoft or Google account
+      if (mustUseSchoolSignIn(u, app.db.get('SELECT staff_sign_in FROM schools WHERE id = ?', u.school_id))) continue;
+      await sendPasswordReset(app, app.db, u, u.school_name || 'Dyson Nestbox');
+    }
     return { ok: true };
   }, { noDemo: true });
   const resetToken = (token) => {
@@ -445,6 +454,7 @@ export function register(r, app) {
   r.post('/api/password-reset/:token', async (ctx) => {
     if (!app.limiter.hit('reset-use:' + ctx.ip, 20, 15 * 60000)) fail(429, 'too_many_attempts');
     const { t, u } = resetToken(ctx.params.token);
+    if (mustUseSchoolSignIn(u, app.db.get('SELECT staff_sign_in FROM schools WHERE id = ?', u.school_id))) fail(403, 'use_school_sign_in'); // 1.30.0
     const b = await readJson(ctx.req);
     const prob = passwordProblem(b.password); if (prob) fail(400, prob);
     app.db.run('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', hashSecret(b.password), u.id);
@@ -460,13 +470,18 @@ export function register(r, app) {
   r.get('/api/invite/:token', (ctx) => {
     const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'invite' AND used = 0", sha256(ctx.params.token));
     if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'invite_expired');
-    const u = app.db.get('SELECT u.*, s.name AS school_name FROM users u JOIN schools s ON s.id = u.school_id WHERE u.id = ?', t.user_id);
-    return { firstName: u.first_name, email: u.email, role: u.role, school: u.school_name, lang: u.lang };
+    const u = app.db.get('SELECT u.*, s.name AS school_name, s.slug, s.staff_sign_in, s.google_domain, s.microsoft_tenant FROM users u JOIN schools s ON s.id = u.school_id WHERE u.id = ?', t.user_id);
+    const out = { firstName: u.first_name, email: u.email, role: u.role, school: u.school_name, lang: u.lang };
+    // 1.30.0: staff of a school that uses Microsoft or Google sign-in start there instead of choosing a password
+    if (mustUseSchoolSignIn(u, u)) out.schoolSignIn = { slug: u.slug, google: !!cfg.oidc.google && !!u.google_domain, microsoft: !!cfg.oidc.microsoft && !!u.microsoft_tenant };
+    return out;
   }, { noDemo: true });
   r.post('/api/invite/:token', async (ctx) => {
     const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'invite' AND used = 0", sha256(ctx.params.token));
     if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'invite_expired');
     const b = await readJson(ctx.req);
+    const invited = app.db.get('SELECT u.*, s.staff_sign_in FROM users u JOIN schools s ON s.id = u.school_id WHERE u.id = ?', t.user_id);
+    if (mustUseSchoolSignIn(invited, invited)) fail(403, 'use_school_sign_in'); // 1.30.0
     const prob = passwordProblem(b.password); if (prob) fail(400, prob);
     const lang = LANGS.includes(b.lang) ? b.lang : null;
     app.db.run("UPDATE users SET password_hash = ?, status = 'active', lang = COALESCE(?, lang) WHERE id = ?", hashSecret(b.password), lang, t.user_id);
@@ -661,7 +676,7 @@ export function register(r, app) {
   r.get('/api/public/school', (ctx) => {
     const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
       : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
-    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!legalFor(cfg, s).hostName };
+    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, staffSignIn: s?.staff_sign_in === 'school' ? 'school' : 'any', demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!legalFor(cfg, s).hostName };
   });
 
   oidc.register(r, app);

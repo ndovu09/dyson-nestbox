@@ -11,7 +11,7 @@ This guide covers what to look at, in what order, when something goes wrong. It 
 | "Something went wrong" (500) | `journalctl -u nestbox -n 100`: the line `… error GET /api/…` is followed by the stack trace |
 | Slow pages, or slow during parents' evenings or live lessons | **Admin → Server status** (CPU, memory, disk, response delay, network) |
 | Disk, backups, email, encryption | **Admin → Health** |
-| Something a person reported | **Admin → Health → Problem reports**: each report carries the page, version, browser and their last errors |
+| Something a person reported | **Admin → Health → Problem reports** (IT admins see it too – 1.30.0): each report carries the page, version, browser and their last errors |
 | Video meetings or live lessons do not connect | Section 6 |
 
 ## 2. From an error message to the code that raised it
@@ -62,7 +62,7 @@ localStorage.nestboxDebug = 'api,live'   // and live lessons: every set-up messa
 delete localStorage.nestboxDebug         // off again
 ```
 
-- `recentErrors()` lists the last errors on the page. A problem report sends them to the school's admins.
+- `recentErrors()` lists the last errors on the page. A problem report sends them to the school's IT team (1.30.0: IT admins and admins ticked as IT team, otherwise all admins).
 - The **Network** tab shows each `/api/…` call; the response body holds the error code.
 - **🐞 Report a problem** at the bottom of every page attaches the same details, for staff and parents, and (1.29.1) an optional screenshot with circles and drawings on what is wrong. The page address in the report and the time let you find the matching server log lines (`journalctl -u nestbox --since … --until …`).
 

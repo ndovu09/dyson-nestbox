@@ -2,6 +2,21 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.30.0] – 2026-12-12
+
+### Added
+- **IT admin role.** A new role for whoever looks after Dyson Nestbox – a technician, the IT coordinator or an outside company. An IT admin sees only **Health**, **Server status** and **problem reports** (with their screenshots): no classes, pupils, families, messages, concerns, settings or activity log. The server refuses every other request for them, so no page can show them school data by mistake. Two-step sign-in is required. Add them in **Admin → Staff → Add staff → Role: IT admin**; the form hides the classes and staff rights that do not apply.
+- **Problem reports and server alerts go only to the IT team:** IT admins, and any admin ticked as **Also gets problem reports and server alerts (IT team)**. With nobody in the IT team they go to all admins, as before. **Admin → Health** shows who receives them, and the **🐞 Report a problem** window now says the report goes only to the school's IT team (button: **Send to the IT team**).
+- **Staff can be required to sign in with the school's Microsoft or Google account.** **Admin → School settings → 🏫 How staff sign in → Staff must use the school's account.** Then staff (including IT admins) cannot sign in with a password, emailed sign-in links and password resets are not sent to them, and their invitations show the Microsoft/Google buttons instead of *choose a password*; staff signed in with a password are signed out once. Someone invited can accept the invitation just by signing in with the school account. **Parents and pupils are not affected**, and admins who use two-step sign-in keep their password as a way in if Microsoft or Google is down. It can only be switched on once the school's Google domain or Microsoft tenant and the server's keys are set up, and it is recorded in the activity log. In the Android app 1.3.0 school sign-in does not work yet, so staff use the browser.
+
+### Fixed
+- **School settings** and the **task editor** stopped loading for people using Dyson Nestbox in Portuguese or Italian (the language tabs only exist for English, French, German and Luxembourgish); they now open on the English tab.
+- The device check's upload test works for IT admins.
+
+### Changed
+- Existing databases are upgraded in place to accept the new role (with a full table rebuild as the fallback if SQLite refuses), and checked afterwards.
+- Admin guide, staff sign-in guide, the printable admin and teacher guides (EN, FR, DE, LB), the parent guides (six languages), privacy notices (EN, FR, DE, LB, PT), the GDPR compliance document (EN, FR, DE, LB), the DPIA (risks 46 and 47, risk 11), record of processing, *Who sees what*, the API reference and the debugging guide describe IT admins and school sign-in.
+
 ## [1.29.1] – 2026-12-11
 
 ### Added

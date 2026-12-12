@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.29.1 · December 2026*
+*Dyson Nestbox 1.30.0 · December 2026*
 
 ## Summary
 
@@ -89,6 +89,8 @@ The safe choice is the default everywhere, and the security measures below are b
 | Sign-in | Passwords hashed with scrypt; pupils' pictures and PINs hashed and rate-limited with lock-outs; the same answer for unknown, wrong and locked accounts |
 | Two-step sign-in | Required, on every page, for admins, safeguarding leads, learning-plan leads and staff who see every class – and all staff if the school chooses; each code works once; changing it needs the password and a current code |
 | Sessions | Random tokens stored only as hashes, in HttpOnly cookies; admin sessions end after 2 hours idle; a password change signs out every other session |
+| IT admins (1.30.0) | An *IT admin* account sees only Health, Server status and problem reports – no classes, pupils, families or messages – and must use two-step sign-in. Problem reports and server alerts go only to the IT team, so fewer people receive them (Art. 5(1)(c), 25(2)) |
+| School accounts for staff (1.30.0) | The school can require staff to sign in only with the school's Microsoft or Google account, so someone who leaves loses access when their school account is closed; parents keep their email and password, pupils their pictures or PIN |
 | Permissions | Checked on the server for every request: staff see their classes, parents their own children, pupils their own nest |
 | Encryption at rest | Every uploaded file, every backup, learning plans, safeguarding concerns and meeting notes: AES-256-GCM |
 | Encryption in transit | HTTPS with HSTS; video calls encrypted from device to device |
@@ -160,6 +162,7 @@ Complete these before real pupils use Dyson Nestbox, with the school's DPO, and 
 ### In Dyson Nestbox
 
 - [ ] **Two-step sign-in** on for every admin, safeguarding lead and learning-plan lead (**Admin → School settings → 🔐 Two-step sign-in** lists who is missing); consider **All staff**.
+- [ ] [Optional] **IT admin** accounts for whoever looks after the platform (**Admin → Staff**), so problem reports and server alerts reach only them; and, if the school uses Microsoft 365 or Google Workspace, **Admin → School settings → 🏫 How staff sign in** set to the school's account.
 - [ ] **School settings:** name, *Run by*, contact e-mail for data questions, retention periods, idle sign-out for pupils, class QR codes limited to the school's network.
 - [ ] **Features:** switch off everything the school does not use, especially those with outside services.
 - [ ] **Live lessons** [if used]: privacy notice and record of processing updated; families told that the camera is optional and nothing is recorded; staff told to sit where nothing private shows and to follow the safeguarding procedure for anything seen or heard in a pupil's home.

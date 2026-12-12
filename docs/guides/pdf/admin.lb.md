@@ -8,8 +8,9 @@
 1. Mellt Iech un a wielt an den **Astellungen** **Umeldung an zwee Schrëtt aschalten**. D’Admin-Säiten verlaangen dat.
 2. **Admin → Astellunge vun der Schoul**: Numm, „Bedriwwe vun“, Kontakt-E-Mail, Standardsprooch, Link op d’Dateschutzerklärung, leschte Schouldag, wéi laang Saache behale ginn, an d’Schoulnetzer, an deenen d’QR-Codë vun de Klasse funktionéieren.
 3. **Admin → Funktiounen**: Schalt aus, wat Är Schoul net benotzt. Et gëtt näischt geläscht.
-4. **Admin → Personal**: Setzt d’Personal mat senger Roll derbäi. Kräizt **Responsabel fir de Kannerschutz** a **Bibliothekär** bei de richtege Persounen un.
+4. **Admin → Personal**: Setzt d’Personal mat senger Roll derbäi. Kräizt **Responsabel fir de Kannerschutz** a **Bibliothekär** bei de richtege Persounen un. Wielt d’Roll **IT-Administrateur** fir déi Persoun, déi sech ëm Dyson Nestbox këmmert: si gesäit nëmmen Zoustand a Serverstatus, an nëmme si kritt Problemmeldungen a Serverwarnungen.
 5. Setzt **Kanner** an **Elteren** een nom aneren derbäi, oder mat **Import an iSAMS** (CSV, iSAMS, OneRoster). Dir gesitt ëmmer fir d’éischt eng Virschau.
+6. Wann d’Personal Microsoft- oder Google-Konte vun der Schoul huet: **Admin → Astellunge vun der Schoul → Wéi d’Personal sech umellt → D’Personal muss de Kont vun der Schoul benotzen**. Elteren behalen E-Mail a Passwuert, Kanner hir Biller oder PIN.
 
 ## 2. Ier d’Kanner ufänken
 

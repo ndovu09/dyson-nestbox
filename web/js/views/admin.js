@@ -10,12 +10,30 @@ import { adminAppCard } from './android.js';
 import { STYLES, cleanStyles } from '../styles.js';
 import { styleName, styleAbout, setPreviewStyle } from '../access.js';
 
-const ROLES = () => ({ admin: t('Admin'), teacher: t('Class teacher'), support: t('Support staff'), specialist: t('Specialist teacher'), parent: t('Parent'), pupil: t('Pupil') });
+const ROLES = () => ({ admin: t('Admin'), it: t('IT admin'), teacher: t('Class teacher'), support: t('Support staff'), specialist: t('Specialist teacher'), parent: t('Parent'), pupil: t('Pupil') });
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
+  // 1.30.0: IT admins only have the technical pages
+  if (state.me?.user?.role === 'it') return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, [['health', t('Health')], ['status', t('Server status')]].map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin/' + k }, l)));
   const items = [['', t('Overview')], ['people/staff', t('Staff')], ['people/pupil', t('Pupils')], ['people/parent', t('Parents')], ['classes', t('Classes')], ['import', t('Import and iSAMS')], ['settings', t('School settings')], ['features', t('Features')], ['curriculum', t('Curriculum')], ['competences', t('Competence overview')], ['consent', t('Parents’ choices')], ...(featureOn('yearbook') ? [['yearbook', t('Yearbook')]] : []), ['letter', t('Letter to parents')], ['updates', t('Updates')], ['health', t('Health')], ['status', t('Server status')], ['data', t('Data and year end')], ['audit', t('Activity log')]];
   return h('nav', { class: 'tabs', 'aria-label': t('Admin sections') }, items.map(([k, l]) => h('a', { class: 'tab' + (k === active ? ' on' : ''), href: '#/admin' + (k ? '/' + k : '') }, l)));
+}
+/** 1.30.0: show only the options that fit the chosen role – IT admins have no classes or staff rights, and only
+ *  admins can be ticked as IT team. Fields marked data-only="admin" or data-not="it". */
+function fitToRole(f) {
+  const sel = f.querySelector('select[name=role]');
+  if (!sel) return;
+  const paint = () => {
+    for (const el of f.querySelectorAll('[data-only]')) el.hidden = sel.value !== el.dataset.only;
+    for (const el of f.querySelectorAll('[data-not]')) el.hidden = sel.value === el.dataset.not;
+  };
+  sel.addEventListener('change', paint);
+  paint();
+}
+/** 1.30.0: what an IT admin is, under the role list. */
+function itRoleHint() {
+  return t('IT admin: sees only Health, Server status and problem reports – no classes, pupils, families or messages. Problem reports and server alerts go only to IT admins (and admins ticked as IT team); if there are none, to all admins.');
 }
 export function needs2fa(main, e) {
   if (e.code !== 'two_factor_required') throw e;
@@ -89,12 +107,14 @@ async function addUser(group, classes, users, reload) {
   f.append(field(t('First name'), h('input', { name: 'firstName', required: true, maxlength: 60 })), field(t('Last name'), h('input', { name: 'lastName', maxlength: 60 })));
   if (group === 'staff') {
     f.append(field(t('Email'), h('input', { name: 'email', type: 'email', required: true })),
-      field(t('Role'), h('select', { name: 'role' }, ['teacher', 'support', 'specialist', 'admin'].map((r) => h('option', { value: r }, ROLES()[r])))),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'allClasses' }), ' ', t('Can see all classes')),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'canMessageParents', checked: true }), ' ', t('Can message parents')),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isSafeguarding' }), ' ', t('Safeguarding lead (receives concerns)')),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isLibrarian' }), ' ', t('Librarian (runs the school library)')),
-      h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes)), field(t('Language'), langSel));
+      field(t('Role'), h('select', { name: 'role' }, ['teacher', 'support', 'specialist', 'admin', 'it'].map((r) => h('option', { value: r }, ROLES()[r]))), itRoleHint()),
+      h('label', { class: 'check', 'data-only': 'admin' }, h('input', { type: 'checkbox', name: 'itContact' }), ' ', t('Also gets problem reports and server alerts (IT team)')),
+      h('label', { class: 'check', 'data-not': 'it' }, h('input', { type: 'checkbox', name: 'allClasses' }), ' ', t('Can see all classes')),
+      h('label', { class: 'check', 'data-not': 'it' }, h('input', { type: 'checkbox', name: 'canMessageParents', checked: true }), ' ', t('Can message parents')),
+      h('label', { class: 'check', 'data-not': 'it' }, h('input', { type: 'checkbox', name: 'isSafeguarding' }), ' ', t('Safeguarding lead (receives concerns)')),
+      h('label', { class: 'check', 'data-not': 'it' }, h('input', { type: 'checkbox', name: 'isLibrarian' }), ' ', t('Librarian (runs the school library)')),
+      h('div', { class: 'field', 'data-not': 'it' }, h('label', null, t('Classes')), classPicker(classes)), field(t('Language'), langSel));
+    fitToRole(f);
   } else if (group === 'pupil') {
     f.append(field(t('Year group'), h('input', { name: 'yearGroup', maxlength: 20 })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes)));
   } else {
@@ -177,14 +197,20 @@ function editUser(u, classes, reload) {
   const save = h('button', { class: 'btn primary', type: 'submit' }, t('Save'));
   f.append(field(t('First name'), h('input', { name: 'firstName', value: u.firstName, required: true })), field(t('Last name'), h('input', { name: 'lastName', value: u.lastName })));
   if (u.role !== 'pupil') f.append(field(t('Email'), h('input', { name: 'email', type: 'email', value: u.email || '' })));
+  if (u.role === 'it') {
+    // 1.30.0: an IT admin has no classes and none of the staff rights
+    f.append(field(t('Role'), h('select', { name: 'role' }, ['it', 'teacher', 'support', 'specialist', 'admin'].map((r) => h('option', { value: r, selected: u.role === r }, ROLES()[r]))), itRoleHint()), ownChildren);
+  }
   if (['admin', 'teacher', 'support', 'specialist'].includes(u.role)) {
-    f.append(field(t('Role'), h('select', { name: 'role' }, ['teacher', 'support', 'specialist', 'admin'].map((r) => h('option', { value: r, selected: u.role === r }, ROLES()[r])))),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'allClasses', checked: u.allClasses }), ' ', t('Can see all classes')),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'canMessageParents', checked: u.canMessageParents }), ' ', t('Can message parents')),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isSafeguarding', checked: u.isSafeguarding }), ' ', t('Safeguarding lead (receives concerns)')),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isLibrarian', checked: u.isLibrarian }), ' ', t('Librarian (runs the school library)')),
-      h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)),
+    f.append(field(t('Role'), h('select', { name: 'role' }, ['teacher', 'support', 'specialist', 'admin', 'it'].map((r) => h('option', { value: r, selected: u.role === r }, ROLES()[r]))), itRoleHint()),
+      h('label', { class: 'check', 'data-only': 'admin' }, h('input', { type: 'checkbox', name: 'itContact', checked: u.itContact }), ' ', t('Also gets problem reports and server alerts (IT team)')),
+      h('label', { class: 'check', 'data-not': 'it' }, h('input', { type: 'checkbox', name: 'allClasses', checked: u.allClasses }), ' ', t('Can see all classes')),
+      h('label', { class: 'check', 'data-not': 'it' }, h('input', { type: 'checkbox', name: 'canMessageParents', checked: u.canMessageParents }), ' ', t('Can message parents')),
+      h('label', { class: 'check', 'data-not': 'it' }, h('input', { type: 'checkbox', name: 'isSafeguarding', checked: u.isSafeguarding }), ' ', t('Safeguarding lead (receives concerns)')),
+      h('label', { class: 'check', 'data-not': 'it' }, h('input', { type: 'checkbox', name: 'isLibrarian', checked: u.isLibrarian }), ' ', t('Librarian (runs the school library)')),
+      h('div', { class: 'field', 'data-not': 'it' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)),
       ownChildren);
+    fitToRole(f);
   }
   if (u.role === 'pupil') {
     f.append(field(t('Year group'), h('input', { name: 'yearGroup', value: u.yearGroup })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes, u.classIds)),
@@ -241,7 +267,7 @@ function editUser(u, classes, reload) {
     if (d.role && u.role === 'pupil') delete d.role;
     const body = { ...d };
     if (f.querySelector('input[name=classIds]')) body.classIds = pickedClasses(f);
-    if (['admin', 'teacher', 'support', 'specialist'].includes(u.role)) body.childIds = childIds;
+    if (['admin', 'teacher', 'support', 'specialist', 'it'].includes(u.role)) body.childIds = childIds;
     await api('PATCH', `/api/admin/users/${u.id}`, body);
     close(); toast(t('Saved.')); reload();
   }));
@@ -401,7 +427,7 @@ export async function settingsPage(main) {
     await api('PUT', '/api/admin/settings', v);
     toast(t('Saved.'));
   }));
-  main.append(twoStepCard(d.twoStep), brandingCard(d), stylesCard(d), frontInfoCard(d.frontInfo), legalCard(d.legal), accessibilityCard(d.accessibility), f, emailCard());
+  main.append(twoStepCard(d.twoStep), staffSignInCard(d.staffSignIn), brandingCard(d), stylesCard(d), frontInfoCard(d.frontInfo), legalCard(d.legal), accessibilityCard(d.accessibility), f, emailCard());
 }
 
 // ---- Optional text on the front page (1.0.0) -------------------------------------------
@@ -409,7 +435,7 @@ export async function settingsPage(main) {
 // email addresses become links; no other formatting, so nothing can be hidden in it.
 function frontInfoCard(info = { enabled: false, title: {}, text: {} }) {
   const on = h('input', { type: 'checkbox', checked: info.enabled });
-  let tab = state.lang;
+  let tab = LANGS[state.lang] ? state.lang : 'en'; // 1.30.0: Portuguese and Italian are interface languages only
   const titles = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('input', { maxlength: 120, lang: l, value: info.title?.[l] || '', placeholder: t('About this installation') })]));
   const texts = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 6, maxlength: 3000, lang: l, value: info.text?.[l] || '' })]));
   const tabs = h('div', { class: 'row wrap' });
@@ -549,7 +575,7 @@ function accessibilityCard(A = {}) {
   const auditor = h('input', { value: v.auditor, maxlength: 200 });
   const contact = h('input', { type: 'email', value: v.contact, maxlength: 200 });
   const texts = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 6, maxlength: 4000, lang: l, value: v.issues?.[l] || '' })]));
-  let tab = state.lang;
+  let tab = LANGS[state.lang] ? state.lang : 'en';
   const tabs = h('div', { class: 'row wrap' }), holder = h('div');
   const paint = () => {
     tabs.replaceChildren(...Object.entries(LANGS).map(([l, n]) => h('button', { type: 'button', class: 'chip' + (l === tab ? ' on' : ''), onclick: () => { tab = l; paint(); } }, n, texts[l].value.trim() ? ' ✓' : '')));
@@ -574,6 +600,28 @@ function accessibilityCard(A = {}) {
 }
 
 /** 1.28.2: two-step sign-in – who must use it, and who has not turned it on yet. */
+// 1.30.0: staff sign in only with the school's Microsoft or Google account, or may also use a password.
+function staffSignInCard(si) {
+  if (!si) return null;
+  const providers = [si.microsoft ? 'Microsoft' : null, si.google ? 'Google' : null].filter(Boolean).join(t(' or '));
+  const mk = (val, label, hint) => h('label', { class: 'check' }, h('input', { type: 'radio', name: 'staff-sign-in', value: val, checked: si.mode === val, disabled: val === 'school' && !providers }), ' ', h('span', null, h('strong', null, label), h('br'), h('span', { class: 'small muted' }, hint)));
+  const options = h('div', { class: 'stack small-gap' },
+    mk('any', t('Staff may use the school’s account or an email and password'), t('As now.')),
+    mk('school', providers ? t('Staff must use the school’s {providers} account', { providers }) : t('Staff must use the school’s Microsoft or Google account'),
+      t('Staff, including IT admins, can no longer sign in with a password, and staff signed in with one are signed out once. Admins who use two-step sign-in keep their password as a way in, in case Microsoft or Google is down.')));
+  const save = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
+  save.addEventListener('click', busy(save, async () => {
+    const mode = options.querySelector('input:checked')?.value || 'any';
+    if (mode === 'school' && si.mode !== 'school' && !(await confirmBox(t('Staff will sign in only with the school’s {providers} account, and {n} members of staff signed in with a password are signed out now. Go ahead?', { providers, n: si.passwordStaff }), { ok: t('Go ahead') }))) return;
+    si = (await api('PUT', '/api/admin/staff-sign-in', { mode })).staffSignIn;
+    toast(t('Saved.'));
+  }));
+  return h('div', { class: 'card stack' }, h('h2', null, '🏫 ', t('How staff sign in')),
+    h('p', { class: 'small muted' }, t('Parents always sign in with their email and password, and pupils with their pictures or PIN. This only changes how staff sign in.')),
+    providers ? null : h('p', { class: 'notice' }, t('To require the school’s account, first enter the school’s Google domain or Microsoft tenant below.') + (si.serverGoogle || si.serverMicrosoft ? '' : ' ' + t('Microsoft or Google sign-in also has to be set up on the server (OIDC settings – ask whoever runs it).'))),
+    options, h('div', null, save));
+}
+
 function twoStepCard(ts = { mode: '', missing: [], on: 0, staff: 0 }) {
   const box = h('div', { class: 'stack small-gap' });
   const mk = (val, label) => { const r = h('input', { type: 'radio', name: 'two-step-mode', value: val, checked: (ts.mode || '') === val }); return h('label', { class: 'check' }, r, label); };

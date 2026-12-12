@@ -8,7 +8,7 @@ import { requireUser } from '../perms.js';
 
 export function register(r, app) {
   r.get('/api/admin/status', (ctx) => {
-    const u = requireUser(ctx, ['admin', 'platform']);
+    const u = requireUser(ctx, ['admin', 'platform', 'it']); // 1.30.0: IT admins too
     if (!ctx.demo && !u.totp_enabled) fail(403, 'two_factor_required');
     const rep = app.monitor.report();
     const since = Number(ctx.query.since);

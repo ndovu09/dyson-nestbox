@@ -154,6 +154,9 @@ export function errorText(e) {
   const map = {
     offline: t('You seem to be offline. Please try again when you are connected.'),
     feature_off: t('Your school has switched this off.'),
+    it_admin_not_allowed: t('IT admins only see the technical pages.'),
+    use_school_sign_in: t('Staff at this school sign in with the school’s Microsoft or Google account. Use the button above.'),
+    school_sign_in_not_set_up: t('Set up Microsoft or Google sign-in for the school first (School settings).'),
     // 1.29.0: live lessons (home learning)
     live_network_missing: t('Live lessons need a STUN/TURN server. Ask your admin to set one up (the same one as for video meetings).'),
     live_already_running: t('A live lesson is already running for this class. Join it or end it first.'),

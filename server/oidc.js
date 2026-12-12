@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { redirect, fail, readJson as readJsonBody } from './http.js';
 import { randomToken, sha256 } from './security.js';
 import { now, addMinutes } from './db.js';
-import { STAFF } from './perms.js';
+import { SCHOOL_ACCOUNTS } from './perms.js';
 
 const PROVIDERS = {
   google: { discovery: () => 'https://accounts.google.com/.well-known/openid-configuration' },
@@ -127,8 +127,15 @@ export function register(r, app) {
         if (String(claims.hd || '').toLowerCase() !== school.google_domain.toLowerCase()) return back('wrong_domain');
       }
       if (provider === 'microsoft' && school.microsoft_tenant && /^[0-9a-f-]{36}$/i.test(school.microsoft_tenant) && claims.tid !== school.microsoft_tenant) return back('wrong_domain');
-      const user = app.db.get(`SELECT * FROM users WHERE school_id = ? AND email = ? AND status = 'active' AND paused = 0 AND role IN (${STAFF.map(() => '?').join(',')})`, school.id, email, ...STAFF);
+      // 1.30.0: IT admins too; and someone the admin has added but who has not signed in yet ('invited') is let in –
+      // the school's Microsoft or Google account proves the address – and their account becomes active.
+      let user = app.db.get(`SELECT * FROM users WHERE school_id = ? AND email = ? AND status IN ('active','invited') AND paused = 0 AND role IN (${SCHOOL_ACCOUNTS.map(() => '?').join(',')})`, school.id, email, ...SCHOOL_ACCOUNTS);
       if (!user) return back('no_staff_account');
+      if (user.status === 'invited') {
+        app.db.run("UPDATE users SET status = 'active' WHERE id = ?", user.id);
+        app.db.run("UPDATE tokens SET used = 1 WHERE user_id = ? AND kind = 'invite'", user.id);
+        user = app.db.get('SELECT * FROM users WHERE id = ?', user.id);
+      }
       // 1.28.2: someone who uses two-step sign-in types their authenticator code next (the school's account alone
       // is not enough). Otherwise a second step reported by the school's sign-in service ("amr": "mfa") counts
       // for staff – never for admins, who always use their own authenticator.
@@ -137,7 +144,7 @@ export function register(r, app) {
         app.db.run('INSERT INTO tokens(id, user_id, kind, data, expires_at) VALUES (?,?,?,?,?)', sha256(step), user.id, 'oidc_code', provider, addMinutes(now(), 5));
         return redirect(ctx.res, `/#/login?step=${encodeURIComponent(step)}`);
       }
-      const mfa = Array.isArray(claims.amr) && claims.amr.includes('mfa') && user.role !== 'admin';
+      const mfa = Array.isArray(claims.amr) && claims.amr.includes('mfa') && user.role !== 'admin'; // IT admins: like staff (sessionIsTwoStep)
       app.createSession(ctx, user, { twoStep: mfa ? 2 : 0 });
       app.audit({ db: app.db, user }, 'sign_in_' + provider, user.id);
       redirect(ctx.res, '/#/');

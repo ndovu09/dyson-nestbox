@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { queue } from './notify.js';
+import { techContacts } from './perms.js';
 import { debug } from './debug.js';
 
 const SAMPLE_MS = 10000;
@@ -215,9 +216,10 @@ export class Monitor {
       const last = Date.parse(db.meta(mark) || 0) || 0;
       if (Date.now() - last < ALERT_EVERY_MS) continue;
       db.meta(mark, new Date().toISOString());
-      // The people who look after the whole server: platform admins if there are any, otherwise every school's admins.
+      // The people who look after the whole server: platform admins if there are any, otherwise each school's IT
+      // admins (1.30.0) – or, in a school without any, its admins.
       let to = db.all("SELECT id, school_id FROM users WHERE role = 'platform' AND status = 'active'");
-      if (!to.length) to = db.all("SELECT id, school_id FROM users WHERE role = 'admin' AND status = 'active'");
+      if (!to.length) to = db.all('SELECT id FROM schools').flatMap((s) => techContacts(db, s.id).map((x) => ({ id: x.id, school_id: s.id })));
       for (const u of to) queue(db, u.school_id, u.id, 'server_alert_' + key, { value: String(s.value ?? '') });
       debug('monitor', 'alert', key, s.value, to.length);
     }

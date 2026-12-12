@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.29.1 · Dezember 2026*
+*Dyson Nestbox 1.30.0 · Dezember 2026*
 
 ## Zusammenfassung
 
@@ -89,6 +89,8 @@ Die sichere Wahl ist überall voreingestellt, und die folgenden Sicherheitsmaßn
 | Anmeldung | Passwörter mit scrypt gehasht; Bilder und PINs der Kinder gehasht, mit Begrenzung und Sperre; dieselbe Antwort bei unbekanntem Konto, falschem Passwort oder gesperrtem Konto |
 | Zwei-Schritt-Anmeldung | Auf jeder Seite Pflicht für Admins, Kinderschutzbeauftragte, Verantwortliche für Förderpläne und Personal, das alle Klassen sieht – und für das gesamte Personal, wenn die Schule es wählt; jeder Code gilt nur einmal; Änderungen brauchen das Passwort und einen aktuellen Code |
 | Sitzungen | Zufällige Schlüssel, nur gehasht gespeichert, in HttpOnly-Cookies; Admin-Sitzungen enden nach 2 Stunden ohne Nutzung; eine Passwortänderung meldet alle anderen Sitzungen ab |
+| IT-Administratoren (1.30.0) | Ein Konto als *IT-Administrator* sieht nur Zustand, Serverstatus und Problemmeldungen – keine Klassen, Schüler, Familien oder Nachrichten – und braucht die Zwei-Schritt-Anmeldung. Problemmeldungen und Serverwarnungen gehen nur an das IT-Team, also an weniger Personen (Art. 5(1)(c), 25(2)) |
+| Schulkonten für das Personal (1.30.0) | Die Schule kann vorschreiben, dass sich das Personal nur mit dem Microsoft- oder Google-Konto der Schule anmeldet: Wer die Schule verlässt, verliert mit dem Schulkonto auch den Zugang. Eltern behalten E-Mail und Passwort, Schüler ihre Bilder oder PIN |
 | Rechte | Bei jeder Anfrage auf dem Server geprüft: Personal sieht seine Klassen, Eltern ihre Kinder, Kinder ihr eigenes Nest |
 | Verschlüsselung gespeicherter Daten | Jede hochgeladene Datei, jede Sicherung, Förderpläne, Kinderschutzmeldungen und Gesprächsnotizen: AES-256-GCM |
 | Verschlüsselung bei der Übertragung | HTTPS mit HSTS; Videogespräche von Gerät zu Gerät verschlüsselt |
@@ -160,6 +162,7 @@ Vor dem Einsatz mit echten Kindern zusammen mit der/dem DSB erledigen und jedes 
 ### In Dyson Nestbox
 
 - [ ] **Zwei-Schritt-Anmeldung** für jeden Admin, jede/n Kinderschutzbeauftragte/n und jede/n Verantwortliche/n für Förderpläne eingeschaltet (**Verwaltung → Schuleinstellungen → 🔐 Zwei-Schritt-Anmeldung** zeigt, wer fehlt); **Gesamtes Personal** in Betracht ziehen.
+- [ ] [Freiwillig] Konten als **IT-Administrator** für die Personen, die die Plattform betreuen (**Verwaltung → Personal**), damit Problemmeldungen und Serverwarnungen nur an sie gehen; und, wenn die Schule Microsoft 365 oder Google Workspace nutzt, **Verwaltung → Schuleinstellungen → 🏫 Wie sich das Personal anmeldet** auf das Schulkonto stellen.
 - [ ] **Schuleinstellungen:** Name, *Betrieben von*, Kontakt-E-Mail für Datenschutzfragen, Löschfristen, Abmeldung der Kinder bei Inaktivität, Klassen-QR-Codes auf das Netz der Schule beschränkt.
 - [ ] **Funktionen:** alles ausschalten, was die Schule nicht nutzt, vor allem Funktionen mit externen Diensten.
 - [ ] **Live-Stunden** [falls genutzt]: Datenschutzhinweise und Verarbeitungsverzeichnis ergänzt; Familien informiert, dass die Kamera freiwillig ist und nichts aufgezeichnet wird; Personal gebeten, sich so zu setzen, dass nichts Privates zu sehen ist, und bei allem, was in einem Zuhause zu sehen oder zu hören ist, das Kinderschutzverfahren zu befolgen.

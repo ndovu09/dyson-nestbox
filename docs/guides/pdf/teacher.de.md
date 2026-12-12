@@ -5,7 +5,7 @@
 
 ## 1. Vor der ersten Stunde
 
-1. Nehmen Sie die Einladung per E-Mail an und wählen Sie ein Passwort (oder melden Sie sich mit Google oder Microsoft an, wenn Ihre Schule das eingerichtet hat). Wählen Sie in **Einstellungen** **Zwei-Schritt-Anmeldung einschalten**.
+1. Nehmen Sie die Einladung per E-Mail an und wählen Sie ein Passwort (oder melden Sie sich mit Google oder Microsoft an, wenn Ihre Schule das eingerichtet hat – schreibt Ihre Schule ihr Konto vor, nutzen Sie diese Schaltfläche: Es gibt kein eigenes Passwort). Wählen Sie in **Einstellungen** **Zwei-Schritt-Anmeldung einschalten**.
 2. Öffnen Sie Ihre Klasse und prüfen Sie die Liste der Kinder. Fehlt jemand oder ist in der falschen Klasse? Fragen Sie den Admin der Schule.
 3. Wählen Sie **Klassen-QR-Code und Anmeldekarten**. Drucken Sie das QR-Plakat der Klasse für die Wand und eine Anmeldekarte für jedes Kind (in einem verschlossenen Umschlag nach Hause schicken).
 4. Prüfen Sie, ob die Familien den **Elternbrief** haben und die **Entscheidungen der Eltern** beantwortet haben. Jedes Kind kann Dyson Nestbox, Fotos, Sprachaufnahmen und das Teilen nur so weit nutzen, wie seine Familie zugestimmt hat.
@@ -69,4 +69,4 @@ An der **Ausleihe** scannen Sie den Leseausweis des Kindes oder tippen den Namen
 | Ein Kind kommt neu oder verlässt die Schule | Der Admin fügt Kinder hinzu oder verschiebt sie. Die Familie eines Kindes, das geht, bekommt ein Hatch-Paket. |
 | Die Bibliotheksstation läuft noch, und niemand kennt die PIN | Jede Bibliothekarin, jeder Bibliothekar: **Schulbibliothek → Selbstausleihe → Stopp** daneben. Um Mitternacht stoppt sie auch von selbst. |
 | Ein Kind kommt nicht in die Live-Stunde | Es meldet sich mit seiner Anmeldekarte für zu Hause an und erlaubt Kamera und Mikrofon. Bleibt es bei „Verbinden…“, prüft der Admin den TURN-Server. |
-| Etwas anderes funktioniert nicht | Nutzen Sie **Problem melden** unten auf der Seite. Die Meldung erreicht den Admin mit den nötigen Einzelheiten. |
+| Etwas anderes funktioniert nicht | Nutzen Sie **Problem melden** unten auf der Seite. Die Meldung erreicht das IT-Team der Schule mit den nötigen Einzelheiten. |

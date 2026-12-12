@@ -60,7 +60,7 @@ The live, complete list is always available on the page **“What Dyson Nestbox 
 - **School admins** can see all of the school’s data, to manage the service. When an admin reads a message conversation, this is logged.
 - [Hosting organisation] can technically access the server, only to run it, under contract.
 - Emails are sent through [email provider]. Emails never contain pupil work, only a notice and a link.
-- [If enabled:] Staff may sign in with [Google / Microsoft]; those companies then learn that a staff member signed in. No pupil or parent data is sent to them.
+- [If enabled:] Staff may sign in with [Google / Microsoft]; those companies then learn that a staff member signed in. No pupil or parent data is sent to them. [If the school requires it:] staff sign in only this way; parents and pupils sign in as before.
 
 - [If teachers add YouTube or Vimeo videos:] children first see only a picture copied to the school's server. When a child **presses play**, their device connects to YouTube (Google) or Vimeo, which can see the device's internet address; YouTube's privacy-enhanced player (youtube-nocookie.com) is used, and Dyson Nestbox sends no names. **Adverts chosen by the video's owner may be shown** – Dyson Nestbox is not allowed to block them. A teacher has watched the whole part shown and ticked that it is suitable; videos stored as files on the school's server involve no outside company.
 - [If the Luxembourgish app is used:] *Moien, Hong!* plays native-speaker recordings straight from lod.lu, the Luxembourg State's dictionary. When a recording plays, lod.lu can see the device's internet address; no names or other details are sent.

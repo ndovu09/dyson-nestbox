@@ -5,7 +5,7 @@
 
 ## 1. Virun der éischter Stonn
 
-1. Huelt d’Invitatioun per E-Mail un a wielt e Passwuert (oder mellt Iech mat Google oder Microsoft un, wann Är Schoul dat ageriicht huet). Wielt an den **Astellungen** **Umeldung an zwee Schrëtt aschalten**.
+1. Huelt d’Invitatioun per E-Mail un a wielt e Passwuert (oder mellt Iech mat Google oder Microsoft un, wann Är Schoul dat ageriicht huet – schreift Är Schoul hire Kont vir, benotzt dee Knäppchen: et gëtt kee separaat Passwuert). Wielt an den **Astellungen** **Umeldung an zwee Schrëtt aschalten**.
 2. Maacht Är Klass op a kontrolléiert d’Lëscht vun de Kanner. Feelt een oder ass an der falscher Klass? Frot den Administrateur vun der Schoul.
 3. Wielt **QR-Code vun der Klass an Umeldekaarten**. Dréckt de QR-Plakat vun der Klass fir d’Mauer an eng Umeldekaart fir all Kand (an engem zouene Couvert heemschécken).
 4. Kuckt no, ob d’Familljen den **Elterebréif** hunn an op de **Choix vun den Elteren** geäntwert hunn. All Kand kann Dyson Nestbox, Fotoen, Stëmm an d’Deelen nëmmen esou wäit benotzen, wéi seng Famill zougestëmmt huet.
@@ -69,4 +69,4 @@ Bei der **Ausléin** scannt Dir d’Bibliothéikskaart vum Kand oder tippt den N
 | E Kand kënnt nei oder geet fort | Den Administrateur setzt Kanner derbäi oder verréckelt se. D’Famill vun engem Kand, dat fortgeet, kritt en Hatch-Pak. |
 | D’Bibliothéiksstatioun leeft nach, a keen weess d’PIN | All Bibliothekär: **Schoulbibliothéik → Selwerausléin → Stopp** dernieft. Um Mëtternuecht stoppt se och vum selwen. |
 | E Kand kënnt net an d’Live-Stonn | Et mellt sech mat senger Umeldekaart fir doheem un an erlaabt Kamera a Mikro. Bleift et bei „Verbannen…“, kuckt den Admin den TURN-Server no. |
-| Soss eppes funktionéiert net | Benotzt **E Problem mellen** ënnen op der Säit. D’Meldung erreecht den Administrateur mat den néidegen Detailer. |
+| Soss eppes funktionéiert net | Benotzt **E Problem mellen** ënnen op der Säit. D’Meldung erreecht d’IT-Team vun der Schoul mat den néidegen Detailer. |

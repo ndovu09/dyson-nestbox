@@ -2,7 +2,7 @@
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.29.1 · décembre 2026*
+*Dyson Nestbox 1.30.0 · décembre 2026*
 
 ## Résumé
 
@@ -89,6 +89,8 @@ Le choix le plus sûr est le réglage par défaut partout, et les mesures de sé
 | Connexion | Mots de passe hachés avec scrypt ; images et codes PIN des élèves hachés, avec limitation et blocage ; la même réponse pour un compte inconnu, un mauvais mot de passe ou un compte bloqué |
 | Connexion en deux étapes | Obligatoire, sur chaque page, pour les administrateurs, les responsables de la protection de l’enfance, les responsables des plans d’apprentissage et le personnel qui voit toutes les classes – et tout le personnel si l’école le choisit ; chaque code ne sert qu’une fois ; la modifier demande le mot de passe et un code actuel |
 | Sessions | Jetons aléatoires conservés uniquement sous forme hachée, dans des cookies HttpOnly ; les sessions des administrateurs s’arrêtent après 2 heures d’inactivité ; un changement de mot de passe déconnecte toutes les autres sessions |
+| Administrateurs informatiques (1.30.0) | Un compte *administrateur informatique* ne voit que État, État du serveur et les signalements de problèmes – aucune classe, aucun élève, aucune famille ni aucun message – et doit utiliser la connexion en deux étapes. Les signalements de problèmes et les alertes du serveur vont uniquement à l’équipe informatique, donc à moins de personnes (art. 5(1)(c), 25(2)) |
+| Comptes de l’école pour le personnel (1.30.0) | L’école peut exiger que le personnel se connecte uniquement avec le compte Microsoft ou Google de l’école : une personne qui part perd l’accès quand son compte de l’école est fermé ; les parents gardent leur adresse e-mail et leur mot de passe, les élèves leurs images ou leur code PIN |
 | Droits | Vérifiés sur le serveur à chaque requête : le personnel voit ses classes, les parents leurs enfants, les élèves leur propre nid |
 | Chiffrement au repos | Chaque fichier envoyé, chaque sauvegarde, les plans d’apprentissage, les signalements de protection et les notes de rendez-vous : AES-256-GCM |
 | Chiffrement en transit | HTTPS avec HSTS ; appels vidéo chiffrés d’un appareil à l’autre |
@@ -160,6 +162,7 @@ Les familles au Luxembourg parlent de nombreuses langues : l’interface existe 
 ### Dans Dyson Nestbox
 
 - [ ] **Connexion en deux étapes** activée pour chaque administrateur, responsable de la protection de l’enfance et responsable des plans d’apprentissage (**Administration → Paramètres de l’école → 🔐 Connexion en deux étapes** indique qui manque) ; envisager **Tout le personnel**.
+- [ ] [Facultatif] Des comptes **administrateur informatique** pour les personnes qui s’occupent de la plateforme (**Administration → Personnel**), pour que les signalements de problèmes et les alertes du serveur n’aillent qu’à elles ; et, si l’école utilise Microsoft 365 ou Google Workspace, **Administration → Paramètres de l’école → 🏫 Connexion du personnel** réglé sur le compte de l’école.
 - [ ] **Paramètres de l’école :** nom, *Géré par*, e-mail de contact pour les questions de données, durées de conservation, déconnexion des élèves après inactivité, codes QR des classes limités au réseau de l’école.
 - [ ] **Fonctions :** désactiver tout ce que l’école n’utilise pas, surtout ce qui fait appel à des services externes.
 - [ ] **Cours en direct** [si utilisés] : notice d’information et registre des traitements mis à jour ; familles informées que la caméra est facultative et que rien n’est enregistré ; personnel invité à s’installer là où rien de privé n’est visible et à suivre la procédure de protection de l’enfance pour tout ce qui est vu ou entendu chez un élève.
