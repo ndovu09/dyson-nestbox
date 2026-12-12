@@ -22,13 +22,18 @@ if [ -n "$(git status --porcelain)" ]; then
   echo "Stop: this copy has changes that are not committed:"; git status --short | head -20; exit 1
 fi
 echo "Fetching Codeberg…"
-git fetch -q origin --tags
+git fetch -q --prune origin --tags
 git switch -q main
 git merge -q --ff-only origin/main || { echo "Stop: this copy's main and Codeberg have gone different ways (git log origin/main..main)."; exit 1; }
 version=$(node -p "require('./package.json').version")
 tag="v$version"
 if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-  echo "Stop: $tag already exists. Has the release pull request been merged? (A published tag is never moved.)"; exit 1
+  # 1.30.2: main still holds the version that is already released – almost always a release pull request not merged yet.
+  open=$(git branch -r --list 'origin/release/*' | sed 's#^ *origin/##' | tr '\n' ' ')
+  echo "Stop: main is still at $version, which is already released ($tag)."
+  if [ -n "$open" ]; then echo "      Merge the release pull request first ($open), then run this again."
+  else echo "      Merge the new release's pull request first, then run this again. (A published tag is never moved.)"; fi
+  exit 1
 fi
 grep -q "nestbox-v$version'" web/sw.js || { echo "Stop: web/sw.js does not say nestbox-v$version."; exit 1; }
 grep -q "^## \[$version\]" CHANGELOG.md || { echo "Stop: CHANGELOG.md has no section for $version."; exit 1; }

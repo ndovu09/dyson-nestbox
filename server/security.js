@@ -6,6 +6,12 @@ import crypto from 'node:crypto';
 export const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString('base64url');
 /** 1.28.2: a whole number in [min, max) from the operating system's secure random source. */
 export const secureInt = (min, max) => crypto.randomInt(min, max);
+/** A fair shuffle (Fisher–Yates) with the secure random generator (1.30.2); returns a new array. */
+export function shuffled(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
 export const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 export const hmac = (key, s) => crypto.createHmac('sha256', key).update(String(s)).digest('hex');
 export const safeEqual = (a, b) => {
@@ -39,19 +45,24 @@ export function passwordProblem(pw) {
 }
 
 // AES-256-GCM for secrets at rest (roster API keys, TOTP secrets) and backups.
+/** 1.30.2: what each key derived from SECRET_KEY is for. These are labels, not secrets – they keep the keys apart.
+ *  Never change one: the key it names (and everything encrypted with it) would change too. */
+export const PURPOSE = Object.freeze({ files: 'files', webpushVapid: 'webpush-vapid' });
 export function subKey(master, purpose) {
   return Buffer.from(crypto.hkdfSync('sha256', master, Buffer.alloc(0), Buffer.from('nestbox:' + purpose), 32));
 }
 export function encrypt(master, purpose, plain) {
   const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', subKey(master, purpose), iv);
+  const c = crypto.createCipheriv('aes-256-gcm', subKey(master, purpose), iv, { authTagLength: 16 });
   const data = Buffer.concat([c.update(Buffer.isBuffer(plain) ? plain : Buffer.from(String(plain))), c.final()]);
   return Buffer.concat([Buffer.from('NB1'), iv, c.getAuthTag(), data]);
 }
 export function decrypt(master, purpose, blob) {
   const b = Buffer.isBuffer(blob) ? blob : Buffer.from(blob, 'base64');
-  if (b.subarray(0, 3).toString() !== 'NB1') throw new Error('bad_ciphertext');
-  const d = crypto.createDecipheriv('aes-256-gcm', subKey(master, purpose), b.subarray(3, 15));
+  // 1.30.2: the tag is always 16 bytes. Without authTagLength, Node would also accept a shorter tag – so a value cut
+  // short could pass a much weaker check. Too short to hold the whole tag is refused before anything is decrypted.
+  if (b.length < 31 || b.subarray(0, 3).toString() !== 'NB1') throw new Error('bad_ciphertext');
+  const d = crypto.createDecipheriv('aes-256-gcm', subKey(master, purpose), b.subarray(3, 15), { authTagLength: 16 });
   d.setAuthTag(b.subarray(15, 31));
   return Buffer.concat([d.update(b.subarray(31)), d.final()]);
 }

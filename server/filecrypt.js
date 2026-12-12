@@ -22,12 +22,15 @@ const AAD_MORE = Buffer.from('more');
 const iv = (prefix, i) => { const b = Buffer.alloc(12); prefix.copy(b, 0); b.writeUInt32BE(i, 8); return b; };
 
 function sealChunk(key, prefix, i, plain, last) {
-  const c = crypto.createCipheriv('aes-256-gcm', key, iv(prefix, i));
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv(prefix, i), { authTagLength: TAG });
   c.setAAD(last ? AAD_LAST : AAD_MORE);
   return Buffer.concat([c.update(plain), c.final(), c.getAuthTag()]);
 }
 function openChunk(key, prefix, i, sealed, last) {
-  const d = crypto.createDecipheriv('aes-256-gcm', key, iv(prefix, i));
+  // 1.30.2: a chunk too short to hold the whole 16-byte tag is refused, and the tag length is fixed, so a cut-short
+  // chunk can never be checked against a shorter (weaker) tag.
+  if (sealed.length < TAG) throw new Error('bad_ciphertext');
+  const d = crypto.createDecipheriv('aes-256-gcm', key, iv(prefix, i), { authTagLength: TAG });
   d.setAAD(last ? AAD_LAST : AAD_MORE);
   d.setAuthTag(sealed.subarray(sealed.length - TAG));
   return Buffer.concat([d.update(sealed.subarray(0, sealed.length - TAG)), d.final()]);

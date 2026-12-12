@@ -1,9 +1,10 @@
 # Builds the Dyson Nestbox Android app on every push that changes it, and attaches the APK to the run.
-# Works on Codeberg (Forgejo Actions) and, copied to .github/workflows/, on GitHub.
+# 1.30.2: runs on the GitHub mirror. (It lived in .forgejo/workflows/, but Codeberg's shared runners do not offer
+# the machine it needs, so it never ran there.)
 name: Android app
 on:
   push:
-    paths: ["android/**", ".forgejo/workflows/android.yml"]
+    paths: ["android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 jobs:
   build:
@@ -30,7 +31,7 @@ jobs:
             export NESTBOX_KEYSTORE="$RUNNER_TEMP/nestbox.jks"
           fi
           ./gradlew --no-daemon assembleRelease
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: dyson-nestbox-android
           path: |

@@ -4,7 +4,7 @@
 // Pupils: short games with only the sounds their class has been taught – in class on a tablet, or at home.
 // Families: a short summary on their child's page.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, go, toast, field, modal, query, state, errorText, featureOn, upload, LANGS, confirmBox } from '../core.js';
+import { h, t, get, post, api, go, toast, field, modal, query, state, errorText, featureOn, upload, LANGS, confirmBox, shuffled } from '../core.js';
 import { speakNow, voiceFor } from '../speak.js';
 import { standardsPicker } from './markbook.js';
 import { howLink } from './common.js';
@@ -13,7 +13,7 @@ export const phonicsOn = () => featureOn('phonics');
 const LANG_OPTS = ['en', 'fr', 'de', 'lb'];
 const langName = (l) => LANGS[l] || l;
 const act = (fn) => async (e) => { const b = e?.currentTarget; if (b) b.disabled = true; try { await fn(e); } catch (err) { toast(errorText(err), 'error'); } finally { if (b) b.disabled = false; } };
-const shuffle = (a) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+const shuffle = shuffled;;
 const pick = (a, n) => shuffle(a).slice(0, n);
 const STATUS = () => ({ secure: ['st-approved', t('Secure')], practised: ['st-practised', t('Practised well')], learning: ['st-pending', t('Still learning')], new: ['', t('Not yet')] });
 

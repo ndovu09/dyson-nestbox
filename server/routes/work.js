@@ -8,7 +8,7 @@ import {
   pupilClassIds, childIds, pupilName, fullName, STAFF,
 } from '../perms.js';
 import { notifyParentsOfPupil, queue } from '../notify.js';
-import { hmac, randomToken } from '../security.js';
+import { hmac, randomToken, shuffled } from '../security.js';
 import { standardExists } from './standards.js';
 import { consentState, postIssues, issuesOut } from '../consent.js';
 import { yearbookAllowed, checkFullCopies } from './yearbook.js';
@@ -242,7 +242,7 @@ export function scoreQuiz(cfg, quiz, questions, answers) {
   return { score, max, results };
 }
 
-function shuffle(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+const shuffle = shuffled; // 1.30.2: the secure generator (security.js)
 
 function quizForPupil(cfg, quiz) {
   const qs = JSON.parse(quiz.questions);

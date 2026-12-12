@@ -2,7 +2,7 @@
 // games and race their own personal best (no leaderboards). Answers are checked on the
 // server. Each question keeps only the fact, right or wrong, and how long it took.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, go, toast, field, busy, confirmBox, fmtDate, query, errorText } from '../core.js';
+import { h, t, api, get, post, go, toast, field, busy, confirmBox, fmtDate, query, errorText, randomInt, coinFlip } from '../core.js';
 import { tryAsPupil } from './common.js';
 
 // ---- Ranks (right answers a minute in Sprint or Hen race; same as the server) ----------
@@ -25,7 +25,7 @@ const GAME_INFO = () => [
 ];
 
 // ---- Helpers -----------------------------------------------------------------------
-const rand = (n) => Math.floor(Math.random() * n);
+const rand = randomInt;
 const pick = (a) => a[rand(a.length)];
 function shuffle(a) {
   const x = a.slice();
@@ -43,7 +43,7 @@ const addDaysIso = (iso, n) => { const x = new Date(iso + 'T12:00:00'); x.setDat
 /** One question. op: x = multiply, d = divide, m = missing number. */
 function makeQ(cfg, ops, last) {
   for (let k = 0; k < 8; k++) {
-    const tb = pick(cfg.tables), f = 1 + rand(cfg.maxFactor), op = pick(ops), swap = Math.random() < 0.5;
+    const tb = pick(cfg.tables), f = 1 + rand(cfg.maxFactor), op = pick(ops), swap = coinFlip();
     const q = { t: tb, f, op, key: `${op}${tb}x${f}` };
     if (op === 'x') Object.assign(q, { text: swap ? `${f} × ${tb}` : `${tb} × ${f}`, answer: tb * f });
     else if (op === 'd') Object.assign(q, { text: `${tb * f} ÷ ${tb}`, answer: f });
@@ -269,7 +269,7 @@ const GAMES = {
       if (over) return;
       const q = makeQ(g.cfg, ['x'], last); last = q.key;
       let shown = q.answer;
-      if (Math.random() < 0.5) {
+      if (coinFlip()) {
         const wrong = [q.answer + q.t, q.answer - q.t, q.answer + 1, q.answer - 1, q.answer + 10, q.answer - 10].filter((n) => n > 0 && n !== q.answer);
         shown = pick(wrong);
       }

@@ -277,3 +277,19 @@ test('fuzz: encrypted files fail loudly when a byte is changed or the file is cu
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('1.30.2: AES-GCM never accepts a shortened authentication tag (sealed values and stored files)', async () => {
+  const sec = await import('../server/security.js');
+  const master = crypto.randomBytes(32);
+  const blob = sec.encrypt(master, 'files', Buffer.from('hello'));
+  assert.equal(sec.decrypt(master, 'files', blob).toString(), 'hello');
+  // Cut short anywhere inside the tag, or with the tag shortened to 4, 8 or 12 bytes and no data: always refused.
+  for (let n = 3; n < 31; n++) assert.throws(() => sec.decrypt(master, 'files', blob.subarray(0, n)), undefined, `cut at ${n}`);
+  for (const tagLen of [4, 8, 12]) {
+    const short = Buffer.concat([blob.subarray(0, 15), blob.subarray(15, 15 + tagLen)]);
+    assert.throws(() => sec.decrypt(master, 'files', short), undefined, `tag of ${tagLen} bytes`);
+  }
+  // Node itself: with authTagLength 16, a 4-byte tag is refused outright.
+  const d = crypto.createDecipheriv('aes-256-gcm', crypto.randomBytes(32), crypto.randomBytes(12), { authTagLength: 16 });
+  assert.throws(() => d.setAuthTag(Buffer.alloc(4)));
+});

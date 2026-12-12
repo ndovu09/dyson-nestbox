@@ -18,12 +18,27 @@ export class HttpError extends Error {
 }
 export const fail = (status, code, extra) => { throw new HttpError(status, code, extra); };
 
+/** The route's parts against an address's parts: the :named parts it captured, or null when it does not fit. */
+export function matchParts(parts, pathname) {
+  let segs = pathname.split('/');
+  if (segs.length === parts.length + 1 && segs[segs.length - 1] === '') segs = segs.slice(0, -1); // one trailing slash
+  if (segs.length !== parts.length) return null;
+  const out = {};
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i].startsWith(':')) {
+      if (!segs[i]) return null;
+      out[parts[i].slice(1)] = segs[i];
+    } else if (parts[i] !== segs[i]) return null;
+  }
+  return out;
+}
+
 export class Router {
   constructor() { this.routes = []; }
+  // 1.30.2: a route is matched part by part ('/api/classes/:id' = "api", "classes", then any one part, called id),
+  // not with a regular expression built from the pattern. One trailing slash is allowed, as before.
   add(method, pattern, handler, opts = {}) {
-    const keys = [];
-    const re = new RegExp('^' + pattern.replace(/\/:([a-zA-Z]+)/g, (_, k) => { keys.push(k); return '/([^/]+)'; }) + '/?$');
-    this.routes.push({ method, re, keys, handler, opts });
+    this.routes.push({ method, parts: pattern.split('/'), handler, opts });
   }
   get(p, h, o) { this.add('GET', p, h, o); }
   post(p, h, o) { this.add('POST', p, h, o); }
@@ -33,11 +48,11 @@ export class Router {
   match(method, pathname) {
     for (const r of this.routes) {
       if (r.method !== method && !(method === 'HEAD' && r.method === 'GET')) continue;
-      const m = r.re.exec(pathname);
-      if (m) {
+      const raw = matchParts(r.parts, pathname);
+      if (raw) {
         const params = {};
         // 1.28.2: a broken %-escape is the caller's mistake (400), not a server error
-        try { r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); }); } catch { throw new HttpError(400, 'bad_url'); }
+        try { for (const k in raw) params[k] = decodeURIComponent(raw[k]); } catch { throw new HttpError(400, 'bad_url'); }
         return { ...r, params };
       }
     }
@@ -147,7 +162,7 @@ export function serveStatic(req, res, root, pathname) {
   const ext = path.extname(file);
   // Videos (Pip's guides) can be large: serve them in parts, so they start quickly and can seek.
   if (ext === '.mp4' || ext === '.webm') { sendFileRange(req, res, { filePath: file, mime: MIME[ext], name: path.basename(file), cache: 'public, max-age=86400' }); return true; }
-  const etag = '"' + crypto.createHash('sha1').update(`${stat.size}-${stat.mtimeMs}`).digest('hex').slice(0, 16) + '"';
+  const etag = '"' + crypto.createHash('sha256').update(`${stat.size}-${stat.mtimeMs}`).digest('hex').slice(0, 16) + '"';
   const headers = {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     ETag: etag,

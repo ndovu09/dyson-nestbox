@@ -133,6 +133,8 @@ table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:8px;borde
 <script src="/js/nestbox-bridge.js"></script>
 <script src="nestbox.js?v=1"></script>
 <script>
+const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; // 1.30.2: the browser's secure generator
+
 window.__moienHongStart=function(){
 /* ---------- constants ---------- */
 const HEN_URL = ''; // Nestbox build: the built-in drawn hen is used, nothing is loaded from other sites
@@ -582,7 +584,7 @@ const LOC=()=>({en:'en-GB',fr:'fr-LU',de:'de-LU',lb:'lb-LU'})[S.lang];
 const tr=a=>a[L()]??a[0];
 const wt=w=>L()<3?w.t[L()]:w.t[0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand01()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const allWords=()=>UNITS.flatMap(u=>u.words);
 const W=id=>allWords().find(w=>w.id===id);
 const newProfile=name=>({name,hat:'none',feathers:0,words:{},units:{},cards:[],created:Date.now()});

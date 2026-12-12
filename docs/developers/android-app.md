@@ -85,7 +85,7 @@ You need a current **Android Studio** (2026 or newer). It installs the Android S
 
    Android Studio puts release builds in `android/app/release/` (`app-release.aab`, `mapping.txt`). These are ignored by git: attach them to a release instead. An `.aab` is for Google Play; for Codeberg and F-Droid users choose **APK** in the same dialog. Keep `mapping.txt` with each release; it turns crash reports from the shrunk app back into readable code.
 
-**Automatic builds:** `.forgejo/workflows/android.yml` builds the APK on Codeberg (Forgejo Actions) whenever `android/` changes. Copied to `.github/workflows/`, it works on GitHub too. For signed release builds, add the secrets `NESTBOX_KEYSTORE_B64` (the keystore, base64), `NESTBOX_KEYSTORE_PASSWORD`, `NESTBOX_KEY_ALIAS` and `NESTBOX_KEY_PASSWORD`.
+**Automatic builds:** `.github/workflows/android.yml` builds the APK on the GitHub mirror whenever `android/` changes (1.30.2: moved from `.forgejo/workflows/` – Codeberg's shared runners do not offer the machine it needs). For signed release builds, add these secrets on GitHub (repository Settings → Secrets and variables → Actions) `NESTBOX_KEYSTORE_B64` (the keystore, base64), `NESTBOX_KEYSTORE_PASSWORD`, `NESTBOX_KEY_ALIAS` and `NESTBOX_KEY_PASSWORD`.
 
 ## Publishing
 

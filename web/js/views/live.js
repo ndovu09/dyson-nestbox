@@ -2,11 +2,11 @@
 // whole class answers together (aloud or on mini-whiteboards). One shared class score, no
 // names, no pupil devices – and nothing is saved.
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, go, toast, LANGS } from '../core.js';
+import { h, t, get, go, toast, LANGS, shuffled, randomInt, coinFlip } from '../core.js';
 import { howLink } from './common.js';
 import { speakNow } from '../speak.js';
 
-const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const shuffle = shuffled;
 
 export async function livePage(main, { classId }) {
   const [cls, sp, qz] = await Promise.all([get(`/api/classes/${classId}`), get(`/api/spelling?classId=${classId}`).catch(() => ({ lists: [] })), get(`/api/quizzes?classId=${classId}`).catch(() => ({ quizzes: [] }))]);
@@ -26,8 +26,8 @@ export async function livePage(main, { classId }) {
     if (!chosen.length) { toast(t('Choose at least one table.'), 'error'); return; }
     const qs = [];
     for (let k = 0; k < Number(count.value); k++) {
-      const a = chosen[Math.floor(Math.random() * chosen.length)], b = 1 + Math.floor(Math.random() * 10);
-      qs.push(division.checked && Math.random() < 0.5 ? { q: `${a * b} ÷ ${a} = ?`, a: String(b) } : { q: `${a} × ${b} = ?`, a: String(a * b) });
+      const a = chosen[randomInt(chosen.length)], b = 1 + randomInt(10);
+      qs.push(division.checked && coinFlip() ? { q: `${a * b} ÷ ${a} = ?`, a: String(b) } : { q: `${a} × ${b} = ?`, a: String(a * b) });
     }
     board(area, qs, t('Times tables'), classId);
   });
