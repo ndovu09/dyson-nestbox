@@ -26,6 +26,7 @@ npm run dev          # restarts on changes; open http://localhost:8080
 npm test             # API, unit and fuzz tests (node:test)
 FUZZ_RUNS=20000 node --test tests/fuzz.test.js   # a long fuzz run; FUZZ_SEED=<seed> repeats a failure
 npm run i18n         # checks translations
+npm run coverage     # how much of server/ the tests run (about 93 % of lines in 1.31.2)
 ```
 
 The first start prints a setup code. Set `SETUP_TOKEN=anything` to choose it yourself during development. Emails are written to `data/outbox/` as `.eml` files when no SMTP server is set.
