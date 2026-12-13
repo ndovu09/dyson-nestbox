@@ -73,14 +73,18 @@ Scorecard looks at the GitHub mirror. Most of the project's process lives on Cod
 
 | Check | Here |
 |---|---|
-| Binary-Artifacts, Dangerous-Workflow, License, Security-Policy, Vulnerabilities, Packaging | Should pass. No binaries are committed except the Gradle wrapper (`android/gradle/wrapper/gradle-wrapper.jar`, checked against Gradle's published checksums by the Android workflow since 1.31.0). The workflows that use secrets (Android, iOS) never run for pull requests. |
-| Token-Permissions, Pinned-Dependencies | Improved in 1.31.0. Still open: the scanner containers in `security.yml` (Semgrep, Gitleaks, Trivy, ZAP) and the `Dockerfile` base image use version tags, not digests; `pip install mobsfscan` and the fuzzing job's `npm install` are not hash-pinned. Dependabot reports updates to the Dockerfile image; pinning the rest by digest is planned once each digest can be checked. |
+| Binary-Artifacts, Dangerous-Workflow, License, Security-Policy, Vulnerabilities | Should pass. No binaries are committed except the Gradle wrapper (`android/gradle/wrapper/gradle-wrapper.jar`), checked against Gradle's published checksums on every push by `gradle-wrapper.yml` (1.34.0; before, only by the Android workflow when `android/` changed, so Scorecard did not count it). The workflows that use secrets (Android, iOS) never run for pull requests. |
+| Token-Permissions | Every workflow is read-only at the top; write access is given per job, only where a job uploads results or makes a release. |
+| Pinned-Dependencies | Every GitHub Action is pinned to a commit, except the OpenSSF SLSA generator, which must be called by its release tag. Since 1.34.0 the `Dockerfile` base image is pinned by digest (`scripts/pin-images.sh`; Dependabot proposes new digests weekly), the fuzzing tools install with `npm ci` from `fuzz/package-lock.json`, and mobsfscan from `.github/requirements/mobsfscan-requirements.txt` with hashes. `tests/supply-chain.test.js` fails if any of these loosens. Still on version tags: the scanner containers in `security.yml` (Semgrep, Gitleaks, Trivy, ZAP), which Scorecard does not count. |
 | Dependency-Update-Tool | Dependabot (1.31.0). |
-| Code-Review, Branch-Protection | **Low on the mirror by design.** Reviews and branch rules happen on Codeberg (`main` accepts changes only through pull requests with passing tests; see [working together](../developers/working-together.md)). The mirror receives the result by push, so Scorecard sees commits without GitHub reviews. Recommended on GitHub too: Settings → Rules → a ruleset for `main` blocking force pushes and deletion (allowing the mirror's own pushes). |
-| Signed-Releases | **Low on the mirror.** Releases are SSH-signed tags on Codeberg, checked by `deploy/update.sh` before any server installs them; Scorecard looks for signature files attached to GitHub releases. |
-| Fuzzing | May score 0: Scorecard recognises OSS-Fuzz, ClusterFuzzLite and fast-check, not Jazzer.js. See [fuzzing](fuzzing.md) for why not OSS-Fuzz. |
-| CII-Best-Practices | Needs a registration at [bestpractices.dev](https://www.bestpractices.dev/) (free; a maintainer answers a questionnaire, most of it covered by `SECURITY.md`, the tests and this document). |
-| Maintained, Contributors, CI-Tests, SAST | Follow from regular commits, two maintainers, `ci.yml` and Semgrep/CodeQL. |
+| SAST | CodeQL (`codeql.yml`, 1.34.0) for the JavaScript and the workflows, besides Semgrep (`security.yml`). Scorecard counts CodeQL only. |
+| Fuzzing | fast-check property tests (`fuzz/properties`, 1.34.0) besides the weekly Jazzer.js fuzzing, which Scorecard does not recognise. See [fuzzing](fuzzing.md). |
+| Signed-Releases | Since 1.34.0, each `v…` tag also gets a GitHub release with the source archive and SLSA provenance (`release.yml`). The release of record stays the SSH-signed tag on Codeberg, checked by `deploy/update.sh` before any server installs it. |
+| Code-Review, Branch-Protection, CI-Tests | **Low on the mirror by design.** Reviews, branch rules and pull-request tests happen on Codeberg (`main` accepts changes only through pull requests with passing tests; see [working together](../developers/working-together.md)). The mirror receives the result by push. Scorecard does read the `Reviewed-on:` and `Reviewed-by:` lines Codeberg writes into each merge, so Code-Review rises as merges are approved by a second maintainer. Requiring pull requests or status checks on GitHub would stop the mirror; GitHub's ruleset for `main` blocks only force pushes and deletion. |
+| Maintained | 0 until the GitHub repository is 90 days old (its history starts on 1 December 2026); then it follows regular commits. |
+| CII-Best-Practices | [bestpractices.dev project 18089](https://www.bestpractices.dev/en/projects/18089): 7 at silver, 10 at gold. |
+| Contributors | Counts the *Company* field on the GitHub profiles of recent commit authors (three organisations for full marks). Filled in only where true. |
+| Packaging | Not applicable: the project publishes no package; servers install signed tags. |
 
 ### Triage of the scanners' findings (1.30.2)
 

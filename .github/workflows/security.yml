@@ -98,7 +98,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the image
-        run: docker build --pull -t dyson-nestbox:scan . # --pull: always the newest node:24-alpine, with its fixes
+        run: docker build --pull -t dyson-nestbox:scan . # the base image is pinned by digest (1.34.0); Dependabot proposes new ones
       - name: Known vulnerabilities in the image (Node.js, Alpine, ffmpeg)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
@@ -152,7 +152,8 @@ jobs:
           python-version: '3.12'
       - name: Scan
         run: |
-          pip install mobsfscan
+          # 1.34.0: exact versions and hashes for mobsfscan and everything it needs.
+          pip install --require-hashes --no-deps -r .github/requirements/mobsfscan-requirements.txt
           # android/.mobsf: test and debug code skipped, rules that do not fit this app switched off – each with its reason.
           mobsfscan --config android/.mobsf android/ --sarif -o mobsfscan.sarif || true  # report only, triage first
       - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6

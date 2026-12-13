@@ -1,0 +1,1 @@
+Le nom de l’app s’écrit désormais Dyson-Nestbox, avec un trait d’union, sur votre écran d’accueil et dans l’app. Elle se connecte toujours à toutes les écoles, quelle que soit la version de Dyson-Nestbox utilisée. Outils de compilation mis à jour.

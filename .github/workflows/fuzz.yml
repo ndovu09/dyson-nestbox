@@ -4,12 +4,16 @@
 # download it, add it to fuzz/seeds/<target>/ with the fix, and the plain test (tests/fuzz-targets.test.js) keeps
 # it fixed. Inputs that reached new code are kept between runs in the Actions cache, so each week starts further on.
 #
-# Jazzer.js is installed here only, at an exact version (fuzz/package.json). The app itself still has no
-# dependencies. See docs/security/fuzzing.md.
+# Jazzer.js and fast-check are installed here only, at exact versions locked with their hashes in
+# fuzz/package-lock.json (npm ci, 1.34.0). The app itself still has no dependencies. See docs/security/fuzzing.md.
+# 1.34.0: the "properties" job runs the fast-check property tests in fuzz/properties on every push to main too.
 # SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 name: Fuzz
 on:
+  push:
+    branches: [main]
+    paths: ['fuzz/**', 'server/**', '.github/workflows/fuzz.yml']
   schedule:
     - cron: '41 2 * * 0' # Sundays 02:41 UTC
   workflow_dispatch:
@@ -21,8 +25,27 @@ permissions:
   contents: read
 
 jobs:
+  properties:
+    name: property tests (fast-check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install fast-check (locked with hashes)
+        working-directory: fuzz
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Property tests
+        working-directory: fuzz
+        run: npm run properties
+
   fuzz:
     name: fuzz (${{ matrix.target }})
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -45,9 +68,9 @@ jobs:
           path: fuzz/corpus/${{ matrix.target }}
           key: fuzz-${{ matrix.target }}-${{ github.run_id }}
           restore-keys: fuzz-${{ matrix.target }}-
-      - name: Install Jazzer.js (exact version from fuzz/package.json)
+      - name: Install Jazzer.js (exact versions and hashes from fuzz/package-lock.json)
         working-directory: fuzz
-        run: npm install --no-audit --no-fund --no-package-lock --ignore-scripts=false
+        run: npm ci --no-audit --no-fund
       - name: Plain check first (seeds and random changes, no Jazzer.js)
         run: FUZZ_RUNS=2000 FUZZ_ONLY="$TARGET" node --no-warnings --test tests/fuzz-targets.test.js
       - name: Fuzz

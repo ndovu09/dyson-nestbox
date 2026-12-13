@@ -47,3 +47,11 @@ jobs:
         run: |
           git fetch -q --no-tags origin "$BASE" "$HEAD" 2>/dev/null || true
           node scripts/check-signoff.mjs "$BASE" "$HEAD"
+      # 1.34.0: a pull request that changes the Android app must raise versionCode and versionName and add the
+      # store change notes in four languages, or Google Play refuses the upload. See docs/developers/android-app.md.
+      - name: Android app version
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-android-version.mjs "$BASE" "$HEAD"

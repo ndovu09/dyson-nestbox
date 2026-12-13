@@ -1,0 +1,24 @@
+# Gradle wrapper check on every push (1.34.0). The one binary file in the repository,
+# android/gradle/wrapper/gradle-wrapper.jar, must be exactly one that Gradle published: this compares its checksum
+# with Gradle's list. The Android workflow checks it too, but only when android/ changes; this runs on every push,
+# so the latest commit always has a passing check (OpenSSF Scorecard's Binary-Artifacts check looks for one).
+# A failure here means the jar was changed: do not build the app until it is replaced from a Gradle release.
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
+# SPDX-License-Identifier: EUPL-1.2
+name: Gradle wrapper
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: Gradle wrapper is Gradle's own
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
