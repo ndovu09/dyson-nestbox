@@ -4,6 +4,18 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.31.0] – 2026-12-13
+
+### Added
+- **Weekly coverage-guided fuzzing** (`.github/workflows/fuzz.yml`, on the GitHub mirror): [Jazzer.js](https://github.com/CodeIntelligenceTesting/jazzer.js) runs eight targets in `fuzz/targets` for five minutes each every Sunday – the JPEG, PNG and WebP cleaners, the CSV class-list import, Markdown, MARC library import, sealed values and encrypted files – and keeps the inputs that reach new code for the next week. Any input that crashes, hangs or breaks a rule (for example, a location surviving in a cleaned photo, a script link in rendered Markdown, or a changed encrypted file being accepted) is kept as a download. Jazzer.js is installed only in that job, at an exact version; the app still has no dependencies. New guide: `docs/security/fuzzing.md`.
+- **`tests/fuzz-targets.test.js`**: runs the same targets on their seeds and random changes in every `npm test`, without Jazzer.js, so a pull request that breaks a target or one of its rules fails on Codeberg straight away.
+- **OpenSSF Scorecard** (`.github/workflows/scorecard.yml`): scores how safely the project is built and maintained, on every push to the mirror and weekly. Suggestions appear under Security → Code scanning; the score is published for the new README badge. What each check means for a project whose reviews happen on Codeberg: `docs/security/threat-model.md`.
+- **Dependabot** (`.github/dependabot.yml`) on the mirror, for the pinned GitHub Actions, the Docker base image and Jazzer.js. Its pull requests are reminders: copy the change into a Codeberg pull request and close the GitHub one (`docs/developers/working-together.md`).
+
+### Security
+- Every GitHub Action in the workflows is **pinned to a full commit** instead of a tag that can be moved, every checkout drops its token once the code is fetched (`persist-credentials: false`), and the Android workflow starts read-only like the others.
+- The Android workflow now **checks Gradle's wrapper jar** (the only binary in the repository) against Gradle's published checksums before running it.
+
 ## [1.30.3] – 2026-12-12
 
 ### Fixed

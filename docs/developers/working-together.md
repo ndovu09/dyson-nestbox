@@ -100,6 +100,16 @@ From then on, a release signed by either of you is installed. If a maintainer ev
 
 **The Android app's signing key** is one key by nature (Android accepts updates only from the key that signed the app first). Either one of you builds and publishes the Android app, or both can through the Android workflow, whose keystore lives in the repository's Actions secrets (both administrators can use them; nobody can read them back). Never send the keystore by email or chat.
 
+## Dependabot reminders (1.31.0)
+
+On the GitHub mirror, Dependabot opens a pull request when a pinned GitHub Action, the Node.js image in the `Dockerfile` or Jazzer.js (`fuzz/package.json`) has a new version. **Never merge it on GitHub**: the next push from Codeberg overwrites the mirror and the change is lost (or, worse, the mirror and Codeberg disagree for a while). Instead:
+
+1. Read what changed (Dependabot links the release notes). For an action, check that the new commit is the one the project tagged.
+2. Make the same change in a branch on Codeberg – or ask Claude to fold it into the next release zip – and open a pull request there, so the tests and the other maintainer see it.
+3. Close the GitHub pull request with a comment such as "Moved to Codeberg PR #12".
+
+Security updates come the same way and go first.
+
 ## What the checks do not catch
 
 The tests check what has a test. A change can still pass them and be wrong – a page that looks broken on a phone, a text that is unclear, a permission nobody thought to test. That is what the review is for: for anything a person will see, the reviewer looks at it, and anything about who can see what gets a new test in `tests/`.

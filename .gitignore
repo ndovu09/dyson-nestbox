@@ -14,3 +14,9 @@ __pycache__/
 # 1.29.0: the Codeberg commit a release zip was built on (read by scripts/apply-release.sh)
 .nestbox-base
 .nestbox-remove
+
+# 1.31.0: fuzzing (CI only) – the tool, the growing corpus and any findings stay out of the repository
+fuzz/node_modules/
+fuzz/corpus/
+fuzz/findings/
+fuzz/package-lock.json

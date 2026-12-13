@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collection xmlns="http://www.loc.gov/MARC21/slim">
+  <record>
+    <leader>     nam a22     4i 4500</leader>
+    <controlfield tag="001">nestbox-undefined</controlfield>
+    <controlfield tag="008">260105s2024    xx                  fre d</controlfield>
+    <datafield tag="020" ind1=" " ind2=" "><subfield code="a">9780000000002</subfield><subfield code="c">EUR 12.50</subfield></datafield>
+    <datafield tag="041" ind1="0" ind2=" "><subfield code="a">fre</subfield></datafield>
+    <datafield tag="082" ind1="0" ind2="4"><subfield code="a">843.92</subfield></datafield>
+    <datafield tag="100" ind1="1" ind2=" "><subfield code="a">Martin, Léa</subfield><subfield code="e">author</subfield></datafield>
+    <datafield tag="245" ind1="1" ind2="0"><subfield code="a">Le petit nid</subfield></datafield>
+    <datafield tag="264" ind1=" " ind2="1"><subfield code="b">Éditions Exemple</subfield><subfield code="c">2024</subfield></datafield>
+    <datafield tag="852" ind1=" " ind2=" "><subfield code="h">843.92</subfield><subfield code="p">NB0001</subfield></datafield>
+    <datafield tag="852" ind1=" " ind2=" "><subfield code="h">843.92</subfield><subfield code="p">NB0002</subfield></datafield>
+  </record>
+</collection>

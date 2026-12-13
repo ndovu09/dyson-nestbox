@@ -56,10 +56,29 @@ This describes what Dyson Nestbox protects, from whom, and how. It helps operato
 - Browser and device security (shared tablets should use device management and the idle sign-out).
 - **Android app ≤ 1.3.x: the JavaScript bridge reaches embedded video frames.** The app gives the school's pages a bridge (`window.NestboxApp`); every call checks that the page open is the school's own address. Android also puts the bridge into frames inside that page, and the only outside frames the website allows are the YouTube (no-cookie) and Vimeo players of teacher-checked class videos. A script in such a frame (an advert, or a compromised player) could therefore call it: open an https page in the browser, start the QR scanner, read aloud, offer a calendar entry or print, or turn off phone notifications and read their key. Fix planned for app 1.4.0: Android's web message channel (`WebViewCompat.addWebMessageListener`), given only to frames from the school's address.
 
-## Automated checks (1.28.4)
+## Automated checks (1.28.4, 1.31.0)
 
 - **Fuzz and property tests** (`tests/fuzz.test.js`, part of `npm test`; no dependencies): random and malformed input for file-type detection, the JPEG, PNG and WebP metadata strippers, CSV import, the Markdown renderer, sealed secrets and encrypted files. A location planted in the metadata must never survive; changed or cut-short encrypted data must always be noticed. `FUZZ_RUNS` sets the number of cases, `FUZZ_SEED` repeats a run.
 - **GitHub mirror, `.github/workflows/security.yml`:** on every push and pull request, Semgrep (pull requests fail only on new findings), Gitleaks over the whole history, a short fuzz run and Trivy on the image and Dockerfile; every Monday and on demand, a long fuzz run, an OWASP ZAP baseline scan of a throw-away demo server and mobsfscan on the Android app. Findings appear under Security → Code scanning. CodeQL uses GitHub's *Default setup* (no file). Tools run in CI only: the app keeps its rule of no dependencies.
+
+- **Coverage-guided fuzzing (1.31.0), `.github/workflows/fuzz.yml`:** every Sunday, Jazzer.js runs each target in `fuzz/targets` for 5 minutes – the photo cleaners, CSV import, Markdown, MARC import, sealed values and encrypted files – keeping the inputs that reach new code for the next week. `tests/fuzz-targets.test.js` runs the same targets in `npm test` without Jazzer.js. See [fuzzing](fuzzing.md).
+- **OpenSSF Scorecard (1.31.0), `.github/workflows/scorecard.yml`:** on every push to the mirror and on Tuesdays, scores how the project is built and maintained; what to improve appears under Security → Code scanning, and the score on [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/ndovu09/dyson-nestbox) and the README badge.
+- **Hardened workflows (1.31.0):** every GitHub Action is pinned to a full commit (a moved or hijacked tag cannot change what runs), every checkout drops its token after use (`persist-credentials: false`), and every workflow starts read-only. **Dependabot** (`.github/dependabot.yml`) opens a pull request on the mirror when a pinned action, the Node.js base image or Jazzer.js has an update; it is a reminder only – see [working together](../developers/working-together.md#dependabot-reminders-1310).
+
+### OpenSSF Scorecard (1.31.0)
+
+Scorecard looks at the GitHub mirror. Most of the project's process lives on Codeberg, so some checks score the mirror lower than the project deserves. What each one means here:
+
+| Check | Here |
+|---|---|
+| Binary-Artifacts, Dangerous-Workflow, License, Security-Policy, Vulnerabilities, Packaging | Should pass. No binaries are committed except the Gradle wrapper (`android/gradle/wrapper/gradle-wrapper.jar`, checked against Gradle's published checksums by the Android workflow since 1.31.0). The workflows that use secrets (Android, iOS) never run for pull requests. |
+| Token-Permissions, Pinned-Dependencies | Improved in 1.31.0. Still open: the scanner containers in `security.yml` (Semgrep, Gitleaks, Trivy, ZAP) and the `Dockerfile` base image use version tags, not digests; `pip install mobsfscan` and the fuzzing job's `npm install` are not hash-pinned. Dependabot reports updates to the Dockerfile image; pinning the rest by digest is planned once each digest can be checked. |
+| Dependency-Update-Tool | Dependabot (1.31.0). |
+| Code-Review, Branch-Protection | **Low on the mirror by design.** Reviews and branch rules happen on Codeberg (`main` accepts changes only through pull requests with passing tests; see [working together](../developers/working-together.md)). The mirror receives the result by push, so Scorecard sees commits without GitHub reviews. Recommended on GitHub too: Settings → Rules → a ruleset for `main` blocking force pushes and deletion (allowing the mirror's own pushes). |
+| Signed-Releases | **Low on the mirror.** Releases are SSH-signed tags on Codeberg, checked by `deploy/update.sh` before any server installs them; Scorecard looks for signature files attached to GitHub releases. |
+| Fuzzing | May score 0: Scorecard recognises OSS-Fuzz, ClusterFuzzLite and fast-check, not Jazzer.js. See [fuzzing](fuzzing.md) for why not OSS-Fuzz. |
+| CII-Best-Practices | Needs a registration at [bestpractices.dev](https://www.bestpractices.dev/) (free; a maintainer answers a questionnaire, most of it covered by `SECURITY.md`, the tests and this document). |
+| Maintained, Contributors, CI-Tests, SAST | Follow from regular commits, two maintainers, `ci.yml` and Semgrep/CodeQL. |
 
 ### Triage of the scanners' findings (1.30.2)
 
