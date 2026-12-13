@@ -27,13 +27,15 @@ function mutate(buf, other, r) {
 }
 
 const targets = fs.readdirSync(path.join(root, 'fuzz/targets')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)).sort();
+// FUZZ_ONLY=<target> (set by .github/workflows/fuzz.yml) checks one target, so each fuzz job reports only its own.
+const only = process.env.FUZZ_ONLY;
 
 test('every fuzz target has seeds', () => {
   assert.ok(targets.length >= 8, targets.join(', '));
   for (const t of targets) assert.ok(fs.readdirSync(path.join(root, 'fuzz/seeds', t)).length, `fuzz/seeds/${t} is empty – run node fuzz/make-seeds.mjs`);
 });
 
-for (const t of targets) {
+for (const t of targets.filter((x) => !only || x === only)) {
   test(`fuzz target ${t}: seeds and ${RUNS} random changes keep every rule (FUZZ_SEED=${SEED})`, async () => {
     const { fuzz } = await import(path.join(root, 'fuzz/targets', `${t}.js`));
     assert.equal(typeof fuzz, 'function');

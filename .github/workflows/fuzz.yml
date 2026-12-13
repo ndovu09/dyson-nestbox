@@ -47,7 +47,7 @@ jobs:
         working-directory: fuzz
         run: npm install --no-audit --no-fund --no-package-lock --ignore-scripts=false
       - name: Plain check first (seeds and random changes, no Jazzer.js)
-        run: FUZZ_RUNS=500 node --no-warnings --test tests/fuzz-targets.test.js
+        run: FUZZ_RUNS=2000 FUZZ_ONLY="$TARGET" node --no-warnings --test tests/fuzz-targets.test.js
       - name: Fuzz
         working-directory: fuzz
         run: |

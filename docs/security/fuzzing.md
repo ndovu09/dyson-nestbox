@@ -44,6 +44,13 @@ a broken rule.
    saying what it is, so `npm test` checks it from now on.
 5. Open the pull request on Codeberg as usual. For a security problem, follow `SECURITY.md`: fix first, explain after.
 
+## Findings
+
+| Date | Target | What it found | Fixed in |
+|---|---|---|---|
+| 2026-12-13 | markdown | A link target with NUL bytes inside `javascript:` passed the link check. Not exploitable (docs pages rewrite such links; browsers read NUL as `�`), now refused. | 1.31.1 |
+| 2026-12-13 | webp | False alarm in the target: a `VP8X` chunk with no flags byte. The cleaner was right. | 1.31.1 (target) |
+
 ## Adding a target
 
 1. Write `fuzz/targets/<name>.js` exporting `function fuzz(data)` (`data` is a Buffer). Use `must()` and

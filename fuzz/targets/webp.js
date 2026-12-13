@@ -12,7 +12,8 @@ export function fuzz(data) {
   for (let i = 12; i + 8 <= out.length;) {
     const type = out.toString('latin1', i, i + 4), len = out.readUInt32LE(i + 4);
     must(type !== 'EXIF' && type !== 'XMP ', `WebP: ${type.trim()} chunk left`);
-    if (type === 'VP8X' && i + 8 < out.length) must((out[i + 8] & 0x0c) === 0, 'WebP: EXIF/XMP flags left on');
+    // A VP8X chunk too short to hold its flags byte has no flags (the byte after it belongs to the next chunk).
+    if (type === 'VP8X' && len >= 1 && i + 8 < out.length) must((out[i + 8] & 0x0c) === 0, 'WebP: EXIF/XMP flags left on');
     i += 8 + len + (len & 1);
   }
 }

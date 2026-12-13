@@ -43,7 +43,7 @@ export function docUrl(file) {
 function linkMapper(file, repoUrl) {
   return (url) => {
     if (/^(https?:|mailto:)/i.test(url) || url.startsWith('#') || url.startsWith('/')) return url;
-    if (/^[a-z]+:/i.test(url)) return null; // no javascript:, data: and so on
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return null; // no javascript:, data: and so on (1.31.1: any scheme name)
     const [p, hash = ''] = url.split('#');
     const abs = path.resolve(path.dirname(file), p);
     const local = docUrl(abs);
