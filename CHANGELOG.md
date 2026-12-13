@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.31.1] – 2026-12-13
+
+### Security
+- **Markdown links with control characters** (found by the first weekly fuzzing run): a link written as `j`, NUL bytes, then `avascript:…` got past the renderer's "no `javascript:`" check. It was not exploitable – the documentation pages turn such a link into a link to the source code, and browsers read NUL as `�` – but the renderer now turns NUL into `�` (as CommonMark does) and never makes a link from an address holding a control character. Its default link rule now allows only web, mail, in-page and same-site links, and any scheme name is checked, not only letters (`server/markdown.js`, `server/docs.js`). New regression test in `tests/fuzz.test.js`.
+
+### Fixed
+- The WebP fuzz target reported a false alarm for a `VP8X` chunk too short to hold its flags byte; the cleaner was right.
+- Each job of the Fuzz workflow now runs the quick check for its own target only (2,000 changes), so a problem shows under the right name.
+- Both findings are kept as seeds (`fuzz/seeds/markdown/finding-nul-in-link.md`, `fuzz/seeds/webp/finding-empty-vp8x.bin`), so `npm test` checks them on every pull request.
+
 ## [1.31.0] – 2026-12-13
 
 ### Added

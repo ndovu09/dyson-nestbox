@@ -16,12 +16,15 @@ function inline(text, link) {
   // their text. Everything else is escaped and shown as text.
   s = s.replace(/<\/?(p|h[1-6]|img|a|b|i|br|div|span|sub|sup|details|summary|center)(\s[^>]*)?\/?>/gi, ' ').replace(/ {2,}/g, ' ');
   s = esc(s);
+  // 1.31.1: a link target holding a control character is never a link (found by fuzzing: "j", NUL bytes, then
+  // "avascript:" got past the "no javascript:" check, and browsers ignore some control characters in addresses).
+  const target = (url) => (/[\u0000-\u001f\u007f]/.test(url) ? null : link(url.replace(/&amp;/g, '&')));
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, alt, url) => {
-    const href = link(url.replace(/&amp;/g, '&'));
+    const href = target(url);
     return href ? `<a href="${esc(href)}">🖼 ${alt || 'image'}</a>` : alt;
   });
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, label, url) => {
-    const href = link(url.replace(/&amp;/g, '&'));
+    const href = target(url);
     if (!href) return label;
     const ext = /^https?:/.test(href);
     return `<a href="${esc(href)}"${ext ? ' rel="noopener noreferrer"' : ''}>${label}</a>`;
@@ -32,13 +35,20 @@ function inline(text, link) {
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[Number(i)])}</code>`);
 }
 
+/** The default link rule (1.31.1): web, mail, in-page and same-site links; any other scheme is dropped. */
+export function webLinksOnly(url) {
+  if (/^(https?:|mailto:)/i.test(url) || url.startsWith('#') || url.startsWith('/')) return url;
+  return /^[a-z][a-z0-9+.-]*:/i.test(url) ? null : url;
+}
+
 /**
  * @param {string} md       Markdown text
  * @param {(url: string) => string|null} link  maps a link target to an href (or null to drop it)
  * @returns {{ html: string, title: string, headings: {level:number,id:string,text:string}[] }}
  */
-export function renderMarkdown(md, link = (u) => u) {
-  const lines = String(md).replace(/\r\n?/g, '\n').split('\n');
+export function renderMarkdown(md, link = webLinksOnly) {
+  // 1.31.1: NUL becomes U+FFFD, as CommonMark and browsers do; it also marks code spans inside inline().
+  const lines = String(md).replace(/\u0000/g, '\ufffd').replace(/\r\n?/g, '\n').split('\n');
   const out = [];
   const headings = [];
   let title = '';

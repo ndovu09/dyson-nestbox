@@ -220,7 +220,7 @@ test('CSV import of a large awkward file stays fast', () => {
 // ---------------------------------------------------------------- Markdown (built-in documentation)
 
 // The same rule as the documentation's link filter: web, mail, anchors and local paths only.
-const linkFilter = (u) => (/^(https?:|mailto:)/i.test(u) || u.startsWith('#') || u.startsWith('/') ? u : /^[a-z]+:/i.test(u) ? null : u);
+const linkFilter = (u) => (/^(https?:|mailto:)/i.test(u) || u.startsWith('#') || u.startsWith('/') ? u : /^[a-z][a-z0-9+.-]*:/i.test(u) ? null : u);
 
 test('fuzz: Markdown never produces scripts, event handlers or script links', () => {
   const r = rng(SEED + 6);
@@ -236,6 +236,25 @@ test('fuzz: Markdown never produces scripts, event handlers or script links', ()
     for (const tag of html.match(/<[a-z][^>]*>/gi) || []) assert.doesNotMatch(tag, /\son\w+\s*=/i, msg);
     for (const [, href] of html.matchAll(/href="([^"]*)"/gi)) assert.doesNotMatch(href.replace(/&[a-z]+;/gi, ''), /^\s*(javascript|data|vbscript):/i, msg);
   }
+});
+
+test('Markdown: control characters never smuggle a script link through (found by fuzzing, 1.31.1)', () => {
+  for (const link of [undefined, linkFilter, (u) => u]) {
+    for (const md of ['[x](j\u0000avascript:alert(1))', '[x](\u0001javascript:alert(1))', '[x](java\u0000script:alert(1))',
+      '![a](\u001fjavascript:alert(1))', '[x](javascript\u007f:alert(1))']) {
+      const { html } = renderMarkdown(md, link);
+      assert.doesNotMatch(html, /[\u0000-\u001f\u007f]/, `control character left in the HTML: ${JSON.stringify(html)}`);
+      // What a browser reads: entities decoded, whitespace and control characters ignored. (NUL is now U+FFFD,
+      // so "j\u0000avascript:" ends as the harmless relative address "j\ufffdavascript:".)
+      for (const [, href] of html.matchAll(/href="([^"]*)"/gi)) {
+        assert.doesNotMatch(href.replace(/&[a-z]+;|[\s\u0000-\u001f\u007f]/gi, ''), /^(javascript|vbscript|data):/i, `${JSON.stringify(md)} → ${html}`);
+      }
+    }
+  }
+  assert.doesNotMatch(renderMarkdown('[x](x-js+1:alert(1)) [y](vbscript:msgbox(1))').html, /href=/, 'the default rule drops other schemes');
+  // The default rule still keeps ordinary links.
+  assert.match(renderMarkdown('[a](https://example.lu) [b](/docs/) [c](#top) [d](mailto:office@example.lu) [e](guide.md)').html,
+    /href="https:\/\/example\.lu".*href="\/docs\/".*href="#top".*href="mailto:office@example\.lu".*href="guide\.md"/);
 });
 
 // ---------------------------------------------------------------- encryption
