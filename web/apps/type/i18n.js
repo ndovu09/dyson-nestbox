@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 James Dyson (Dyson-Fereday Education)
+// SPDX-License-Identifier: EUPL-1.2
 // Dyson-Fereday Typing - interface text in English, French, German and Luxembourgish.
 // Every key must exist in all four languages: run checkI18n() in the console to list gaps.
 // Luxembourgish uses the ISO 639-1 code "lb" (older saved setting "lu" is converted).

@@ -1,5 +1,6 @@
 // Saved schools (servers), their branding, and checking that an address really is a Dyson Nestbox.
 // Nothing here leaves the device except the two public look-ups in lookUpSchool().
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import Foundation
 

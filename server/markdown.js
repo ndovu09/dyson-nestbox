@@ -1,7 +1,9 @@
 // A small, safe Markdown renderer for the built-in documentation (/docs). All text is
 // escaped; only the Markdown below becomes HTML, so a document can never inject scripts.
 // Supports headings, paragraphs, lists (nested), code blocks, tables, quotes, rules,
-// links, images (shown as links), **bold**, *italic*, `code`.
+// links, images (shown as links), **bold**, *italic*, `code`; comment lines are hidden and "## Heading {#anchor}"
+// fixes a heading's anchor (1.33.0).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -95,6 +97,9 @@ export function renderMarkdown(md, link = webLinksOnly) {
   while (i < lines.length) {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
+    // 1.33.0: a line that is only an HTML comment is a note for writers and translators (e.g. which English text a
+    // translation was made from), never shown.
+    if (/^\s*<!--.*-->\s*$/.test(l)) { i++; continue; }
     const fence = /^\s*```\s*([\w+-]*)/.exec(l);
     if (fence) {
       const buf = [];
@@ -107,10 +112,14 @@ export function renderMarkdown(md, link = webLinksOnly) {
     const hm = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l);
     if (hm) {
       const level = hm[1].length;
-      const html = inline(hm[2], link);
-      const id = slugify(hm[2]);
-      if (level === 1 && !title) title = hm[2].replace(/[*_`]/g, '');
-      headings.push({ level, id, text: hm[2].replace(/[*_`]/g, '') });
+      // 1.33.0: "## Titre {#english-anchor}" keeps a fixed anchor, so a link into a guide (from the app) works in every
+      // language. Only lower-case letters, digits and dashes are accepted as an anchor.
+      const fixed = /^(.*?)\s*\{#([a-z0-9][a-z0-9-]{0,80})\}$/.exec(hm[2]);
+      const head = fixed ? fixed[1] : hm[2];
+      const html = inline(head, link);
+      const id = fixed ? fixed[2] : slugify(head);
+      if (level === 1 && !title) title = head.replace(/[*_`]/g, '');
+      headings.push({ level, id, text: head.replace(/[*_`]/g, '') });
       out.push(`<h${level} id="${esc(id)}">${html}</h${level}>`);
       i++;
       continue;

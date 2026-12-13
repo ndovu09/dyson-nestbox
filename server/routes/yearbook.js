@@ -3,6 +3,7 @@
 // Only then does the school keep a full-quality copy of a photo or video, next to the normal one. Staff mark
 // pieces of work "for the yearbook" and download the full-quality files, one by one or as a ZIP. The choice is
 // checked again at every download; when a family says no, the full-quality copies are removed (sweep).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';

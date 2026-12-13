@@ -1,5 +1,6 @@
 // Passwords, tokens, encryption, TOTP two-factor codes and rate limiting.
 // Built only on Node's crypto module.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 

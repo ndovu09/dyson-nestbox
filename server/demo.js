@@ -1,6 +1,7 @@
 // Demo mode: each visitor gets a private, in-memory copy of a made-up school.
 // Nothing is written to the real database; everything disappears after 30 minutes
 // of inactivity or when the visitor signs out.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';

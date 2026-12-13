@@ -1,6 +1,7 @@
 // Pip's guides (1.2.4): short walkthrough videos for pupils and for parents, in English, French,
 // German and Luxembourgish, with the words written out below each video. The videos are served by
 // this server (no video platform, nothing is tracked) and have no sound: Pip's words are on screen.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, query } from '../core.js';
 

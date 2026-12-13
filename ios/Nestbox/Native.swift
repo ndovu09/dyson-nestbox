@@ -1,4 +1,5 @@
 // Things the website asks the phone to do: add to the calendar, print, and share a downloaded file.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import UIKit
 import WebKit

@@ -1,5 +1,6 @@
 // Teacher time-savers (1.9.0): the comment bank, and a task overview – who has handed in, who has not
 // (with a reminder to their families), and how pupils rated themselves against "I can…".
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireStaff, requireClass, pupilName, staffClassIds } from '../perms.js';

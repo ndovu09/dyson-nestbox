@@ -4,6 +4,7 @@
 //
 // DEBUGGING: NESTBOX_DEBUG=mail logs each email sent (its subject and the result – never the address). Admin → Health
 // shows the last emails and errors. Without SMTP settings, open the .eml files in DATA_DIR/outbox with any mail program.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { debug } from './debug.js';
 import net from 'node:net';

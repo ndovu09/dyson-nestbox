@@ -1,5 +1,6 @@
 // Individual learning plans (1.27.0): staff write and review them; families see a plan the school shares with them and
 // can comment; a child can see their own targets in their own words.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, query, state } from '../core.js';
 import { howLink } from './common.js';

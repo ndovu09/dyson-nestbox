@@ -23,6 +23,7 @@
 //    strict home routers only TURN works; MEETING_RELAY_ONLY=families also hides pupils' IP addresses.
 //  - "lesson_locked" / "removed" / "lesson_full" (409/403) are deliberate refusals, decided in `join()` below.
 //  - Rooms live in memory: a server restart empties them; browsers say hello again and reconnect by themselves.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import { fail, readJson } from '../http.js';

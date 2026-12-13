@@ -1,6 +1,7 @@
 // Classroom toolkit (1.8.0): timer, noise meter, random name picker and group maker, for the
 // board or a tablet. Everything happens in this browser: nothing is stored or sent, and the
 // noise meter only measures loudness (it records nothing).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, toast, query } from '../core.js';
 

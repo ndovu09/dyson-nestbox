@@ -1,6 +1,7 @@
 // Live class practice (1.0.0): the teacher shows questions on the classroom board and the
 // whole class answers together (aloud or on mini-whiteboards). One shared class score, no
 // names, no pupil devices – and nothing is saved.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, go, toast, LANGS, shuffled, randomInt, coinFlip } from '../core.js';
 import { howLink } from './common.js';

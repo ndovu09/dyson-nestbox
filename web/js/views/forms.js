@@ -2,6 +2,7 @@
 // Staff: a list of forms, a new form (what, when, where, cost, deadline, a few questions, which classes or children),
 // who has answered, reminders, paper slips, a printable list and a CSV file.
 // Families: the forms for their children – answer on the page, change the answer until the form closes.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, fmtTime, query, state, errorText } from '../core.js';
 import { translateButton } from '../translate.js';

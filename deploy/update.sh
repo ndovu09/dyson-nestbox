@@ -11,6 +11,7 @@
 # (For your own fork without signed tags: ALLOW_UNSIGNED=1.) Published release tags are never changed: if one was
 # moved on the code host, the update stops.
 #
+# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -eu
 

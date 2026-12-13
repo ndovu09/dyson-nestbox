@@ -1,4 +1,5 @@
 // School health (admin) and "Report a problem" (everyone except pupils) – 1.9.0.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, state, toast, modal, field, busy, confirmBox, fmtTime, inApp, appCan, recentErrors, upload } from '../core.js';
 import { screenshotPart } from '../screenshot.js';

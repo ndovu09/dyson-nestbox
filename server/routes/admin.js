@@ -1,5 +1,6 @@
 // School admin and platform owner routes: people, classes, settings, imports,
 // roster sync, audit log, concerns, and schools (online multi-school version).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { FEATURES, featuresOff, isFeatureKey } from '../features.js';
 import { fail, readJson, sendFileRange } from '../http.js';

@@ -5,6 +5,7 @@
 // These plans can show that a child has special educational needs, a disability or a health condition, so they are
 // handled as sensitive data: the text is encrypted in the database, only the staff who teach the child, the school's
 // plan leads and admins can open them, every time staff open them is logged, and they are deleted with the child.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, isStaff, staffClassIds, pupilClassIds, childIds, fullName, pupilName, accessibleClass } from '../perms.js';

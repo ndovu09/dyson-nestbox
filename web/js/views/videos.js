@@ -2,6 +2,7 @@
 // A video is a file on this server, or a YouTube or Vimeo link the server has checked. Children only ever see a
 // teacher-checked video. For a link they see a copied picture until they press play; then the privacy-enhanced player
 // is loaded for the chosen part only, and closed at the end of it (nothing is ever drawn over the player itself).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload } from '../core.js';
 import { pickFile, progressBar } from '../media.js';

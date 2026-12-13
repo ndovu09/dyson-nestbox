@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds a signed release APK of the Dyson Nestbox app, the same way every time, so that
 # F-Droid can rebuild it from the source and check it matches (reproducible builds).
+# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Usage:  cd android && ./release.sh

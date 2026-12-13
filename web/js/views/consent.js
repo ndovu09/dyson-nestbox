@@ -1,6 +1,7 @@
 // Parents' choices (1.2.0): the screen where parents answer, the class overview and paper forms for
 // teachers, the admin overview, and the check teachers confirm before photos or recordings of a
 // child without the family's agreement can be shown.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, state, go, toast, modal, field, busy, fmtDate, confirmBox, errorText } from '../core.js';
 

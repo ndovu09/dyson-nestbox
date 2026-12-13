@@ -17,6 +17,12 @@ Decisions are made in the open, in issues and pull requests. Every change to `ma
 | **Contributor** | Anyone | Proposes changes and translations through pull requests, signed off under the [Developer Certificate of Origin](CONTRIBUTING.md#sign-off-the-developer-certificate-of-origin), and reports bugs in issues. |
 | **School operator** | Each school or host running a server | Runs and updates their own installation and is the data controller for it ([`SECURITY.md`](SECURITY.md), [hardening](docs/security/hardening.md)). Not a project role: operators have no access to the repository through running a server. |
 
+## Accounts and two-factor sign-in
+
+Everyone with write access to the project – maintainers, and anyone given access to the repository, its mirror or its release and app-store accounts – must use **two-factor sign-in** on every account that can change the code or a release: Codeberg, GitHub, the domain and server host, Google Play, F-Droid and App Store Connect. Use an authenticator app (TOTP) or a security key (FIDO2/WebAuthn, passkeys); **never SMS**, which can be redirected to another SIM. Keep the recovery codes offline, next to the release key's backup. Access is removed on the day someone stops taking part.
+
+Reviews follow [reviewing a pull request](docs/developers/code-review.md); security reviews are recorded in [security reviews](docs/security/reviews.md).
+
 ## If a maintainer is not available
 
 The project must be able to carry on within a week if any one person can no longer take part. Every account the project needs is therefore held by at least two maintainers, each with their own login – never a shared password.

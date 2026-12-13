@@ -1,6 +1,7 @@
 // Staff training and policies (1.27.0): a record of which member of staff has read which policy (the child protection
 // policy, the online safety policy…) and finished which training (first aid, safeguarding), when it runs out, and
 // reminders. The courses themselves are not here – a link or a file says where to find them.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireStaff, isStaff, fullName, STAFF } from '../perms.js';
@@ -169,10 +170,12 @@ export function register(r, app) {
     }
     return { items: items.map((i) => itemOut(ctx.db, i, true)), staff: rows, today };
   });
+  // 1.33.0: a list is required; anything else (found by the route sweep) was a server error, not the caller's mistake
+  const leadIds = (b) => { const v = b.userIds ?? []; if (!Array.isArray(v)) fail(400, 'bad_request'); return new Set(v.map(Number).filter(Number.isInteger)); };
   r.put('/api/training-leads', async (ctx) => {
     const u = requireStaff(ctx);
     if (u.role !== 'admin') fail(403, 'forbidden');
-    const ids = new Set(((await readJson(ctx.req)).userIds || []).map(Number));
+    const ids = leadIds(await readJson(ctx.req));
     ctx.db.tx(() => {
       ctx.db.run(`UPDATE users SET training_lead = 0 WHERE school_id = ? AND role IN (${STAFF.map(() => '?').join(',')})`, u.school_id, ...STAFF);
       for (const id of ids) ctx.db.run(`UPDATE users SET training_lead = 1 WHERE id = ? AND school_id = ? AND role IN (${STAFF.map(() => '?').join(',')})`, id, u.school_id, ...STAFF);
@@ -189,7 +192,7 @@ export function register(r, app) {
   r.put('/api/plan-leads', async (ctx) => {
     const u = requireStaff(ctx);
     if (u.role !== 'admin') fail(403, 'forbidden');
-    const ids = new Set(((await readJson(ctx.req)).userIds || []).map(Number));
+    const ids = leadIds(await readJson(ctx.req));
     ctx.db.tx(() => {
       ctx.db.run(`UPDATE users SET plan_lead = 0 WHERE school_id = ? AND role IN (${STAFF.map(() => '?').join(',')})`, u.school_id, ...STAFF);
       for (const id of ids) ctx.db.run(`UPDATE users SET plan_lead = 1 WHERE id = ? AND school_id = ? AND role IN (${STAFF.map(() => '?').join(',')})`, id, u.school_id, ...STAFF);

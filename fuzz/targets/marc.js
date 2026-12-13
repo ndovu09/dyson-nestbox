@@ -1,5 +1,7 @@
 // Fuzz target: library catalogue import (server/library/marc.js) – MARC 21 files (ISO 2709) and MARCXML from other
-// library systems are read without throwing, and every record becomes a title or is skipped. SPDX-License-Identifier: EUPL-1.2
+// library systems are read without throwing, and every record becomes a title or is skipped.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-License-Identifier: EUPL-1.2
 import { parseIso2709, parseMarcXml, recordToTitle } from '../../server/library/marc.js';
 import { must } from '../check.js';
 

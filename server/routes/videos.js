@@ -10,6 +10,7 @@
 //     YouTube API terms) – so adverts chosen by the video's owner may still be shown. Use files for the youngest.
 //  3. "I've watched all of this and it's suitable": a member of staff ticks this (who and when are kept). Until
 //     then, children cannot see the video at all.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireClass, accessibleClass, pupilClassIds, staffClassIds, fullName, isStaff } from '../perms.js';

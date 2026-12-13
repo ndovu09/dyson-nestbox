@@ -1,5 +1,6 @@
 // Staff screens: classes, approvals, pupils and sign-in cards, tasks, quizzes,
 // videos and concerns.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
 import { qrSvg } from '../qr.js';

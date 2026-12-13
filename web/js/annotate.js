@@ -1,8 +1,9 @@
 // Pen marks and pinned notes on a picture of a pupil's work (1.0.0).
 // The marks are saved as a separate transparent picture laid over the pupil's picture, so
 // the pupil's own work never changes. Pins hold a short written note and/or a voice note.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, post, upload, modal, busy, toast, api, confirmBox } from './core.js';
+import { h, t, post, upload, modal, busy, toast, api, confirmBox, guideUrl } from './core.js';
 import { audioRecorder } from './media.js';
 
 const PENS = ['#D7263D', '#2E86DE', '#3FA34D', '#F4A300', '#1C1C1C'];
@@ -135,7 +136,7 @@ export function markUp(work, onDone) {
     }));
     area.replaceChildren(
       h('p', { class: 'small muted' }, t('Draw with the pen, or tap “Add a note” and then the picture to pin a written or spoken note. The pupil’s picture itself is never changed.'), ' ',
-        h('a', { href: '/docs/guides/teacher.md#pen-marks-and-notes-on-work', target: '_blank', rel: 'noopener', class: 'how-link' }, 'ⓘ ', t('How this works'))),
+        h('a', { href: guideUrl('guides/teacher.md#pen-marks-and-notes-on-work'), target: '_blank', rel: 'noopener', class: 'how-link' }, 'ⓘ ', t('How this works'))),
       tools, stage, pinList, save);
   }
   choose();

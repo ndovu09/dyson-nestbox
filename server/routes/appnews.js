@@ -1,6 +1,7 @@
 // Phone notifications for the Android app (1.4.0), without Google or any push service: the app asks the school's
 // own server about every 30 minutes "how many new things are there for me?" using a key that can do nothing else.
 // The answer is only numbers; the phone shows "3 new things at <school>", never names or content.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import { fail, sendJson, readJson } from '../http.js';

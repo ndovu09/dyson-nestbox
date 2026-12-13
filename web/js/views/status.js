@@ -2,6 +2,7 @@
 // server/monitor.js every 10 seconds; this page refreshes every 15 seconds while it is open.
 // Charts are drawn here as plain SVG (no outside libraries): one chart per measure, each with its own axis,
 // a hover line that shows the values, and a table view of the same numbers for screen readers.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, fmtBytes, fmtTime, state } from '../core.js';
 import { adminNav, needs2fa } from './admin.js';

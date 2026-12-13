@@ -1,3 +1,4 @@
+<!-- translated from parent.md, sha256 25e7af3ac473 -->
 # Guide pour les parents et tuteurs
 
 [English](parent.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)

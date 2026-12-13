@@ -7,6 +7,7 @@
 // prefix ‖ uint32(i), carries a 16-byte tag, and has "last"/"more" as additional data, so chunks
 // cannot be reordered, swapped between files or cut off without the change being noticed.
 // Files written before 1.9.0 are plain; they are still read, and encrypted in the background.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import crypto from 'node:crypto';

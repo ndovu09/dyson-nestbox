@@ -1,6 +1,7 @@
 // Times tables: teachers choose tables for the class; pupils practise them in seven short
 // games and race their own personal best (no leaderboards). Answers are checked on the
 // server. Each question keeps only the fact, right or wrong, and how long it took.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, confirmBox, fmtDate, query, errorText, randomInt, coinFlip } from '../core.js';
 import { tryAsPupil } from './common.js';

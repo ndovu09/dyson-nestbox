@@ -14,6 +14,7 @@
 # certificate Caddy already has for this name (copied again every week). Port 5349 is the standard one; port 443 is
 # what the strictest networks allow, but Caddy uses 443 on a normal Nestbox server – use --tls-port 443 only if this
 # TURN server has its own address or Caddy runs elsewhere. Other certificate files: CERT=… KEY=… sh deploy/setup-turn.sh …
+# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -eu
 NAME="${1:-}"

@@ -15,6 +15,7 @@
 //    (MEETING_STUN, MEETING_TURN, MEETING_TURN_SECRET – see deploy/setup-turn.sh); without one, video is hidden.
 //
 // Families only ever see "free" or "yours", never who booked the other times.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import { sealText, openText } from '../security.js';

@@ -1,5 +1,6 @@
 // Asks a server whether it is a Dyson Nestbox, and fetches the school's name, logo and colours.
 // Only two public addresses are read; no account or personal data is involved.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 

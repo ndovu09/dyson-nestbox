@@ -7,6 +7,7 @@
 // per child is enough; "all" – every such parent is asked (for example for an overnight trip).
 // Health questions: forms warn staff not to ask about health here (special category data; use the school's medical
 // form). Forms and answers are deleted 90 days after the day of the trip (or of the deadline).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, accessibleClass, canSeePupil, staffClassIds, childIds, pupilName, fullName } from '../perms.js';

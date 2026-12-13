@@ -1,4 +1,5 @@
 // Dyson Nestbox server entry point.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import http from 'node:http';
 import { loadConfig } from './config.js';

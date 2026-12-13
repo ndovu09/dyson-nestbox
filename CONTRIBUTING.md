@@ -2,6 +2,8 @@
 
 Thank you for helping! Teachers, parents, translators, designers, testers and developers are all welcome.
 
+**First time?** Look for issues with the label **good first issue** on [Codeberg](https://codeberg.org/ndovu09/dyson-nestbox/issues) (choose it under *Labels*). Each one is small, says which files to look at and how to check the result, and a maintainer will help you through your first pull request. Write on the issue that you are taking it, so two people do not do the same work.
+
 ## Three rules that keep children safe
 
 1. **Never share pupil data** — no real names, photos, work, emails or screenshots from a real school, in issues, pull requests, chats or test files. Use the built-in demo.
@@ -27,7 +29,8 @@ npm test             # API, unit and fuzz tests (node:test)
 FUZZ_RUNS=20000 node --test tests/fuzz.test.js   # a long fuzz run; FUZZ_SEED=<seed> repeats a failure
 npm run i18n         # checks translations
 npm run lint         # code style (also part of npm test)
-npm run coverage     # how much of server/ the tests run (about 93 % of lines in 1.32.0)
+npm run coverage     # how much of server/ the tests run; fails below 80 % of branches or 90 % of lines
+                     # (1.33.0: about 82 % of branches and 97 % of lines)
 ```
 
 The first start prints a setup code. Set `SETUP_TOKEN=anything` to choose it yourself during development. Emails are written to `data/outbox/` as `.eml` files when no SMTP server is set.
@@ -45,7 +48,16 @@ Style guides by language (1.32.0):
 | Swift (iPhone app) | [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/) | Xcode's compiler warnings in the iOS workflow |
 | Shell (deploy/, scripts/) | A `#!` line; stop on errors (`set -eu`, in bash `set -euo pipefail`); quote every variable | `npm run lint`: the `#!` line, `set -u`, line ends and spaces |
 
+Every source file (code, styles, pages, workflows) starts with two lines in its own comment style (1.33.0, checked by `npm run lint`): who holds the copyright, and the licence.
+
+```js
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-License-Identifier: EUPL-1.2
+```
+
 A change that breaks a checked rule fails the tests; the other rules are part of the review.
+
+**Tests.** New behaviour comes with a test, and a fixed bug with a test that failed before the fix. Pull requests that lower the coverage below the limits above are not merged. What the reviewer checks: [reviewing a pull request](docs/developers/code-review.md).
 
 - Plain modern JavaScript (ES modules), 2-space indent, semicolons, single quotes.
 - Small functions, clear names, comments that explain *why*.

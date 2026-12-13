@@ -2,6 +2,7 @@
 // It catches problems that only happen in the app's WebView – like pop-ups without height (1.8.2).
 //   ./test-in-emulator.sh                       (starts a local test server with the demo)
 //   ./test-in-emulator.sh https://dyson-nestbox.fr   (a server with DEMO_ENABLED=true)
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 

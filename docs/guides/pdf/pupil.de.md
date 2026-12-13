@@ -1,3 +1,4 @@
+<!-- translated from pupil.en.md, sha256 edf7c5a770cb -->
 # Meine Anleitung für Dyson Nestbox
 <!-- subtitle: Für Kinder. Lies sie beim ersten Mal mit einem Erwachsenen. -->
 

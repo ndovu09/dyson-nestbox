@@ -1,3 +1,4 @@
+<!-- translated from pupil.en.md, sha256 edf7c5a770cb -->
 # Mon guide Dyson Nestbox
 <!-- subtitle: Pour les élèves. Lis-le avec un adulte la première fois. -->
 

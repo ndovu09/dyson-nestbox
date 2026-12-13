@@ -11,7 +11,8 @@ Everything people see must be available in **English, French, German and Luxembo
 | Emails | `T` table at the top of `server/mail.js` |
 | Hatch pack viewer and the “link expired” page | `VIEWER_TEXT` in `server/lifecycle.js`, and the 410 page in `server/routes/data.js` |
 | Transparency page explanations | `STORE_TEXT` in `web/js/views/public.js` |
-| Documentation | `README.*.md`, `docs/guides/parent.*.md` (six languages), `fastlane/metadata/android/*` (store texts), `docs/legal/privacy-notice.*.md`, `docs/legal/image-consent.md`, `docs/guides/pupil.md` |
+| Guides | Every `docs/guides/<name>.md` has `<name>.fr.md`, `.de.md` and `.lb.md` (1.33.0; the parent guide also `.pt.md` and `.it.md`); the printable ones are `docs/guides/pdf/<name>.<lang>.md`. See *Keeping the guides translated* below. |
+| Documentation | `README.*.md`, `fastlane/metadata/android/*` (store texts), `docs/legal/privacy-notice.*.md`, `docs/legal/compliance.*.md`, `docs/legal/image-consent.md`, `docs/guides/pupil.md` (all four languages on one card) |
 
 ## How to edit the interface texts
 
@@ -34,6 +35,31 @@ npm run i18n
 ```
 
 It lists missing translations and wrong placeholders. After developers add new texts, `npm run i18n -- --write` adds them with the English text so translators can find them.
+
+## Keeping the guides translated (1.33.0)
+
+Every guide exists in English, French, German and Luxembourgish, and `npm test` checks that each translation was made from the **current** English text (`tests/guides.test.js`, `scripts/check-guides.mjs`). The first line of each translation records it:
+
+```markdown
+<!-- translated from teacher.md, sha256 3f2a9c1e5b7d -->
+```
+
+The line is not shown on the page. When someone changes `teacher.md`, its three translations no longer match and the tests fail with *stale … teacher.md changed since this translation*. Then:
+
+```bash
+node scripts/check-guides.mjs                          # what is missing or out of date
+node scripts/check-guides.mjs --changes teacher.fr.md  # the English changes since that translation (from git)
+# … update teacher.fr.md, teacher.de.md and teacher.lb.md …
+node scripts/check-guides.mjs --stamp teacher.fr.md teacher.de.md teacher.lb.md
+```
+
+`--stamp` only records that the translation now matches; run it after updating the text (or after checking that the English change does not affect it, such as a fixed link). If you cannot translate a language yourself, say so on the pull request: a maintainer or translator does it before the release, because the release cannot be tagged with failing tests.
+
+- **Words on buttons and menus** must be the ones in `web/i18n/<lang>.json`, so readers find what the guide names.
+- **Staff guides** are polite (*vous / Sie / Dir*); the **pupil card** speaks to children (*tu / du / du*).
+- **Anchors the app links to** (for example `guides/teacher.md#the-word-check` in `web/js`) must exist in every language: a translated heading keeps the English anchor with `{#…}`, for example `### La vérification des mots {#the-word-check}`. The check fails if one is missing.
+- Each guide page shows links to its other languages at the top, and the app opens guides in the reader's language.
+- A page that holds every language itself (the pupil card, the printable guides page) says so in its first lines: `<!-- languages: en fr de lb -->`.
 
 ## Adding a language
 

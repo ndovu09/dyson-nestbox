@@ -1,6 +1,7 @@
 // Curriculum standards on tasks, the marking grid, the class mark book and report notes.
 // Marks use 4 steps: Not yet · Working towards · Met · Exceeding. Pupils and families do
 // not see these marks in the app (they are part of the Hatch pack at the end of the year).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox, fmtDate, query, errorText } from '../core.js';
 import { rankInfo } from './times.js';

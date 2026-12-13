@@ -1,5 +1,6 @@
 // Calendar (1.8.0): school and class events, replies, helpers' sign-ups, parent meetings and a
 // private link for the phone's calendar.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, errorText, field, busy, modal, confirmBox, fmtDate, appCan, featureOn } from '../core.js';
 import { isStaffRole } from './common.js';

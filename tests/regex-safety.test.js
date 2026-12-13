@@ -3,6 +3,7 @@
 // or (\s*x)*. This test finds every regex literal in server/, web/js/, scripts/ and deploy/ and fails on that
 // shape, unless it is listed below with the reason it is safe. (It replaces Semgrep's njsscan regex_dos rule,
 // which flags every regex that sees any input, so its real warnings were lost among hundreds of harmless ones.)
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import test from 'node:test';
 import assert from 'node:assert/strict';

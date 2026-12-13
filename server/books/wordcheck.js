@@ -3,6 +3,7 @@
 // a member of staff reads the page and decides – nothing is changed or hidden automatically, because a
 // word on the list can be harmless (a "savage" storm, "Hell Gill" on a map) and a hurtful passage can use
 // none of these words. The list is in the code so that schools can add to it in a pull request.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 // [category, pattern]. Patterns are matched as whole words (a few with endings), ignoring case.

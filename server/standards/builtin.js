@@ -10,6 +10,7 @@
 // CSTA K–12 Computer Science Standards (2017) – CC BY-NC-SA 4.0; the CSTA summaries in this
 // file are adapted from them and are shared under the same licence (CC BY-NC-SA 4.0).
 // Luxembourg plan d'études (SCRIPT/MENJE) – area names and levels only; see plandetudes.lu.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2 AND CC-BY-NC-SA-4.0
 
 export const BANDS = {

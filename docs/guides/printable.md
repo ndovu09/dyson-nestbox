@@ -1,4 +1,5 @@
 # Printable guides (PDF)
+<!-- languages: en fr de lb – this page holds all four languages itself -->
 
 *Guides imprimables · Anleitungen zum Ausdrucken · Guiden fir ze drécken*
 
@@ -13,3 +14,5 @@ Un guide court pour chaque type d’utilisateur : l’ordre des étapes et que f
 | **School admins · Administrateurs · Schul-Admins · Administrateuren** | [PDF](../pdf/dyson-nestbox-admin-guide-en.pdf) | [PDF](../pdf/dyson-nestbox-admin-guide-fr.pdf) | [PDF](../pdf/dyson-nestbox-admin-guide-de.pdf) | [PDF](../pdf/dyson-nestbox-admin-guide-lb.pdf) |
 
 For everything in detail, see the [teacher guide](teacher.md), the [admin guide](admin.md), the [pupil quick card](pupil.md) and the [school library guide](library.md).
+
+Tout en détail : [guide des enseignants](teacher.fr.md), [guide des administrateurs](admin.fr.md), [carte pour les élèves](pupil.md), [bibliothèque de l’école](library.fr.md). · Alles im Detail: [Anleitung für Lehrkräfte](teacher.de.md), [Anleitung für Schul-Admins](admin.de.md), [Karte für Kinder](pupil.md), [Schulbibliothek](library.de.md). · Alles am Detail: [Guide fir d’Enseignanten](teacher.lb.md), [Guide fir d’Administrateuren](admin.lb.md), [Kaart fir d’Kanner](pupil.md), [Schoulbibliothéik](library.lb.md).

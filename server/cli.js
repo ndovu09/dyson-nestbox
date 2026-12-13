@@ -1,5 +1,6 @@
 // Command-line tools for server administrators.
 //   npm run cli -- help
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { loadConfig } from './config.js';
 import { openDb } from './db.js';

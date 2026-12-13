@@ -1,6 +1,7 @@
 // The library's self-service station (1.21.0): a screen children use themselves. Scan a book to bring it back;
 // scan a book and then your name (from the class barcode list or a library card) to borrow it. Books reserved for
 // someone else go on the reserved pile. It shows nothing else and leads nowhere else.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, state, setLang, fmtDate, errorText, modal } from '../core.js';
 import { readImage } from '../barcode.js';

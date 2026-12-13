@@ -4,6 +4,7 @@
 // else sees them. Pupils see their loans and the books they have read, and write reviews; families see what
 // each child has at home and has read before. The whole library can be imported from and exported to other
 // library systems (CSV, Excel, MARC 21, MARCXML), for example Reading Cloud.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import fs from 'node:fs';

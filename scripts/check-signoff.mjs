@@ -3,6 +3,7 @@
 // (https://developercertificate.org/, see CONTRIBUTING.md). Merge commits are skipped.
 // Used by .forgejo/workflows/test.yml on every pull request:  node scripts/check-signoff.mjs <base sha> <head sha>
 // Fix a commit without one:  git commit --amend -s --no-edit   (or for several: git rebase --signoff origin/main)
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { execFileSync } from 'node:child_process';
 

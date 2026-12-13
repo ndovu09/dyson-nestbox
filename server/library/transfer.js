@@ -1,6 +1,7 @@
 // Moving a whole library in and out (1.20.0): CSV and Excel files with any column names (Reading Cloud,
 // Accelerated Reader and most library systems can export one), MARC 21 (.mrc) and MARCXML. What each column
 // holds is guessed from its name; the librarian checks the guess before anything is imported.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { readZip } from '../books/gutenberg.js';
 import { parseIso2709, parseMarcXml, recordToTitle } from './marc.js';
@@ -145,8 +146,12 @@ export function parseDay(s) {
   if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return ymd(+m[1], +m[2], +m[3]);
   if ((m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/))) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return ymd(y, +m[2], +m[1]); } // day first (Europe and the UK)
   if (/^\d{5}(\.\d+)?$/.test(s)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(s)) * 86400000); return d.toISOString().slice(0, 10); }
+  // 1.33.0: "7 Dec 2026" is read as local midnight, so its date is the local one – toISOString() (UTC) made it the
+  // 6th on servers east of Greenwich, such as in Luxembourg (found by tests/library-import.test.js).
   const t = Date.parse(s);
-  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : '';
+  if (!Number.isFinite(t)) return '';
+  const d = new Date(t);
+  return ymd(d.getFullYear(), d.getMonth() + 1, d.getDate());
 }
 function ymd(y, mo, d) {
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1990 || y > 2100) return '';

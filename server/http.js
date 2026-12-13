@@ -3,6 +3,7 @@
 // DEBUGGING: routes are matched in the order they are registered (app.js), with :name parts as ctx.params.
 // readJson() refuses bodies over its limit (413 too_large) and bad JSON (400 bad_json). fail(status, code, extra)
 // is the only way a route should refuse something: the code is what the browser shows (web/js/core.js errorText).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';
@@ -86,7 +87,12 @@ export function parseCookies(header = '') {
   const out = {};
   for (const part of header.split(';')) {
     const i = part.indexOf('=');
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    const name = i > 0 ? part.slice(0, i).trim() : '';
+    if (!name) continue;
+    // 1.33.0: a cookie with a broken %-escape (set by another site on the same domain, or by hand) is kept as written;
+    // decodeURIComponent threw, which failed every request from that browser with a server error.
+    const raw = part.slice(i + 1).trim();
+    try { out[name] = decodeURIComponent(raw); } catch { out[name] = raw; }
   }
   return out;
 }

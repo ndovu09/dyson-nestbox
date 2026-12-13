@@ -1,5 +1,6 @@
 // Public screens: sign in, pupil class code and picture password, home code,
 // email links, invitations, first-run setup, demo and "What Dyson Nestbox stores".
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, UI_LANGS, setLang, query, fmtDate } from '../core.js';
 import { guideLink } from './guide.js';

@@ -4,6 +4,41 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.33.0] – 2026-12-13
+
+**Every guide in English, French, German and Luxembourgish**, kept up to date by the tests, and work towards the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18089) gold badge: copyright lines in every source file, a test that calls every route with odd input, branch coverage above 80 %, the badge criteria checked on every build, and written rules for reviews, two-factor sign-in and security reviews. No database changes.
+
+### Added
+- **The guides in four languages.** The 19 guides that were only in English – teachers, admins, the library, phonics, reading books, home learning, curriculum, rooms, clubs, cover, forms, home reading, learning plans, moving up, seating and praise, styles, training, and reading and seeing settings – now also exist in French, German and Luxembourgish (staff addressed with *vous / Sie / Dir*), using the same words as the app's buttons. The Luxembourgish texts would benefit from a native speaker's review.
+- **Guides open in your language.** The help links in the app (ⓘ *How this works*, the guide for your role, the printable guides) open the guide in the language you use Dyson Nestbox in, at the same section. Every guide page shows its other languages at the top.
+- **Translations kept up to date** (`scripts/check-guides.mjs`, run by `npm test`): every translation records which English text it was made from; when the English changes, the tests fail until the French, German and Luxembourgish are updated and stamped. `--changes` shows what changed in the English since a translation was made. It also checks that every section the app links to exists in every language. See *Keeping the guides translated* in the translating guide.
+- **The badge criteria on every build** (`tests/badge-criteria.test.js`): one check for every OpenSSF Best Practices criterion whose evidence is in the repository – licence and copyright lines, the coverage limits, the review and two-factor rules, TLS settings, security headers, the date of the last security review and more. A change that would break an answer fails the pull request, named by its criterion.
+- **Weekly badge check** (`.github/workflows/badge.yml`, `scripts/badge-status.mjs`): compares the live badge on bestpractices.dev with the level recorded in `.bestpractices.json` (silver) and lists the gold criteria not yet met.
+
+### Fixed
+- **Library imports: dates a day early.** A date written like "7 Dec 2026" in an imported library spreadsheet was saved as 6 December on a server running in Luxembourg time (it was read as midnight UTC). Dates are now read in the server's own time zone.
+- **A broken cookie no longer stops a browser from using the site.** A cookie with a broken `%`-escape (for example one set by another site on the same domain) made every request from that browser fail with a server error; it is now kept as written and ignored.
+- **Training leads and plan leads:** saving the list with anything other than a list of people answered a server error; it now answers "bad request" and changes nothing.
+
+### Tests and checks
+- **Route sweep** (`tests/route-sweep.test.js`, part of `npm test`): every one of the server's API routes is called as a visitor, pupil, parent, teacher and admin with empty, plausible, wrongly-typed and broken input and with ids that do not exist – over 10,000 calls – and must never answer with a server error. It found the last two fixes above.
+- New unit tests for the book importers (Project Gutenberg, ZIP files), the library importers (ISBN look-up, MARC, spreadsheets, CSV), the class-list sources (CSV, iSAMS, OneRoster) and the HTTP helpers and configuration.
+- **Coverage limits:** `npm run coverage` now fails below 80 % of the server's branches or 90 % of its lines (1.33.0: about 82 % and 97 %); the GitHub mirror runs it on every push.
+- **Copyright lines:** every source file (code, styles, pages, workflows) starts with `SPDX-FileCopyrightText` and `SPDX-License-Identifier` lines, and `npm run lint` checks them.
+- The style check skipped every folder named `pdf`, so the server's own PDF code (`server/pdf`) was never checked; it now skips generated folders by their path. Found by the badge criteria test.
+- Documentation pages: a line that is only an HTML comment is hidden, and a heading can keep a fixed anchor (`## Titre {#anchor}`).
+- GitHub Actions updated to their latest releases, still pinned to commits (checkout 7.0.1, setup-node 7.2.0, setup-java 6.3.0, setup-python 7.1.0, cache 6.1.0, upload-artifact 7.0.2); each commit was checked against its release tag. Dependabot no longer proposes a new major Node.js version for the container image.
+- Android: the Kotlin JVM target uses the `compilerOptions` settings, which Kotlin 2.5 requires (the old `kotlinOptions` line stopped Dependabot's update build).
+
+### Documentation
+- [Reviewing a pull request](docs/developers/code-review.md): what a reviewer checks before approving.
+- [Security reviews](docs/security/reviews.md): every review so far – what was looked at, what was found and fixed, and how (with an AI assistant, checked by a maintainer).
+- GOVERNANCE.md: two-factor sign-in (an authenticator app or a security key, never SMS) is required on every account that can change the code or a release.
+- Making a release: the dynamic analysis, the badge criteria and the translations to check before every release.
+- Translating: how guide translations are stamped, checked and updated.
+- CONTRIBUTING.md: the test rule, the coverage limits, and where to find **good first issue** tickets.
+- NOTICE: the SPDX lines, and the practice apps included under the EUPL-1.2 like the rest of the project.
+
 ## [1.32.0] – 2026-12-13
 
 Groundwork for the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18089) silver badge, and an optional Security checks card on the sign-in page. No database changes.

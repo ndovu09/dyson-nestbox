@@ -1,4 +1,5 @@
 // Parent screens: each child's approved work, learning from home, tasks and Hatch packs.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, go, fmtDate, query, featureOn } from '../core.js';
 import { postCard, addWork, nextStepsCard, bookDialog } from './common.js';

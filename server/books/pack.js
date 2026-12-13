@@ -5,6 +5,7 @@
 // Codeberg. A school's server downloads that file once from Codeberg, or the admin uploads it.
 // The file is a ZIP: manifest.json, and books/<ebook>/pg<ebook>-images.html with the pictures next to it.
 // Entries are read one at a time from disk, so the whole file is never in memory.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

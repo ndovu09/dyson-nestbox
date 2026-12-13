@@ -1,5 +1,6 @@
 // Parents' choices (1.2.0): parents answer online; teachers and admins record paper forms; everyone
 // can see what is allowed. Every answer is kept, so the school can show who agreed to what and when.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireAdmin, requireClass, requirePupilAccess, childIds, pupilName, fullName } from '../perms.js';

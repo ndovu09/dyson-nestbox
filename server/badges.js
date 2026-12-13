@@ -6,6 +6,7 @@
 // Nothing about the school, its users or its pupils is sent: the requests name only the project.
 //
 // DEBUGGING: the last answer is in the meta table under 'project_badges'; NESTBOX_DEBUG=jobs shows the daily run.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fetchOut } from './fetchout.js';
 import { debug } from './debug.js';

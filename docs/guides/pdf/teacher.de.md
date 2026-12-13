@@ -1,3 +1,4 @@
+<!-- translated from teacher.en.md, sha256 7c26a0c34ffb -->
 # Dyson Nestbox: Anleitung für Lehrkräfte
 <!-- subtitle: Das Schuljahr Schritt für Schritt, und was zu tun ist, wenn etwas nicht klappt -->
 

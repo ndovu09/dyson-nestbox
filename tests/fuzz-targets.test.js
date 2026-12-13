@@ -1,7 +1,9 @@
 // The coverage-guided fuzz targets in fuzz/targets (1.31.0) – run here without Jazzer.js, on their seeds and a few
 // hundred random changes of them, so every pull request checks that each target still loads, its rules hold for
 // good input (no false alarms), and the parsers it covers still pass. The deep runs are .github/workflows/fuzz.yml.
-// To repeat a failure: FUZZ_SEED=<seed> node --test tests/fuzz-targets.test.js   SPDX-License-Identifier: EUPL-1.2
+// To repeat a failure: FUZZ_SEED=<seed> node --test tests/fuzz-targets.test.js
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

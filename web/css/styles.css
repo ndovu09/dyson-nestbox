@@ -4,6 +4,7 @@
    so a school's own colours and the dark mode keep working with every style.
    Fonts are served from this server (SIL Open Font License; see /fonts/styles/OFL-*.txt) and only downloaded
    when a style that uses them is chosen.
+   SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
    SPDX-License-Identifier: EUPL-1.2 */
 @font-face { font-family: 'Inter'; src: url('/fonts/styles/inter-latin-400-normal.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('/fonts/styles/inter-latin-600-normal.woff2') format('woff2'); font-weight: 550 650; font-display: swap; }

@@ -5,6 +5,7 @@
 // Original texts – no published reading scheme's stories, characters or pictures are used.
 // Luxembourgish and French stories: please have a teacher of the language read them through; schools can hide any
 // story and write their own.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { PHONICS, parseWord, setOfWord, soundIndex } from './content.js';
 

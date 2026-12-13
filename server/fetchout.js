@@ -1,6 +1,7 @@
 // Requests this server makes to other websites (1.20.0). Only to hosts named by the caller; redirects are
 // followed one at a time, and each new address is checked before it is asked (fetch's own "follow" would
 // ask first and check afterwards). Answers are read up to a size limit, so a huge answer cannot fill memory.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 // 1.30.2: how the server names itself to book catalogues (the HTTP User-Agent header) – not a user name.

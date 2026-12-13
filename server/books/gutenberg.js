@@ -3,6 +3,7 @@
 // and its pictures, leaves out Project Gutenberg's licence pages, contents lists and the chapters the
 // starter list says to drop, and cuts the story into pages that suit the age group.
 // No outside libraries: a small, forgiving HTML reader and a small ZIP reader.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import zlib from 'node:zlib';
 import { promisify } from 'node:util';

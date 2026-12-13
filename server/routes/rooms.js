@@ -9,6 +9,7 @@
 // - The usage map: for each room and item, how often each weekday and period is booked, and how often someone wanted
 //   it and could not have it ("demand"). Only managers and admins see it.
 // Bookings and demand are deleted a year after the day.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireStaff, isStaff, accessibleClass, fullName, STAFF } from '../perms.js';

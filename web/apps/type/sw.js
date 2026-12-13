@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 James Dyson (Dyson-Fereday Education)
+// SPDX-License-Identifier: EUPL-1.2
 // Dyson-Fereday Typing - offline support. Scope: /type/ only.
 // Only this app's caches (names starting "df-typing-") are ever deleted,
 // so other apps on the same domain keep their offline files.

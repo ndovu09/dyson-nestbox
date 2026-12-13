@@ -1,5 +1,7 @@
 // Fuzz target: encrypted files on disk (server/filecrypt.js – uploads, photos, videos, backups). A stored file
-// reads back unchanged; a changed byte or a file cut short is always noticed, in any chunk. SPDX-License-Identifier: EUPL-1.2
+// reads back unchanged; a changed byte or a file cut short is always noticed, in any chunk.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

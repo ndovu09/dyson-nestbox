@@ -1,6 +1,7 @@
 // Built-in documentation (1.0.0): every installation shows the documentation for the exact
 // version it runs, at /docs/, without sign-in and without contacting any other site.
 // Markdown files come from the docs/ folder and a few files in the project root.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,7 +57,23 @@ function linkMapper(file, repoUrl) {
   };
 }
 
+// 1.33.0: the other languages a document exists in (guide.md, guide.fr.md, guide.de.md …), shown above it.
+const LANG_NAMES = { en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtzebuergesch', pt: 'Português', it: 'Italiano' };
+export function languageVersions(file) {
+  const m = /^(.*?)(?:\.(fr|de|lb|pt|it|en))?\.md$/.exec(path.basename(file || ''));
+  if (!m || !file || !inside(DOCS_DIR, file)) return [];
+  const dir = path.dirname(file);
+  const found = [];
+  for (const lang of Object.keys(LANG_NAMES)) {
+    const name = lang === 'en' ? (fs.existsSync(path.join(dir, `${m[1]}.md`)) ? `${m[1]}.md` : `${m[1]}.en.md`) : `${m[1]}.${lang}.md`;
+    if (fs.existsSync(path.join(dir, name))) found.push({ lang, name: LANG_NAMES[lang], url: docUrl(path.join(dir, name)), current: path.join(dir, name) === file });
+  }
+  return found.length > 1 ? found : [];
+}
+
 function page({ title, body, lang, version, repoUrl, file, toc }) {
+  const langs = file && !file.endsWith(path.sep) ? languageVersions(file) : [];
+  const langBar = langs.length ? `<nav class="doc-langs" aria-label="Languages">${langs.map((l) => (l.current ? `<strong lang="${l.lang}">${esc(l.name)}</strong>` : `<a href="${esc(l.url)}" lang="${l.lang}" hreflang="${l.lang}">${esc(l.name)}</a>`)).join(' · ')}</nav>` : '';
   const src = repoUrl && file ? `${repoUrl}${/github\.com/.test(repoUrl) ? '/blob/main/' : '/src/branch/main/'}${path.relative(REPO_ROOT, file).split(path.sep).join('/')}` : null;
   const contents = toc.length > 3 ? `<nav class="toc" aria-label="Contents"><strong>Contents</strong><ul>${toc.map((h) => `<li><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ul></nav>` : '';
   return `<!doctype html>
@@ -66,7 +83,7 @@ function page({ title, body, lang, version, repoUrl, file, toc }) {
 </head><body>
 <header class="docs-top"><a class="docs-brand" href="/docs/"><img src="/icons/logo.svg" alt="" width="32" height="32"> Dyson Nestbox · Documentation</a>
 <nav><a href="/docs/">All documents</a><a href="/#/privacy">What Dyson Nestbox stores</a><a href="/">Back to the app</a></nav></header>
-<main class="docs-main">${contents}<article>${body}</article></main>
+<main class="docs-main">${contents}<article>${langBar}${body}</article></main>
 <footer class="docs-foot">This is the documentation for <strong>Dyson Nestbox ${esc(version)}</strong>, the version running on this server.
 ${src ? `<a href="${esc(src)}" rel="noopener noreferrer">This page in the source code</a> · ` : ''}${repoUrl ? `<a href="${esc(repoUrl)}" rel="noopener noreferrer">Source code</a> · ` : ''}<a href="/docs/CHANGELOG.md">What changed</a> · Licence EUPL-1.2</footer>
 </body></html>`;
@@ -113,7 +130,7 @@ export function serveDocs(app, req, res, pathname) {
     return true;
   }
   const text = fs.readFileSync(file, 'utf8');
-  const lang = (/\.(fr|de|lb)\.md$/.exec(file) || [])[1] || 'en';
+  const lang = (/\.(fr|de|lb|pt|it)\.md$/.exec(file) || [])[1] || 'en';
   if (ext !== '.md') {
     const body = `<h1>${esc(path.basename(file))}</h1><pre class="plain">${esc(text)}</pre>`;
     send(200, 'text/html; charset=utf-8', page({ title: path.basename(file), body, lang, version: app.cfg.version, repoUrl, file, toc: [] }));

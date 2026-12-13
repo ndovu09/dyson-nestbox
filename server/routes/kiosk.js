@@ -4,6 +4,7 @@
 // barcode list or their library card) to borrow it. A book reserved for someone else is not lent: the screen
 // asks the child to put it on the reserved pile. The pass ends at night, when the librarian stops it from their
 // page, or with the station's PIN.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import { fail, readJson, setCookie, parseCookies } from '../http.js';

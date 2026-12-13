@@ -8,6 +8,7 @@
 //  - "Add a screenshot" takes a picture made with the device's own screenshot buttons (works everywhere).
 // DEBUGGING: if "Take a picture" does nothing, the browser refused screen sharing (permissions, or an iframe);
 // the file button always works.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, toast } from './core.js';
 
