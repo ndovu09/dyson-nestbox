@@ -4,6 +4,22 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.32.0] – 2026-12-13
+
+Groundwork for the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18089) silver badge, and an optional Security checks card on the sign-in page. No database changes.
+
+### Added
+- **Code style checked on every pull request:** `npm run lint` (`scripts/check-style.mjs`, also part of `npm test`) checks every JavaScript, shell, YAML, CSS, Kotlin and Swift file: LF line ends, no trailing spaces or tab indentation, every JavaScript file parses, no `eval()`, `new Function()` or `debugger`, the SPDX licence line in the project's own code, and a `#!` line and `set -u` in shell scripts. CONTRIBUTING.md now names the style guide for each language.
+- **Sign-off check on Codeberg:** every commit of a pull request must carry `Signed-off-by:` with its author's e-mail address (`scripts/check-signoff.mjs`). CONTRIBUTING.md explains what the sign-off certifies (the Developer Certificate of Origin).
+- **Security assurance case** (`docs/security/assurance-case.md`): the trust boundaries and what guards each one, secure design principles, countermeasures to the OWASP Top 10, the evidence, and the remaining risks.
+- **Uninstalling** (`docs/install/uninstall.md`) for systemd and Docker installs, starting with giving families their children's work; linked from the four READMEs.
+- **Roles and continuity** in GOVERNANCE.md: who does what, and which accounts must be held by two maintainers so the project can carry on within a week without one of them (with what is still to do).
+- **Security checks card on the sign-in page** (`PROJECT_BADGES=true`, off by default): the project's OpenSSF Best Practices level and Scorecard score, in all six languages, with links to the full results. The server fetches them once a day from the two OpenSSF services (only the project is named, never the school) and keeps the last good answer; the page draws the badges itself, so visitors' browsers contact no other website (`server/badges.js`).
+- Dependabot also watches the Android app's libraries.
+
+### Changed
+- ROADMAP.md covers the next twelve months (to December 2027) and is reviewed with every minor release.
+
 ## [1.31.2] – 2026-12-13
 
 For the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18089) badge. Nothing changes in the app or the database.

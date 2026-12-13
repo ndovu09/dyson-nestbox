@@ -1,8 +1,11 @@
 # Roadmap
 
-Current ideas, roughly in order. Suggestions are welcome in the issues.
+What the project plans for the next twelve months, roughly in order. It is reviewed with every minor release; finished items move to the [changelog](CHANGELOG.md). Suggestions are welcome in the issues.
 
-## Next
+## Next 12 months (December 2026 – December 2027)
+
+- **Project:** a second maintainer with full access to every account (see [GOVERNANCE.md](GOVERNANCE.md#if-a-maintainer-is-not-available)), the repositories moved to Codeberg and GitHub organisations, and the OpenSSF Best Practices silver badge.
+- **Android app build:** move off the build settings and APIs that Android Gradle Plugin 9 marks as deprecated (`android.newDsl=false`, `kotlinOptions`, the legacy variant API) before Android Gradle Plugin 10 removes them.
 - After 1.27.0: clubs in the families' calendar link and a club linked to a room booking; learning plans in the Hatch pack when shared with the family, and an export for a transfer to another school; seating plans from the MIS timetable; certificates expiring reminders for training leads.
 - Rooms: import the timetable's periods and rooms from the MIS or a CSV; vehicles (the minibus) as equipment with a driver check.
 - Native-speaker review of Luxembourgish, French, German, Portuguese and Italian (interface, guides, e-mails and the plan d'études labels), by people.
@@ -11,7 +14,6 @@ Current ideas, roughly in order. Suggestions are welcome in the issues.
 - Video calls tried across real networks (school Wi-Fi, home broadband, mobile data) with the school's own TURN server.
 - **iSAMS:** the Batch API with the key's client secret is in 1.25.0 (as iSAMS requires since 2 November 2026); confirm it with iSAMS and a pilot school, then a REST API connector with OAuth2 client credentials (no secret in the address), read-only, and a listing in the iSAMS marketplace. Until then, CSV import works.
 - Live testing of the iSAMS and Microsoft 365 connectors with a pilot school.
-- CI: pin third-party actions to full commit SHAs.
 - Practice apps served from their own origin or in a sandboxed frame.
 - Accessibility audit against EN 301 549 / WCAG 2.2 AA, including with pupils who use the reading and seeing settings and adults who use screen readers.
 - An independent security review (the pack is ready in docs/review).

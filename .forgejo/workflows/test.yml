@@ -2,6 +2,7 @@
 # someone else's work shows a red cross on the pull request before it is merged, not after.
 #
 # Uses Codeberg's shared runners, free for free-software projects: Settings → Units → tick "Actions" (once).
+# 1.32.0: also checks the code style (in npm test) and that every commit of a pull request is signed off.
 # The whole run takes about a minute. Then in Settings → Branches, the rule for main can require this check
 # ("Tests / test") before a pull request can be merged – see docs/developers/working-together.md.
 #
@@ -19,6 +20,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 1.32.0: the whole history, for the sign-off check below
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -33,3 +36,13 @@ jobs:
       # copy (the fallback npm run i18n -- --write puts in until someone translates it).
       - name: Translations
         run: npm run i18n -- --strict
+      # 1.32.0: every commit of a pull request certifies the Developer Certificate of Origin with
+      # "Signed-off-by: Name <author e-mail>" (git commit -s). See CONTRIBUTING.md.
+      - name: Sign-off (DCO)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch -q --no-tags origin "$BASE" "$HEAD" 2>/dev/null || true
+          node scripts/check-signoff.mjs "$BASE" "$HEAD"

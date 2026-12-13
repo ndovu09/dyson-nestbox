@@ -3,8 +3,8 @@
 # on Codeberg (or ask Claude to fold it into the next release), let the tests run there, and close it here.
 # See docs/developers/working-together.md ("Dependabot reminders").
 #
-# The app itself has no npm dependencies. What can go out of date: the pinned GitHub Actions in the workflows,
-# the Node.js base image in the Dockerfile, and the fuzzing tool (Jazzer.js, CI only).
+# The server has no npm dependencies. What can go out of date: the pinned GitHub Actions in the workflows,
+# the Node.js base image in the Dockerfile, the Android app's libraries, and the fuzzing tool (Jazzer.js, CI only).
 # SPDX-License-Identifier: EUPL-1.2
 version: 2
 updates:
@@ -27,6 +27,19 @@ updates:
     commit-message:
       prefix: docker
     open-pull-requests-limit: 2
+
+  # 1.32.0: the Android app's libraries (AndroidX, Compose, Coil, ZXing) and the Gradle plugins.
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      android:
+        patterns: ['*']
+    commit-message:
+      prefix: android
+    open-pull-requests-limit: 3
 
   - package-ecosystem: npm
     directory: /fuzz

@@ -54,6 +54,33 @@ function transparencyStrip(info) {
     h('a', { href: '/docs/CHANGELOG.md', target: '_blank', rel: 'noopener' }, '🏷 ', t('Version {v}', { v: info.version || '' })));
 }
 
+// 1.32.0: the project's OpenSSF results, when the server has PROJECT_BADGES=true. The server fetches them once a day
+// (server/badges.js), so this page loads nothing from another website; the links open the full results there.
+const BP_LEVEL = { in_progress: 'bp-progress', passing: 'bp-passing', silver: 'bp-silver', gold: 'bp-gold' };
+function bestPracticesLevel(b) {
+  if (b.level === 'passing') return t('passing');
+  if (b.level === 'silver') return t('silver');
+  if (b.level === 'gold') return t('gold');
+  return t('in progress ({p} %)', { p: b.passing ?? 0 });
+}
+function securityChecksCard(badges) {
+  if (!badges) return null;
+  const pill = (href, name, value, cls) => h('a', { class: 'oss-badge', href, target: '_blank', rel: 'noopener noreferrer' },
+    h('span', { class: 'oss-name' }, name), h('span', { class: 'oss-value ' + cls }, value));
+  const bp = badges.bestPractices;
+  const sc = badges.scorecard;
+  const score = sc ? Number(sc.score).toLocaleString(state.lang, { maximumFractionDigits: 1 }) : '';
+  const scoreCls = !sc ? '' : sc.score >= 7 ? 'sc-good' : sc.score >= 4 ? 'sc-mid' : 'sc-low';
+  const checked = [bp?.checked, sc?.checked].filter(Boolean).sort().pop();
+  return h('section', { class: 'card stack security-checks', 'aria-labelledby': 'security-checks-title' },
+    h('h2', { id: 'security-checks-title' }, '🛡️ ', t('Security checks')),
+    h('p', null, t('Independent checks of how Dyson Nestbox is built and looked after, by the Open Source Security Foundation (OpenSSF).')),
+    h('div', { class: 'row wrap' },
+      bp ? pill(bp.url, 'OpenSSF Best Practices', bestPracticesLevel(bp), BP_LEVEL[bp.level] || 'bp-progress') : null,
+      sc ? pill(sc.url, 'OpenSSF Scorecard', `${score} / 10`, scoreCls) : null),
+    h('p', { class: 'muted small' }, checked ? t('Checked {date}', { date: fmtDate(checked) }) + ' · ' : '', t('The results open on the OpenSSF websites.')));
+}
+
 function langPicker() {
   return h('div', { class: 'lang-row', role: 'group', 'aria-label': t('Language') },
     Object.entries(UI_LANGS).map(([code, name]) => h('button', {
@@ -142,7 +169,8 @@ export async function landing(main) {
         info.demo ? h('div', { class: 'card stack' },
           h('h2', null, t('Try the demo')),
           h('p', null, t('See Dyson Nestbox as a teacher, parent, pupil or admin. Nothing you do in the demo is saved.')),
-          h('div', { class: 'row wrap' }, ['teacher', 'parent', 'pupil', 'admin'].map((role) => demoButton(role)))) : null)),
+          h('div', { class: 'row wrap' }, ['teacher', 'parent', 'pupil', 'admin'].map((role) => demoButton(role)))) : null,
+        securityChecksCard(info.badges))),
     frontInfo(info.school?.frontInfo),
     transparencyStrip(info),
     info.school?.privacyUrl ? h('p', { class: 'center muted small' }, h('a', { href: info.school.privacyUrl, rel: 'noopener', target: '_blank' }, t('Privacy notice'))) : null);

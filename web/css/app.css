@@ -1443,3 +1443,16 @@ body.ui-pro.dark .status-chart-box { --s1: #338ced; --s2: #e76624; --s3: #00a888
 .shot-canvas { width: 100%; height: auto; max-height: calc(var(--vh, 1vh) * 55); object-fit: contain; border: 1px solid var(--line); border-radius: 8px; touch-action: none; cursor: crosshair; background: #fff; }
 .shot-part .btn.on { background: var(--straw); color: var(--ink); }
 .shot-thumb img { display: block; max-width: min(360px, 100%); max-height: 240px; border: 1px solid var(--line); border-radius: 8px; }
+
+/* 1.32.0: the project's OpenSSF results on the sign-in page (drawn here, nothing loaded from elsewhere) */
+.oss-badge { display: inline-flex; border-radius: 6px; overflow: hidden; font-size: .9rem; font-weight: 600; text-decoration: none; line-height: 1.2; min-height: 32px; }
+.oss-badge > span { display: inline-flex; align-items: center; padding: 6px 10px; }
+.oss-badge .oss-name { background: #3B3B3B; color: #fff; }
+.oss-badge .oss-value { color: #fff; }
+.oss-badge:hover .oss-name, .oss-badge:focus-visible .oss-name { background: #1F1F1F; }
+.oss-badge:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.oss-value.bp-passing, .oss-value.sc-good { background: #2E7D32; }
+.oss-value.bp-progress, .oss-value.sc-mid { background: #A84300; }
+.oss-value.sc-low { background: #B3261E; }
+.oss-value.bp-silver { background: #C0C0C0; color: #1A1A1A; }
+.oss-value.bp-gold { background: #FFD700; color: #1A1A1A; }

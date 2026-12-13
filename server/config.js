@@ -139,6 +139,9 @@ export function loadConfig(overrides = {}) {
     secret: Buffer.from(crypto.createHash('sha256').update(String(secret)).digest()),
     multiSchool: bool(overrides.multiSchool ?? env.MULTI_SCHOOL, false),
     demoEnabled: bool(overrides.demoEnabled ?? env.DEMO_ENABLED, true),
+    // 1.32.0: the project's OpenSSF results on the sign-in page; the server asks bestpractices.dev and api.scorecard.dev
+    // once a day (server/badges.js). Off by default: a school's server contacts nobody new unless it is switched on.
+    projectBadges: bool(overrides.projectBadges ?? env.PROJECT_BADGES, false),
     demoMaxSessions: int(env.DEMO_MAX_SESSIONS, 200),
     maxUploadMb: int(env.MAX_UPLOAD_MB, 50),
     // 1.20.0: where the server downloads the starter books (default: the file published on Codeberg, server/books/starter-pack.json)
