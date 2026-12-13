@@ -24,7 +24,7 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly # 1.34.0: the image is pinned by digest, so new digests (security fixes) need proposing
     # 1.33.0: the app is tested on Node.js 22 and 24; a new major version is a decision for a release, not a reminder.
     ignore:
       - dependency-name: node
@@ -53,3 +53,15 @@ updates:
     commit-message:
       prefix: fuzz
     open-pull-requests-limit: 2
+
+  # 1.34.0: mobsfscan for the Android source scan, pinned with hashes (security.yml).
+  - package-ecosystem: pip
+    directory: /.github/requirements
+    schedule:
+      interval: monthly
+    groups:
+      mobsfscan:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+    open-pull-requests-limit: 1

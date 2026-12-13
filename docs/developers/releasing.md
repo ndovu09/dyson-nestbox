@@ -33,6 +33,8 @@ scripts/apply-release.sh ~/Downloads/dyson-nestbox-X.Y.Z.zip
 
 It stops if you have changes that are not committed, then brings `main` up to date from Codeberg. Next it reads which Codeberg commit the zip was built on (the file `.nestbox-base` in the zip). If anything was changed on Codeberg after that and the zip would undo it, it stops without changing anything and lists the files, so they can be merged into the release first. Otherwise it makes the branch `release/X.Y.Z` and copies the zip onto it (never deleting files). Then: `npm test`, commit, push the branch and open the pull request – it prints the commands and the link. After the pull request is merged: `scripts/tag-release.sh` (section 3).
 
+If `npm test` reports *the container base image is pinned by digest* (a zip that changes the `FROM` line of the `Dockerfile`, or the first time, 1.34.0), run `scripts/pin-images.sh` – it asks Docker Hub for the image's digest and writes it into the `Dockerfile` – check the change with `git diff Dockerfile`, then run `npm test` again.
+
 ## 2. Save the change
 
 ```bash
@@ -130,6 +132,8 @@ node scripts/codeberg-release.mjs starter-books-2026-12 --attach tools/books/out
 ```
 
 The script uses `CODEBERG_TOKEN` or the token git keeps in `~/.git-credentials` (never printed), refuses a `v…` release whose tag is not on Codeberg yet (so the tag stays your signed one), and refuses if `docs/pdf` holds guides of another version. It also sets the repository topics. The GitHub mirror copies commits and tags, not releases.
+
+**On GitHub (1.34.0), by itself:** when the tag reaches the mirror, `.github/workflows/release.yml` makes a GitHub release with the source archive of the tag, its SHA-256 and a SLSA provenance file (`….intoto.jsonl`) that records which workflow built the archive from which commit. Nothing to do; check under GitHub → Releases a few minutes after the tag. Its notes point to the Codeberg release, which stays the one servers use. If the workflow fails, the Codeberg release and the servers are not affected: re-run it from Actions → Release.
 
 ## 4. Update servers
 

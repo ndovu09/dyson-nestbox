@@ -4,17 +4,24 @@ Fuzzing feeds a parser huge numbers of made-up inputs and watches for one that b
 several kinds of file it did not make – photos, class lists, library catalogues, Markdown – and every one is
 untrusted. Fuzzing is how we look for the input nobody thought to write a test for.
 
-There are two layers. Both test the same rules.
+There are three layers. They test the same rules.
 
-| | Plain fuzz tests | Coverage-guided fuzzing |
-|---|---|---|
-| Where | `tests/fuzz.test.js`, `tests/fuzz-targets.test.js` | `fuzz/targets/*.js`, `.github/workflows/fuzz.yml` |
-| When | Every `npm test`: every pull request on Codeberg, every push to the GitHub mirror | Sundays on the GitHub mirror, or by hand (Actions → Fuzz → Run workflow) |
-| How | Random input and random changes to the seeds; no dependencies | [Jazzer.js](https://github.com/CodeIntelligenceTesting/jazzer.js) with libFuzzer: it watches which code each input reaches and builds on the inputs that reach new code |
-| Runs | A few thousand inputs, in seconds | Millions of inputs, 5 minutes per target, and the useful ones are kept for next week |
+| | Plain fuzz tests | Property tests (1.34.0) | Coverage-guided fuzzing |
+|---|---|---|---|
+| Where | `tests/fuzz.test.js`, `tests/fuzz-targets.test.js` | `fuzz/properties/*.test.js` | `fuzz/targets/*.js` |
+| When | Every `npm test`: every pull request on Codeberg, every push to the GitHub mirror | Every push to the mirror that changes `server/` or `fuzz/`, and Sundays (`.github/workflows/fuzz.yml`, job *property tests*) | Sundays on the GitHub mirror, or by hand (Actions → Fuzz → Run workflow) |
+| How | Random input and random changes to the seeds; no dependencies | [fast-check](https://fast-check.dev/) builds inputs from the pieces that go wrong (quotes, line breaks, `javascript:`, a flipped bit) and, on a failure, shrinks it to the smallest input that still fails | [Jazzer.js](https://github.com/CodeIntelligenceTesting/jazzer.js) with libFuzzer: it watches which code each input reaches and builds on the inputs that reach new code |
+| Runs | A few thousand inputs, in seconds | 300–1,000 inputs per rule, in seconds | Millions of inputs, 5 minutes per target, and the useful ones are kept for next week |
 
-Jazzer.js is installed only inside the fuzzing job, at the exact version in `fuzz/package.json`. Nothing in `fuzz/`
-is installed on a server or built into the app, so the app keeps its rule of no dependencies.
+The property tests check three rules: a class list written as CSV is read back exactly
+(`roster-csv.test.js`), rendered Markdown never carries scripts, embeds, event handlers or script links
+(`markdown.test.js`), and encrypted data opens unchanged but is refused after any changed bit, when cut short or
+under another purpose (`sealed.test.js`). Run them on your laptop with
+`cd fuzz && npm ci --ignore-scripts && npm run properties`.
+
+Jazzer.js and fast-check are installed only inside the fuzzing jobs, from `fuzz/package-lock.json` (exact versions
+and their hashes, `npm ci`, 1.34.0). Nothing in `fuzz/` is installed on a server or built into the app, so the app
+keeps its rule of no dependencies.
 
 ## The targets and their rules
 
@@ -77,6 +84,7 @@ user base or a critical role in global IT infrastructure, which a school platfor
 uses the same engine (libFuzzer) as OSS-Fuzz's JavaScript projects, so the targets here can move to OSS-Fuzz later
 without being rewritten.
 
-Scorecard's *Fuzzing* check does not yet recognise Jazzer.js in JavaScript projects (only OSS-Fuzz,
-ClusterFuzzLite and fast-check), so it may score 0 although the project is fuzzed weekly. See
+Scorecard's *Fuzzing* check does not recognise Jazzer.js; for JavaScript it looks for OSS-Fuzz, ClusterFuzzLite or
+fast-check. The fast-check property tests (1.34.0) are what it finds. They earn their place on their own: fast-check
+shrinks a failure to its smallest case, which Jazzer.js does not. See
 [the threat model](threat-model.md#openssf-scorecard-1310).

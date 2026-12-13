@@ -23,6 +23,13 @@ if [ "$(git describe --exact-match --tags 2>/dev/null || true)" != "$TAG" ]; the
   echo "      For F-Droid, run:  git tag $TAG && git push --tags   and then this script again."
   read -r -p "Build anyway (for testing only)? [y/N] " ok; [ "$ok" = "y" ] || exit 1
 fi
+# 1.34.0: a higher versionCode than the last app-v… tag, and store change notes in four languages – Google Play
+# refuses an upload with a versionCode it has seen before (scripts/check-android-version.mjs).
+if command -v node >/dev/null; then
+  node ../scripts/check-android-version.mjs --tag || { echo "Stop: raise the app version first (see above)." >&2; exit 1; }
+else
+  echo "Note: Node.js not found, so the version check (scripts/check-android-version.mjs --tag) was skipped."
+fi
 
 # 2. Tools: Android Studio's own Java and the Android SDK, if not set already.
 java_major() { "$1/bin/java" -version 2>&1 | sed -n 's/.*version "\(1\.\)\{0,1\}\([0-9]*\).*/\2/p' | head -1; }
@@ -84,3 +91,15 @@ fi
 echo
 echo "Next: attach $OUT to the Codeberg release for tag $TAG, titled \"Android app $VERSION\" (keep the file name)."
 echo "Google Play: upload $(pwd)/$AAB in Play Console (docs/developers/google-play.md)."
+
+# 1.34.0: the "What's new" text for Play Console, from the store change notes, ready to paste (one block per language).
+CODE=$(sed -n 's/^ *versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+NOTES="dist/play-release-notes-$VERSION.txt"
+: > "$NOTES"
+for lang in en-US fr-FR de-DE lb; do
+  f="../fastlane/metadata/android/$lang/changelogs/$CODE.txt"
+  [ -f "$f" ] && printf '<%s>\n%s\n</%s>\n' "$lang" "$(cat "$f")" "$lang" >> "$NOTES"
+done
+echo "Release notes for Play Console (also in $(pwd)/$NOTES):"
+echo
+cat "$NOTES"

@@ -1,0 +1,1 @@
+The app's name is now written Dyson-Nestbox, with a hyphen, on your home screen and in the app. It still connects to every school, whichever version of Dyson-Nestbox the school runs. Updated build tools.

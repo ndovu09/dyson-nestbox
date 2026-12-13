@@ -4,6 +4,24 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.34.0] – 2026-12-13
+
+**Build and supply-chain checks for OpenSSF Scorecard, and a new version number for every Android app change.** Nothing changes on the website for schools: no new features, no database changes, nothing to do on servers beyond the usual update. The Android app goes to 1.3.1.
+
+### Added
+- **CodeQL code scanning** (`.github/workflows/codeql.yml`): GitHub's static analysis of the JavaScript and of the workflow files, on every push to the mirror and on Wednesdays. Findings appear under Security → Code scanning next to Semgrep's.
+- **Property-based tests with fast-check** (`fuzz/properties/`), next to the weekly Jazzer.js fuzzing: a class list written as CSV is read back exactly, rendered Markdown never carries scripts or script links, and encrypted data is refused after any changed bit. They run on every push to the mirror that changes `server/` or `fuzz/`. fast-check, like Jazzer.js, is installed in CI only; the app still has no dependencies.
+- **GitHub releases with SLSA provenance** (`.github/workflows/release.yml`): each `v…` tag that reaches the mirror gets a GitHub release with the source archive, its SHA-256 and a signed provenance file made by the OpenSSF SLSA generator. The Codeberg release and the signed tag stay the ones servers use.
+- **Gradle wrapper check on every push** (`.github/workflows/gradle-wrapper.yml`), so the one binary in the repository is checked against Gradle's published checksums on every commit, not only when `android/` changes.
+- `scripts/pin-images.sh`: pins the `Dockerfile`'s base image to its digest (`--check` for the tests, `--update` for a new digest of the same tag).
+- `tests/supply-chain.test.js`: every GitHub Action pinned to a commit, CI installs only from lockfiles and hashes, the base image pinned by digest.
+- **A new Android version for every app change** (`scripts/check-android-version.mjs`): a pull request that changes anything that goes into the Android app must raise `versionCode`, change `versionName` and add the store change notes in English, French, German and Luxembourgish, or Codeberg's *Tests* check fails and it cannot be merged. Google Play refuses an upload with a versionCode it has seen before. `android/release.sh` checks the same against the last `app-v…` tag before it builds. Tests in `tests/android-version.test.js`.
+- **Android app 1.3.1 (versionCode 7)**: the changes since app 1.3.0 – the name written Dyson-Nestbox (website 1.33.1), connecting to schools with either spelling, the newer Kotlin build settings (1.33.0) – get their own version, with change notes in four languages and a build entry in the F-Droid recipe. Publish it with the steps in `docs/developers/android-app.md` ("Publishing"): tag `app-v1.3.1`, `android/release.sh`, then Codeberg, F-Droid and Google Play.
+
+### Changed
+- **Pinned by hash:** the fuzzing tools install with `npm ci` from `fuzz/package-lock.json` (now committed), mobsfscan from `.github/requirements/mobsfscan-requirements.txt` with `--require-hashes`, and the `Dockerfile` base image by digest. Dependabot proposes updates for all three; base-image digests weekly.
+- `docs/security/threat-model.md`: the Scorecard table explains each check as it now stands. `docs/security/fuzzing.md`: the three layers of fuzzing. `docs/developers/releasing.md`: the digest step and the GitHub release.
+
 ## [1.33.1] – 2026-12-13
 
 **The name is now written Dyson-Nestbox everywhere**, with a hyphen, in all six languages. No database changes; nothing to do on servers beyond the usual update.

@@ -104,4 +104,19 @@ cd android && JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./release.sh
 
 ## 7. Every later update
 
-Raise `versionCode` and `versionName`, add the change notes in `fastlane/metadata/android/*/changelogs/<versionCode>.txt`, tag `app-v…`, run `release.sh`, then publish **the same version** everywhere: Codeberg release (Obtainium follows it automatically) and the `.aab` in Play Console. Each August, check Google's new target API level requirement.
+Google Play accepts each `versionCode` only once. Since 1.34.0 Codeberg refuses to merge a pull request that changes the app without raising `versionCode`, changing `versionName` and adding the change notes in four languages (see [Android app → Publishing](android-app.md#publishing)), so by the time a change is merged its version is ready. Then, on the laptop – **no need to open Android Studio**: `release.sh` builds from the terminal with the Java and Android SDK that Android Studio installed.
+
+1. Tag the merged commit and build:
+
+   ```bash
+   git switch main && git pull --ff-only
+   git tag -s app-v1.3.1 -m "Android app 1.3.1" && git push origin app-v1.3.1   # the versionName in build.gradle.kts
+   cd android && ./release.sh
+   ```
+
+   It checks that `versionCode` is higher than at the last `app-v…` tag, asks for the key's passwords, builds, checks the signature, and writes to `android/dist/`: the `.apk` (Codeberg, Obtainium, F-Droid), the `.aab` (**Google Play**) and `play-release-notes-<version>.txt`, which it also prints.
+2. **Codeberg:** a release for the tag `app-v…`, titled `Android app <version>`, with the `.apk` attached under its own name.
+3. **Play Console:** open the app → *Test and release* → the track the app is on (*Closed testing* until Google gives production access, then *Production*) → **Create new release**. Upload the `.aab`. The release name fills in by itself (`7 (1.3.1)`). Paste the contents of `play-release-notes-<version>.txt` into *Release notes*: each block is marked with its language (`<en-US>…</en-US>`); remove a block for a language your store listing does not have. → **Next** → check there are no errors (warnings about deobfuscation files can be ignored) → **Save** → **Send changes for review** (*Publishing overview*). Review usually takes from a few hours to a few days; the update then reaches phones by itself.
+4. **F-Droid** picks the new tag up by itself (the recipe in `fdroiddata` follows `app-v…` tags) and checks its own build matches the `.apk` on Codeberg.
+
+If Play says *Version code N has already been used*, the `.aab` was built from an old version: raise `versionCode` in a new pull request; never reuse or move a tag. Each August, check Google's new target API level requirement.
