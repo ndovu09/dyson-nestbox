@@ -1,7 +1,7 @@
-<!-- translated from reading-books.md, sha256 41b8ae99e7ce -->
+<!-- translated from reading-books.md, sha256 a31927604a48 -->
 # La liste de départ des livres de lecture (1.19.0)
 
-Des livres pour enfants libres de droits en **France et au Luxembourg**, vérifiés en décembre 2026. Le droit d’auteur y dure toute la vie de l’auteur **et** de l’illustrateur et du traducteur, plus 70 ans (la France ajoute 30 ans pour les auteurs « morts pour la France » – aucun ici ; depuis la version 1.20.0, le code connaît aussi cette règle). Un livre est donc libre à partir du 1er janvier, 71 ans après la mort de la dernière de ces personnes. Dyson Nestbox le calcule à partir des années ci-dessous et refuse un livre avant sa date.
+Des livres pour enfants libres de droits en **France et au Luxembourg**, vérifiés en décembre 2026. Le droit d’auteur y dure toute la vie de l’auteur **et** de l’illustrateur et du traducteur, plus 70 ans (la France ajoute 30 ans pour les auteurs « morts pour la France » – aucun ici ; depuis la version 1.20.0, le code connaît aussi cette règle). Un livre est donc libre à partir du 1er janvier, 71 ans après la mort de la dernière de ces personnes. Dyson-Nestbox le calcule à partir des années ci-dessous et refuse un livre avant sa date.
 
 Les livres ont été choisis pour les enfants de l’âge indiqué et vérifiés pour des idées dépassées sur les personnes et pour des grossièretés. Écartés exprès : *Struwwelpeter*, *Max und Moritz*, *Little Black Sambo*, les *Just So Stories*, *Doctor Dolittle*, *Peter Pan*, *The Water-Babies*, *The Secret Garden*, *Five Children and It* et d’autres qui contiennent des passages racistes ou dégradants ; *Winnie-the-Pooh* (texte libre à partir de 2027, illustrations pas avant 2047), et *Le Petit Prince* (encore protégé en France). Chaque école lit tout de même les pages que la vérification des mots signale, avant que les élèves voient un livre.
 

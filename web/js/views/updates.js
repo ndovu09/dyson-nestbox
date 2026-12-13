@@ -1,5 +1,5 @@
 // Admin → Updates: check for new releases and install them without SSH.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, toast, busy, confirmBox, fmtTime, errorText } from '../core.js';
 

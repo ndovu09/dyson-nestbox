@@ -3,7 +3,7 @@
 //  - A teacher offers times for a class; or an admin plans a whole-school parents' evening: the day, the times,
 //    the length of each meeting, a break for walking between rooms, in person / by video / the family chooses,
 //    and when booking opens and closes. Specialists (SENCo, head teacher…) can take part for the whole school.
-//  - Families book one time per teacher and child, or let Nestbox find the shortest set of times with all their
+//  - Families book one time per teacher and child, or let Dyson-Nestbox find the shortest set of times with all their
 //    child's teachers ("book them all"). They can say which language they would like to speak and what they would
 //    like to talk about. If every time is taken, they can join a waiting list and are told when a time frees up.
 //  - Teachers see their schedule with the families' notes and can print it; admins see every teacher, can move a
@@ -15,7 +15,7 @@
 //    (MEETING_STUN, MEETING_TURN, MEETING_TURN_SECRET – see deploy/setup-turn.sh); without one, video is hidden.
 //
 // Families only ever see "free" or "yours", never who booked the other times.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import { sealText, openText } from '../security.js';
@@ -332,7 +332,7 @@ export function register(r, app) {
     if (!mine) fail(404, 'not_found');
     const school = ctx.db.get('SELECT name FROM schools WHERE id = ?', u.school_id);
     ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `attachment; filename="meeting-${s.id}.ics"`, 'Cache-Control': 'no-store' });
-    ctx.res.end(icsCalendar(school?.name || 'Dyson Nestbox', [meetingEvent(ctx.db, s, app.cfg.baseUrl)], icsHost(app.cfg.baseUrl)));
+    ctx.res.end(icsCalendar(school?.name || 'Dyson-Nestbox', [meetingEvent(ctx.db, s, app.cfg.baseUrl)], icsHost(app.cfg.baseUrl)));
   });
 
   // ---- Notes after a meeting (1.15.0) ----------------------------------------------------------------------

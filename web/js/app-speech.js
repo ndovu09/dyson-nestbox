@@ -1,7 +1,7 @@
 // Read-aloud inside the Android app (1.3.0). Android's WebView has no speechSynthesis, so the app offers its own
 // device voices through window.NestboxApp, and this file makes them look like the browser's speech API.
 // Nothing leaves the device: Android's text-to-speech runs on the tablet. Word highlighting is not available here.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 export function installAppSpeech() {

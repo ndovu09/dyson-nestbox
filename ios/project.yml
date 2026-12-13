@@ -1,7 +1,7 @@
-# Dyson Nestbox for iPhone and iPad. The Xcode project is generated from this file with XcodeGen
+# Dyson-Nestbox for iPhone and iPad. The Xcode project is generated from this file with XcodeGen
 # (https://github.com/yonaskolb/XcodeGen), so no Mac is needed to change it: GitHub Actions runs
 # `xcodegen generate` on a cloud Mac and builds from there. See docs/developers/ios-app.md.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 name: Nestbox
 options:

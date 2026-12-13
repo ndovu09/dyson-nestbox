@@ -1,6 +1,6 @@
 // Roster sync: compare a roster (from CSV, iSAMS or OneRoster) with the database,
 // show the admin a preview, then apply it. One-way only: nothing is written back.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { hmac, randomToken, hashPicture, encryptText, secureInt } from '../security.js';
 import { now, addDays } from '../db.js';

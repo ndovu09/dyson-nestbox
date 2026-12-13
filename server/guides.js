@@ -2,7 +2,7 @@
 // Luxembourgish, made from docs/guides/pdf/<role>.<lang>.md. The server makes them itself, stamped with the version
 // it runs, so the PDFs on a school's server always match it. `npm run guides` writes the same files to docs/pdf/
 // (also run before the tests), so the copies on Codeberg match each release too.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

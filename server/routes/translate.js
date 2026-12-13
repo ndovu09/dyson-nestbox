@@ -3,7 +3,7 @@
 // this server to the school's own engine and back – never to an outside service. Nothing is translated unless someone
 // asks, and the original is always one tap away. Translations are kept 30 days so the same text is not sent twice.
 // Machine translation makes mistakes: every translation is marked as one.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { createHash } from 'node:crypto';
 import { fail, readJson } from '../http.js';

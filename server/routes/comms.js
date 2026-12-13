@@ -1,6 +1,6 @@
 // Communication: announcements, parent–teacher messages, concerns, the parent feed
 // and Hatch pack downloads from the parent's account.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import { sealText } from '../security.js';

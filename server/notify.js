@@ -3,7 +3,7 @@
 //
 // DEBUGGING: what waits to be sent is in the outbox table – SELECT kind, user_id, sent_at FROM outbox ORDER BY id DESC
 // LIMIT 20. Each kind needs a text n_<kind> in mail.js, in every language. Quiet hours and digests delay sending.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { compose, tr } from './mail.js';
 import { childIds } from './perms.js';

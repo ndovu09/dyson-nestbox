@@ -1,4 +1,4 @@
-<!-- translated from curriculum.md, sha256 a00a82213b24 -->
+<!-- translated from curriculum.md, sha256 993965d46d13 -->
 # Objectifs du programme, carnet de notes et notes pour le bulletin
 
 Les enseignants peuvent lier des objectifs du programme à une tâche, évaluer chaque élève par rapport à ces objectifs et tout voir dans un seul **carnet de notes**, avec les quiz, l’orthographe, les tables de multiplication, la dactylographie et l’entraînement au luxembourgeois. La page **Notes pour le bulletin** rassemble tout pour un élève, prêt à copier dans un bulletin.
@@ -32,7 +32,7 @@ Les élèves et les familles ne voient pas ces niveaux dans l’application. Ils
 
 ## Référentiels intégrés
 
-Les énoncés intégrés sont des **résumés courts en anglais, en français, en allemand et en luxembourgeois**, écrits pour trouver rapidement le bon objectif. Ce n’est pas la formulation officielle. Des codes comme `COMP-KS2-3` ou `LB-EO-C2-1` ont été créés pour Dyson Nestbox quand le référentiel n’a pas de codes à lui ; les codes CSTA sont ceux de la CSTA.
+Les énoncés intégrés sont des **résumés courts en anglais, en français, en allemand et en luxembourgeois**, écrits pour trouver rapidement le bon objectif. Ce n’est pas la formulation officielle. Des codes comme `COMP-KS2-3` ou `LB-EO-C2-1` ont été créés pour Dyson-Nestbox quand le référentiel n’a pas de codes à lui ; les codes CSTA sont ceux de la CSTA.
 
 | Référentiel | Contenu | Source officielle | Licence |
 |---|---|---|---|
@@ -51,9 +51,9 @@ Les administrateurs peuvent désactiver n’importe quel référentiel sous **Ad
 
 Le nouveau *plan d’études de l’enseignement fondamental* (MENJE/SCRIPT, publié en février 2026) s’applique aux **cycles 1 et 2 à partir de l’année scolaire 2026/27** et aux **cycles 3 et 4 à partir de 2027/28**. Pour chaque cycle, domaine et sous-domaine, il décrit un **niveau socle** commun attendu à la fin du cycle (SO) et un **niveau avancé** qui va au-delà (AV). Tant que le niveau socle n’est pas atteint, l’élève est *en voie d’acquisition*.
 
-Dans Dyson Nestbox, chaque élément correspond à un sous-domaine pour un cycle, par exemple `C2-MA-NO` *Nombres et opérations – fin du cycle 2, niveau socle*. Évaluez-le ainsi :
+Dans Dyson-Nestbox, chaque élément correspond à un sous-domaine pour un cycle, par exemple `C2-MA-NO` *Nombres et opérations – fin du cycle 2, niveau socle*. Évaluez-le ainsi :
 
-| Dyson Nestbox | Plan d’études |
+| Dyson-Nestbox | Plan d’études |
 |---|---|
 | Pas encore · En progrès | *en voie d’acquisition* |
 | **Atteint** | niveau socle atteint |
@@ -65,7 +65,7 @@ Contenu :
 - **Cycles 2, 3 et 4** : langues (luxembourgeois, allemand et français, chacune avec parler, comprendre l’oral, écrire et lire), mathématiques (5 sous-domaines), sciences (4), arts et musique (3), mouvement, sport et santé (6), *Vie et société* (6).
 - **Cycles 2 à 4** : les sept thèmes transversaux (santé et bien-être, éducation affective et sexuelle, développement durable, médias/numérique/IA, économie et argent, culture et patrimoine, citoyenneté démocratique et droits humains).
 
-Les codes ont été créés pour Dyson Nestbox : `C` + cycle, un domaine (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) et un sous-domaine. Seuls les noms officiels des domaines sont utilisés. Les descripteurs eux-mêmes (*l’élève est capable de…*) sont sur [plandetudes.lu](https://plandetudes.lu/) – la plateforme que le ministère construit pour les enseignants – et ne sont pas recopiés dans Dyson Nestbox. Si votre école a besoin des descripteurs détaillés, importez-les comme référentiel à vous (ci-dessous).
+Les codes ont été créés pour Dyson-Nestbox : `C` + cycle, un domaine (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) et un sous-domaine. Seuls les noms officiels des domaines sont utilisés. Les descripteurs eux-mêmes (*l’élève est capable de…*) sont sur [plandetudes.lu](https://plandetudes.lu/) – la plateforme que le ministère construit pour les enseignants – et ne sont pas recopiés dans Dyson-Nestbox. Si votre école a besoin des descripteurs détaillés, importez-les comme référentiel à vous (ci-dessous).
 
 ## Importer d’autres référentiels (ISTE, le plan d’études complet, vos propres objectifs)
 
@@ -82,6 +82,6 @@ code,text,strand,band
 - Importer à nouveau avec le même nom court **remplace** la liste. Les niveaux déjà donnés restent valables tant que les codes ne changent pas.
 - Supprimer un référentiel importé garde les niveaux déjà donnés ; ils n’affichent alors plus que le code.
 
-**ISTE Standards :** Dyson Nestbox ne les inclut pas, car l’ISTE les concède sous une licence à part. L’ISTE permet un usage gratuit dans l’enseignement non commercial selon son accord *permitted educational use*, qui couvre la mise en ligne des objectifs sur la plateforme de votre école. Acceptez cet accord sur [iste.org/standards](https://iste.org/standards) ou [iste.org/permissions-licensing](https://iste.org/permissions-licensing), puis importez les objectifs que votre école utilise (par exemple les ISTE Standards for Students, codes 1.1.a à 1.7.d).
+**ISTE Standards :** Dyson-Nestbox ne les inclut pas, car l’ISTE les concède sous une licence à part. L’ISTE permet un usage gratuit dans l’enseignement non commercial selon son accord *permitted educational use*, qui couvre la mise en ligne des objectifs sur la plateforme de votre école. Acceptez cet accord sur [iste.org/standards](https://iste.org/standards) ou [iste.org/permissions-licensing](https://iste.org/permissions-licensing), puis importez les objectifs que votre école utilise (par exemple les ISTE Standards for Students, codes 1.1.a à 1.7.d).
 
 **Plan d’études :** pour utiliser la formulation officielle en français ou d’autres matières (français, allemand, mathématiques…), copiez les descripteurs dont vous avez besoin depuis le *plan d’études* publié dans un fichier CSV et importez-le, par exemple avec des codes `MA-C3-…`.

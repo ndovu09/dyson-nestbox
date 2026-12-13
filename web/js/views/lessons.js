@@ -15,7 +15,7 @@
 //  - "Connecting…" that never ends: the STUN/TURN server is not reachable from that home – see deploy/setup-turn.sh.
 //  - No sound from a pupil who may speak: their browser may have muted the microphone (their 🎤 button), or Chrome
 //    has not started the host's audio yet – the host must have clicked on the page (the join button does that).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, go, toast, errorText, confirmBox, fmtDate, fmtTime, busy, featureOn, modal, debugLog } from '../core.js';
 
@@ -79,7 +79,7 @@ function startCard(classId) {
     h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', null, t('Length')), minutes), h('label', { class: 'field' }, h('span', null, t('When (to plan it)')), when)),
     h('label', { class: 'row' }, tell, ' ', t('Tell the families (by email or notification), so they can get their child ready')),
     h('div', { class: 'row wrap' }, go1, plan),
-    h('p', { class: 'small muted' }, t('Pupils join from their own Nestbox at home, with their home sign-in card. For the best picture, use a computer on a good connection: you send the lesson to every pupil.')));
+    h('p', { class: 'small muted' }, t('Pupils join from their own Dyson-Nestbox at home, with their home sign-in card. For the best picture, use a computer on a good connection: you send the lesson to every pupil.')));
 }
 
 function lessonCard(classId, l) {
@@ -133,7 +133,7 @@ export function familyNotice(lessons) {
   return h('div', { class: 'notice live-notice stack small-gap' }, lessons.map((l) => h('p', null,
     l.live ? '🔴 ' : '📡 ',
     l.live ? t('Live lesson for {class} now: {title}.', { class: l.className, title: l.title }) : t('Live lesson for {class} today at {time}: {title}.', { class: l.className, title: l.title, time: l.startsAt.slice(11) }),
-    ' ', t('Your child joins from their own Nestbox, with their home sign-in card. Nothing is recorded.'))));
+    ' ', t('Your child joins from their own Dyson-Nestbox, with their home sign-in card. Nothing is recorded.'))));
 }
 
 // ---- The lesson -----------------------------------------------------------------------------------------------

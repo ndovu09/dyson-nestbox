@@ -1,11 +1,11 @@
-# My Dyson Nestbox guide
+# My Dyson-Nestbox guide
 <!-- subtitle: For pupils. Read it with a grown-up the first time. -->
 
 > Scan the class QR code → Tap your name → Tap your 3 pictures → Do your work → Tap I’m finished
 
 ## 1. Sign in
 
-1. Open the camera or the Dyson Nestbox app and scan your **class QR code**.
+1. Open the camera or the Dyson-Nestbox app and scan your **class QR code**.
 2. Tap **your name**.
 3. Tap **your 3 pictures** in the right order. Your pictures are a secret: don’t tell anyone.
 4. Working with a friend on one tablet? Tap **Working together?** and tap all your names. Then each of you taps your own pictures.
@@ -37,7 +37,7 @@ Tap **I’m finished**, so the next pupil can use the tablet.
 
 ## 5. A live lesson at home
 
-When your class has a live lesson, a red **Live lesson now – join!** button is on your Nestbox. Sign in with your home sign-in card, tap it and choose **with my camera** or **without my camera**. You see whoever is presenting. Your microphone is off: tap **Put my hand up** and wait until your teacher lets you speak. Nothing is recorded – please don’t record or take photos of the lesson.
+When your class has a live lesson, a red **Live lesson now – join!** button is on your Dyson-Nestbox. Sign in with your home sign-in card, tap it and choose **with my camera** or **without my camera**. You see whoever is presenting. Your microphone is off: tap **Put my hand up** and wait until your teacher lets you speak. Nothing is recorded – please don’t record or take photos of the lesson.
 
 ## If something goes wrong
 

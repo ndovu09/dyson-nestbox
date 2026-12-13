@@ -3,7 +3,7 @@
 # dropped – an answer changed, or the site now asks for something the project no longer meets – and lists the gold
 # criteria that are not yet Met in the run's summary. The evidence in the repository itself is checked on every
 # build by tests/badge-criteria.test.js. See docs/developers/releasing.md.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 name: Badge
 on:

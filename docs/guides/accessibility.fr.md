@@ -1,7 +1,7 @@
-<!-- translated from accessibility.md, sha256 a90985d59873 -->
+<!-- translated from accessibility.md, sha256 bd81bde498b5 -->
 # Réglages de lecture et d’affichage
 
-Chaque compte peut choisir comment Dyson Nestbox s’affiche et se lit. Les réglages sont enregistrés avec le compte, pas sur l’appareil : un élève retrouve les mêmes réglages sur n’importe quelle tablette partagée dès qu’il se connecte.
+Chaque compte peut choisir comment Dyson-Nestbox s’affiche et se lit. Les réglages sont enregistrés avec le compte, pas sur l’appareil : un élève retrouve les mêmes réglages sur n’importe quelle tablette partagée dès qu’il se connecte.
 
 ## Mode sombre et descriptions (1.12.0)
 

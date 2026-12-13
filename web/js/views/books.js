@@ -1,7 +1,7 @@
 // Reading books (1.19.0): the pupil's bookshelf and reader, the school's book library (the starter list of
-// public-domain books, books that come with Dyson Nestbox, and books staff make), the book editor with the
+// public-domain books, books that come with Dyson-Nestbox, and books staff make), the book editor with the
 // word check, giving books to classes, and how far each pupil has read.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, uploadTo, query, state, errorText, featureOn } from '../core.js';
 import { howLink } from './common.js';
@@ -343,7 +343,7 @@ function packCard(cat) {
     const dl = pack?.download;
     box.replaceChildren(
       h('strong', null, '📦 ', t('The starter books are not on this server yet')),
-      h('p', { class: 'small' }, t('They come as one file (a few hundred MB) published with Dyson Nestbox on Codeberg, so your server never has to ask Project Gutenberg’s website for them.')),
+      h('p', { class: 'small' }, t('They come as one file (a few hundred MB) published with Dyson-Nestbox on Codeberg, so your server never has to ask Project Gutenberg’s website for them.')),
       dl?.state === 'downloading' ? h('p', null, '⏳ ', t('Downloading… this can take a few minutes. You can leave this page.'))
         : dl?.state === 'failed' ? h('p', { class: 'small' }, '⚠️ ', errorText({ code: dl.error })) : null,
       cat.packAdmin ? h('div', { class: 'row wrap' },

@@ -1,7 +1,7 @@
 // Phone notifications without Google: about every 30 minutes the app asks each school it has notifications turned
 // on for "how many new things are there?" (server/routes/appnews.js). The key it uses can do nothing else. The
 // notification shows only a number and the school's name – never names, pictures or messages.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 

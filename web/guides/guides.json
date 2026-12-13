@@ -4,8 +4,8 @@
    "title": "A guide for pupils",
    "scenes": [
     {
-     "title": "Dyson Nestbox",
-     "text": "Hello! I’m Pip the quail. Let me show you Dyson Nestbox – your class’s safe place for your work."
+     "title": "Dyson-Nestbox",
+     "text": "Hello! I’m Pip the quail. Let me show you Dyson-Nestbox – your class’s safe place for your work."
     },
     {
      "title": "Sign in",
@@ -49,7 +49,7 @@
     },
     {
      "title": "Well done!",
-     "text": "Now you know Dyson Nestbox. Have fun learning!"
+     "text": "Now you know Dyson-Nestbox. Have fun learning!"
     }
    ]
   },
@@ -57,8 +57,8 @@
    "title": "Le guide des élèves",
    "scenes": [
     {
-     "title": "Dyson Nestbox",
-     "text": "Bonjour ! Je suis Pip la caille. Je vais te montrer Dyson Nestbox – l’endroit sûr de ta classe pour ton travail."
+     "title": "Dyson-Nestbox",
+     "text": "Bonjour ! Je suis Pip la caille. Je vais te montrer Dyson-Nestbox – l’endroit sûr de ta classe pour ton travail."
     },
     {
      "title": "Se connecter",
@@ -102,7 +102,7 @@
     },
     {
      "title": "Bravo !",
-     "text": "Maintenant tu connais Dyson Nestbox. Amuse-toi bien en apprenant !"
+     "text": "Maintenant tu connais Dyson-Nestbox. Amuse-toi bien en apprenant !"
     }
    ]
   },
@@ -110,8 +110,8 @@
    "title": "Ein Rundgang für Kinder",
    "scenes": [
     {
-     "title": "Dyson Nestbox",
-     "text": "Hallo! Ich bin Pip, die Wachtel. Ich zeige dir Dyson Nestbox – den sicheren Ort deiner Klasse für deine Arbeiten."
+     "title": "Dyson-Nestbox",
+     "text": "Hallo! Ich bin Pip, die Wachtel. Ich zeige dir Dyson-Nestbox – den sicheren Ort deiner Klasse für deine Arbeiten."
     },
     {
      "title": "Anmelden",
@@ -155,7 +155,7 @@
     },
     {
      "title": "Super gemacht!",
-     "text": "Jetzt kennst du Dyson Nestbox. Viel Spaß beim Lernen!"
+     "text": "Jetzt kennst du Dyson-Nestbox. Viel Spaß beim Lernen!"
     }
    ]
   },
@@ -163,8 +163,8 @@
    "title": "E Guide fir d’Kanner",
    "scenes": [
     {
-     "title": "Dyson Nestbox",
-     "text": "Moien! Ech sinn de Pip, d’Wuechtel. Ech weisen dir Dyson Nestbox – déi sécher Plaz vun denger Klass fir deng Aarbechten."
+     "title": "Dyson-Nestbox",
+     "text": "Moien! Ech sinn de Pip, d’Wuechtel. Ech weisen dir Dyson-Nestbox – déi sécher Plaz vun denger Klass fir deng Aarbechten."
     },
     {
      "title": "Umellen",
@@ -208,7 +208,7 @@
     },
     {
      "title": "Gutt gemaach!",
-     "text": "Elo kenns du Dyson Nestbox. Vill Spaass beim Léieren!"
+     "text": "Elo kenns du Dyson-Nestbox. Vill Spaass beim Léieren!"
     }
    ]
   }
@@ -218,8 +218,8 @@
    "title": "A guide for parents",
    "scenes": [
     {
-     "title": "Dyson Nestbox",
-     "text": "Hello! I’m Pip the quail. I’ll show you how Dyson Nestbox works for families – and how it keeps your child’s data safe."
+     "title": "Dyson-Nestbox",
+     "text": "Hello! I’m Pip the quail. I’ll show you how Dyson-Nestbox works for families – and how it keeps your child’s data safe."
     },
     {
      "title": "Signing in",
@@ -227,11 +227,11 @@
     },
     {
      "title": "Your choices",
-     "text": "First, you choose what you agree to: using Nestbox, photos, voice recordings, and whether other families may see photos of your child. No answer counts as no."
+     "text": "First, you choose what you agree to: using Dyson-Nestbox, photos, voice recordings, and whether other families may see photos of your child. No answer counts as no."
     },
     {
      "title": "Two parents",
-     "text": "If you share parental authority, you each answer. If your answers differ, it counts as no. You can change your mind at any time – Nestbox applies it straight away."
+     "text": "If you share parental authority, you each answer. If your answers differ, it counts as no. You can change your mind at any time – Dyson-Nestbox applies it straight away."
     },
     {
      "title": "Your child’s nest",
@@ -263,7 +263,7 @@
     },
     {
      "title": "What is stored",
-     "text": "This page lists everything Nestbox stores, why, and when it is deleted. No adverts, no tracking, no birthdays or addresses. Everything stays on the school’s own server."
+     "text": "This page lists everything Dyson-Nestbox stores, why, and when it is deleted. No adverts, no tracking, no birthdays or addresses. Everything stays on the school’s own server."
     },
     {
      "title": "Settings",
@@ -279,8 +279,8 @@
    "title": "Le guide des parents",
    "scenes": [
     {
-     "title": "Dyson Nestbox",
-     "text": "Bonjour ! Je suis Pip la caille. Je vais vous montrer comment Dyson Nestbox fonctionne pour les familles – et comment il protège les données de votre enfant."
+     "title": "Dyson-Nestbox",
+     "text": "Bonjour ! Je suis Pip la caille. Je vais vous montrer comment Dyson-Nestbox fonctionne pour les familles – et comment il protège les données de votre enfant."
     },
     {
      "title": "Se connecter",
@@ -288,11 +288,11 @@
     },
     {
      "title": "Vos choix",
-     "text": "D’abord, vous choisissez ce que vous acceptez : l’utilisation de Nestbox, les photos, les enregistrements de voix, et si d’autres familles peuvent voir des photos de votre enfant. Sans réponse, c’est non."
+     "text": "D’abord, vous choisissez ce que vous acceptez : l’utilisation de Dyson-Nestbox, les photos, les enregistrements de voix, et si d’autres familles peuvent voir des photos de votre enfant. Sans réponse, c’est non."
     },
     {
      "title": "Deux parents",
-     "text": "Si vous exercez ensemble l’autorité parentale, chacun répond. Si vos réponses diffèrent, c’est non. Vous pouvez changer d’avis à tout moment – Nestbox l’applique tout de suite."
+     "text": "Si vous exercez ensemble l’autorité parentale, chacun répond. Si vos réponses diffèrent, c’est non. Vous pouvez changer d’avis à tout moment – Dyson-Nestbox l’applique tout de suite."
     },
     {
      "title": "Le nid de votre enfant",
@@ -324,7 +324,7 @@
     },
     {
      "title": "Ce qui est enregistré",
-     "text": "Cette page liste tout ce que Nestbox enregistre, pourquoi et quand c’est supprimé. Pas de publicité, pas de suivi, ni date de naissance ni adresse. Tout reste sur le serveur de l’école."
+     "text": "Cette page liste tout ce que Dyson-Nestbox enregistre, pourquoi et quand c’est supprimé. Pas de publicité, pas de suivi, ni date de naissance ni adresse. Tout reste sur le serveur de l’école."
     },
     {
      "title": "Paramètres",
@@ -340,8 +340,8 @@
    "title": "Ein Rundgang für Eltern",
    "scenes": [
     {
-     "title": "Dyson Nestbox",
-     "text": "Hallo! Ich bin Pip, die Wachtel. Ich zeige Ihnen, wie Dyson Nestbox für Familien funktioniert – und wie es die Daten Ihres Kindes schützt."
+     "title": "Dyson-Nestbox",
+     "text": "Hallo! Ich bin Pip, die Wachtel. Ich zeige Ihnen, wie Dyson-Nestbox für Familien funktioniert – und wie es die Daten Ihres Kindes schützt."
     },
     {
      "title": "Anmelden",
@@ -349,11 +349,11 @@
     },
     {
      "title": "Ihre Entscheidungen",
-     "text": "Zuerst entscheiden Sie, womit Sie einverstanden sind: Nutzung von Nestbox, Fotos, Sprachaufnahmen und ob andere Familien Fotos Ihres Kindes sehen dürfen. Keine Antwort zählt als Nein."
+     "text": "Zuerst entscheiden Sie, womit Sie einverstanden sind: Nutzung von Dyson-Nestbox, Fotos, Sprachaufnahmen und ob andere Familien Fotos Ihres Kindes sehen dürfen. Keine Antwort zählt als Nein."
     },
     {
      "title": "Zwei Elternteile",
-     "text": "Bei gemeinsamer elterlicher Sorge antwortet jeder von Ihnen. Sind die Antworten verschieden, gilt Nein. Sie können Ihre Meinung jederzeit ändern – Nestbox setzt das sofort um."
+     "text": "Bei gemeinsamer elterlicher Sorge antwortet jeder von Ihnen. Sind die Antworten verschieden, gilt Nein. Sie können Ihre Meinung jederzeit ändern – Dyson-Nestbox setzt das sofort um."
     },
     {
      "title": "Das Nest Ihres Kindes",
@@ -385,7 +385,7 @@
     },
     {
      "title": "Was gespeichert wird",
-     "text": "Diese Seite zeigt alles, was Nestbox speichert, warum und wann es gelöscht wird. Keine Werbung, kein Tracking, keine Geburtsdaten oder Adressen. Alles bleibt auf dem Server der Schule."
+     "text": "Diese Seite zeigt alles, was Dyson-Nestbox speichert, warum und wann es gelöscht wird. Keine Werbung, kein Tracking, keine Geburtsdaten oder Adressen. Alles bleibt auf dem Server der Schule."
     },
     {
      "title": "Einstellungen",
@@ -393,7 +393,7 @@
     },
     {
      "title": "Danke!",
-     "text": "Fragen? Wenden Sie sich an die Schule. Viel Freude mit Nestbox!"
+     "text": "Fragen? Wenden Sie sich an die Schule. Viel Freude mit Dyson-Nestbox!"
     }
    ]
   },
@@ -401,8 +401,8 @@
    "title": "E Guide fir d’Elteren",
    "scenes": [
     {
-     "title": "Dyson Nestbox",
-     "text": "Moien! Ech sinn de Pip, d’Wuechtel. Ech weisen Iech, wéi Dyson Nestbox fir Familljen funktionéiert – a wéi et d’Donnéeë vun Ärem Kand schützt."
+     "title": "Dyson-Nestbox",
+     "text": "Moien! Ech sinn de Pip, d’Wuechtel. Ech weisen Iech, wéi Dyson-Nestbox fir Familljen funktionéiert – a wéi et d’Donnéeë vun Ärem Kand schützt."
     },
     {
      "title": "Umellen",
@@ -410,11 +410,11 @@
     },
     {
      "title": "Är Choixen",
-     "text": "Als éischt entscheet Dir, mat wat Dir d’Accord sidd: d’Notzung vun Nestbox, Fotoen, Stëmmopname, an ob aner Familljen Fotoe vun Ärem Kand gesinn däerfen. Keng Äntwert zielt als Nee."
+     "text": "Als éischt entscheet Dir, mat wat Dir d’Accord sidd: d’Notzung vun Dyson-Nestbox, Fotoen, Stëmmopname, an ob aner Familljen Fotoe vun Ärem Kand gesinn däerfen. Keng Äntwert zielt als Nee."
     },
     {
      "title": "Zwee Elteren",
-     "text": "Wann Dir d’elterlech Autoritéit zesummen hutt, äntwert all eenzelt. Sinn d’Äntwerten ënnerschiddlech, gëllt Nee. Dir kënnt Är Meenung all Moment änneren – Nestbox setzt et direkt ëm."
+     "text": "Wann Dir d’elterlech Autoritéit zesummen hutt, äntwert all eenzelt. Sinn d’Äntwerten ënnerschiddlech, gëllt Nee. Dir kënnt Är Meenung all Moment änneren – Dyson-Nestbox setzt et direkt ëm."
     },
     {
      "title": "D’Nascht vun Ärem Kand",
@@ -446,7 +446,7 @@
     },
     {
      "title": "Wat gespäichert gëtt",
-     "text": "Dës Säit weist alles, wat Nestbox späichert, firwat a wéini et geläscht gëtt. Keng Reklamm, keen Tracking, keng Gebuertsdatumer oder Adressen. Alles bleift um Server vun der Schoul."
+     "text": "Dës Säit weist alles, wat Dyson-Nestbox späichert, firwat a wéini et geläscht gëtt. Keng Reklamm, keen Tracking, keng Gebuertsdatumer oder Adressen. Alles bleift um Server vun der Schoul."
     },
     {
      "title": "Astellungen",
@@ -454,7 +454,7 @@
     },
     {
      "title": "Merci!",
-     "text": "Froen? Kontaktéiert w.e.g. d’Schoul. Vill Freed mat Nestbox!"
+     "text": "Froen? Kontaktéiert w.e.g. d’Schoul. Vill Freed mat Dyson-Nestbox!"
     }
    ]
   }

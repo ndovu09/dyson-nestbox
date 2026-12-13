@@ -2,7 +2,7 @@
 // ("Capture now, add later"). The app uploads them when the connection is back; here the person chooses the
 // child, adds a few words and puts them in the nest. Only names never leave the server: the phone keeps only the
 // pictures and sounds until they are uploaded, then deletes them.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, state, toast, busy, go, fmtDate, inApp, appCan, featureOn } from '../core.js';
 import { withConsentCheck } from './consent.js';

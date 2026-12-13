@@ -1,4 +1,4 @@
-# Debugging Dyson Nestbox
+# Debugging Dyson-Nestbox
 
 This guide covers what to look at, in what order, when something goes wrong. It starts with the quickest checks. Every module also begins with a comment that explains what it does, and the larger ones have a **DEBUGGING** note for their usual problems.
 

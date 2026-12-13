@@ -1,12 +1,12 @@
-# How to check what Dyson Nestbox does
+# How to check what Dyson-Nestbox does
 
-Dyson Nestbox is meant to be fully open about what it does with children's data. You do not have to take anyone's word for it: everything below can be checked.
+Dyson-Nestbox is meant to be fully open about what it does with children's data. You do not have to take anyone's word for it: everything below can be checked.
 
 ## What you can check without signing in
 
 | Where | What it shows |
 |---|---|
-| **What Dyson Nestbox stores** (link at the bottom of every page, `/#/privacy`) | Every kind of data the app keeps, why, and when it is deleted. The list is generated from the program itself, so it cannot drift from what the program does. It also lists data that is never collected and any outside website a pupil's device may contact. |
+| **What Dyson-Nestbox stores** (link at the bottom of every page, `/#/privacy`) | Every kind of data the app keeps, why, and when it is deleted. The list is generated from the program itself, so it cannot drift from what the program does. It also lists data that is never collected and any outside website a pupil's device may contact. |
 | **This documentation** (`/docs/`) | The guides, the data-protection templates and the security documents for the exact version running on this server. |
 | **Version** (front page and footer) | The version number. [What changed in each version](CHANGELOG.md) is listed here too. |
 | `/.well-known/dyson-nestbox.json` | A machine-readable summary of the same information. |
@@ -42,7 +42,7 @@ The sign-in page has a small **♥ Support this project** link and the admin ove
 
 ## Where the data lives
 
-All data stays on the school's own server: a database file and a folder of uploaded files. Since 1.9.0 uploaded files are encrypted on disk (AES-256-GCM, with a key made from the server's secret key), and the nightly backups of the database and the files are encrypted too. **Admin → Health** shows whether every file is encrypted and when the last backup and restore test were. Nothing is copied to the developers or to any cloud service. The only exceptions are listed on the *What Dyson Nestbox stores* page (for example, the Luxembourgish practice app plays native-speaker recordings from lod.lu, a Luxembourg State website).
+All data stays on the school's own server: a database file and a folder of uploaded files. Since 1.9.0 uploaded files are encrypted on disk (AES-256-GCM, with a key made from the server's secret key), and the nightly backups of the database and the files are encrypted too. **Admin → Health** shows whether every file is encrypted and when the last backup and restore test were. Nothing is copied to the developers or to any cloud service. The only exceptions are listed on the *What Dyson-Nestbox stores* page (for example, the Luxembourgish practice app plays native-speaker recordings from lod.lu, a Luxembourg State website).
 
 ## Who can see what
 
@@ -65,8 +65,8 @@ All data stays on the school's own server: a database file and a folder of uploa
 | Classmates (1.9.0) | Work a teacher put on the class wall, only if that child's family allowed *other families may see*; not the teacher's feedback, the child's self-rating or the family's hearts. Their own kind comments after a teacher approved them. |
 | Staff, for news (1.9.0) | How many families have opened a news item ("seen by 12 of 20 families"), never which ones. |
 | The school's IT team, for problem reports (1.9.0; 1.30.0: IT admins and admins ticked as IT team – all admins if there are none) | What the person wrote and the technical details shown to them before sending (version, page, screen size, browser, language, recent error messages), and a screenshot with their marks if they chose to add one (1.29.1). Nothing is sent outside the school's server. IT admins see only this, the server's health and status – never classes, children, families or messages. |
-| A family's mailbox (1.9.0) | The Friday summary: numbers, the title of the best work, and a picture of it only if that family turned this on in Settings (a picture in an email leaves Dyson Nestbox). Families can turn the summary off. |
-| The Dyson Nestbox developers (1.10.0) | Only what a person chooses to send with **💡 Ideas and feedback**: it opens their own email program with their message and technical details they can read first (versions, page without numbers, screen, browser, language, recent error messages). Nothing is sent automatically, and pupils do not have the link. The school can change or hide the address (`FEEDBACK_EMAIL`). |
+| A family's mailbox (1.9.0) | The Friday summary: numbers, the title of the best work, and a picture of it only if that family turned this on in Settings (a picture in an email leaves Dyson-Nestbox). Families can turn the summary off. |
+| The Dyson-Nestbox developers (1.10.0) | Only what a person chooses to send with **💡 Ideas and feedback**: it opens their own email program with their message and technical details they can read first (versions, page without numbers, screen, browser, language, recent error messages). Nothing is sent automatically, and pupils do not have the link. The school can change or hide the address (`FEEDBACK_EMAIL`). |
 | Teachers, for vocabulary practice (1.11.0) | Each answer in “Bonjour, Pip !” (word, skill, right or wrong, kind of mistake) and spoken answers, only for teachers who can see the pupil. Spoken answers are recorded only with the parents’ agreement to voice recordings and are never scored automatically. Families see one line in the Friday summary. |
 | Browser push services (1.13.0) | When someone turns on *Notifications in this browser*: Apple, Google, Mozilla or Microsoft (whichever runs that browser's push) receives an **empty** message for that browser – no names, text, pictures or counts – and learns only that something happened at that time. The device then asks the school's server what to show. Never for pupils; turned off at sign-out. |
 | Number Nest (1.13.0) | A pupil's one-minute results (best score per set, right and wrong totals, facts to work on, minutes) go to their own teachers in *Practice* and the mark book. Using the tools themselves (blocks, frames, coins…) stores nothing. |

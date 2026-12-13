@@ -1,6 +1,6 @@
 // "Show my nest" (1.0.0): a full-screen slideshow of the work a pupil is proudest of, for
 // showing to family at parents' evenings or at home. Nothing is saved while it runs.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, go, fmtDate, query } from '../core.js';
 import { mediaEl, howLink } from './common.js';

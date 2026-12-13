@@ -2,7 +2,7 @@
 // A video is a file on this server, or a YouTube or Vimeo link the server has checked. Children only ever see a
 // teacher-checked video. For a link they see a copied picture until they press play; then the privacy-enhanced player
 // is loaded for the chosen part only, and closed at the end of it (nothing is ever drawn over the player itself).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload } from '../core.js';
 import { pickFile, progressBar } from '../media.js';
@@ -41,7 +41,7 @@ function filePlayer(v, opts) {
 
 /**
  * A YouTube or Vimeo link: the copied picture and a play button. On play, the player is loaded for the chosen part.
- * Nestbox listens to the player's own messages (no YouTube or Vimeo script runs on this page) and closes the player as
+ * Dyson-Nestbox listens to the player's own messages (no YouTube or Vimeo script runs on this page) and closes the player as
  * soon as the part ends, before anything is suggested. A "Finished" button below the player does the same.
  */
 function linkPlayer(v, opts) {

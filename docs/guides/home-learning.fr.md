@@ -1,7 +1,7 @@
-<!-- translated from home-learning.md, sha256 fe36c6d1ea85 -->
+<!-- translated from home-learning.md, sha256 3ed19ac72805 -->
 # Apprendre à la maison : cours en direct (1.29.0)
 
-Un jour de neige, pendant un confinement, ou chaque fois que la classe ne peut pas venir à l’école, vous pouvez faire cours en ligne depuis Dyson Nestbox. Il n’y a rien à installer et aucun service extérieur : tout fonctionne dans le navigateur. Les familles sont déjà inscrites, et les élèves se connectent comme pour le travail à la maison.
+Un jour de neige, pendant un confinement, ou chaque fois que la classe ne peut pas venir à l’école, vous pouvez faire cours en ligne depuis Dyson-Nestbox. Il n’y a rien à installer et aucun service extérieur : tout fonctionne dans le navigateur. Les familles sont déjà inscrites, et les élèves se connectent comme pour le travail à la maison.
 
 **En bref :** vous voyez chaque élève. Les élèves ne voient que la personne qui présente : vous, ou un élève que vous choisissez. Vous décidez qui parle, qui présente et qui peut entrer. Rien n’est enregistré.
 
@@ -61,7 +61,7 @@ Les élèves ne voient jamais l’intérieur de la maison des autres élèves, n
 
 ## Pour les administrateurs : surveiller le serveur
 
-Les cours en direct et les soirées des parents sont les moments où le plus de monde utilise Nestbox en même temps. **Administration → État du serveur** montre le processeur, la mémoire, l’espace disque, le trafic réseau, le délai de réponse et le nombre de personnes connectées, en cours en direct et en visioconférence. Vous pouvez voir la dernière heure ou les dernières 24 heures, et la page se met à jour toutes les 15 secondes. Les administrateurs reçoivent un e-mail quand le disque est presque plein ou quand le serveur reste surchargé pendant 10 minutes. La page explique quoi faire dans chaque cas.
+Les cours en direct et les soirées des parents sont les moments où le plus de monde utilise Dyson-Nestbox en même temps. **Administration → État du serveur** montre le processeur, la mémoire, l’espace disque, le trafic réseau, le délai de réponse et le nombre de personnes connectées, en cours en direct et en visioconférence. Vous pouvez voir la dernière heure ou les dernières 24 heures, et la page se met à jour toutes les 15 secondes. Les administrateurs reçoivent un e-mail quand le disque est presque plein ou quand le serveur reste surchargé pendant 10 minutes. La page explique quoi faire dans chaque cas.
 
 Le serveur travaille peu pendant un cours en direct : la vidéo ne passe pas par lui. L’exception, c’est quand votre serveur TURN tourne sur la même machine et relaie la vidéo. Les chiffres du réseau le montrent alors, et les conseils de la page s’appliquent.
 

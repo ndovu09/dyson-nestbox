@@ -1,6 +1,6 @@
-// Small line icons for the staff and parent menus (drawn for Dyson Nestbox, EUPL-1.2).
+// Small line icons for the staff and parent menus (drawn for Dyson-Nestbox, EUPL-1.2).
 // 24×24, stroke = currentColor, so they follow the text colour and the school theme.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 const P = {
   classes: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',

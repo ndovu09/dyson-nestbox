@@ -1,9 +1,9 @@
-Dyson Nestbox
-Copyright (c) 2026 the Dyson Nestbox contributors
+Dyson-Nestbox
+Copyright (c) 2026 the Dyson-Nestbox contributors
 Licensed under the EUPL-1.2.
 
 Name
-"Dyson Nestbox" is the project's name. "Dyson" is the surname of the project's
+"Dyson-Nestbox" is the project's name. "Dyson" is the surname of the project's
 founder. The project is not affiliated with, endorsed by or connected to Dyson
 Limited or any of its group companies. People who publish changed versions or
 run their own service are asked to give it a different name (for example
@@ -16,14 +16,14 @@ The full licence text is in LICENSE (English). The EUPL is equally valid in all
 23 official EU languages: https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
 
 Third-party material
-Dyson Nestbox has no runtime or build dependencies. The logo was drawn for this
+Dyson-Nestbox has no runtime or build dependencies. The logo was drawn for this
 project, and the interface uses the device's own emoji. Fonts bundled in
 web/fonts/ are under the SIL Open Font License 1.1, with their licence texts
 next to them: OpenDyslexic (Abbie Gonzalez), Comic Relief, and in web/fonts/styles/
 Inter, Nunito, Fraunces, Source Sans 3 and Atkinson Hyperlegible. See docs/credits.md.
 
 Curriculum frameworks (server/standards/builtin.js)
-The built-in statements are short summaries written for Dyson Nestbox in four
+The built-in statements are short summaries written for Dyson-Nestbox in four
 languages; they are not the official text.
 - National Curriculum in England: summaries of programmes of study published by the
   Department for Education, © Crown copyright, under the Open Government Licence v3.0
@@ -31,11 +31,11 @@ languages; they are not the official text.
 - CSTA K–12 Computer Science Standards, Revised 2017, © Computer Science Teachers
   Association, CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
   The CSTA summaries are adapted from them and are shared under CC BY-NC-SA 4.0.
-  Non-commercial use only: anyone offering Dyson Nestbox commercially must remove
+  Non-commercial use only: anyone offering Dyson-Nestbox commercially must remove
   the "csta" framework or obtain permission from CSTA (licensing@csteachers.org).
   Tagging a task with a CSTA standard is not a CSTA-approved alignment.
 - Plan d'études de l'enseignement fondamental (Luxembourg, SCRIPT/MENJE): short
-  summaries of a few Luxembourgish descriptors; codes were made up for Dyson Nestbox.
+  summaries of a few Luxembourgish descriptors; codes were made up for Dyson-Nestbox.
 - ISTE Standards are NOT included. Schools may import them under ISTE's own
   permitted educational use agreement.
 
@@ -46,7 +46,7 @@ Bundled practice apps
 - web/apps/luxembourgish: "Moien, Hong!" v1 by James Dyson / Dyson-Fereday Education,
   included by its author under the EUPL-1.2 like the rest of the project (1.33.0). Words and native-speaker audio: LOD – Lëtzebuerger Online
   Dictionnaire, Zenter fir d'Lëtzebuerger Sprooch (CC0); audio is streamed from lod.lu.
-  Each folder contains a small connector (nestbox.js) added for Dyson Nestbox.
+  Each folder contains a small connector (nestbox.js) added for Dyson-Nestbox.
 
 Tools used at runtime (installed separately by the operator, not distributed here)
 - Node.js (MIT licence)

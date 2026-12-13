@@ -1,11 +1,11 @@
 // Reading books (1.19.0). A school's book library: the starter list of public-domain children's books
 // (1.20.0: from the starter-books file the server downloads once from Codeberg – no requests to
 // gutenberg.org – or from a book's ZIP staff upload), books that
-// come with Dyson Nestbox, and books staff make page by page with their own words and pictures. Every
+// come with Dyson-Nestbox, and books staff make page by page with their own words and pictures. Every
 // imported or edited page goes through a word check; staff read what it finds before pupils see the book.
 // Teachers give books to classes. Pupils read page by page, with the text as big as they like; their
 // place is kept, and teachers see how far each pupil has read next to the rest of the mark book.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';

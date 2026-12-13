@@ -3,7 +3,7 @@
 All screens are in English, French, German and Luxembourgish, and families can also choose Portuguese. The translations were written with an AI assistant and checked only by non-native speakers so far. **Luxembourgish needs a review first.**
 
 ## For the reviewer: a spreadsheet
-A developer (or the admin with access to the server) runs, in the Dyson Nestbox folder:
+A developer (or the admin with access to the server) runs, in the Dyson-Nestbox folder:
 
 ```
 npm run translations -- export lb
@@ -20,7 +20,7 @@ Rules for the reviewer:
 - Keep everything in curly brackets exactly as it is: `{name}`, `{n}`, `{date}`. They are filled in by the program.
 - Pupils are 4–12 years old: short words, friendly, "du" for pupils (German, Luxembourgish), "tu" in French; "Sie"/"Dir"/"vous" for parents and staff.
 - Luxembourgish: follow the current official spelling (ZLS, 2019 reform), including the n-rule (Eifeler Regel).
-- Keep the names **Dyson Nestbox**, **Hatch pack** and **Pip** as they are.
+- Keep the names **Dyson-Nestbox**, **Hatch pack** and **Pip** as they are.
 
 Save the file as CSV (UTF-8) and send it back.
 

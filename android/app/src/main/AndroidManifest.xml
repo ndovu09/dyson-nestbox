@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dyson Nestbox for Android. SPDX-License-Identifier: EUPL-1.2 -->
+<!-- Dyson-Nestbox for Android. SPDX-License-Identifier: EUPL-1.2 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -42,7 +42,7 @@
         android:taskAffinity=""
         android:theme="@style/Theme.Nestbox">
         <!-- taskAffinity="" (website 1.30.2, for the next app build): the app's screens belong to no shared task, so
-             another app cannot slip its own screen into Dyson Nestbox's task and pretend to be it (task hijacking,
+             another app cannot slip its own screen into Dyson-Nestbox's task and pretend to be it (task hijacking,
              "StrandHogg" 1.0 and 2.0). Android 10 and later block this anyway; this protects Android 8 and 9 too. -->
 
         <activity

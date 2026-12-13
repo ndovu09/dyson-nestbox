@@ -1,7 +1,7 @@
-<!-- translated from forms.md, sha256 fc2decbdedb6 -->
+<!-- translated from forms.md, sha256 5c9299f84096 -->
 # Formulairen fir Ausflich an Aktivitéiten
 
-*Nei an der Versioun 1.24.0.* **📋 Formulairen** freet d’Famillen iwwer en Ausfluch, eng Aktivitéit oder e Club – „Dierf mäi Kand matmaachen?“, „Ech hunn dat gelies“, oder just e puer Froen (de Choix vun engem Club, Pique-nique oder Schoulkantin, eng Telefonsnummer fir den Dag). D’Famillen äntweren op der Säit vun hirem Kand an Dyson Nestbox a kréien eng E-Mail; Dir gesitt direkt, wien geäntwert huet.
+*Nei an der Versioun 1.24.0.* **📋 Formulairen** freet d’Famillen iwwer en Ausfluch, eng Aktivitéit oder e Club – „Dierf mäi Kand matmaachen?“, „Ech hunn dat gelies“, oder just e puer Froen (de Choix vun engem Club, Pique-nique oder Schoulkantin, eng Telefonsnummer fir den Dag). D’Famillen äntweren op der Säit vun hirem Kand an Dyson-Nestbox a kréien eng E-Mail; Dir gesitt direkt, wien geäntwert huet.
 
 An- an ausschalten ënner **Administratioun → Funktiounen → Formulairen fir Ausflich an Aktivitéiten**.
 
@@ -18,7 +18,7 @@ An- an ausschalten ënner **Administratioun → Funktiounen → Formulairen fir 
 6. **Froen** (fräiwëlleg): jo / nee, e Choix oder eng geschriwwen Äntwert; kräizt *Eng Äntwert ass néideg* un, wou se muss beäntwert ginn.
 7. Wielt d’**Klassen** an **📨 Un d’Familljen schécken**.
 
-> **Keng Froen zur Gesondheet.** Frot w.e.g. an engem Formulaire net no Gesondheet, Allergien oder Medikamenter: dat si sensibel Donnéeën (besonnesch Kategorie vun Donnéeën), an e Formulaire gesinn der méi Leit, wéi de medezinesche Formulaire vun Ärer Schoul et erlaabt. Dyson Nestbox erënnert Iech drun, wann eng Fro esou ausgesäit.
+> **Keng Froen zur Gesondheet.** Frot w.e.g. an engem Formulaire net no Gesondheet, Allergien oder Medikamenter: dat si sensibel Donnéeën (besonnesch Kategorie vun Donnéeën), an e Formulaire gesinn der méi Leit, wéi de medezinesche Formulaire vun Ärer Schoul et erlaabt. Dyson-Nestbox erënnert Iech drun, wann eng Fro esou ausgesäit.
 
 ## Wien geäntwert huet
 

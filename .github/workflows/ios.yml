@@ -4,7 +4,7 @@
 # Secrets needed for uploads (GitHub → Settings → Secrets and variables → Actions):
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the whole .p8 file), APPLE_TEAM_ID
 # See docs/developers/ios-app.md. This runs only on GitHub (the Codeberg mirror source skips it).
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 name: iOS app
 

@@ -1,4 +1,4 @@
-# Dyson Nestbox – container image
+# Dyson-Nestbox – container image
 # SPDX-License-Identifier: EUPL-1.2
 # 1.20.0: Node.js 24 (Node.js 22 reaches end of life on 30 April 2027)
 FROM node:24-alpine

@@ -2,7 +2,7 @@
 // this school right now. Admins only, with two-step sign-in; numbers only, never names.
 //   GET /api/admin/status           – everything, with the last 24 hours (one point a minute)
 //   GET /api/admin/status?since=<t> – only the minutes after t (ms), for the page's refresh every 15 seconds
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail } from '../http.js';
 import { requireUser } from '../perms.js';

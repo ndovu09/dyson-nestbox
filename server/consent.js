@@ -6,13 +6,13 @@
 //   says no, the parents disagree and the answer is no until they agree or a court decides
 //   (Luxembourg Civil Code art. 372-1: with joint parental authority, each act needs both parents;
 //   in a disagreement the parents go to the court).
-// - For everyday choices (the child using Nestbox, photos and voice in the child's own nest, seen
+// - For everyday choices (the child using Dyson-Nestbox, photos and voice in the child's own nest, seen
 //   only by school staff and the child's own family) one parent's yes is enough, because each
 //   parent is presumed to act with the other's agreement for usual acts (art. 372-1).
 // - Showing photos of the child to other families is not an everyday act, so every parent with
 //   parental responsibility that the school has on record must say yes (or the school records a
 //   paper form signed by all of them).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { featureOn } from './features.js';
 

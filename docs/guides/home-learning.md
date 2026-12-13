@@ -1,6 +1,6 @@
 # Home learning: live lessons (1.29.0)
 
-On a snow day, during a lockdown, or whenever the class cannot come to school, you can teach the class online from Dyson Nestbox. There is nothing to install and no outside service: it runs in the browser. Families are already set up, and pupils sign in as they do for home learning.
+On a snow day, during a lockdown, or whenever the class cannot come to school, you can teach the class online from Dyson-Nestbox. There is nothing to install and no outside service: it runs in the browser. Families are already set up, and pupils sign in as they do for home learning.
 
 **In short:** you see every pupil. Pupils see only whoever presents: you, or one pupil you choose. You decide who speaks, who presents and who may join. Nothing is recorded.
 
@@ -60,7 +60,7 @@ Pupils never see the other pupils' homes, never hear a pupil you have not let sp
 
 ## For admins: watching the server
 
-Live lessons and parents' evenings are when the most people use Nestbox at once. **Admin → Server status** shows the processor, memory, disk space, network traffic, response delay and how many people are signed in, in live lessons and in video meetings. You can view the last hour or the last 24 hours, and it refreshes every 15 seconds. Admins get an email when the disk is nearly full or the server stays overloaded for 10 minutes. The page explains what to do in each case.
+Live lessons and parents' evenings are when the most people use Dyson-Nestbox at once. **Admin → Server status** shows the processor, memory, disk space, network traffic, response delay and how many people are signed in, in live lessons and in video meetings. You can view the last hour or the last 24 hours, and it refreshes every 15 seconds. Admins get an email when the disk is nearly full or the server stays overloaded for 10 minutes. The page explains what to do in each case.
 
 The server does little work during a live lesson: the video does not pass through it. The exception is when your TURN server runs on the same machine and relays the video. The network figures then show it, and the advice on the page applies.
 

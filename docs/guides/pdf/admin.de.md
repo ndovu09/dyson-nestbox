@@ -1,5 +1,5 @@
-<!-- translated from admin.en.md, sha256 1b5467b657a5 -->
-# Dyson Nestbox: Anleitung für Schul-Admins
+<!-- translated from admin.en.md, sha256 560b885b1d43 -->
+# Dyson-Nestbox: Anleitung für Schul-Admins
 <!-- subtitle: Die Schule einrichten, den Betrieb sichern und häufige Probleme lösen -->
 
 > Konto schützen → Schuleinstellungen → Personen hinzufügen → Familien informieren → Zustand prüfen → Wöchentliche Kontrollen → Schuljahresende
@@ -9,7 +9,7 @@
 1. Melden Sie sich an und wählen Sie in **Einstellungen** **Zwei-Schritt-Anmeldung einschalten**. Die Admin-Seiten verlangen das.
 2. **Admin → Schuleinstellungen**: Name, „Betrieben von“, Kontakt-E-Mail, Standardsprache, Link zur Datenschutzerklärung, letzter Schultag, Aufbewahrungsfristen und die Schulnetze, in denen Klassen-QR-Codes funktionieren.
 3. **Admin → Funktionen**: Schalten Sie aus, was Ihre Schule nicht nutzt. Es wird nichts gelöscht.
-4. **Admin → Personal**: Fügen Sie das Personal mit seiner Rolle hinzu. Kreuzen Sie **Kinderschutzbeauftragte(r)** und **Bibliothekar/in** bei den richtigen Personen an. Wählen Sie die Rolle **IT-Administrator** für die Person, die Dyson Nestbox betreut: Sie sieht nur Zustand und Serverstatus, und nur sie erhält Problemmeldungen und Serverwarnungen.
+4. **Admin → Personal**: Fügen Sie das Personal mit seiner Rolle hinzu. Kreuzen Sie **Kinderschutzbeauftragte(r)** und **Bibliothekar/in** bei den richtigen Personen an. Wählen Sie die Rolle **IT-Administrator** für die Person, die Dyson-Nestbox betreut: Sie sieht nur Zustand und Serverstatus, und nur sie erhält Problemmeldungen und Serverwarnungen.
 5. Fügen Sie **Kinder** und **Eltern** einzeln hinzu oder mit **Import und iSAMS** (CSV, iSAMS, OneRoster). Sie sehen immer zuerst eine Vorschau.
 6. Wenn das Personal Microsoft- oder Google-Konten der Schule hat: **Admin → Schuleinstellungen → Wie sich das Personal anmeldet → Personal muss das Konto der Schule verwenden**. Eltern behalten E-Mail und Passwort, Kinder ihre Bilder oder PIN.
 
@@ -42,7 +42,7 @@
 
 **1.27.0:** Unter **Fortbildungen → Verwalten → Verantwortliche** wählen Admins die Verantwortlichen für Fortbildungen und Förderpläne. Unter **Räume → Verwalten** wählen Sie die Hausmeister. Die Worte der Schule für Lob legen Sie im Tab Lob einer Klasse fest. Bevor Sie Förderpläne nutzen, nehmen Sie sie in die Datenschutzhinweise und das Verarbeitungsverzeichnis auf und prüfen die Rechtsgrundlage mit Ihrer bzw. Ihrem DSB.
 
-**Serverstatus und Live-Stunden (1.29.0):** **Admin → Serverstatus** zeigt Prozessor, Arbeitsspeicher, Speicherplatz, Netzwerk und wie schnell Nestbox antwortet, für die letzte Stunde oder die letzten 24 Stunden – behalten Sie ihn bei Elternabenden und Live-Stunden im Blick. Admins bekommen eine E-Mail, wenn die Festplatte fast voll ist oder der Server überlastet bleibt. Live-Stunden nutzen denselben STUN/TURN-Server wie Videogespräche; schalten Sie sie unter **Admin → Funktionen** aus, wenn die Schule sie nicht möchte. Nehmen Sie sie vor der ersten Stunde in die Datenschutzhinweise und das Verarbeitungsverzeichnis auf.
+**Serverstatus und Live-Stunden (1.29.0):** **Admin → Serverstatus** zeigt Prozessor, Arbeitsspeicher, Speicherplatz, Netzwerk und wie schnell Dyson-Nestbox antwortet, für die letzte Stunde oder die letzten 24 Stunden – behalten Sie ihn bei Elternabenden und Live-Stunden im Blick. Admins bekommen eine E-Mail, wenn die Festplatte fast voll ist oder der Server überlastet bleibt. Live-Stunden nutzen denselben STUN/TURN-Server wie Videogespräche; schalten Sie sie unter **Admin → Funktionen** aus, wenn die Schule sie nicht möchte. Nehmen Sie sie vor der ersten Stunde in die Datenschutzhinweise und das Verarbeitungsverzeichnis auf.
 
 ## 6. Schuljahresende
 

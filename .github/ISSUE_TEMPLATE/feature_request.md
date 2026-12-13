@@ -1,6 +1,6 @@
 ---
 name: Idea or feature request
-about: Suggest something for Dyson Nestbox
+about: Suggest something for Dyson-Nestbox
 labels: idea
 ---
 

@@ -1,6 +1,6 @@
 // The code style rules a program can check (1.32.0, scripts/check-style.mjs) – part of `npm test`, so Codeberg
 // refuses a pull request that breaks them. `npm run lint` lists the problems with their lines.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ test('1.32.0: code style – every file follows the rules in CONTRIBUTING.md', a
 
 test('1.32.0: code style – the checker catches what it should, and not code in strings or comments', () => {
   const rules = (rel, text) => checkText(rel, text).map((p) => p.rule);
-  const head = '// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors\n// SPDX-License-Identifier: EUPL-1.2\n';
+  const head = '// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors\n// SPDX-License-Identifier: EUPL-1.2\n';
   assert.deepEqual(rules('server/x.js', head + 'const a = 1;\n'), []);
   assert.ok(rules('server/x.js', '// SPDX-License-Identifier: EUPL-1.2\nconst a = 1;\n').some((r) => r.includes('copyright')), '1.33.0: the copyright line is required');
   assert.ok(rules('web/apps/type/x.js', 'const a = 1;\n').some((r) => r.includes('licence')), '1.33.0: practice apps too');
@@ -27,7 +27,7 @@ test('1.32.0: code style – the checker catches what it should, and not code in
   assert.deepEqual(rules('a.sh', '#!/bin/sh\n# SPDX-FileCopyrightText: 2026 X\n# SPDX-License-Identifier: EUPL-1.2\nset -eu\n'), []);
   assert.ok(rules('a.sh', 'set -eu\n').some((r) => r.includes('#!')));
   assert.ok(rules('a.sh', '#!/bin/sh\necho hi\n').some((r) => r.includes('set -u')));
-  const spdx = '// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors\n// SPDX-License-Identifier: EUPL-1.2\n';
+  const spdx = '// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors\n// SPDX-License-Identifier: EUPL-1.2\n';
   assert.ok(rules('server/x.js', spdx + 'eval(s);\n').some((r) => r.includes('eval')));
   assert.ok(rules('server/x.js', spdx + 'const f = new Function("return 1");\n').some((r) => r.includes('Function')));
   assert.ok(rules('server/x.js', spdx + 'debug' + 'ger;\n').some((r) => r.includes('debugger')));

@@ -1,7 +1,7 @@
 // Fuzz target: sealed values (server/security.js encrypt/decrypt – notes, concerns, two-step secrets, settings).
 // What was sealed opens unchanged; one changed byte, a value cut short, or bytes that were never sealed are always
 // refused (1.30.2: the 16-byte tag can never be shortened).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { encrypt, decrypt } from '../../server/security.js';
 import { must, mustRefuse } from '../check.js';

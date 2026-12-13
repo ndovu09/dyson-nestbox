@@ -1,18 +1,18 @@
-# Dyson Nestbox – Konformitéit mat der DSGVO
+# Dyson-Nestbox – Konformitéit mat der DSGVO
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.30.0 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
+*Dyson-Nestbox 1.30.0 · Dezember 2026 · Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn.*
 
 ## Resumé
 
-Dyson Nestbox ass sou gebaut, datt eng Schoul d’Dateschutz-Grondveruerdnung (DSGVO) an d’lëtzebuergescht Recht respektéiere kann – mee d’Software eleng mécht eng Schoul net konform. D’Schoul ass de Responsabelen: si decidéiert, wéi eng Funktiounen se benotzt, firwat a wéi laang, a si muss hir eege Dokumenter opstellen a publizéieren.
+Dyson-Nestbox ass sou gebaut, datt eng Schoul d’Dateschutz-Grondveruerdnung (DSGVO) an d’lëtzebuergescht Recht respektéiere kann – mee d’Software eleng mécht eng Schoul net konform. D’Schoul ass de Responsabelen: si decidéiert, wéi eng Funktiounen se benotzt, firwat a wéi laang, a si muss hir eege Dokumenter opstellen a publizéieren.
 
-Dëst Dokument erkläert Artikel fir Artikel, wéi Dyson Nestbox bei all Flicht hëlleft, a weist genee, wat all Schoul an all Bedreiwer maache muss. Et riicht sech un d’Schoulleedung, d’Dateschutzbeoptragten (DSB), d’Administrateure vun der Schoul an un déi Persoun, déi de Server bedreift.
+Dëst Dokument erkläert Artikel fir Artikel, wéi Dyson-Nestbox bei all Flicht hëlleft, a weist genee, wat all Schoul an all Bedreiwer maache muss. Et riicht sech un d’Schoulleedung, d’Dateschutzbeoptragten (DSB), d’Administrateure vun der Schoul an un déi Persoun, déi de Server bedreift.
 
 - **Wat d’Software fir Iech mécht:** si sammelt wéineg, hält d’Donnéeë vun all Schoul getrennt, verschlësselt Fichieren, Sécherungen a sensibel Informatiounen, freet d’Famillen no hirem Accord, wou et néideg ass, läscht Donnéeën eleng zur Zäit, protokolléiert den Zougrëff a léisst extern Servicer fräiwëlleg.
 - **Wat d’Schoul nach maache muss:** d’juristesch Basis wielen, de Register vun de Veraarbechtungen an d’Dateschutz-Folgenofschätzung (DSFA) opstellen, d’Dateschutzerklärung publizéieren, mat hirem Bedreiwer e Kontrakt iwwer d’Optragsveraarbechtung ënnerschreiwen, op Ufroe äntweren an Datepanne mellen.
-- **Keng juristesch Berodung.** Dëst Dokument beschreift d’Software. Den DSB vun der Schoul soll d’juristesch Basis confirméieren an d’DSFA an d’Dateschutzerklärung fräiginn, ier richteg Kanner Dyson Nestbox benotzen.
+- **Keng juristesch Berodung.** Dëst Dokument beschreift d’Software. Den DSB vun der Schoul soll d’juristesch Basis confirméieren an d’DSFA an d’Dateschutzerklärung fräiginn, ier richteg Kanner Dyson-Nestbox benotzen.
 
 ## Wien responsabel ass
 
@@ -23,7 +23,7 @@ All Schoul ass responsabel fir hir eege Donnéeën; wien hire Server bedreift, a
 | D’Schoul (oder hiren Dréier) | Responsabelen (Art. 4 Nr. 7, 24) | Funktiounen an d’juristesch Basis wielen; Dateschutzerklärung, Register, DSFA a Plang fir d’Läschen; op Ufroen äntweren; Datepanne mellen; d’Personal forméieren; en DSB nennen |
 | Wien de Server bedreift (d’Schoul selwer, en IT-Prestataire oder eng Persoun, déi fir d’Schoul hostt) | Optragsveraarbechter (Art. 28), ausser et ass d’Schoul selwer | De Server sécher bedreiwen, mat engem ënnerschriwwene Kontrakt; nëmmen op Uweisung vun der Schoul handelen; bei Ufroen an Datepannen hëllefen; d’Donnéeën um Enn läschen |
 | Hosting-Firma, E-Mail-Fournisseur | Ënneroptragsveraarbechter | Am Kontrakt genannt a vun der Schoul accordéiert |
-| Dyson Nestbox (d’Open-Source-Software) | Keen Optragsveraarbechter, wann d’Schoul hiren eegene Server bedreift | Dateschutz duerch Technik: wat gesammelt, geschützt a geläscht gëtt; Sécherheetsversiounen; Modeller fir d’Dokumenter |
+| Dyson-Nestbox (d’Open-Source-Software) | Keen Optragsveraarbechter, wann d’Schoul hiren eegene Server bedreift | Dateschutz duerch Technik: wat gesammelt, geschützt a geläscht gëtt; Sécherheetsversiounen; Modeller fir d’Dokumenter |
 | Fräiwëlleg extern Servicer (Push-Servicer, Umeldung mat Google/Microsoft, YouTube-/Vimeo-Player, lod.lu) | Onofhängeg Responsabel | Nëmme benotzt, wann d’Schoul se aschalt; an der Dateschutzerklärung genannt |
 
 E Server kann e puer Schoulen hunn. All Schoul bleift e separate Responsabelen: all Ufro ass op d’Schoul vun der Persoun limitéiert, déi freet, an all Schoul huet hir eegen Astellungen, hiert Impressum an hir Deklaratioun iwwer d’Accessibilitéit.
@@ -32,9 +32,9 @@ E Server kann e puer Schoulen hunn. All Schoul bleift e separate Responsabelen: 
 
 D’Software ass ronderëm déi sechs Prinzipie vun der DSGVO gebaut; d’Schoul setzt se duerch hir Choixen ëm.
 
-| Prinzip | Wéi Dyson Nestbox et respektéiert | D’Schoul |
+| Prinzip | Wéi Dyson-Nestbox et respektéiert | D’Schoul |
 | --- | --- | --- |
-| Rechtméissegkeet, Éierlechkeet, Transparenz (5 Abs. 1 lit. a) | Froen no dem Accord, wou den Accord déi richteg Basis ass; eng aktuell Säit, *Wat Dyson Nestbox späichert*, weist all Zort vun Donnéeën, firwat a wéi laang; en Elterebréif a sechs Sproochen | Wielt a seet d’juristesch Basis; publizéiert d’Dateschutzerklärung |
+| Rechtméissegkeet, Éierlechkeet, Transparenz (5 Abs. 1 lit. a) | Froen no dem Accord, wou den Accord déi richteg Basis ass; eng aktuell Säit, *Wat Dyson-Nestbox späichert*, weist all Zort vun Donnéeën, firwat a wéi laang; en Elterebréif a sechs Sproochen | Wielt a seet d’juristesch Basis; publizéiert d’Dateschutzerklärung |
 | Zweckbindung (lit. b) | All Funktioun huet ee genannten Zweck; näischt déngt fir Reklamm, Statistiken oder Profiling | Benotzt d’Funktiounen nëmme fir Unterrecht, Kommunikatioun a Schoulorganisatioun |
 | Donnéeë minimiséieren (lit. c) | Keng Gebuertsdatumer, Adressen, Telefonsnummeren, Geschlecht, Nationalitéit, Profilfotoen, Standuerter, Apparatserkennungen oder Statistiken; Kanner gesäit een mam Virnumm an der Initial; de Standuert gëtt aus Fotoen ewechgeholl; E-Mailen enthalen keng Aarbechte vu Kanner | Schalt Funktiounen aus, déi se net benotzt (**Administratioun → Funktiounen**); schreift esou Donnéeën net a fräien Text |
 | Richtegkeet (lit. d) | Nimm a Verbindunge kann d’Personal änneren; Import aus iSAMS, OneRoster oder CSV hält Klassen a Famillen aktuell | Hält hir Donnéeën aktuell |
@@ -48,18 +48,18 @@ Déi meescht Veraarbechtunge baséieren op der Missioun oder dem Kontrakt vun de
 
 - **Ëffentlech Missioun (Art. 6 Abs. 1 lit. e)** – ëffentlech Schoulen, fir den Unterrecht an d’Kommunikatioun no de lëtzebuergesche Schoulgesetzer.
 - **Kontrakt a berechtegt Interessi (Art. 6 Abs. 1 lit. b, f)** – privat an international Schoulen, no dem Aschreiwungskontrakt.
-- **Accord (Art. 6 Abs. 1 lit. a, 7)** – fir Fotoen a Videoen, op deenen e Kand ze gesinn ass, Stëmmopnamen, Fotoe vun engem Kand un aner Famillen ze weisen, de Joresbuch vun der Schoul an (wann d’Schoul freet) iwwerhaapt Dyson Nestbox ze benotzen. D’Elteren äntweren op all Fro eenzel ënner **Choix fir {Kand}** oder op engem Pabeierformulaire. Keng Äntwert heescht nee. All Äntwert gëtt mat Datum, Persoun an dem gewisenen Text gespäichert. Den Accord zréckzezéien brauch zwee Klicken; Aarbechten, déi schonn gedeelt goufen, ginn nees verstoppt, bis eng Léierpersoun se nokuckt.
+- **Accord (Art. 6 Abs. 1 lit. a, 7)** – fir Fotoen a Videoen, op deenen e Kand ze gesinn ass, Stëmmopnamen, Fotoe vun engem Kand un aner Famillen ze weisen, de Joresbuch vun der Schoul an (wann d’Schoul freet) iwwerhaapt Dyson-Nestbox ze benotzen. D’Elteren äntweren op all Fro eenzel ënner **Choix fir {Kand}** oder op engem Pabeierformulaire. Keng Äntwert heescht nee. All Äntwert gëtt mat Datum, Persoun an dem gewisenen Text gespäichert. Den Accord zréckzezéien brauch zwee Klicken; Aarbechten, déi schonn gedeelt goufen, ginn nees verstoppt, bis eng Léierpersoun se nokuckt.
 - **Accord vum Kand selwer (Art. 8)** – net benotzt: d’Elteren äntweren. Lëtzebuerg huet d’Alter vu 16 Joer fir Servicer vun der Informatiounsgesellschaft behalen.
 - **Speziell Kategorien (Art. 9)** – Léierpläng kënne speziell schoulesch Besoinen, en Handicap oder Gesondheetsdonnéeë weisen, Kannerschutzmeldungen och. Allebéid si verschlësselt, nëmme fir dat Personal zougänglech, dat se brauch, an all Opmaache gëtt protokolléiert. Den DSB vun der Schoul wielt d’Basis no Art. 9 (zum Beispill Art. 9 Abs. 2 lit. g mat de Gesetzer iwwer d’Schoul an d’Inklusioun, oder den explizitten Accord vun den Elteren, Art. 9 Abs. 2 lit. a).
 - **Gemeinsam elterlech Autoritéit (lëtzebuergesche Code civil, Art. 372-1)** – wann d’Elteren ënnerschiddlech äntweren, ass et nee; Fotoe mat anere Famillen ze deelen an de Joresbuch brauchen all Elterendeel mat elterlecher Autoritéit.
 
 ## Transparenz an d’Rechter vun de Leit (Art. 12–22)
 
-All Recht ka mat de Geschir an Dyson Nestbox ausgeüübt ginn; d’Schoul äntwert bannent engem Mount (Art. 12 Abs. 3).
+All Recht ka mat de Geschir an Dyson-Nestbox ausgeüübt ginn; d’Schoul äntwert bannent engem Mount (Art. 12 Abs. 3).
 
-| Recht | Wéi et an Dyson Nestbox funktionéiert |
+| Recht | Wéi et an Dyson-Nestbox funktionéiert |
 | --- | --- |
-| Informatioun (Art. 12–14) | Modeller fir d’Dateschutzerklärung op Englesch, Franséisch, Däitsch, Lëtzebuergesch a Portugisesch; d’Säit *Wat Dyson Nestbox späichert* ënnen op all Säit; en Elterebréif a sechs Sproochen (**Administratioun → Elterebréif**); fir Kanner **🔒 Meng Privatsphär** a kuerze Sätz, déi virgelies kënne ginn |
+| Informatioun (Art. 12–14) | Modeller fir d’Dateschutzerklärung op Englesch, Franséisch, Däitsch, Lëtzebuergesch a Portugisesch; d’Säit *Wat Dyson-Nestbox späichert* ënnen op all Säit; en Elterebréif a sechs Sproochen (**Administratioun → Elterebréif**); fir Kanner **🔒 Meng Privatsphär** a kuerze Sätz, déi virgelies kënne ginn |
 | Zougang (Art. 15) | Famillen gesinn ëmmer all fräigi Aarbechten, Feedback an Informatiounen iwwer hiert Kand; Administrateure lueden e komplette Export vun engem Kand erof (**Administratioun → Donnéeën a Schouljoresenn**); Léierpläng a Resuméë vu Gespréicher ginn mat der Famill gedeelt, wann d’Schoul et decidéiert |
 | Korrektur (Art. 16) | Personal an Administrateure korrigéieren Nimm, Klassen a Verbindungen; jidderee ännert säin eegenen Numm, seng Sprooch an Astellungen |
 | Läschen (Art. 17) | Administrateure läschen e Kand oder e Kont mat allen Aarbechten a Fichieren; de Protokoll vum Läschen hält nëmmen Zuelen; verschlësselt Sécherunge lafen no 30 Deeg of, geläscht Donnéeë verschwannen also och do |
@@ -67,7 +67,7 @@ All Recht ka mat de Geschir an Dyson Nestbox ausgeüübt ginn; d’Schoul äntwe
 | Portabilitéit (Art. 20) | De **Hatch-Pak**: en Zip mam ganzen Nascht vun engem Kand an oppene Formater, um Enn vum Schouljoer oder beim Fortgoen un d’Famill geschéckt |
 | Widdersproch (Art. 21) | Vun der Schoul behandelt; d’Froen no dem Accord an d’Schalter fir d’Funktioune loossen eng Veraarbechtung fir ee Kand oder fir jiddereen ophalen |
 | Accord zréckzéien (Art. 7 Abs. 3) | Ënner **Choix fir {Kand}**, sou einfach wéi en ginn gouf |
-| Automatesch Decisiounen (Art. 22) | Keng: Dyson Nestbox bewäert, klasséiert oder profiléiert Kanner net automatesch an huet keng Ranglëschten |
+| Automatesch Decisiounen (Art. 22) | Keng: Dyson-Nestbox bewäert, klasséiert oder profiléiert Kanner net automatesch an huet keng Ranglëschten |
 | Reklamatioun (Art. 77) | D’Dateschutzerklärung an d’Dateschutzsäit nennen d’CNPD (cnpd.public.lu) |
 
 ## Dateschutz duerch Technik a Sécherheet (Art. 25, 32)
@@ -131,9 +131,9 @@ Fir all Dokument gëtt et e Modell; e gëtt eréischt gëlteg, wann d’Schoul e
 
 ## Lëtzebuerger Besonneschkeeten
 
-Sechs lëtzebuergesch Reegele kommen zur DSGVO derbäi, an Dyson Nestbox huet fir all eng eng Funktioun oder e Modell.
+Sechs lëtzebuergesch Reegele kommen zur DSGVO derbäi, an Dyson-Nestbox huet fir all eng eng Funktioun oder e Modell.
 
-| Reegel | Wat se verlaangt | An Dyson Nestbox |
+| Reegel | Wat se verlaangt | An Dyson-Nestbox |
 | --- | --- | --- |
 | Gesetz vum 1. August 2018 (CNPD-Gesetz) | D’CNPD kontrolléiert; Reklamatiounen a Meldunge vun Datepanne ginn un hir | Genannt an der Dateschutzerklärung, der Prozedur bei Datepannen an op der Dateschutzsäit |
 | Gesetzer iwwer d’Schoul an d’schoulesch Inklusioun | D’juristesch Basis fir den Unterrecht an den ëffentleche Schoulen a fir d’Léierpläng | Vum DSB an de Modeller anzedroen |
@@ -146,7 +146,7 @@ Famillen zu Lëtzebuerg schwätze vill Sproochen: d’Uewerfläch gëtt et op En
 
 ## Wat all Schoul maache muss
 
-Ier richteg Kanner Dyson Nestbox benotzen, mam DSB vun der Schoul erleedegen, an all Schouljoer nees kucken.
+Ier richteg Kanner Dyson-Nestbox benotzen, mam DSB vun der Schoul erleedegen, an all Schouljoer nees kucken.
 
 ### Dokumenter
 
@@ -159,7 +159,7 @@ Ier richteg Kanner Dyson Nestbox benotzen, mam DSB vun der Schoul erleedegen, an
 - [ ] **Prozedur bei Datepannen** mat Nimm an Telefonsnummeren: wien decidéiert, wien un d’CNPD mellt.
 - [ ] **Benotzungskonditiounen** a fir Famillen ouni App de **Pabeierformulaire** fir de Choix vun den Elteren.
 
-### An Dyson Nestbox
+### An Dyson-Nestbox
 
 - [ ] **Umeldung an zwee Schrëtt** fir all Administrateur, all Responsabele fir de Kannerschutz an all Responsabele fir d’Léierpläng ageschalt (**Administratioun → Astellunge vun der Schoul → 🔐 Umeldung an zwee Schrëtt** weist, wien nach feelt); **Dat ganzt Personal** iwwerleeën.
 - [ ] [Fräiwëlleg] Konte als **IT-Administrateur** fir déi Leit, déi sech ëm d’Plattform këmmeren (**Administratioun → Personal**), fir datt Problemmeldungen a Serverwarnungen nëmmen un si ginn; a, wann d’Schoul Microsoft 365 oder Google Workspace benotzt, **Administratioun → Astellunge vun der Schoul → 🏫 Wéi d’Personal sech umellt** op de Schoulkont stellen.
@@ -188,14 +188,14 @@ Wien de Server bedreift, ass fir alles ronderëm d’Software zoustänneg; [hard
 - [ ] **Astellungsfichier** `/etc/dyson-nestbox.env` nëmme fir root liesbar (`chmod 600`); `TRUST_PROXY=true` hannert Caddy; d’Linne fir d’Impressum ausgefëllt.
 - [ ] **ffmpeg** installéiert (Administratioun → Zoustand préift et), sou datt d’Metadonnéeë vu Fotoen a Videoen ëmmer ewechgeholl ginn.
 - [ ] **Sécherungen** ausserhalb vum Server kopéiert, an all Trimester en **Test fir d’Restauratioun**.
-- [ ] **Updates**: Versioune vun Dyson Nestbox bannent enger Woch, Sécherheetsversioune bannent 48 Stonnen; de Betribssystem automatesch. D’Versioune sinn ënnerschriwwen a ginn virun der Installatioun gepréift.
+- [ ] **Updates**: Versioune vun Dyson-Nestbox bannent enger Woch, Sécherheetsversioune bannent 48 Stonnen; de Betribssystem automatesch. D’Versioune sinn ënnerschriwwen a ginn virun der Installatioun gepréift.
 - [ ] **Demo** op de Serveren vun de Schoulen ausgeschalt (`DEMO_ENABLED=false`).
 - [ ] **Protokoller** héchstens 14 Deeg gehalen; IP-Adresse si schonn ofgekierzt.
 - [ ] **Der Schoul hëllefen** bei Ufroen an Datepannen, an um Enn vum Kontrakt alles läschen, Sécherungen inklusiv, bannent 30 Deeg.
 
 ## Dokumenter a wou een se fënnt
 
-All Dokumenter leien an den Dossieren `docs/legal/` an `docs/security/` vum Quellcode, an all Server weist se ënner **Wéi Dyson Nestbox funktionéiert** (`/docs/`).
+All Dokumenter leien an den Dossieren `docs/legal/` an `docs/security/` vum Quellcode, an all Server weist se ënner **Wéi Dyson-Nestbox funktionéiert** (`/docs/`).
 
 | Dokument | Fichier | Sproochen |
 | --- | --- | --- |
@@ -209,6 +209,6 @@ All Dokumenter leien an den Dossieren `docs/legal/` an `docs/security/` vum Quel
 | Choix vun den Elteren (Pabeierformulaire) | [image-consent.md](image-consent.md) | EN, FR, DE, LB |
 | Benotzungskonditiounen; Donnéeë läschen; Dateschutz vun der App | [terms.md](terms.md), [delete-your-data.md](delete-your-data.md), [android-app-privacy.md](android-app-privacy.md) | EN, FR, DE, LB |
 | Bedrohungsmodell; Checklëscht fir d’Sécherheet vum Server | [threat-model.md](../security/threat-model.md), [hardening.md](../security/hardening.md) | EN |
-| Wat Dyson Nestbox späichert | D’Säit *Wat Dyson Nestbox späichert* op all Server | Sechs Sproochen |
+| Wat Dyson-Nestbox späichert | D’Säit *Wat Dyson-Nestbox späichert* op all Server | Sechs Sproochen |
 
 Déi intern Dokumenter (Register, DSFA, Kontrakt, Plang fir d’Läschen, Prozedur bei Datepannen) bleiwen op Englesch fir den DSB an de Bedreiwer; Schoule kënne se iwwersetzen, wann néideg. Alles, wat Famillen a Kanner liesen, gëtt et op Englesch, Franséisch, Däitsch a Lëtzebuergesch.

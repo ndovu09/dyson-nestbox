@@ -4,7 +4,7 @@
 // DEBUGGING: each job runs at most once per key – its marker is in the meta table (key 'job:<name>:<day>'). To run
 // today's backup again, delete that marker or use deploy/nestbox-cli.sh backup. NESTBOX_DEBUG=jobs logs each round.
 // Errors in a job are logged as "jobs …" and never stop the others.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { sendQueued } from './notify.js';
 import { debug } from './debug.js';

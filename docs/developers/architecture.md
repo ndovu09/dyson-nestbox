@@ -1,6 +1,6 @@
 # Architecture
 
-Dyson Nestbox is deliberately small and boring: one Node.js process, one SQLite file, one folder of uploads, and a browser app with no build step. **No external packages** — only Node’s standard library and the web platform.
+Dyson-Nestbox is deliberately small and boring: one Node.js process, one SQLite file, one folder of uploads, and a browser app with no build step. **No external packages** — only Node’s standard library and the web platform.
 
 ```
 browser (PWA, ES modules)            server (Node.js 24)                     disk (DATA_DIR)

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The pictures for "Captain Sharko's Motley Flock" (Dyson Nestbox 1.19.0).
+"""The pictures for "Captain Sharko's Motley Flock" (Dyson-Nestbox 1.19.0).
 
 Every character is drawn by one function here, so they look the same in every picture. The characters
 follow photos of the real flock and of Dusty the cat. Run this file to write the SVG files into
 web/books/captain-sharko/. Plain Python 3, no libraries.
-SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 SPDX-License-Identifier: EUPL-1.2
 """
 import math, os, random

@@ -1,5 +1,5 @@
 // Pupil screens: big buttons, few words, pictures everywhere.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, go, fmtDate, featureOn } from '../core.js';
 import { myLessons, pupilTile } from './lessons.js';
@@ -144,7 +144,7 @@ export function myPrivacy(main) {
   const points = [
     ['🪺', t('Your nest is yours. Your teachers, your family and the school can see your work. Other children see it only if your teacher shares it.')],
     ['📸', t('Other families see photos of you only if your family says yes.')],
-    ['🗺️', t('When you add a photo or a video, Dyson Nestbox removes the hidden information that could show where it was taken.')],
+    ['🗺️', t('When you add a photo or a video, Dyson-Nestbox removes the hidden information that could show where it was taken.')],
     ['🎂', t('We never ask for your birthday, your address, your phone number or where you are.')],
     ['🚫', t('There are no adverts here, and nobody follows what you do. If you press play on a YouTube or Vimeo video, that website can see your device.')],
     ['🤫', t('Do not write secrets in your work: no addresses, phone numbers or passwords.')],

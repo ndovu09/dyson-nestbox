@@ -1,6 +1,6 @@
 // Shared screens and components: post cards, adding work, quiz player, video player,
 // messages, settings and reporting a concern.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
@@ -241,7 +241,7 @@ export function bookDialog(pupilId, name) {
     h('div', { class: 'row wrap' }, h('button', { class: 'chip', type: 'button', onclick: () => quick(1) }, t('Last month')), h('button', { class: 'chip', type: 'button', onclick: () => quick(3) }, t('Last 3 months')),
       h('button', { class: 'chip', type: 'button', onclick: () => { from.value = ''; to.value = today; } }, t('Everything this year'))),
     h('div', { class: 'row wrap' }, field(t('From'), from), field(t('To'), to)), field(t('Language'), lang),
-    inApp && !appCan('printPage') ? h('p', { class: 'small muted' }, t('To print, open Dyson Nestbox in a web browser on a computer or tablet, or update the Android app.')) : null,
+    inApp && !appCan('printPage') ? h('p', { class: 'small muted' }, t('To print, open Dyson-Nestbox in a web browser on a computer or tablet, or update the Android app.')) : null,
     h('div', { class: 'row end' }, open)]);
   open.addEventListener('click', () => {
     const q = new URLSearchParams({ lang: lang.value, ...(from.value ? { from: from.value } : {}), ...(to.value ? { to: to.value } : {}) });
@@ -862,7 +862,7 @@ function storyPart(a) {
   if (a.hidden) out.push(h('p', { class: 'notice' }, '🛡️ ', staff ? t('The photos are hidden from families: a family has changed its choices for {names}. Delete this story or post it again without them.', { names: (a.blockedNames || []).join(', ') }) : t('The photos are not shown at the moment.')));
   if (a.files?.length) out.push(h('div', { class: 'story-media' + (a.hidden ? ' faded' : '') }, a.files.map((f) => mediaEl({ ...f, kind: f.mime.startsWith('video/') ? 'video' : 'photo' }))));
   // 1.23.1: a reminder for families (and staff see what families see)
-  if (a.files?.length && !a.hidden && !a.noChildren && (staff || state.me.user.role === 'parent')) out.push(h('p', { class: 'small story-keep' }, '🔒 ', t("These photos show other people's children: please don't share them outside Dyson Nestbox.")));
+  if (a.files?.length && !a.hidden && !a.noChildren && (staff || state.me.user.role === 'parent')) out.push(h('p', { class: 'small story-keep' }, '🔒 ', t("These photos show other people's children: please don't share them outside Dyson-Nestbox.")));
   if (staff) out.push(h('p', { class: 'small muted' }, '👀 ', a.noChildren ? t('No children can be seen.') : t('Children who can be seen: {names}', { names: (a.shownNames || []).join(', ') || '–' })));
   if (a.canHeart && featureOn('family_comments')) {
     const heart = h('button', { class: 'heart-btn' + (a.hearted ? ' on' : ''), type: 'button', 'aria-pressed': String(!!a.hearted), 'aria-label': t('Heart') }, a.hearted ? '❤️' : '🤍', ' ', String(a.hearts));
@@ -917,7 +917,7 @@ export function newAnnouncement(classId) {
   const prog = progressBar(); prog.el.classList.add('hidden');
   const send = h('button', { class: 'btn primary', type: 'submit' }, t('Post announcement'));
   form.append(h('div', { class: 'field' }, addMedia, prev), who,
-    h('p', { class: 'small muted' }, t('Families get an email in their own language saying there is news. The text itself stays in Dyson Nestbox.')), prog.el, send);
+    h('p', { class: 'small muted' }, t('Families get an email in their own language saying there is news. The text itself stays in Dyson-Nestbox.')), prog.el, send);
   const close = modal(t('New announcement'), form);
   form.addEventListener('submit', busy(send, async () => {
     const d = formData(form);
@@ -964,9 +964,9 @@ export async function settings(main) {
     h('div', { class: 'card stack' }, h('h2', null, t('Accessibility: reading and seeing')), h('p', { class: 'small muted' }, t('Dyslexia font, easier spacing, larger text, higher contrast and less movement. Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
     notificationsCard() || (featureOn('web_push') ? webPushCard() : null) || '', androidCard() || '');
   if (me.role !== 'pupil' && state.me.feedbackEmail) {
-    // 1.10.0: ideas and feedback go to the people who develop Dyson Nestbox (FEEDBACK_EMAIL).
+    // 1.10.0: ideas and feedback go to the people who develop Dyson-Nestbox (FEEDBACK_EMAIL).
     main.append(h('div', { class: 'card stack' }, h('h2', null, '💡 ', t('Ideas and feedback')),
-      h('p', { class: 'small muted' }, t('Tell the people who develop Dyson Nestbox what would make it better. It opens your own email program; you see everything before you send it.')),
+      h('p', { class: 'small muted' }, t('Tell the people who develop Dyson-Nestbox what would make it better. It opens your own email program; you see everything before you send it.')),
       h('div', null, h('button', { class: 'btn', type: 'button', onclick: () => import('./health.js').then((m) => m.sendFeedback()) }, '✉️ ', t('Send an idea or feedback')))));
   }
   if (me.role !== 'pupil') {
@@ -980,7 +980,7 @@ export async function settings(main) {
       pic.addEventListener('change', async () => { await api('PUT', '/api/me', { weeklyPicture: pic.checked }); me.weeklyPicture = pic.checked; toast(t('Saved.')); });
       return [h('label', { class: 'check' }, sum, ' 📬 ', t('A short summary every Friday: how many pieces of work, feedback and next steps')),
         h('label', { class: 'check' }, pic, ' 🖼 ', t('Include a picture of the best work of the week')),
-        h('p', { class: 'small muted' }, t('A picture in an email leaves Dyson Nestbox and stays in your mailbox. Only turn this on if you are happy with that.'))];
+        h('p', { class: 'small muted' }, t('A picture in an email leaves Dyson-Nestbox and stays in your mailbox. Only turn this on if you are happy with that.'))];
     })() : null;
     main.append(h('div', { class: 'card stack' }, h('h2', null, t('Email updates')), h('p', { class: 'small muted' }, t('Emails never contain pupil work, only a link to sign in.')), digest, weekly));
   }
@@ -994,7 +994,7 @@ export async function settings(main) {
   }
   const out = h('button', { class: 'btn ghost', type: 'button' }, t('Sign out'));
   out.addEventListener('click', busy(out, signOut));
-  main.append(h('div', { class: 'card stack' }, h('h2', null, t('Privacy')), h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), out));
+  main.append(h('div', { class: 'card stack' }, h('h2', null, t('Privacy')), h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores')), out));
 }
 function twoFactorCard(me) {
   // 1.28.2: changing two-step sign-in asks for the password (and a current code when it is already on); people
@@ -1067,7 +1067,7 @@ export async function enterPupilView(classId, { reset = false, then = '/', board
 /** 1.18.0: "Try it as a pupil" – opens the pupil view of the class straight on this task, quiz or list. */
 export function tryAsPupil(classId, path) {
   if (!state.me?.pupilView || !classId) return null;
-  const b = h('button', { class: 'btn ghost', type: 'button', title: t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.') }, '🧒 ', t('Try it as a pupil'));
+  const b = h('button', { class: 'btn ghost', type: 'button', title: t('See Dyson-Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.') }, '🧒 ', t('Try it as a pupil'));
   b.addEventListener('click', busy(b, () => enterPupilView(Number(classId), { then: path })));
   return h('div', { class: 'row end try-pupil' }, b);
 }
@@ -1093,7 +1093,7 @@ export function previewButtons(classId, { small = false } = {}) {
     return b;
   };
   return [
-    mk('🧒 ' + t('Pupil view'), () => enterPupilView(classId), t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.')),
+    mk('🧒 ' + t('Pupil view'), () => enterPupilView(classId), t('See Dyson-Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.')),
     mk('👪 ' + t('Family view'), () => enterPupilView(classId, { as: 'family' }), t('See what a family of this class sees, with the sample pupil’s sample family.')),
     mk('📺 ' + t('On the board'), () => boardPupilView(classId), t('The pupil view in full screen, to show the class how something works.')),
   ];
@@ -1103,7 +1103,7 @@ export function pupilViewDialog() {
   const classes = state.me?.classes || [];
   if (classes.length === 1) return enterPupilView(classes[0].id).catch((e) => toast(errorText(e), 'error'));
   modal(t('Pupil view'), h('div', { class: 'stack' },
-    h('p', null, t('See Dyson Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.')),
+    h('p', null, t('See Dyson-Nestbox as a pupil of this class sees it, with a sample pupil. Families never see the sample pupil.')),
     h('p', { class: 'small muted' }, t('Which class?')),
     h('div', { class: 'stack small-gap' }, classes.map((c) => h('div', { class: 'row between wrap card' }, h('strong', null, c.name), h('div', { class: 'row wrap' }, previewButtons(c.id, { small: true })))))));
 }
@@ -1138,7 +1138,7 @@ export async function signOut() {
   go('/');
 }
 
-// 1.20.0: before yearbook files leave Dyson Nestbox – only children whose families agreed may be recognisable,
+// 1.20.0: before yearbook files leave Dyson-Nestbox – only children whose families agreed may be recognisable,
 // and file names can be neutral (class-0001.jpg) instead of children's names. Resolves to { neutral } or null.
 export function yearbookConfirm() {
   return new Promise((resolve) => {

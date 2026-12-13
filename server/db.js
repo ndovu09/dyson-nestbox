@@ -8,7 +8,7 @@
 //   sudo -u nestbox sqlite3 -readonly "$DATA_DIR/nestbox.sqlite" '.tables'
 // Never change a live database by hand; if you must, stop the service and take a backup first
 // (deploy/nestbox-cli.sh backup). Which data is kept and for how long: STORES (near the end) and lifecycle.js.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
@@ -562,7 +562,7 @@ CREATE TABLE IF NOT EXISTS meeting_waitlist (
   UNIQUE (staff_id, pupil_id)
 );
 -- 1.19.0: reading books. A school's books: imported from the starter list (public-domain books from
--- Project Gutenberg), bundled with Dyson Nestbox, or made by staff page by page. Teachers give books to
+-- Project Gutenberg), bundled with Dyson-Nestbox, or made by staff page by page. Teachers give books to
 -- classes; each pupil's place in a book is kept so they can stop and carry on later.
 CREATE TABLE IF NOT EXISTS books (
   id INTEGER PRIMARY KEY,
@@ -1406,8 +1406,8 @@ CREATE TABLE IF NOT EXISTS training_records (
 CREATE INDEX IF NOT EXISTS training_records_user ON training_records(user_id, item_id);
 `;
 
-// A plain-language description of everything Dyson Nestbox stores, used by the
-// public "What Dyson Nestbox stores" page. Keep it in step with the schema above.
+// A plain-language description of everything Dyson-Nestbox stores, used by the
+// public "What Dyson-Nestbox stores" page. Keep it in step with the schema above.
 export const STORES = [
   { item: 'pupil_name', fields: ['first_name', 'last_name (initial only)', 'avatar', 'year_group', 'class'], why: 'pupil_name_why', kept: 'kept_until_pack_expiry' },
   { item: 'pupil_work', fields: ['photos', 'drawings', 'voice', 'video', 'writing', 'files', 'stars the pupil chose', 'classmates it was made with', 'how the pupil rated it against “I can…”', 'a video’s title and trim', 'full-quality copies of photos and videos, only with the family’s yearbook choice'], why: 'pupil_work_why', kept: 'kept_until_pack_expiry' },
@@ -1501,7 +1501,7 @@ const ADDED_COLUMNS = [
   ['sessions', 'acting_pupil', 'INTEGER'],
   // 1.18.0: a video title, pieces marked for the yearbook, and full-quality copies (kept next to the file as <path>.full)
   ['posts', 'title', "TEXT NOT NULL DEFAULT ''"],
-  // 1.19.2: built-in books are refreshed when the copy that comes with Dyson Nestbox changes;
+  // 1.19.2: built-in books are refreshed when the copy that comes with Dyson-Nestbox changes;
   // a pupil's own spelling list of words they picked while reading ("Words from my books")
   ['books', 'builtin_version', "TEXT NOT NULL DEFAULT ''"],
   ['spelling_lists', 'words_of', 'INTEGER'],
@@ -1617,7 +1617,7 @@ function migrate(raw) {
     if (!cols.includes(column)) raw.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
   }
   // 1.2.0: the old "photos may be shared" tick box becomes a recorded answer from the school, so
-  // nothing that was allowed before is lost. Whether the child may use Nestbox is asked afresh.
+  // nothing that was allowed before is lost. Whether the child may use Dyson-Nestbox is asked afresh.
   if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'consent_import_1_2'").get()) {
     raw.exec(`INSERT INTO consent_records(school_id, pupil_id, round, responder, label, all_parents, source, answers, wording)
       SELECT u.school_id, u.id, COALESCE(s.consent_round, 1), 'paper:before 1.2.0', 'before 1.2.0', 1, 'import', '{"photos":1,"share":1}', 'before-1.2.0'

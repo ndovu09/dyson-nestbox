@@ -1,5 +1,5 @@
-<!-- translated from admin.en.md, sha256 1b5467b657a5 -->
-# Dyson Nestbox: Guide fir d’Administrateure vun der Schoul
+<!-- translated from admin.en.md, sha256 560b885b1d43 -->
+# Dyson-Nestbox: Guide fir d’Administrateure vun der Schoul
 <!-- subtitle: D’Schoul ariichten, de Betrib sécheren an heefeg Problemer léisen -->
 
 > Kont schützen → Astellunge vun der Schoul → Persounen derbäisetzen → Familljen informéieren → Zoustand kontrolléieren → Wöchentlech Kontrollen → Schouljoresenn
@@ -9,7 +9,7 @@
 1. Mellt Iech un a wielt an den **Astellungen** **Umeldung an zwee Schrëtt aschalten**. D’Admin-Säiten verlaangen dat.
 2. **Admin → Astellunge vun der Schoul**: Numm, „Bedriwwe vun“, Kontakt-E-Mail, Standardsprooch, Link op d’Dateschutzerklärung, leschte Schouldag, wéi laang Saache behale ginn, an d’Schoulnetzer, an deenen d’QR-Codë vun de Klasse funktionéieren.
 3. **Admin → Funktiounen**: Schalt aus, wat Är Schoul net benotzt. Et gëtt näischt geläscht.
-4. **Admin → Personal**: Setzt d’Personal mat senger Roll derbäi. Kräizt **Responsabel fir de Kannerschutz** a **Bibliothekär** bei de richtege Persounen un. Wielt d’Roll **IT-Administrateur** fir déi Persoun, déi sech ëm Dyson Nestbox këmmert: si gesäit nëmmen Zoustand a Serverstatus, an nëmme si kritt Problemmeldungen a Serverwarnungen.
+4. **Admin → Personal**: Setzt d’Personal mat senger Roll derbäi. Kräizt **Responsabel fir de Kannerschutz** a **Bibliothekär** bei de richtege Persounen un. Wielt d’Roll **IT-Administrateur** fir déi Persoun, déi sech ëm Dyson-Nestbox këmmert: si gesäit nëmmen Zoustand a Serverstatus, an nëmme si kritt Problemmeldungen a Serverwarnungen.
 5. Setzt **Kanner** an **Elteren** een nom aneren derbäi, oder mat **Import an iSAMS** (CSV, iSAMS, OneRoster). Dir gesitt ëmmer fir d’éischt eng Virschau.
 6. Wann d’Personal Microsoft- oder Google-Konte vun der Schoul huet: **Admin → Astellunge vun der Schoul → Wéi d’Personal sech umellt → D’Personal muss de Kont vun der Schoul benotzen**. Elteren behalen E-Mail a Passwuert, Kanner hir Biller oder PIN.
 
@@ -42,7 +42,7 @@
 
 **1.27.0:** Ënner **Formatiounen → Verwalten → Responsabel** wielen d’Admins d’Responsabel fir Formatiounen a Léierpläng. Ënner **Säll → Verwalten** wielt Dir d’Concierge. D’Wierder vun der Schoul fir Lob leet Dir am Tab Lob vun enger Klass fest. Ier Dir Léierpläng benotzt, huelt se an d’Dateschutzerklärung an d’Verzeechnes vun de Veraarbechtungen op a préift d’Rechtsgrondlag mat Ärem DPO.
 
-**Serverstatus a Live-Stonnen (1.29.0):** **Admin → Serverstatus** weist de Prozessor, den Aarbechtsspäicher, d’Späicherplaz, d’Netzwierk a wéi séier Nestbox äntwert, fir déi lescht Stonn oder déi lescht 24 Stonnen – kuckt en während Elterenowender a Live-Stonnen. Admins kréien eng E-Mail, wann d’Disk bal voll ass oder de Server iwwerlaascht bleift. Live-Stonne benotzen deeselwechten STUN/TURN-Server wéi Videogespréicher; schalt se ënner **Admin → Funktiounen** aus, wann d’Schoul se net wëll. Huelt se virun der éischter Stonn an d’Dateschutzinformatioun an an d’Verzeechnes vun de Veraarbechtungen op.
+**Serverstatus a Live-Stonnen (1.29.0):** **Admin → Serverstatus** weist de Prozessor, den Aarbechtsspäicher, d’Späicherplaz, d’Netzwierk a wéi séier Dyson-Nestbox äntwert, fir déi lescht Stonn oder déi lescht 24 Stonnen – kuckt en während Elterenowender a Live-Stonnen. Admins kréien eng E-Mail, wann d’Disk bal voll ass oder de Server iwwerlaascht bleift. Live-Stonne benotzen deeselwechten STUN/TURN-Server wéi Videogespréicher; schalt se ënner **Admin → Funktiounen** aus, wann d’Schoul se net wëll. Huelt se virun der éischter Stonn an d’Dateschutzinformatioun an an d’Verzeechnes vun de Veraarbechtungen op.
 
 ## 6. Schouljoresenn
 

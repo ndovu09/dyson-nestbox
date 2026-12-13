@@ -1,6 +1,6 @@
 # Install with Docker
 
-This is the easiest way to run Dyson Nestbox on a Linux server, a VPS or a NAS that supports Docker.
+This is the easiest way to run Dyson-Nestbox on a Linux server, a VPS or a NAS that supports Docker.
 
 ## What you need
 
@@ -37,7 +37,7 @@ docker compose logs nestbox
 The log shows:
 
 ```
-  🐔 Dyson Nestbox is not set up yet.
+  🐔 Dyson-Nestbox is not set up yet.
   Open https://nestbox.myschool.lu/#/setup and enter this setup code: 7Gk2…
 ```
 
@@ -54,7 +54,7 @@ SMTP_HOST=smtp.myschool.lu
 SMTP_PORT=587
 SMTP_USER=nestbox@myschool.lu
 SMTP_PASS=...
-MAIL_FROM=Dyson Nestbox <nestbox@myschool.lu>
+MAIL_FROM=Dyson-Nestbox <nestbox@myschool.lu>
 ```
 
 Then `docker compose up -d` again. For best delivery, add the server to your domain’s SPF record and enable DKIM signing on the mail server.
@@ -83,7 +83,7 @@ It should print `200`. **Admin → Health → Reading books** shows whether the 
 
 ## Inside the school network only
 
-If the server should not be reachable from the internet, replace `deploy/Caddyfile` with `deploy/Caddyfile.local` and read [HTTPS on a school network](https-on-a-school-network.md). Note that parents then cannot use Dyson Nestbox from home.
+If the server should not be reachable from the internet, replace `deploy/Caddyfile` with `deploy/Caddyfile.local` and read [HTTPS on a school network](https-on-a-school-network.md). Note that parents then cannot use Dyson-Nestbox from home.
 
 ## Without Caddy
 

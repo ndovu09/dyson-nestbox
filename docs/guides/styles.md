@@ -1,10 +1,10 @@
 # Styles
 
-*New in 1.28.0.* Besides its colours, a school can offer **styles** – they change shapes, type, spacing and the top bar, never the school's colours. Nothing changes until an admin chooses: **Classic**, the look Dyson Nestbox has always had, stays the default for everyone.
+*New in 1.28.0.* Besides its colours, a school can offer **styles** – they change shapes, type, spacing and the top bar, never the school's colours. Nothing changes until an admin chooses: **Classic**, the look Dyson-Nestbox has always had, stays the default for everyone.
 
 | Style | What it is like | For |
 |---|---|---|
-| **Classic** | The look Dyson Nestbox has always had | Everyone |
+| **Classic** | The look Dyson-Nestbox has always had | Everyone |
 | **Calm** | Flat and quiet, no shadows, more space | Everyone |
 | **Compact** | Smaller text and tighter rows, the top bar in the school's colour – for desks and long lists (librarians, admins) | Staff and families |
 | **Playful** | Chunky, round shapes and a rounded font | Everyone |

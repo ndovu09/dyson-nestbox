@@ -1,13 +1,13 @@
-# Dyson Nestbox – how to delete your account and data
+# Dyson-Nestbox – how to delete your account and data
 
-*For the Dyson Nestbox app (Android, `fr.dysonnestbox.app`) and website, by James Dyson. [Français](#francais) · [Deutsch](#deutsch) · [Lëtzebuergesch](#letzebuergesch)*
+*For the Dyson-Nestbox app (Android, `fr.dysonnestbox.app`) and website, by James Dyson. [Français](#francais) · [Deutsch](#deutsch) · [Lëtzebuergesch](#letzebuergesch)*
 
-Your Dyson Nestbox account and your child's work are kept **on your school's own server**, and the school decides about them. The app and its developer do not keep a copy.
+Your Dyson-Nestbox account and your child's work are kept **on your school's own server**, and the school decides about them. The app and its developer do not keep a copy.
 
 ## How to ask for deletion
 
-1. **Write to your school** (the class teacher or the school office) and say what you want deleted: your whole account, your child's account, or particular work or messages. The school's contact details are in its privacy notice, linked at the bottom of its Dyson Nestbox sign-in page.
-2. **The school deletes it.** A school admin deletes the account or data in Dyson Nestbox; deletion is immediate. The school must answer within one month (GDPR Article 12).
+1. **Write to your school** (the class teacher or the school office) and say what you want deleted: your whole account, your child's account, or particular work or messages. The school's contact details are in its privacy notice, linked at the bottom of its Dyson-Nestbox sign-in page.
+2. **The school deletes it.** A school admin deletes the account or data in Dyson-Nestbox; deletion is immediate. The school must answer within one month (GDPR Article 12).
 3. **Using dyson-nestbox.fr?** Write to j.dyson@orange.fr from the email address of your account, with your name, your child's name and class.
 4. **Data on your phone:** uninstall the app (or sign out to delete the session and notification key).
 

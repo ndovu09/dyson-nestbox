@@ -1,4 +1,4 @@
-<!-- translated from phonics.md, sha256 9bb6b3ce8911 -->
+<!-- translated from phonics.md, sha256 4a305d734dc5 -->
 # Laute und Buchstaben
 
 *Neu in Version 1.23.0.* **🔤 Laute und Buchstaben** bringt Kindern das Lesen über die Laute bei – auf **Englisch, Französisch, Deutsch und Luxemburgisch**. Eine Klasse arbeitet sich in Stufen durch die Laute; jede Stufe bringt ein paar neue Laute, und jedes Wort, jedes Lernwort und jedes Spiel nutzt nur die bisher gelernten Laute. Lehrkräfte nutzen es an der Tafel und um jedes Kind zu überprüfen; die Kinder üben mit kurzen Spielen in der Klasse oder zu Hause; die Familien sehen eine kurze Übersicht; die Ergebnisse gehen ins Notenbuch.
@@ -14,7 +14,7 @@ Ein- und ausschalten unter **Verwaltung → Funktionen → Laute und Buchstaben*
 | Deutsch | 6 | 56 | 122 | Lernwörter; Silben |
 | Luxemburgisch | 6 | 49 | 74 | Lernwörter; Silben |
 
-Die Reihenfolge ist Dyson Nestbox’ eigene: Keinem veröffentlichten Lehrgang wird gefolgt, keiner wird kopiert. Sie beginnt mit ein paar häufigen einzelnen Buchstaben, aus denen viele kurze Wörter entstehen, bringt dann die übrigen, danach Buchstaben, die zusammen einen Laut bilden (sch, ei, au …), und zuletzt andere Schreibweisen schon bekannter Laute. Die Wörter sind Laut für Laut geschrieben und erscheinen deshalb mit **Lautzeichen**: ein Punkt unter einem Buchstaben, der ein Laut ist, ein Strich unter Buchstaben, die zusammen einen Laut bilden, ein blasser Buchstabe, wenn er stumm ist, und ein verbundenes Paar für einen getrennten Laut (cake: a…e).
+Die Reihenfolge ist Dyson-Nestbox’ eigene: Keinem veröffentlichten Lehrgang wird gefolgt, keiner wird kopiert. Sie beginnt mit ein paar häufigen einzelnen Buchstaben, aus denen viele kurze Wörter entstehen, bringt dann die übrigen, danach Buchstaben, die zusammen einen Laut bilden (sch, ei, au …), und zuletzt andere Schreibweisen schon bekannter Laute. Die Wörter sind Laut für Laut geschrieben und erscheinen deshalb mit **Lautzeichen**: ein Punkt unter einem Buchstaben, der ein Laut ist, ein Strich unter Buchstaben, die zusammen einen Laut bilden, ein blasser Buchstabe, wenn er stumm ist, und ein verbundenes Paar für einen getrennten Laut (cake: a…e).
 
 > Die luxemburgische Liste folgt der Rechtschreibung von 2019 und wurde sorgfältig geschrieben, aber lassen Sie sie bitte von einer Luxemburgisch-Lehrkraft durchsehen. Jede Schule kann jedes Wort **verdecken** und eigene **hinzufügen** (siehe *Wörter*).
 
@@ -30,11 +30,11 @@ Wählen Sie **Laute**, **Wörter**, **Lernwörter**, **Quatschwörter** (Englisc
 
 ## 📖 Geschichten (1.24.0)
 
-Kurze **lautgetreue Bücher** für jede Stufe: Jedes Wort lässt sich mit den Lauten dieser Stufe und der Stufen davor lesen oder ist ein schon gelerntes Lernwort. Es gibt in jeder Sprache mindestens eine Geschichte pro Stufe (für Dyson Nestbox geschrieben; lassen Sie die französischen und luxemburgischen bitte von einer Lehrkraft der Sprache durchlesen).
+Kurze **lautgetreue Bücher** für jede Stufe: Jedes Wort lässt sich mit den Lauten dieser Stufe und der Stufen davor lesen oder ist ein schon gelerntes Lernwort. Es gibt in jeder Sprache mindestens eine Geschichte pro Stufe (für Dyson-Nestbox geschrieben; lassen Sie die französischen und luxemburgischen bitte von einer Lehrkraft der Sprache durchlesen).
 
 - **An der Tafel lesen**: eine Seite nach der anderen, groß. Tippen Sie auf einen Laut, um ihn mit Ihrer Stimme zu hören; Lernwörter sind markiert (Wellenlinie) – tippen Sie auf eines, um das ganze Wort zu hören. Pfeiltasten oder Leertaste blättern um.
 - **Kinder** finden **📖 Geschichten** auf ihrer Seite Laute und Buchstaben: nur die Geschichten ihrer Stufe und der Stufen davor. Ein Stern zeigt, welche sie gelesen haben; das zählt für die Lehrkraft als Übung.
-- **Eine Geschichte schreiben**: Wählen Sie die Stufe, schreiben Sie ein oder zwei kurze Sätze pro Seite und ein Emoji als Bild. Während Sie tippen, listet Dyson Nestbox die Wörter auf, die **noch nicht gelernte Laute** nutzen (⛔), und Wörter mit gelernten Buchstaben, die nicht in den Wortlisten stehen (👀 – prüfen Sie, ob sie sich lesen, wie sie geschrieben werden, oder fügen Sie sie unter *Wörter* hinzu).
+- **Eine Geschichte schreiben**: Wählen Sie die Stufe, schreiben Sie ein oder zwei kurze Sätze pro Seite und ein Emoji als Bild. Während Sie tippen, listet Dyson-Nestbox die Wörter auf, die **noch nicht gelernte Laute** nutzen (⛔), und Wörter mit gelernten Buchstaben, die nicht in den Wortlisten stehen (👀 – prüfen Sie, ob sie sich lesen, wie sie geschrieben werden, oder fügen Sie sie unter *Wörter* hinzu).
 - **Kinder sehen sie**: Häkchen weg, um eine Geschichte (eingebaut oder eigene) vor den Kindern zu verbergen.
 - **🖨️** druckt eine Geschichte als kleines Buch, zwei Seiten pro Blatt.
 
@@ -67,7 +67,7 @@ Nehmen Sie jeden Laut einmal auf, so wie Sie ihn in der Klasse sagen: den **rein
 
 ## 📝 Wörter
 
-Jedes Wort jeder Stufe mit seinen Lautzeichen. **Nehmen Sie das Häkchen** bei einem Wort **weg**, um es vor den Kindern zu verbergen (das Personal sieht es weiter). **＋ Ein Wort hinzufügen**: Schreiben Sie es Laut für Laut mit „·“, „-“ oder „.“ zwischen den Lauten, dann „|“ und ein Emoji als Bild, zum Beispiel `sh-i-p|🚢` oder `F-i-sch|🐟`; ein stummer Buchstabe bekommt „°“ (`l·ou·p°`). Dyson Nestbox berechnet, ab welcher Stufe die Kinder es lesen können, und lehnt einen Laut ab, der nicht in der Liste steht.
+Jedes Wort jeder Stufe mit seinen Lautzeichen. **Nehmen Sie das Häkchen** bei einem Wort **weg**, um es vor den Kindern zu verbergen (das Personal sieht es weiter). **＋ Ein Wort hinzufügen**: Schreiben Sie es Laut für Laut mit „·“, „-“ oder „.“ zwischen den Lauten, dann „|“ und ein Emoji als Bild, zum Beispiel `sh-i-p|🚢` oder `F-i-sch|🐟`; ein stummer Buchstabe bekommt „°“ (`l·ou·p°`). Dyson-Nestbox berechnet, ab welcher Stufe die Kinder es lesen können, und lehnt einen Laut ab, der nicht in der Liste steht.
 
 ## Kinder: üben, in der Klasse oder zu Hause
 
@@ -93,4 +93,4 @@ Auf der Seite des Kindes zeigt **🔤 Laute und Buchstaben** die Stufe, die Laut
 
 ## Woher die Ideen kommen
 
-Systematische synthetische Phonics – ein paar Laute lehren, sie gleich zu Wörtern verbinden, Quatschwörter lesen, um das Erlesen zu prüfen, alle paar Wochen die Laute überprüfen, Gruppen nach Stand – ist gängige Praxis, etwa in Read Write Inc. (Ruth Miskin) und Reading Eggs. Dyson Nestbox übernimmt nur die Ideen; keine ihrer Bilder, Reime, Merksätze, Karten, Wortlisten oder ihre Reihenfolge der Laute. Siehe [Danksagungen](../credits.md).
+Systematische synthetische Phonics – ein paar Laute lehren, sie gleich zu Wörtern verbinden, Quatschwörter lesen, um das Erlesen zu prüfen, alle paar Wochen die Laute überprüfen, Gruppen nach Stand – ist gängige Praxis, etwa in Read Write Inc. (Ruth Miskin) und Reading Eggs. Dyson-Nestbox übernimmt nur die Ideen; keine ihrer Bilder, Reime, Merksätze, Karten, Wortlisten oder ihre Reihenfolge der Laute. Siehe [Danksagungen](../credits.md).

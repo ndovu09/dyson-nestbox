@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Number Nest – maths you can touch</title>
 <!--
-  "Number Nest" (Dyson Nestbox 1.13.0): virtual maths manipulatives and one-minute number-fact challenges.
+  "Number Nest" (Dyson-Nestbox 1.13.0): virtual maths manipulatives and one-minute number-fact challenges.
   The choice of tools follows what primary teachers use every day and what two well-known free collections offer:
   MathsBot's manipulatives by Jonathan Hall (https://mathsbot.com/manipulativeMenu) and the White Rose Maths
   digital tools and 1-Minute Maths (https://whiteroseeducation.com). No code, pictures or questions were copied
-  from either; everything here was written for Nestbox. See docs/credits.md.
-  Works on the board (zoom and full screen) and on pupils' tablets. Inside Nestbox, a pupil's one-minute results
+  from either; everything here was written for Dyson-Nestbox. See docs/credits.md.
+  Works on the board (zoom and full screen) and on pupils' tablets. Inside Dyson-Nestbox, a pupil's one-minute results
   are saved to their account and appear in the class mark book; nothing is sent anywhere else.
-  SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+  SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
   SPDX-License-Identifier: EUPL-1.2
 -->
 <style>
@@ -124,7 +124,7 @@ table.res{border-collapse:collapse;margin:0 auto}table.res td,table.res th{paddi
     <button id="smaller" type="button" aria-label="Smaller">A−</button>
     <button id="bigger" type="button" aria-label="Bigger">A+</button>
     <button id="full" type="button" aria-label="Full screen">⛶</button>
-    <button id="finish" type="button">🐔 Nestbox</button>
+    <button id="finish" type="button">🐔 Dyson-Nestbox</button>
   </span>
 </div>
 <main class="wrap" id="main" aria-live="polite"></main>
@@ -213,7 +213,7 @@ const S = {
   wrongs: ["Let's look at these again", "Revoyons ceux-ci", "Die schauen wir noch einmal an", "Déi kucke mer nach eng Kéier", "Vamos ver estas outra vez", "Rivediamo questi"],
   again: ["Again", "Encore", "Nochmal", "Nach eng Kéier", "Outra vez", "Ancora"],
   back: ["Back", "Retour", "Zurück", "Zeréck", "Voltar", "Indietro"],
-  saved: ["Saved in your Nestbox.", "Enregistré dans ton Nestbox.", "In deinem Nestbox gespeichert.", "An dengem Nestbox gespäichert.", "Guardado no teu Nestbox.", "Salvato nel tuo Nestbox."],
+  saved: ["Saved in your Dyson-Nestbox.", "Enregistré dans ton Dyson-Nestbox.", "In deinem Dyson-Nestbox gespeichert.", "An dengem Dyson-Nestbox gespäichert.", "Guardado no teu Dyson-Nestbox.", "Salvato nel tuo Dyson-Nestbox."],
   local: ["Your results are kept in this browser only.", "Tes résultats restent dans ce navigateur.", "Deine Ergebnisse bleiben nur in diesem Browser.", "Deng Resultater bleiwen nëmmen an dësem Browser.", "Os teus resultados ficam só neste navegador.", "I tuoi risultati restano solo in questo browser."],
   teacher: ["Teachers: press ⛶ and A+ to use the tools on the board.", "Enseignants : appuyez sur ⛶ et A+ pour utiliser les outils au tableau.", "Lehrkräfte: Mit ⛶ und A+ lassen sich die Werkzeuge an der Tafel nutzen.", "Enseignanten: Mat ⛶ an A+ kënnt dir d'Geschir un der Tafel benotzen.", "Professores: carreguem em ⛶ e A+ para usar as ferramentas no quadro.", "Insegnanti: premete ⛶ e A+ per usare gli strumenti alla lavagna."],
   howMany: ["How many?", "Combien ?", "Wie viele?", "Wéivill?", "Quantos?", "Quanti?"],
@@ -690,7 +690,7 @@ function picture(p) {
   return null;
 }
 
-// Progress, kept with the pupil inside Nestbox (or in this browser outside it).
+// Progress, kept with the pupil inside Dyson-Nestbox (or in this browser outside it).
 const KEY = "numberNest.v1";
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 let nb = null, st = fresh();

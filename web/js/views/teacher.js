@@ -1,6 +1,6 @@
 // Staff screens: classes, approvals, pupils and sign-in cards, tasks, quizzes,
 // videos and concerns.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
 import { qrSvg } from '../qr.js';
@@ -19,7 +19,7 @@ import { consentBadges, classConsentTab, pupilConsentModal } from './consent.js'
 // The staff home page: "Today" (1.12.0). What needs attention in four numbers, the work waiting
 // for approval (approve right here), the tasks due soon with how many have handed in, then the classes.
 // Layout inspired by the Trellis teacher dashboard by Aleksandar Gjorgjiev
-// (https://github.com/Pen-Tester-ORG/SafeTrellis) – written for Dyson Nestbox, no code copied.
+// (https://github.com/Pen-Tester-ORG/SafeTrellis) – written for Dyson-Nestbox, no code copied.
 export async function dashboard(main) {
   const me = state.me;
   const classes = me.classes || [];
@@ -491,7 +491,7 @@ export async function concerns(main) {
     h('div', { class: 'row wrap' },
       h('a', { class: 'btn ghost small', href: `/api/admin/concerns/${c.id}/download`, download: `concern-${c.id}.txt` }, '⬇️ ', t('Download for the safeguarding record')),
       h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
-        if (c.status === 'open' && !(await confirmBox(t('Before closing: put this concern into the school’s child-protection record (download it first if you need to). Closed concerns are deleted from Dyson Nestbox after 90 days.'), { ok: t('Mark as dealt with') }))) return;
+        if (c.status === 'open' && !(await confirmBox(t('Before closing: put this concern into the school’s child-protection record (download it first if you need to). Closed concerns are deleted from Dyson-Nestbox after 90 days.'), { ok: t('Mark as dealt with') }))) return;
         await api('PATCH', `/api/admin/concerns/${c.id}`, { status: c.status === 'open' ? 'closed' : 'open' }); go('/concerns?t=' + Date.now());
       } }, c.status === 'open' ? t('Mark as dealt with') : t('Reopen'))))));
 }

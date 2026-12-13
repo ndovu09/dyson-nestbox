@@ -1,12 +1,12 @@
-<!-- translated from pupil.en.md, sha256 edf7c5a770cb -->
-# Mäi Guide fir Dyson Nestbox
+<!-- translated from pupil.en.md, sha256 e9c94e6c39cf -->
+# Mäi Guide fir Dyson-Nestbox
 <!-- subtitle: Fir Kanner. Lies en déi éischte Kéier mat engem Erwuessenen. -->
 
 > Scann de QR-Code vun der Klass → Tipp op däin Numm → Tipp op deng 3 Biller → Maach deng Aarbecht → Tipp op Ech si fäerdeg
 
 ## 1. Umellen
 
-1. Maach d’Kamera oder d’App Dyson Nestbox op a scann de **QR-Code vun der Klass**.
+1. Maach d’Kamera oder d’App Dyson-Nestbox op a scann de **QR-Code vun der Klass**.
 2. Tipp op **däin Numm**.
 3. Tipp op **deng 3 Biller** an der richteger Reiefolleg. Deng Biller sinn e Geheimnis: So se kengem.
 4. Schaffs du mat engem Frënd un engem Tablet? Tippt op **Schafft dir zesummen?** an op all är Nimm. Duerno tippt jiddereen op seng eege Biller.
@@ -38,7 +38,7 @@ Tipp op **Ech si fäerdeg**, fir datt dat nächst Kand den Tablet benotze kann.
 
 ## 5. Eng Live-Stonn doheem
 
-Wann deng Klass eng Live-Stonn huet, ass op dengem Nestbox e roude Knäppchen **Live-Stonn elo – maach mat!**. Mell dech mat denger Umeldekaart fir doheem un, tipp drop a wiel **mat menger Kamera** oder **ouni meng Kamera**. Du gesäis, wie grad presentéiert. Däi Mikro ass aus: Tipp op **Hand op** a waart, bis deng Léierpersoun dech schwätze léisst. Näischt gëtt opgeholl – huel d’Stonn w.e.g. net op a maach keng Fotoe vun hir.
+Wann deng Klass eng Live-Stonn huet, ass op dengem Dyson-Nestbox e roude Knäppchen **Live-Stonn elo – maach mat!**. Mell dech mat denger Umeldekaart fir doheem un, tipp drop a wiel **mat menger Kamera** oder **ouni meng Kamera**. Du gesäis, wie grad presentéiert. Däi Mikro ass aus: Tipp op **Hand op** a waart, bis deng Léierpersoun dech schwätze léisst. Näischt gëtt opgeholl – huel d’Stonn w.e.g. net op a maach keng Fotoe vun hir.
 
 ## Wann eppes net klappt
 

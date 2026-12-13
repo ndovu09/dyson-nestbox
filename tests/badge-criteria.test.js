@@ -4,7 +4,7 @@
 // a security header dropped – fails the pull request, named by its criterion. Criteria that depend on people
 // (a second maintainer, two-factor sign-in actually turned on) cannot be checked here: the weekly Badge workflow
 // (scripts/badge-status.mjs) compares the live badge with the level recorded in .bestpractices.json.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

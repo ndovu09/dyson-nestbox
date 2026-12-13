@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds a signed release APK of the Dyson Nestbox app, the same way every time, so that
+# Builds a signed release APK of the Dyson-Nestbox app, the same way every time, so that
 # F-Droid can rebuild it from the source and check it matches (reproducible builds).
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Usage:  cd android && ./release.sh
@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 OFFICIAL_CERT="D0:2E:D6:6A:22:D3:D5:F1:BE:40:DA:FA:C9:9F:67:EF:86:30:41:7C:64:90:DA:7B:3C:20:FF:9B:9A:16:C5:A4"
 VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
 TAG="app-v$VERSION"
-echo "Dyson Nestbox app $VERSION"
+echo "Dyson-Nestbox app $VERSION"
 
 # 1. Build only from a clean, tagged checkout, so the APK matches the published source exactly.
 if [ -n "$(git status --porcelain)" ]; then
@@ -78,7 +78,7 @@ signer=$(ls -d "$SDK"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 ||
 if [ -n "$signer" ]; then
   cert=$("$signer" verify --print-certs "$OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
   echo "Signed:   $cert"
-  if [ "$cert" = "$OFFICIAL_CERT" ]; then echo "          ✓ official Dyson Nestbox key"
+  if [ "$cert" = "$OFFICIAL_CERT" ]; then echo "          ✓ official Dyson-Nestbox key"
   else echo "          ✗ NOT the official key – do not publish this APK" >&2; exit 1; fi
 fi
 echo

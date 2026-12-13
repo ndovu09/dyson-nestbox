@@ -6,8 +6,8 @@
 // with ffmpeg in the background (files.processing = 1 meanwhile) → the file is encrypted on disk under
 // DATA_DIR/files (filecrypt.js). DEBUGGING: a file that stays "processing" means ffmpeg is missing or failed
 // (Admin → Health); a failed one is deleted and marked files.failed = 1, and the browser gets 410 processing_failed.
-// 415 unsupported_type = the bytes are not a type Nestbox accepts (or a JPEG that cannot be read cleanly).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// 415 unsupported_type = the bytes are not a type Dyson-Nestbox accepts (or a JPEG that cannot be read cleanly).
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

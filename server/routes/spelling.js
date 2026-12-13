@@ -1,7 +1,7 @@
 // Weekly spelling: teachers set word lists (with optional example sentences and their
 // own voice recordings); pupils practise them as games and take the test, which is
 // marked on the server. Results stay with the pupil until their data is deleted.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import {

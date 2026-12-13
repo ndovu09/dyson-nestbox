@@ -1,13 +1,13 @@
-/* Dyson Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
+/* Dyson-Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
 "nestbox_logo_desc" = "Dyson-Nestbox-Logo";
-"setup_title" = "Wo ist das Nestbox Ihrer Schule?";
+"setup_title" = "Wo ist das Dyson-Nestbox Ihrer Schule?";
 "setup_intro" = "Scannen Sie einen QR-Code Ihrer Schule oder geben Sie die Adresse ein, die Ihnen die Schule gegeben hat.";
 "scan_qr" = "QR-Code scannen";
 "address_label" = "Adresse der Schule";
 "connect" = "Verbinden";
 "checking" = "Wird geprüft…";
 "use_default" = "dyson-nestbox.fr verwenden";
-"setup_privacy" = "Diese App hat keine Werbung und kein Tracking. Sie spricht nur mit dem Nestbox Ihrer Schule.";
+"setup_privacy" = "Diese App hat keine Werbung und kein Tracking. Sie spricht nur mit dem Dyson-Nestbox Ihrer Schule.";
 "confirm_title" = "Ist das Ihre Schule?";
 "run_by" = "Betrieben von %1$@";
 "privacy_link" = "Wie diese Schule Ihre Daten schützt";
@@ -27,13 +27,13 @@
 "offline_title" = "%1$@ ist nicht erreichbar";
 "offline_text" = "Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.";
 "retry" = "Erneut versuchen";
-"about_title" = "Über Dyson Nestbox";
+"about_title" = "Über Dyson-Nestbox";
 "about_text" = "Version %1$@. Freie Software (EUPL-1.2). Keine Werbung, kein Tracking: Die Daten Ihrer Schule bleiben auf ihrem eigenen Server, und diese App sendet nichts anderswohin.";
 "connected_to" = "Verbunden mit %1$@ (%2$@)";
 "source_code" = "Quellcode";
 "close" = "Schließen";
 "err_address" = "Das ist keine gültige https-Adresse.";
-"err_not_nestbox" = "Diese Adresse ist kein Dyson Nestbox.";
+"err_not_nestbox" = "Diese Adresse ist kein Dyson-Nestbox.";
 "err_too_old" = "Diese Schule braucht eine neuere Version der App. Bitte aktualisieren Sie sie.";
 "err_unreachable" = "Diese Adresse ist nicht erreichbar. Prüfen Sie sie und Ihre Internetverbindung.";
 "qr_prompt" = "Richten Sie die Kamera auf den QR-Code";

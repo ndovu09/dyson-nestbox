@@ -1,7 +1,7 @@
 // The looks a school can offer (1.28.0). Shared by the browser and the server.
 // A style changes shapes, type, spacing and the header – never the school's colours, which come from the theme.
-// "classic" is the look Dyson Nestbox has always had; a school that chooses nothing keeps it everywhere.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// "classic" is the look Dyson-Nestbox has always had; a school that chooses nothing keeps it everywhere.
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 /** id, and who it is made for: adults (staff and families) and/or pupils. */

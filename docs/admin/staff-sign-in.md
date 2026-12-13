@@ -1,8 +1,8 @@
 # Staff sign-in with Google Workspace or Microsoft 365
 
-Staff can sign in with their school Google or Microsoft account instead of a password. **Only staff** can use this; parents and pupils cannot. Only accounts from the school’s own domain (Google) or tenant (Microsoft) are accepted, and only if a staff account with the same email already exists in Dyson Nestbox — nobody is created automatically.
+Staff can sign in with their school Google or Microsoft account instead of a password. **Only staff** can use this; parents and pupils cannot. Only accounts from the school’s own domain (Google) or tenant (Microsoft) are accepted, and only if a staff account with the same email already exists in Dyson-Nestbox — nobody is created automatically.
 
-Dyson Nestbox uses OpenID Connect with PKCE, checks the token’s signature, issuer, audience, expiry and nonce, and only asks for `openid email profile`.
+Dyson-Nestbox uses OpenID Connect with PKCE, checks the token’s signature, issuer, audience, expiry and nonce, and only asks for `openid email profile`.
 
 Anyone who has turned on two-step sign-in types their authenticator code after Google or Microsoft (1.28.2), so a compromised Google/Microsoft account alone cannot open admin pages.
 
@@ -14,7 +14,7 @@ Two people are involved: the **server operator** registers the app once; each **
 
 **Server operator** (in Google Cloud Console, with an account in the school’s Workspace):
 
-1. Create a project, then **APIs & Services → OAuth consent screen**: User type **Internal** (only your organisation), app name “Dyson Nestbox”, scopes `openid`, `email`, `profile`.
+1. Create a project, then **APIs & Services → OAuth consent screen**: User type **Internal** (only your organisation), app name “Dyson-Nestbox”, scopes `openid`, `email`, `profile`.
 2. **Credentials → Create credentials → OAuth client ID** → *Web application*.
 3. Authorised redirect URI: `https://YOUR-SERVER/auth/oidc/google/callback`
 4. Put the client ID and secret in the server settings and restart:
@@ -32,7 +32,7 @@ For a multi-school server, choose User type **External** on the consent screen (
 
 **Server operator** (Microsoft Entra admin center):
 
-1. **App registrations → New registration**, name “Dyson Nestbox”.
+1. **App registrations → New registration**, name “Dyson-Nestbox”.
    - Single school: *Accounts in this organizational directory only*.
    - Several schools: *Accounts in any organizational directory*.
 2. Redirect URI (Web): `https://YOUR-SERVER/auth/oidc/microsoft/callback`
@@ -62,10 +62,10 @@ This can only be chosen once the school's Google domain or Microsoft tenant is f
 
 **Not affected:** parents (email and password, or a sign-in link), pupils (pictures or PIN, the class QR or their home sign-in card), and **admins who use two-step sign-in** – they keep their password and code as a way in if Microsoft or Google is down or the settings break. Keep at least two admins with two-step sign-in.
 
-**Leavers:** when the school closes someone's Microsoft or Google account, they can no longer sign in to Dyson Nestbox either. Still mark them as left in **Admin → Staff**, so their sessions end at once and their data is handled by the retention rules.
+**Leavers:** when the school closes someone's Microsoft or Google account, they can no longer sign in to Dyson-Nestbox either. Still mark them as left in **Admin → Staff**, so their sessions end at once and their data is handled by the retention rules.
 
-**The Android app:** Microsoft and Google sign-in works in the web browser on phones, tablets and computers. In the Android app 1.3.0 it opens outside the app and cannot return, so with this setting staff use Dyson Nestbox in the browser (it can be added to the home screen) until a later app version supports it. Parents and pupils can keep using the app.
+**The Android app:** Microsoft and Google sign-in works in the web browser on phones, tablets and computers. In the Android app 1.3.0 it opens outside the app and cannot return, so with this setting staff use Dyson-Nestbox in the browser (it can be added to the home screen) until a later app version supports it. Parents and pupils can keep using the app.
 
 ## Data protection note
 
-Signing in with Google or Microsoft means those companies learn that a staff member signed in to your Dyson Nestbox. No pupil or parent data is sent to them. Mention this in your record of processing if you enable it.
+Signing in with Google or Microsoft means those companies learn that a staff member signed in to your Dyson-Nestbox. No pupil or parent data is sent to them. Mention this in your record of processing if you enable it.

@@ -1,6 +1,6 @@
 // Class → 🗣️ Vocabulary (1.11.0): results by skill, a class word map, spoken answers to listen to,
 // the teacher's own word lists, real voices for the built-in words, term checks and settings.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, toast, modal, field, busy, confirmBox, fmtDate, query, go, upload } from '../core.js';
 import { standardsPicker, stdLabel } from './markbook.js';

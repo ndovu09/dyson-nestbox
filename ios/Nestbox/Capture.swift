@@ -3,7 +3,7 @@
 // as the phone is online and the same person is signed in. On the website (📷 Captured on this phone) they then
 // choose the child and add them to the nest. The phone never holds names or class lists – only the pictures and
 // sounds, and only until they are uploaded. Same design as android/…/Capture.kt.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import SwiftUI
 import UIKit

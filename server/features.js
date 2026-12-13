@@ -2,7 +2,7 @@
 // its menu entries and buttons are hidden, and the server refuses its requests (403 feature_off), so a switched-off
 // feature cannot be used from an old page, the app or a script either. Switching a feature off deletes nothing:
 // switched on again, everything is back.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 /** Keys, grouped as on the admin page. Practice apps are added at run time as `app:<id>`. */

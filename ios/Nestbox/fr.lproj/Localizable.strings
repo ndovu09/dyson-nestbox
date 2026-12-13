@@ -1,13 +1,13 @@
-/* Dyson Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
-"nestbox_logo_desc" = "Logo de Dyson Nestbox";
-"setup_title" = "Où se trouve le Nestbox de votre école ?";
+/* Dyson-Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
+"nestbox_logo_desc" = "Logo de Dyson-Nestbox";
+"setup_title" = "Où se trouve le Dyson-Nestbox de votre école ?";
 "setup_intro" = "Scannez un code QR de votre école ou tapez l’adresse que l’école vous a donnée.";
 "scan_qr" = "Scanner un code QR";
 "address_label" = "Adresse de l’école";
 "connect" = "Se connecter";
 "checking" = "Vérification…";
 "use_default" = "Utiliser dyson-nestbox.fr";
-"setup_privacy" = "Cette application n’a ni publicité ni suivi. Elle ne communique qu’avec le Nestbox de votre école.";
+"setup_privacy" = "Cette application n’a ni publicité ni suivi. Elle ne communique qu’avec le Dyson-Nestbox de votre école.";
 "confirm_title" = "Est-ce votre école ?";
 "run_by" = "Géré par %1$@";
 "privacy_link" = "Comment cette école protège vos données";
@@ -27,13 +27,13 @@
 "offline_title" = "Impossible de joindre %1$@";
 "offline_text" = "Vérifiez votre connexion Internet et réessayez.";
 "retry" = "Réessayer";
-"about_title" = "À propos de Dyson Nestbox";
+"about_title" = "À propos de Dyson-Nestbox";
 "about_text" = "Version %1$@. Logiciel libre (EUPL-1.2). Ni publicité ni suivi : les données de votre école restent sur son propre serveur et cette application n’envoie rien ailleurs.";
 "connected_to" = "Connecté à %1$@ (%2$@)";
 "source_code" = "Code source";
 "close" = "Fermer";
 "err_address" = "Ce n’est pas une adresse https valide.";
-"err_not_nestbox" = "Cette adresse n’est pas un Dyson Nestbox.";
+"err_not_nestbox" = "Cette adresse n’est pas un Dyson-Nestbox.";
 "err_too_old" = "Cette école demande une version plus récente de l’application. Veuillez la mettre à jour.";
 "err_unreachable" = "Impossible de joindre cette adresse. Vérifiez-la ainsi que votre connexion Internet.";
 "qr_prompt" = "Dirigez la caméra vers le code QR";

@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Dyson Nestbox is made for children, by people who care about them. We expect everyone in the project — in issues, pull requests, chats and meetings — to act in that spirit.
+Dyson-Nestbox is made for children, by people who care about them. We expect everyone in the project — in issues, pull requests, chats and meetings — to act in that spirit.
 
 ## We expect
 

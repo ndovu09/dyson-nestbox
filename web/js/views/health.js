@@ -1,5 +1,5 @@
 // School health (admin) and "Report a problem" (everyone except pupils) – 1.9.0.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, state, toast, modal, field, busy, confirmBox, fmtTime, inApp, appCan, recentErrors, upload } from '../core.js';
 import { screenshotPart } from '../screenshot.js';
@@ -27,7 +27,7 @@ function describe(c) {
     case 'jobs': return [t('Background jobs'), v.enabled ? (v.lastRun ? t('Last run {when}', { when: fmtTime(v.lastRun) }) : t('Not run yet.')) : t('Turned off (JOBS_ENABLED=false): no emails, clean-up or backups.'), ''];
     case 'updates': return [t('Updates'), v.signed ? t('Only releases signed by the project are installed.') : t('Releases are not checked for a signature.'),
       v.signed ? '' : v.web ? t('Updates from the admin page stay off until /etc/dyson-nestbox/allowed_signers exists. See “Signed releases” in the guide to updating.') : t('Recommended: add /etc/dyson-nestbox/allowed_signers so only signed releases are installed (see “Signed releases” in the guide to updating).')];
-    case 'version': return [t('Version'), `Dyson Nestbox ${v.version} · Node.js ${v.node}` + (v.androidApp ? ` · ${t('Android app')} ${v.androidApp.versionName}` : ''), t('Running since {when}', { when: fmtTime(v.startedAt) })];
+    case 'version': return [t('Version'), `Dyson-Nestbox ${v.version} · Node.js ${v.node}` + (v.androidApp ? ` · ${t('Android app')} ${v.androidApp.versionName}` : ''), t('Running since {when}', { when: fmtTime(v.startedAt) })];
     case 'video': return [t('Videos'), !v.ffmpeg ? t('ffmpeg is not installed: video uploads are refused.') : v.font ? t('Videos are prepared on this server, with titles.') : t('Videos work, but titles cannot be drawn on them: no font found.'),
       !v.ffmpeg ? t('On the server: apt install -y ffmpeg fonts-dejavu-core') : v.font ? '' : t('On the server: apt install -y fonts-dejavu-core')];
     case 'books': return [t('Reading books'), v.demo ? t('Not checked in the demo.') : v.pack ? t('The starter books are on this server ({n} books, version {v}).', { n: v.count, v: v.version || '?' }) : t('The starter books are not on this server yet. Staff can still upload a book’s file.'),
@@ -105,8 +105,8 @@ export function reportProblem() {
   let shot = null; // 1.29.1: an optional screenshot with the person's marks (web/js/screenshot.js)
   const shotSlot = h('div');
   const close = modal(t('Report a problem'), [
-    h('p', null, t('Your report goes only to the school’s IT team – the people who look after Dyson Nestbox. Please do not include anything about a child here.')),
-    h('p', { class: 'small' }, h('a', { href: '#/device-check', onclick: () => close() }, '🩺 ', t('Check this device')), ' – ', t('see whether this device can do everything Dyson Nestbox needs.')),
+    h('p', null, t('Your report goes only to the school’s IT team – the people who look after Dyson-Nestbox. Please do not include anything about a child here.')),
+    h('p', { class: 'small' }, h('a', { href: '#/device-check', onclick: () => close() }, '🩺 ', t('Check this device')), ' – ', t('see whether this device can do everything Dyson-Nestbox needs.')),
     field(t('What went wrong?'), text),
     shotSlot,
     h('details', null, h('summary', { class: 'small' }, t('These technical details are sent with it')),
@@ -135,7 +135,7 @@ export function appUpdateBanner() {
   const key = 'nb_app_hint_' + latest.versionCode;
   try { if (localStorage.getItem(key)) return null; } catch {}
   const bar = h('div', { class: 'notice row between wrap app-update' },
-    h('span', null, '📲 ', t('A newer version of the Dyson Nestbox app ({version}) is available.', { version: latest.versionName })),
+    h('span', null, '📲 ', t('A newer version of the Dyson-Nestbox app ({version}) is available.', { version: latest.versionName })),
     h('span', { class: 'row' }, h('a', { class: 'btn small', href: '#/android' }, t('How to update')),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Close'), onclick: () => { try { localStorage.setItem(key, '1'); } catch {} bar.remove(); } }, '✕')));
   return bar;
@@ -143,7 +143,7 @@ export function appUpdateBanner() {
 
 // ---- Ideas and feedback for the developer (1.10.0) --------------------------------------
 // Opens the person's own email program, addressed to FEEDBACK_EMAIL (the project's developer by
-// default). Nothing is sent by Dyson Nestbox itself: the person sees the whole message, with the
+// default). Nothing is sent by Dyson-Nestbox itself: the person sees the whole message, with the
 // technical details, and decides whether to send it. Never shown to pupils.
 export const feedbackEmail = () => (state.me?.user?.role === 'pupil' ? '' : state.me?.feedbackEmail || state.publicInfo?.feedbackEmail || '');
 
@@ -151,7 +151,7 @@ export function feedbackDetails() {
   const d = problemDetails();
   const a = state.me?.user?.access || {};
   return {
-    'Dyson Nestbox': d.version || '?',
+    'Dyson-Nestbox': d.version || '?',
     'Android app': d.appVersion || '–',
     server: location.host,
     role: state.me?.user?.role || 'signed out',
@@ -172,11 +172,11 @@ export function sendFeedback() {
   if (!to) return;
   const kinds = [['idea', '💡 ' + t('An idea or suggestion')], ['problem', '🐞 ' + t('Something does not work')], ['like', '❤️ ' + t('Something I like')], ['other', '✉️ ' + t('Something else')]];
   const kind = h('select', null, kinds.map(([v, l]) => h('option', { value: v }, l)));
-  const text = h('textarea', { rows: 5, maxlength: 1200, placeholder: t('What would make Dyson Nestbox better for you, your class or your family?') });
+  const text = h('textarea', { rows: 5, maxlength: 1200, placeholder: t('What would make Dyson-Nestbox better for you, your class or your family?') });
   const details = feedbackDetails();
   const body = () => [text.value.trim(), '', '———', t('Technical details (to help the developer):'),
     ...Object.entries(details).map(([k, v]) => `${k}: ${v}`)].join('\n');
-  const subject = () => `Dyson Nestbox ${details['Dyson Nestbox']} – ${kinds.find((k) => k[0] === kind.value)[1].replace(/^\S+\s/, '')}`;
+  const subject = () => `Dyson-Nestbox ${details['Dyson-Nestbox']} – ${kinds.find((k) => k[0] === kind.value)[1].replace(/^\S+\s/, '')}`;
   const mail = h('a', { class: 'btn primary', href: '#', target: '_blank', rel: 'noopener' }, '✉️ ', t('Open my email program'));
   const refresh = () => { mail.href = `mailto:${to}?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(body())}`; };
   kind.addEventListener('change', refresh); text.addEventListener('input', refresh); refresh();
@@ -187,7 +187,7 @@ export function sendFeedback() {
     catch { toast(t('Could not copy on this device.'), 'error'); }
   });
   modal(t('Ideas and feedback'), [
-    h('p', null, t('Help make Dyson Nestbox better. Your message goes to the people who develop it ({email}), not to your school.', { email: to })),
+    h('p', null, t('Help make Dyson-Nestbox better. Your message goes to the people who develop it ({email}), not to your school.', { email: to })),
     h('p', { class: 'small muted' }, t('It opens in your own email program, so you see everything before you send it. Please do not write children’s names or anything private. For a problem at your school, use “Report a problem”.')),
     field(t('What is it about?'), kind), field(t('Your message'), text),
     h('details', null, h('summary', { class: 'small' }, t('These technical details are added to the email')),

@@ -1,7 +1,7 @@
-<!-- translated from training.md, sha256 6ba89297c545 -->
+<!-- translated from training.md, sha256 e576097c41fa -->
 # Formations et règlements du personnel
 
-*Nouveau dans la version 1.27.0.* Un registre de quel membre du personnel a **lu quel règlement** (protection de l’enfance, sécurité en ligne, règlement de comportement…) et **suivi quelle formation** (premiers secours, protection de l’enfance), quand cela **expire**, et des **rappels**. Les cours et les règlements eux-mêmes ne sont pas dans Dyson Nestbox : ajoutez un lien ou un PDF.
+*Nouveau dans la version 1.27.0.* Un registre de quel membre du personnel a **lu quel règlement** (protection de l’enfance, sécurité en ligne, règlement de comportement…) et **suivi quelle formation** (premiers secours, protection de l’enfance), quand cela **expire**, et des **rappels**. Les cours et les règlements eux-mêmes ne sont pas dans Dyson-Nestbox : ajoutez un lien ou un PDF.
 
 ## Pour chaque membre du personnel
 

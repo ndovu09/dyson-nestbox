@@ -1,10 +1,10 @@
-# Uninstalling Dyson Nestbox
+# Uninstalling Dyson-Nestbox
 
 This undoes the installation guides step by step. **Deleting the data is final.** The school is the data controller, so decide first what happens to pupils' work and to the backups.
 
 ## 1. Before you remove anything
 
-1. **Give families their children's work.** If the school stops using Dyson Nestbox, use **Leaving: send Hatch pack** on each pupil's page, so every family gets its child's Hatch pack before the data is deleted ([how leaving works](../admin/import.md)).
+1. **Give families their children's work.** If the school stops using Dyson-Nestbox, use **Leaving: send Hatch pack** on each pupil's page, so every family gets its child's Hatch pack before the data is deleted ([how leaving works](../admin/import.md)).
 2. **Decide about the backups.** Backups are encrypted with a key derived from `SECRET_KEY`. Keep a backup only if your retention rules need it, and then keep the settings file (`/etc/dyson-nestbox.env`) somewhere safe and separate: without it the backup cannot be opened. Otherwise delete every copy, including copies on other servers or disks ([backups](backups.md)).
 3. **Tell people.** Staff and families lose access when the service stops; the apps on their phones then show that the school's address cannot be reached.
 
@@ -35,7 +35,7 @@ sudo userdel nestbox
 Then:
 
 - **Caddy:** remove the school's site block from `/etc/caddy/Caddyfile` and run `sudo systemctl reload caddy`, or uninstall Caddy if nothing else uses it.
-- **Video meetings:** if `deploy/setup-turn.sh` installed coturn only for Dyson Nestbox, remove it (`sudo apt purge coturn`) and close its ports in the firewall (`sudo ufw delete allow 3478` and `sudo ufw delete allow 49160:49200/udp`).
+- **Video meetings:** if `deploy/setup-turn.sh` installed coturn only for Dyson-Nestbox, remove it (`sudo apt purge coturn`) and close its ports in the firewall (`sudo ufw delete allow 3478` and `sudo ufw delete allow 49160:49200/udp`).
 - **Node.js, ffmpeg and the font** can stay, or be removed with your package manager if nothing else needs them.
 - **DNS:** remove or repoint the school's address once the server is gone.
 

@@ -1,6 +1,6 @@
 // Home reading (1.24.0): the reading record ("we read together tonight"), class reading challenges, and books a child
 // might like from the school library.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, query, state, featureOn } from '../core.js';
 import { howLink } from './common.js';

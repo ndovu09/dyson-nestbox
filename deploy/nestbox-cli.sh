@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Runs Dyson Nestbox's command-line tools with the server's own settings, as the nestbox user.
+# Runs Dyson-Nestbox's command-line tools with the server's own settings, as the nestbox user.
 #   /opt/dyson-nestbox/deploy/nestbox-cli.sh stats
 #   /opt/dyson-nestbox/deploy/nestbox-cli.sh restore-test
 #   systemctl stop nestbox && /opt/dyson-nestbox/deploy/nestbox-cli.sh restore && systemctl start nestbox
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail
 APP_DIR="${APP_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"

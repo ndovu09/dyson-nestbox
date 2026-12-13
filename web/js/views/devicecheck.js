@@ -1,9 +1,9 @@
 // "Check this device" (1.9.0): checks that this phone, tablet or browser – or the Android app – can do
-// what Dyson Nestbox needs: pop-up windows with a real height, the screen-height unit, drawing,
+// what Dyson-Nestbox needs: pop-up windows with a real height, the screen-height unit, drawing,
 // recording, uploads, offline storage and the calendar. The Android emulator test opens this page inside
 // the real app and reads window.__deviceCheck. Nothing is kept: the test upload is deleted by the
 // nightly clean-up, and nothing is recorded.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, upload, state, modal, inApp, appCan, recentErrors, query } from '../core.js';
 
@@ -19,7 +19,7 @@ async function runChecks({ mic }) {
   const cssVh = probe.getBoundingClientRect().height; // height: 100vh in the stylesheet
   probe.remove();
   add('screen', innerHeight > 200 && vhVar > 2 ? 'ok' : 'bad', `innerHeight ${innerHeight}, --vh ${vhVar.toFixed(1)}px, 100vh = ${Math.round(cssVh)}px`);
-  if (cssVh < 50) add('vh_unit', 'warn', t('This browser reports the screen height as {n} px; Dyson Nestbox measures it itself.', { n: Math.round(cssVh) }));
+  if (cssVh < 50) add('vh_unit', 'warn', t('This browser reports the screen height as {n} px; Dyson-Nestbox measures it itself.', { n: Math.round(cssVh) }));
   // 2. Pop-up windows
   const close = modal(t('Test window'), [h('p', null, t('This window opens and closes by itself.')), h('p', null, '🐔 🐣 🥚')]);
   await new Promise((r) => setTimeout(r, 400));
@@ -61,7 +61,7 @@ async function runChecks({ mic }) {
   let ls = false; try { localStorage.setItem('nb_check', '1'); localStorage.removeItem('nb_check'); ls = true; } catch {}
   add('storage', ls ? 'ok' : 'warn', ls ? 'localStorage' : t('Settings on this device are not remembered.'));
   const sw = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration().catch(() => null) : null;
-  add('offline', sw ? 'ok' : 'warn', sw ? 'service worker' : t('Not available: Dyson Nestbox will not open without internet.'));
+  add('offline', sw ? 'ok' : 'warn', sw ? 'service worker' : t('Not available: Dyson-Nestbox will not open without internet.'));
   // 8. The Android app's own functions
   if (inApp) {
     // The iPhone app (1.13.0) uses the browser's own speech, so it has no 'speak'.
@@ -86,12 +86,12 @@ export async function deviceCheckPage(main) {
   const mic = query().mic === '1';
   const list = h('div', { class: 'stack small-gap' }, h('p', null, '⏳ ', t('Checking…')));
   main.append(h('h1', null, '🩺 ', t('Check this device')),
-    h('p', { class: 'small muted' }, t('Checks that this device can do what Dyson Nestbox needs. Nothing is kept.')), list);
+    h('p', { class: 'small muted' }, t('Checks that this device can do what Dyson-Nestbox needs. Nothing is kept.')), list);
   const results = await runChecks({ mic });
   const ok = !results.some((r) => r.status === 'bad');
   window.__deviceCheck = { done: true, ok, results, version: state.me?.version || state.publicInfo?.version || '', userAgent: navigator.userAgent };
   const L = LABEL();
-  list.replaceChildren(h('p', { class: 'notice' }, ok ? '✅ ' + t('This device is ready for Dyson Nestbox.') : '⛔ ' + t('Something does not work on this device (marked ⛔). Use “Report a problem” to send these results to the school.')),
+  list.replaceChildren(h('p', { class: 'notice' }, ok ? '✅ ' + t('This device is ready for Dyson-Nestbox.') : '⛔ ' + t('Something does not work on this device (marked ⛔). Use “Report a problem” to send these results to the school.')),
     ...results.map((r) => h('div', { class: 'row between wrap card check-row' }, h('strong', null, ICON[r.status], ' ', L[r.key] || r.key), h('span', { class: 'small muted' }, r.detail))),
     !mic ? h('a', { class: 'btn ghost', href: '#/device-check?mic=1&t=' + Date.now() }, '🎤 ', t('Also test the microphone')) : null);
 }

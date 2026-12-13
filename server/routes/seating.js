@@ -2,7 +2,7 @@
 // Seating plans: a grid of desks for a class, with a child on each desk (as many plans as the teacher likes – "Maths
 // groups", "Quiet reading"). Praise: a teacher tells a child (and, if they like, the family) what they did well, in
 // the school's own words. There are no points totals for others to see, no league tables and no behaviour marks.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireClass, requireAdmin, childIds, canSeePupil, pupilClassIds, fullName, pupilName } from '../perms.js';

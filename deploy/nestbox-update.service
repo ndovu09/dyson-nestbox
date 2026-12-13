@@ -1,6 +1,6 @@
 # Installs an update requested on the admin page (runs deploy/web-update.sh as root).
 [Unit]
-Description=Dyson Nestbox: install an update requested on the admin page
+Description=Dyson-Nestbox: install an update requested on the admin page
 
 [Service]
 Type=oneshot

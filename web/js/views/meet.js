@@ -5,7 +5,7 @@
 // the teacher invites, at most 4 people. Each pair of devices connects directly (of two people, the one with the
 // smaller session id makes the offer). After the call the teacher sees their notes and the next meeting.
 // See server/routes/meetings.js.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, state, errorText } from '../core.js';
 import { notesEditor } from './calendar.js';

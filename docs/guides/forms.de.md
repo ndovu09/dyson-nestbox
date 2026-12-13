@@ -1,7 +1,7 @@
-<!-- translated from forms.md, sha256 fc2decbdedb6 -->
+<!-- translated from forms.md, sha256 5c9299f84096 -->
 # Formulare für Ausflüge und Aktivitäten
 
-*Neu in Version 1.24.0.* **📋 Formulare** fragt Familien zu einem Ausflug, einer Aktivität oder einer AG – „Darf mein Kind teilnehmen?“, „Ich habe das gelesen“ oder nur ein paar Fragen (die Wahl einer AG, Lunchpaket oder Schulessen, eine Telefonnummer für den Tag). Familien antworten auf der Seite ihres Kindes in Dyson Nestbox und bekommen eine E-Mail; Sie sehen sofort, wer geantwortet hat.
+*Neu in Version 1.24.0.* **📋 Formulare** fragt Familien zu einem Ausflug, einer Aktivität oder einer AG – „Darf mein Kind teilnehmen?“, „Ich habe das gelesen“ oder nur ein paar Fragen (die Wahl einer AG, Lunchpaket oder Schulessen, eine Telefonnummer für den Tag). Familien antworten auf der Seite ihres Kindes in Dyson-Nestbox und bekommen eine E-Mail; Sie sehen sofort, wer geantwortet hat.
 
 Ein- und ausschalten unter **Verwaltung → Funktionen → Formulare für Ausflüge und Aktivitäten**.
 
@@ -18,7 +18,7 @@ Ein- und ausschalten unter **Verwaltung → Funktionen → Formulare für Ausfl�
 6. **Fragen** (freiwillig): ja / nein, eine Auswahl oder eine geschriebene Antwort; haken Sie *Eine Antwort ist nötig* an, wo sie beantwortet werden muss.
 7. Wählen Sie die **Klassen** und **📨 An die Familien senden**.
 
-> **Keine Gesundheitsfragen.** Bitte fragen Sie in einem Formular nicht nach Gesundheit, Allergien oder Medikamenten: Das sind besonders schutzwürdige Daten (besondere Kategorien personenbezogener Daten), und ein Formular sehen mehr Personen als das medizinische Formular Ihrer Schule erlaubt. Dyson Nestbox erinnert Sie daran, wenn eine Frage danach aussieht.
+> **Keine Gesundheitsfragen.** Bitte fragen Sie in einem Formular nicht nach Gesundheit, Allergien oder Medikamenten: Das sind besonders schutzwürdige Daten (besondere Kategorien personenbezogener Daten), und ein Formular sehen mehr Personen als das medizinische Formular Ihrer Schule erlaubt. Dyson-Nestbox erinnert Sie daran, wenn eine Frage danach aussieht.
 
 ## Wer geantwortet hat
 

@@ -24,15 +24,15 @@ It is separate from **Books** (reading books pupils read on screen) and from the
 1. **Settings** (School library → ⚙️ Settings): how many days a book may stay at home (14), how many books a pupil may have at once (2), how often a loan may be renewed, whether pupils may renew their own books, how many books a pupil may reserve at once (3; 0 switches reservations off), how many days a reserved book waits on the pile (7), whether families are asked to pay for lost books (and an admin fee), where ISBNs are looked up, and how new barcode labels are numbered (B00001, B00002 …).
 2. **Bring in your books**, either:
    - **from your old system** (Reading Cloud or another one): see *Import* below; or
-   - **one by one**: Books → **＋ Add a book**, scan the ISBN on the back of the book (or type it). Dyson Nestbox looks the book up and fills in the title, author, publisher, year, pages, description, price and cover. Check them, choose how many copies, and save. A book with no ISBN (or one no catalogue knows) is typed in. See *Where books are looked up* below.
-3. **Labels**: each copy needs a barcode. If your books already have labels from the old system, scan them in *Or: barcodes already on the books* (or import them). Otherwise Dyson Nestbox numbers the copies and you print **🏷️ Labels** (Code 39, which every USB scanner reads) and stick them inside the cover.
+   - **one by one**: Books → **＋ Add a book**, scan the ISBN on the back of the book (or type it). Dyson-Nestbox looks the book up and fills in the title, author, publisher, year, pages, description, price and cover. Check them, choose how many copies, and save. A book with no ISBN (or one no catalogue knows) is typed in. See *Where books are looked up* below.
+3. **Labels**: each copy needs a barcode. If your books already have labels from the old system, scan them in *Or: barcodes already on the books* (or import them). Otherwise Dyson-Nestbox numbers the copies and you print **🏷️ Labels** (Code 39, which every USB scanner reads) and stick them inside the cover.
 4. **Class barcode lists or library cards**: 🧒 Readers → choose a class → **🖨️ Print the class barcode list** (one sheet per class, each child's name next to their barcode – keep them at the station), or Books → **🪪 Library cards** for a card per pupil. Both show the same barcodes, so a child can use either. Scanning one at the desk or the station chooses the pupil. Without them, librarians can type the name or pick from the class list at the desk.
 
 ## At the library desk
 
-**School library → 🛎️ Desk.** A USB barcode scanner works like a keyboard: click in the box once and scan. On a tablet or phone, **📷 Camera** reads barcodes with the camera (the browser's own reader where there is one, otherwise Dyson Nestbox's reader for ISBNs and its own labels – it works on iPads too).
+**School library → 🛎️ Desk.** A USB barcode scanner works like a keyboard: click in the box once and scan. On a tablet or phone, **📷 Camera** reads barcodes with the camera (the browser's own reader where there is one, otherwise Dyson-Nestbox's reader for ISBNs and its own labels – it works on iPads too).
 
-**Lend books:** scan the pupil's card (or type the name, or pick from a class), then scan each book. You can scan the book's own label or its ISBN: with the ISBN, a copy that is on the shelf is lent. Dyson Nestbox warns, and lets you go on, when a pupil already has as many books as allowed, when a copy is still lent to someone else (it is taken back from them first), or when a copy is marked lost or damaged. The due date is set by the settings; a Saturday or Sunday moves to the Monday. Change it for one loan with *Due back*.
+**Lend books:** scan the pupil's card (or type the name, or pick from a class), then scan each book. You can scan the book's own label or its ISBN: with the ISBN, a copy that is on the shelf is lent. Dyson-Nestbox warns, and lets you go on, when a pupil already has as many books as allowed, when a copy is still lent to someone else (it is taken back from them first), or when a copy is marked lost or damaged. The due date is set by the settings; a Saturday or Sunday moves to the Monday. Change it for one loan with *Due back*.
 
 **Take books back:** press **↩ Take books back** and scan each book. Late books are marked. **Next person** clears the desk for the next pupil.
 
@@ -52,7 +52,7 @@ The screen is big, has sounds for "done" and "look", and buttons for English, Fr
 
 1. On the library computer, sign in as a librarian and open **School library → 🖥️ Self-service**. **👀 Try it here first** shows the station with your own sign-in, to try it out.
 2. Give the computer a name, choose a **PIN** (4 to 8 digits) and how long it runs (*until tonight*, or for 5 days), then **Start the station on this computer**.
-3. Your sign-in on that computer ends at once. The computer now has only a **station pass**: it can lend and take back books and show a child their own books when they scan their name – nothing else. It cannot open any other page of Dyson Nestbox, any pupil's work, messages, the catalogue or the settings. A pupil who finds the computer cannot get anywhere.
+3. Your sign-in on that computer ends at once. The computer now has only a **station pass**: it can lend and take back books and show a child their own books when they scan their name – nothing else. It cannot open any other page of Dyson-Nestbox, any pupil's work, messages, the catalogue or the settings. A pupil who finds the computer cannot get anywhere.
 
 **Closing it**: press 🔒 and type the PIN (5 wrong tries lock it for 10 minutes), or press **Stop** next to it under *Stations running now* from any librarian's computer – useful if the PIN is forgotten. It stops by itself at midnight (or after the days chosen). For a library computer that should show nothing but the station, open the browser in kiosk mode (for example Chrome with `--kiosk`).
 
@@ -81,14 +81,14 @@ A copy that is lost: press **📕 Lost** next to the loan (or **📕 Lost or dam
 
 *New in 1.22.0.* Each book can have a **price** (what it costs to replace) – typed in, imported (a *Price* column, or the price in a MARC record), or filled in by the look-up when a catalogue gives a price in euros. In **⚙️ Settings → Lost and damaged books**:
 
-- **Ask families to pay for a book lost while their child had it** – off until you turn it on. **Before turning it on, check your school's own rules** (and, for a public school, the commune's or ministry's rules) on whether and how much families may be asked to pay: Dyson Nestbox only records and tells; it takes no money.
+- **Ask families to pay for a book lost while their child had it** – off until you turn it on. **Before turning it on, check your school's own rules** (and, for a public school, the commune's or ministry's rules) on whether and how much families may be asked to pay: Dyson-Nestbox only records and tells; it takes no money.
 - **Admin fee on top** – the same for every lost book (for example €2.50); 0 for none.
 - **Price for books without one** – used when a book has no price.
 
 When you mark a book lost, the dialog shows the price, the fee and the total; change them or untick *Ask the family to pay* for this one book. For a **damaged** book you choose each time (no fee unless you type one). **💶 Lost books → ＋ Ask a family to pay** adds an amount by hand, for example for a book damaged and brought back.
 
 - The parents who **get the school's bills** (Admin → the pupil → Parents; if nobody is ticked, every parent with parental responsibility) get an e-mail in their language and see it on their child's page, with how the amount is made up. **The child does not see it.**
-- **Dyson Nestbox takes no money.** The school asks for payment its usual way; under **💶 Lost books** you mark each amount **Paid** or **Waive** it (and *Undo* a mistake). **⬇ CSV** lists everything for the school's accounts.
+- **Dyson-Nestbox takes no money.** The school asks for payment its usual way; under **💶 Lost books** you mark each amount **Paid** or **Waive** it (and *Undo* a mistake). **⬇ CSV** lists everything for the school's accounts.
 - **If the book turns up** and is scanned back in, an unpaid amount is cancelled automatically. If it was already paid, the desk says so, so you can give the money back.
 
 
@@ -103,7 +103,7 @@ Pupils (and staff) give 1 to 5 stars and write a few words on a book's page. **N
 
 ## Import from another system (Reading Cloud and others)
 
-**⇄ Import and export → Choose a file.** Dyson Nestbox reads:
+**⇄ Import and export → Choose a file.** Dyson-Nestbox reads:
 
 - **CSV or Excel files** with any column names. It guesses which column is the title, author, ISBN, book barcode (accession number), classification, location and so on, and shows the guess with the first rows. Change anything that is wrong, then **Import**. Comma, semicolon and tab-separated files work; save as *CSV UTF-8* if accents look wrong.
 - **MARC 21** (`.mrc`) and **MARCXML** files, with copies in holdings fields (852 $p, 876 $p, 952 $p or 949 $p). UNIMARC in MARCXchange is read too.
@@ -139,7 +139,7 @@ National libraries give accurate details but rarely covers or blurbs: those belo
 
 - To look up an ISBN, the school's **server** asks the catalogues chosen in the settings – Open Library, the Bibliothèque nationale de France, the Deutsche Nationalbibliothek, the Library of Congress and Google Books – sending **only the ISBN**. No name, no pupil, no address of anyone's device is sent. Covers are copied to the school's server, so pupils' devices only load pictures from the school. Untick a catalogue in the settings to stop using it.
 - Loans and reviews are kept while the pupil is at the school and go into the end-of-year **Hatch pack**. When a pupil leaves, their reviews and reservations are deleted (a book on the pile for them goes to the next person) and their name is removed from any book not yet brought back, so the librarian can still find the copy.
-- **Amounts to pay** for lost or damaged books (1.22.0) hold the child, the book, the amounts and whether they were paid; they are seen by librarians and the parents who get the school's bills, are in the library export, and are deleted with the child's account – keep the school's own accounts outside Dyson Nestbox.
+- **Amounts to pay** for lost or damaged books (1.22.0) hold the child, the book, the amounts and whether they were paid; they are seen by librarians and the parents who get the school's bills, are in the library export, and are deleted with the child's account – keep the school's own accounts outside Dyson-Nestbox.
 - **Reservations** hold the book, the child, and the dates; finished ones are kept like loans, as part of the child's library history.
 - **The self-service station** keeps only a random pass in a cookie on that computer (the server stores a hash of it, the computer's name, who started it and when it was last used). When a child scans their name it shows their first name, their books and due dates – what a librarian at the desk would tell them – and goes back to the start within half a minute. Put the screen where other children in the queue cannot read it over a shoulder. The PIN is stored only as a hash.
 - The record of processing and the privacy notices list the library (see [legal](../legal/README.md)).

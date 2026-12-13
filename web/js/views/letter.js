@@ -1,8 +1,8 @@
 // Standard letter to parents (1.6.0): the school prints a letter, in any of the four languages, with
-// its own logo and the Dyson Nestbox logo, that explains – from the school's actual settings – where
+// its own logo and the Dyson-Nestbox logo, that explains – from the school's actual settings – where
 // the data is stored, what is kept and for how long, who sees what, parents' choices and rights, and
 // how to get started (website, Android app, QR code). Nothing is sent anywhere: it is printed.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, UI_LANGS as LANGS, featureOn } from '../core.js';
 import { adminNav, needs2fa } from './admin.js';
@@ -59,7 +59,7 @@ export async function letterPage(main) {
         h('div', { class: 'letter-school' },
           d.logoUrl ? h('img', { src: d.logoUrl, alt: '', class: 'letter-logo' }) : null,
           h('div', null, h('strong', null, s.name), h('div', { class: 'small' }, address.replace(/^https?:\/\//, '')))),
-        h('div', { class: 'letter-nestbox' }, h('img', { src: '/icons/logo.svg', alt: '', class: 'letter-logo' }), h('span', null, 'Dyson Nestbox'))),
+        h('div', { class: 'letter-nestbox' }, h('img', { src: '/icons/logo.svg', alt: '', class: 'letter-logo' }), h('span', null, 'Dyson-Nestbox'))),
       h('p', { class: 'letter-date' }, longDate(opts.date, opts.lang)),
       h('h2', { class: 'letter-title' }, L.title),
       h('p', null, L.dear),

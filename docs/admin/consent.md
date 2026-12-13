@@ -1,6 +1,6 @@
 # Parents’ choices (consent)
 
-From version 1.2.0, parents choose what Dyson Nestbox may do with their child’s work, and the app **enforces** those choices. This page explains the questions parents are asked, how the answers of two parents are combined, what the app blocks, and what the school still has to do itself.
+From version 1.2.0, parents choose what Dyson-Nestbox may do with their child’s work, and the app **enforces** those choices. This page explains the questions parents are asked, how the answers of two parents are combined, what the app blocks, and what the school still has to do itself.
 
 > This page explains how the software behaves. It is not legal advice. Ask your data protection officer (DPO) to check the settings and the wording of your privacy notice before you start.
 
@@ -10,7 +10,7 @@ Parents answer each question with **Yes** or **No**. Nothing is ticked in advanc
 
 | Question | What it covers | Who sees it | If the answer is no |
 |---|---|---|---|
-| 🥚 **Using Dyson Nestbox for school work** | Drawings, writing, quiz answers, spelling and times tables practice, practice apps | The child’s teachers and family | The child can sign in and look at tasks, but **nothing they do is saved** |
+| 🥚 **Using Dyson-Nestbox for school work** | Drawings, writing, quiz answers, spelling and times tables practice, practice apps | The child’s teachers and family | The child can sign in and look at tasks, but **nothing they do is saved** |
 | 📷 **Photos and videos in which the child can be seen** | Photos and videos in the child’s own nest | The child’s teachers and family | Every photo or video **waits for the teacher**, who confirms the child cannot be seen (for example a photo of a model or a page) or deletes it |
 | 🎤 **Recordings of the child’s voice** | Voice notes, reading aloud, spoken quiz answers, videos | The child’s teachers and family | The child **cannot record** (the buttons are hidden and the server refuses recordings) |
 | 👥 **Photos of the child seen by other families in the class** | Group work copied into classmates’ nests | Families of the other children in the group | Group photos and videos **wait for the teacher** before classmates’ families can see them |
@@ -23,7 +23,7 @@ Drawings made on the tablet’s drawing pad are not photos, so they never need a
 
 1. **No answer counts as no.** The Luxembourg data protection authority (CNPD) advises that, without a reply, a pupil may not be photographed or filmed.
 2. **A no from any parent with parental responsibility wins.** If one parent says yes and the other says no, the parents disagree, and the answer is **no** until they agree or a court decides. Under the Luxembourg Civil Code (art. 372-1), when parents share parental authority, each act needs both of them; for everyday acts each parent is presumed to act with the other’s agreement, and in a disagreement the parents go to the family court.
-3. **Everyday choices** — using Nestbox, photos and voice in the child’s *own* nest, seen only by school staff and the family — need **one parent’s yes**, as long as no other parent says no.
+3. **Everyday choices** — using Dyson-Nestbox, photos and voice in the child’s *own* nest, seen only by school staff and the family — need **one parent’s yes**, as long as no other parent says no.
 4. **Photos seen by other families** are not an everyday act, so **every parent with parental responsibility** that the school has linked to the child must say yes, or the school records a paper form signed by all of them. Until then the answer shows as “½ Waiting for the other parent”.
 5. **Parents without parental responsibility** (for example a step-parent, or a parent whose authority was withdrawn by a court) can be marked on the pupil’s page: **Admin → Pupils → the pupil → Parents → untick “holds parental responsibility”**. Their answers are then not counted and they are not asked. For separated parents – who gets the school's bills, and meetings kept apart – see [separated parents](separated-parents.md) (1.22.0).
 
@@ -31,7 +31,7 @@ Teachers and admins see the result for each question, and each parent’s own an
 
 ## Where parents answer
 
-- When a parent signs in and has not answered every question for a child, Dyson Nestbox shows **Choices for {child}** first. They can still open Settings, Help and the privacy page, but nothing else until they answer.
+- When a parent signs in and has not answered every question for a child, Dyson-Nestbox shows **Choices for {child}** first. They can still open Settings, Help and the privacy page, but nothing else until they answer.
 - Parents can change their answers at any time with **🛡️ Choices for {child}** on their child’s page. Saying no is as easy as saying yes (GDPR Art. 7(3)).
 - Every answer is saved as a new record with the date. Nothing is overwritten, so the school can show who agreed to what and when (GDPR Art. 7(1)).
 
@@ -49,7 +49,7 @@ A paper form counts like a parent’s answer. If a parent later answers differen
 
 | Situation | What happens |
 |---|---|
-| No parent has agreed to using Nestbox (first question on) | The pupil sees “Your grown-ups need to say yes first”. The server refuses to save posts, uploads, quiz answers, spelling, times tables and practice-app progress. |
+| No parent has agreed to using Dyson-Nestbox (first question on) | The pupil sees “Your grown-ups need to say yes first”. The server refuses to save posts, uploads, quiz answers, spelling, times tables and practice-app progress. |
 | A pupil whose family has not agreed tries to join a group | Refused, with the child’s name, after their pictures are checked |
 | No agreement for voice | Voice and video buttons are hidden; the server refuses voice uploads (also for anyone in a group) |
 | No agreement for photos | Photos and videos go to *To approve*, even in classes where approval is off. The teacher must confirm the child cannot be seen. |
@@ -64,7 +64,7 @@ A paper form counts like a parent’s answer. If a parent later answers differen
 
 Under the GDPR, a public school uses pupils’ work mainly because it is needed for its educational task in the public interest (Art. 6(1)(e)), not because parents consented. Consent is then not always the right legal basis for ordinary school work, and the CNPD has noted that some processing in schools can rest on the public task. For photos, videos and voices — the child’s image — Luxembourg and CNPD guidance expect the agreement of the parents (and of the child from about age 13).
 
-So the first question (“Using Dyson Nestbox for school work”) is **on by default**, as the school asked for it, and works as the parents’ agreement to the school using this tool. If your DPO decides that ordinary school work rests on the public task, untick **Pupils can only add work after a parent has agreed to the use of Dyson Nestbox** in **Admin → Parents’ choices**. The three questions about images and voice stay on.
+So the first question (“Using Dyson-Nestbox for school work”) is **on by default**, as the school asked for it, and works as the parents’ agreement to the school using this tool. If your DPO decides that ordinary school work rests on the public task, untick **Pupils can only add work after a parent has agreed to the use of Dyson-Nestbox** in **Admin → Parents’ choices**. The three questions about images and voice stay on.
 
 ## A new school year
 
@@ -76,7 +76,7 @@ So the first question (“Using Dyson Nestbox for school work”) is **on by def
 
 ## What the school still has to do
 
-- Tell families how Nestbox is used — the [privacy notice](../legal/privacy-notice.md) (Art. 13) — and link it in **Admin → School settings → Privacy notice link**; parents see the link on the choices screen.
+- Tell families how Dyson-Nestbox is used — the [privacy notice](../legal/privacy-notice.md) (Art. 13) — and link it in **Admin → School settings → Privacy notice link**; parents see the link on the choices screen.
 - **Respect the child’s own wishes.** Parents decide, but children should be involved according to their age and maturity (Civil Code art. 372). The CNPD recommends also asking the child from about age 13. Teachers should not take or share a photo of a child who does not want it, whatever the parents said.
 - Keep signed paper forms for as long as the data they cover is kept.
 - Mark parents without parental responsibility, and correct parent links when families change.

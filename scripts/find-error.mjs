@@ -3,7 +3,7 @@
 //   npm run errors -- live_locked        – where the server raises it, and what the browser shows for it
 //   npm run errors                       – every code, with the number of places it is raised
 // It reads the source: fail(status, 'code') in server/ and the messages in web/js/core.js (errorText).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

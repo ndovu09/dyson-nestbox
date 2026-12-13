@@ -1,4 +1,4 @@
-<!-- translated from home-reading.md, sha256 8b76186ab8b9 -->
+<!-- translated from home-reading.md, sha256 363f7bc60180 -->
 # Lecture à la maison, défis lecture et livres que les enfants pourraient aimer
 
 *Nouveau dans la version 1.24.0.* Activez ou désactivez la fonction sous **Administration → Fonctions → Lecture à la maison**.
@@ -25,7 +25,7 @@ Les enfants et les familles voient le total de la classe, une barre de progressi
 
 ## Livres que vous pourriez aimer
 
-Sur le carnet de lecture (et pour les enfants, sur **🏡 Mes lectures**), Dyson Nestbox propose des livres de la **bibliothèque de l’école** que l’enfant n’a pas encore empruntés : du même auteur ou de la même série que des livres qu’il a lus, sur les mêmes sujets, appréciés dans sa classe – d’abord les livres disponibles en rayon. Le calcul se fait sur le serveur de l’école, à partir des prêts de l’école ; rien n’est envoyé ailleurs. Il faut que la fonction bibliothèque de l’école soit activée.
+Sur le carnet de lecture (et pour les enfants, sur **🏡 Mes lectures**), Dyson-Nestbox propose des livres de la **bibliothèque de l’école** que l’enfant n’a pas encore empruntés : du même auteur ou de la même série que des livres qu’il a lus, sur les mêmes sujets, appréciés dans sa classe – d’abord les livres disponibles en rayon. Le calcul se fait sur le serveur de l’école, à partir des prêts de l’école ; rien n’est envoyé ailleurs. Il faut que la fonction bibliothèque de l’école soit activée.
 
 ## Vie privée
 

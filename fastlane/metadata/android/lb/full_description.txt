@@ -1,4 +1,4 @@
-Dyson Nestbox ass e fräien, gratis Klasseportfolio fir d'Grondschoul – eng Alternativ zu kommerzielle Plattformen, déi d'Aarbechte vun de Kanner um Server vun der Schoul behält.
+Dyson-Nestbox ass e fräien, gratis Klasseportfolio fir d'Grondschoul – eng Alternativ zu kommerzielle Plattformen, déi d'Aarbechte vun de Kanner um Server vun der Schoul behält.
 
 <b>Fir d'Kanner</b>: de QR-Code vun der Klass scannen, op säin Numm an säi Bildpasswuert tippen, a Fotoen, Zeechnungen, Stëmmopnamen an Texter an säin „Nascht“ leeën. Schreiwen, d'Multiplikatiounstabellen, Tippen, Lëtzebuergesch, franséisch Wierder a Mathé fir unzepaken üben.
 
@@ -16,4 +16,4 @@ Säite fir grouss Schiermer, wéi d'Schoulverwaltung, ginn am Browser op.
 
 D'App ass op Englesch, Franséisch, Däitsch a Lëtzebuergesch; d'Säite vun der Schoul och op Portugisesch an Italienesch. Lizenz: EUPL-1.2.
 
-Dir braucht e Kont vun enger Schoul, déi Dyson Nestbox benotzt. Net mat Dyson Ltd. verbonnen.
+Dir braucht e Kont vun enger Schoul, déi Dyson-Nestbox benotzt. Net mat Dyson Ltd. verbonnen.

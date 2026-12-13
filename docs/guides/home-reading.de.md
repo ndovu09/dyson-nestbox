@@ -1,4 +1,4 @@
-<!-- translated from home-reading.md, sha256 8b76186ab8b9 -->
+<!-- translated from home-reading.md, sha256 363f7bc60180 -->
 # Lesen zu Hause, Lesechallenges und Bücher, die Kindern gefallen könnten
 
 *Neu in Version 1.24.0.* Ein- und ausschalten unter **Verwaltung → Funktionen → Lesen zu Hause**.
@@ -25,7 +25,7 @@ Kinder und Familien sehen die Summe der Klasse, einen Fortschrittsbalken und die
 
 ## Bücher, die dir gefallen könnten
 
-Im Lesetagebuch (und für Kinder unter **🏡 Mein Lesen**) schlägt Dyson Nestbox Bücher aus der **Schulbibliothek** vor, die das Kind noch nicht ausgeliehen hat: von derselben Autorin oder demselben Autor oder aus derselben Reihe wie gelesene Bücher, zu denselben Themen, beliebt in der Klasse – Bücher im Regal zuerst. Das wird auf dem eigenen Server der Schule aus den eigenen Ausleihen der Schule berechnet; nichts wird irgendwohin gesendet. Dafür muss die Funktion Schulbibliothek eingeschaltet sein.
+Im Lesetagebuch (und für Kinder unter **🏡 Mein Lesen**) schlägt Dyson-Nestbox Bücher aus der **Schulbibliothek** vor, die das Kind noch nicht ausgeliehen hat: von derselben Autorin oder demselben Autor oder aus derselben Reihe wie gelesene Bücher, zu denselben Themen, beliebt in der Klasse – Bücher im Regal zuerst. Das wird auf dem eigenen Server der Schule aus den eigenen Ausleihen der Schule berechnet; nichts wird irgendwohin gesendet. Dafür muss die Funktion Schulbibliothek eingeschaltet sein.
 
 ## Datenschutz
 

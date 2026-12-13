@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bonjour, Pip ! – le français en images</title>
 <!--
-  "Bonjour, Pip !" – French words in pictures for children aged 5–12 (Dyson Nestbox 1.10.0).
+  "Bonjour, Pip !" – French words in pictures for children aged 5–12 (Dyson-Nestbox 1.10.0).
   Three ways to practise the same words, chosen from what works in well-known free tools:
     👂 Écoute et touche  – hear a word, tap the picture (immersion, like GCompris's vocabulary games)
     🃏 Cartes            – picture cards with spaced repetition (Leitner boxes, like Anki), a few minutes a day
     ⌨️ Pluie de mots     – type the word before the picture lands, with accent keys (like Tux Typing)
   The words are spoken by the device's own French voice: nothing is sent to another site.
-  Inside Nestbox, progress is saved to the pupil's account and teachers see it in the class mark book.
-  Outside Nestbox it keeps progress in this browser only.
-  SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+  Inside Dyson-Nestbox, progress is saved to the pupil's account and teachers see it in the class mark book.
+  Outside Dyson-Nestbox it keeps progress in this browser only.
+  SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
   SPDX-License-Identifier: EUPL-1.2
 -->
 <style>
@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-o
 </style>
 </head>
 <body>
-<div class="top"><b>🐦 Bonjour, Pip !</b><span class="row"><button id="home" type="button" hidden>🏠</button><button id="finish" type="button">🐔 Nestbox</button></span></div>
+<div class="top"><b>🐦 Bonjour, Pip !</b><span class="row"><button id="home" type="button" hidden>🏠</button><button id="finish" type="button">🐔 Dyson-Nestbox</button></span></div>
 <main class="wrap" id="main" aria-live="polite"></main>
 <script src="/js/nestbox-bridge.js"></script>
 <script>
@@ -91,7 +91,7 @@ const UI = {
   known: { en: "{n} of {t} words known", fr: "{n} mots sur {t} connus", de: "{n} von {t} Wörtern gewusst", lb: "{n} vun {t} Wierder gewosst", pt: "{n} de {t} palavras conhecidas", it: "{n} parole su {t} conosciute" },
   noVoice: { en: "This device has no voice for these words, so they are shown in writing. Ask an adult to add a French voice in the device settings, or your teacher to record the words.", fr: "Cet appareil n'a pas de voix pour ces mots : ils sont écrits. Demande à un adulte d'ajouter une voix française dans les réglages, ou à ton enseignant d'enregistrer les mots.", de: "Dieses Gerät hat keine Stimme für diese Wörter, deshalb werden sie geschrieben gezeigt. Bitte einen Erwachsenen, eine französische Stimme hinzuzufügen, oder deine Lehrkraft, die Wörter aufzunehmen.", lb: "Dësen Apparat huet keng Stëmm fir dës Wierder, dofir gi se geschriwwe gewisen. Fro en Erwuessenen, eng franséisch Stëmm derbäizesetzen, oder däin Enseignant, d'Wierder opzehuelen.", pt: "Este aparelho não tem voz para estas palavras, por isso aparecem escritas. Pede a um adulto para juntar uma voz francesa, ou ao teu professor para gravar as palavras.", it: "Questo dispositivo non ha una voce per queste parole, quindi sono scritte. Chiedi a un adulto di aggiungere una voce francese, o al tuo insegnante di registrare le parole." },
   enough: { en: "That's plenty for today. Come back tomorrow – little and often works best!", fr: "C'est assez pour aujourd'hui. Reviens demain : un peu chaque jour, c'est le mieux !", de: "Das reicht für heute. Komm morgen wieder – jeden Tag ein bisschen ist am besten!", lb: "Dat geet fir haut. Komm muer erëm – all Dag e bëssen ass am beschten!", pt: "Chega por hoje. Volta amanhã – um pouco todos os dias é o melhor!", it: "Basta per oggi. Torna domani: un po' ogni giorno è la cosa migliore!" },
-  saved: { en: "Saved in your Nestbox.", fr: "Enregistré dans ton Nestbox.", de: "In deinem Nestbox gespeichert.", lb: "An dengem Nestbox gespäichert.", pt: "Guardado no teu Nestbox.", it: "Salvato nel tuo Nestbox." },
+  saved: { en: "Saved in your Dyson-Nestbox.", fr: "Enregistré dans ton Dyson-Nestbox.", de: "In deinem Dyson-Nestbox gespeichert.", lb: "An dengem Dyson-Nestbox gespäichert.", pt: "Guardado no teu Dyson-Nestbox.", it: "Salvato nel tuo Dyson-Nestbox." },
   local: { en: "Your progress is kept in this browser only.", fr: "Ta progression reste seulement dans ce navigateur.", de: "Dein Fortschritt bleibt nur in diesem Browser.", lb: "Däi Fortschrëtt bleift nëmmen an dësem Browser.", pt: "O teu progresso fica só neste navegador.", it: "I tuoi progressi restano solo in questo browser." },
   mine: { en: "From my teacher", fr: "De mon enseignant", de: "Von meiner Lehrkraft", lb: "Vu mengem Enseignant", pt: "Do meu professor", it: "Dal mio insegnante" },
   sent: { en: "Sent! Your teacher will listen.", fr: "Envoyé ! Ton enseignant va écouter.", de: "Gesendet! Deine Lehrkraft hört es sich an.", lb: "Geschéckt! Däin Enseignant lauschtert.", pt: "Enviado! O teu professor vai ouvir.", it: "Inviato! Il tuo insegnante ascolterà." },

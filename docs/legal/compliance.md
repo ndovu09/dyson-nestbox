@@ -1,18 +1,18 @@
-# Dyson Nestbox – GDPR compliance
+# Dyson-Nestbox – GDPR compliance
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.30.0 · December 2026*
+*Dyson-Nestbox 1.30.0 · December 2026*
 
 ## Summary
 
-Dyson Nestbox is built to let a school meet the General Data Protection Regulation (GDPR) and Luxembourg law, but the software cannot make a school compliant on its own. The school is the controller: it decides which features to use, why, and for how long, and it must complete and publish its own documents.
+Dyson-Nestbox is built to let a school meet the General Data Protection Regulation (GDPR) and Luxembourg law, but the software cannot make a school compliant on its own. The school is the controller: it decides which features to use, why, and for how long, and it must complete and publish its own documents.
 
-This document explains, article by article, how Dyson Nestbox supports each duty, and lists exactly what each school and each host must do. It is written for head teachers, data protection officers (DPOs), school admins and whoever runs the server.
+This document explains, article by article, how Dyson-Nestbox supports each duty, and lists exactly what each school and each host must do. It is written for head teachers, data protection officers (DPOs), school admins and whoever runs the server.
 
 - **What the software does for you:** collects little, keeps data apart by school, encrypts files, backups and sensitive records, asks families for consent where consent is needed, deletes data on time by itself, logs access, and keeps outside services optional.
 - **What the school must still do:** choose the legal basis, complete the record of processing and the impact assessment (DPIA), publish the privacy notice, sign a processor agreement with its host, answer people's requests, and report breaches.
-- **Not legal advice.** This document describes the software. The school's DPO should confirm the legal basis and sign off the DPIA and the privacy notice before real pupils use Dyson Nestbox.
+- **Not legal advice.** This document describes the software. The school's DPO should confirm the legal basis and sign off the DPIA and the privacy notice before real pupils use Dyson-Nestbox.
 
 ## Who is responsible
 
@@ -23,7 +23,7 @@ Each school is the controller of its own data; whoever runs its server is a proc
 | The school (or its organising body) | Controller (Art. 4(7), 24) | Choosing features and the legal basis; the privacy notice, record of processing, DPIA and retention schedule; answering requests; reporting breaches; training staff; naming a DPO |
 | Whoever runs the server (the school itself, an IT provider, or a person hosting for the school) | Processor (Art. 28), unless it is the school itself | Running the server securely, under a signed processor agreement; only acting on the school's instructions; helping with requests and breaches; deleting data at the end |
 | Hosting company, e-mail provider | Sub-processors | Named in the processor agreement and approved by the school |
-| Dyson Nestbox (the open-source software) | Not a processor when a school runs its own server | Privacy by design: what is collected, how it is protected and deleted; security releases; templates for the paperwork |
+| Dyson-Nestbox (the open-source software) | Not a processor when a school runs its own server | Privacy by design: what is collected, how it is protected and deleted; security releases; templates for the paperwork |
 | Optional outside services (push services, Google/Microsoft sign-in, YouTube/Vimeo players, lod.lu) | Independent controllers | Used only if the school switches them on; named in the privacy notice |
 
 One server can hold several schools. Each stays a separate controller: every query is limited to the school of the person asking, and each school has its own settings, legal notice and accessibility statement.
@@ -32,9 +32,9 @@ One server can hold several schools. Each stays a separate controller: every que
 
 The software is built around the six GDPR principles; the school applies them through its choices.
 
-| Principle | How Dyson Nestbox meets it | The school |
+| Principle | How Dyson-Nestbox meets it | The school |
 | --- | --- | --- |
-| Lawfulness, fairness, transparency (5(1)(a)) | Consent questions where consent is the right basis; a live page, *What Dyson Nestbox stores*, lists every kind of data, why and for how long; a letter to parents in six languages | Chooses and states the legal basis; publishes the privacy notice |
+| Lawfulness, fairness, transparency (5(1)(a)) | Consent questions where consent is the right basis; a live page, *What Dyson-Nestbox stores*, lists every kind of data, why and for how long; a letter to parents in six languages | Chooses and states the legal basis; publishes the privacy notice |
 | Purpose limitation (5(1)(b)) | Each feature has one stated purpose; nothing is used for advertising, analytics or profiling | Uses features only for teaching, communication and school organisation |
 | Data minimisation (5(1)(c)) | No dates of birth, home addresses, phone numbers, gender, nationality, profile photos, location, device fingerprints or analytics; pupils shown by first name and initial; photo location data removed; e-mails carry no pupil work | Switches off features it does not use (**Admin → Features**); does not add such data in free text |
 | Accuracy (5(1)(d)) | Names and links editable by staff; roster import from iSAMS, OneRoster or CSV keeps classes and families up to date | Keeps its records current |
@@ -48,18 +48,18 @@ Most processing rests on the school's task or contract; consent is asked only wh
 
 - **Public task (Art. 6(1)(e))** – State schools, for teaching and school communication under the Luxembourg education laws.
 - **Contract and legitimate interest (Art. 6(1)(b), (f))** – private and international schools, under the enrolment contract.
-- **Consent (Art. 6(1)(a), 7)** – for photos and videos in which a child can be seen, voice recordings, letting other families see a child's photos, the school yearbook, and (if the school asks) using Dyson Nestbox at all. Parents answer each question separately in **Choices for {child}** or on a paper form. No answer counts as no. Each answer is stored with its date, who gave it and the wording shown. Withdrawal takes two taps; work already shared is hidden again until a teacher checks it.
+- **Consent (Art. 6(1)(a), 7)** – for photos and videos in which a child can be seen, voice recordings, letting other families see a child's photos, the school yearbook, and (if the school asks) using Dyson-Nestbox at all. Parents answer each question separately in **Choices for {child}** or on a paper form. No answer counts as no. Each answer is stored with its date, who gave it and the wording shown. Withdrawal takes two taps; work already shared is hidden again until a teacher checks it.
 - **Children's own consent (Art. 8)** – not used: parents answer. Luxembourg kept the age of 16 for information-society services.
 - **Special categories (Art. 9)** – learning plans can reveal special educational needs, disability or health, and safeguarding concerns can too. Both are encrypted, open only to the staff who need them, and every opening is logged. The school's DPO chooses the Art. 9 basis (for example Art. 9(2)(g) with the education and inclusion laws, or explicit parental consent, Art. 9(2)(a)).
 - **Joint parental authority (Luxembourg Civil Code art. 372-1)** – if parents answer differently, the answer is no; sharing photos with other families and the yearbook need every parent with parental authority.
 
 ## Transparency and people's rights (Art. 12–22)
 
-Every right can be exercised with the tools already in Dyson Nestbox; the school answers within one month (Art. 12(3)).
+Every right can be exercised with the tools already in Dyson-Nestbox; the school answers within one month (Art. 12(3)).
 
-| Right | How it works in Dyson Nestbox |
+| Right | How it works in Dyson-Nestbox |
 | --- | --- |
-| Information (Art. 12–14) | Privacy notice templates in English, French, German, Luxembourgish and Portuguese; the live page *What Dyson Nestbox stores* at the bottom of every page; a letter to parents in six languages (**Admin → Letter to parents**); for children, **🔒 My privacy** in short sentences that can be read aloud |
+| Information (Art. 12–14) | Privacy notice templates in English, French, German, Luxembourgish and Portuguese; the live page *What Dyson-Nestbox stores* at the bottom of every page; a letter to parents in six languages (**Admin → Letter to parents**); for children, **🔒 My privacy** in short sentences that can be read aloud |
 | Access (Art. 15) | Families see all of their child's approved work, feedback and records at any time; admins download a full export of one pupil (**Admin → Data**); learning plans and meeting summaries are shared with the family when the school decides |
 | Rectification (Art. 16) | Staff and admins correct names, classes and links; people change their own name, language and settings |
 | Erasure (Art. 17) | Admins delete a pupil or an account with all their work and files; the deletion log keeps only counts; encrypted backups expire after 30 days, so deleted data leaves them too |
@@ -67,7 +67,7 @@ Every right can be exercised with the tools already in Dyson Nestbox; the school
 | Portability (Art. 20) | The **Hatch pack**: a zip of a child's whole nest, in open formats, sent to families at year end or when a child leaves |
 | Objection (Art. 21) | Handled by the school; the consent questions and the feature switches let it stop a processing for one child or for everyone |
 | Withdrawing consent (Art. 7(3)) | In **Choices for {child}**, as easily as it was given |
-| Automated decisions (Art. 22) | None: Dyson Nestbox does not grade, rank or profile children automatically, and has no league tables |
+| Automated decisions (Art. 22) | None: Dyson-Nestbox does not grade, rank or profile children automatically, and has no league tables |
 | Complaint (Art. 77) | The privacy notice and the privacy page name the CNPD (cnpd.public.lu) |
 
 ## Privacy by design and security (Art. 25, 32)
@@ -131,9 +131,9 @@ Templates exist for each document; they become valid only when the school comple
 
 ## Luxembourg specifics
 
-Six Luxembourg rules apply on top of GDPR, and Dyson Nestbox has a feature or template for each.
+Six Luxembourg rules apply on top of GDPR, and Dyson-Nestbox has a feature or template for each.
 
-| Rule | What it asks | In Dyson Nestbox |
+| Rule | What it asks | In Dyson-Nestbox |
 | --- | --- | --- |
 | Law of 1 August 2018 (CNPD law) | The CNPD supervises; complaints and breach reports go to it | Named in the privacy notice, the breach procedure and the privacy page |
 | Education and school-inclusion laws | The legal basis for State schools' teaching and for support plans | Left for the DPO to name in the templates |
@@ -146,7 +146,7 @@ Families in Luxembourg speak many languages: the interface is in English, French
 
 ## What each school must do
 
-Complete these before real pupils use Dyson Nestbox, with the school's DPO, and review them each school year.
+Complete these before real pupils use Dyson-Nestbox, with the school's DPO, and review them each school year.
 
 ### Documents
 
@@ -159,7 +159,7 @@ Complete these before real pupils use Dyson Nestbox, with the school's DPO, and 
 - [ ] **Breach procedure** with names and phone numbers of who decides and who reports to the CNPD.
 - [ ] **Terms of use** and, for families without the app, the **paper consent form**.
 
-### In Dyson Nestbox
+### In Dyson-Nestbox
 
 - [ ] **Two-step sign-in** on for every admin, safeguarding lead and learning-plan lead (**Admin → School settings → 🔐 Two-step sign-in** lists who is missing); consider **All staff**.
 - [ ] [Optional] **IT admin** accounts for whoever looks after the platform (**Admin → Staff**), so problem reports and server alerts reach only them; and, if the school uses Microsoft 365 or Google Workspace, **Admin → School settings → 🏫 How staff sign in** set to the school's account.
@@ -188,14 +188,14 @@ Whoever runs the server is responsible for everything around the software; [hard
 - [ ] **Settings file** `/etc/dyson-nestbox.env` readable only by root (`chmod 600`); `TRUST_PROXY=true` behind Caddy; the legal notice lines filled in.
 - [ ] **ffmpeg** installed (Admin → Health checks it), so photo and video metadata is always removed.
 - [ ] **Backups** copied off the server, and a **restore test** run each term.
-- [ ] **Updates**: Dyson Nestbox releases within a week, security releases within 48 hours; the operating system automatically. Releases are signed and checked before installing.
+- [ ] **Updates**: Dyson-Nestbox releases within a week, security releases within 48 hours; the operating system automatically. Releases are signed and checked before installing.
 - [ ] **Demo** turned off on school servers (`DEMO_ENABLED=false`).
 - [ ] **Logs** kept no longer than 14 days; IP addresses are already shortened.
 - [ ] **Help the school** with requests and breaches, and delete everything at the end of the contract, backups included within 30 days.
 
 ## Documents and where to find them
 
-All documents are in the `docs/legal/` and `docs/security/` folders of the source code, and every server shows them under **How Dyson Nestbox works** (`/docs/`).
+All documents are in the `docs/legal/` and `docs/security/` folders of the source code, and every server shows them under **How Dyson-Nestbox works** (`/docs/`).
 
 | Document | File | Languages |
 | --- | --- | --- |
@@ -209,6 +209,6 @@ All documents are in the `docs/legal/` and `docs/security/` folders of the sourc
 | Parents' choices (paper form) | [image-consent.md](image-consent.md) | EN, FR, DE, LB |
 | Terms of use; deleting your data; app privacy policy | [terms.md](terms.md), [delete-your-data.md](delete-your-data.md), [android-app-privacy.md](android-app-privacy.md) | EN, FR, DE, LB |
 | Threat model; hardening checklist | [threat-model.md](../security/threat-model.md), [hardening.md](../security/hardening.md) | EN |
-| What Dyson Nestbox stores | The *What Dyson Nestbox stores* page on every server | Six languages |
+| What Dyson-Nestbox stores | The *What Dyson-Nestbox stores* page on every server | Six languages |
 
 The internal documents (record of processing, DPIA, processor agreement, retention schedule, breach procedure) are kept in English for the school's DPO and host; schools can translate them as needed. Everything families and pupils read is available in English, French, German and Luxembourgish.

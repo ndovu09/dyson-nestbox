@@ -2,7 +2,7 @@
 // meetings that families book themselves, and a private calendar link for phones.
 // Times are school-local ("2026-12-14T15:30") in the school's time zone (SCHOOL_TIMEZONE,
 // default Europe/Luxembourg); calendar files give them in UTC.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import {
@@ -64,7 +64,7 @@ function icsEvent(e, host) {
   lines.push('END:VEVENT');
   return lines.map(icsFold).join('\r\n');
 }
-export const icsCalendar = (name, events, host) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dyson Nestbox//Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+export const icsCalendar = (name, events, host) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dyson-Nestbox//Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
   icsFold(`X-WR-CALNAME:${icsText(name)}`), ...events.map((e) => icsEvent(e, host)), 'END:VCALENDAR'].join('\r\n') + '\r\n';
 
 /** A booked parent meeting as a calendar event (the phone calendar link, the download and the confirmation e-mail). */
@@ -72,7 +72,7 @@ export function meetingEvent(db, s, baseUrl) {
   const teacher = db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.staff_id);
   const pupil = s.pupil_id ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', s.pupil_id) : null;
   const video = (s.booked_mode || s.mode) === 'video'; // 1.14.0: video meetings link straight to the call
-  return { uid: `meeting-${s.id}`, title: `${video ? '📹' : '🤝'} ${fullName(teacher)}${pupil ? ' – ' + pupilName(pupil) : ''}`, place: video ? 'Dyson Nestbox' : s.place, body: video ? `${baseUrl}/#/meet/${s.id}` : '', start: s.starts_at, end: addMinutes(s.starts_at, s.minutes) };
+  return { uid: `meeting-${s.id}`, title: `${video ? '📹' : '🤝'} ${fullName(teacher)}${pupil ? ' – ' + pupilName(pupil) : ''}`, place: video ? 'Dyson-Nestbox' : s.place, body: video ? `${baseUrl}/#/meet/${s.id}` : '', start: s.starts_at, end: addMinutes(s.starts_at, s.minutes) };
 }
 export const icsHost = (baseUrl) => { try { return new URL(baseUrl).host; } catch { return 'dyson-nestbox'; } };
 
@@ -204,7 +204,7 @@ export function register(r, app) {
   });
   r.get('/api/events/:id/ics', (ctx) => {
     const { e } = requireEvent(ctx);
-    const body = icsCalendar(ctx.school?.name || 'Dyson Nestbox', [{ uid: `event-${e.id}`, title: e.title, body: e.body, place: e.place, start: e.starts_at, end: e.ends_at, allDay: !!e.all_day }], host());
+    const body = icsCalendar(ctx.school?.name || 'Dyson-Nestbox', [{ uid: `event-${e.id}`, title: e.title, body: e.body, place: e.place, start: e.starts_at, end: e.ends_at, allDay: !!e.all_day }], host());
     ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `attachment; filename="event-${e.id}.ics"`, 'Cache-Control': 'no-store' });
     ctx.res.end(body);
   });
@@ -247,7 +247,7 @@ export function register(r, app) {
     const meetings = ctx.db.all('SELECT * FROM meeting_slots WHERE (booked_by = ? OR (staff_id = ? AND booked_by IS NOT NULL)) AND starts_at >= ?', u.id, u.id, zoneDay(-30))
       .map((s) => meetingEvent(ctx.db, s, app.cfg.baseUrl));
     ctx.res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
-    ctx.res.end(icsCalendar(school?.name || 'Dyson Nestbox', [...events, ...meetings, ...(app.roomEventsFor?.(ctx.db, u) || [])], host()));
+    ctx.res.end(icsCalendar(school?.name || 'Dyson-Nestbox', [...events, ...meetings, ...(app.roomEventsFor?.(ctx.db, u) || [])], host()));
   });
 }
 

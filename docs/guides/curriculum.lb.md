@@ -1,4 +1,4 @@
-<!-- translated from curriculum.md, sha256 a00a82213b24 -->
+<!-- translated from curriculum.md, sha256 993965d46d13 -->
 # Léierplang-Standarden, Notebuch an Notize fir de Bulletin
 
 D’Enseignanten kënnen Léierplang-Standarde mat enger Aufgab verbannen, all Kand domat bewäerten an alles an engem **Notebuch** gesinn, zesumme mat Quizzen, Rechtschreiwung, Eemol-Eens, Tippen a Lëtzebuergesch-Übungen. D’Säit **Notize fir de Bulletin** setzt alles fir ee Kand zesummen, fäerdeg fir an e Bulletin ze kopéieren.
@@ -32,7 +32,7 @@ D’Kanner an d’Famillen gesinn dës Stufen net an der App. Si sinn um Enn vum
 
 ## Agebaut Referenzen
 
-Déi agebaut Aussoe si **kuerz Resuméen op Englesch, Franséisch, Däitsch a Lëtzebuergesch**, geschriwwen, fir de richtege Standard séier ze fannen. Si sinn net den offiziellen Text. Codë wéi `COMP-KS2-3` oder `LB-EO-C2-1` goufe fir Dyson Nestbox erfonnt, wou eng Referenz keng eege Code huet; d’CSTA-Codë sinn déi vun der CSTA.
+Déi agebaut Aussoe si **kuerz Resuméen op Englesch, Franséisch, Däitsch a Lëtzebuergesch**, geschriwwen, fir de richtege Standard séier ze fannen. Si sinn net den offiziellen Text. Codë wéi `COMP-KS2-3` oder `LB-EO-C2-1` goufe fir Dyson-Nestbox erfonnt, wou eng Referenz keng eege Code huet; d’CSTA-Codë sinn déi vun der CSTA.
 
 | Referenz | Wat dran ass | Offiziell Quell | Lizenz |
 |---|---|---|---|
@@ -51,9 +51,9 @@ D’Admins kënnen all Referenz ënner **Administrateur vun der Schoul → Léie
 
 Den neie *plan d’études de l’enseignement fondamental* (MENJE/SCRIPT, publizéiert am Februar 2026) gëllt fir d’**Zyklen 1 an 2 vum Schouljoer 2026/27 un** a fir d’**Zyklen 3 a 4 vun 2027/28 un**. Fir all Zyklus, Beräich an Ënnerberäich beschreift en eng gemeinsam **Basisstuf**, déi um Enn vum Zyklus erwaart gëtt (*niveau socle*, SO), an eng **fortgeschratt Stuf**, déi doriwwer erausgeet (*niveau avancé*, AV). Soulaang d’Basisstuf net erreecht ass, ass d’Kand *en voie d’acquisition*.
 
-An Dyson Nestbox ass all Punkt een Ënnerberäich fir ee Zyklus, zum Beispill `C2-MA-NO` *Zuelen a Rechenoperatiounen – Enn Zyklus 2, Basisstuf*. Bewäert esou:
+An Dyson-Nestbox ass all Punkt een Ënnerberäich fir ee Zyklus, zum Beispill `C2-MA-NO` *Zuelen a Rechenoperatiounen – Enn Zyklus 2, Basisstuf*. Bewäert esou:
 
-| Dyson Nestbox | Plan d’études |
+| Dyson-Nestbox | Plan d’études |
 |---|---|
 | Nach net · Um Wee | *en voie d’acquisition* |
 | **Erreecht** | Basisstuf erreecht (*niveau socle*) |
@@ -65,7 +65,7 @@ Wat dran ass:
 - **Zyklen 2, 3 a 4**: Sproochen (Lëtzebuergesch, Däitsch a Franséisch, jee mat Schwätzen, Verstoen, Schreiwen a Liesen), Mathé (5 Ënnerberäicher), Wëssenschaften (4), Konscht a Musek (3), Beweegung, Sport a Gesondheet (6), *Vie et société* (6).
 - **Zyklen 2–4**: déi siwe fächeriwwergräifend Themen (Gesondheet a Wuelbefannen, affektiv a sexuell Erzéiung, nohalteg Entwécklung, Medien/Digitales/KI, Wirtschaft a Suen, Kultur an Patrimoine, demokratesch Biergerschaft a Mënscherechter).
 
-D’Codë goufe fir Dyson Nestbox erfonnt: `C` + Zyklus, e Beräich (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) an en Ënnerberäich. Et ginn nëmmen déi offiziell Nimm vun de Beräicher benotzt. D’Deskriptoren selwer (*l’élève est capable de…*) stinn op [plandetudes.lu](https://plandetudes.lu/) – der Plattform, déi de Ministère fir d’Enseignanten opbaut – a ginn net an Dyson Nestbox kopéiert. Brauch Är Schoul déi detailléiert Deskriptoren, importéiert se als eege Referenz (hei drënner).
+D’Codë goufe fir Dyson-Nestbox erfonnt: `C` + Zyklus, e Beräich (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) an en Ënnerberäich. Et ginn nëmmen déi offiziell Nimm vun de Beräicher benotzt. D’Deskriptoren selwer (*l’élève est capable de…*) stinn op [plandetudes.lu](https://plandetudes.lu/) – der Plattform, déi de Ministère fir d’Enseignanten opbaut – a ginn net an Dyson-Nestbox kopéiert. Brauch Är Schoul déi detailléiert Deskriptoren, importéiert se als eege Referenz (hei drënner).
 
 ## Aner Referenzen importéieren (ISTE, de komplette plan d’études, eegen Ziler)
 
@@ -82,6 +82,6 @@ code,text,strand,band
 - Nees mam selwechte kuerzen Numm importéieren **ersetzt** d’Lëscht. Stufen, déi scho ginn goufen, funktionéieren weider, soulaang d’Codë gläich bleiwen.
 - Läscht Dir eng importéiert Referenz, bleiwen déi ginn Stufen; si weisen dann nëmmen nach de Code.
 
-**ISTE Standards:** Dyson Nestbox huet se net dran, well d’ISTE se separat lizenzéiert. D’ISTE erlaabt eng gratis Notzung am net-kommerziellen Unterrecht no hirer Ofmaachung *permitted educational use*, déi och ofdeckt, datt d’Standarden op der eegener Plattform vun der Schoul stinn. Huelt dës Ofmaachung op [iste.org/standards](https://iste.org/standards) oder [iste.org/permissions-licensing](https://iste.org/permissions-licensing) un, an importéiert duerno d’Standarden, déi Är Schoul benotzt (zum Beispill d’ISTE Standards for Students, Codë 1.1.a bis 1.7.d).
+**ISTE Standards:** Dyson-Nestbox huet se net dran, well d’ISTE se separat lizenzéiert. D’ISTE erlaabt eng gratis Notzung am net-kommerziellen Unterrecht no hirer Ofmaachung *permitted educational use*, déi och ofdeckt, datt d’Standarden op der eegener Plattform vun der Schoul stinn. Huelt dës Ofmaachung op [iste.org/standards](https://iste.org/standards) oder [iste.org/permissions-licensing](https://iste.org/permissions-licensing) un, an importéiert duerno d’Standarden, déi Är Schoul benotzt (zum Beispill d’ISTE Standards for Students, Codë 1.1.a bis 1.7.d).
 
 **Plan d’études:** Fir den offiziellen franséischen Text oder aner Fächer (Franséisch, Däitsch, Mathé …) ze benotzen, kopéiert d’Deskriptoren, déi Dir braucht, aus dem publizéierte *plan d’études* an e CSV-Fichier an importéiert en, zum Beispill mat Codë `MA-C3-…`.

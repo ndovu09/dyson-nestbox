@@ -1,6 +1,6 @@
 // The app's own screens: set-up, "is this your school?", the list of schools, the school-branded bar above the
-// Nestbox, the offline screen and "About".
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// Dyson-Nestbox, the offline screen and "About".
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import SwiftUI
 import WebKit
@@ -158,7 +158,7 @@ struct SchoolsView: View {
     }
 }
 
-/// The school's Nestbox, under a thin bar in the school's colour with its name and the app menu.
+/// The school's Dyson-Nestbox, under a thin bar in the school's colour with its name and the app menu.
 struct WebScreen: View {
     @EnvironmentObject var model: AppModel
     var body: some View {
@@ -166,7 +166,7 @@ struct WebScreen: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 if let s = model.current { SchoolLogo(school: s, size: 28) }
-                Text(model.current?.name ?? "Dyson Nestbox").font(.headline).foregroundColor(.white).lineLimit(1)
+                Text(model.current?.name ?? "Dyson-Nestbox").font(.headline).foregroundColor(.white).lineLimit(1)
                 Spacer()
                 Menu {
                     Button { model.openCapture() } label: { Label(L("capture_title"), systemImage: "camera.badge.clock") }

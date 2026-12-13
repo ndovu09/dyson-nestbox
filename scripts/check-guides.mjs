@@ -20,7 +20,7 @@
 //
 // A page that already holds every language itself (the pupil quick card) says so in its first lines:
 // <!-- languages: en fr de lb -->
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';
@@ -86,7 +86,7 @@ export function checkGuides() {
         const text = read(tRel);
         const stamp = STAMP.exec(text.split('\n')[0]);
         if (!stamp || stamp[1] !== f) problems.push({ file: tRel, kind: 'unstamped', detail: `first line must be <!-- translated from ${f}, sha256 … --> (run --stamp after checking it matches)` });
-        else if (stamp[2] !== want) problems.push({ file: tRel, kind: 'stale', detail: `${f} changed since this translation (see --changes ${name}.${lang}.md)` });
+        else if (stamp[2] !== want) problems.push({ file: tRel, kind: 'stale', detail: `${f} changed since this translation (see --changes ${tRel})` });
         if (linked) {
           const have = anchorsIn(text);
           for (const a of linked) if (!have.has(a)) problems.push({ file: tRel, kind: 'anchor', detail: `needs a heading with {#${a}} (the app links to it)` });
@@ -97,8 +97,11 @@ export function checkGuides() {
   return { problems, sources, translations };
 }
 
-function translationPath(arg) {
+export function translationPath(arg) {
   const base = path.basename(arg);
+  // A path with a folder (docs/guides/pdf/admin.fr.md) means exactly that file (1.33.1: before, the plain
+  // guide of the same name was stamped instead of the printable one).
+  if (arg.includes('/') && exists(arg)) return path.relative(ROOT, path.resolve(arg)).split(path.sep).join('/');
   for (const set of SETS) if (exists(`${set.dir}/${base}`) && /\.(fr|de|lb|pt|it)\.md$/.test(base)) return `${set.dir}/${base}`;
   if (exists(arg)) return path.relative(ROOT, path.resolve(arg)).split(path.sep).join('/');
   throw new Error(`not found: ${arg}`);

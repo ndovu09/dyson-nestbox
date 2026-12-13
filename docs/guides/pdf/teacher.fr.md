@@ -1,5 +1,5 @@
-<!-- translated from teacher.en.md, sha256 7c26a0c34ffb -->
-# Dyson Nestbox : guide pour les enseignants
+<!-- translated from teacher.en.md, sha256 c61b2370bea3 -->
+# Dyson-Nestbox : guide pour les enseignants
 <!-- subtitle: L’année scolaire étape par étape, et que faire quand quelque chose ne marche pas -->
 
 > Préparer la classe → Accord des familles → Les élèves ajoutent leur travail → Vous approuvez et donnez un retour → Évaluer et faire le bulletin → Fin de l’année
@@ -9,7 +9,7 @@
 1. Acceptez l’invitation reçue par e-mail et choisissez un mot de passe (ou connectez-vous avec Google ou Microsoft si votre école l’a prévu – si votre école exige son compte, utilisez ce bouton : il n’y a pas de mot de passe séparé). Dans **Paramètres**, choisissez **Activer la connexion en deux étapes**.
 2. Ouvrez votre classe et vérifiez la liste des élèves. Un élève manque ou n’est pas dans la bonne classe ? Demandez à l’administrateur de l’école.
 3. Choisissez **Code QR de la classe et cartes de connexion**. Imprimez l’affiche du code QR pour le mur, et une carte de connexion par élève (à envoyer à la maison sous enveloppe fermée).
-4. Vérifiez que les familles ont reçu la **lettre aux parents** et ont répondu aux **choix des parents**. Chaque élève peut utiliser Dyson Nestbox, les photos, la voix et le partage seulement dans la mesure où sa famille l’a accepté.
+4. Vérifiez que les familles ont reçu la **lettre aux parents** et ont répondu aux **choix des parents**. Chaque élève peut utiliser Dyson-Nestbox, les photos, la voix et le partage seulement dans la mesure où sa famille l’a accepté.
 5. Essayez tout vous-même avec la **Vue élève** (barre du haut ou page de la classe) avant de le montrer à la classe.
 
 ## 2. Chaque jour

@@ -31,7 +31,7 @@ Pupils and families do not see these marks in the app. They are included in the 
 
 ## Built-in frameworks
 
-The built-in statements are **short summaries in English, French, German and Luxembourgish**, written so you can find the right standard quickly. They are not the official wording. Codes such as `COMP-KS2-3` or `LB-EO-C2-1` were made up for Dyson Nestbox where the framework has no codes of its own; CSTA codes are CSTA's own.
+The built-in statements are **short summaries in English, French, German and Luxembourgish**, written so you can find the right standard quickly. They are not the official wording. Codes such as `COMP-KS2-3` or `LB-EO-C2-1` were made up for Dyson-Nestbox where the framework has no codes of its own; CSTA codes are CSTA's own.
 
 | Framework | What is included | Official source | Licence |
 |---|---|---|---|
@@ -50,9 +50,9 @@ Admins can switch any framework off in **School admin → Curriculum**.
 
 The new *plan d'études de l'enseignement fondamental* (MENJE/SCRIPT, published February 2026) applies to **cycles 1 and 2 from the 2026/27 school year** and to **cycles 3 and 4 from 2027/28**. For each cycle, domain and sub-domain it describes a common **core level** expected at the end of the cycle (*niveau socle*, SO) and an **advanced level** that goes beyond it (*niveau avancé*, AV). Until the core level is reached, the pupil is *en voie d'acquisition*.
 
-In Dyson Nestbox each item is one sub-domain for one cycle, for example `C2-MA-NO` *Numbers and operations – end of cycle 2, core level*. Mark it like this:
+In Dyson-Nestbox each item is one sub-domain for one cycle, for example `C2-MA-NO` *Numbers and operations – end of cycle 2, core level*. Mark it like this:
 
-| Dyson Nestbox | Plan d'études |
+| Dyson-Nestbox | Plan d'études |
 |---|---|
 | Not yet · Working towards | *en voie d'acquisition* |
 | **Met** | core level reached (*niveau socle*) |
@@ -64,7 +64,7 @@ What is included:
 - **Cycles 2, 3 and 4**: languages (Luxembourgish, German and French, each with speaking, understanding speech, writing and reading), mathematics (5 sub-domains), sciences (4), arts and music (3), movement, sport and health (6), *Vie et société* (6).
 - **Cycles 2–4**: the seven cross-curricular themes (health and well-being, relationships and sex education, sustainable development, media/digital/AI, economy and money, culture and heritage, democratic citizenship and human rights).
 
-Codes are made up for Dyson Nestbox: `C` + cycle, a domain (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) and a sub-domain. Only the official names of the areas are used. The descriptors themselves (*l'élève est capable de…*) are on [plandetudes.lu](https://plandetudes.lu/) – the platform the Ministry is building for teachers – and are not copied into Dyson Nestbox. If your school needs the detailed descriptors, import them as a framework of your own (below).
+Codes are made up for Dyson-Nestbox: `C` + cycle, a domain (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) and a sub-domain. Only the official names of the areas are used. The descriptors themselves (*l'élève est capable de…*) are on [plandetudes.lu](https://plandetudes.lu/) – the platform the Ministry is building for teachers – and are not copied into Dyson-Nestbox. If your school needs the detailed descriptors, import them as a framework of your own (below).
 
 ## Importing other frameworks (ISTE, the full plan d'études, your own goals)
 
@@ -81,6 +81,6 @@ code,text,strand,band
 - Importing again with the same short name **replaces** the list. Marks already given keep working as long as the codes stay the same.
 - Removing an imported framework keeps the marks already given; they then show only the code.
 
-**ISTE Standards:** Dyson Nestbox does not include them, because ISTE licenses them separately. ISTE allows free use for non-commercial education under its *permitted educational use* agreement, which covers putting the standards on your school's own platform. Accept that agreement at [iste.org/standards](https://iste.org/standards) or [iste.org/permissions-licensing](https://iste.org/permissions-licensing), then import the standards your school uses (for example the ISTE Standards for Students, codes 1.1.a to 1.7.d).
+**ISTE Standards:** Dyson-Nestbox does not include them, because ISTE licenses them separately. ISTE allows free use for non-commercial education under its *permitted educational use* agreement, which covers putting the standards on your school's own platform. Accept that agreement at [iste.org/standards](https://iste.org/standards) or [iste.org/permissions-licensing](https://iste.org/permissions-licensing), then import the standards your school uses (for example the ISTE Standards for Students, codes 1.1.a to 1.7.d).
 
 **Plan d'études:** to use the official French wording or other subjects (French, German, mathematics…), copy the descriptors you need from the published *plan d'études* into a CSV file and import it, for example with codes `MA-C3-…`.

@@ -2,7 +2,7 @@
 // for themselves or for all staff, and anyone can use it again in one or more classes,
 // this year or next. Library items do not belong to a class, so they survive the end of
 // the school year; their recordings and pictures are copies owned by the school.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireStaff, requireClass, accessibleClass } from '../perms.js';

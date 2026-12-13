@@ -1,5 +1,5 @@
 /* Built-in documentation pages (/docs). System fonts only.
-   SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+   SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
    SPDX-License-Identifier: EUPL-1.2 */
 :root { --ink: #2B1B10; --muted: #6E5644; --line: #E7D6B5; --wood: #7E4828; --cream: #FBF6EC; --code: #F3EBDD; }
 * { box-sizing: border-box; }

@@ -1,4 +1,4 @@
-<!-- translated from phonics.md, sha256 9bb6b3ce8911 -->
+<!-- translated from phonics.md, sha256 4a305d734dc5 -->
 # Lauter a Buschtawen
 
 *Nei an der Versioun 1.23.0.* **🔤 Lauter a Buschtawen** bréngt de Kanner d’Liesen iwwer d’Lauter bäi – op **Englesch, Franséisch, Däitsch a Lëtzebuergesch**. Eng Klass schafft sech a Stufen duerch d’Lauter; all Stuf bréngt e puer nei Lauter, an all Wuert, all Léierwuert an all Spill benotzt nëmmen d’Lauter, déi bis elo geléiert goufen. D’Enseignanten benotzen et um Tableau a fir all Kand ze iwwerpréiwen; d’Kanner üben mat kuerze Spiller an der Klass oder doheem; d’Famillen gesinn en Iwwerbléck; d’Resultater ginn an d’Notebuch.
@@ -14,7 +14,7 @@ An- an ausschalten ënner **Administratioun → Funktiounen → Lauter a Buschta
 | Däitsch | 6 | 56 | 122 | Lernwörter; Silben |
 | Lëtzebuergesch | 6 | 49 | 74 | Léierwierder; Silben |
 
-D’Reiefolleg ass déi eege vun Dyson Nestbox: Kee publizéierte Léiergang gëtt nogemaach oder kopéiert. Si fänkt mat e puer heefegen eenzelne Buschtawen un, aus deenen der vill kuerz Wierder ginn, bréngt duerno déi aner, dann Buschtawen, déi zesummen ee Laut maachen (sch, ou, ei …), an zum Schluss aner Schreifweise vu Lauter, déi schonn bekannt sinn. D’Wierder si Laut fir Laut geschriwwen an erschéngen dofir mat **Lautzeechen**: e Punkt ënner engem Buschtaf, deen ee Laut ass, e Strich ënner Buschtawen, déi zesummen ee Laut maachen, e bleechen Buschtaf, wann en net geschwat gëtt, an e verbonnent Pair fir e gedeelte Laut (cake: a…e).
+D’Reiefolleg ass déi eege vun Dyson-Nestbox: Kee publizéierte Léiergang gëtt nogemaach oder kopéiert. Si fänkt mat e puer heefegen eenzelne Buschtawen un, aus deenen der vill kuerz Wierder ginn, bréngt duerno déi aner, dann Buschtawen, déi zesummen ee Laut maachen (sch, ou, ei …), an zum Schluss aner Schreifweise vu Lauter, déi schonn bekannt sinn. D’Wierder si Laut fir Laut geschriwwen an erschéngen dofir mat **Lautzeechen**: e Punkt ënner engem Buschtaf, deen ee Laut ass, e Strich ënner Buschtawen, déi zesummen ee Laut maachen, e bleechen Buschtaf, wann en net geschwat gëtt, an e verbonnent Pair fir e gedeelte Laut (cake: a…e).
 
 > Déi lëtzebuergesch Lëscht hält sech un d’Orthographie vun 2019 a gouf mat Suergfalt geschriwwen, mee loosst se w.e.g. vun engem Lëtzebuergeschenseignant duerchkucken. All Schoul kann all Wuert **verdecken** an hir eege **derbäisetzen** (kuckt *Wierder*).
 
@@ -30,11 +30,11 @@ Wielt **Lauter**, **Wierder**, **Léierwierder**, **Quatschwierder** (Englesch) 
 
 ## 📖 Geschichten (1.24.0)
 
-Kuerz **Bicher, déi ee mat de geléierte Lauter liese kann**, fir all Stuf: All Wuert kann ee mat de Lauter vun dëser Stuf an de Stufen dervir liesen, oder et ass e Léierwuert, dat schonn drukomm ass. Et gëtt an all Sprooch mindestens eng Geschicht pro Stuf (fir Dyson Nestbox geschriwwen; loosst w.e.g. déi franséisch an déi lëtzebuergesch vun engem Enseignant vun der Sprooch duerchliesen).
+Kuerz **Bicher, déi ee mat de geléierte Lauter liese kann**, fir all Stuf: All Wuert kann ee mat de Lauter vun dëser Stuf an de Stufen dervir liesen, oder et ass e Léierwuert, dat schonn drukomm ass. Et gëtt an all Sprooch mindestens eng Geschicht pro Stuf (fir Dyson-Nestbox geschriwwen; loosst w.e.g. déi franséisch an déi lëtzebuergesch vun engem Enseignant vun der Sprooch duerchliesen).
 
 - **Um Tableau liesen**: eng Säit no där anerer, grouss. Tippt op e Laut, fir en mat Ärer Stëmm ze héieren; Léierwierder si markéiert (Welleschlaang) – tippt op eent, fir dat ganzt Wuert ze héieren. D’Pfeiltasten oder d’Espacetast blieden ëm.
 - D’**Kanner** fannen **📖 Geschichten** op hirer Säit Lauter a Buschtawen: nëmmen d’Geschichte vun hirer Stuf an de Stufen dervir. E Stär weist, wéi eng se gelies hunn; dat zielt fir den Enseignant als Übung.
-- **Eng Geschicht schreiwen**: wielt d’Stuf, schreift een oder zwee kuerz Sätz pro Säit an en Emoji als Bild. Wärend Dir tippt, lëscht Dyson Nestbox d’Wierder op, déi **Lauter benotzen, déi nach net geléiert goufen** (⛔), an d’Wierder mat geléierte Buschtawen, déi net an de Wierderlëschte stinn (👀 – kontrolléiert, ob se sech liese wéi se geschriwwe sinn, oder setzt se ënner *Wierder* derbäi).
+- **Eng Geschicht schreiwen**: wielt d’Stuf, schreift een oder zwee kuerz Sätz pro Säit an en Emoji als Bild. Wärend Dir tippt, lëscht Dyson-Nestbox d’Wierder op, déi **Lauter benotzen, déi nach net geléiert goufen** (⛔), an d’Wierder mat geléierte Buschtawen, déi net an de Wierderlëschte stinn (👀 – kontrolléiert, ob se sech liese wéi se geschriwwe sinn, oder setzt se ënner *Wierder* derbäi).
 - **Kanner gesinn se**: huelt de Krop ewech, fir eng Geschicht (agebaut oder Är eegen) virun de Kanner ze verstoppen.
 - **🖨️** dréckt eng Geschicht als klengt Buch, zwou Säiten op ee Blat.
 
@@ -67,7 +67,7 @@ Nemmt all Laut eemol op, esou wéi Dir en an der Klass sot: de **reng Laut**, ku
 
 ## 📝 Wierder
 
-All Wuert vun all Stuf, mat senge Lautzeechen. **Huelt de Krop** bei engem Wuert **ewech**, fir et virun de Kanner ze verstoppen (d’Personal gesäit et weider). **＋ E Wuert derbäisetzen**: schreift et Laut fir Laut mat „·“, „-“ oder „.“ tëscht de Lauter, duerno „|“ an en Emoji als Bild, zum Beispill `sh-i-p|🚢` oder `F-i-sch|🐟`; e stommen Buschtaf kritt „°“ (`l·ou·p°`). Dyson Nestbox rechent aus, vu wéi enger Stuf un d’Kanner et liese kënnen, a refuséiert e Laut, deen net an der Lëscht ass.
+All Wuert vun all Stuf, mat senge Lautzeechen. **Huelt de Krop** bei engem Wuert **ewech**, fir et virun de Kanner ze verstoppen (d’Personal gesäit et weider). **＋ E Wuert derbäisetzen**: schreift et Laut fir Laut mat „·“, „-“ oder „.“ tëscht de Lauter, duerno „|“ an en Emoji als Bild, zum Beispill `sh-i-p|🚢` oder `F-i-sch|🐟`; e stommen Buschtaf kritt „°“ (`l·ou·p°`). Dyson-Nestbox rechent aus, vu wéi enger Stuf un d’Kanner et liese kënnen, a refuséiert e Laut, deen net an der Lëscht ass.
 
 ## Kanner: üben, an der Klass oder doheem
 
@@ -93,4 +93,4 @@ Op der Säit vum Kand weist **🔤 Lauter a Buschtawen** d’Stuf, d’Lauter, d
 
 ## Wou d’Iddie hierkommen
 
-Systematesch synthetesch Phonics – e puer Lauter léieren, se direkt zu Wierder verbannen, Quatschwierder liesen, fir d’Entzifferen ze iwwerpréiwen, all puer Wochen d’Lauter kontrolléieren, Gruppen no Stand – ass eng üblech Praxis, déi een zum Beispill bei Read Write Inc. (Ruth Miskin) a Reading Eggs gesäit. Dyson Nestbox iwwerhëlt just d’Iddien; keng vun hire Biller, Reimer, Eselsbrécken, Kaarten, Wierderlëschten oder hir Reiefolleg vun de Lauter. Kuckt [Merci](../credits.md).
+Systematesch synthetesch Phonics – e puer Lauter léieren, se direkt zu Wierder verbannen, Quatschwierder liesen, fir d’Entzifferen ze iwwerpréiwen, all puer Wochen d’Lauter kontrolléieren, Gruppen no Stand – ass eng üblech Praxis, déi een zum Beispill bei Read Write Inc. (Ruth Miskin) a Reading Eggs gesäit. Dyson-Nestbox iwwerhëlt just d’Iddien; keng vun hire Biller, Reimer, Eselsbrécken, Kaarten, Wierderlëschten oder hir Reiefolleg vun de Lauter. Kuckt [Merci](../credits.md).

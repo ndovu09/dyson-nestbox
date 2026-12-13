@@ -1,7 +1,7 @@
-<!-- translated from reading-books.md, sha256 41b8ae99e7ce -->
+<!-- translated from reading-books.md, sha256 a31927604a48 -->
 # D’Startlëscht vun de Liesbicher (1.19.0)
 
-Kannerbicher, déi a **Frankräich a Lëtzebuerg** fräi benotzt kënne ginn, iwwerpréift am Dezember 2026. Den Auteursrecht gëllt do fir d’Liewe vum Auteur **an** dem Illustrateur an dem Iwwersetzer, plus 70 Joer (Frankräich setzt fir Auteuren, déi „mort pour la France“ sinn, 30 Joer derbäi – hei keen; zënter der Versioun 1.20.0 kennt och de Code dës Reegel). E Buch ass also vum 1. Januar un fräi, 71 Joer nom Doud vun der leschter vun dëse Persounen. Dyson Nestbox rechent dat aus de Joren hei drënner aus a refuséiert e Buch virun sengem Datum.
+Kannerbicher, déi a **Frankräich a Lëtzebuerg** fräi benotzt kënne ginn, iwwerpréift am Dezember 2026. Den Auteursrecht gëllt do fir d’Liewe vum Auteur **an** dem Illustrateur an dem Iwwersetzer, plus 70 Joer (Frankräich setzt fir Auteuren, déi „mort pour la France“ sinn, 30 Joer derbäi – hei keen; zënter der Versioun 1.20.0 kennt och de Code dës Reegel). E Buch ass also vum 1. Januar un fräi, 71 Joer nom Doud vun der leschter vun dëse Persounen. Dyson-Nestbox rechent dat aus de Joren hei drënner aus a refuséiert e Buch virun sengem Datum.
 
 D’Bicher goufe fir Kanner vum uginnenen Alter gewielt a kontrolléiert op al Virstellungen iwwer Leit a grouf Wierder. Bewosst ewechgelooss: *Struwwelpeter*, *Max und Moritz*, *Little Black Sambo*, d’*Just So Stories*, *Doctor Dolittle*, *Peter Pan*, *The Water-Babies*, *The Secret Garden*, *Five Children and It* an anerer mat rassisteschen oder ofwäertende Passagen; *Winnie-the-Pooh* (Text fräi vun 2027 un, Biller eréischt vun 2047 un), an *Le Petit Prince* (a Frankräich nach geschützt). All Schoul liest trotzdeem d’Säiten, déi d’Wuertkontroll markéiert, ier d’Kanner e Buch gesinn.
 

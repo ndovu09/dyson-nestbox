@@ -4,6 +4,24 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.33.1] – 2026-12-13
+
+**The name is now written Dyson-Nestbox everywhere**, with a hyphen, in all six languages. No database changes; nothing to do on servers beyond the usual update.
+
+### Changed
+- **Dyson-Nestbox, always with the hyphen.** Every place people read the name now says Dyson-Nestbox: the app's pages, the title bar, e-mails and their sender name (unless `MAIL_FROM` is set), notifications, letters, the printable guides and their PDF details, the documentation, the legal texts, the practice apps, the command-line tools and the copyright line in every source file. Where the short name "Nestbox" stood on its own ("the Nestbox server", "join from their own Nestbox", the colour scheme "Nestbox (default)", the chart line in Server status), it is now Dyson-Nestbox too.
+- **Home-screen names.** The website added to a phone's home screen, the iPhone app (next build) and the Android app (next build) are labelled Dyson-Nestbox instead of Nestbox or Dyson Nestbox. On small phones the label may be shortened.
+- **Logo and store graphic.** The wordmark (`web/icons/wordmark.svg`) shows Dyson-Nestbox on one line, and the store graphic for F-Droid and Google Play (`featureGraphic.png`) is redrawn with the hyphen.
+- **Two-step sign-in apps** show Dyson-Nestbox for codes set up from now on. Codes already set up keep working and keep their old label until set up again.
+
+### Unchanged on purpose
+- **What programs recognise stays the same**, so nothing breaks: `/.well-known/dyson-nestbox.json` still says `"app": "Dyson Nestbox"` (the Android and iPhone apps already installed check this exact value; from their next builds they accept both spellings), the `X-Nestbox` request header, the apps' user agent `DysonNestboxApp`, the package and bundle ID `fr.dysonnestbox.app`, addresses, file names and folders (`dyson-nestbox`), and the iPhone project's internal name.
+- Earlier entries in this changelog keep the name as it was written at the time.
+- `NOTICE` keeps its example "Nestbox for <your organisation>": it is the kind of different name others should use for their own versions.
+
+### Fixed
+- `scripts/check-guides.mjs --stamp docs/guides/pdf/admin.fr.md` stamped the guide `docs/guides/admin.fr.md` instead of the printable one, because both have the same file name. A path with a folder now means exactly that file, and the "out of date" message shows the full path. Test in `tests/guides.test.js`.
+
 ## [1.33.0] – 2026-12-13
 
 **Every guide in English, French, German and Luxembourgish**, kept up to date by the tests, and work towards the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18089) gold badge: copyright lines in every source file, a test that calls every route with odd input, branch coverage above 80 %, the badge criteria checked on every build, and written rules for reviews, two-factor sign-in and security reviews. No database changes.

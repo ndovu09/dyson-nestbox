@@ -1,7 +1,7 @@
 // ISBNs and looking a book up by its ISBN (1.20.0). Only the ISBN leaves the school's server: it asks the
 // catalogues below itself, so no pupil's or teacher's address is ever sent to them. Covers are copied to the
 // school's server, so pupils' devices only ever load pictures from the school.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { parseMarcXml, recordToTitle } from './marc.js';
 

@@ -1,6 +1,6 @@
-// Dyson Nestbox for Android: connects to dyson-nestbox.fr or any school's own installation, takes on that
-// school's name, logo and colours, and shows its Nestbox with the phone's camera, microphone and files.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// Dyson-Nestbox for Android: connects to dyson-nestbox.fr or any school's own installation, takes on that
+// school's name, logo and colours, and shows its Dyson-Nestbox with the phone's camera, microphone and files.
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 
@@ -234,7 +234,7 @@ class MainActivity : ComponentActivity() {
     }
 
     // ---- Schools --------------------------------------------------------------------------------------
-    /** Opens a school (saving its name and branding) and shows its Nestbox. */
+    /** Opens a school (saving its name and branding) and shows its Dyson-Nestbox. */
     fun connect(s: School, url: String = "${s.origin}/") {
         store.save(s)
         schools = store.all()
@@ -282,7 +282,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** A QR code (class poster, home card, staff set-up QR) or a link to a school's Nestbox. */
+    /** A QR code (class poster, home card, staff set-up QR) or a link to a school's Dyson-Nestbox. */
     fun handleScanned(text: String) {
         val origin = normaliseServer(text)
         if (origin == null) { toast(R.string.err_address); return }
@@ -370,7 +370,7 @@ class MainActivity : ComponentActivity() {
             override fun onPageFinished(view: android.webkit.WebView, url: String?) {
                 if (printView !== view) return
                 val pm = getSystemService(android.content.Context.PRINT_SERVICE) as android.print.PrintManager
-                val name = title.ifBlank { "Dyson Nestbox" }
+                val name = title.ifBlank { "Dyson-Nestbox" }
                 pm.print(name, view.createPrintDocumentAdapter(name), android.print.PrintAttributes.Builder().setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4).build())
             }
         }

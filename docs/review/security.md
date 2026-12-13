@@ -1,6 +1,6 @@
 # Review pack: security review
 
-Dyson Nestbox holds children's work, voices and photos. Please try to break it – on a **test server**, never the school's.
+Dyson-Nestbox holds children's work, voices and photos. Please try to break it – on a **test server**, never the school's.
 
 ## Set up a test server
 Follow [install/vps.md](../install/vps.md) or [install/docker.md](../install/docker.md), or locally:

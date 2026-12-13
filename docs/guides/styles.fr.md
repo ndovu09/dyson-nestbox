@@ -1,11 +1,11 @@
-<!-- translated from styles.md, sha256 ba2dc6a488da -->
+<!-- translated from styles.md, sha256 a45bf503ee0b -->
 # Styles
 
-*Nouveau dans la version 1.28.0.* En plus de ses couleurs, une école peut proposer des **styles** – ils changent les formes, les caractères, l’espacement et la barre du haut, jamais les couleurs de l’école. Rien ne change tant qu’un administrateur n’a pas choisi : **Classique**, l’apparence que Dyson Nestbox a toujours eue, reste le style par défaut pour tout le monde.
+*Nouveau dans la version 1.28.0.* En plus de ses couleurs, une école peut proposer des **styles** – ils changent les formes, les caractères, l’espacement et la barre du haut, jamais les couleurs de l’école. Rien ne change tant qu’un administrateur n’a pas choisi : **Classique**, l’apparence que Dyson-Nestbox a toujours eue, reste le style par défaut pour tout le monde.
 
 | Style | À quoi il ressemble | Pour |
 |---|---|---|
-| **Classique** | L’apparence que Dyson Nestbox a toujours eue | Tout le monde |
+| **Classique** | L’apparence que Dyson-Nestbox a toujours eue | Tout le monde |
 | **Calme** | Plat et paisible, sans ombres, plus d’espace | Tout le monde |
 | **Compact** | Texte plus petit et lignes plus serrées, la barre du haut aux couleurs de l’école – pour les bureaux et les longues listes (bibliothécaires, administrateurs) | Personnel et familles |
 | **Ludique** | Des formes épaisses et rondes et une police arrondie | Tout le monde |

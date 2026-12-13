@@ -1,5 +1,5 @@
-// The app's own screens: set-up, the list of schools, the school-branded bar above the Nestbox, and dialogs.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// The app's own screens: set-up, the list of schools, the school-branded bar above the Dyson-Nestbox, and dialogs.
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 
@@ -101,7 +101,7 @@ fun NestboxRoot(a: MainActivity) {
     }
 }
 
-/** The Nestbox hen logo – always shown, so families know which app this is. */
+/** The Dyson-Nestbox hen logo – always shown, so families know which app this is. */
 @Composable
 fun NestboxLogo(size: Int) = Image(
     painter = painterResource(R.drawable.nestbox_logo),
@@ -109,7 +109,7 @@ fun NestboxLogo(size: Int) = Image(
     modifier = Modifier.size(size.dp),
 )
 
-/** The school's logo, or the Nestbox logo if the school has not uploaded one. */
+/** The school's logo, or the Dyson-Nestbox logo if the school has not uploaded one. */
 @Composable
 fun SchoolLogo(school: School, size: Int) {
     val shape = RoundedCornerShape((size / 5).dp)
@@ -125,7 +125,7 @@ fun SchoolLogo(school: School, size: Int) {
     }
 }
 
-// ---- Set-up: "Where is your school's Nestbox?" ----------------------------------------------------------
+// ---- Set-up: "Where is your school's Dyson-Nestbox?" ----------------------------------------------------------
 @Composable
 fun SetupScreen(a: MainActivity) {
     var address by rememberSaveable { mutableStateOf("") }
@@ -137,7 +137,7 @@ fun SetupScreen(a: MainActivity) {
     ) {
         Spacer(Modifier.height(12.dp))
         NestboxLogo(112)
-        Text("Dyson Nestbox", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = Wood)
+        Text("Dyson-Nestbox", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = Wood)
         Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center)
         Text(stringResource(R.string.setup_intro), color = Ink, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 480.dp))
         Button(onClick = { a.startQrScan() }, modifier = Modifier.fillMaxWidth().widthIn(max = 480.dp).height(56.dp),
@@ -225,7 +225,7 @@ fun SchoolsScreen(a: MainActivity) {
     }
 }
 
-// ---- The school's Nestbox -----------------------------------------------------------------------------
+// ---- The school's Dyson-Nestbox -----------------------------------------------------------------------------
 @Composable
 fun WebScreen(a: MainActivity) {
     val school = a.school
@@ -235,7 +235,7 @@ fun WebScreen(a: MainActivity) {
     val bar = hex(school.primary, Wood)
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(Cream)) {
-        // School branding: the school's logo and name, with the Nestbox hen beside the menu.
+        // School branding: the school's logo and name, with the Dyson-Nestbox hen beside the menu.
         Surface(color = bar) {
             Row(Modifier.fillMaxWidth().statusBarsPadding().height(52.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 SchoolLogo(school, 36)

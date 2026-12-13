@@ -1,4 +1,4 @@
-# Automated security checks for Dyson Nestbox.
+# Automated security checks for Dyson-Nestbox.
 #
 #   every push and pull request: code scan (Semgrep), leaked-secret scan (Gitleaks), short fuzz run,
 #                                container image and Dockerfile scan (Trivy)
@@ -11,7 +11,7 @@
 #
 # Tools run as containers or pip packages in CI only; nothing is added to the app, which keeps
 # its rule of no runtime or build dependencies.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 name: Security
 on:

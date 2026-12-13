@@ -1,4 +1,4 @@
-<!-- translated from phonics.md, sha256 9bb6b3ce8911 -->
+<!-- translated from phonics.md, sha256 4a305d734dc5 -->
 # Sons et lettres
 
 *Nouveau dans la version 1.23.0.* **🔤 Sons et lettres** apprend aux enfants à lire par les sons – en **anglais, français, allemand et luxembourgeois**. Une classe avance dans les sons par séries ; chaque série ajoute quelques sons, et chaque mot, mot-outil et jeu n’utilise que les sons déjà appris. Les enseignants l’utilisent au tableau et pour évaluer chaque enfant ; les enfants s’entraînent avec de petits jeux en classe ou à la maison ; les familles voient un court résumé ; les résultats vont dans le carnet de notes.
@@ -14,7 +14,7 @@ Activez ou désactivez la fonction sous **Administration → Fonctions → Sons 
 | Allemand | 6 | 56 | 122 | Lernwörter ; syllabes |
 | Luxembourgeois | 6 | 49 | 74 | mots-outils ; syllabes |
 
-L’ordre est propre à Dyson Nestbox : aucune méthode publiée n’est suivie ni copiée. Il commence par quelques lettres simples fréquentes qui forment beaucoup de mots courts, ajoute ensuite les autres, puis les lettres qui font un seul son ensemble (ch, ou, ei, sch …), et enfin d’autres façons d’écrire des sons déjà connus. Les mots sont écrits son par son et s’affichent donc avec des **repères de sons** : un point sous une lettre qui fait un son, un trait sous des lettres qui font un son ensemble, une lettre pâle quand elle est muette, et une paire reliée pour un son séparé (cake : a…e).
+L’ordre est propre à Dyson-Nestbox : aucune méthode publiée n’est suivie ni copiée. Il commence par quelques lettres simples fréquentes qui forment beaucoup de mots courts, ajoute ensuite les autres, puis les lettres qui font un seul son ensemble (ch, ou, ei, sch …), et enfin d’autres façons d’écrire des sons déjà connus. Les mots sont écrits son par son et s’affichent donc avec des **repères de sons** : un point sous une lettre qui fait un son, un trait sous des lettres qui font un son ensemble, une lettre pâle quand elle est muette, et une paire reliée pour un son séparé (cake : a…e).
 
 > La liste luxembourgeoise suit l’orthographe de 2019 et a été écrite avec soin, mais faites-la relire par un enseignant de luxembourgeois. Chaque école peut **masquer** n’importe quel mot et **ajouter** les siens (voir *Mots*).
 
@@ -30,11 +30,11 @@ Choisissez **Sons**, **Mots**, **Mots-outils**, **Mots extraterrestres** (anglai
 
 ## 📖 Histoires (1.24.0)
 
-De courts **livres décodables** pour chaque série : chaque mot peut être lu avec les sons de cette série et des précédentes, ou est un mot-outil déjà appris. Il y a au moins une histoire par série dans chaque langue (écrites pour Dyson Nestbox ; faites relire les histoires françaises et luxembourgeoises par un enseignant de la langue).
+De courts **livres décodables** pour chaque série : chaque mot peut être lu avec les sons de cette série et des précédentes, ou est un mot-outil déjà appris. Il y a au moins une histoire par série dans chaque langue (écrites pour Dyson-Nestbox ; faites relire les histoires françaises et luxembourgeoises par un enseignant de la langue).
 
 - **Lire au tableau** : une page à la fois, en grand. Touchez un son pour l’entendre avec votre voix ; les mots-outils sont marqués (trait ondulé) – touchez-en un pour entendre le mot entier. Les flèches ou la barre d’espace tournent la page.
 - Les **enfants** trouvent **📖 Histoires** sur leur page Sons et lettres : seulement les histoires de leur série et des précédentes. Une étoile montre celles qu’ils ont lues ; cela compte comme entraînement pour l’enseignant.
-- **Écrire une histoire** : choisissez la série, écrivez une ou deux phrases courtes par page et un emoji comme image. Pendant que vous tapez, Dyson Nestbox liste les mots qui utilisent des **sons pas encore appris** (⛔) et les mots qui utilisent des lettres apprises mais ne sont pas dans les listes de mots (👀 – vérifiez qu’ils se lisent comme ils s’écrivent, ou ajoutez-les sous *Mots*).
+- **Écrire une histoire** : choisissez la série, écrivez une ou deux phrases courtes par page et un emoji comme image. Pendant que vous tapez, Dyson-Nestbox liste les mots qui utilisent des **sons pas encore appris** (⛔) et les mots qui utilisent des lettres apprises mais ne sont pas dans les listes de mots (👀 – vérifiez qu’ils se lisent comme ils s’écrivent, ou ajoutez-les sous *Mots*).
 - **Visible pour les enfants** : décochez pour cacher une histoire (intégrée ou à vous) aux enfants.
 - **🖨️** imprime une histoire en petit livre, deux pages par feuille.
 
@@ -67,7 +67,7 @@ Enregistrez chaque son une fois, comme vous le dites en classe : le **son pur**,
 
 ## 📝 Mots
 
-Chaque mot de chaque série, avec ses repères de sons. **Décochez** un mot pour le cacher aux enfants (il reste visible pour le personnel). **＋ Ajouter un mot** : écrivez-le son par son avec « · », « - » ou « . » entre les sons, puis « | » et un emoji comme image, par exemple `sh-i-p|🚢` ou `F-i-sch|🐟` ; une lettre muette reçoit « ° » (`l·ou·p°`). Dyson Nestbox calcule à partir de quelle série les enfants peuvent le lire, et refuse un son qui n’est pas dans la liste.
+Chaque mot de chaque série, avec ses repères de sons. **Décochez** un mot pour le cacher aux enfants (il reste visible pour le personnel). **＋ Ajouter un mot** : écrivez-le son par son avec « · », « - » ou « . » entre les sons, puis « | » et un emoji comme image, par exemple `sh-i-p|🚢` ou `F-i-sch|🐟` ; une lettre muette reçoit « ° » (`l·ou·p°`). Dyson-Nestbox calcule à partir de quelle série les enfants peuvent le lire, et refuse un son qui n’est pas dans la liste.
 
 ## Les enfants : s’entraîner, en classe ou à la maison
 
@@ -93,4 +93,4 @@ Sur la page de l’enfant, **🔤 Sons et lettres** montre la série, les sons q
 
 ## D’où viennent les idées
 
-La phonologie synthétique systématique – enseigner quelques sons, les fusionner tout de suite en mots, lire des mots inventés pour vérifier le décodage, faire un point sur les sons toutes les quelques semaines, former des groupes par étape – est une pratique courante, que l’on retrouve par exemple dans Read Write Inc. (Ruth Miskin) et Reading Eggs. Dyson Nestbox n’en reprend que les idées ; aucune de leurs images, comptines, phrases mnémotechniques, cartes, listes de mots ni leur ordre des sons. Voir les [remerciements](../credits.md).
+La phonologie synthétique systématique – enseigner quelques sons, les fusionner tout de suite en mots, lire des mots inventés pour vérifier le décodage, faire un point sur les sons toutes les quelques semaines, former des groupes par étape – est une pratique courante, que l’on retrouve par exemple dans Read Write Inc. (Ruth Miskin) et Reading Eggs. Dyson-Nestbox n’en reprend que les idées ; aucune de leurs images, comptines, phrases mnémotechniques, cartes, listes de mots ni leur ordre des sons. Voir les [remerciements](../credits.md).

@@ -4,7 +4,7 @@
 
 ## What to test
 Use the demo (front page → **Try the demo**) as a pupil, a parent and a teacher, on:
-- a phone with **TalkBack** (Android, in the browser and in the Dyson Nestbox app) and **VoiceOver** (iPhone, iPad);
+- a phone with **TalkBack** (Android, in the browser and in the Dyson-Nestbox app) and **VoiceOver** (iPhone, iPad);
 - a computer with **NVDA** or **JAWS** (Firefox or Chrome) and keyboard only;
 - 200% zoom and the device's largest text size.
 

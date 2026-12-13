@@ -6,7 +6,7 @@
 |---|---|
 | **Controller** | [School / organising body], [address], [contact] |
 | **Data protection officer** | [Name, contact] |
-| **Processing activity** | Online learning portfolio and home–school communication (“Dyson Nestbox”) |
+| **Processing activity** | Online learning portfolio and home–school communication (“Dyson-Nestbox”) |
 | **Date of this record** | [date] — reviewed [annually] |
 
 ## 1. Purposes

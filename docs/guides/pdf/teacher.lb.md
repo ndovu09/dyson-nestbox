@@ -1,5 +1,5 @@
-<!-- translated from teacher.en.md, sha256 7c26a0c34ffb -->
-# Dyson Nestbox: Guide fir Enseignanten
+<!-- translated from teacher.en.md, sha256 c61b2370bea3 -->
+# Dyson-Nestbox: Guide fir Enseignanten
 <!-- subtitle: D’Schouljoer Schrëtt fir Schrëtt, a wat ze maachen ass, wann eppes net klappt -->
 
 > Klass ariichten → Familljen stëmmen zou → Kanner leeën Aarbechten of → Dir gitt fräi a gitt Feedback → Bewäerten a Bulletin → Schouljoresenn
@@ -9,7 +9,7 @@
 1. Huelt d’Invitatioun per E-Mail un a wielt e Passwuert (oder mellt Iech mat Google oder Microsoft un, wann Är Schoul dat ageriicht huet – schreift Är Schoul hire Kont vir, benotzt dee Knäppchen: et gëtt kee separaat Passwuert). Wielt an den **Astellungen** **Umeldung an zwee Schrëtt aschalten**.
 2. Maacht Är Klass op a kontrolléiert d’Lëscht vun de Kanner. Feelt een oder ass an der falscher Klass? Frot den Administrateur vun der Schoul.
 3. Wielt **QR-Code vun der Klass an Umeldekaarten**. Dréckt de QR-Plakat vun der Klass fir d’Mauer an eng Umeldekaart fir all Kand (an engem zouene Couvert heemschécken).
-4. Kuckt no, ob d’Familljen den **Elterebréif** hunn an op de **Choix vun den Elteren** geäntwert hunn. All Kand kann Dyson Nestbox, Fotoen, Stëmm an d’Deelen nëmmen esou wäit benotzen, wéi seng Famill zougestëmmt huet.
+4. Kuckt no, ob d’Familljen den **Elterebréif** hunn an op de **Choix vun den Elteren** geäntwert hunn. All Kand kann Dyson-Nestbox, Fotoen, Stëmm an d’Deelen nëmmen esou wäit benotzen, wéi seng Famill zougestëmmt huet.
 5. Probéiert alles selwer mat der **Kanner-Usiicht** aus (iewescht Leescht oder Säit vun der Klass), ier Dir et der Klass weist.
 
 ## 2. All Dag

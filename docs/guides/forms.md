@@ -1,6 +1,6 @@
 # Trip and activity forms
 
-*New in 1.24.0.* **📋 Forms** asks families about a trip, an activity or a club – "may my child take part?", "I have read this", or only a few questions (a choice of club, packed lunch or school lunch, a phone number for the day). Families answer on their child's page in Dyson Nestbox and get an email; you see at once who has answered.
+*New in 1.24.0.* **📋 Forms** asks families about a trip, an activity or a club – "may my child take part?", "I have read this", or only a few questions (a choice of club, packed lunch or school lunch, a phone number for the day). Families answer on their child's page in Dyson-Nestbox and get an email; you see at once who has answered.
 
 Switch it on or off under **Admin → Features → Trip and activity forms**.
 
@@ -17,7 +17,7 @@ Switch it on or off under **Admin → Features → Trip and activity forms**.
 6. **Questions** (optional): yes / no, a choice, or a written answer; tick *An answer is needed* where it must be answered.
 7. Choose the **classes** and **📨 Send to families**.
 
-> **No health questions.** Please do not ask about health, allergies or medicines in a form: these are sensitive details (special category data) and more staff can see a form than your school's medical form allows. Dyson Nestbox reminds you if a question looks like one.
+> **No health questions.** Please do not ask about health, allergies or medicines in a form: these are sensitive details (special category data) and more staff can see a form than your school's medical form allows. Dyson-Nestbox reminds you if a question looks like one.
 
 ## Who has answered
 

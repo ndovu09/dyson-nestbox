@@ -1,9 +1,9 @@
-<!-- translated from rooms.md, sha256 86e8834c9d35 -->
+<!-- translated from rooms.md, sha256 095a667aa6e5 -->
 # Räume und Ausstattung
 
 *Neu in Version 1.26.0.* Das Personal bucht die Räume und die Ausstattung der Schule – die Turnhalle, den Computerraum, den iPad-Wagen, die Bee-Bots – nach Stunden oder zu beliebigen Zeiten, einmal oder jede Woche. Die Raumverwaltung sieht eine **Nutzungskarte**: welche Räume und Geräte am gefragtesten sind, an welchen Tagen und in welchen Stunden, und wie oft jemand etwas wollte und es nicht bekam. Kinder und Familien sehen davon nichts.
 
-Die Idee stammt aus Raumbuchungssystemen für Schulen wie Tes Room Booking. Dyson Nestbox hat keine Verbindung zu Tes und nutzt nichts von dessen Code.
+Die Idee stammt aus Raumbuchungssystemen für Schulen wie Tes Room Booking. Dyson-Nestbox hat keine Verbindung zu Tes und nutzt nichts von dessen Code.
 
 ## Buchen
 
@@ -15,7 +15,7 @@ Die Idee stammt aus Raumbuchungssystemen für Schulen wie Tes Room Booking. Dyso
 - **Wiederholen**: jede Woche, alle zwei Wochen oder jeden Schultag, **bis** zu einem Datum (höchstens 80 Termine). Schließtage werden übersprungen und aufgelistet.
 - **Mir am Vortag eine Erinnerung per E-Mail schicken.**
 
-Ist es **schon belegt**, wird für diesen Tag nichts gebucht, und Dyson Nestbox schlägt bis zu drei freie Räume **derselben Art** vor (einen anderen Computerraum) – ein Tippen bucht einen davon. Eine Buchung, die freigegeben werden muss, hält den Raum, bis die Raumverwaltung entscheidet.
+Ist es **schon belegt**, wird für diesen Tag nichts gebucht, und Dyson-Nestbox schlägt bis zu drei freie Räume **derselben Art** vor (einen anderen Computerraum) – ein Tippen bucht einen davon. Eine Buchung, die freigegeben werden muss, hält den Raum, bis die Raumverwaltung entscheidet.
 
 Tippen Sie auf eine Buchung, um zu sehen, wer sie gemacht hat. Ihre eigenen Buchungen können Sie ändern (wofür, Notiz, Erinnerung) oder **absagen** – einen Termin oder diesen und alle späteren der Reihe. **Meine Buchungen** listet alles, was ansteht. Tippen Sie auf den Namen eines Raums, um sein Foto, seine Beschreibung, seine Regeln und seine **Woche** zu sehen.
 

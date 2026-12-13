@@ -14,7 +14,7 @@
 #
 # DEBUGGING: the test check is a plain GET of https://codeberg.org/api/v1/repos/<owner>/<repo>/commits/<sha>/status
 # (no token needed for a public repository); open it in a browser to see what Codeberg reports.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail
 skip="${1:-}"
@@ -58,7 +58,7 @@ else
   esac
 fi
 echo "Signing $tag (the release key must be loaded: ssh-add ~/Documents/keys/nestbox-release)…"
-git tag -s "$tag" -m "Dyson Nestbox $version"
+git tag -s "$tag" -m "Dyson-Nestbox $version"
 git tag -v "$tag"
 git push origin "$tag"
 node scripts/codeberg-release.mjs

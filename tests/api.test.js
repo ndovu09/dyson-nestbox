@@ -1,5 +1,5 @@
 // End-to-end API tests. Run with: npm test
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -275,7 +275,7 @@ test('pupil work: upload strips location data, needs approval, then parents see 
   assert.equal((await otherParent.get(`/api/posts?pupilId=${pupilId}`)).data.posts.length, 0);
   // A notification is queued for the parent and sent in their language
   await sendQueued(app, 'instant', new Date('2026-12-01T10:00:00'));
-  assert.ok(app.mailer.sent.some((m) => m.to === 'pat@home.lu' && /Nei op Dyson Nestbox/.test(m.subject)));
+  assert.ok(app.mailer.sent.some((m) => m.to === 'pat@home.lu' && /Nei op Dyson-Nestbox/.test(m.subject)));
   // Range requests work for media
   const part = await parent.req('GET', `/files/${up.data.id}`, undefined, { headers: { Range: 'bytes=0-3' } });
   assert.equal(part.status, 206);
@@ -536,7 +536,7 @@ test('SMTP client talks to a mail server with AUTH and dot-stuffing', async () =
     });
   });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-  const m = new Mailer({ dataDir, smtp: { host: '127.0.0.1', port: srv.address().port, secure: 'none', user: 'u', pass: 'p', from: 'Nestbox <n@x.lu>' }, mailFrom: 'n@x.lu' });
+  const m = new Mailer({ dataDir, smtp: { host: '127.0.0.1', port: srv.address().port, secure: 'none', user: 'u', pass: 'p', from: 'Dyson-Nestbox <n@x.lu>' }, mailFrom: 'n@x.lu' });
   await m.send({ to: 'pat@home.lu', subject: 'Moien – Test', text: 'line\n.starts with dot', html: '<p>x</p>' });
   srv.close();
   assert.ok(received.includes('\0u\0p'), 'AUTH PLAIN credentials sent');
@@ -1202,8 +1202,8 @@ test('1.0.0: reading and seeing settings, front-page text, break reminder, compe
 test('1.0.0: built-in documentation is served safely for this version', async () => {
   const idx = await new Client().get('/docs/');
   assert.equal(idx.status, 200);
-  assert.match(idx.data.toString(), /Dyson Nestbox documentation/);
-  assert.match(idx.data.toString(), new RegExp(`Dyson Nestbox ${app.cfg.version.replace(/\./g, '\\.')}`));
+  assert.match(idx.data.toString(), /Dyson-Nestbox documentation/);
+  assert.match(idx.data.toString(), new RegExp(`Dyson-Nestbox ${app.cfg.version.replace(/\./g, '\\.')}`));
   assert.equal((await new Client().get('/docs/CHANGELOG.md')).status, 200);
   const teacherGuide = (await new Client().get('/docs/guides/teacher.md')).data.toString();
   assert.match(teacherGuide, /href="\/docs\/guides\/accessibility\.md"/, 'links between documents stay inside /docs');
@@ -1358,7 +1358,7 @@ test('1.2.0: parents’ choices – nothing is added until a parent agrees, disa
   app.db.run('UPDATE consent_records SET round = (SELECT consent_round FROM schools LIMIT 1) WHERE pupil_id = ?', avaCard.id); // Ava's family has answered
   assert.equal((await shared.post(`/api/class-code/${classToken}/partner`, { pupilId: nina, pictures: card.pictures })).data.error, 'consent_needed_partner');
 
-  // 10. A school that does not ask about using Nestbox (e.g. relying on its public task) can switch that question off.
+  // 10. A school that does not ask about using Dyson-Nestbox (e.g. relying on its public task) can switch that question off.
   await admin.put('/api/admin/settings', { consentRequired: false });
   assert.equal((await tab.post('/api/posts', { kind: 'text', body: 'New year' })).status, 200);
   assert.deepEqual((await pia.get(`/api/consent/${nina}`)).data.items, ['photos', 'voice', 'share', 'yearbook']);
@@ -2773,7 +2773,7 @@ test('1.19.0: reading books – starter list import, word check, own books, book
   pk.add('books/14407/pg14407-images.html', page('Moby Dick'));
   pk.close();
 
-  // The library: the book that comes with Dyson Nestbox is there; the starter list has 80 books
+  // The library: the book that comes with Dyson-Nestbox is there; the starter list has 80 books
   const lib = (await teacher.get('/api/books')).data.books;
   assert.ok(lib.some((b) => b.source === 'builtin' && b.title === "Captain Sharko's Motley Flock" && b.status === 'published'));
   const cat = (await teacher.get('/api/books/catalogue')).data.books;
@@ -3351,8 +3351,8 @@ test('1.23.0: phonics – our own sounds and words in four languages, the class 
 
 test('1.23.1: families are asked not to share photos of other children', async () => {
   const { LETTER } = await import('../web/js/letter-text.js');
-  for (const [lang, L] of Object.entries(LETTER)) assert.match(L.whoShare, /Dyson Nestbox \(/, `${lang}: the letter asks families not to share class photos`);
-  for (const l of ['fr', 'de', 'lb', 'pt', 'it']) assert.ok(JSON.parse(fs.readFileSync(new URL(`../web/i18n/${l}.json`, import.meta.url)))["These photos show other people's children: please don't share them outside Dyson Nestbox."], l);
+  for (const [lang, L] of Object.entries(LETTER)) assert.match(L.whoShare, /Dyson-Nestbox \(/, `${lang}: the letter asks families not to share class photos`);
+  for (const l of ['fr', 'de', 'lb', 'pt', 'it']) assert.ok(JSON.parse(fs.readFileSync(new URL(`../web/i18n/${l}.json`, import.meta.url)))["These photos show other people's children: please don't share them outside Dyson-Nestbox."], l);
 });
 
 test('1.24.0: setup networks, cover teachers, moving classes up, trip forms, home reading, decodable stories, translation', async () => {

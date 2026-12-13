@@ -1,12 +1,12 @@
-<!-- translated from pupil.en.md, sha256 edf7c5a770cb -->
-# Mon guide Dyson Nestbox
+<!-- translated from pupil.en.md, sha256 e9c94e6c39cf -->
+# Mon guide Dyson-Nestbox
 <!-- subtitle: Pour les élèves. Lis-le avec un adulte la première fois. -->
 
 > Scanne le code QR de la classe → Touche ton prénom → Touche tes 3 images → Fais ton travail → Touche J’ai fini
 
 ## 1. Se connecter
 
-1. Ouvre l’appareil photo ou l’application Dyson Nestbox et scanne le **code QR de la classe**.
+1. Ouvre l’appareil photo ou l’application Dyson-Nestbox et scanne le **code QR de la classe**.
 2. Touche **ton prénom**.
 3. Touche **tes 3 images** dans le bon ordre. Tes images sont un secret : ne les dis à personne.
 4. Tu travailles avec un ami sur une tablette ? Touche **Vous travaillez ensemble ?** et touchez tous vos prénoms. Ensuite, chacun touche ses propres images.
@@ -38,7 +38,7 @@ Touche **J’ai fini**, pour que l’élève suivant puisse utiliser la tablette
 
 ## 5. Un cours en direct à la maison
 
-Quand ta classe a un cours en direct, un bouton rouge **Cours en direct maintenant – rejoins-le !** apparaît sur ton Nestbox. Connecte-toi avec ta carte de connexion à la maison, appuie dessus et choisis **avec ma caméra** ou **sans ma caméra**. Tu vois la personne qui présente. Ton micro est coupé : appuie sur **Lever la main** et attends que ton enseignant te laisse parler. Rien n’est enregistré – n’enregistre pas le cours et ne le prends pas en photo, s’il te plaît.
+Quand ta classe a un cours en direct, un bouton rouge **Cours en direct maintenant – rejoins-le !** apparaît sur ton Dyson-Nestbox. Connecte-toi avec ta carte de connexion à la maison, appuie dessus et choisis **avec ma caméra** ou **sans ma caméra**. Tu vois la personne qui présente. Ton micro est coupé : appuie sur **Lever la main** et attends que ton enseignant te laisse parler. Rien n’est enregistré – n’enregistre pas le cours et ne le prends pas en photo, s’il te plaît.
 
 ## Si quelque chose ne marche pas
 

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nestbox_logo_desc">Logo de Dyson Nestbox</string>
+    <string name="nestbox_logo_desc">Logo de Dyson-Nestbox</string>
     <string name="school_logo_desc">Logo de %1$s</string>
-    <string name="setup_title">Où se trouve le Nestbox de votre école ?</string>
+    <string name="setup_title">Où se trouve le Dyson-Nestbox de votre école ?</string>
     <string name="setup_intro">Scannez un code QR de votre école ou tapez l’adresse que l’école vous a donnée.</string>
     <string name="scan_qr">Scanner un code QR</string>
     <string name="address_label">Adresse de l’école</string>
     <string name="connect">Se connecter</string>
     <string name="checking">Vérification…</string>
     <string name="use_default">Utiliser dyson-nestbox.fr</string>
-    <string name="setup_privacy">Cette application n’a ni publicité ni suivi. Elle ne communique qu’avec le Nestbox de votre école.</string>
+    <string name="setup_privacy">Cette application n’a ni publicité ni suivi. Elle ne communique qu’avec le Dyson-Nestbox de votre école.</string>
     <string name="confirm_title">Est-ce votre école ?</string>
     <string name="run_by">Géré par %1$s</string>
     <string name="privacy_link">Comment cette école protège vos données</string>
@@ -30,13 +30,13 @@
     <string name="offline_title">Impossible de joindre %1$s</string>
     <string name="offline_text">Vérifiez votre connexion Internet et réessayez.</string>
     <string name="retry">Réessayer</string>
-    <string name="about_title">À propos de Dyson Nestbox</string>
+    <string name="about_title">À propos de Dyson-Nestbox</string>
     <string name="about_text">Version %1$s. Logiciel libre (EUPL-1.2). Ni publicité ni suivi : les données de votre école restent sur son propre serveur et cette application n’envoie rien ailleurs.</string>
     <string name="connected_to">Connecté à %1$s (%2$s)</string>
     <string name="source_code">Code source</string>
     <string name="close">Fermer</string>
     <string name="err_address">Ce n’est pas une adresse https valide.</string>
-    <string name="err_not_nestbox">Cette adresse n’est pas un Dyson Nestbox.</string>
+    <string name="err_not_nestbox">Cette adresse n’est pas un Dyson-Nestbox.</string>
     <string name="err_too_old">Cette école demande une version plus récente de l’application. Veuillez la mettre à jour.</string>
     <string name="err_unreachable">Impossible de joindre cette adresse. Vérifiez-la ainsi que votre connexion Internet.</string>
     <string name="qr_prompt">Dirigez la caméra vers le code QR</string>

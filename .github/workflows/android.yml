@@ -1,6 +1,6 @@
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
-# Builds the Dyson Nestbox Android app on every push that changes it, and attaches the APK to the run.
+# Builds the Dyson-Nestbox Android app on every push that changes it, and attaches the APK to the run.
 # 1.30.2: runs on the GitHub mirror. (It lived in .forgejo/workflows/, but Codeberg's shared runners do not offer
 # the machine it needs, so it never ran there.)
 name: Android app

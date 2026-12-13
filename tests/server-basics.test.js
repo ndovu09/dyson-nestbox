@@ -1,6 +1,6 @@
 // The server's building blocks (1.33.0): reading requests, files in parts, static files, client addresses, settings
 // from the environment, outgoing requests to named hosts, and the built-in documentation pages.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -150,7 +150,7 @@ test('1.33.0: settings – read from the environment, with safe defaults for any
     let c = load();
     assert.equal(c.baseUrl, 'https://school.example');
     assert.equal(c.smtp.secure, 'tls', 'port 465: TLS from the start');
-    assert.equal(c.smtp.from, 'Dyson Nestbox <no-reply@school.example>');
+    assert.equal(c.smtp.from, 'Dyson-Nestbox <no-reply@school.example>');
     assert.deepEqual(c.oidc.google, { clientId: 'g', clientSecret: '' });
     assert.deepEqual(c.oidc.microsoft, { clientId: 'm', clientSecret: 's' });
     assert.deepEqual(c.clamav, { host: 'clam', port: 3310 });

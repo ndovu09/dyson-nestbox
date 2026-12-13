@@ -6,7 +6,7 @@ Requires a model that supports **Container Manager** (DSM 7.2 or newer, usually 
 
 1. In DSM, install **Container Manager** from the Package Center.
 2. Create a shared folder, for example `docker/dyson-nestbox`, on an **encrypted** volume or as an encrypted shared folder.
-3. Copy the Dyson Nestbox code into that folder (download the release ZIP and unpack it with File Station, or use `git clone` over SSH).
+3. Copy the Dyson-Nestbox code into that folder (download the release ZIP and unpack it with File Station, or use `git clone` over SSH).
 4. Create a file `.env` there from `.env.example`. Set `BASE_URL`, and `DATA_DIR=/data`.
 5. In Container Manager → **Project** → **Create**:
    - Path: the `docker/dyson-nestbox` folder.

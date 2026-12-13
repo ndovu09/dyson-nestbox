@@ -1,4 +1,4 @@
-# mobsfscan settings for the Dyson Nestbox app (1.30.2). Every entry says why; the triage is recorded in
+# mobsfscan settings for the Dyson-Nestbox app (1.30.2). Every entry says why; the triage is recorded in
 # docs/security/threat-model.md ("Triage of the scanners' findings"). Remove an entry when its reason stops being true.
 ---
 - ignore-paths:

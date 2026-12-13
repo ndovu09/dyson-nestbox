@@ -1,13 +1,13 @@
 // Parents' choices (1.2.0): the screen where parents answer, the class overview and paper forms for
 // teachers, the admin overview, and the check teachers confirm before photos or recordings of a
 // child without the family's agreement can be shown.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, state, go, toast, modal, field, busy, fmtDate, confirmBox, errorText } from '../core.js';
 
 export const ITEM_TEXT = (item, name) => ({
   account: {
-    icon: '🥚', title: t('Using Dyson Nestbox for school work'),
+    icon: '🥚', title: t('Using Dyson-Nestbox for school work'),
     detail: t('{name} can add drawings, writing, answers and practice to their nest. Only {name}’s teachers and family can see it. If you say no, {name} can still look at tasks, but nothing {name} does is saved.', { name }),
   },
   photos: {
@@ -28,7 +28,7 @@ export const ITEM_TEXT = (item, name) => ({
   },
 }[item]);
 
-const SHORT = () => ({ account: t('Use Nestbox'), photos: t('Photos'), voice: t('Voice'), share: t('Other families'), yearbook: t('Yearbook') });
+const SHORT = () => ({ account: t('Use Dyson-Nestbox'), photos: t('Photos'), voice: t('Voice'), share: t('Other families'), yearbook: t('Yearbook') });
 export const STATE_TEXT = () => ({
   yes: ['✓', t('Allowed')], no: ['✕', t('Not allowed')], waiting: ['⏳', t('No answer yet (counts as no)')],
   disagree: ['⚠️', t('Parents gave different answers (counts as no)')], partial: ['½', t('Waiting for the other parent (counts as no)')],
@@ -77,8 +77,8 @@ export async function parentChoices(main, { id }) {
   const answers = { ...(d.mine || {}) };
   const privacy = d.privacyUrl || (state.lang === 'en' ? '/docs/legal/privacy-notice.md' : `/docs/legal/privacy-notice.${state.lang}.md`);
   main.append(h('h1', null, '🛡️ ', t('Choices for {name}', { name })),
-    h('p', null, t('Dyson Nestbox is the school’s online portfolio. Please tell the school what you agree to. You can change your answers at any time on this page, and saying no has no effect on {name}’s place or treatment at school.', { name })),
-    h('p', null, h('a', { href: privacy, target: '_blank', rel: 'noopener' }, t('How the school uses Dyson Nestbox (privacy notice)')), ' · ', h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ', h('a', { href: '#/guide/parent' }, t('Pip’s guide for parents'))));
+    h('p', null, t('Dyson-Nestbox is the school’s online portfolio. Please tell the school what you agree to. You can change your answers at any time on this page, and saying no has no effect on {name}’s place or treatment at school.', { name })),
+    h('p', null, h('a', { href: privacy, target: '_blank', rel: 'noopener' }, t('How the school uses Dyson-Nestbox (privacy notice)')), ' · ', h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores')), ' · ', h('a', { href: '#/guide/parent' }, t('Pip’s guide for parents'))));
   if (!d.canAnswer) {
     main.append(h('p', { class: 'notice' }, t('The school has recorded that you do not hold parental responsibility for {name}, so your answers are not counted. Please contact the school if this is not right.', { name })));
   }
@@ -128,7 +128,7 @@ export async function parentChoices(main, { id }) {
 export async function classConsentTab(body, classId) {
   const d = await get(`/api/consent/class/${classId}`);
   const reload = () => go(`/class/${classId}/consent?t=${Date.now()}`);
-  body.append(h('p', null, t('What each family has agreed to. No answer counts as no. Dyson Nestbox enforces these choices: work is not saved, recordings are refused, and photos wait for you to check them.')),
+  body.append(h('p', null, t('What each family has agreed to. No answer counts as no. Dyson-Nestbox enforces these choices: work is not saved, recordings are refused, and photos wait for you to check them.')),
     h('p', { class: 'small muted' }, Object.values(STATE_TEXT()).map(([i, l]) => `${i} ${l}`).join(' · ')));
   if (d.check.length || d.recordings.length) {
     const box = h('div', { class: 'card stack' }, h('h2', null, '🛡️ ', t('To check because of parents’ choices')));
@@ -202,8 +202,8 @@ export async function adminConsent(main, { nav, needs2fa }) {
   }));
   main.append(
     h('div', { class: 'card stack' },
-      h('label', { class: 'check' }, req, ' ', t('Pupils can only add work after a parent has agreed to the use of Dyson Nestbox')),
-      h('p', { class: 'small muted' }, t('Turn this off only if your school’s data protection officer has decided that using Nestbox for school work is part of the school’s public task and needs no agreement. Photos, voice recordings and sharing with other families always need the parents’ agreement.')),
+      h('label', { class: 'check' }, req, ' ', t('Pupils can only add work after a parent has agreed to the use of Dyson-Nestbox')),
+      h('p', { class: 'small muted' }, t('Turn this off only if your school’s data protection officer has decided that using Dyson-Nestbox for school work is part of the school’s public task and needs no agreement. Photos, voice recordings and sharing with other families always need the parents’ agreement.')),
       h('p', null, t('Round of asking: {n}', { n: d.round }), ' ', again),
       h('p', null, h('a', { class: 'btn ghost', href: '/api/admin/consent?format=csv' }, '⬇ ', t('Download as a spreadsheet (CSV)')))),
     h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
@@ -213,7 +213,7 @@ export async function adminConsent(main, { nav, needs2fa }) {
     h('div', { class: 'card stack small-gap' }, h('h2', null, t('How the answers are combined')),
       h('p', { class: 'small' }, '• ', t('No answer counts as no.')),
       h('p', { class: 'small' }, '• ', t('A no from any parent with parental responsibility wins. If parents disagree, the answer is no until they agree or a court decides (Civil Code, art. 372-1).')),
-      h('p', { class: 'small' }, '• ', t('Using Nestbox, photos and voice in the child’s own nest: one parent’s yes is enough (an everyday act of parental authority).')),
+      h('p', { class: 'small' }, '• ', t('Using Dyson-Nestbox, photos and voice in the child’s own nest: one parent’s yes is enough (an everyday act of parental authority).')),
       h('p', { class: 'small' }, '• ', t('Photos seen by other families: every parent with parental responsibility must agree, or a paper form signed by all of them.')),
       h('p', { class: 'small' }, '• ', t('Mark parents who do not hold parental responsibility on the pupil’s page in Pupils; their answers are then not counted.')),
       h('p', { class: 'small' }, h('a', { href: '/docs/admin/consent.md', target: '_blank', rel: 'noopener' }, t('More about parents’ choices')))));

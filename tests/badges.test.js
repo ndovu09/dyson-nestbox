@@ -1,6 +1,6 @@
 // The project's OpenSSF results on the sign-in page (1.32.0, server/badges.js): off by default, only the checked
 // fields of the two services' answers are kept, a failed check keeps the last good answer, and only these two hosts.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';

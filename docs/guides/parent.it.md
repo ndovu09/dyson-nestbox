@@ -1,15 +1,15 @@
-<!-- translated from parent.md, sha256 25e7af3ac473 -->
+<!-- translated from parent.md, sha256 4893a2bc1742 -->
 # Guida per genitori e tutori
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md)
 
-Dyson Nestbox è il posto dove la classe di tuo figlio condivide il suo apprendimento: foto, disegni, registrazioni, testi e quiz. Ogni bambino ha il suo **nido**.
+Dyson-Nestbox è il posto dove la classe di tuo figlio condivide il suo apprendimento: foto, disegni, registrazioni, testi e quiz. Ogni bambino ha il suo **nido**.
 
-L’interfaccia di Dyson Nestbox è in italiano; ciò che scrivono gli insegnanti (compiti, avvisi, commenti) è nelle lingue della scuola: inglese, francese, tedesco o lussemburghese.
+L’interfaccia di Dyson-Nestbox è in italiano; ciò che scrivono gli insegnanti (compiti, avvisi, commenti) è nelle lingue della scuola: inglese, francese, tedesco o lussemburghese.
 
 ## Per iniziare
 
-1. Riceverai un’email dalla scuola: **«Il tuo account Dyson Nestbox presso …»**. Apri il link (funziona per 7 giorni) e scegli una password di almeno 10 caratteri.
+1. Riceverai un’email dalla scuola: **«Il tuo account Dyson-Nestbox presso …»**. Apri il link (funziona per 7 giorni) e scegli una password di almeno 10 caratteri.
 2. Accedi da qualsiasi telefono, tablet o computer. Puoi **installarlo come un’app**: nel menu del browser scegli *Aggiungi alla schermata Home* o *Installa app*.
 3. Scegli **Italiano** in alto nella pagina. Anche le email arriveranno in italiano.
 
@@ -17,21 +17,21 @@ Hai dimenticato la password? Nella pagina di accesso scegli **Mandami invece un 
 
 ## La guida video di Pip
 
-Pip la quaglia ti mostra Dyson Nestbox in un video di 2 minuti e mezzo, in inglese, francese, tedesco o lussemburghese: apri **La guida di Pip per i genitori** nella pagina di accesso o in fondo a qualsiasi pagina. C’è anche una guida per tuo figlio (**La guida di Pip per gli alunni**). I video partono dal server della scuola e non hanno audio – le parole sono sullo schermo e scritte sotto.
+Pip la quaglia ti mostra Dyson-Nestbox in un video di 2 minuti e mezzo, in inglese, francese, tedesco o lussemburghese: apri **La guida di Pip per i genitori** nella pagina di accesso o in fondo a qualsiasi pagina. C’è anche una guida per tuo figlio (**La guida di Pip per gli alunni**). I video partono dal server della scuola e non hanno audio – le parole sono sullo schermo e scritte sotto.
 
 ## L’app Android
 
-Su un telefono o tablet Android puoi usare l’**app Dyson Nestbox** invece del browser. Mostra il nome e il logo della scuola, può avvisarti quando c’è qualcosa di nuovo (senza Google) e invia i lavori salvati offline appena sei di nuovo connesso. Scegli **📱 App Android** in fondo a qualsiasi pagina, oppure usa la scheda dell’app nella pagina di accesso o nelle Impostazioni.
+Su un telefono o tablet Android puoi usare l’**app Dyson-Nestbox** invece del browser. Mostra il nome e il logo della scuola, può avvisarti quando c’è qualcosa di nuovo (senza Google) e invia i lavori salvati offline appena sei di nuovo connesso. Scegli **📱 App Android** in fondo a qualsiasi pagina, oppure usa la scheda dell’app nella pagina di accesso o nelle Impostazioni.
 
 - **Da Google Play** (o da F-Droid, quando la scuola lo indica): tocca **Disponibile su Google Play**.
-- **Senza app store, con aggiornamenti automatici:** tocca **Ottieni Dyson Nestbox con Obtainium**. Obtainium è un’app gratuita e open source che tiene aggiornata l’app e accetta solo aggiornamenti firmati da Dyson Nestbox.
+- **Senza app store, con aggiornamenti automatici:** tocca **Ottieni Dyson-Nestbox con Obtainium**. Obtainium è un’app gratuita e open source che tiene aggiornata l’app e accetta solo aggiornamenti firmati da Dyson-Nestbox.
 - **Oppure scarica il file** dalla pagina Codeberg del progetto (senza aggiornamenti automatici).
 
 Quando apri l’app, inquadra il codice QR della lettera della scuola o scrivi l’indirizzo web della scuola, poi accedi come al solito. Su iPhone o iPad, apri il sito in Safari e scegli **Condividi → Aggiungi alla schermata Home**.
 
 ## Le tue scelte
 
-Al primo accesso, Dyson Nestbox ti chiede **a cosa dai il consenso** per ogni figlio: usare Dyson Nestbox per i lavori scolastici, foto e video in cui si vede tuo figlio, registrazioni della voce di tuo figlio, se altre famiglie della classe possono vedere foto di tuo figlio (per esempio lavori di gruppo) e – se la scuola fa un annuario – se foto e video di tuo figlio possono esservi stampati (solo allora la scuola conserva copie in piena qualità; tutti i genitori con responsabilità genitoriale devono essere d’accordo). Rispondi Sì o No a ogni domanda; **nessuna risposta vale come no**. Puoi cambiare le risposte in qualsiasi momento con **🛡️ Scelte per {figlio}** nella pagina di tuo figlio – dire di no è facile come dire di sì e non ha nessun effetto su tuo figlio a scuola.
+Al primo accesso, Dyson-Nestbox ti chiede **a cosa dai il consenso** per ogni figlio: usare Dyson-Nestbox per i lavori scolastici, foto e video in cui si vede tuo figlio, registrazioni della voce di tuo figlio, se altre famiglie della classe possono vedere foto di tuo figlio (per esempio lavori di gruppo) e – se la scuola fa un annuario – se foto e video di tuo figlio possono esservi stampati (solo allora la scuola conserva copie in piena qualità; tutti i genitori con responsabilità genitoriale devono essere d’accordo). Rispondi Sì o No a ogni domanda; **nessuna risposta vale come no**. Puoi cambiare le risposte in qualsiasi momento con **🛡️ Scelte per {figlio}** nella pagina di tuo figlio – dire di no è facile come dire di sì e non ha nessun effetto su tuo figlio a scuola.
 
 Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entrambi. Se le risposte sono diverse, la scuola lo considera un **no** finché non siete d’accordo (Codice civile lussemburghese, art. 372-1). Per le foto viste da altre famiglie, dovete dire sì entrambi. Vedi le tue risposte e il risultato, ma non le risposte dell’altro genitore.
 
@@ -44,7 +44,7 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 ## Cosa puoi fare
 
 - **Aggiungi un apprendimento da casa**: condividi una foto, un disegno o una registrazione di qualcosa che tuo figlio ha imparato a casa. L’insegnante lo vede per primo.
-- **Libri della biblioteca** (se la scuola presta i libri con Dyson Nestbox): i libri che tuo figlio ha a casa, con la data di restituzione (quelli in ritardo sono segnalati), i libri che ha già letto e le sue recensioni. Dalla 1.21.0 anche i libri che tuo figlio ha **prenotato** – ricevi un’e-mail quando uno lo aspetta in biblioteca. Dalla 1.22.0, se un libro che tuo figlio aveva va perso, la scuola può chiederti di pagarlo (il prezzo del libro, a volte con una piccola spesa amministrativa); lo vedi qui e ricevi un’e-mail. Se il libro salta fuori, riportalo e non dovrai più pagare.
+- **Libri della biblioteca** (se la scuola presta i libri con Dyson-Nestbox): i libri che tuo figlio ha a casa, con la data di restituzione (quelli in ritardo sono segnalati), i libri che ha già letto e le sue recensioni. Dalla 1.21.0 anche i libri che tuo figlio ha **prenotato** – ricevi un’e-mail quando uno lo aspetta in biblioteca. Dalla 1.22.0, se un libro che tuo figlio aveva va perso, la scuola può chiederti di pagarlo (il prezzo del libro, a volte con una piccola spesa amministrativa); lo vedi qui e ricevi un’e-mail. Se il libro salta fuori, riportalo e non dovrai più pagare.
 - **Se vivi separato dall’altro genitore di tuo figlio:** ognuno di voi ha il proprio account e vede solo le proprie risposte e i propri messaggi, mai quelli dell’altro genitore. Di’ alla scuola se preferisci prenotare i colloqui con gli insegnanti separatamente, o chi di voi paga le spese scolastiche – la scuola può impostarlo per ogni genitore.
 - **🔤 Suoni e lettere** (se la scuola lo usa): la serie a cui è arrivato tuo figlio, i suoni che conosce e quanto si è esercitato questa settimana. Tuo figlio può esercitarsi a casa con il proprio accesso – pochi minuti al giorno: dire ogni suono ad alta voce, poi unire i suoni nella parola.
 - **🏡 Lettura a casa** (se la scuola la usa): tocca **📖 Stasera abbiamo letto insieme** per annotare il libro, più o meno quanto tempo e come avete letto – l’insegnante lo vede e può rispondere. La sfida di lettura della classe mostra il totale della classe e i libri di tuo figlio (mai una classifica). **Libri che potrebbero piacere a …** propone libri della biblioteca scolastica che tuo figlio non ha ancora letto.
@@ -58,21 +58,21 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 - **👫 Lavoro di gruppo**: quando tuo figlio ha lavorato a qualcosa con dei compagni, è segnato *Lavoro di gruppo*. Vedi la copia di tuo figlio; i nomi degli altri bambini non vengono mostrati ai genitori.
 - **⭐ Mostra il mio nido**: una presentazione dei lavori di cui tuo figlio è più fiero (li sceglie con una stella). Aprila dalla pagina di tuo figlio.
 - **Accessibilità**: nelle Impostazioni puoi scegliere un carattere per la dislessia (OpenDyslexic), un carattere più facile da leggere, testo più grande, contrasto più forte o meno movimento.
-- **Riepilogo del venerdì**: ogni venerdì ricevi una breve email con quanti lavori, commenti e prossimi passi ci sono stati. Disattivalo nelle Impostazioni. Puoi anche scegliere di ricevere un’**immagine del lavoro migliore della settimana** – ma un’immagine in un’email esce da Dyson Nestbox e resta nella tua casella di posta.
-- **🐞 Segnala un problema**: se qualcosa non funziona, usa il link in fondo a ogni pagina. Vedi i dettagli tecnici che vengono inviati alla scuola. Dalla 1.30.0 una segnalazione va solo al team IT della scuola, non a tutti gli amministratori. Puoi aggiungere uno screenshot (1.29.1) e cerchiare ciò che non va; prima copri tutto ciò che è privato con **⬛ Nascondi**. **🩺 Controlla questo dispositivo** mostra se il tuo telefono o tablet può fare tutto ciò che serve a Dyson Nestbox.
-- **💡 Idee e suggerimenti**: hai un’idea per migliorare Dyson Nestbox? Il link in fondo a ogni pagina (e in Impostazioni) apre il tuo programma di posta con un messaggio per chi sviluppa Dyson Nestbox, non per la scuola. Vedi tutto prima di inviare; non scrivere nomi di bambini.
+- **Riepilogo del venerdì**: ogni venerdì ricevi una breve email con quanti lavori, commenti e prossimi passi ci sono stati. Disattivalo nelle Impostazioni. Puoi anche scegliere di ricevere un’**immagine del lavoro migliore della settimana** – ma un’immagine in un’email esce da Dyson-Nestbox e resta nella tua casella di posta.
+- **🐞 Segnala un problema**: se qualcosa non funziona, usa il link in fondo a ogni pagina. Vedi i dettagli tecnici che vengono inviati alla scuola. Dalla 1.30.0 una segnalazione va solo al team IT della scuola, non a tutti gli amministratori. Puoi aggiungere uno screenshot (1.29.1) e cerchiare ciò che non va; prima copri tutto ciò che è privato con **⬛ Nascondi**. **🩺 Controlla questo dispositivo** mostra se il tuo telefono o tablet può fare tutto ciò che serve a Dyson-Nestbox.
+- **💡 Idee e suggerimenti**: hai un’idea per migliorare Dyson-Nestbox? Il link in fondo a ogni pagina (e in Impostazioni) apre il tuo programma di posta con un messaggio per chi sviluppa Dyson-Nestbox, non per la scuola. Vedi tutto prima di inviare; non scrivere nomi di bambini.
 
 ## Incoraggiare tuo figlio
 
 - **❤️ Cuori e commenti:** sotto ogni lavoro di tuo figlio, tocca 🤍 per mandare un cuore, oppure scrivi un commento breve e gentile. Tuo figlio vede il commento quando l’insegnante l’ha letto (fino ad allora c’è scritto *In attesa dell’insegnante*). Lo vedete solo tuo figlio e la tua famiglia, mai le altre famiglie.
 - **👣 Prossimi passi:** quando l’insegnante dà a tuo figlio un prossimo passo, compare nell’elenco **Prossimi passi** nella pagina di tuo figlio, così potete parlarne a casa.
 - **🎯 «So…»:** alcuni compiti dicono cosa tuo figlio dovrebbe saper fare. Tuo figlio dice com’è andata (😀 🙂 🤔) quando consegna il lavoro, e tu lo vedi con il lavoro.
-- **📸 Storia della classe:** le novità della classe possono avere foto e video della vita in classe. I bambini vengono mostrati solo se la loro famiglia ha accettato che altre famiglie li vedano; se cambi le tue scelte, le foto in cui c’è tuo figlio vengono nascoste subito. Tocca 🤍 per mandare un cuore alla classe. Queste foto mostrano anche i figli di altre famiglie: per favore non condividetele al di fuori di Dyson Nestbox – né sui social, né nelle chat di gruppo.
-- **📖 Diario da stampare:** nella pagina di tuo figlio scegli **Diario da stampare**, un periodo (ultimo mese, ultimi 3 mesi, tutto l’anno) e una lingua, poi stampalo o salvalo in PDF. Contiene i lavori che puoi vedere, con feedback e prossimi passi. Nell’app Android, apri Dyson Nestbox in un browser su un computer o un tablet per stampare.
+- **📸 Storia della classe:** le novità della classe possono avere foto e video della vita in classe. I bambini vengono mostrati solo se la loro famiglia ha accettato che altre famiglie li vedano; se cambi le tue scelte, le foto in cui c’è tuo figlio vengono nascoste subito. Tocca 🤍 per mandare un cuore alla classe. Queste foto mostrano anche i figli di altre famiglie: per favore non condividetele al di fuori di Dyson-Nestbox – né sui social, né nelle chat di gruppo.
+- **📖 Diario da stampare:** nella pagina di tuo figlio scegli **Diario da stampare**, un periodo (ultimo mese, ultimi 3 mesi, tutto l’anno) e una lingua, poi stampalo o salvalo in PDF. Contiene i lavori che puoi vedere, con feedback e prossimi passi. Nell’app Android, apri Dyson-Nestbox in un browser su un computer o un tablet per stampare.
 
 ## Club, lodi e piani di apprendimento
 
-- **⚽ Club:** apri **Club**, scegli tuo figlio e tocca **Chiedere un posto**. Se un club è pieno, tuo figlio va in lista d’attesa e vedi il suo numero; quando si libera un posto, il primo bambino in attesa lo ottiene e ricevi un’e-mail. Se tuo figlio viene segnato assente a un club, ricevi un’e-mail il giorno stesso. In Dyson Nestbox non si paga nulla.
+- **⚽ Club:** apri **Club**, scegli tuo figlio e tocca **Chiedere un posto**. Se un club è pieno, tuo figlio va in lista d’attesa e vedi il suo numero; quando si libera un posto, il primo bambino in attesa lo ottiene e ricevi un’e-mail. Se tuo figlio viene segnato assente a un club, ricevi un’e-mail il giorno stesso. In Dyson-Nestbox non si paga nulla.
 - **⭐ Lodi:** quando un insegnante loda tuo figlio e lo condivide con te, compare nel nido di tuo figlio. Non ci sono totali di punti né confronti con altri bambini.
 - **🧩 Piano di apprendimento:** se tuo figlio ha un piano di apprendimento individuale e la scuola lo condivide con te, compare nel nido di tuo figlio. Puoi leggerlo con le revisioni e aggiungere un commento per la scuola.
 
@@ -84,7 +84,7 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 - **🤝 Colloqui con i genitori:** quando l’insegnante propone degli orari, compaiono in cima al calendario. Tocca **Prenota** su un orario libero (se hai due figli nella classe, scegli di quale si parla). Puoi annullare e scegliere un altro orario. Le altre famiglie non vedono quale orario hai prenotato.
 - **📹 Colloqui in video:** se la scuola offre il video, puoi sceglierlo al momento della prenotazione. Qualche minuto prima, apri il Calendario e tocca **Partecipa alla videochiamata** (telefono, tablet o computer – niente da installare). La chiamata va direttamente tra te e l’insegnante, non viene registrata e termina all’ora prenotata.
 - **📝 Riepiloghi:** i colloqui non vengono registrati. L’insegnante può inviarti poi un breve riepilogo (cosa è stato concordato, i prossimi passi); lo trovi nel Calendario in **📝 Riepiloghi dei tuoi colloqui**.
-- **Prenotare con più insegnanti:** Nestbox non permette di prenotare due colloqui alla stessa ora; gli orari liberi che si sovrappongono a uno dei tuoi sono segnalati. Dopo la prenotazione ricevi un’e-mail di conferma con un file di calendario, e **📲 Aggiungi al mio calendario** accanto a ogni colloquio.
+- **Prenotare con più insegnanti:** Dyson-Nestbox non permette di prenotare due colloqui alla stessa ora; gli orari liberi che si sovrappongono a uno dei tuoi sono segnalati. Dopo la prenotazione ricevi un’e-mail di conferma con un file di calendario, e **📲 Aggiungi al mio calendario** accanto a ogni colloquio.
 - **Entrambi i genitori in videochiamata:** ciascun genitore può collegarsi dal proprio telefono o computer. L’insegnante può anche invitare un collega, ad esempio qualcuno che fa da interprete. Al massimo 4 persone.
 - **📷 Cattura ora, aggiungi dopo (app Android e iPhone):** scatta una foto o registra qualcosa che tuo figlio ha fatto, anche senza internet. Viene inviato appena sei online; poi scegli tuo figlio in **📥 Catturato su questo telefono** e aggiungilo al suo nido.
 - **📲 Aggiungi al calendario del mio telefono** crea un link privato per Google Calendar, Calendario Apple o Outlook, che poi mostra da solo gli eventi della scuola e i tuoi colloqui. Tienilo privato; puoi disattivarlo in qualsiasi momento. Ogni evento ha anche **Aggiungi al mio calendario**.
@@ -109,8 +109,8 @@ L’ultimo giorno dell’anno scolastico (o quando tuo figlio lascia la scuola),
 
 Il pack contiene anche un **libro dell’anno** (`book.html`): aprilo e stampalo, oppure scegli *Salva come PDF*, per un ricordo con prima i lavori di cui tuo figlio è più fiero. Sono incluse anche le registrazioni di tuo figlio che legge ad alta voce, se la classe le ha usate.
 
-**Dopo la scadenza del link, la scuola cancella i lavori di tuo figlio da Dyson Nestbox.** Riceverai promemoria 7 giorni e 1 giorno prima.
+**Dopo la scadenza del link, la scuola cancella i lavori di tuo figlio da Dyson-Nestbox.** Riceverai promemoria 7 giorni e 1 giorno prima.
 
 ## La tua privacy
 
-Dyson Nestbox non ha pubblicità né tracciamento e conserva il meno possibile: niente date di nascita, indirizzi, numeri di telefono o foto del profilo. La pagina **Cosa conserva Dyson Nestbox** (link in fondo a ogni pagina) elenca tutto ciò che viene conservato, perché e quando viene cancellato. Puoi chiedere alla scuola una copia dei tuoi dati, di correggerli o di cancellarli. In Lussemburgo puoi anche contattare la CNPD (cnpd.lu).
+Dyson-Nestbox non ha pubblicità né tracciamento e conserva il meno possibile: niente date di nascita, indirizzi, numeri di telefono o foto del profilo. La pagina **Cosa conserva Dyson-Nestbox** (link in fondo a ogni pagina) elenca tutto ciò che viene conservato, perché e quando viene cancellato. Puoi chiedere alla scuola una copia dei tuoi dati, di correggerli o di cancellarli. In Lussemburgo puoi anche contattare la CNPD (cnpd.lu).

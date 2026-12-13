@@ -1,5 +1,5 @@
 // Phonics (1.23.0): the sounds taught in each language, in order, with words made only of sounds already taught.
-// Dyson Nestbox's own sequence – no published scheme is followed or copied. The idea of systematic synthetic phonics
+// Dyson-Nestbox's own sequence – no published scheme is followed or copied. The idea of systematic synthetic phonics
 // (teach a few sounds, blend them into words at once, read "alien" words to check decoding) comes from common
 // practice, as seen in Read Write Inc. (Ruth Miskin) and Reading Eggs; none of their pictures, rhymes, mnemonics,
 // cards, words lists or orders are used. Teachers can add their own words and hide any word here.
@@ -11,7 +11,7 @@
 //   "ow#2"        the second sound of the same letters (snow, not cow)
 // Capital letters are kept for display (German nouns); sounds are matched in small letters.
 // Each sound has a hint word and picture, used when no teacher has recorded the sound yet.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 const G = (id, hint, pic, kind = 'd') => ({ id, hint, pic, kind });

@@ -3,7 +3,7 @@
 // there?" (server/routes/appnews.js). The key it uses can do nothing else. The notification shows only a number
 // and the school's name – never names, pictures or messages.
 // For quicker notifications on iPhone, families can also use the Home Screen web app with Web Push (1.13.0).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import Foundation
 import BackgroundTasks
@@ -90,7 +90,7 @@ enum News {
 
     private static func show(origin: String, school: String, count: Int) {
         let content = UNMutableNotificationContent()
-        content.title = "Dyson Nestbox"
+        content.title = "Dyson-Nestbox"
         content.body = count == 1 ? L("news_one", count, school) : L("news_other", count, school)
         content.sound = .default
         content.threadIdentifier = origin

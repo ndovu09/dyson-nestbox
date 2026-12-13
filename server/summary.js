@@ -1,8 +1,8 @@
 // Friday summary email for families (1.9.0). For each child: how much work families can see this
 // week, feedback and next steps, and the best piece of work. Families can switch it off in Settings.
 // A picture of the best work is only included when the family turned that on themselves, because a
-// picture in an email leaves Dyson Nestbox (it then sits in the family's mailbox).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// picture in an email leaves Dyson-Nestbox (it then sits in the family's mailbox).
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { featureOn } from './features.js';
 import { compose, tr } from './mail.js';

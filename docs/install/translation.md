@@ -1,6 +1,6 @@
 # Translating messages with your own translation service
 
-*New in 1.24.0.* Dyson Nestbox can show a **🌐 Translate** button under messages, news and trip forms, so families (and staff) can read them in their own language. It only uses a translation service **your school runs itself** – [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) (AGPL-3.0, offline models). Nothing is sent to an outside company, nothing is translated unless someone taps the button, and every translation is marked as a machine translation.
+*New in 1.24.0.* Dyson-Nestbox can show a **🌐 Translate** button under messages, news and trip forms, so families (and staff) can read them in their own language. It only uses a translation service **your school runs itself** – [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) (AGPL-3.0, offline models). Nothing is sent to an outside company, nothing is translated unless someone taps the button, and every translation is marked as a machine translation.
 
 ## Set up LibreTranslate
 
@@ -16,7 +16,7 @@ docker run -d --name libretranslate --restart unless-stopped -p 127.0.0.1:5000:5
 
 > **Luxembourgish** is not offered by LibreTranslate's models. Families reading in Luxembourgish can choose French or German in the Translate list.
 
-## Tell Dyson Nestbox where it is
+## Tell Dyson-Nestbox where it is
 
 In `/etc/dyson-nestbox.env` (keep the file `chmod 600`):
 
@@ -25,7 +25,7 @@ LIBRETRANSLATE_URL=http://127.0.0.1:5000
 # LIBRETRANSLATE_KEY=…   only if you started LibreTranslate with API keys
 ```
 
-`http://` is accepted only for this machine or a private network address; anything else must be `https://`. **Best: run LibreTranslate on the same machine** (`http://127.0.0.1:5000`), so messages about children never cross the network. If it runs on another machine, put it behind HTTPS (for example with Caddy) even on the school network: over plain `http://` the texts and the API key travel unencrypted. Restart Dyson Nestbox. The admin can switch the button off under **Admin → Features → Translate messages**.
+`http://` is accepted only for this machine or a private network address; anything else must be `https://`. **Best: run LibreTranslate on the same machine** (`http://127.0.0.1:5000`), so messages about children never cross the network. If it runs on another machine, put it behind HTTPS (for example with Caddy) even on the school network: over plain `http://` the texts and the API key travel unencrypted. Restart Dyson-Nestbox. The admin can switch the button off under **Admin → Features → Translate messages**.
 
 ## If the school cannot run it itself
 

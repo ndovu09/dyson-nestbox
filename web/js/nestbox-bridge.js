@@ -1,21 +1,21 @@
-/* Dyson Nestbox bridge for bundled practice apps.
+/* Dyson-Nestbox bridge for bundled practice apps.
  *
  * Add to an app's HTML:   <script src="/js/nestbox-bridge.js"></script>
  * Then, in the app:
  *
  *   const nb = await Nestbox.connect('type');   // the app's folder name
- *   if (nb.pupil) {                             // signed in as a pupil in Nestbox
+ *   if (nb.pupil) {                             // signed in as a pupil in Dyson-Nestbox
  *     const saved = await nb.load();            // previous progress, or null
  *     ...
  *     await nb.save(state, { level: 5, wpm: 22, accuracy: 96 });  // summary is shown to teachers
  *   } else {
- *     // not in Nestbox (or not a pupil): keep using localStorage / progress codes as before
+ *     // not in Dyson-Nestbox (or not a pupil): keep using localStorage / progress codes as before
  *   }
- *   nb.finish();                                // back to the pupil's Nestbox home
+ *   nb.finish();                                // back to the pupil's Dyson-Nestbox home
  *
  * Progress is saved to the pupil's account on the school's own server, included in the
  * end-of-year Hatch pack, and deleted with the pupil's other data. Nothing is sent elsewhere.
- * SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+ * SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
  * SPDX-License-Identifier: EUPL-1.2
  */
 (function () {

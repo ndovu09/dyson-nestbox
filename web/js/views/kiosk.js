@@ -1,7 +1,7 @@
 // The library's self-service station (1.21.0): a screen children use themselves. Scan a book to bring it back;
 // scan a book and then your name (from the class barcode list or a library card) to borrow it. Books reserved for
 // someone else go on the reserved pile. It shows nothing else and leads nowhere else.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, state, setLang, fmtDate, errorText, modal } from '../core.js';
 import { readImage } from '../barcode.js';
@@ -33,7 +33,7 @@ export async function kioskScreen(root) {
     root.replaceChildren(h('div', { class: 'kiosk' }, h('div', { class: 'kiosk-main' }, h('div', { class: 'kiosk-msg' }, h('div', { class: 'kiosk-big' }, '🔒'), h('h1', null, t('This station is not running')), h('p', null, t('A librarian can start it from the School library page.')), h('a', { class: 'btn primary', href: '/' }, t('Sign in'))))));
     return;
   }
-  document.title = t('School library') + ' · Dyson Nestbox';
+  document.title = t('School library') + ' · Dyson-Nestbox';
   let reader = null; let readerTimer = null;
   let pending = null; let resetTimer = null;
   let busy = false;

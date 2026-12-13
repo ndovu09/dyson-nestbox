@@ -1,15 +1,15 @@
 // Server status (1.29.0): how busy the server is and how much room it has left, for the admins' "Server status"
-// page – especially useful during parents' evenings and live lessons, when many people use Nestbox at once.
+// page – especially useful during parents' evenings and live lessons, when many people use Dyson-Nestbox at once.
 //
 // WHAT IS MEASURED (every 10 seconds, kept as one point per minute for 24 hours):
-//  - CPU: the whole server (from os.cpus()) and Nestbox's own process (process.cpuUsage()), in % of all cores
-//  - memory: used by the whole server, and by Nestbox (resident set size)
+//  - CPU: the whole server (from os.cpus()) and Dyson-Nestbox's own process (process.cpuUsage()), in % of all cores
+//  - memory: used by the whole server, and by Dyson-Nestbox (resident set size)
 //  - disk: free space where the data folder is (fs.statfs); every 15 minutes also the size of the database,
 //    the stored files and the backups
 //  - network: bytes in and out per second of the whole server (Linux /proc/net/dev; video through a TURN server on
 //    the same machine shows here)
-//  - Nestbox itself: requests per minute, server errors (500), the slowest request, how late the event loop runs
-//    (a high value means Nestbox is overloaded and pages feel slow), people signed in (last 5 minutes), people in
+//  - Dyson-Nestbox itself: requests per minute, server errors (500), the slowest request, how late the event loop runs
+//    (a high value means Dyson-Nestbox is overloaded and pages feel slow), people signed in (last 5 minutes), people in
 //    live lessons and in video meetings
 // No personal data: only numbers. The history is kept in memory and saved to DATA_DIR/monitor.json every 10 minutes,
 // so a restart keeps the day's graph.
@@ -19,7 +19,7 @@
 //
 // DEBUGGING: NESTBOX_DEBUG=monitor logs every sample. Values of null mean "not available on this system"
 // (for example network figures outside Linux).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import os from 'node:os';
 import fs from 'node:fs';
@@ -39,7 +39,7 @@ export const LIMITS = {
   cpu: { warn: 70, bad: 90 }, // % of all cores, average over 10 minutes
   memory: { warn: 85, bad: 95 }, // % of the server's memory in use
   diskFree: { warn: 20, bad: 10 }, // % free (also "bad" under 2 GB)
-  loopDelay: { warn: 200, bad: 1000 }, // ms (99th percentile): how late Nestbox answers because it is busy
+  loopDelay: { warn: 200, bad: 1000 }, // ms (99th percentile): how late Dyson-Nestbox answers because it is busy
 };
 
 const round = (x, d = 1) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);

@@ -1,7 +1,7 @@
-# systemd unit for running Dyson Nestbox without Docker.
+# systemd unit for running Dyson-Nestbox without Docker.
 # Install: sudo cp deploy/nestbox.service /etc/systemd/system/ && sudo systemctl enable --now nestbox
 [Unit]
-Description=Dyson Nestbox
+Description=Dyson-Nestbox
 After=network-online.target
 Wants=network-online.target
 

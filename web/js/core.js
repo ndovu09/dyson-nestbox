@@ -1,10 +1,10 @@
-// Core helpers for the Dyson Nestbox web app: DOM building, API calls, translations,
+// Core helpers for the Dyson-Nestbox web app: DOM building, API calls, translations,
 // routing, dialogs and small formatting helpers. No outside libraries.
 //
 // DEBUGGING IN THE BROWSER: in the console, localStorage.nestboxDebug = 'api' logs every API call with its status
 // and time ('api,live' for live lessons too; delete the key to stop). recentErrors() holds the last errors, which a
 // problem report (🐞) sends to the school's admins. errorText() turns an error code from the server into words.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 // Let element.append()/replaceChildren() take arrays and skip null/false children.
@@ -27,7 +27,7 @@ export function guideUrl(docPath, lang = state.lang) {
   return `/docs/guides/${m[1]}.${lang}.md${m[2] || ''}`;
 }
 
-// Running inside the Dyson Nestbox Android app (1.3.0)? The app adds "DysonNestboxApp/<n>" to its user agent
+// Running inside the Dyson-Nestbox Android app (1.3.0)? The app adds "DysonNestboxApp/<n>" to its user agent
 // and offers window.NestboxApp. Pages that work better on a computer then offer to open in the browser.
 export const inApp = /\bDysonNestboxApp\/\d/.test(navigator.userAgent);
 // 1.30.2: random numbers from the browser's secure generator (no bias), for games, shuffles and ids.
@@ -260,7 +260,7 @@ export function errorText(e) {
     book_not_in_list: t('This book is not on the starter list.'),
     book_not_published: t('Let pupils read the book first, then give it to a class.'),
     book_empty: t('This book has no pages yet.'),
-    book_builtin: t('This book comes with Dyson Nestbox. You can hide it from pupils instead.'),
+    book_builtin: t('This book comes with Dyson-Nestbox. You can hide it from pupils instead.'),
     book_importing: t('The book is still being brought in. Wait a moment.'),
     book_too_long: t('A book can have at most 800 pages.'),
     book_bad_zip: t('That is not a Project Gutenberg “HTML (zip)” file.'),

@@ -1,7 +1,7 @@
 // Notifications in this browser (1.13.0, Web Push): computers, Android browsers, and iPhones/iPads where
-// Dyson Nestbox has been added to the Home Screen (iOS 16.4 or later). Inside the Android app, appnotify.js is
+// Dyson-Nestbox has been added to the Home Screen (iOS 16.4 or later). Inside the Android app, appnotify.js is
 // used instead. The push message is empty; see server/webpush.js.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, get, post, toast, inApp, featureOn } from './core.js';
 
@@ -54,8 +54,8 @@ export function webPushCard() {
   const note = h('p', { class: 'small muted' }, t('Only “something new at your school” and how many – never names, pictures or messages. The message travels empty through the browser’s push service (Apple, Google, Mozilla or Microsoft); your device then asks the school’s server what to show.'));
   if (isIos() && !standalone()) {
     return h('div', { class: 'card stack' }, title,
-      h('p', null, t('On an iPhone or iPad, notifications work once Dyson Nestbox is on your Home Screen:')),
-      h('ol', null, h('li', null, t('Tap the Share button in Safari.')), h('li', null, t('Choose “Add to Home Screen”.')), h('li', null, t('Open Dyson Nestbox from the new icon and come back to Settings.'))),
+      h('p', null, t('On an iPhone or iPad, notifications work once Dyson-Nestbox is on your Home Screen:')),
+      h('ol', null, h('li', null, t('Tap the Share button in Safari.')), h('li', null, t('Choose “Add to Home Screen”.')), h('li', null, t('Open Dyson-Nestbox from the new icon and come back to Settings.'))),
       note);
   }
   if (!hasApi()) return null;

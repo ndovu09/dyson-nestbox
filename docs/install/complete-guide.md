@@ -121,7 +121,7 @@ Make the secret key and the settings file:
 ```bash
 KEY=$(openssl rand -hex 32)
 cat > /etc/dyson-nestbox.env <<EOF
-# Dyson Nestbox settings – all options: docs/install/configuration.md
+# Dyson-Nestbox settings – all options: docs/install/configuration.md
 BASE_URL=https://nestbox.myschool.lu
 DATA_DIR=/var/lib/dyson-nestbox
 HOST=127.0.0.1
@@ -140,7 +140,7 @@ SMTP_PORT=587
 SMTP_SECURE=starttls
 SMTP_USER=nestbox@myschool.lu
 SMTP_PASS=change-me
-MAIL_FROM="Dyson Nestbox <nestbox@myschool.lu>"
+MAIL_FROM="Dyson-Nestbox <nestbox@myschool.lu>"
 
 # Contacts
 SECURITY_CONTACT=mailto:it@myschool.lu
@@ -295,7 +295,7 @@ Write values on one line, without quotes inside them (use the typographic ’ in
 
 1.28.2: in Luxembourg the duty to publish this comes from the e-commerce Directive as applied by the amended law of 14 August 2000 (in France, the LCEN). A State school also needs an **accessibility statement** (law of 28 May 2019): its admin publishes it under **Admin → School settings → ♿ Accessibility statement**.
 
-Since 1.28.1 these lines are the default for every school on the server. A school's admin can give the school's own host and/or publisher in Dyson Nestbox under **Admin → School settings → Legal notice** – no server access needed – for example when the hosting changes, or when one server runs several schools.
+Since 1.28.1 these lines are the default for every school on the server. A school's admin can give the school's own host and/or publisher in Dyson-Nestbox under **Admin → School settings → Legal notice** – no server access needed – for example when the hosting changes, or when one server runs several schools.
 
 ---
 
@@ -358,7 +358,7 @@ In the app, as admin:
 
 1. **Admin → School settings:** school name and "Run by", privacy notice link, contact email for data questions, default language, last day of the school year, quiet hours, approval of work, retention periods, allowed websites for tasks, class QR codes only on the school network, logo and colours.
 2. **Admin → Features:** switch off what your school does not use (for example the yearbook, video calls or the Friday email). Switched-off features are not shown and families are not asked about them.
-3. **Admin → Parents' choices:** decide whether the first question (using Dyson Nestbox at all) is asked; check the wording with your data protection officer.
+3. **Admin → Parents' choices:** decide whether the first question (using Dyson-Nestbox at all) is asked; check the wording with your data protection officer.
 4. **Admin → Curriculum:** the frameworks your teachers mark against.
 5. **Admin → Import and iSAMS** (or *Staff*, *Pupils*, *Parents*, *Classes* one by one): add people and classes. Invitations go out by email.
 6. **Admin → Letter to parents:** print or send it with the class sign-in information.

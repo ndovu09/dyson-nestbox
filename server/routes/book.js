@@ -1,7 +1,7 @@
 // The printable journal (1.8.0): a child's "book of the year" at any time, for a chosen
 // period. It holds what the family can see (approved work that every family choice allows),
 // so a teacher and a parent print the same book. Plain HTML, no scripts; print or save as PDF.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail } from '../http.js';
 import { requireUser, childIds, canSeePupil, isStaff } from '../perms.js';

@@ -1,16 +1,16 @@
-# Privacy policy – Dyson Nestbox for Android
+# Privacy policy – Dyson-Nestbox for Android
 
-*App: Dyson Nestbox (`fr.dysonnestbox.app`) · Developer: James Dyson, Manderen-Ritzing, France · Contact: j.dyson@orange.fr · Last updated: 2 December 2026*
+*App: Dyson-Nestbox (`fr.dysonnestbox.app`) · Developer: James Dyson, Manderen-Ritzing, France · Contact: j.dyson@orange.fr · Last updated: 2 December 2026*
 
 [Français](#francais) · [Deutsch](#deutsch) · [Lëtzebuergesch](#letzebuergesch)
 
 ## In short
 
-The app is a window onto **your school's own Dyson Nestbox server**. It sends what you do in it only to that server. The developer receives nothing: there are **no adverts, no analytics, no crash reporting, no Google services and no other third parties** in the app.
+The app is a window onto **your school's own Dyson-Nestbox server**. It sends what you do in it only to that server. The developer receives nothing: there are **no adverts, no analytics, no crash reporting, no Google services and no other third parties** in the app.
 
 ## Who is responsible for your data
 
-- **Your school** (or whoever runs the Dyson Nestbox server you connect to) is the data controller for everything stored on that server: accounts, pupils' work, messages and so on. Its privacy notice explains this and is linked on its sign-in page. To see, correct or delete that data, contact the school.
+- **Your school** (or whoever runs the Dyson-Nestbox server you connect to) is the data controller for everything stored on that server: accounts, pupils' work, messages and so on. Its privacy notice explains this and is linked on its sign-in page. To see, correct or delete that data, contact the school.
 - **dyson-nestbox.fr** is the server the app suggests by default. It is run by the developer; its privacy notice applies when you connect to it.
 - **The app itself** does not send any data to the developer.
 
@@ -40,7 +40,7 @@ Accounts are created by schools, not in the app. To delete your account or your 
 
 ## Children
 
-The app is used in primary schools, including by pupils on school tablets. Pupils sign in with a class QR code and picture password created by their school; parents decide in Dyson Nestbox what the school may do with photos, voice recordings and sharing. The developer does not collect any data about children.
+The app is used in primary schools, including by pupils on school tablets. Pupils sign in with a class QR code and picture password created by their school; parents decide in Dyson-Nestbox what the school may do with photos, voice recordings and sharing. The developer does not collect any data about children.
 
 ## Changes and contact
 
@@ -50,7 +50,7 @@ Changes to this policy are published at this address and in the project's change
 
 ## Français
 
-L'application est une fenêtre sur **le serveur Dyson Nestbox de votre école**. Ce que vous y faites est envoyé uniquement à ce serveur, en connexion chiffrée. Le développeur ne reçoit rien : **ni publicité, ni statistiques, ni rapports de plantage, ni services Google, ni autres tiers**. L'école est responsable des données sur son serveur (contactez-la pour y accéder, les corriger ou les supprimer) ; dyson-nestbox.fr est géré par le développeur. Sur l'appareil restent : les écoles ajoutées, la session de connexion, les travaux enregistrés hors ligne jusqu'à leur envoi (14 jours au plus) et, si vous activez les notifications, une clé aléatoire par école qui sert seulement à demander toutes les 30 minutes combien de nouveautés il y a. Désinstaller l'application efface tout. Autorisations : appareil photo et micro (pour les travaux scolaires), notifications (si vous les activez), internet. Pas de localisation, ni de contacts. Contact : j.dyson@orange.fr.
+L'application est une fenêtre sur **le serveur Dyson-Nestbox de votre école**. Ce que vous y faites est envoyé uniquement à ce serveur, en connexion chiffrée. Le développeur ne reçoit rien : **ni publicité, ni statistiques, ni rapports de plantage, ni services Google, ni autres tiers**. L'école est responsable des données sur son serveur (contactez-la pour y accéder, les corriger ou les supprimer) ; dyson-nestbox.fr est géré par le développeur. Sur l'appareil restent : les écoles ajoutées, la session de connexion, les travaux enregistrés hors ligne jusqu'à leur envoi (14 jours au plus) et, si vous activez les notifications, une clé aléatoire par école qui sert seulement à demander toutes les 30 minutes combien de nouveautés il y a. Désinstaller l'application efface tout. Autorisations : appareil photo et micro (pour les travaux scolaires), notifications (si vous les activez), internet. Pas de localisation, ni de contacts. Contact : j.dyson@orange.fr.
 
 ## Deutsch
 

@@ -4,7 +4,7 @@
 
 Everything lives in `DATA_DIR` (default `./data`, `/data` in Docker):
 
-| Path | What | Backed up by Dyson Nestbox? |
+| Path | What | Backed up by Dyson-Nestbox? |
 |---|---|---|
 | `nestbox.sqlite` (+ `-wal`, `-shm`) | The database: people, classes, posts, messages, settings | **Yes**, nightly, encrypted, into `backups/` |
 | `files/` | Uploaded photos, recordings, videos, documents (stored **encrypted** since 1.9.0) | **Yes** (1.9.0), nightly, encrypted, into `backups/files/` |
@@ -24,11 +24,11 @@ Uploaded files and Hatch packs are stored encrypted (AES-256-GCM, in 64 KiB chun
 
 After 01:00 every night, the server writes `backups/nestbox-YYYY-MM-DDTHH-MM-SS.sqlite.enc` (AES-256-GCM) and deletes backups older than `BACKUP_DAYS` (default 30). Admins can see them under **Data and year end**, and run one with *Back up now* (single-school servers).
 
-Since 1.9.0 the same nightly run also copies every new or changed uploaded file to `backups/files/<school>/<id>` (still encrypted). Files deleted from Dyson Nestbox move to `backups/files-removed/<day>/` and are deleted after `BACKUP_DAYS`, so a database backup can still find its files, and erased data does not live on.
+Since 1.9.0 the same nightly run also copies every new or changed uploaded file to `backups/files/<school>/<id>` (still encrypted). Files deleted from Dyson-Nestbox move to `backups/files-removed/<day>/` and are deleted after `BACKUP_DAYS`, so a database backup can still find its files, and erased data does not live on.
 
 **The backups are on the same disk as the data.** Copy `BACKUP_DIR` to another place every night (another server, a disk at school, EU object storage), for example with restic below, or with `rsync -a /var/lib/dyson-nestbox/backups/ backup@otherhost:nestbox/`.
 
-Because old backups are deleted, data erased from Dyson Nestbox is also gone from these backups after `BACKUP_DAYS`. Your own file backups should use a similar retention period — say so in your privacy notice.
+Because old backups are deleted, data erased from Dyson-Nestbox is also gone from these backups after `BACKUP_DAYS`. Your own file backups should use a similar retention period — say so in your privacy notice.
 
 ## Backing up files with restic (recommended)
 
@@ -51,7 +51,7 @@ Put the last two lines in a nightly cron job or systemd timer, after 02:00. The 
 
 ## Restore (1.9.0: one command)
 
-On the same server or a new one (install Dyson Nestbox first, then copy `backups/` and the secret key):
+On the same server or a new one (install Dyson-Nestbox first, then copy `backups/` and the secret key):
 
 ```bash
 systemctl stop nestbox

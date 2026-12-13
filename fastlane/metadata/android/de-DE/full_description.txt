@@ -1,4 +1,4 @@
-Dyson Nestbox ist ein freies, kostenloses Klassenportfolio für die Grundschule – eine Alternative zu kommerziellen Plattformen, die die Arbeiten der Kinder auf dem Server der Schule behält.
+Dyson-Nestbox ist ein freies, kostenloses Klassenportfolio für die Grundschule – eine Alternative zu kommerziellen Plattformen, die die Arbeiten der Kinder auf dem Server der Schule behält.
 
 <b>Für Kinder</b>: den QR-Code der Klasse scannen, den eigenen Namen und das Bildpasswort antippen und Fotos, Zeichnungen, Sprachaufnahmen und Texte ins eigene „Nest“ legen. Rechtschreibung, Einmaleins, Tippen, Luxemburgisch, französische Wörter und Mathematik zum Anfassen üben.
 
@@ -16,4 +16,4 @@ Seiten für große Bildschirme, etwa die Schulverwaltung, öffnen sich im Browse
 
 Die App ist auf Englisch, Französisch, Deutsch und Luxemburgisch; die Seiten der Schule auch auf Portugiesisch und Italienisch. Lizenz: EUPL-1.2.
 
-Sie brauchen ein Konto von einer Schule, die Dyson Nestbox nutzt. Nicht verbunden mit Dyson Ltd.
+Sie brauchen ein Konto von einer Schule, die Dyson-Nestbox nutzt. Nicht verbunden mit Dyson Ltd.

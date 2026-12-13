@@ -1,7 +1,7 @@
 // School logo and colours. Admins upload a logo and choose colours in School settings.
 // The logo is public (it is shown on the sign-in page), so it must never contain
 // personal data; it is re-drawn as a PNG in the browser and its metadata is stripped here.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

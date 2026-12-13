@@ -1,17 +1,17 @@
-<!-- translated from plans.md, sha256 14184a8ab043 -->
+<!-- translated from plans.md, sha256 80944d3ebe42 -->
 # Förderpläne
 
-*Neu in Version 1.27.0.* Ein **individueller Förderplan** für ein Kind, das zusätzliche Unterstützung braucht: seine Stärken, was schwerfällt, was hilft, welche Unterstützung es bekommt, ein paar **Ziele** – wie das Personal dabei hilft und woran man merkt, dass sie erreicht sind – und **Überprüfungen**. In Luxemburg kann er neben dem Plan stehen, den die Schule oder das Inklusionsteam schon nutzt; Dyson Nestbox ersetzt kein offizielles Formular.
+*Neu in Version 1.27.0.* Ein **individueller Förderplan** für ein Kind, das zusätzliche Unterstützung braucht: seine Stärken, was schwerfällt, was hilft, welche Unterstützung es bekommt, ein paar **Ziele** – wie das Personal dabei hilft und woran man merkt, dass sie erreicht sind – und **Überprüfungen**. In Luxemburg kann er neben dem Plan stehen, den die Schule oder das Inklusionsteam schon nutzt; Dyson-Nestbox ersetzt kein offizielles Formular.
 
 ## Wer einen Plan sehen kann
 
-Ein Plan kann zeigen, dass ein Kind sonderpädagogischen Förderbedarf, eine Behinderung oder eine Erkrankung hat; Dyson Nestbox behandelt ihn deshalb als besonders schutzwürdig:
+Ein Plan kann zeigen, dass ein Kind sonderpädagogischen Förderbedarf, eine Behinderung oder eine Erkrankung hat; Dyson-Nestbox behandelt ihn deshalb als besonders schutzwürdig:
 
 - Das **Personal**, das das Kind unterrichtet, die **Verantwortlichen für Förderpläne** (zum Beispiel die Inklusionsbeauftragte der Schule – Admins bestimmen sie unter **🎓 Fortbildungen → Verwalten → Verantwortliche**) und die **Admins**. Jedes Mal, wenn ein Mitglied des Personals die Pläne eines Kindes öffnet, wird das im Aktivitätsprotokoll vermerkt.
 - Die **Familie** nur, wenn Sie **Mit der Familie teilen** anhaken. Sie wird per E-Mail benachrichtigt, kann den Plan und seine Überprüfungen lesen und einen Kommentar hinzufügen. Notizen **Nur Personal** werden ihr nie gezeigt.
 - Das **Kind** nur, wenn Sie **Das Kind seine Ziele in eigenen Worten sehen lassen** anhaken: Es sieht **🎯 Meine Ziele** – den kindgerechten Satz, den Sie für jedes Ziel geschrieben haben, und *Was mir hilft* – sonst nichts.
 
-Der Text ist in der Datenbank **verschlüsselt**, und der Plan wird gelöscht, wenn die Daten des Kindes gelöscht werden. Seit Version 1.28.2 müssen **Verantwortliche für Förderpläne** (und Personal, das alle Klassen sieht) die **Zwei-Schritt-Anmeldung** nutzen: Bis sie sie unter Einstellungen einschalten, zeigt ihnen Dyson Nestbox nur die Seite zum Einrichten.
+Der Text ist in der Datenbank **verschlüsselt**, und der Plan wird gelöscht, wenn die Daten des Kindes gelöscht werden. Seit Version 1.28.2 müssen **Verantwortliche für Förderpläne** (und Personal, das alle Klassen sieht) die **Zwei-Schritt-Anmeldung** nutzen: Bis sie sie unter Einstellungen einschalten, zeigt ihnen Dyson-Nestbox nur die Seite zum Einrichten.
 
 ## Einen Plan schreiben
 

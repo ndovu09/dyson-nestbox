@@ -1,4 +1,4 @@
-Dyson Nestbox is a free, open-source class portfolio for primary schools – an alternative to commercial platforms that keeps children's work on the school's own server.
+Dyson-Nestbox is a free, open-source class portfolio for primary schools – an alternative to commercial platforms that keeps children's work on the school's own server.
 
 <b>For pupils</b>: scan the class QR code, tap your name and picture password, and put photos, drawings, voice recordings and writing into your "nest". Practise spelling, times tables, typing, Luxembourgish, French words and hands-on maths.
 
@@ -16,4 +16,4 @@ Pages built for a big screen, such as school administration, open in the browser
 
 The app is in English, French, German and Luxembourgish; the school's pages also in Portuguese and Italian. Licence: EUPL-1.2.
 
-You need an account from a school that runs Dyson Nestbox. Not affiliated with Dyson Ltd.
+You need an account from a school that runs Dyson-Nestbox. Not affiliated with Dyson Ltd.

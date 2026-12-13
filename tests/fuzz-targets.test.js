@@ -2,7 +2,7 @@
 // hundred random changes of them, so every pull request checks that each target still loads, its rules hold for
 // good input (no false alarms), and the parsers it covers still pass. The deep runs are .github/workflows/fuzz.yml.
 // To repeat a failure: FUZZ_SEED=<seed> node --test tests/fuzz-targets.test.js
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

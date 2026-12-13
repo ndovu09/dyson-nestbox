@@ -1,7 +1,7 @@
-<!-- translated from home-learning.md, sha256 fe36c6d1ea85 -->
+<!-- translated from home-learning.md, sha256 3ed19ac72805 -->
 # Lernen zu Hause: Live-Stunden (1.29.0)
 
-An einem Schneetag, in einem Lockdown oder wann immer die Klasse nicht in die Schule kommen kann, können Sie die Klasse von Dyson Nestbox aus online unterrichten. Es muss nichts installiert werden und es gibt keinen Dienst von außen: Alles läuft im Browser. Die Familien sind schon eingerichtet, und die Kinder melden sich an wie beim Lernen zu Hause.
+An einem Schneetag, in einem Lockdown oder wann immer die Klasse nicht in die Schule kommen kann, können Sie die Klasse von Dyson-Nestbox aus online unterrichten. Es muss nichts installiert werden und es gibt keinen Dienst von außen: Alles läuft im Browser. Die Familien sind schon eingerichtet, und die Kinder melden sich an wie beim Lernen zu Hause.
 
 **Kurz gesagt:** Sie sehen jedes Kind. Die Kinder sehen nur, wer präsentiert: Sie oder ein Kind, das Sie auswählen. Sie entscheiden, wer spricht, wer präsentiert und wer hinein darf. Nichts wird aufgezeichnet.
 
@@ -61,7 +61,7 @@ Die Kinder sehen nie das Zuhause der anderen Kinder, hören nie ein Kind, das Si
 
 ## Für Admins: den Server beobachten
 
-Live-Stunden und Elternabende sind die Zeiten, in denen die meisten Menschen Nestbox gleichzeitig nutzen. **Verwaltung → Serverstatus** zeigt Prozessor, Arbeitsspeicher, Speicherplatz, Netzwerkverkehr, Antwortzeit und wie viele Menschen angemeldet, in Live-Stunden und in Videogesprächen sind. Sie können die letzte Stunde oder die letzten 24 Stunden ansehen, und die Seite aktualisiert sich alle 15 Sekunden. Admins bekommen eine E-Mail, wenn der Speicher fast voll ist oder der Server 10 Minuten lang überlastet bleibt. Die Seite erklärt, was in jedem Fall zu tun ist.
+Live-Stunden und Elternabende sind die Zeiten, in denen die meisten Menschen Dyson-Nestbox gleichzeitig nutzen. **Verwaltung → Serverstatus** zeigt Prozessor, Arbeitsspeicher, Speicherplatz, Netzwerkverkehr, Antwortzeit und wie viele Menschen angemeldet, in Live-Stunden und in Videogesprächen sind. Sie können die letzte Stunde oder die letzten 24 Stunden ansehen, und die Seite aktualisiert sich alle 15 Sekunden. Admins bekommen eine E-Mail, wenn der Speicher fast voll ist oder der Server 10 Minuten lang überlastet bleibt. Die Seite erklärt, was in jedem Fall zu tun ist.
 
 Während einer Live-Stunde hat der Server wenig zu tun: Das Video geht nicht über ihn. Die Ausnahme ist, wenn Ihr TURN-Server auf derselben Maschine läuft und das Video weiterleitet. Die Netzwerkzahlen zeigen das dann, und die Hinweise auf der Seite gelten.
 

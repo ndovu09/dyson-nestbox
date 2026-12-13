@@ -1,5 +1,5 @@
 {
- "_about": "Starter library for Dyson Nestbox (1.19.0): public-domain children's books on Project Gutenberg, checked for France and Luxembourg (life of every author, illustrator and translator + 70 years; nobody here was 'mort pour la France'). 'pictures': false means the book comes in as text only, because the pictures are by someone still protected or not named. 'drop' lists chapter titles that are left out. Ebook numbers were checked against gutenberg.org and onlinebooks.library.upenn.edu in December 2026. The importer also compares the title it downloads with this list.",
+ "_about": "Starter library for Dyson-Nestbox (1.19.0): public-domain children's books on Project Gutenberg, checked for France and Luxembourg (life of every author, illustrator and translator + 70 years; nobody here was 'mort pour la France'). 'pictures': false means the book comes in as text only, because the pictures are by someone still protected or not named. 'drop' lists chapter titles that are left out. Ebook numbers were checked against gutenberg.org and onlinebooks.library.upenn.edu in December 2026. The importer also compares the title it downloads with this list.",
  "checked": "2026-12-06",
  "books": [
   {

@@ -27,7 +27,7 @@ If not all facts are known within 72 hours, notify with what you know and comple
 ## Afterwards
 
 - Fix the cause (update the software, change procedures, retrain).
-- If the cause may be a flaw in Dyson Nestbox, report it to the project privately (see [SECURITY.md](../../SECURITY.md)) — never include personal data.
+- If the cause may be a flaw in Dyson-Nestbox, report it to the project privately (see [SECURITY.md](../../SECURITY.md)) — never include personal data.
 - Keep the internal breach register entry: facts, effects, remedial actions (Art. 33(5)).
 
 ## Contacts

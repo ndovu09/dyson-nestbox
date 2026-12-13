@@ -7,7 +7,7 @@
 //   book, the report notes and, as a short summary, for the family.
 // Teachers record the sounds and words themselves; a child hears their own class teacher's voice first. Children's
 // voices are never recorded here.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireClass, canSeePupil, isStaff, pupilClassIds, fullName, STAFF } from '../perms.js';

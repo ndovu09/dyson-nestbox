@@ -1,14 +1,14 @@
 // School colour themes. Used by the browser (to apply a theme) and by the server
 // (to check a theme before saving it), so both follow the same readability rules.
 // Text colours are worked out automatically so every theme keeps WCAG AA contrast.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 export const DEFAULT_THEME = { primary: '#7E4828', background: '#FFF4DE', accent: '#E9BE4F' };
 
 // Presets shown in School settings. Names are translated in the interface.
 export const PRESETS = [
-  { id: 'nestbox', name: 'Nestbox (default)', ...DEFAULT_THEME },
+  { id: 'nestbox', name: 'Dyson-Nestbox (default)', ...DEFAULT_THEME },
   { id: 'ocean', name: 'Ocean', primary: '#1F5F8B', background: '#EEF6FB', accent: '#F2B134' },
   { id: 'forest', name: 'Forest', primary: '#2F6B3B', background: '#F1F7EC', accent: '#E3B23C' },
   { id: 'plum', name: 'Plum', primary: '#6B3A7A', background: '#F8F1FA', accent: '#F0A35E' },
