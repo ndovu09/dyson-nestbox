@@ -4,6 +4,18 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.31.2] – 2026-12-13
+
+For the [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18089) badge. Nothing changes in the app or the database.
+
+### Fixed
+- **LICENSE now holds the full text of the EUPL v1.2** (it had only the licence notice and a placeholder). NOTICE lists the bundled fonts (SIL Open Font License) and links to the EUPL in all EU languages.
+
+### Added
+- **Issue templates on Codeberg** (`.forgejo/ISSUE_TEMPLATE/`): bug report and idea, both warning never to post pupil data. CONTRIBUTING already pointed to them.
+- `npm run coverage` shows how much of the server the tests run (about 93 % of lines, 74 % of branches).
+- README badge for the Best Practices entry, beside the Scorecard badge.
+
 ## [1.31.1] – 2026-12-13
 
 ### Security

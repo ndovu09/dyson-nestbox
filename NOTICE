@@ -10,10 +10,15 @@ run their own service are asked to give it a different name (for example
 "Nestbox for <your organisation>") so that families are not confused about who
 runs the service. The EUPL does not grant rights to names or logos (Article 5).
 
+The full licence text is in LICENSE (English). The EUPL is equally valid in all
+23 official EU languages: https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+
 Third-party material
-None. Dyson Nestbox has no runtime or build dependencies. The interface uses
-the system font stack and the device's own emoji; no fonts, icons or images are
-copied from other projects. The logo was drawn for this project.
+Dyson Nestbox has no runtime or build dependencies. The logo was drawn for this
+project, and the interface uses the device's own emoji. Fonts bundled in
+web/fonts/ are under the SIL Open Font License 1.1, with their licence texts
+next to them: OpenDyslexic (Abbie Gonzalez), Comic Relief, and in web/fonts/styles/
+Inter, Nunito, Fraunces, Source Sans 3 and Atkinson Hyperlegible. See docs/credits.md.
 
 Curriculum frameworks (server/standards/builtin.js)
 The built-in statements are short summaries written for Dyson Nestbox in four
