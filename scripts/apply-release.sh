@@ -3,7 +3,7 @@
 #   scripts/apply-release.sh ~/Downloads/dyson-nestbox-1.30.1.zip
 #
 # 1.29.0: never undoes a change made on Codeberg. 1.30.1: never touches main – with two or more people working on
-# Dyson Nestbox, every change (a release zip too) goes in through a pull request, so the tests run against
+# Dyson-Nestbox, every change (a release zip too) goes in through a pull request, so the tests run against
 # everyone's latest work and someone else looks at it first. See docs/developers/working-together.md.
 #
 # What it does:
@@ -20,7 +20,7 @@
 #
 # DEBUGGING: "gone different ways" = commits on this laptop's main that are not on Codeberg (git log origin/main..main):
 # put them on a branch (git switch -c my-work; git switch main; git reset --hard origin/main) and open a pull request.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail
 zip="${1:?Usage: scripts/apply-release.sh <release zip> [--force]}"

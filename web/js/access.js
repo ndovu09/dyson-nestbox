@@ -1,7 +1,7 @@
 // Reading and accessibility settings (1.0.0) and the pupils' screen-break reminder.
 // Settings are saved with the person's account, so they follow a pupil from one shared
 // tablet to the next. Before signing in, the choices made on this device are used.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state } from './core.js';
 import { STYLES, styleFor, styleOf, cleanStyles } from './styles.js';
@@ -26,7 +26,7 @@ export function applyAccess(a = currentAccess()) {
   // Night is always dark; Clear is always light.
   b.toggle('dark', style === 'night' || (style !== 'clear' && (a.theme === 'dark' || (!a.theme && darkQuery?.matches))));
 }
-/** Which side of Dyson Nestbox this is: children's or adults'. */
+/** Which side of Dyson-Nestbox this is: children's or adults'. */
 export const sideNow = () => (state.me?.user?.role === 'pupil' ? 'pupils' : 'adults');
 export function currentStyle(a = currentAccess()) {
   if (previewStyle) return previewStyle;
@@ -42,7 +42,7 @@ export function stylesOffered(side = sideNow()) {
 }
 export const styleName = (id) => ({ classic: t('Classic'), calm: t('Calm'), compact: t('Compact'), playful: t('Playful'), notebook: t('Notebook'), clear: t('Clear (high contrast)'), night: t('Night') }[id] || id);
 export const styleAbout = (id) => ({
-  classic: t('The look Dyson Nestbox has always had.'), calm: t('Flat and quiet, with more space.'), compact: t('Smaller and denser, for desks and long lists.'),
+  classic: t('The look Dyson-Nestbox has always had.'), calm: t('Flat and quiet, with more space.'), compact: t('Smaller and denser, for desks and long lists.'),
   playful: t('Chunky and round, with a rounded font.'), notebook: t('Paper, ink and a serif for headings.'), clear: t('High contrast, thick borders and an easy-to-read font.'), night: t('Dark colours, for evenings and dim rooms.'),
 }[id] || '');
 const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;

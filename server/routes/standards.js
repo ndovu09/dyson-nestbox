@@ -2,7 +2,7 @@
 // Teachers link standards to tasks and mark each pupil on a 4-step scale:
 // 0 not yet · 1 working towards · 2 met · 3 exceeding. The mark book brings these together
 // with quizzes, spelling, times tables and the practice apps, for writing reports.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { localDay } from './work.js';
 import { fail, readJson } from '../http.js';

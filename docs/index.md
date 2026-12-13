@@ -1,6 +1,6 @@
-# Dyson Nestbox documentation
+# Dyson-Nestbox documentation
 
-Everything about how Dyson Nestbox works, for the version running on this server. These pages are built into the app, so they always match what you are using, and reading them sends nothing to any other website.
+Everything about how Dyson-Nestbox works, for the version running on this server. These pages are built into the app, so they always match what you are using, and reading them sends nothing to any other website.
 
 ## Guides
 
@@ -16,10 +16,10 @@ Everything about how Dyson Nestbox works, for the version running on this server
 
 ## Transparency and data protection
 
-- [How to check what Dyson Nestbox does](transparency.md): the source code, the data it keeps, and how to verify it yourself.
+- [How to check what Dyson-Nestbox does](transparency.md): the source code, the data it keeps, and how to verify it yourself.
 - [Outside reviews before real pupils use it](review/README.md): packs for the data protection officer, translators, accessibility and security reviewers.
-- The page **What Dyson Nestbox stores** (link at the bottom of every page) is generated from the code and lists every kind of data, why it is kept and when it is deleted.
-- **[GDPR compliance](legal/compliance.md)** ([FR](legal/compliance.fr.md), [DE](legal/compliance.de.md), [LB](legal/compliance.lb.md)): how Dyson Nestbox meets the GDPR and Luxembourg law, and what each school and host must do.
+- The page **What Dyson-Nestbox stores** (link at the bottom of every page) is generated from the code and lists every kind of data, why it is kept and when it is deleted.
+- **[GDPR compliance](legal/compliance.md)** ([FR](legal/compliance.fr.md), [DE](legal/compliance.de.md), [LB](legal/compliance.lb.md)): how Dyson-Nestbox meets the GDPR and Luxembourg law, and what each school and host must do.
 - Templates for the school: [privacy notice](legal/privacy-notice.md) ([FR](legal/privacy-notice.fr.md), [DE](legal/privacy-notice.de.md), [LB](legal/privacy-notice.lb.md), [PT](legal/privacy-notice.pt.md)), [record of processing](legal/record-of-processing.md), [impact assessment (DPIA)](legal/dpia.md), [retention schedule](legal/retention.md), [processor agreement](legal/processor-agreement.md), [breach procedure](legal/breach-procedure.md), [parents’ choices form](legal/image-consent.md); how [parents’ choices](admin/consent.md) work, and [separated parents](admin/separated-parents.md). See the [legal overview](legal/README.md).
 - Security: [threat model](security/threat-model.md), [assurance case](security/assurance-case.md), [fuzzing](security/fuzzing.md), [security reviews](security/reviews.md), [hardening](security/hardening.md), [security policy and reporting](../SECURITY.md).
 

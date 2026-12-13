@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Dyson Nestbox">
-  <title>Dyson Nestbox</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Dyson-Nestbox">
+  <title>Dyson-Nestbox</title>
   <g transform="translate(24 24) scale(0.609375)">
   <!-- background tile -->
   <rect width="512" height="512" rx="112" fill="#FFF4DE"/>
@@ -37,6 +37,5 @@
   <ellipse cx="404" cy="404" rx="32" ry="40" fill="#FFFDF6" stroke="#E2CFA8" stroke-width="5"/>
   <ellipse cx="394" cy="390" rx="7" ry="11" fill="#FFFFFF"/>
   </g>
-  <text x="380" y="150" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif" font-size="64" font-weight="600" letter-spacing="2" fill="#9A5E31">Dyson</text>
-  <text x="372" y="270" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif" font-size="128" font-weight="800" fill="#3B2414">Nestbox</text>
+  <text x="372" y="214" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif" font-size="100" font-weight="800"><tspan fill="#9A5E31">Dyson-</tspan><tspan fill="#3B2414">Nestbox</tspan></text>
 </svg>

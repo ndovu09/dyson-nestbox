@@ -1,5 +1,5 @@
-<!-- translated from admin.en.md, sha256 1b5467b657a5 -->
-# Dyson Nestbox : guide pour les administrateurs de l’école
+<!-- translated from admin.en.md, sha256 560b885b1d43 -->
+# Dyson-Nestbox : guide pour les administrateurs de l’école
 <!-- subtitle: Mettre l’école en place, la faire fonctionner, et résoudre les problèmes courants -->
 
 > Protéger votre compte → Paramètres de l’école → Ajouter les personnes → Informer les familles → Vérifier l’état → Contrôles de la semaine → Fin de l’année
@@ -9,7 +9,7 @@
 1. Connectez-vous et, dans **Paramètres**, choisissez **Activer la connexion en deux étapes**. Les pages d’administration l’exigent.
 2. **Admin → Paramètres de l’école** : nom, « Géré par », e-mail de contact, langue par défaut, lien vers la notice de confidentialité, dernier jour de l’année scolaire, durées de conservation, et réseaux de l’école où les codes QR de classe fonctionnent.
 3. **Admin → Fonctions** : désactivez ce que votre école n’utilise pas. Rien n’est supprimé.
-4. **Admin → Personnel** : ajoutez le personnel avec son rôle. Cochez **Responsable de la protection de l’enfance** et **Bibliothécaire** pour les bonnes personnes. Choisissez le rôle **Administrateur informatique** pour la personne qui s’occupe de Dyson Nestbox : elle ne voit que État et État du serveur, et elle seule reçoit les signalements de problèmes et les alertes du serveur.
+4. **Admin → Personnel** : ajoutez le personnel avec son rôle. Cochez **Responsable de la protection de l’enfance** et **Bibliothécaire** pour les bonnes personnes. Choisissez le rôle **Administrateur informatique** pour la personne qui s’occupe de Dyson-Nestbox : elle ne voit que État et État du serveur, et elle seule reçoit les signalements de problèmes et les alertes du serveur.
 5. Ajoutez les **élèves** et les **parents** un par un, ou avec **Importation et iSAMS** (CSV, iSAMS, OneRoster). Vous voyez toujours un aperçu d’abord.
 6. Si le personnel a des comptes Microsoft ou Google de l’école : **Admin → Paramètres de l’école → Connexion du personnel → Le personnel doit utiliser le compte de l’école**. Les parents gardent leur adresse e-mail et leur mot de passe, les élèves leurs images ou leur code PIN.
 
@@ -42,7 +42,7 @@
 
 **1.27.0 :** sous **Formations → Gérer → Responsables**, les administrateurs choisissent les responsables des formations et des plans. Sous **Salles → Gérer**, choisissez les concierges. Fixez les mots de l’école pour les félicitations dans l’onglet Félicitations d’une classe. Avant d’utiliser les plans d’apprentissage, ajoutez-les à la notice d’information et au registre des traitements et vérifiez la base légale avec votre DPO.
 
-**État du serveur et cours en direct (1.29.0) :** **Admin → État du serveur** montre le processeur, la mémoire, l’espace disque, le réseau et la rapidité de réponse de Nestbox, sur la dernière heure ou les dernières 24 heures – surveillez-le pendant les réunions de parents et les cours en direct. Les admins reçoivent un e-mail quand le disque est presque plein ou que le serveur reste surchargé. Les cours en direct utilisent le même serveur STUN/TURN que les visioconférences ; désactivez-les dans **Admin → Fonctions** si l’école n’en veut pas. Ajoutez-les à la notice d’information et au registre des traitements avant le premier cours.
+**État du serveur et cours en direct (1.29.0) :** **Admin → État du serveur** montre le processeur, la mémoire, l’espace disque, le réseau et la rapidité de réponse de Dyson-Nestbox, sur la dernière heure ou les dernières 24 heures – surveillez-le pendant les réunions de parents et les cours en direct. Les admins reçoivent un e-mail quand le disque est presque plein ou que le serveur reste surchargé. Les cours en direct utilisent le même serveur STUN/TURN que les visioconférences ; désactivez-les dans **Admin → Fonctions** si l’école n’en veut pas. Ajoutez-les à la notice d’information et au registre des traitements avant le premier cours.
 
 ## 6. Fin de l’année
 

@@ -1,5 +1,5 @@
-<!-- translated from teacher.en.md, sha256 7c26a0c34ffb -->
-# Dyson Nestbox: Anleitung für Lehrkräfte
+<!-- translated from teacher.en.md, sha256 c61b2370bea3 -->
+# Dyson-Nestbox: Anleitung für Lehrkräfte
 <!-- subtitle: Das Schuljahr Schritt für Schritt, und was zu tun ist, wenn etwas nicht klappt -->
 
 > Klasse einrichten → Familien stimmen zu → Kinder legen Arbeiten ab → Sie geben frei und geben Rückmeldung → Bewerten und Zeugnis → Schuljahresende
@@ -9,7 +9,7 @@
 1. Nehmen Sie die Einladung per E-Mail an und wählen Sie ein Passwort (oder melden Sie sich mit Google oder Microsoft an, wenn Ihre Schule das eingerichtet hat – schreibt Ihre Schule ihr Konto vor, nutzen Sie diese Schaltfläche: Es gibt kein eigenes Passwort). Wählen Sie in **Einstellungen** **Zwei-Schritt-Anmeldung einschalten**.
 2. Öffnen Sie Ihre Klasse und prüfen Sie die Liste der Kinder. Fehlt jemand oder ist in der falschen Klasse? Fragen Sie den Admin der Schule.
 3. Wählen Sie **Klassen-QR-Code und Anmeldekarten**. Drucken Sie das QR-Plakat der Klasse für die Wand und eine Anmeldekarte für jedes Kind (in einem verschlossenen Umschlag nach Hause schicken).
-4. Prüfen Sie, ob die Familien den **Elternbrief** haben und die **Entscheidungen der Eltern** beantwortet haben. Jedes Kind kann Dyson Nestbox, Fotos, Sprachaufnahmen und das Teilen nur so weit nutzen, wie seine Familie zugestimmt hat.
+4. Prüfen Sie, ob die Familien den **Elternbrief** haben und die **Entscheidungen der Eltern** beantwortet haben. Jedes Kind kann Dyson-Nestbox, Fotos, Sprachaufnahmen und das Teilen nur so weit nutzen, wie seine Familie zugestimmt hat.
 5. Probieren Sie alles selbst mit der **Kinderansicht** aus (obere Leiste oder Klassenseite), bevor Sie es der Klasse zeigen.
 
 ## 2. Jeden Tag

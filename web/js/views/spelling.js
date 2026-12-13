@@ -1,7 +1,7 @@
 // Weekly spelling: teacher lists and results, pupil games and tests, parent view.
 // Words are heard from the teacher's own recording, or the device's voice for that
 // language if it has one. Without either, games use the example sentence or a quick look.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText, randomInt } from '../core.js';
 import { audioRecorder } from '../media.js';

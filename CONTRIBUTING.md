@@ -1,4 +1,4 @@
-# Contributing to Dyson Nestbox
+# Contributing to Dyson-Nestbox
 
 Thank you for helping! Teachers, parents, translators, designers, testers and developers are all welcome.
 
@@ -7,7 +7,7 @@ Thank you for helping! Teachers, parents, translators, designers, testers and de
 ## Three rules that keep children safe
 
 1. **Never share pupil data** — no real names, photos, work, emails or screenshots from a real school, in issues, pull requests, chats or test files. Use the built-in demo.
-2. **No new personal data without a reason.** If a change stores something new about a person, explain in the pull request why it is necessary, how long it is kept and when it is deleted, and update `STORES` in `server/db.js` (this feeds the public “What Dyson Nestbox stores” page) and [docs/legal/record-of-processing.md](docs/legal/record-of-processing.md).
+2. **No new personal data without a reason.** If a change stores something new about a person, explain in the pull request why it is necessary, how long it is kept and when it is deleted, and update `STORES` in `server/db.js` (this feeds the public “What Dyson-Nestbox stores” page) and [docs/legal/record-of-processing.md](docs/legal/record-of-processing.md).
 3. **No outside code at runtime.** No npm dependencies, CDNs, web fonts, analytics or calls to third-party services. If something truly needs an external service (like Google sign-in), it must be optional, off by default and documented.
 
 ## Ways to help without code
@@ -51,7 +51,7 @@ Style guides by language (1.32.0):
 Every source file (code, styles, pages, workflows) starts with two lines in its own comment style (1.33.0, checked by `npm run lint`): who holds the copyright, and the licence.
 
 ```js
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 ```
 

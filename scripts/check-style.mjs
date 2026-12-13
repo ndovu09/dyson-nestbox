@@ -9,7 +9,7 @@
 //   JavaScript    parses (node --check), no `debugger`, no eval() or new Function() (they run text as code)
 //   source files  (1.33.0) a copyright line and a licence line, REUSE-style: "SPDX-FileCopyrightText: <year> <holder>"
 //                 and "SPDX-License-Identifier: EUPL-1.2" (JavaScript, shell, Kotlin, Swift, CSS, HTML, Python, YAML)
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

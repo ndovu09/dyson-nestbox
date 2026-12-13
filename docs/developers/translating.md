@@ -1,4 +1,4 @@
-# Translating Dyson Nestbox
+# Translating Dyson-Nestbox
 
 Everything people see must be available in **English, French, German and Luxembourgish** – the school's languages, used for tasks, practice apps, the curriculum and guides. The interface, emails, parent guides, the letter to parents and the Hatch pack are also in **Portuguese and Italian** (since 1.9.0 and 1.10.0), because many families in Luxembourg speak them at home; teachers' own content stays in the four school languages. The Android app's own screens are in the four school languages; the iPhone app's in all six. Native-speaker reviews are especially welcome for **Luxembourgish** — it was written carefully but not yet reviewed by a native speaker.
 
@@ -53,7 +53,7 @@ node scripts/check-guides.mjs --changes teacher.fr.md  # the English changes sin
 node scripts/check-guides.mjs --stamp teacher.fr.md teacher.de.md teacher.lb.md
 ```
 
-`--stamp` only records that the translation now matches; run it after updating the text (or after checking that the English change does not affect it, such as a fixed link). If you cannot translate a language yourself, say so on the pull request: a maintainer or translator does it before the release, because the release cannot be tagged with failing tests.
+For the printable guides, give the folder: `--stamp docs/guides/pdf/teacher.fr.md` (a bare `teacher.fr.md` means the guide in `docs/guides/`). `--stamp` only records that the translation now matches; run it after updating the text (or after checking that the English change does not affect it, such as a fixed link). If you cannot translate a language yourself, say so on the pull request: a maintainer or translator does it before the release, because the release cannot be tagged with failing tests.
 
 - **Words on buttons and menus** must be the ones in `web/i18n/<lang>.json`, so readers find what the guide names.
 - **Staff guides** are polite (*vous / Sie / Dir*); the **pupil card** speaks to children (*tu / du / du*).

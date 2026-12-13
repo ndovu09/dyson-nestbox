@@ -1,9 +1,9 @@
-<!-- translated from rooms.md, sha256 86e8834c9d35 -->
+<!-- translated from rooms.md, sha256 095a667aa6e5 -->
 # Säll a Material
 
 *Nei an der Versioun 1.26.0.* D’Personal reservéiert d’Säll an d’Material vun der Schoul – de Sportssall, de Computersall, de Won mat den iPaden, d’Bee-Bots – no Stonnen oder zu all Zäit, eemol oder all Woch. D’Saalverwalter gesinn eng **Notzungskaart**: wéi eng Säll a Material am meeschte gefrot sinn, op wéi engen Deeg an a wéi enge Stonnen, a wéi dacks een eppes wollt an et net krut. D’Kanner an d’Famillen gesinn dovun näischt.
 
-D’Iddi kënnt vu Reservatiounssystemer fir Schoulen ewéi Tes Room Booking. Dyson Nestbox huet keng Verbindung mat Tes a benotzt näischt vu sengem Code.
+D’Iddi kënnt vu Reservatiounssystemer fir Schoulen ewéi Tes Room Booking. Dyson-Nestbox huet keng Verbindung mat Tes a benotzt näischt vu sengem Code.
 
 ## Reservéieren
 
@@ -15,7 +15,7 @@ D’Iddi kënnt vu Reservatiounssystemer fir Schoulen ewéi Tes Room Booking. Dy
 - **Widderhuelen**: all Woch, all zwou Wochen oder all Schouldag, **bis** zu engem Datum (maximal 80 Datumen). Zouen Deeg ginn iwwersprongen an opgelëscht.
 - **Mir den Dag virdrun eng Erënnerung per E-Mail schécken.**
 
-Ass et **scho besat**, gëtt fir deen Dag näischt reservéiert, an Dyson Nestbox proposéiert bis zu dräi fräi Säll **vun der selwechter Aart** (en anere Computersall) – mat engem Tipp ass ee reservéiert. Eng Reservatioun, déi en Accord brauch, hält de Sall, bis e Verwalter decidéiert.
+Ass et **scho besat**, gëtt fir deen Dag näischt reservéiert, an Dyson-Nestbox proposéiert bis zu dräi fräi Säll **vun der selwechter Aart** (en anere Computersall) – mat engem Tipp ass ee reservéiert. Eng Reservatioun, déi en Accord brauch, hält de Sall, bis e Verwalter decidéiert.
 
 Tippt op eng Reservatioun, fir ze gesinn, wien se gemaach huet. Är eege Reservatioune kënnt Dir änneren (fir wat, Notiz, Erënnerung) oder **ofsoen** – een Datum, oder deen an all déi spéider vun der Serie. **Meng Reservatiounen** weist alles, wat nach kënnt. Tippt op den Numm vun engem Sall, fir säi Foto, seng Beschreiwung, seng Reegelen a seng **Woch** ze gesinn.
 

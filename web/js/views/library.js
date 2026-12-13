@@ -1,6 +1,6 @@
 // The school's library of tasks and quizzes: save a copy, share it with colleagues, and use
 // it again in any class, this year or next.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox, fmtDate, query, LANGS } from '../core.js';
 

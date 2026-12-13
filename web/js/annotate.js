@@ -1,7 +1,7 @@
 // Pen marks and pinned notes on a picture of a pupil's work (1.0.0).
 // The marks are saved as a separate transparent picture laid over the pupil's picture, so
 // the pupil's own work never changes. Pins hold a short written note and/or a voice note.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, post, upload, modal, busy, toast, api, confirmBox, guideUrl } from './core.js';
 import { audioRecorder } from './media.js';

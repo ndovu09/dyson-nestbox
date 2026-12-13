@@ -1,7 +1,7 @@
 // Built-in documentation (1.0.0): every installation shows the documentation for the exact
 // version it runs, at /docs/, without sign-in and without contacting any other site.
 // Markdown files come from the docs/ folder and a few files in the project root.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,13 +78,13 @@ function page({ title, body, lang, version, repoUrl, file, toc }) {
   const contents = toc.length > 3 ? `<nav class="toc" aria-label="Contents"><strong>Contents</strong><ul>${toc.map((h) => `<li><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ul></nav>` : '';
   return `<!doctype html>
 <html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · Dyson Nestbox documentation</title>
+<title>${esc(title)} · Dyson-Nestbox documentation</title>
 <link rel="stylesheet" href="/css/docs.css"><link rel="icon" href="/icons/logo.svg">
 </head><body>
-<header class="docs-top"><a class="docs-brand" href="/docs/"><img src="/icons/logo.svg" alt="" width="32" height="32"> Dyson Nestbox · Documentation</a>
-<nav><a href="/docs/">All documents</a><a href="/#/privacy">What Dyson Nestbox stores</a><a href="/">Back to the app</a></nav></header>
+<header class="docs-top"><a class="docs-brand" href="/docs/"><img src="/icons/logo.svg" alt="" width="32" height="32"> Dyson-Nestbox · Documentation</a>
+<nav><a href="/docs/">All documents</a><a href="/#/privacy">What Dyson-Nestbox stores</a><a href="/">Back to the app</a></nav></header>
 <main class="docs-main">${contents}<article>${langBar}${body}</article></main>
-<footer class="docs-foot">This is the documentation for <strong>Dyson Nestbox ${esc(version)}</strong>, the version running on this server.
+<footer class="docs-foot">This is the documentation for <strong>Dyson-Nestbox ${esc(version)}</strong>, the version running on this server.
 ${src ? `<a href="${esc(src)}" rel="noopener noreferrer">This page in the source code</a> · ` : ''}${repoUrl ? `<a href="${esc(repoUrl)}" rel="noopener noreferrer">Source code</a> · ` : ''}<a href="/docs/CHANGELOG.md">What changed</a> · Licence EUPL-1.2</footer>
 </body></html>`;
 }

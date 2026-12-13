@@ -1,11 +1,11 @@
 // Every guide in English, French, German and Luxembourgish, and every translation made from the current English
 // (1.33.0, scripts/check-guides.mjs). When this fails after a change to an English guide: update the translations,
 // then `node scripts/check-guides.mjs --stamp <name>.<lang>.md`. `--changes <name>.<lang>.md` shows what changed.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkGuides, hashOf, linkedAnchors } from '../scripts/check-guides.mjs';
+import { checkGuides, hashOf, linkedAnchors, translationPath } from '../scripts/check-guides.mjs';
 import { renderMarkdown } from '../server/markdown.js';
 import { languageVersions } from '../server/docs.js';
 import path from 'node:path';
@@ -40,4 +40,11 @@ test('a guide page links to its other languages', () => {
   assert.equal(langs.find((l) => l.current).lang, 'fr');
   assert.equal(langs[0].url, '/docs/guides/teacher.md');
   assert.deepEqual(languageVersions(path.join(ROOT, 'docs/security/threat-model.md')), [], 'one language: no bar');
+});
+
+test('--stamp with a folder stamps exactly that file (1.33.1)', () => {
+  // admin.fr.md exists both as a guide and as a printable guide: a path with a folder must pick the one named.
+  assert.equal(translationPath('docs/guides/pdf/admin.fr.md'), 'docs/guides/pdf/admin.fr.md');
+  assert.equal(translationPath('docs/guides/admin.fr.md'), 'docs/guides/admin.fr.md');
+  assert.equal(translationPath('parent.de.md'), 'docs/guides/parent.de.md', 'a bare name still finds the guide');
 });

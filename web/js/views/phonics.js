@@ -3,7 +3,7 @@
 // each child, the class at a glance (sets, groups, the mark book), their own voices, and the school's own words.
 // Pupils: short games with only the sounds their class has been taught – in class on a tablet, or at home.
 // Families: a short summary on their child's page.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, query, state, errorText, featureOn, upload, LANGS, confirmBox, shuffled } from '../core.js';
 import { speakNow, voiceFor } from '../speak.js';
@@ -267,7 +267,7 @@ async function words(body, { c, lang }) {
   const input = h('input', { maxlength: 80, placeholder: lang === 'en' ? 'sh·i·p|🚢' : lang === 'fr' ? 'l·ou·p°|🐺' : 'F·i·sch|🐟', lang });
   body.append(
     h('section', { class: 'card stack small-gap' }, h('h2', null, '＋ ', t('Add a word')),
-      h('p', { class: 'small muted' }, t('Write the word sound by sound with “·”, “-” or “.” between the sounds; add “|” and an emoji for a picture. A silent letter gets “°”. Dyson Nestbox works out from which set children can read it.')),
+      h('p', { class: 'small muted' }, t('Write the word sound by sound with “·”, “-” or “.” between the sounds; add “|” and an emoji for a picture. A silent letter gets “°”. Dyson-Nestbox works out from which set children can read it.')),
       h('div', { class: 'row wrap' }, input, h('button', { class: 'btn primary', type: 'button', onclick: act(async () => {
         try { await post('/api/phonics/words', { lang, word: input.value }); cache.delete(lang); toast(t('Saved.')); go(`${location.hash.slice(1)}&t=${Date.now()}`); }
         catch (e) { toast(e.code === 'sound_not_taught' ? t('These sounds are not in the list: {list}', { list: (e.data?.sounds || []).join(', ') }) : errorText(e), 'error'); }

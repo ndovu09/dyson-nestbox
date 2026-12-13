@@ -1,7 +1,7 @@
-<!-- translated from home-learning.md, sha256 fe36c6d1ea85 -->
+<!-- translated from home-learning.md, sha256 3ed19ac72805 -->
 # Doheem léieren: Live-Stonnen (1.29.0)
 
-Un engem Schnéidag, wärend engem Lockdown oder ëmmer, wann d’Klass net an d’Schoul ka kommen, kënnt Dir d’Klass vun Dyson Nestbox aus online ënnerriichten. Et muss näischt installéiert ginn an et gëtt kee Service vu baussen: Alles leeft am Browser. D’Famillen sinn schonn ageriicht, an d’Kanner mellen sech un wéi fir d’Léieren doheem.
+Un engem Schnéidag, wärend engem Lockdown oder ëmmer, wann d’Klass net an d’Schoul ka kommen, kënnt Dir d’Klass vun Dyson-Nestbox aus online ënnerriichten. Et muss näischt installéiert ginn an et gëtt kee Service vu baussen: Alles leeft am Browser. D’Famillen sinn schonn ageriicht, an d’Kanner mellen sech un wéi fir d’Léieren doheem.
 
 **Kuerz gesot:** Dir gesitt all Kand. D’Kanner gesinn nëmmen deen, dee presentéiert: Iech oder ee Kand, dat Dir wielt. Dir decidéiert, wien schwätzt, wien presentéiert a wien eran däerf. Näischt gëtt opgeholl.
 
@@ -61,7 +61,7 @@ D’Kanner gesinn ni d’Doheem vun den anere Kanner, héieren ni e Kand, dat Di
 
 ## Fir d’Admins: de Server iwwerwaachen
 
-Live-Stonnen an Elterenowender sinn d’Zäiten, wou am meeschte Leit Nestbox gläichzäiteg benotzen. **Administratioun → Serverstatus** weist de Prozessor, d’Memoire, de Späicherplaz, den Netzwierkverkéier, d’Äntwertzäit a wéi vill Leit ugemellt, a Live-Stonnen an a Videogespréicher sinn. Dir kënnt déi lescht Stonn oder déi lescht 24 Stonne kucken, an d’Säit aktualiséiert sech all 15 Sekonnen. D’Admins kréien eng E-Mail, wann de Späicher bal voll ass oder de Server 10 Minutte laang iwwerlaascht bleift. D’Säit erkläert, wat an all Fall ze maachen ass.
+Live-Stonnen an Elterenowender sinn d’Zäiten, wou am meeschte Leit Dyson-Nestbox gläichzäiteg benotzen. **Administratioun → Serverstatus** weist de Prozessor, d’Memoire, de Späicherplaz, den Netzwierkverkéier, d’Äntwertzäit a wéi vill Leit ugemellt, a Live-Stonnen an a Videogespréicher sinn. Dir kënnt déi lescht Stonn oder déi lescht 24 Stonne kucken, an d’Säit aktualiséiert sech all 15 Sekonnen. D’Admins kréien eng E-Mail, wann de Späicher bal voll ass oder de Server 10 Minutte laang iwwerlaascht bleift. D’Säit erkläert, wat an all Fall ze maachen ass.
 
 Wärend enger Live-Stonn huet de Server wéineg ze dinn: De Video geet net duerch hien. D’Ausnam ass, wann Ären TURN-Server op där selwechter Maschinn leeft an de Video weiderleet. D’Netzwierkzuele weisen dat dann, an d’Rotschléi op der Säit gëllen.
 

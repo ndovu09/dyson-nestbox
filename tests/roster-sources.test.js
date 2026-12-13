@@ -1,6 +1,6 @@
 // Class lists from CSV files, iSAMS and OneRoster (server/roster/sources.js): what is read, what is skipped, and the
 // connections' errors – with made-up schools only (1.33.0).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

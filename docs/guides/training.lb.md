@@ -1,7 +1,7 @@
-<!-- translated from training.md, sha256 6ba89297c545 -->
+<!-- translated from training.md, sha256 e576097c41fa -->
 # Formatiounen a Reegele fir d’Personal
 
-*Nei an der Versioun 1.27.0.* E Noweis, wéi e Member vum Personal **wéi eng Reegel gelies** (Kannerschutz, Sécherheet um Internet, Reegele fir d’Behuelen …) an **wéi eng Formatioun gemaach** huet (Éischt Hëllef, Kannerschutz), wéini se **ofleeft**, an **Erënnerungen**. D’Coursen an d’Reegele selwer sinn net an Dyson Nestbox: Setzt e Link oder e PDF derbäi.
+*Nei an der Versioun 1.27.0.* E Noweis, wéi e Member vum Personal **wéi eng Reegel gelies** (Kannerschutz, Sécherheet um Internet, Reegele fir d’Behuelen …) an **wéi eng Formatioun gemaach** huet (Éischt Hëllef, Kannerschutz), wéini se **ofleeft**, an **Erënnerungen**. D’Coursen an d’Reegele selwer sinn net an Dyson-Nestbox: Setzt e Link oder e PDF derbäi.
 
 ## Fir all Member vum Personal
 

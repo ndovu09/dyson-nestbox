@@ -3,7 +3,7 @@
 // object, and an id that does not exist. Whatever comes in, the server must answer with a status below 500 – a
 // mistake by the caller is the caller's (4xx), never a server error – and must keep working afterwards.
 // This is the dynamic analysis run before every release (docs/developers/releasing.md), alongside the fuzzer.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

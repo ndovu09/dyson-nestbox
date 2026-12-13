@@ -1,12 +1,12 @@
 # Thanks and credits
 
-Dyson Nestbox is free software (EUPL-1.2) made by James Dyson ([Codeberg: ndovu09](https://codeberg.org/ndovu09/dyson-nestbox)). It stands on the shoulders of other people's generous work.
+Dyson-Nestbox is free software (EUPL-1.2) made by James Dyson ([Codeberg: ndovu09](https://codeberg.org/ndovu09/dyson-nestbox)). It stands on the shoulders of other people's generous work.
 
 ## Trellis – Aleksandar Gjorgjiev
 
-**Trellis** by **Aleksandar Gjorgjiev** is an independent, privacy-first class portfolio ("learning, made visible") built to a very high standard of design, accessibility and testing. Version 1.12.0 of Dyson Nestbox takes these ideas from it – each written again in Dyson Nestbox's own code (no code was copied):
+**Trellis** by **Aleksandar Gjorgjiev** is an independent, privacy-first class portfolio ("learning, made visible") built to a very high standard of design, accessibility and testing. Version 1.12.0 of Dyson-Nestbox takes these ideas from it – each written again in Dyson-Nestbox's own code (no code was copied):
 
-| Idea from Trellis | In Dyson Nestbox |
+| Idea from Trellis | In Dyson-Nestbox |
 |---|---|
 | A teacher dashboard: four numbers, a "needs your review" list you can act on, tasks due soon with progress | The staff home page, **Today** |
 | A tab bar at the bottom of phone screens, with "More" | The phone bottom bar for staff and parents |
@@ -24,7 +24,7 @@ The choice of tools in **Number Nest** (1.13.0, `web/apps/maths/`) follows two c
 - **[MathsBot](https://mathsbot.com/manipulativeMenu)** by **Jonathan Hall** – free virtual manipulatives such as Dienes blocks, place value counters, ten frames, the rekenrek, Cuisenaire rods, the fraction wall, coins and the hundred square.
 - **[White Rose Maths](https://whiteroseeducation.com)** digital tools and **1-Minute Maths** – bar models, number lines and short timed number-fact practice with a hint that shows the calculation in a picture.
 
-Both are proprietary, so **no code, pictures, questions or text were copied**: Number Nest was written for Dyson Nestbox from scratch, in six languages, with euro coins and results that go to the class mark book. Thank you to both for showing what works in classrooms.
+Both are proprietary, so **no code, pictures, questions or text were copied**: Number Nest was written for Dyson-Nestbox from scratch, in six languages, with euro coins and results that go to the class mark book. Thank you to both for showing what works in classrooms.
 
 ## Phonics – Read Write Inc. and Reading Eggs
 
@@ -33,7 +33,7 @@ Both are proprietary, so **no code, pictures, questions or text were copied**: N
 - **[Read Write Inc. Phonics](https://www.ruthmiskin.com)** by **Ruth Miskin** – teaching sounds in sets, sound buttons under words, reading made-up words to check decoding, a short sound check for each child every few weeks, and teaching in groups by stage.
 - **[Reading Eggs](https://readingeggs.com)** – short, self-paced games that children can play on their own, in class or at home, with progress the teacher and the family can see.
 
-Both are proprietary, so **no pictures, rhymes, mnemonic phrases, cards, word lists, order of sounds or text were copied**: the sounds, their order and the words in English, French, German and Luxembourgish were written for Dyson Nestbox, and the sounds are recorded by each school's own teachers. Thank you to both for showing what works. *Read Write Inc.* and *Reading Eggs* are trademarks of their owners; their names are used only to say where ideas came from. Dyson Nestbox has no affiliation with them and is not endorsed by them. The decodable stories (1.24.0) are our own texts too.
+Both are proprietary, so **no pictures, rhymes, mnemonic phrases, cards, word lists, order of sounds or text were copied**: the sounds, their order and the words in English, French, German and Luxembourgish were written for Dyson-Nestbox, and the sounds are recorded by each school's own teachers. Thank you to both for showing what works. *Read Write Inc.* and *Reading Eggs* are trademarks of their owners; their names are used only to say where ideas came from. Dyson-Nestbox has no affiliation with them and is not endorsed by them. The decodable stories (1.24.0) are our own texts too.
 
 ## Other free software and content
 
@@ -44,7 +44,7 @@ Both are proprietary, so **no pictures, rhymes, mnemonic phrases, cards, word li
 - **lod.lu** – recordings of Luxembourgish words in the Luxembourgish practice app.
 - **Obtainium** and **F-Droid** – ways to install the Android app without Google.
 - **Project Gutenberg** and its volunteer proofreaders (Distributed Proofreaders) – the digital editions of the public-domain books on the reading starter list (1.19.0). Books are downloaded by each school's server when staff add them; none are in this repository. Choices of books were checked against **The Online Books Page** (University of Pennsylvania).
-- **Captain Sharko's Motley Flock** – story © James Dyson, shared with Dyson Nestbox under the EUPL-1.2. The pictures (`web/books/captain-sharko/`) were drawn for it in code by `tools/books/draw_sharko.py`, from photos of the real flock and of Dusty the cat; the photo page is the author's own photos, with their location data removed.
+- **Captain Sharko's Motley Flock** – story © James Dyson, shared with Dyson-Nestbox under the EUPL-1.2. The pictures (`web/books/captain-sharko/`) were drawn for it in code by `tools/books/draw_sharko.py`, from photos of the real flock and of Dusty the cat; the photo page is the author's own photos, with their location data removed.
 
 ## Fonts for the styles (1.28.0)
 

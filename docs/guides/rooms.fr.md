@@ -1,9 +1,9 @@
-<!-- translated from rooms.md, sha256 86e8834c9d35 -->
+<!-- translated from rooms.md, sha256 095a667aa6e5 -->
 # Salles et matériel
 
 *Nouveau dans la version 1.26.0.* Le personnel réserve les salles et le matériel de l’école – la salle polyvalente, la salle informatique, le chariot d’iPad, les Bee-Bots – par période ou à n’importe quelle heure, une fois ou chaque semaine. Les gestionnaires des salles voient une **carte d’utilisation** : quelles salles et quel matériel sont les plus demandés, quels jours et à quelles périodes, et combien de fois quelqu’un en voulait un et n’a pas pu l’avoir. Les enfants et les familles n’en voient rien.
 
-L’idée vient de systèmes de réservation de salles pour les écoles, comme Tes Room Booking. Dyson Nestbox n’a aucun lien avec Tes et n’utilise rien de son code.
+L’idée vient de systèmes de réservation de salles pour les écoles, comme Tes Room Booking. Dyson-Nestbox n’a aucun lien avec Tes et n’utilise rien de son code.
 
 ## Réserver
 
@@ -15,7 +15,7 @@ L’idée vient de systèmes de réservation de salles pour les écoles, comme T
 - **Répéter** : chaque semaine, toutes les deux semaines ou chaque jour d’école, **jusqu’à** une date (80 dates au plus). Les jours de fermeture sont sautés et listés.
 - **M’envoyer un rappel par e-mail la veille.**
 
-Si c’est **déjà pris**, rien n’est réservé pour ce jour-là, et Dyson Nestbox propose jusqu’à trois salles libres **du même type** (une autre salle informatique) – une touche suffit pour en réserver une. Une réservation qui doit être validée bloque la salle jusqu’à ce qu’un gestionnaire décide.
+Si c’est **déjà pris**, rien n’est réservé pour ce jour-là, et Dyson-Nestbox propose jusqu’à trois salles libres **du même type** (une autre salle informatique) – une touche suffit pour en réserver une. Une réservation qui doit être validée bloque la salle jusqu’à ce qu’un gestionnaire décide.
 
 Touchez une réservation pour voir qui l’a faite. Vos propres réservations peuvent être modifiées (pour quoi, note, rappel) ou **annulées** – une date, ou cette date et toutes les suivantes de la série. **Mes réservations** liste tout ce qui vous attend. Touchez le nom d’une salle pour voir sa photo, sa description, ses règles et sa **semaine**.
 

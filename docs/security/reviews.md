@@ -1,6 +1,6 @@
 # Security reviews
 
-A record of every security review of Dyson Nestbox: when, of which version, by whom, how, what was found and what was done. A new review is added at the top. The project's aim is a full review at least once a year and before any change to sign-in, encryption, file handling or who-sees-what. Smaller checks (scanner triage, fuzzing finds) are listed too, so the whole history is in one place.
+A record of every security review of Dyson-Nestbox: when, of which version, by whom, how, what was found and what was done. A new review is added at the top. The project's aim is a full review at least once a year and before any change to sign-in, encryption, file handling or who-sees-what. Smaller checks (scanner triage, fuzzing finds) are listed too, so the whole history is in one place.
 
 The assurance case – why we believe the security requirements are met – is in [assurance-case.md](assurance-case.md); the threats and decisions in [threat-model.md](threat-model.md).
 

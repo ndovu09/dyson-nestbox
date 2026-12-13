@@ -1,4 +1,4 @@
-# Gitleaks settings for Dyson Nestbox (used by .github/workflows/security.yml).
+# Gitleaks settings for Dyson-Nestbox (used by .github/workflows/security.yml).
 # The default rules, plus a short list of values that look like secrets but are public or not secret at all.
 # Never add a real key or password here: if Gitleaks finds one, change that key or password instead.
 # SPDX-License-Identifier: EUPL-1.2

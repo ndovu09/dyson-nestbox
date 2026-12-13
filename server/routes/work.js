@@ -1,6 +1,6 @@
 // Work routes: uploads, pupil posts ("eggs"), approval, feedback, assignments,
 // quizzes and the safe video library.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { featureOn } from '../features.js';
 import { fail, readJson, readBody } from '../http.js';

@@ -7,10 +7,10 @@
     <meta name="description" content="Charts, tallies, pictograms and branching databases for primary pupils. Works offline; your work stays on your device.">
 
     <!--
-      Dyson-Mills Data 2.4 (https://ndovu.org.uk/data/) inside Dyson Nestbox (1.14.0).
-      In Nestbox a pupil's work is saved to their own account on the school's server (not only on this device),
+      Dyson-Mills Data 2.4 (https://ndovu.org.uk/data/) inside Dyson-Nestbox (1.14.0).
+      In Dyson-Nestbox a pupil's work is saved to their own account on the school's server (not only on this device),
       "📥 Add to my nest" puts a picture of a chart, pictogram or tree into the pupil's nest for the teacher to
-      approve, and teachers see a short summary in Practice and the mark book. Outside Nestbox it works as before.
+      approve, and teachers see a short summary in Practice and the mark book. Outside Dyson-Nestbox it works as before.
       SPDX-License-Identifier: EUPL-1.2
     -->
     <meta name="theme-color" content="#3b82f6">
@@ -219,7 +219,7 @@
                 <button type="button" class="lang-btn" data-lang="de" lang="de" title="Deutsch">DE</button>
                 <button type="button" class="lang-btn" data-lang="lb" lang="lb" title="Lëtzebuergesch">LB</button>
             </div>
-            <button type="button" id="btnNestbox" class="btn btn-outline nestbox-only">🐔 Nestbox</button>
+            <button type="button" id="btnNestbox" class="btn btn-outline nestbox-only">🐔 Dyson-Nestbox</button>
         </div>
     </header>
 
@@ -385,7 +385,7 @@ const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
             deleteTitle: 'Delete everything?', deleteText: 'This deletes all your charts, pictograms, trees and pictures from this device. It cannot be undone. Use 💾 Save first if you want a copy.',
             deletedTitle: 'Done', deletedText: 'Your work has been deleted from this device.',
             curriculum: 'Curriculum links:', version: 'Version {v} • Last updated: {date}',
-            taglineNb: 'Saved in your Nestbox', toNest: '📥 Add to my nest', nestboxPrivacy: 'Your work is saved in your Nestbox, on your school\'s own server. Your teacher can see it.', sentToNest: 'It is in your nest! Your teacher will look at it.', sentTitle: 'Added', nestError: 'It could not be added to your nest. Try again later.', startAgain: '🧹 Start again'
+            taglineNb: 'Saved in your Dyson-Nestbox', toNest: '📥 Add to my nest', nestboxPrivacy: 'Your work is saved in your Dyson-Nestbox, on your school\'s own server. Your teacher can see it.', sentToNest: 'It is in your nest! Your teacher will look at it.', sentTitle: 'Added', nestError: 'It could not be added to your nest. Try again later.', startAgain: '🧹 Start again'
         },
         fr: {
             tagline: 'Ton travail reste sur cet appareil',
@@ -424,7 +424,7 @@ const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
             deleteTitle: 'Tout effacer ?', deleteText: 'Cela efface tous tes graphiques, pictogrammes, arbres et images de cet appareil. C\'est définitif. Utilise d\'abord 💾 Enregistrer si tu veux une copie.',
             deletedTitle: 'C\'est fait', deletedText: 'Ton travail a été effacé de cet appareil.',
             curriculum: 'Liens avec les programmes :', version: 'Version {v} • Mise à jour : {date}',
-            taglineNb: 'Enregistré dans ton Nestbox', toNest: '📥 Ajouter à mon nid', nestboxPrivacy: 'Ton travail est enregistré dans ton Nestbox, sur le serveur de ton école. Ton enseignant peut le voir.', sentToNest: 'C\'est dans ton nid ! Ton enseignant va le regarder.', sentTitle: 'Ajouté', nestError: 'Impossible de l\'ajouter à ton nid. Réessaie plus tard.', startAgain: '🧹 Recommencer'
+            taglineNb: 'Enregistré dans ton Dyson-Nestbox', toNest: '📥 Ajouter à mon nid', nestboxPrivacy: 'Ton travail est enregistré dans ton Dyson-Nestbox, sur le serveur de ton école. Ton enseignant peut le voir.', sentToNest: 'C\'est dans ton nid ! Ton enseignant va le regarder.', sentTitle: 'Ajouté', nestError: 'Impossible de l\'ajouter à ton nid. Réessaie plus tard.', startAgain: '🧹 Recommencer'
         },
         de: {
             tagline: 'Deine Arbeit bleibt auf diesem Gerät',
@@ -463,7 +463,7 @@ const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
             deleteTitle: 'Alles löschen?', deleteText: 'Das löscht alle deine Diagramme, Piktogramme, Bäume und Bilder von diesem Gerät. Das kann man nicht rückgängig machen. Nutze zuerst 💾 Speichern, wenn du eine Kopie willst.',
             deletedTitle: 'Erledigt', deletedText: 'Deine Arbeit wurde von diesem Gerät gelöscht.',
             curriculum: 'Lehrplanbezüge:', version: 'Version {v} • Aktualisiert: {date}',
-            taglineNb: 'In deinem Nestbox gespeichert', toNest: '📥 In mein Nest', nestboxPrivacy: 'Deine Arbeit wird in deinem Nestbox gespeichert, auf dem Server deiner Schule. Deine Lehrkraft kann sie sehen.', sentToNest: 'Es ist in deinem Nest! Deine Lehrkraft schaut es sich an.', sentTitle: 'Hinzugefügt', nestError: 'Es konnte nicht in dein Nest gelegt werden. Versuch es später noch einmal.', startAgain: '🧹 Neu anfangen'
+            taglineNb: 'In deinem Dyson-Nestbox gespeichert', toNest: '📥 In mein Nest', nestboxPrivacy: 'Deine Arbeit wird in deinem Dyson-Nestbox gespeichert, auf dem Server deiner Schule. Deine Lehrkraft kann sie sehen.', sentToNest: 'Es ist in deinem Nest! Deine Lehrkraft schaut es sich an.', sentTitle: 'Hinzugefügt', nestError: 'Es konnte nicht in dein Nest gelegt werden. Versuch es später noch einmal.', startAgain: '🧹 Neu anfangen'
         },
         lb: {
             tagline: 'Deng Aarbecht bleift op dësem Apparat',
@@ -502,7 +502,7 @@ const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
             deleteTitle: 'Alles läschen?', deleteText: 'Dat läscht all deng Diagrammer, Piktogrammer, Beem a Biller vun dësem Apparat. Dat kann een net réckgängeg maachen. Benotz fir d\'éischt 💾 Späicheren, wann s du eng Kopie wëlls.',
             deletedTitle: 'Fäerdeg', deletedText: 'Deng Aarbecht gouf vun dësem Apparat geläscht.',
             curriculum: 'Bezuch zum Léierplang:', version: 'Versioun {v} • Aktualiséiert: {date}',
-            taglineNb: 'An dengem Nestbox gespäichert', toNest: '📥 An mäin Nascht', nestboxPrivacy: 'Deng Aarbecht gëtt an dengem Nestbox gespäichert, um Server vun denger Schoul. Däin Enseignant kann se gesinn.', sentToNest: 'Et ass an dengem Nascht! Däin Enseignant kuckt et sech un.', sentTitle: 'Derbäigesat', nestError: 'Et konnt net an däi Nascht geluecht ginn. Probéier et méi spéit nach eng Kéier.', startAgain: '🧹 Nei ufänken'
+            taglineNb: 'An dengem Dyson-Nestbox gespäichert', toNest: '📥 An mäin Nascht', nestboxPrivacy: 'Deng Aarbecht gëtt an dengem Dyson-Nestbox gespäichert, um Server vun denger Schoul. Däin Enseignant kann se gesinn.', sentToNest: 'Et ass an dengem Nascht! Däin Enseignant kuckt et sech un.', sentTitle: 'Derbäigesat', nestError: 'Et konnt net an däi Nascht geluecht ginn. Probéier et méi spéit nach eng Kéier.', startAgain: '🧹 Nei ufänken'
         }
     };
 
@@ -650,8 +650,8 @@ const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
     // 3. STATE
     // =====================================================================
     let appState = null;
-    let nb = null;                // Dyson Nestbox connection (pupil signed in), or null when used on its own
-    const NB_IMG_MAX = 240;      // smaller pictures in Nestbox, so the work fits in the pupil's account
+    let nb = null;                // Dyson-Nestbox connection (pupil signed in), or null when used on its own
+    const NB_IMG_MAX = 240;      // smaller pictures in Dyson-Nestbox, so the work fits in the pupil's account
     let currentTab = 'chart';
     let playModeActive = false;
     let currentPlayNode = null;
@@ -715,7 +715,7 @@ const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
         const y = treeStats(n.yes, d + 1), x = treeStats(n.no, d + 1);
         return { q: 1 + y.q + x.q, a: y.a + x.a, depth: Math.max(y.depth, x.depth), pics: y.pics + x.pics };
     }
-    // What teachers see in Nestbox (Practice and the mark book).
+    // What teachers see in Dyson-Nestbox (Practice and the mark book).
     function summary() {
         const tr = treeStats(appState.branchData);
         return { questions: tr.q, depth: tr.depth, saved: appState.nestSaves || 0, chartRows: appState.chartData.items.length, chartType: appState.chartData.type, pictoRows: appState.pictoData.length, answers: tr.a };
@@ -791,7 +791,7 @@ const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
         document.querySelectorAll('.lang-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
         $('btnPlayMode').textContent = playModeActive ? t('stopPlay') : t('play');
         $('privacyLink').href = 'privacy.html?lang=' + lang;
-        $('versionLine').textContent = t('version', { v: APP_VERSION, date: fmtDate(new Date(LAST_UPDATED + 'T12:00:00')) }) + (nb ? ' • Dyson Nestbox' : '');
+        $('versionLine').textContent = t('version', { v: APP_VERSION, date: fmtDate(new Date(LAST_UPDATED + 'T12:00:00')) }) + (nb ? ' • Dyson-Nestbox' : '');
         if (nb) $('btnDeleteAll').textContent = t('startAgain');
     }
 

@@ -1,5 +1,5 @@
 // Scanning the school's QR code with the camera (AVFoundation, on the device; nothing is sent anywhere).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import SwiftUI
 import AVFoundation

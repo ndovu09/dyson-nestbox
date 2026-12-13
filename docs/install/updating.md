@@ -8,7 +8,7 @@ New versions are published as **releases** (git tags such as `v0.2.0`) on the pr
 sudo /opt/dyson-nestbox/deploy/update.sh
 ```
 
-The script backs up the database, fetches the newest release, restarts Dyson Nestbox and checks that it started. If the new version does not start, it **goes back to the previous version by itself** and shows the error.
+The script backs up the database, fetches the newest release, restarts Dyson-Nestbox and checks that it started. If the new version does not start, it **goes back to the previous version by itself** and shows the error.
 
 To install a particular release: `sudo /opt/dyson-nestbox/deploy/update.sh v0.2.0`.
 

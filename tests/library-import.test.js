@@ -1,6 +1,6 @@
 // The school library's lookups and imports (1.33.0): ISBNs, catalogue answers merged in the school's order, covers
 // ranked by size, and CSV, Excel and MARC files read with any column names. All catalogue answers here are made up.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

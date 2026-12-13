@@ -1,6 +1,6 @@
 // Calendar (1.8.0): school and class events, replies, helpers' sign-ups, parent meetings and a
 // private link for the phone's calendar.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, errorText, field, busy, modal, confirmBox, fmtDate, appCan, featureOn } from '../core.js';
 import { isStaffRole } from './common.js';
@@ -286,7 +286,7 @@ function myMeeting(s) {
     h('span', null, '✅ ', t('Your meeting: {when}', { when }), ` – ${s.teacher}`, s.pupil ? ` (${s.pupil})` : '', video ? ' · 📹 ' + t('Video call') : s.place ? ' · 📍 ' + s.place : ''),
     h('span', { class: 'row wrap' },
       video ? h('a', { class: 'btn small ' + (joinable(s) ? 'primary' : 'ghost'), href: `#/meet/${s.id}` }, '📹 ', t('Join the video call')) : null,
-      calendarButton({ title: `${t('Parent meeting')}: ${s.teacher}${s.pupil ? ' – ' + s.pupil : ''}`, place: video ? 'Dyson Nestbox' : s.place, details: '', startUtc: s.startUtc, endUtc: new Date(Date.parse(s.startUtc) + s.minutes * 60000).toISOString(), allDay: false }, `/api/meetings/slots/${s.id}/ics`)));
+      calendarButton({ title: `${t('Parent meeting')}: ${s.teacher}${s.pupil ? ' – ' + s.pupil : ''}`, place: video ? 'Dyson-Nestbox' : s.place, details: '', startUtc: s.startUtc, endUtc: new Date(Date.parse(s.startUtc) + s.minutes * 60000).toISOString(), allDay: false }, `/api/meetings/slots/${s.id}/ics`)));
 }
 
 function pickChild(kids) {
@@ -343,7 +343,7 @@ function slotRow(s, staff, kids, mine = []) {
   return h('div', { class: 'row between slot-row' }, h('span', null, label, over ? h('span', { class: 'small muted' }, ' ⚠ ', t('same time as your meeting with {name}', { name: over.teacher })) : null), book);
 }
 
-/** "Book all my child's teachers": Nestbox finds the shortest run of times. */
+/** "Book all my child's teachers": Dyson-Nestbox finds the shortest run of times. */
 async function bookAll(ev, m) {
   const pupilId = await pickChild(m.children);
   if (!pupilId) return;
@@ -353,7 +353,7 @@ async function bookAll(ev, m) {
   const q = bookingQuestions(ev.mode, m.video?.available);
   const go2 = h('button', { class: 'btn primary', type: 'button' }, '✨ ', t('Find the times and book'));
   const close = modal(`${ev.title} – ${dayText(ev.day)}`, [
-    h('p', null, t('Choose the teachers. Nestbox finds the shortest set of free times, with {n} minutes between meetings.', { n: ev.gap })),
+    h('p', null, t('Choose the teachers. Dyson-Nestbox finds the shortest set of free times, with {n} minutes between meetings.', { n: ev.gap })),
     h('div', { class: 'stack small-gap' }, boxes.map((b) => b.el)), ...q.els, h('div', { class: 'row end' }, go2)]);
   go2.addEventListener('click', busy(go2, async () => {
     const staffIds = boxes.filter((b) => b.c.checked).map((b) => Number(b.c.value));

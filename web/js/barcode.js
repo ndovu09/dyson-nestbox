@@ -3,7 +3,7 @@
 // – Reading barcodes with the device's camera: the browser's own BarcodeDetector where there is one
 //   (Chrome, Edge, Android), otherwise our own reader for EAN-13 (the ISBN on the back of a book) and Code 39
 //   (our labels and cards), so iPads and Firefox can scan too.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 const C39 = {

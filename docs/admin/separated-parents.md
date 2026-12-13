@@ -2,9 +2,9 @@
 
 *For admins. New in 1.22.0; builds on [parents’ choices](consent.md) (1.2.0).*
 
-In Luxembourg, since the law of 27 June 2018, parental authority is in principle **joint**, and it stays joint when parents separate or divorce. A court can give it to one parent alone. So in most separated families both parents have the same rights at school, and Dyson Nestbox treats them that way – while keeping each parent’s own business to themselves.
+In Luxembourg, since the law of 27 June 2018, parental authority is in principle **joint**, and it stays joint when parents separate or divorce. A court can give it to one parent alone. So in most separated families both parents have the same rights at school, and Dyson-Nestbox treats them that way – while keeping each parent’s own business to themselves.
 
-> This page explains what Dyson Nestbox does. It is not legal advice: when a court decision is on file, follow it, and ask the ministry or your legal adviser if in doubt.
+> This page explains what Dyson-Nestbox does. It is not legal advice: when a court decision is on file, follow it, and ask the ministry or your legal adviser if in doubt.
 
 ## Give each parent their own account
 
@@ -29,7 +29,7 @@ All three are recorded in the audit log.
 
 ## When a parent must not have access
 
-If a court has withdrawn a parent’s parental authority and the school has been told that this parent must not receive information, **unlink** that parent from the child (Admin → Pupils → the child → Parents), and deactivate their account if they have no other child at the school. Keep the court decision with the school’s files, not in Dyson Nestbox.
+If a court has withdrawn a parent’s parental authority and the school has been told that this parent must not receive information, **unlink** that parent from the child (Admin → Pupils → the child → Parents), and deactivate their account if they have no other child at the school. Keep the court decision with the school’s files, not in Dyson-Nestbox.
 
 A parent who is unlinked sees nothing about the child: no work, no library books, no messages, no meetings, no photos.
 

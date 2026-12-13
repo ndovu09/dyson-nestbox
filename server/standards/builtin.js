@@ -1,16 +1,16 @@
-// Curriculum frameworks included with Dyson Nestbox.
+// Curriculum frameworks included with Dyson-Nestbox.
 //
-// The statements below are SHORT SUMMARIES written for Dyson Nestbox, in four languages,
+// The statements below are SHORT SUMMARIES written for Dyson-Nestbox, in four languages,
 // so teachers can find and tag the right standard quickly. They are not the official text;
 // each framework links to its official source. Codes marked "nb" were made up by Dyson
-// Nestbox where the framework has none. Schools can import the official wording (and
+// Dyson-Nestbox where the framework has none. Schools can import the official wording (and
 // other frameworks such as the ISTE Standards) as CSV – see docs/guides/curriculum.md.
 //
 // Licences: National Curriculum in England – Open Government Licence v3.0 (Crown copyright).
 // CSTA K–12 Computer Science Standards (2017) – CC BY-NC-SA 4.0; the CSTA summaries in this
 // file are adapted from them and are shared under the same licence (CC BY-NC-SA 4.0).
 // Luxembourg plan d'études (SCRIPT/MENJE) – area names and levels only; see plandetudes.lu.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2 AND CC-BY-NC-SA-4.0
 
 export const BANDS = {
@@ -141,7 +141,7 @@ const LU = [
 // Plan d'études 2026 (MENJE/SCRIPT): cycles 1–2 from 2026/27, cycles 3–4 from 2027/28.
 // Each item is a domain's sub-domain for one cycle. The plan describes a common core level
 // (niveau socle, SO) for the end of each cycle and an advanced level (niveau avancé, AV):
-// in Dyson Nestbox, "Met" means the core level is reached and "Exceeding" the advanced level.
+// in Dyson-Nestbox, "Met" means the core level is reached and "Exceeding" the advanced level.
 // Only the official area names are used here; the descriptors themselves are on plandetudes.lu.
 const PE_SUB = {
   EO: ['Speaking', 'S’exprimer oralement', 'Sich mündlich ausdrücken', 'Sech mëndlech ausdrécken'],
@@ -217,13 +217,13 @@ export const BUILTIN_FRAMEWORKS = [
   {
     key: 'lu-pe26', builtin: true,
     name: { en: 'Luxembourg plan d’études 2026 (fundamental education)', fr: 'Plan d’études 2026 de l’enseignement fondamental (Luxembourg)', de: 'Luxemburger Lehrplan 2026 (plan d’études, Grundschule)', lb: 'Lëtzebuerger Plan d’études 2026 (Grondschoul)' },
-    source: 'https://plandetudes.lu/', licence: 'Domains, sub-domains, cycles and levels from the plan d’études (MENJE/SCRIPT 2026); labels translated by Dyson Nestbox. Met = core level (socle), Exceeding = advanced level.',
+    source: 'https://plandetudes.lu/', licence: 'Domains, sub-domains, cycles and levels from the plan d’études (MENJE/SCRIPT 2026); labels translated by Dyson-Nestbox. Met = core level (socle), Exceeding = advanced level.',
     standards: planEtudes2026(),
   },
   {
     key: 'lu-pe', builtin: true,
     name: { en: 'Luxembourg plan d’études – Luxembourgish (earlier version)', fr: 'Plan d’études – luxembourgeois (version antérieure)', de: 'Luxemburger Lehrplan – Luxemburgisch (frühere Fassung)', lb: 'Plan d’études – Lëtzebuergesch (fréier Versioun)' },
-    source: 'https://www.script.lu/', licence: 'Summaries by Dyson Nestbox; official text by SCRIPT/MENJE',
+    source: 'https://www.script.lu/', licence: 'Summaries by Dyson-Nestbox; official text by SCRIPT/MENJE',
     standards: make('lu-pe', LU),
   },
   {

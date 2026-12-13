@@ -2,7 +2,7 @@
 // back – or a librarian takes one off the shelf – it goes on the reserved pile for the first person waiting
 // (copy status 'held', reservation 'ready') and their family is told. If it is not collected within the school's
 // hold time, it goes to the next person waiting, or back on the shelf.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { notifyParentsOfPupil } from '../notify.js';
 

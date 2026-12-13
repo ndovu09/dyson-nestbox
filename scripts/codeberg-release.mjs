@@ -9,7 +9,7 @@
 // The access token comes from CODEBERG_TOKEN, or from the token git already keeps for codeberg.org in
 // ~/.git-credentials. It is never printed. A v… release is only made for a tag that is already on Codeberg,
 // so release tags stay the signed ones you pushed (Codeberg would otherwise make an unsigned tag).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';
@@ -59,7 +59,7 @@ function notes() {
 const isVersion = /^v\d+\.\d+\.\d+$/.test(tag);
 if (isVersion) {
   const remoteTags = execFileSync('git', ['-C', root, 'ls-remote', '--tags', 'origin', tag], { encoding: 'utf8' });
-  if (!remoteTags.trim()) die(`the tag ${tag} is not on Codeberg yet. Sign and push it first: git tag -s ${tag} -m "Dyson Nestbox ${tag.slice(1)}" && git push origin ${tag}`);
+  if (!remoteTags.trim()) die(`the tag ${tag} is not on Codeberg yet. Sign and push it first: git tag -s ${tag} -m "Dyson-Nestbox ${tag.slice(1)}" && git push origin ${tag}`);
 }
 const files = [...(isVersion ? fs.readdirSync(path.join(root, 'docs', 'pdf')).filter((f) => f.endsWith('.pdf')).sort().map((f) => path.join(root, 'docs', 'pdf', f)) : []), ...attach];
 for (const f of files) if (!fs.existsSync(f)) die(`${f} does not exist.`);
@@ -71,7 +71,7 @@ if (isVersion) {
 let rel = await call('GET', `/releases/tags/${encodeURIComponent(tag)}`);
 if (rel.status === 404) {
   const body = isVersion
-    ? { tag_name: tag, name: `Dyson Nestbox ${tag.slice(1)}`, body: `${notes()}\n\n**Printable guides** for pupils, teachers and admins (English, French, German, Luxembourgish) are attached. Install or update: see docs/install/updating.md. Releases are signed (SECURITY.md).`, draft: false, prerelease: false }
+    ? { tag_name: tag, name: `Dyson-Nestbox ${tag.slice(1)}`, body: `${notes()}\n\n**Printable guides** for pupils, teachers and admins (English, French, German, Luxembourgish) are attached. Install or update: see docs/install/updating.md. Releases are signed (SECURITY.md).`, draft: false, prerelease: false }
     : { tag_name: tag, target_commitish: 'main', name: tag.startsWith('starter-books-') ? `Starter books ${tag.slice('starter-books-'.length)}` : tag, body: tag.startsWith('starter-books-') ? 'The 80 public-domain books of the reading starter list, from Project Gutenberg, in one file. Schools download it from Books → Starter list → Download the starter books. See docs/guides/reading-books.md.' : '', draft: false, prerelease: false };
   rel = await call('POST', '/releases', body);
   if (rel.status >= 300) die(`Codeberg did not make the release (${rel.status}): ${JSON.stringify(rel.data)}`);

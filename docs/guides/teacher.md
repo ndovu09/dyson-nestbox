@@ -44,7 +44,7 @@ When a pupil (or you, or a family) adds a video, they can **✂️ trim** it –
 
 ## The school yearbook (1.18.0)
 
-If your school uses it (**Admin → Features → School yearbook**), families are asked one more question: may photos and videos of their child be printed in the school yearbook? Every parent with parental responsibility has to say yes. Only then does Dyson Nestbox keep a **full-quality copy** of the photos and videos in which the child can be seen (normally they are made smaller).
+If your school uses it (**Admin → Features → School yearbook**), families are asked one more question: may photos and videos of their child be printed in the school yearbook? Every parent with parental responsibility has to say yes. Only then does Dyson-Nestbox keep a **full-quality copy** of the photos and videos in which the child can be seen (normally they are made smaller).
 
 - On any approved photo or video, press **📚 For the yearbook**. It is refused if the family has not agreed.
 - Your school's admin puts the yearbook together in **Admin → Yearbook**, from everything teachers chose in every class.
@@ -55,7 +55,7 @@ If your school uses it (**Admin → Features → School yearbook**), families ar
 
 ## The school library (1.20.0)
 
-If your school lends printed books with Dyson Nestbox, **🏫 School library** in the menu lets every member of staff look through the books. Librarians (the admin marks them) also lend and take back books at the desk, add books by scanning the ISBN, print labels, library cards and class barcode lists, approve pupils' reviews, see each child's reading history, and start the **self-service station** where children lend and bring back books themselves (1.21.0). Pupils can reserve books. 1.22.0: books have a price, and the families of a child who lost a book can be asked to pay (💶 Lost books). See the [school library guide](library.md).
+If your school lends printed books with Dyson-Nestbox, **🏫 School library** in the menu lets every member of staff look through the books. Librarians (the admin marks them) also lend and take back books at the desk, add books by scanning the ISBN, print labels, library cards and class barcode lists, approve pupils' reviews, see each child's reading history, and start the **self-service station** where children lend and bring back books themselves (1.21.0). Pupils can reserve books. 1.22.0: books have a price, and the families of a child who lost a book can be asked to pay (💶 Lost books). See the [school library guide](library.md).
 
 **🔤 Phonics** (1.23.0): choose the language(s) and set for your class, show sounds and words on the board in your own recorded voice, check each child sound by sound, and see the class by set; children practise with short games in class or at home, and the results go into the mark book. See the [phonics guide](phonics.md).
 
@@ -73,12 +73,12 @@ If your school lends printed books with Dyson Nestbox, **🏫 School library** i
 
 ## Parents’ choices
 
-Parents decide whether their child may use Dyson Nestbox, whether photos and videos of their child may be kept, whether their child’s voice may be recorded, and whether other families may see photos of their child. Dyson Nestbox enforces their answers. The **🛡️ Parents’ choices** tab on your class page shows them for every pupil:
+Parents decide whether their child may use Dyson-Nestbox, whether photos and videos of their child may be kept, whether their child’s voice may be recorded, and whether other families may see photos of their child. Dyson-Nestbox enforces their answers. The **🛡️ Parents’ choices** tab on your class page shows them for every pupil:
 
 ✓ allowed · ✕ not allowed · ⏳ no answer yet · ⚠️ parents gave different answers · ½ waiting for the other parent. **Anything other than ✓ counts as no.**
 
 - **⏳ on a pupil’s name:** no parent has agreed yet. The child can sign in and look, but nothing they do is saved. Chase the family, or record their paper form.
-- **📷✕:** photos and videos of this child wait for you, even if your class doesn’t need approval. Approve only if the child **cannot be seen** (a photo of a model, a page, a plant…). Dyson Nestbox asks you to confirm and keeps your confirmation.
+- **📷✕:** photos and videos of this child wait for you, even if your class doesn’t need approval. Approve only if the child **cannot be seen** (a photo of a model, a page, a plant…). Dyson-Nestbox asks you to confirm and keeps your confirmation.
 - **🎤✕:** the child cannot make voice notes, videos or reading recordings.
 - **👥✕:** in group work, the copies in classmates’ nests wait for you; approve only if this child cannot be seen.
 - **To check because of parents’ choices:** when a parent changes their mind, work already shared is hidden from families straight away and listed here. Open the pupil’s nest and either delete it or choose **I have checked it**. Reading recordings of a child without voice agreement are listed with a **Delete** button.
@@ -180,7 +180,7 @@ The **📖 Reading aloud** tab lets pupils record themselves reading a short tex
 2. Pupils open **📖 Reading aloud** on their home screen, press the red button, read the text out loud and send the recording. The length of the recording is measured automatically.
 3. Choose **🎧 Listen and mark**. Play the recording, tap every word the pupil read wrongly (it turns red), check the time and add a note for the pupil if you like, then **Save**.
 
-Dyson Nestbox then works out **words read correctly per minute**. The pupil's page and the report notes show a graph of this over the year. There is no speech recognition and no automatic scoring: a person always listens. Pupils see that you have listened and your note, but not the numbers. Recordings go into the Hatch pack and are deleted with the rest of the pupil's work.
+Dyson-Nestbox then works out **words read correctly per minute**. The pupil's page and the report notes show a graph of this over the year. There is no speech recognition and no automatic scoring: a person always listens. Pupils see that you have listened and your note, but not the numbers. Recordings go into the Hatch pack and are deleted with the rest of the pupil's work.
 
 ## Reading books (📚 Books)
 
@@ -189,7 +189,7 @@ Pupils get a **bookshelf** of books to read on their own, page by page, at schoo
 **Where the books come from** – open **📚 Books** in the menu:
 
 - **Starter list** (all 80 books with their dates: [reading-books.md](reading-books.md)): 80 children's books that are free to use in France and Luxembourg – 20 in English for each of ages 5–6, 7–8 and 9–10 (many picture books, such as Beatrix Potter's tales and L. Leslie Brooke's), plus 10 in French and 10 in German. Everyone who wrote, illustrated or translated them died more than 70 years ago. They were chosen for children; books with outdated ideas about people (for example *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) are not on the list, and a few chapters are left out of some books. Press **＋ Add to our books** and the book comes in from the starter-books file on your school's server, pictures and all (1.20.0: the admin downloads that file once; until then, the list says so). For a single book you can also press **Upload the file instead**: download the book's “HTML (zip)” file from gutenberg.org yourself and upload it (up to 40 MB). A book whose illustrator is still protected (or not named) comes in as text only. One book (*The Aesop for Children*) becomes free on 1 January 2027 and can be added from then.
-- **Captain Sharko's Motley Flock** by James Dyson comes with Dyson Nestbox, with its own pictures.
+- **Captain Sharko's Motley Flock** by James Dyson comes with Dyson-Nestbox, with its own pictures.
 - **Your own books**: **＋ Make a book**, then add pages – words, a picture (your own drawing or photo, or one you may use), or both. A blank line starts a new paragraph; a line starting with `# ` is a heading. Move pages up and down, add a page after another, or delete one. Only the person who made a book, or an admin, can change it.
 
 ### The word check
@@ -337,17 +337,17 @@ Question types: one right answer, several right answers, true or false, type the
 **🎬 Videos** in the class gives children a video without what usually comes with it – other videos, comments, adverts.
 
 - **A file** (yours, or one you are allowed to share) is kept on the school's own server. Nothing comes from anywhere else – the safest choice, especially for the youngest children.
-- **A YouTube or Vimeo link**: paste it and press **🔎 Check**. Dyson Nestbox asks YouTube or Vimeo, from the school's server, whether the video exists and may be shown on other sites, and keeps a copy of its title and picture. Children see only that picture until they press play. Then the privacy-enhanced player (youtube-nocookie.com, or Vimeo's with do-not-track) plays **only the part you chose**, and Dyson Nestbox closes it as soon as that part ends, before anything else is suggested.
+- **A YouTube or Vimeo link**: paste it and press **🔎 Check**. Dyson-Nestbox asks YouTube or Vimeo, from the school's server, whether the video exists and may be shown on other sites, and keeps a copy of its title and picture. Children see only that picture until they press play. Then the privacy-enhanced player (youtube-nocookie.com, or Vimeo's with do-not-track) plays **only the part you chose**, and Dyson-Nestbox closes it as soon as that part ends, before anything else is suggested.
 
 For either, choose where to **start** and **stop** (minutes:seconds), a **subject**, **notes for staff** and **questions** the children see at the end (*Think about…*).
 
 **The tick.** Children cannot see a video until a member of staff ticks **I have watched all of this part of the video and it is suitable for this class** – your name and the time are kept, and shown on the video. A new start or stop time needs a new tick. A colleague can add a video and you tick it later.
 
-**What Dyson Nestbox cannot do with YouTube or Vimeo.** It never covers, changes or blocks anything inside their player – YouTube's rules for other sites forbid that – so **adverts chosen by the video's owner may still be shown**, and the player's own buttons (such as the YouTube logo) still work. Watch the part yourself, prefer files for the youngest children, and use channels without adverts where you can. Do not add videos showing pupils here unless the school has consent.
+**What Dyson-Nestbox cannot do with YouTube or Vimeo.** It never covers, changes or blocks anything inside their player – YouTube's rules for other sites forbid that – so **adverts chosen by the video's owner may still be shown**, and the player's own buttons (such as the YouTube logo) still work. Watch the part yourself, prefer files for the youngest children, and use channels without adverts where you can. Do not add videos showing pupils here unless the school has consent.
 
 ## Families
 
-- **📣 Announce** posts class news; parents get an email saying there is news (the text stays in Dyson Nestbox).
+- **📣 Announce** posts class news; parents get an email saying there is news (the text stays in Dyson-Nestbox).
 - **📸 Class story:** add up to 12 photos or videos to an announcement. You must then say **which children can be seen**, or tick **No child can be seen** (a display, a model, hands only). Children marked 🚫 cannot be ticked: their family has not agreed to other families seeing them, so they must not be in the photos. If a family later changes its choices, the photos are hidden from all families at once and you see why; delete the story or post it again without that child. Families can send ❤️ (a count only). Stories are deleted with the other news after the school's message period.
 - **📅 Calendar:** see [Calendar and parent meetings](#calendar-and-parent-meetings).
 - **Messages**: parents can message the staff of their child’s class. You are not notified during quiet hours. You do not need to reply outside school hours.
@@ -358,7 +358,7 @@ For either, choose where to **start** and **stop** (minutes:seconds), a **subjec
 
 ## Photos and recordings captured offline (1.15.0)
 
-In the Android or iPhone app, **Menu → 📷 Capture now, add later** takes photos and records sound with no connection – on a trip, in the playground, in the forest. They stay inside the app (not in your phone's photos) and are sent to the school when you are back online, under your own name only. Then open **📥 Captured on this phone** in Nestbox (a banner tells you), choose the pupil, add a few words and **Add to the nest** – the usual consent check applies. Anything not added within 7 days is deleted.
+In the Android or iPhone app, **Menu → 📷 Capture now, add later** takes photos and records sound with no connection – on a trip, in the playground, in the forest. They stay inside the app (not in your phone's photos) and are sent to the school when you are back online, under your own name only. Then open **📥 Captured on this phone** in Dyson-Nestbox (a banner tells you), choose the pupil, add a few words and **Add to the nest** – the usual consent check applies. Anything not added within 7 days is deleted.
 
 ## Calendar and parent meetings
 
@@ -380,11 +380,11 @@ In the Android or iPhone app, **Menu → 📷 Capture now, add later** takes pho
 
 **🌙 Plan a parents' evening** (admins, in the Calendar) sets up the whole school at once: the day, the hours, minutes per meeting, a break for walking between rooms, in person / video / the family chooses, when booking opens and closes, and who takes part. Class teachers meet the families of their own classes; staff without a class (the head teacher, a SENCo…) can be booked by every family. Families are told.
 
-- Families can **✨ Book all my child's teachers**: Nestbox finds the shortest run of free times with the break between them.
+- Families can **✨ Book all my child's teachers**: Dyson-Nestbox finds the shortest run of free times with the break between them.
 - **📋 Overview** shows every teacher's times, bookings, languages and notes. **Move** a booking to another free time, or **🔁 Hand over to a colleague** when someone is ill: all their times move, and families are told. **🖨 Print** gives each teacher their schedule.
 - Teachers see **📋 My schedule** for their own times.
 
-Ideas for this came from commercial parents' evening systems (online booking, automatic shortest schedules, breaks, waiting lists, video appointments in the browser, substitution); everything was written for Dyson Nestbox.
+Ideas for this came from commercial parents' evening systems (online booking, automatic shortest schedules, breaks, waiting lists, video appointments in the browser, substitution); everything was written for Dyson-Nestbox.
 
 Events are deleted 60 days after they end, meeting times and parents' evenings 30 days after.
 

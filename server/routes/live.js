@@ -4,7 +4,7 @@
 //  - A teacher of the class starts a lesson now, or plans one for later (families are told, if the teacher wants).
 //    The teacher who starts it is the HOST; another teacher of the class can take over (for example after a
 //    lost connection on a different device).
-//  - Pupils join from their own Nestbox at home (their home sign-in card). Other staff of the class can join too.
+//  - Pupils join from their own Dyson-Nestbox at home (their home sign-in card). Other staff of the class can join too.
 //  - The picture and sound go in a STAR around the host's browser, never through this server:
 //      pupil ──camera/mic──▶ host        (the host sees every pupil, small)
 //      host ──presenter/sound──▶ pupil   (each pupil sees only whoever is presenting: the host, or one pupil
@@ -23,7 +23,7 @@
 //    strict home routers only TURN works; MEETING_RELAY_ONLY=families also hides pupils' IP addresses.
 //  - "lesson_locked" / "removed" / "lesson_full" (409/403) are deliberate refusals, decided in `join()` below.
 //  - Rooms live in memory: a server restart empties them; browsers say hello again and reconnect by themselves.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import { fail, readJson } from '../http.js';

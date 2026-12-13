@@ -1,7 +1,7 @@
 // "Get the Android app": how families and staff install the official app, with automatic
 // updates through Obtainium or as a plain download from the project's Codeberg releases.
 // Not shown inside the app itself, and never to pupils.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, go, inApp } from '../core.js';
 import { publicInfo } from './public.js';
@@ -30,7 +30,7 @@ export function androidCard() {
   if (!links || state.me?.user?.role === 'pupil') return null;
   return h('div', { class: 'card stack android-card' },
     h('h2', null, '📱 ', t('Android app')),
-    h('p', null, t('Dyson Nestbox for Android phones and tablets: your school’s name and logo, phone notifications without Google, and work saved offline is sent later.')),
+    h('p', null, t('Dyson-Nestbox for Android phones and tablets: your school’s name and logo, phone notifications without Google, and work saved offline is sent later.')),
     h('div', { class: 'row wrap' }, storeButtons(links), h('a', { class: 'btn ghost', href: '#/android' }, t('More ways to install'))));
 }
 
@@ -54,18 +54,18 @@ export async function androidPage(main) {
   if (inApp) return go('/');
   if (!state.me) await publicInfo();
   const links = androidLinks();
-  main.append(h('h1', null, '📱 ', t('Dyson Nestbox for Android')));
+  main.append(h('h1', null, '📱 ', t('Dyson-Nestbox for Android')));
   if (!links) {
-    main.append(h('p', null, t('This school does not offer the Android app. You can keep using Dyson Nestbox in your web browser.')));
+    main.append(h('p', null, t('This school does not offer the Android app. You can keep using Dyson-Nestbox in your web browser.')));
     return;
   }
   main.append(
-    h('p', { class: 'lead' }, t('The app opens your school’s Dyson Nestbox with the school’s name and logo. It can tell you when there is something new, works with the camera and microphone, sends work saved offline as soon as there is a connection again, and can take photos and record sound with no connection at all.')),
+    h('p', { class: 'lead' }, t('The app opens your school’s Dyson-Nestbox with the school’s name and logo. It can tell you when there is something new, works with the camera and microphone, sends work saved offline as soon as there is a connection again, and can take photos and record sound with no connection at all.')),
     h('p', { class: 'small muted' }, t('For Android 8 or newer. On an iPhone or iPad, open this website in Safari and choose Share → Add to Home Screen.')),
 
     links.playUrl || links.fdroidUrl ? h('section', { class: 'card stack' },
       h('h2', null, t('From an app store')),
-      h('p', null, t('Install Dyson Nestbox like any other app. Updates arrive automatically.')),
+      h('p', null, t('Install Dyson-Nestbox like any other app. Updates arrive automatically.')),
       h('div', { class: 'row wrap' }, storeButtons(links))) : null,
 
     links.obtainiumUrl ? h('section', { class: 'card stack' },
@@ -74,8 +74,8 @@ export async function androidPage(main) {
       h('ol', null,
         h('li', null, t('Tap the button below on your phone. If Obtainium is not installed yet, the page offers to get it first; then tap the button again.')),
         h('li', null, t('In Obtainium, tap Add, then Install. Allow Obtainium to install apps when Android asks.')),
-        h('li', null, t('Obtainium checks for new versions by itself and only accepts updates signed by Dyson Nestbox.'))),
-      h('div', { class: 'row wrap' }, h('a', { class: 'btn primary', href: links.obtainiumUrl, rel: 'noopener noreferrer' }, t('Get Dyson Nestbox with Obtainium')))) : null,
+        h('li', null, t('Obtainium checks for new versions by itself and only accepts updates signed by Dyson-Nestbox.'))),
+      h('div', { class: 'row wrap' }, h('a', { class: 'btn primary', href: links.obtainiumUrl, rel: 'noopener noreferrer' }, t('Get Dyson-Nestbox with Obtainium')))) : null,
 
     links.downloadUrl ? h('section', { class: 'card stack' },
       h('h2', null, t('Or download the app file')),
@@ -84,7 +84,7 @@ export async function androidPage(main) {
 
     h('section', { class: 'card stack' },
       h('h2', null, t('After installing')),
-      h('p', null, t('Open Dyson Nestbox and scan the QR code from the school’s letter, or type this address:'), ' ', h('strong', null, location.origin)),
+      h('p', null, t('Open Dyson-Nestbox and scan the QR code from the school’s letter, or type this address:'), ' ', h('strong', null, location.origin)),
       h('p', null, t('Then sign in as usual. The app takes on the school’s name, logo and colours.'))),
 
     h('details', { class: 'card' },

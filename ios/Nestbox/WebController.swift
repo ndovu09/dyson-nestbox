@@ -1,7 +1,7 @@
-// The school's Dyson Nestbox in a WKWebView, and window.NestboxApp: what the website may ask the app to do.
+// The school's Dyson-Nestbox in a WKWebView, and window.NestboxApp: what the website may ask the app to do.
 // Every request from the page is checked against the school that is open, so a page from anywhere else
 // gets nothing. Links to other websites open in Safari.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import UIKit
 import WebKit

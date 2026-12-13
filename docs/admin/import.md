@@ -51,7 +51,7 @@ Many school information systems and identity providers offer a OneRoster 1.1 RES
 - **Token URL:** the OAuth 2 token endpoint
 - **Client ID** and **Client secret** (stored encrypted)
 
-Dyson Nestbox reads `classes`, `enrollments` and `users` (students, teachers and guardians/parents linked through `agents`), and keeps the same small set of fields as for CSV. Preview, apply and the nightly safety stop work as for [iSAMS](isams.md).
+Dyson-Nestbox reads `classes`, `enrollments` and `users` (students, teachers and guardians/parents linked through `agents`), and keeps the same small set of fields as for CSV. Preview, apply and the nightly safety stop work as for [iSAMS](isams.md).
 
 ## What happens to existing people
 

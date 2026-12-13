@@ -1,6 +1,6 @@
-<p align="center"><img src="web/icons/logo.svg" width="120" alt="Dyson Nestbox logo: a hen on a nest"></p>
+<p align="center"><img src="web/icons/logo.svg" width="120" alt="Dyson-Nestbox logo: a hen on a nest"></p>
 
-<h1 align="center">Dyson Nestbox</h1>
+<h1 align="center">Dyson-Nestbox</h1>
 
 <p align="center"><b>A safe, private nest for pupils’ learning.</b><br>
 Pupil portfolios, tasks, practice apps, quizzes, safe videos, parent messages, a calendar and parents' evenings with video calls — self-hosted, free and open source.</p>
@@ -13,7 +13,7 @@ Pupil portfolios, tasks, practice apps, quizzes, safe videos, parent messages, a
 
 ---
 
-Dyson Nestbox is a free alternative to commercial class-portfolio apps, built for primary schools in Luxembourg and the rest of the EU. A school can run it on its own server, a Raspberry Pi or a small EU-hosted VPS. Pupil data stays with the school.
+Dyson-Nestbox is a free alternative to commercial class-portfolio apps, built for primary schools in Luxembourg and the rest of the EU. A school can run it on its own server, a Raspberry Pi or a small EU-hosted VPS. Pupil data stays with the school.
 
 - **No outside libraries.** The whole app is plain Node.js (24; 22.13 and newer also works) and browser JavaScript, so there is no supply chain to audit and nothing to `npm install`.
 - **No tracking.** No adverts, analytics, third-party fonts, scripts or CDNs. Only the cookie that keeps you signed in (and one for the demo, if you try it).
@@ -47,11 +47,11 @@ Dyson Nestbox is a free alternative to commercial class-portfolio apps, built fo
 | **Clubs, plans, praise, training** | Clubs with places, a waiting list and registers (families told at once if their child is absent). Encrypted individual learning plans shared with families on purpose. Praise in the school's own words – no points or league tables – and seating plans. Fault reports that take broken rooms and equipment out of booking. A record of staff training and policies with reminders. |
 | **Server operators** | One school per server, or many schools on one server (`MULTI_SCHOOL=true`). Docker, systemd, Raspberry Pi, Synology, YunoHost guides. |
 
-Also included: your school’s own **logo and colours** (with automatic readable text), **styles** the school can offer (Calm, Compact, Playful, Notebook, Clear and Night, besides Classic), a **Help** link to the guides, an installable **PWA** (works on Chromebooks, iPads, Android and desktop), Google Workspace and Microsoft 365 sign-in for staff (restricted to the school’s domain or tenant), email sign-in links, accessibility options (easier-to-read and dyslexia fonts, larger text, higher contrast, less movement, read-aloud), **dark mode** for staff and families, and a public **“What Dyson Nestbox stores”** page generated from the code itself.
+Also included: your school’s own **logo and colours** (with automatic readable text), **styles** the school can offer (Calm, Compact, Playful, Notebook, Clear and Night, besides Classic), a **Help** link to the guides, an installable **PWA** (works on Chromebooks, iPads, Android and desktop), Google Workspace and Microsoft 365 sign-in for staff (restricted to the school’s domain or tenant), email sign-in links, accessibility options (easier-to-read and dyslexia fonts, larger text, higher contrast, less movement, read-aloud), **dark mode** for staff and families, and a public **“What Dyson-Nestbox stores”** page generated from the code itself.
 
 **Android app:** families and staff can install the official app from the **📱 Android app** page of any installation – with automatic updates through [Obtainium](https://github.com/ImranR98/Obtainium) or as an APK from the [Codeberg releases](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Phone notifications, the phone's calendar, printing, and (app 1.3.0) **📷 Capture now, add later**: photos and sound recorded with no connection, sent to the school when back online. No Google services; see [the Android app docs](docs/developers/android-app.md).
 
-**iPhone and iPad:** add Dyson Nestbox to the Home Screen from Safari and turn on notifications in Settings (Web Push, iOS 16.4+). A native iOS app (six languages, with the same capture screen) is in `ios/` and builds on GitHub without a Mac – see [the iPhone app docs](docs/developers/ios-app.md).
+**iPhone and iPad:** add Dyson-Nestbox to the Home Screen from Safari and turn on notifications in Settings (Web Push, iOS 16.4+). A native iOS app (six languages, with the same capture screen) is in `ios/` and builds on GitHub without a Mac – see [the iPhone app docs](docs/developers/ios-app.md).
 
 ## Try the demo
 
@@ -176,12 +176,12 @@ Ideas, translations, bug reports and code are welcome — see [CONTRIBUTING.md](
 
 ## Thanks
 
-**Number Nest** takes ideas from **MathsBot** (Jonathan Hall) and **White Rose Maths**, and the parents' evening booking from commercial parents' evening systems – written from scratch, nothing copied. Version 1.12.0 takes design and accessibility ideas – the teacher's **Today** page, the phone bottom bar, dark mode, the built-in accessibility check, picture descriptions and transcripts, and our writing style – from **Trellis by Aleksandar Gjorgjiev**, rewritten for Dyson Nestbox. See [all credits](docs/credits.md).
+**Number Nest** takes ideas from **MathsBot** (Jonathan Hall) and **White Rose Maths**, and the parents' evening booking from commercial parents' evening systems – written from scratch, nothing copied. Version 1.12.0 takes design and accessibility ideas – the teacher's **Today** page, the phone bottom bar, dark mode, the built-in accessibility check, picture descriptions and transcripts, and our writing style – from **Trellis by Aleksandar Gjorgjiev**, rewritten for Dyson-Nestbox. See [all credits](docs/credits.md).
 
 ## Licence
 
-Copyright © 2026 the Dyson Nestbox contributors.
+Copyright © 2026 the Dyson-Nestbox contributors.
 
 Licensed under the [European Union Public Licence v. 1.2](LICENSE) (EUPL-1.2). You may use, change and share it, including for a hosted service; if you distribute a changed version, or offer it to others as a service, you must share your changes under the EUPL or a compatible licence.
 
-“Dyson Nestbox” is used here as the project name; see [NOTICE](NOTICE).
+“Dyson-Nestbox” is used here as the project name; see [NOTICE](NOTICE).

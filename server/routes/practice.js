@@ -1,7 +1,7 @@
 // Bundled practice apps (for example typing and Luxembourgish). Each app is a folder of
 // static files in APPS_DIR (default web/apps) with an app.json describing it. Apps run
 // from this server, never from outside, and save progress through /js/nestbox-bridge.js.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { featureOn } from '../features.js';
 import fs from 'node:fs';

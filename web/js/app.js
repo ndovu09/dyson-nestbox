@@ -1,5 +1,5 @@
-// Dyson Nestbox web app: start-up, page frame and routes.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// Dyson-Nestbox web app: start-up, page frame and routes.
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, get, UI_LANGS, api, currentPath, inApp, openOutside, featureOn, confirmBox, guideUrl } from './core.js';
 import * as pub from './views/public.js';
@@ -393,7 +393,7 @@ function frame() {
     const nav = h('nav', { class: 'main-nav', 'aria-label': t('Main') }, links);
     menuBtn?.addEventListener('click', () => { const o = nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(o)); });
     header = h('header', { class: 'top' },
-      h('a', { href: '#/', class: 'brand' }, brandLogo(), h('span', null, 'Dyson Nestbox')),
+      h('a', { href: '#/', class: 'brand' }, brandLogo(), h('span', null, 'Dyson-Nestbox')),
       state.me?.school ? h('span', { class: 'school-name' }, state.me.school.name) : null,
       h('div', { class: 'top-right' }, viewSwitch(), langSel, menuBtn), nav);
   }
@@ -402,14 +402,14 @@ function frame() {
   const help = helpUrl(r);
   const version = state.me?.version || state.publicInfo?.version;
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;
-  const footer = r === 'pupil' ? null : h('footer', { class: 'foot' }, '🐔 Dyson Nestbox', version ? ' ' + version : '', ' · ',
+  const footer = r === 'pupil' ? null : h('footer', { class: 'foot' }, '🐔 Dyson-Nestbox', version ? ' ' + version : '', ' · ',
     h('a', { href: help, target: '_blank', rel: 'noopener' }, t('Help')), ' · ',
     !r && /^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/guide/pupil' }, t('Pip’s guide for pupils')), ' · ']
       : r === 'parent' || !r ? [h('a', { href: '#/guide/parent' }, t('Pip’s guide for parents')), ' · '] : null,
-    h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox works')), ' · ',
+    h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson-Nestbox works')), ' · ',
     r && !['pupil', 'parent', 'platform'].includes(r) ? [h('a', { href: guideUrl('guides/printable.md'), target: '_blank', rel: 'noopener' }, '📄 ', t('Printable guides')), ' · '] : null, // 1.20.1
     android.androidLinks() && !/^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/android' }, '📱 ', t('Android app')), ' · '] : null,
-    h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
+    h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores')), ' · ',
     state.me?.legal || state.publicInfo?.legal ? [h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')), ' · '] : null,
     state.me?.school?.accessibility || state.publicInfo?.school?.accessibility ? [h('a', { href: '#/accessibility' }, '♿ ', t('Accessibility statement')), ' · '] : null,
     r && r !== 'pupil' && !state.me?.demo ? [h('a', { href: '#/report', onclick: (e) => { e.preventDefault(); health.reportProblem(); } }, '🐞 ', t('Report a problem')), ' · '] : null,
@@ -480,7 +480,7 @@ setRenderer(async (handler, params) => {
     console.error(e);
     main.replaceChildren(h('div', { class: 'card stack center' }, h('h2', null, '🐣 ', errorText(e)), h('a', { class: 'btn primary', href: '#/' }, t('Home'))));
   }
-  document.title = (holder.querySelector('h1')?.textContent || 'Dyson Nestbox') + ' · Dyson Nestbox';
+  document.title = (holder.querySelector('h1')?.textContent || 'Dyson-Nestbox') + ' · Dyson-Nestbox';
   window.scrollTo(0, 0);
 });
 

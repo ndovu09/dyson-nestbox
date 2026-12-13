@@ -24,7 +24,7 @@ Children and families see the class total, a progress bar and the child's own bo
 
 ## Books you might like
 
-On the reading record (and for children, on **🏡 My reading**), Dyson Nestbox suggests books from the **school library** that the child has not borrowed yet: by the same author or in the same series as books they read, about the same subjects, liked in their class – books on the shelf first. It is worked out on the school's own server from the school's own loans; nothing is sent anywhere. Needs the school library feature.
+On the reading record (and for children, on **🏡 My reading**), Dyson-Nestbox suggests books from the **school library** that the child has not borrowed yet: by the same author or in the same series as books they read, about the same subjects, liked in their class – books on the shelf first. It is worked out on the school's own server from the school's own loans; nothing is sent anywhere. Needs the school library feature.
 
 ## Privacy
 

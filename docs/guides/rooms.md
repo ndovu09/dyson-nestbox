@@ -2,7 +2,7 @@
 
 *New in 1.26.0.* Staff book the school's rooms and equipment – the hall, the computer room, the iPad trolley, the Bee-Bots – by period or at any time, once or every week. Room managers see a **usage map**: which rooms and items are busiest, on which days and periods, and how often someone wanted one and could not have it. Children and families never see any of it.
 
-The idea comes from school room-booking systems such as Tes Room Booking. Dyson Nestbox has no connection with Tes and uses none of its code.
+The idea comes from school room-booking systems such as Tes Room Booking. Dyson-Nestbox has no connection with Tes and uses none of its code.
 
 ## Booking
 
@@ -14,7 +14,7 @@ The idea comes from school room-booking systems such as Tes Room Booking. Dyson 
 - **Repeat**: every week, every two weeks or every school day, **until** a date (at most 80 dates). Closed days are skipped and listed.
 - **E-mail me a reminder the day before.**
 
-If it is **already taken**, nothing is booked for that day, and Dyson Nestbox suggests up to three free rooms **of the same type** (another computer room) – one tap books one of them. A booking that needs approval holds the room until a manager decides.
+If it is **already taken**, nothing is booked for that day, and Dyson-Nestbox suggests up to three free rooms **of the same type** (another computer room) – one tap books one of them. A booking that needs approval holds the room until a manager decides.
 
 Tap a booking to see who made it. Your own bookings can be changed (what for, note, reminder) or **cancelled** – one date, or that date and every later one in the series. **My bookings** lists everything you have coming up. Tap a room's name to see its photo, description, rules and **week**.
 

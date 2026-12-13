@@ -1,11 +1,11 @@
-<!-- translated from styles.md, sha256 ba2dc6a488da -->
+<!-- translated from styles.md, sha256 a45bf503ee0b -->
 # Stile
 
-*Neu in Version 1.28.0.* Neben ihren Farben kann eine Schule **Stile** anbieten – sie ändern Formen, Schrift, Abstände und die obere Leiste, nie die Farben der Schule. Nichts ändert sich, bevor ein Admin etwas wählt: **Klassisch**, das Aussehen, das Dyson Nestbox schon immer hatte, bleibt für alle die Voreinstellung.
+*Neu in Version 1.28.0.* Neben ihren Farben kann eine Schule **Stile** anbieten – sie ändern Formen, Schrift, Abstände und die obere Leiste, nie die Farben der Schule. Nichts ändert sich, bevor ein Admin etwas wählt: **Klassisch**, das Aussehen, das Dyson-Nestbox schon immer hatte, bleibt für alle die Voreinstellung.
 
 | Stil | Wie er aussieht | Für |
 |---|---|---|
-| **Klassisch** | Das Aussehen, das Dyson Nestbox schon immer hatte | Alle |
+| **Klassisch** | Das Aussehen, das Dyson-Nestbox schon immer hatte | Alle |
 | **Ruhig** | Flach und ruhig, ohne Schatten, mehr Platz | Alle |
 | **Kompakt** | Kleinere Schrift und engere Zeilen, die obere Leiste in der Farbe der Schule – für Schreibtische und lange Listen (Bibliothek, Admins) | Personal und Familien |
 | **Verspielt** | Kräftige, runde Formen und eine runde Schrift | Alle |

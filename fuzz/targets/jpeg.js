@@ -1,6 +1,6 @@
 // Fuzz target: JPEG cleaning (server/files.js stripJpeg) – EXIF, XMP, comments, the MPF index and anything after
 // the end of the image must never survive, and broken files are refused, never crash.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { stripJpeg, sniff } from '../../server/files.js';
 import { cleanedOnce, must } from '../check.js';

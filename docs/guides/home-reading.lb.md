@@ -1,4 +1,4 @@
-<!-- translated from home-reading.md, sha256 8b76186ab8b9 -->
+<!-- translated from home-reading.md, sha256 363f7bc60180 -->
 # Doheem liesen, Liesaktiounen a Bicher, déi de Kanner kéinte gefalen
 
 *Nei an der Versioun 1.24.0.* An- an ausschalten ënner **Administratioun → Funktiounen → Doheem liesen**.
@@ -25,7 +25,7 @@ Kanner a Famillen gesinn d’Zomm vun der Klass, eng Fortschrëttsbar an déi ee
 
 ## Bicher, déi Dir gefale kéinten
 
-Am Liesdagbuch (a fir d’Kanner ënner **🏡 Mäi Liesen**) proposéiert Dyson Nestbox Bicher aus der **Schoulbibliothéik**, déi d’Kand nach net geléint huet: vum selwechten Auteur oder aus der selwechter Serie wéi Bicher, déi et gelies huet, iwwer déi selwecht Themen, beléift a senger Klass – Bicher, déi am Regal stinn, als éischt. Dat gëtt um eegene Server vun der Schoul aus hiren eegenen Ausléiunge berechent; näischt gëtt iergendwouhi geschéckt. Dofir muss d’Funktioun Schoulbibliothéik un sinn.
+Am Liesdagbuch (a fir d’Kanner ënner **🏡 Mäi Liesen**) proposéiert Dyson-Nestbox Bicher aus der **Schoulbibliothéik**, déi d’Kand nach net geléint huet: vum selwechten Auteur oder aus der selwechter Serie wéi Bicher, déi et gelies huet, iwwer déi selwecht Themen, beléift a senger Klass – Bicher, déi am Regal stinn, als éischt. Dat gëtt um eegene Server vun der Schoul aus hiren eegenen Ausléiunge berechent; näischt gëtt iergendwouhi geschéckt. Dofir muss d’Funktioun Schoulbibliothéik un sinn.
 
 ## Dateschutz
 

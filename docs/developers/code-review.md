@@ -14,7 +14,7 @@ A review is not a formality. Approve only when you would be happy to be the auth
 ## What to check
 
 1. **It does what it says, and nothing else.** Read every changed line. Unexpected changes – a new dependency, a changed workflow, a new outgoing connection, a file deleted – need a reason in the description.
-2. **Privacy.** No new personal data without a documented need and an end date ([principles](../../GOVERNANCE.md#principles-that-cannot-be-changed-by-a-simple-majority)). New data appears in the privacy notices and in *What Dyson Nestbox stores*, and is included in exports and deletions.
+2. **Privacy.** No new personal data without a documented need and an end date ([principles](../../GOVERNANCE.md#principles-that-cannot-be-changed-by-a-simple-majority)). New data appears in the privacy notices and in *What Dyson-Nestbox stores*, and is included in exports and deletions.
 3. **Who sees what.** Every new route checks the signed-in role and that the person may see this pupil, class or file (`server/perms.js`), on the server, not only in the interface. Families never see other families' children; pupils never see staff-only notes.
 4. **Security.**
    - Input from requests, uploads and imports is checked for type, length and range; a mistake by the caller answers 4xx, never 500 (`tests/route-sweep.test.js` checks this for every route).

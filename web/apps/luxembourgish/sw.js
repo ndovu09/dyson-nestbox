@@ -5,7 +5,7 @@
    - Fonts and the chicken logo are cached the first time they load.
    - lod.lu audio is NOT intercepted: it always streams from lod.lu (needs internet).
    - Nothing about the pupils is stored here; progress stays in the browser's localStorage. */
-const VERSION = 'moien-hong-v1-nestbox1'; // Nestbox build: no fonts or logo from other sites
+const VERSION = 'moien-hong-v1-nestbox1'; // Dyson-Nestbox build: no fonts or logo from other sites
 const CORE = VERSION + '-core';
 const RUNTIME = VERSION + '-runtime';
 const CORE_FILES = [

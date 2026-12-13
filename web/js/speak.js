@@ -3,7 +3,7 @@
 // where the device reports word positions; otherwise the text is simply read.
 // Many devices have no Luxembourgish voice: then the button says so, and the teacher's own
 // recording (always offered first) is the way to hear the instructions.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, LANGS } from './core.js';
 

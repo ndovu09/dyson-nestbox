@@ -3,7 +3,7 @@
 # Run once, as root, on a systemd install that was set up from git (see docs/install/updating.md):
 #   /opt/dyson-nestbox/deploy/enable-web-updates.sh
 # To turn it off again: systemctl disable --now nestbox-update.path, and set WEB_UPDATES=false.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -eu
 APP_DIR=${APP_DIR:-/opt/dyson-nestbox}

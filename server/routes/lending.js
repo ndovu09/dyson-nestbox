@@ -4,7 +4,7 @@
 // else sees them. Pupils see their loans and the books they have read, and write reviews; families see what
 // each child has at home and has read before. The whole library can be imported from and exported to other
 // library systems (CSV, Excel, MARC 21, MARCXML), for example Reading Cloud.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -1045,7 +1045,7 @@ export function register(r, app) {
         z.add('library-cards.csv', buildCsv(cardRows(ctx.db, sid)), { compress: true });
         z.add('charges.csv', buildCsv(chargeRows(ctx.db, sid)), { compress: true });
         z.add('README.txt', [
-          `School library export from Dyson Nestbox, ${stamp}.`, '',
+          `School library export from Dyson-Nestbox, ${stamp}.`, '',
           'catalogue.csv          one row per copy (book barcode, ISBN, title, author …); titles without copies have an empty barcode',
           'library.mrc            the same catalogue as MARC 21 (ISO 2709, UTF-8), copies in field 852 ($p barcode, $b location, $h classification)',
           'library-marcxml.xml    the same as MARCXML',

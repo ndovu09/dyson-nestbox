@@ -1,7 +1,7 @@
-<!-- translated from training.md, sha256 6ba89297c545 -->
+<!-- translated from training.md, sha256 e576097c41fa -->
 # Fortbildungen und Regelungen für das Personal
 
-*Neu in Version 1.27.0.* Ein Nachweis, welches Mitglied des Personals **welche Regelung gelesen** (Kinderschutz, Sicherheit im Internet, Verhaltensregeln …) und **welche Fortbildung gemacht** hat (Erste Hilfe, Kinderschutz), wann sie **abläuft**, und **Erinnerungen**. Die Kurse und Regelungen selbst sind nicht in Dyson Nestbox: Fügen Sie einen Link oder ein PDF hinzu.
+*Neu in Version 1.27.0.* Ein Nachweis, welches Mitglied des Personals **welche Regelung gelesen** (Kinderschutz, Sicherheit im Internet, Verhaltensregeln …) und **welche Fortbildung gemacht** hat (Erste Hilfe, Kinderschutz), wann sie **abläuft**, und **Erinnerungen**. Die Kurse und Regelungen selbst sind nicht in Dyson-Nestbox: Fügen Sie einen Link oder ein PDF hinzu.
 
 ## Für jedes Mitglied des Personals
 

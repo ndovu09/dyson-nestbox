@@ -6,7 +6,7 @@
 // (listen, read, spell, speak, sentence, gender), right / nearly / wrong, and the kind of mistake
 // (accent, gender, spelling, missed). Spoken answers are recordings that wait for the teacher.
 // Nothing is scored automatically from a child's voice.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import { fail, readJson } from '../http.js';

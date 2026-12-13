@@ -77,7 +77,7 @@ When `main` has something worth releasing:
 
    ```bash
    git commit -s -am "Release 0.3.0"
-   git tag -s v0.3.0 -m "Dyson Nestbox 0.3.0"
+   git tag -s v0.3.0 -m "Dyson-Nestbox 0.3.0"
    git push && git push origin v0.3.0
    ```
 
@@ -87,7 +87,7 @@ When `main` has something worth releasing:
 
    ```bash
    mkdir -p ~/Documents/keys && chmod 700 ~/Documents/keys
-   ssh-keygen -t ed25519 -f ~/Documents/keys/nestbox-release -C "Dyson Nestbox releases"
+   ssh-keygen -t ed25519 -f ~/Documents/keys/nestbox-release -C "Dyson-Nestbox releases"
    git config gpg.format ssh
    git config user.signingkey ~/Documents/keys/nestbox-release.pub
    git config tag.gpgSign true
@@ -125,7 +125,7 @@ It prints the books it left out (if any), the SHA-256 and where to publish. On C
 `npm test` remakes the printable guides in `docs/pdf/` first (from `docs/guides/pdf/*.md`, stamped with the version in `package.json` and the date of its CHANGELOG entry), so commit them with the release. After pushing the signed tag:
 
 ```bash
-node scripts/codeberg-release.mjs            # release "Dyson Nestbox X.Y.Z" for tag vX.Y.Z, changelog as notes, the 12 PDFs attached
+node scripts/codeberg-release.mjs            # release "Dyson-Nestbox X.Y.Z" for tag vX.Y.Z, changelog as notes, the 12 PDFs attached
 node scripts/codeberg-release.mjs starter-books-2026-12 --attach tools/books/out/nestbox-starter-books-2026-12.zip --attach tools/books/out/nestbox-starter-books-2026-12.zip.sha256
 ```
 

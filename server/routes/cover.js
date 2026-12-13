@@ -8,7 +8,7 @@
 // Moving up: once a year, the admin moves every class on in one step – Class 2 becomes Class 3 with its new teacher;
 // children who stay down a year, go to another class or leave can be picked one by one first. Last year's classes are
 // kept (archived, with the year in their name), so nothing of last year is shown to the new teacher by mistake.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireStaff, requireAdmin, STAFF, fullName, pupilName } from '../perms.js';

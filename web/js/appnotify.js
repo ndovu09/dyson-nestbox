@@ -1,6 +1,6 @@
 // Notifications on this phone (1.4.0), only inside the Android app. Turning them on gives the app a key that can
 // only ask the school's server "how many new things?" – see server/routes/appnews.js.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, post, toast, busy, inApp } from './core.js';
 

@@ -1,9 +1,9 @@
-// Dyson Nestbox connector for "Moien, Hong!".
-// Inside Nestbox, the app starts with the signed-in pupil's own profile (no nickname needed),
+// Dyson-Nestbox connector for "Moien, Hong!".
+// Inside Dyson-Nestbox, the app starts with the signed-in pupil's own profile (no nickname needed),
 // loaded from their account on the school's own server, and saves it back as they play.
-// Outside Nestbox (for example at ndovu.org.uk/luxembourgish/) this file does nothing.
+// Outside Dyson-Nestbox (for example at ndovu.org.uk/luxembourgish/) this file does nothing.
 // The app waits for window.NestboxReady before it starts.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 (function () {
   "use strict";
@@ -44,10 +44,10 @@
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
     window.__nbTexts = {
       privacy: [
-        "In Nestbox, your progress is saved in your school's Nestbox, on the school's own server, so your teacher can see it. Recordings are never saved or uploaded.",
-        "Dans Nestbox, ta progression est enregistrée dans le Nestbox de ton école, sur le serveur de l'école, pour que ton enseignant puisse la voir. Les enregistrements ne sont jamais sauvegardés ni envoyés.",
-        "In Nestbox wird dein Fortschritt im Nestbox deiner Schule gespeichert, auf dem eigenen Server der Schule, damit deine Lehrkraft ihn sehen kann. Aufnahmen werden nie gespeichert oder hochgeladen.",
-        "An Nestbox gëtt däi Fortschrëtt am Nestbox vun denger Schoul gespäichert, um Server vun der Schoul, fir datt däin Enseignant e gesäit. Opnamen ginn ni gespäichert oder eropgelueden.",
+        "In Dyson-Nestbox, your progress is saved in your school's Dyson-Nestbox, on the school's own server, so your teacher can see it. Recordings are never saved or uploaded.",
+        "Dans Dyson-Nestbox, ta progression est enregistrée dans le Dyson-Nestbox de ton école, sur le serveur de l'école, pour que ton enseignant puisse la voir. Les enregistrements ne sont jamais sauvegardés ni envoyés.",
+        "In Dyson-Nestbox wird dein Fortschritt im Dyson-Nestbox deiner Schule gespeichert, auf dem eigenen Server der Schule, damit deine Lehrkraft ihn sehen kann. Aufnahmen werden nie gespeichert oder hochgeladen.",
+        "An Dyson-Nestbox gëtt däi Fortschrëtt am Dyson-Nestbox vun denger Schoul gespäichert, um Server vun der Schoul, fir datt däin Enseignant e gesäit. Opnamen ginn ni gespäichert oder eropgelueden.",
       ],
     };
 

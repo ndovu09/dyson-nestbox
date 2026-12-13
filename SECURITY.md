@@ -1,6 +1,6 @@
 # Security policy
 
-Dyson Nestbox holds children’s work and family contact details, so we treat security reports as a priority.
+Dyson-Nestbox holds children’s work and family contact details, so we treat security reports as a priority.
 
 ## Reporting a vulnerability
 

@@ -1,6 +1,6 @@
 // Public screens: sign in, pupil class code and picture password, home code,
-// email links, invitations, first-run setup, demo and "What Dyson Nestbox stores".
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// email links, invitations, first-run setup, demo and "What Dyson-Nestbox stores".
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, UI_LANGS, setLang, query, fmtDate } from '../core.js';
 import { guideLink } from './guide.js';
@@ -47,8 +47,8 @@ function frontInfo(fi) {
 
 function transparencyStrip(info) {
   return h('nav', { class: 'transparency', 'aria-label': t('Transparency') },
-    h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, '📘 ', t('How Dyson Nestbox works')),
-    h('a', { href: '#/privacy' }, '🔍 ', t('What Dyson Nestbox stores')),
+    h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, '📘 ', t('How Dyson-Nestbox works')),
+    h('a', { href: '#/privacy' }, '🔍 ', t('What Dyson-Nestbox stores')),
     info.legal ? h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')) : null,
     info.school?.accessibility ? h('a', { href: '#/accessibility' }, '♿ ', t('Accessibility statement')) : null,
     info.sourceUrl ? h('a', { href: info.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, '🧩 ', t('Source code')) : null,
@@ -75,7 +75,7 @@ function securityChecksCard(badges) {
   const checked = [bp?.checked, sc?.checked].filter(Boolean).sort().pop();
   return h('section', { class: 'card stack security-checks', 'aria-labelledby': 'security-checks-title' },
     h('h2', { id: 'security-checks-title' }, '🛡️ ', t('Security checks')),
-    h('p', null, t('Independent checks of how Dyson Nestbox is built and looked after, by the Open Source Security Foundation (OpenSSF).')),
+    h('p', null, t('Independent checks of how Dyson-Nestbox is built and looked after, by the Open Source Security Foundation (OpenSSF).')),
     h('div', { class: 'row wrap' },
       bp ? pill(bp.url, 'OpenSSF Best Practices', bestPracticesLevel(bp), BP_LEVEL[bp.level] || 'bp-progress') : null,
       sc ? pill(sc.url, 'OpenSSF Scorecard', `${score} / 10`, scoreCls) : null),
@@ -151,7 +151,7 @@ export async function landing(main) {
       info.school?.logoUrl
         ? h('img', { src: info.school.logoUrl, alt: info.school.name, class: 'hero-logo school-logo' })
         : h('img', { src: '/icons/logo.svg', alt: '', class: 'hero-logo', width: 120, height: 120 }),
-      h('div', null, h('h1', null, info.school?.name || 'Dyson Nestbox'),
+      h('div', null, h('h1', null, info.school?.name || 'Dyson-Nestbox'),
         h('p', { class: 'lead' }, t('A safe, private place for pupils to share their learning with their teachers and families.')))),
     langPicker(),
     err ? h('div', { class: 'notice error' }, errorText({ code: err })) : null,
@@ -164,12 +164,12 @@ export async function landing(main) {
           h('p', { class: 'muted' }, t('Your teacher has the class QR code.'))),
         h('div', { class: 'card stack' },
           h('h2', null, h('img', { src: '/guides/pip.svg', alt: '', class: 'pip-icon big', width: 44, height: 51 }), ' ', t('Watch Pip’s guide')),
-          h('p', null, t('Pip the quail shows you how Dyson Nestbox works and how it keeps children’s data safe – in English, French, German and Luxembourgish.')),
+          h('p', null, t('Pip the quail shows you how Dyson-Nestbox works and how it keeps children’s data safe – in English, French, German and Luxembourgish.')),
           h('div', { class: 'row wrap' }, guideLink('pupil'), guideLink('parent'))),
         androidCard(),
         info.demo ? h('div', { class: 'card stack' },
           h('h2', null, t('Try the demo')),
-          h('p', null, t('See Dyson Nestbox as a teacher, parent, pupil or admin. Nothing you do in the demo is saved.')),
+          h('p', null, t('See Dyson-Nestbox as a teacher, parent, pupil or admin. Nothing you do in the demo is saved.')),
           h('div', { class: 'row wrap' }, ['teacher', 'parent', 'pupil', 'admin'].map((role) => demoButton(role)))) : null,
         securityChecksCard(info.badges))),
     frontInfo(info.school?.frontInfo),
@@ -261,11 +261,11 @@ export async function invite(main, { token }) {
     const slug = `?school=${encodeURIComponent(info.schoolSignIn.slug || '')}`;
     return main.append(h('div', { class: 'card stack narrow' },
       h('h1', null, t('Welcome, {name}!', { name: info.firstName })),
-      h('p', null, t('You have been invited to Dyson Nestbox at {school}.', { school: info.school })),
-      h('p', null, t('Sign in with your school account ({email}). There is no separate password for Dyson Nestbox.', { email: info.email })),
+      h('p', null, t('You have been invited to Dyson-Nestbox at {school}.', { school: info.school })),
+      h('p', null, t('Sign in with your school account ({email}). There is no separate password for Dyson-Nestbox.', { email: info.email })),
       info.schoolSignIn.microsoft ? h('a', { class: 'btn primary big', href: `/auth/oidc/microsoft/start${slug}` }, t('Sign in with Microsoft')) : null,
       info.schoolSignIn.google ? h('a', { class: 'btn primary big', href: `/auth/oidc/google/start${slug}` }, t('Sign in with Google')) : null,
-      h('p', { class: 'small muted' }, h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')))));
+      h('p', { class: 'small muted' }, h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores')))));
   }
   const pw = h('input', { type: 'password', name: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
   const pw2 = h('input', { type: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
@@ -273,10 +273,10 @@ export async function invite(main, { token }) {
   const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Create my account'));
   const f = h('form', { class: 'card stack narrow' },
     h('h1', null, t('Welcome, {name}!', { name: info.firstName })),
-    h('p', null, t('You have been invited to Dyson Nestbox at {school}.', { school: info.school })),
+    h('p', null, t('You have been invited to Dyson-Nestbox at {school}.', { school: info.school })),
     h('p', { class: 'muted' }, info.email),
     field(t('Language'), lang), field(t('Choose a password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), field(t('Type it again'), pw2), btn,
-    h('p', { class: 'small muted' }, h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores'))));
+    h('p', { class: 'small muted' }, h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores'))));
   f.addEventListener('submit', busy(btn, async () => {
     if (pw.value !== pw2.value) { toast(t('The two passwords are different.'), 'error'); return; }
     await post(`/api/invite/${token}`, { password: pw.value, lang: lang.value });
@@ -307,9 +307,9 @@ export async function setup(main) {
   const s = await get('/api/setup');
   if (!s.needsSetup) return go('/');
   const f = h('form', { class: 'card stack narrow' });
-  const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Set up Dyson Nestbox'));
+  const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Set up Dyson-Nestbox'));
   f.append(
-    h('h1', null, '🐔 ', t('Welcome to Dyson Nestbox')),
+    h('h1', null, '🐔 ', t('Welcome to Dyson-Nestbox')),
     h('p', null, t('Enter the setup code shown in the server log, then create the first account.')),
     field(t('Setup code'), h('input', { name: 'setupToken', required: true, autocomplete: 'off' })),
     s.multiSchool ? h('p', { class: 'notice' }, t('This server hosts several schools. You are creating the platform owner account.'))
@@ -488,10 +488,10 @@ export async function privacy(main) {
   const T = STORE_TEXT();
   const fill = (s) => s.replace('{staff}', d.school?.staffGraceDays ?? 30).replace('{msg}', d.school?.messageDays ?? 365);
   main.append(
-    h('h1', null, t('What Dyson Nestbox stores')),
-    h('p', { class: 'lead' }, t('Dyson Nestbox keeps as little as possible, and every item has a deletion date.')),
+    h('h1', null, t('What Dyson-Nestbox stores')),
+    h('p', { class: 'lead' }, t('Dyson-Nestbox keeps as little as possible, and every item has a deletion date.')),
     // 1.28.3: the detailed compliance document, in the reader's language where it exists
-    h('p', null, '📋 ', h('a', { href: `/docs/legal/compliance${['fr', 'de', 'lb'].includes(state.lang) ? '.' + state.lang : ''}.md`, target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox meets the GDPR, and what each school must do'))),
+    h('p', null, '📋 ', h('a', { href: `/docs/legal/compliance${['fr', 'de', 'lb'].includes(state.lang) ? '.' + state.lang : ''}.md`, target: '_blank', rel: 'noopener' }, t('How Dyson-Nestbox meets the GDPR, and what each school must do'))),
     d.school ? h('p', null, t('This service is run by {op} for {school}.', { op: d.school.operator || d.school.name, school: d.school.name }), ' ',
       d.school.contact ? [t('Questions:'), ' ', h('a', { href: 'mailto:' + d.school.contact }, d.school.contact)] : null) : null,
     h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
@@ -539,8 +539,8 @@ export async function legalNotice(main) {
     L.contact ? row(t('Contact'), h('a', { href: 'mailto:' + L.contact }, L.contact)) : null,
     row(t('Host'), L.hostName, L.hostAddress, L.hostPhone ? '☎ ' + L.hostPhone : ''),
     L.operator ? row(t('School and data controller'), L.school, L.operator !== L.school ? L.operator : '') : null,
-    h('p', { class: 'small' }, t('Software: Dyson Nestbox, free software under the European Union Public Licence (EUPL-1.2).'), ' ',
-      h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ', h('a', { href: '/docs/legal/terms.md', target: '_blank', rel: 'noopener' }, t('Terms of use')))));
+    h('p', { class: 'small' }, t('Software: Dyson-Nestbox, free software under the European Union Public Licence (EUPL-1.2).'), ' ',
+      h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores')), ' · ', h('a', { href: '/docs/legal/terms.md', target: '_blank', rel: 'noopener' }, t('Terms of use')))));
 }
 
 /**
@@ -560,12 +560,12 @@ export async function accessibilityStatement(main) {
   const lang = A.issues?.[state.lang] ? state.lang : langs[0];
   main.append(h('div', { class: 'card stack' },
     h('h1', null, '♿ ', t('Accessibility statement')),
-    h('p', null, t('{school} is committed to making its Dyson Nestbox website and app accessible, in accordance with the Luxembourg law of 28 May 2019 on the accessibility of websites and mobile applications of public sector bodies.', { school: A.school })),
+    h('p', null, t('{school} is committed to making its Dyson-Nestbox website and app accessible, in accordance with the Luxembourg law of 28 May 2019 on the accessibility of websites and mobile applications of public sector bodies.', { school: A.school })),
     h('p', { class: 'small muted' }, t('This statement applies to {url}.', { url: A.baseUrl })),
     h('h2', null, t('Compliance status')), h('p', null, status),
     A.status !== 'full' ? [h('h2', null, t('Content that is not accessible')),
       lang ? h('div', { lang }, linkifiedText(A.issues[lang])) : h('p', null, t('The school is listing the problems found.'))] : null,
-    h('h2', null, t('What Dyson Nestbox does to help')),
+    h('h2', null, t('What Dyson-Nestbox does to help')),
     h('ul', null, [t('Everything can be used with a keyboard, and works with screen readers.'), t('A dyslexia-friendly font, larger text, higher contrast, a dark mode and less movement, saved with each account.'),
       t('Texts can be read aloud; pupils can have them read aloud automatically.'), t('The whole interface is available in English, French, German, Luxembourgish, Portuguese and Italian.')].map((x) => h('li', null, x))),
     h('h2', null, t('Preparation of this statement')),

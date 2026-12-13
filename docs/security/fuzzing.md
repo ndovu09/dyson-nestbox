@@ -1,6 +1,6 @@
 # Fuzzing
 
-Fuzzing feeds a parser huge numbers of made-up inputs and watches for one that breaks a rule. Dyson Nestbox reads
+Fuzzing feeds a parser huge numbers of made-up inputs and watches for one that breaks a rule. Dyson-Nestbox reads
 several kinds of file it did not make – photos, class lists, library catalogues, Markdown – and every one is
 untrusted. Fuzzing is how we look for the input nobody thought to write a test for.
 

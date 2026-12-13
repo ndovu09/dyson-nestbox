@@ -1,6 +1,6 @@
 // Staff training and policies (1.27.0): what each member of staff has read or done, when it runs out, and who still
 // has something to do. The courses themselves are elsewhere – a link or a file says where.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, state, upload } from '../core.js';
 import { howLink } from './common.js';

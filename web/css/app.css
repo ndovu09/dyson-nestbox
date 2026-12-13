@@ -1,5 +1,5 @@
-/* Dyson Nestbox styles. System fonts only (no font downloads). WCAG 2.1 AA colours.
-   SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+/* Dyson-Nestbox styles. System fonts only (no font downloads). WCAG 2.1 AA colours.
+   SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
    SPDX-License-Identifier: EUPL-1.2 */
 :root {
   --cream: #FFF4DE; --cream-2: #F6E7C8; --paper: #FFFFFF; --wood: #7E4828; --wood-dark: #5C3219; --wood-light: #B8743F;
@@ -860,7 +860,7 @@ span.heart-btn { cursor: default; }
 /* ---- 1.12.0: calmer look, "Today" page, phone bottom bar, dark mode ---------------------------------------
    Design ideas (serif display titles, small labels above titles, number tiles, status pills, a bottom
    tab bar on phones, dark mode) from Trellis by Aleksandar Gjorgjiev
-   https://github.com/Pen-Tester-ORG/SafeTrellis – rewritten here for Dyson Nestbox's own colours. */
+   https://github.com/Pen-Tester-ORG/SafeTrellis – rewritten here for Dyson-Nestbox's own colours. */
 :root { --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
 .ui-pro h1, .ui-pro .display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
 .ui-pro h1.display { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: .1em 0 .2em; }

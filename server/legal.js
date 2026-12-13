@@ -4,7 +4,7 @@
 // The server settings (LEGAL_* in /etc/dyson-nestbox.env) are the default for every school on the server; a school's
 // admin can give its own host and/or publisher under Admin → School settings → Legal notice – useful when one server
 // runs several schools, or when the details change and nobody with server access is at hand.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);

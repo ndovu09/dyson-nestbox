@@ -1,7 +1,7 @@
 // Demo mode: each visitor gets a private, in-memory copy of a made-up school.
 // Nothing is written to the real database; everything disappears after 30 minutes
 // of inactivity or when the visitor signs out.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';
@@ -18,7 +18,7 @@ const SVG_CAT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><
 
 function seed(db, files, video, secret) {
   const yearEnd = new Date(Date.now() + 200 * 86400000).toISOString().slice(0, 10);
-  const sid = db.insert("INSERT INTO schools(name, slug, operator, year_end, contact_email) VALUES ('Quail Valley School (demo)', 'demo', 'Dyson Nestbox demo', ?, 'demo@example.org')", yearEnd);
+  const sid = db.insert("INSERT INTO schools(name, slug, operator, year_end, contact_email) VALUES ('Quail Valley School (demo)', 'demo', 'Dyson-Nestbox demo', ?, 'demo@example.org')", yearEnd);
   const user = (role, first, last, email, extra = {}) => db.insert(
     'INSERT INTO users(school_id, role, first_name, last_name, email, avatar, picture_hash, picture_enc, home_code, totp_enabled, can_message_parents, is_safeguarding, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
     sid, role, first, last, email, extra.avatar || '🐣', extra.picture || null, extra.picture ? encryptText(secret, 'picture', '0-1-2') : null, extra.home || null, role === 'admin' ? 1 : 0, 1, role === 'admin' ? 1 : 0, 'en');
@@ -152,7 +152,7 @@ function seed(db, files, video, secret) {
   }
 
   db.run('INSERT INTO announcements(school_id, class_id, author_id, title, body) VALUES (?,?,?,?,?)', sid, c1, teacher, 'Class trip on Friday', 'We are visiting the Natur Musée. Please bring a packed lunch and a raincoat.');
-  db.run('INSERT INTO announcements(school_id, class_id, author_id, title, body) VALUES (?,NULL,?,?,?)', sid, admin, 'Welcome to Dyson Nestbox', 'This is a demo school. Nothing you do here is saved.');
+  db.run('INSERT INTO announcements(school_id, class_id, author_id, title, body) VALUES (?,NULL,?,?,?)', sid, admin, 'Welcome to Dyson-Nestbox', 'This is a demo school. Nothing you do here is saved.');
   const th = db.insert('INSERT INTO threads(school_id, parent_id, staff_id, pupil_id, subject) VALUES (?,?,?,?,?)', sid, parent, teacher, mia, 'Reading book');
   db.run('INSERT INTO messages(thread_id, author_id, body, created_at) VALUES (?,?,?,?)', th, parent, 'Hello Mr Teacher, Mia left her reading book at school. Could she bring it home tomorrow?', new Date(Date.now() - 20 * 3600000).toISOString());
   db.run('INSERT INTO messages(thread_id, author_id, body, created_at) VALUES (?,?,?,?)', th, teacher, 'Of course – I will put it in her bag.', new Date(Date.now() - 18 * 3600000).toISOString());

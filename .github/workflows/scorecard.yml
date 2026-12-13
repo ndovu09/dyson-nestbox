@@ -8,7 +8,7 @@
 #
 # Rules for publishing results (from ossf/scorecard-action): no write permissions at the top, only this job may
 # use id-token, and its steps may only be the listed actions – no run steps.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 name: Scorecard
 on:

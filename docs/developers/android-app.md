@@ -1,10 +1,10 @@
 # Android app
 
-The Dyson Nestbox app for Android (`android/` in this repository) is a small native app, written in **Kotlin with Jetpack Compose**, under the same EUPL-1.2 licence. It connects to **dyson-nestbox.fr** by default, and any family or school can switch it to their own school's installation in a few seconds. Once connected, it takes on that school's **name, logo and colours**, and always keeps the Dyson Nestbox hen so people know which app it is.
+The Dyson-Nestbox app for Android (`android/` in this repository) is a small native app, written in **Kotlin with Jetpack Compose**, under the same EUPL-1.2 licence. It connects to **dyson-nestbox.fr** by default, and any family or school can switch it to their own school's installation in a few seconds. Once connected, it takes on that school's **name, logo and colours**, and always keeps the Dyson-Nestbox hen so people know which app it is.
 
 ## How it is built
 
-The app's own screens are native: choosing a school, "Is this your school?", the list of schools, the school-branded bar, the about box and the offline screen. The Nestbox itself is the school's website, shown inside the app (an Android WebView) and connected to the phone. That means:
+The app's own screens are native: choosing a school, "Is this your school?", the list of schools, the school-branded bar, the about box and the offline screen. The Dyson-Nestbox itself is the school's website, shown inside the app (an Android WebView) and connected to the phone. That means:
 
 - **Every feature is always up to date.** When a school updates its server, the app gets the new features at once, with no app update. Each school can run a different version.
 - **Nothing is written twice.** The four languages, accessibility settings, parents' choices and data protection rules are the server's, so they cannot drift apart.
@@ -14,7 +14,7 @@ The app's own screens are native: choosing a school, "Is this your school?", the
 |---|---|---|
 | School set-up, QR scanner, list of schools | Native | `MainActivity.kt`, `Ui.kt`, `Schools.kt` |
 | School name, logo and colours | Native, read from the server | `SchoolLookup.kt` reads `/.well-known/dyson-nestbox.json` and `/api/public/school` |
-| The Nestbox (all pages) | School's website in a WebView | `WebController.kt` |
+| The Dyson-Nestbox (all pages) | School's website in a WebView | `WebController.kt` |
 | Camera, video, files for "Add to my nest" | Native, handed to the page | Camera app or file picker; nothing is kept after upload |
 | Voice recording | Native permission, recorded by the page | Asked the first time only |
 | Read it to me, spelling words | Android's own voices | `NestboxBridge.kt` + `web/js/app-speech.js` (WebView has no speech of its own) |
@@ -36,13 +36,13 @@ The list of big-screen pages is `WEB_FIRST` in `web/js/app.js`. The website reco
 
 ## Connecting to a school
 
-The first time the app opens, it asks **"Where is your school's Nestbox?"**:
+The first time the app opens, it asks **"Where is your school's Dyson-Nestbox?"**:
 
-1. **Scan a QR code.** The class poster, a pupil's home card or any link to the school's Nestbox works. The scanned page opens straight away, so a pupil scanning a class poster lands on the name list.
+1. **Scan a QR code.** The class poster, a pupil's home card or any link to the school's Dyson-Nestbox works. The scanned page opens straight away, so a pupil scanning a class poster lands on the name list.
 2. **Type the address** (`nestbox.myschool.lu`), or
 3. **Use dyson-nestbox.fr.**
 
-The app then checks `https://<address>/.well-known/dyson-nestbox.json`. It must say `"app": "Dyson Nestbox"` and a `minAppVersion` the app supports. The app then shows the school's logo, name, operator ("Run by …") and privacy link and asks **"Is this your school?"**. Only HTTPS addresses are accepted, and redirects are not followed.
+The app then checks `https://<address>/.well-known/dyson-nestbox.json`. It must say `"app": "Dyson Nestbox"` (a fixed value that apps recognise, so it keeps the space; since 1.33.1 the apps also accept `"Dyson-Nestbox"`) and a `minAppVersion` the app supports. The app then shows the school's logo, name, operator ("Run by …") and privacy link and asks **"Is this your school?"**. Only HTTPS addresses are accepted, and redirects are not followed.
 
 Several schools can be saved (for example two children at different schools); switch with **⋮ → Switch school**. Scanning a QR code from another school offers to switch. Branding is refreshed every time the app comes to the front, so a new logo appears on its own.
 
@@ -74,7 +74,7 @@ Google Play **data safety** answers: no data shared with third parties; data col
 You need a current **Android Studio** (2026 or newer). It installs the Android SDK and Java for you. The project uses Android Gradle Plugin 9.5, Gradle 9.6, Kotlin 2.2 and Java 21 (Android Studio includes it). The `android.*` switches in `gradle.properties` were added by Android Studio's upgrade assistant to keep the older build behaviour; leave them until someone moves the build to the new defaults.
 
 1. Open the `android/` folder in Android Studio and let it sync. It downloads Gradle and the libraries the first time.
-2. **Run ▶** on a phone (with USB debugging) or an emulator. Debug builds are called *Dyson Nestbox (debug)* and install beside the real app.
+2. **Run ▶** on a phone (with USB debugging) or an emulator. Debug builds are called *Dyson-Nestbox (debug)* and install beside the real app.
 3. For a release: **Build → Generate Signed App Bundle / APK**, or from a terminal:
    ```bash
    cd android
@@ -102,7 +102,7 @@ You need a current **Android Studio** (2026 or newer). It installs the Android S
 
 ## Official signing certificate
 
-Official Dyson Nestbox builds (`fr.dysonnestbox.app`) are signed with this certificate. Anyone can check a downloaded APK against it with `apksigner verify --print-certs app.apk`:
+Official Dyson-Nestbox builds (`fr.dysonnestbox.app`) are signed with this certificate. Anyone can check a downloaded APK against it with `apksigner verify --print-certs app.apk`:
 
 ```
 CN=James Dyson, L=Manderen-Ritzing, ST=Moselle, C=FR  (RSA 2048, valid until 2051)

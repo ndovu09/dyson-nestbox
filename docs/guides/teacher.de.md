@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 392f1f5f051f -->
+<!-- translated from teacher.md, sha256 be9c0c0b94a9 -->
 # Anleitung für Lehrkräfte
 
 ## Mit der Klasse beginnen
@@ -45,7 +45,7 @@ Fügt ein Kind (oder Sie oder eine Familie) ein Video hinzu, kann es **✂️ ge
 
 ## Das Jahrbuch der Schule (1.18.0)
 
-Nutzt Ihre Schule es (**Verwaltung → Funktionen → Jahrbuch der Schule**), bekommen Familien eine weitere Frage: Dürfen Fotos und Videos ihres Kindes im Jahrbuch der Schule gedruckt werden? Jeder sorgeberechtigte Elternteil muss ja sagen. Erst dann behält Dyson Nestbox eine **Kopie in voller Qualität** der Fotos und Videos, auf denen das Kind zu sehen ist (normalerweise werden sie verkleinert).
+Nutzt Ihre Schule es (**Verwaltung → Funktionen → Jahrbuch der Schule**), bekommen Familien eine weitere Frage: Dürfen Fotos und Videos ihres Kindes im Jahrbuch der Schule gedruckt werden? Jeder sorgeberechtigte Elternteil muss ja sagen. Erst dann behält Dyson-Nestbox eine **Kopie in voller Qualität** der Fotos und Videos, auf denen das Kind zu sehen ist (normalerweise werden sie verkleinert).
 
 - Tippen Sie bei einem freigegebenen Foto oder Video auf **📚 Fürs Jahrbuch**. Hat die Familie nicht zugestimmt, wird das abgelehnt.
 - Der Admin Ihrer Schule stellt das Jahrbuch unter **Verwaltung → Jahrbuch** zusammen, aus allem, was die Lehrkräfte in jeder Klasse gewählt haben.
@@ -56,7 +56,7 @@ Nutzt Ihre Schule es (**Verwaltung → Funktionen → Jahrbuch der Schule**), be
 
 ## Die Schulbibliothek (1.20.0)
 
-Verleiht Ihre Schule gedruckte Bücher mit Dyson Nestbox, kann jedes Mitglied des Personals unter **🏫 Schulbibliothek** im Menü die Bücher durchsehen. Bibliothekarinnen und Bibliothekare (der Admin bestimmt sie) verleihen außerdem Bücher an der Ausleihe und nehmen sie zurück, fügen Bücher durch Scannen der ISBN hinzu, drucken Etiketten, Leseausweise und Strichcode-Listen der Klassen, geben Meinungen der Kinder frei, sehen die Lesegeschichte jedes Kindes und starten die **Selbstausleihe-Station**, an der die Kinder selbst ausleihen und zurückgeben (1.21.0). Die Kinder können Bücher reservieren. 1.22.0: Bücher haben einen Preis, und die Familie eines Kindes, das ein Buch verloren hat, kann um Bezahlung gebeten werden (💶 Verlorene Bücher). Siehe die [Anleitung zur Schulbibliothek](library.de.md).
+Verleiht Ihre Schule gedruckte Bücher mit Dyson-Nestbox, kann jedes Mitglied des Personals unter **🏫 Schulbibliothek** im Menü die Bücher durchsehen. Bibliothekarinnen und Bibliothekare (der Admin bestimmt sie) verleihen außerdem Bücher an der Ausleihe und nehmen sie zurück, fügen Bücher durch Scannen der ISBN hinzu, drucken Etiketten, Leseausweise und Strichcode-Listen der Klassen, geben Meinungen der Kinder frei, sehen die Lesegeschichte jedes Kindes und starten die **Selbstausleihe-Station**, an der die Kinder selbst ausleihen und zurückgeben (1.21.0). Die Kinder können Bücher reservieren. 1.22.0: Bücher haben einen Preis, und die Familie eines Kindes, das ein Buch verloren hat, kann um Bezahlung gebeten werden (💶 Verlorene Bücher). Siehe die [Anleitung zur Schulbibliothek](library.de.md).
 
 **🔤 Laute und Buchstaben** (1.23.0): Wählen Sie die Sprache(n) und die Stufe Ihrer Klasse, zeigen Sie Laute und Wörter an der Tafel mit Ihrer eigenen aufgenommenen Stimme, überprüfen Sie jedes Kind Laut für Laut und sehen Sie die Klasse nach Stufen; die Kinder üben mit kurzen Spielen in der Klasse oder zu Hause, und die Ergebnisse gehen ins Notenbuch. Siehe die [Anleitung Laute und Buchstaben](phonics.de.md).
 
@@ -74,12 +74,12 @@ Verleiht Ihre Schule gedruckte Bücher mit Dyson Nestbox, kann jedes Mitglied de
 
 ## Entscheidungen der Eltern {#parents-choices}
 
-Die Eltern entscheiden, ob ihr Kind Dyson Nestbox nutzen darf, ob Fotos und Videos ihres Kindes aufbewahrt werden dürfen, ob die Stimme ihres Kindes aufgenommen werden darf und ob andere Familien Fotos ihres Kindes sehen dürfen. Dyson Nestbox setzt ihre Antworten durch. Der Reiter **🛡️ Entscheidungen der Eltern** auf Ihrer Klassenseite zeigt sie für jedes Kind:
+Die Eltern entscheiden, ob ihr Kind Dyson-Nestbox nutzen darf, ob Fotos und Videos ihres Kindes aufbewahrt werden dürfen, ob die Stimme ihres Kindes aufgenommen werden darf und ob andere Familien Fotos ihres Kindes sehen dürfen. Dyson-Nestbox setzt ihre Antworten durch. Der Reiter **🛡️ Entscheidungen der Eltern** auf Ihrer Klassenseite zeigt sie für jedes Kind:
 
 ✓ erlaubt · ✕ nicht erlaubt · ⏳ noch keine Antwort · ⚠️ die Eltern haben unterschiedlich geantwortet · ½ wartet auf den anderen Elternteil. **Alles außer ✓ zählt als Nein.**
 
 - **⏳ beim Namen eines Kindes:** Noch kein Elternteil hat zugestimmt. Das Kind kann sich anmelden und sich umsehen, aber nichts, was es tut, wird gespeichert. Fragen Sie bei der Familie nach oder tragen Sie ihr Papierformular ein.
-- **📷✕:** Fotos und Videos dieses Kindes warten auf Sie, auch wenn Ihre Klasse keine Freigabe braucht. Geben Sie nur frei, wenn das Kind **nicht zu sehen ist** (das Foto eines Modells, einer Seite, einer Pflanze …). Dyson Nestbox bittet Sie um Bestätigung und speichert sie.
+- **📷✕:** Fotos und Videos dieses Kindes warten auf Sie, auch wenn Ihre Klasse keine Freigabe braucht. Geben Sie nur frei, wenn das Kind **nicht zu sehen ist** (das Foto eines Modells, einer Seite, einer Pflanze …). Dyson-Nestbox bittet Sie um Bestätigung und speichert sie.
 - **🎤✕:** Das Kind kann keine Sprachnotizen, Videos oder Leseaufnahmen machen.
 - **👥✕:** Bei Gruppenarbeit warten die Kopien in den Nestern der Mitschülerinnen und Mitschüler auf Sie; geben Sie nur frei, wenn dieses Kind nicht zu sehen ist.
 - **Wegen der Entscheidungen der Eltern zu prüfen:** Ändert ein Elternteil seine Meinung, wird schon Geteiltes sofort vor den Familien verborgen und hier aufgelistet. Öffnen Sie das Nest des Kindes und löschen Sie es oder wählen Sie **Ich habe es geprüft**. Leseaufnahmen eines Kindes ohne Zustimmung zur Stimme stehen mit einem Knopf **Löschen** in der Liste.
@@ -181,7 +181,7 @@ Im Reiter **📖 Vorlesen** nehmen sich die Kinder beim Lesen eines kurzen Texte
 2. Die Kinder öffnen **📖 Vorlesen** auf ihrem Startbildschirm, drücken den roten Knopf, lesen den Text laut und schicken die Aufnahme. Die Länge der Aufnahme wird automatisch gemessen.
 3. Wählen Sie **🎧 Anhören und bewerten**. Spielen Sie die Aufnahme ab, tippen Sie auf jedes Wort, das das Kind falsch gelesen hat (es wird rot), prüfen Sie die Zeit, fügen Sie, wenn Sie möchten, eine Notiz für das Kind hinzu und dann **Speichern**.
 
-Dyson Nestbox berechnet dann die **richtig gelesenen Wörter pro Minute**. Die Seite des Kindes und die Notizen fürs Zeugnis zeigen eine Kurve davon über das Jahr. Es gibt keine Spracherkennung und keine automatische Bewertung: Es hört immer ein Mensch zu. Die Kinder sehen, dass Sie zugehört haben, und Ihre Notiz, aber nicht die Zahlen. Aufnahmen kommen ins Hatch-Paket und werden mit den anderen Arbeiten des Kindes gelöscht.
+Dyson-Nestbox berechnet dann die **richtig gelesenen Wörter pro Minute**. Die Seite des Kindes und die Notizen fürs Zeugnis zeigen eine Kurve davon über das Jahr. Es gibt keine Spracherkennung und keine automatische Bewertung: Es hört immer ein Mensch zu. Die Kinder sehen, dass Sie zugehört haben, und Ihre Notiz, aber nicht die Zahlen. Aufnahmen kommen ins Hatch-Paket und werden mit den anderen Arbeiten des Kindes gelöscht.
 
 ## Lesebücher (📚 Bücher) {#reading-books-books}
 
@@ -190,7 +190,7 @@ Die Kinder bekommen ein **Bücherregal** mit Büchern zum Selberlesen, Seite fü
 **Woher die Bücher kommen** – öffnen Sie **📚 Bücher** im Menü:
 
 - **Startliste** (alle 80 Bücher mit ihren Jahreszahlen: [reading-books.de.md](reading-books.de.md)): 80 Kinderbücher, die in Frankreich und Luxemburg frei genutzt werden dürfen – je 20 auf Englisch für 5–6, 7–8 und 9–10 Jahre (viele Bilderbücher, etwa die Geschichten von Beatrix Potter und L. Leslie Brooke), dazu 10 auf Französisch und 10 auf Deutsch. Alle, die sie geschrieben, illustriert oder übersetzt haben, sind vor mehr als 70 Jahren gestorben. Sie wurden für Kinder ausgewählt; Bücher mit überholten Vorstellungen über Menschen (zum Beispiel *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) stehen nicht auf der Liste, und aus einigen Büchern wurden einzelne Kapitel weggelassen. Tippen Sie auf **＋ Zu unseren Büchern**, und das Buch kommt aus der Startbuch-Datei auf dem Server Ihrer Schule, mit allen Bildern (1.20.0: Der Admin lädt diese Datei einmal herunter; bis dahin sagt die Liste das). Für ein einzelnes Buch können Sie auch **Stattdessen die Datei hochladen** nutzen: Laden Sie die Datei „HTML (zip)“ des Buchs selbst von gutenberg.org herunter und laden Sie sie hoch (bis 40 MB). Ein Buch, dessen Illustrator noch geschützt (oder nicht genannt) ist, kommt nur als Text. Ein Buch (*The Aesop for Children*) wird am 1. Januar 2027 frei und kann ab dann hinzugefügt werden.
-- **Captain Sharko's Motley Flock** von James Dyson gehört zu Dyson Nestbox, mit eigenen Bildern.
+- **Captain Sharko's Motley Flock** von James Dyson gehört zu Dyson-Nestbox, mit eigenen Bildern.
 - **Ihre eigenen Bücher**: **＋ Ein Buch machen**, dann Seiten hinzufügen – Wörter, ein Bild (Ihre eigene Zeichnung oder Ihr Foto oder ein Bild, das Sie nutzen dürfen) oder beides. Eine Leerzeile beginnt einen neuen Absatz; eine Zeile, die mit `# ` beginnt, ist eine Überschrift. Verschieben Sie Seiten nach oben und unten, fügen Sie eine Seite nach einer anderen ein oder löschen Sie eine. Nur wer ein Buch gemacht hat, oder ein Admin, kann es ändern.
 
 ### Die Wortprüfung {#the-word-check}
@@ -338,17 +338,17 @@ Fragearten: eine richtige Antwort, mehrere richtige Antworten, richtig oder fals
 **🎬 Videos** in der Klasse gibt den Kindern ein Video ohne das, was normalerweise dazugehört – andere Videos, Kommentare, Werbung.
 
 - **Eine Datei** (Ihre eigene oder eine, die Sie teilen dürfen) wird auf dem eigenen Server der Schule aufbewahrt. Nichts kommt von woanders – die sicherste Wahl, besonders für die Jüngsten.
-- **Ein YouTube- oder Vimeo-Link**: Fügen Sie ihn ein und tippen Sie auf **🔎 Prüfen**. Dyson Nestbox fragt YouTube oder Vimeo vom Server der Schule aus, ob das Video existiert und auf anderen Seiten gezeigt werden darf, und behält eine Kopie seines Titels und Bildes. Die Kinder sehen nur dieses Bild, bis sie auf Abspielen tippen. Dann spielt der datenschutzfreundliche Player (youtube-nocookie.com oder der von Vimeo mit „do not track“) **nur den Teil, den Sie gewählt haben**, und Dyson Nestbox schließt ihn, sobald dieser Teil endet, bevor irgendetwas anderes vorgeschlagen wird.
+- **Ein YouTube- oder Vimeo-Link**: Fügen Sie ihn ein und tippen Sie auf **🔎 Prüfen**. Dyson-Nestbox fragt YouTube oder Vimeo vom Server der Schule aus, ob das Video existiert und auf anderen Seiten gezeigt werden darf, und behält eine Kopie seines Titels und Bildes. Die Kinder sehen nur dieses Bild, bis sie auf Abspielen tippen. Dann spielt der datenschutzfreundliche Player (youtube-nocookie.com oder der von Vimeo mit „do not track“) **nur den Teil, den Sie gewählt haben**, und Dyson-Nestbox schließt ihn, sobald dieser Teil endet, bevor irgendetwas anderes vorgeschlagen wird.
 
 Wählen Sie in beiden Fällen, wo es **beginnen** und **enden** soll (Minuten:Sekunden), ein **Fach**, **Notizen für das Personal** und **Fragen**, die die Kinder am Ende sehen (*Denk darüber nach …*).
 
 **Das Häkchen.** Die Kinder können ein Video erst sehen, wenn ein Mitglied des Personals **Ich habe diesen ganzen Teil des Videos angesehen und er ist für diese Klasse geeignet.** anhakt – Ihr Name und die Zeit werden gespeichert und beim Video gezeigt. Ein neuer Anfang oder ein neues Ende braucht ein neues Häkchen. Eine Kollegin kann ein Video hinzufügen, und Sie haken es später an.
 
-**Was Dyson Nestbox mit YouTube oder Vimeo nicht kann.** Es verdeckt, ändert oder blockiert nie etwas in ihrem Player – die Regeln von YouTube für andere Seiten verbieten das –, deshalb **kann Werbung, die der Besitzer des Videos gewählt hat, trotzdem erscheinen**, und die Knöpfe des Players (etwa das YouTube-Logo) funktionieren weiter. Sehen Sie sich den Teil selbst an, nehmen Sie für die Jüngsten lieber Dateien und nutzen Sie, wo es geht, Kanäle ohne Werbung. Fügen Sie hier keine Videos mit Kindern ein, ohne dass die Schule die Zustimmung dafür hat.
+**Was Dyson-Nestbox mit YouTube oder Vimeo nicht kann.** Es verdeckt, ändert oder blockiert nie etwas in ihrem Player – die Regeln von YouTube für andere Seiten verbieten das –, deshalb **kann Werbung, die der Besitzer des Videos gewählt hat, trotzdem erscheinen**, und die Knöpfe des Players (etwa das YouTube-Logo) funktionieren weiter. Sehen Sie sich den Teil selbst an, nehmen Sie für die Jüngsten lieber Dateien und nutzen Sie, wo es geht, Kanäle ohne Werbung. Fügen Sie hier keine Videos mit Kindern ein, ohne dass die Schule die Zustimmung dafür hat.
 
 ## Familien
 
-- **📣 Ankündigen** veröffentlicht eine Neuigkeit der Klasse; die Eltern bekommen eine E-Mail, dass es eine Neuigkeit gibt (der Text bleibt in Dyson Nestbox).
+- **📣 Ankündigen** veröffentlicht eine Neuigkeit der Klasse; die Eltern bekommen eine E-Mail, dass es eine Neuigkeit gibt (der Text bleibt in Dyson-Nestbox).
 - **📸 Klassenleben:** Fügen Sie einer Ankündigung bis zu 12 Fotos oder Videos hinzu. Dann müssen Sie angeben, **welche Kinder zu sehen sind**, oder **Kein Kind ist zu sehen** anhaken (eine Ausstellung, ein Modell, nur Hände). Kinder mit 🚫 lassen sich nicht anhaken: Ihre Familie hat nicht zugestimmt, dass andere Familien sie sehen, sie dürfen also nicht auf den Fotos sein. Ändert eine Familie später ihre Entscheidungen, werden die Fotos sofort vor allen Familien verborgen und Sie sehen, warum; löschen Sie den Beitrag oder veröffentlichen Sie ihn ohne dieses Kind neu. Familien können ❤️ schicken (nur eine Zahl). Beiträge werden zusammen mit den anderen Neuigkeiten nach der Aufbewahrungsfrist für Nachrichten der Schule gelöscht.
 - **📅 Kalender:** siehe [Kalender und Elterngespräche](#calendar-and-parent-meetings).
 - **Nachrichten**: Eltern können dem Personal der Klasse ihres Kindes schreiben. In den Ruhezeiten werden Sie nicht benachrichtigt. Außerhalb der Schulzeit müssen Sie nicht antworten.
@@ -359,7 +359,7 @@ Wählen Sie in beiden Fällen, wo es **beginnen** und **enden** soll (Minuten:Se
 
 ## Ohne Verbindung aufgenommene Fotos und Aufnahmen (1.15.0)
 
-In der Android- oder iPhone-App macht **Menü → 📷 Jetzt aufnehmen, später hinzufügen** Fotos und Tonaufnahmen ohne Verbindung – auf einem Ausflug, auf dem Schulhof, im Wald. Sie bleiben in der App (nicht in den Fotos Ihres Telefons) und werden an die Schule geschickt, wenn Sie wieder online sind, nur unter Ihrem eigenen Namen. Öffnen Sie dann **📥 Auf diesem Telefon aufgenommen** in Nestbox (ein Banner weist darauf hin), wählen Sie das Kind, fügen Sie ein paar Worte hinzu und **Zum Nest hinzufügen** – die übliche Prüfung der Entscheidungen der Eltern gilt. Was nicht innerhalb von 7 Tagen hinzugefügt wird, wird gelöscht.
+In der Android- oder iPhone-App macht **Menü → 📷 Jetzt aufnehmen, später hinzufügen** Fotos und Tonaufnahmen ohne Verbindung – auf einem Ausflug, auf dem Schulhof, im Wald. Sie bleiben in der App (nicht in den Fotos Ihres Telefons) und werden an die Schule geschickt, wenn Sie wieder online sind, nur unter Ihrem eigenen Namen. Öffnen Sie dann **📥 Auf diesem Telefon aufgenommen** in Dyson-Nestbox (ein Banner weist darauf hin), wählen Sie das Kind, fügen Sie ein paar Worte hinzu und **Zum Nest hinzufügen** – die übliche Prüfung der Entscheidungen der Eltern gilt. Was nicht innerhalb von 7 Tagen hinzugefügt wird, wird gelöscht.
 
 ## Kalender und Elterngespräche {#calendar-and-parent-meetings}
 
@@ -381,11 +381,11 @@ In der Android- oder iPhone-App macht **Menü → 📷 Jetzt aufnehmen, später 
 
 **🌙 Elternabend planen** (Admins, im Kalender) richtet die ganze Schule auf einmal ein: den Tag, die Uhrzeiten, Minuten pro Gespräch, eine Pause für den Weg zwischen den Räumen, vor Ort / per Video / die Familie wählt, wann die Buchung öffnet und schließt und wer teilnimmt. Klassenlehrkräfte treffen die Familien ihrer eigenen Klassen; Personal ohne Klasse (die Schulleitung, die Förderkoordination …) kann von jeder Familie gebucht werden. Die Familien werden informiert.
 
-- Familien können **✨ Alle Lehrkräfte meines Kindes buchen**: Nestbox findet die kürzeste Folge freier Zeiten mit der Pause dazwischen.
+- Familien können **✨ Alle Lehrkräfte meines Kindes buchen**: Dyson-Nestbox findet die kürzeste Folge freier Zeiten mit der Pause dazwischen.
 - **📋 Übersicht** zeigt die Zeiten, Buchungen, Sprachen und Anliegen jeder Lehrkraft. **Verschieben** Sie eine Buchung auf eine andere freie Zeit, oder **🔁 An Kollegin/Kollegen übergeben**, wenn jemand krank ist: Alle ihre Zeiten werden verschoben, und die Familien werden informiert. **🖨 Drucken** gibt jeder Lehrkraft ihren Zeitplan.
 - Lehrkräfte sehen **📋 Mein Zeitplan** für ihre eigenen Zeiten.
 
-Die Ideen dafür kommen aus kommerziellen Systemen für Elternabende (Online-Buchung, automatisch kürzeste Zeitpläne, Pausen, Wartelisten, Videotermine im Browser, Vertretungen); alles wurde für Dyson Nestbox neu geschrieben.
+Die Ideen dafür kommen aus kommerziellen Systemen für Elternabende (Online-Buchung, automatisch kürzeste Zeitpläne, Pausen, Wartelisten, Videotermine im Browser, Vertretungen); alles wurde für Dyson-Nestbox neu geschrieben.
 
 Termine werden 60 Tage nach ihrem Ende gelöscht, Gesprächszeiten und Elternabende 30 Tage danach.
 

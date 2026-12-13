@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Downloads the OpenDyslexic font (SIL Open Font License 1.1) into web/fonts/, so the
 # "Dyslexia font" reading setting can use it. Run once from the project folder, then commit
-# the files. Dyson Nestbox serves them itself; pupils' devices never contact another site.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# the files. Dyson-Nestbox serves them itself; pupils' devices never contact another site.
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail
 cd "$(dirname "$0")/.."

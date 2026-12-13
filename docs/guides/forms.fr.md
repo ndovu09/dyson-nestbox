@@ -1,7 +1,7 @@
-<!-- translated from forms.md, sha256 fc2decbdedb6 -->
+<!-- translated from forms.md, sha256 5c9299f84096 -->
 # Formulaires de sorties et d’activités
 
-*Nouveau dans la version 1.24.0.* **📋 Formulaires** interroge les familles au sujet d’une sortie, d’une activité ou d’un club – « mon enfant peut-il participer ? », « j’ai lu ceci », ou seulement quelques questions (le choix d’un club, pique-nique ou repas à la cantine, un numéro de téléphone pour la journée). Les familles répondent sur la page de leur enfant dans Dyson Nestbox et reçoivent un e-mail ; vous voyez tout de suite qui a répondu.
+*Nouveau dans la version 1.24.0.* **📋 Formulaires** interroge les familles au sujet d’une sortie, d’une activité ou d’un club – « mon enfant peut-il participer ? », « j’ai lu ceci », ou seulement quelques questions (le choix d’un club, pique-nique ou repas à la cantine, un numéro de téléphone pour la journée). Les familles répondent sur la page de leur enfant dans Dyson-Nestbox et reçoivent un e-mail ; vous voyez tout de suite qui a répondu.
 
 Activez ou désactivez la fonction sous **Administration → Fonctions → Formulaires de sorties et d’activités**.
 
@@ -18,7 +18,7 @@ Activez ou désactivez la fonction sous **Administration → Fonctions → Formu
 6. **Questions** (facultatif) : oui / non, un choix ou une réponse écrite ; cochez *Une réponse est nécessaire* quand il faut y répondre.
 7. Choisissez les **classes** et **📨 Envoyer aux familles**.
 
-> **Pas de questions de santé.** Merci de ne pas poser de questions sur la santé, les allergies ou les médicaments dans un formulaire : ce sont des données sensibles (catégories particulières de données) et plus de personnel peut voir un formulaire que ce que permet la fiche médicale de votre école. Dyson Nestbox vous le rappelle si une question y ressemble.
+> **Pas de questions de santé.** Merci de ne pas poser de questions sur la santé, les allergies ou les médicaments dans un formulaire : ce sont des données sensibles (catégories particulières de données) et plus de personnel peut voir un formulaire que ce que permet la fiche médicale de votre école. Dyson-Nestbox vous le rappelle si une question y ressemble.
 
 ## Qui a répondu
 

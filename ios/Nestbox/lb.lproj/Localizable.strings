@@ -1,13 +1,13 @@
-/* Dyson Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
-"nestbox_logo_desc" = "Logo vun Dyson Nestbox";
-"setup_title" = "Wou ass den Nestbox vun Ärer Schoul?";
+/* Dyson-Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
+"nestbox_logo_desc" = "Logo vun Dyson-Nestbox";
+"setup_title" = "Wou ass den Dyson-Nestbox vun Ärer Schoul?";
 "setup_intro" = "Scannt e QR-Code vun Ärer Schoul oder tippt d’Adress an, déi d’Schoul Iech ginn huet.";
 "scan_qr" = "QR-Code scannen";
 "address_label" = "Adress vun der Schoul";
 "connect" = "Verbannen";
 "checking" = "Gëtt gepréift…";
 "use_default" = "dyson-nestbox.fr benotzen";
-"setup_privacy" = "Dës App huet keng Reklamm a keen Tracking. Si schwätzt nëmme mam Nestbox vun Ärer Schoul.";
+"setup_privacy" = "Dës App huet keng Reklamm a keen Tracking. Si schwätzt nëmme mam Dyson-Nestbox vun Ärer Schoul.";
 "confirm_title" = "Ass dat Är Schoul?";
 "run_by" = "Bedriwwe vun %1$@";
 "privacy_link" = "Wéi dës Schoul Är Donnéeë schützt";
@@ -27,13 +27,13 @@
 "offline_title" = "%1$@ ass net ze erreechen";
 "offline_text" = "Kuckt Är Internetverbindung no a probéiert nach eng Kéier.";
 "retry" = "Nach eng Kéier probéieren";
-"about_title" = "Iwwer Dyson Nestbox";
+"about_title" = "Iwwer Dyson-Nestbox";
 "about_text" = "Versioun %1$@. Fräi Software (EUPL-1.2). Keng Reklamm, keen Tracking: d’Donnéeë vun Ärer Schoul bleiwen op hirem eegene Server, an dës App schéckt näischt anzwousch anescht hin.";
 "connected_to" = "Verbonne mat %1$@ (%2$@)";
 "source_code" = "Quellcode";
 "close" = "Zoumaachen";
 "err_address" = "Dat ass keng gülteg https-Adress.";
-"err_not_nestbox" = "Dës Adress ass keen Dyson Nestbox.";
+"err_not_nestbox" = "Dës Adress ass keen Dyson-Nestbox.";
 "err_too_old" = "Dës Schoul brauch eng méi nei Versioun vun der App. Aktualiséiert se w.e.g.";
 "err_unreachable" = "Dës Adress ass net ze erreechen. Kuckt se an Är Internetverbindung no.";
 "qr_prompt" = "Riicht d’Kamera op de QR-Code";

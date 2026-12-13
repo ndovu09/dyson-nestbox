@@ -1,6 +1,6 @@
-# Outside reviews before real pupils use Dyson Nestbox
+# Outside reviews before real pupils use Dyson-Nestbox
 
-Dyson Nestbox has automatic tests, but some things need people. Before pupils' real work goes in, ask for these four reviews. Each pack below says what to send the reviewer, what to ask and how long it usually takes.
+Dyson-Nestbox has automatic tests, but some things need people. Before pupils' real work goes in, ask for these four reviews. Each pack below says what to send the reviewer, what to ask and how long it usually takes.
 
 | Review | Who | Pack | Typical time |
 |---|---|---|---|

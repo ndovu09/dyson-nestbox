@@ -2,10 +2,10 @@
 //
 // The nightly backup (lifecycle.js) writes an encrypted copy of the database. Since 1.9.0 it also keeps
 // an encrypted copy of every uploaded file in BACKUP_DIR/files/<school>/<id>. Only new or changed files
-// are copied. Files that are deleted from Dyson Nestbox move to BACKUP_DIR/files-removed/<day>/ and are
+// are copied. Files that are deleted from Dyson-Nestbox move to BACKUP_DIR/files-removed/<day>/ and are
 // deleted for good after BACKUP_DAYS, like the database backups, so a deleted file does not live on.
 // Copy BACKUP_DIR to another place (another server, a disk at school) so a broken server can be rebuilt.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +42,7 @@ export function backupFiles(app) {
       copied++; bytes += st.size;
     } catch { failed++; }
   }
-  // Files deleted from Dyson Nestbox: keep their copy for BACKUP_DAYS (a database backup may still need them).
+  // Files deleted from Dyson-Nestbox: keep their copy for BACKUP_DAYS (a database backup may still need them).
   for (const school of fs.readdirSync(mirror)) {
     const dir = path.join(mirror, school);
     if (!fs.statSync(dir).isDirectory()) continue;

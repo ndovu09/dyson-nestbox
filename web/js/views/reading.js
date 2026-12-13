@@ -1,7 +1,7 @@
 // Reading aloud log (1.0.0): pupils record themselves reading a passage; the teacher listens,
 // taps the words that were read wrongly and checks the time. Words read correctly per minute
 // are worked out from that. No speech recognition and no automatic scoring.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, fmtTime, upload, query, LANGS, state } from '../core.js';
 import { howLink } from './common.js';

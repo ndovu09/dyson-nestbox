@@ -2,7 +2,7 @@
 
 *New in 1.13.0. App version 1.0.0. Status: written and ready to build; **not yet compiled or tested on a device** – the first build on GitHub will show any mistakes, which are then fixed from the build log.*
 
-The iOS app does the same job as the [Android app](android-app.md): it opens the school's own Dyson Nestbox and adds what a phone can do better. The website itself is unchanged – the app offers the same `window.NestboxApp` functions as the Android app, so pages that already work with Android work here too.
+The iOS app does the same job as the [Android app](android-app.md): it opens the school's own Dyson-Nestbox and adds what a phone can do better. The website itself is unchanged – the app offers the same `window.NestboxApp` functions as the Android app, so pages that already work with Android work here too.
 
 | | |
 |---|---|
@@ -34,18 +34,18 @@ What works offline differs between the two apps, because of how Apple's web view
 
 | | Android app | iPhone app | iPhone Home Screen web app (Safari) |
 |---|---|---|---|
-| Open Nestbox without internet (last version of the screens) | ✅ service worker | ❌ shows the offline screen | ✅ service worker |
+| Open Dyson-Nestbox without internet (last version of the screens) | ✅ service worker | ❌ shows the offline screen | ✅ service worker |
 | Save work offline and send it later (outbox) | ✅ | ✅ once the page has loaded | ✅ |
 | Practice apps already opened once | ✅ | ❌ | ✅ |
 | Practice progress made offline, sent later (1.14.0) | ✅ | ✅ (if the page was open) | ✅ |
 | Take photos and record sound with no connection, sent later (1.15.0) | ✅ app 1.3.0 | ✅ | ❌ |
 
-Apple allows service workers inside an app's web view only for a fixed list of at most 10 websites ("App-Bound Domains"), and the list stops the app from opening any other school. Dyson Nestbox serves many schools, so the iPhone app cannot use one.
+Apple allows service workers inside an app's web view only for a fixed list of at most 10 websites ("App-Bound Domains"), and the list stops the app from opening any other school. Dyson-Nestbox serves many schools, so the iPhone app cannot use one.
 
 **Recommendation:** keep the apps as thin as they are, and add native offline features only where they bring real value:
 
 1. **Done in 1.15.0 – a native "Capture now, add later" screen** (see below) that works with no connection at all. This is the one thing pupils and teachers really need offline (school trips, the playground, weak Wi-Fi), and it also strengthens the App Store case (guideline 4.2).
-2. **Not recommended:** copying the whole Nestbox (journals, messages, class lists) onto phones for offline reading. It would put children's personal data on many devices, including shared and lost ones, and make deletion at the end of the year unreliable. Nestbox's privacy promises depend on the data staying on the school's server.
+2. **Not recommended:** copying the whole Dyson-Nestbox (journals, messages, class lists) onto phones for offline reading. It would put children's personal data on many devices, including shared and lost ones, and make deletion at the end of the year unreliable. Dyson-Nestbox's privacy promises depend on the data staying on the school's server.
 3. On iPhones and iPads, families who need offline reading of the screens can use the Home Screen web app, which also gets Web Push (1.13.0).
 
 ## Capture now, add later (1.15.0)
@@ -72,7 +72,7 @@ The workflow is `.github/workflows/ios.yml`. It runs only on GitHub, so the Code
 
 1. **Apple Developer Program** – join at <https://developer.apple.com/programs/> (99 USD a year; schools and non-profits can ask for a fee waiver).
 2. **Bundle ID** – *developer.apple.com → Certificates, IDs & Profiles → Identifiers → +* → App IDs → App → *Explicit* `fr.dysonnestbox.app`. Tick no extra capabilities.
-3. **The app in App Store Connect** – *appstoreconnect.apple.com → Apps → + → New App*: platform iOS, name *Dyson Nestbox*, language English, bundle ID as above, SKU `dyson-nestbox`.
+3. **The app in App Store Connect** – *appstoreconnect.apple.com → Apps → + → New App*: platform iOS, name *Dyson-Nestbox*, language English, bundle ID as above, SKU `dyson-nestbox`.
 4. **An API key for GitHub** – *App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → +*: name *GitHub*, access **Admin** (needed so the build can make its own signing certificate). Download the `.p8` file – **Apple lets you download it only once**; keep a copy offline next to the Android keystore. Note the **Key ID** and the **Issuer ID** on that page.
 5. **Your Team ID** – *developer.apple.com → Account → Membership details* (10 characters).
 6. **GitHub secrets** – *github.com/ndovu09/dyson-nestbox → Settings → Secrets and variables → Actions → New repository secret*:
@@ -99,13 +99,13 @@ Codeberg mirrors the tag to GitHub, GitHub builds it (10–20 minutes) and uploa
 
 ### TestFlight and the App Store
 
-1. *App Store Connect → Apps → Dyson Nestbox → **TestFlight***: the build appears after Apple's processing (5–30 minutes). Add yourself under *Internal Testing*, then install the **TestFlight** app on the iPhone and open the invitation.
+1. *App Store Connect → Apps → Dyson-Nestbox → **TestFlight***: the build appears after Apple's processing (5–30 minutes). Add yourself under *Internal Testing*, then install the **TestFlight** app on the iPhone and open the invitation.
 2. The first time, fill in the App Store listing (*Distribution* tab):
    - description in English, French, German (and Luxembourgish if Apple offers it; otherwise in the description)
    - screenshots from the **demo** – never real pupils – for 6.9" iPhone and 13" iPad
    - **App Privacy**: *Data Not Collected* (the developer collects nothing; each school's server is run by the school under its own privacy notice – link the school's notice and `docs/legal/android-app-privacy.md` adapted for iOS)
    - age rating questionnaire, category *Education*, support URL and privacy policy URL
-   - **App Review Information**: a sign-in for the reviewer on a demo school (an address and a parent account with sample data), and a note: *"The app connects to a school's own Dyson Nestbox server. Use the address and account below."*
+   - **App Review Information**: a sign-in for the reviewer on a demo school (an address and a parent account with sample data), and a note: *"The app connects to a school's own Dyson-Nestbox server. Use the address and account below."*
 3. Choose the build under the version and press **Add for Review**, then **Submit**.
 
 ### App Review: what to expect

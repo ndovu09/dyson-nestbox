@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 Categories:
   - Education
@@ -10,7 +10,7 @@ IssueTracker: https://codeberg.org/ndovu09/dyson-nestbox/issues
 Changelog: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/CHANGELOG.md
 Donate: https://www.paypal.com/donate/?hosted_button_id=8MMH3G6BM2NU8
 
-AutoName: Dyson Nestbox
+AutoName: Dyson-Nestbox
 
 RepoType: git
 Repo: https://codeberg.org/ndovu09/dyson-nestbox.git

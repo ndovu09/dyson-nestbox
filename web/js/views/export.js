@@ -1,6 +1,6 @@
 // Export teacher assessment: for iSAMS (Excel, one row per pupil with the iSAMS SchoolID)
 // or for analysis (one row per mark). Choose as much or as little as you need.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, toast, field, busy, query, errorText, fmtDate } from '../core.js';
 

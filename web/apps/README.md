@@ -1,6 +1,6 @@
 # Practice apps
 
-Each folder here is a practice app that pupils open from their Nestbox home
+Each folder here is a practice app that pupils open from their Dyson-Nestbox home
 (for example `type/` for typing and `luxembourgish/` for Luxembourgish).
 
 A folder needs an `app.json` and its own files. See

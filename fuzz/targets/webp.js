@@ -1,5 +1,5 @@
 // Fuzz target: WebP cleaning (server/files.js stripWebp) – EXIF and XMP chunks and their VP8X flags never survive.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { stripWebp } from '../../server/files.js';
 import { cleanedOnce, must } from '../check.js';

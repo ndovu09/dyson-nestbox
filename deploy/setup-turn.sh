@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sets up a TURN/STUN server (coturn) on this Debian server for Dyson Nestbox video meetings (1.14.0).
+# Sets up a TURN/STUN server (coturn) on this Debian server for Dyson-Nestbox video meetings (1.14.0).
 #
 # Why: two browsers on different networks (school and home) need help to find each other. STUN tells each device
 # its public address; when a network blocks direct connections, TURN relays the (encrypted) call. Your own server
@@ -7,14 +7,14 @@
 # cannot see or hear it, and nothing is recorded.
 #
 # Run as root:   sh deploy/setup-turn.sh turn.your-school.lu [--tls] [--tls-port 5349]
-# (the name must point to this server; the HTTPS name of Nestbox is fine, e.g. dyson-nestbox.fr)
+# (the name must point to this server; the HTTPS name of Dyson-Nestbox is fine, e.g. dyson-nestbox.fr)
 # Then add the three printed lines to /etc/dyson-nestbox.env and restart:  systemctl restart nestbox
 #
 # 1.20.0 --tls: TURN over TLS as well ("turns:"), for strict networks that only let encrypted TCP out. It uses the
 # certificate Caddy already has for this name (copied again every week). Port 5349 is the standard one; port 443 is
-# what the strictest networks allow, but Caddy uses 443 on a normal Nestbox server – use --tls-port 443 only if this
+# what the strictest networks allow, but Caddy uses 443 on a normal Dyson-Nestbox server – use --tls-port 443 only if this
 # TURN server has its own address or Caddy runs elsewhere. Other certificate files: CERT=… KEY=… sh deploy/setup-turn.sh …
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -eu
 NAME="${1:-}"
@@ -39,7 +39,7 @@ apt-get install -y -qq coturn openssl >/dev/null
 OLD_SECRET=$(sed -n 's/^static-auth-secret=//p' /etc/turnserver.conf 2>/dev/null | head -n 1)
 SECRET=${OLD_SECRET:-$(openssl rand -hex 32)}
 cat > /etc/turnserver.conf <<EOF
-# Dyson Nestbox video meetings – written by deploy/setup-turn.sh
+# Dyson-Nestbox video meetings – written by deploy/setup-turn.sh
 listening-port=3478
 fingerprint
 use-auth-secret
@@ -76,7 +76,7 @@ simple-log
 EOF
 if [ "$TLS" = 1 ]; then
   if [ "$TLS_PORT" = 443 ] && command -v ss >/dev/null 2>&1 && ss -ltn 'sport = :443' | grep -q LISTEN; then
-    echo "Port 443 is already used on this server (probably Caddy, for Nestbox itself). Use the default --tls-port 5349,"
+    echo "Port 443 is already used on this server (probably Caddy, for Dyson-Nestbox itself). Use the default --tls-port 5349,"
     echo "or run TURN on a server or address of its own."; exit 1
   fi
   CERT=${CERT:-$(ls /var/lib/caddy/.local/share/caddy/certificates/*/"$NAME"/"$NAME".crt 2>/dev/null | head -n 1)}
@@ -89,7 +89,7 @@ if [ "$TLS" = 1 ]; then
   # Copied now and every week (certificates are renewed every few weeks); coturn restarts only when they changed.
   cat > /etc/cron.weekly/nestbox-turn-cert <<CRON
 #!/bin/sh
-# Dyson Nestbox: the certificate for TURN over TLS (written by deploy/setup-turn.sh)
+# Dyson-Nestbox: the certificate for TURN over TLS (written by deploy/setup-turn.sh)
 if ! cmp -s "$CERT" /etc/coturn/tls/turn.crt || ! cmp -s "$KEY" /etc/coturn/tls/turn.key; then
   install -m 644 -o root -g turnserver "$CERT" /etc/coturn/tls/turn.crt
   install -m 640 -o root -g turnserver "$KEY" /etc/coturn/tls/turn.key

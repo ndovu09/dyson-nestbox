@@ -1,6 +1,6 @@
 // Minimal ZIP writer (no outside libraries). Text is deflated; media is stored as-is
 // because it is already compressed. Writes entries one at a time to keep memory low.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import zlib from 'node:zlib';

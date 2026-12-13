@@ -1,6 +1,6 @@
-// Asks a server whether it is a Dyson Nestbox, and fetches the school's name, logo and colours.
+// Asks a server whether it is a Dyson-Nestbox, and fetches the school's name, logo and colours.
 // Only two public addresses are read; no account or personal data is involved.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 
@@ -12,7 +12,7 @@ import java.net.URL
 
 sealed class Lookup {
     data class Found(val school: School) : Lookup()
-    /** The address answered, but it is not a Dyson Nestbox. */
+    /** The address answered, but it is not a Dyson-Nestbox. */
     data object NotNestbox : Lookup()
     /** The server needs a newer app. */
     data object TooOld : Lookup()
@@ -25,7 +25,7 @@ private fun getJson(url: String): JSONObject {
     try {
         c.connectTimeout = 10_000
         c.readTimeout = 10_000
-        c.instanceFollowRedirects = false // a Nestbox answers directly; never follow a redirect elsewhere
+        c.instanceFollowRedirects = false // a Dyson-Nestbox answers directly; never follow a redirect elsewhere
         c.setRequestProperty("Accept", "application/json")
         c.setRequestProperty("User-Agent", "DysonNestboxApp/${BuildConfig.VERSION_CODE} (Android)")
         if (c.responseCode != 200) throw IllegalStateException("HTTP ${c.responseCode}")
@@ -55,7 +55,7 @@ suspend fun lookUpSchool(origin: String): Lookup = withContext(Dispatchers.IO) {
     } catch (e: Exception) {
         return@withContext if (e.message?.startsWith("HTTP 404") == true) Lookup.NotNestbox else Lookup.Unreachable(e.message ?: e.javaClass.simpleName)
     }
-    if (wk.optString("app") != "Dyson Nestbox") return@withContext Lookup.NotNestbox
+    if (wk.optString("app") !in setOf("Dyson Nestbox", "Dyson-Nestbox")) return@withContext Lookup.NotNestbox
     if (wk.optInt("minAppVersion", 1) > BuildConfig.API_VERSION) return@withContext Lookup.TooOld
 
     // The school this address belongs to (one server can host several schools, each on its own address).

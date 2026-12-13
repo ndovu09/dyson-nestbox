@@ -1,4 +1,4 @@
-// The Dyson Nestbox application: request pipeline, sessions and route registration.
+// The Dyson-Nestbox application: request pipeline, sessions and route registration.
 //
 // HOW A REQUEST IS HANDLED (app.handle, at the end of this file). The order matters when you debug a refusal:
 //   1. security headers (http.js)               2. the route is found (http.js Router; /api/… only)
@@ -14,7 +14,7 @@
 // "… error GET /api/…" and answered 500 server_error. To find where a code is raised: npm run errors -- <code>.
 // More output: LOG_REQUESTS=1 logs every request (status and time); NESTBOX_DEBUG=<areas> adds debug lines
 // (server/debug.js). See docs/developers/debugging.md.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { blockedFeature } from './features.js';
 import path from 'node:path';
@@ -259,7 +259,7 @@ export function createApp(cfg, deps = {}) {
       } else if (p.startsWith('/apps/') && (req.method === 'GET' || req.method === 'HEAD')) {
         // Bundled practice apps: their own files from this server only. Inline scripts and
         // styles are allowed (many small apps use them), but they can still only talk to
-        // this server, and only Nestbox itself may show them in a frame.
+        // this server, and only Dyson-Nestbox itself may show them in a frame.
         const appInfo = app.practiceApps?.get(p.split('/')[2]);
         const media = ["'self'", 'data:', 'blob:', ...(appInfo?.allowMedia || [])].join(' ');
         res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src ${media}; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`);

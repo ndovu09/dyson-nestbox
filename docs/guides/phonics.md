@@ -13,7 +13,7 @@ Switch it on or off under **Admin → Features → Phonics**.
 | German | 6 | 56 | 122 | Lernwörter; syllables |
 | Luxembourgish | 6 | 49 | 74 | tricky words; syllables |
 
-The order is Dyson Nestbox's own: no published scheme is followed or copied. It starts with a few frequent single letters that make many short words, then adds the rest, letters that together make one sound (sh, ou, ei, sch …), and finally other spellings of sounds already known. Words are written sound by sound, so they appear with **sound buttons**: a dot under a letter that is one sound, a line under letters that make one sound together, a pale letter that is silent, and a linked pair for a split sound (cake: a…e).
+The order is Dyson-Nestbox's own: no published scheme is followed or copied. It starts with a few frequent single letters that make many short words, then adds the rest, letters that together make one sound (sh, ou, ei, sch …), and finally other spellings of sounds already known. Words are written sound by sound, so they appear with **sound buttons**: a dot under a letter that is one sound, a line under letters that make one sound together, a pale letter that is silent, and a linked pair for a split sound (cake: a…e).
 
 > The Luxembourgish list follows the 2019 spelling and was written with care, but please have a Luxembourgish teacher look through it. Every school can **hide** any word and **add** its own (see *Words*).
 
@@ -29,11 +29,11 @@ Choose **Sounds**, **Words**, **Tricky words**, **Alien words** (English) or **S
 
 ## 📖 Stories (1.24.0)
 
-Short **decodable books** for each set: every word can be read with the sounds of that set and the sets before it, or is a tricky word already taught. There is at least one story per set in each language (written for Dyson Nestbox; please have a teacher of the language read the French and Luxembourgish ones through).
+Short **decodable books** for each set: every word can be read with the sounds of that set and the sets before it, or is a tricky word already taught. There is at least one story per set in each language (written for Dyson-Nestbox; please have a teacher of the language read the French and Luxembourgish ones through).
 
 - **Read on the board**: one page at a time, big. Tap a sound to hear it in your voice; tricky words are marked (wavy line) – tap one to hear the whole word. Arrow keys or the space bar turn the page.
 - **Children** find **📖 Stories** on their phonics page: only the stories of their set and the sets before it. A star shows the ones they have read; it counts as practice for the teacher.
-- **Write a story**: choose the set, write one or two short sentences a page and an emoji as the picture. As you type, Dyson Nestbox lists the words that use **sounds not taught yet** (⛔) and words that use taught letters but are not in the word lists (👀 – check that they read as they are written, or add them under *Words*).
+- **Write a story**: choose the set, write one or two short sentences a page and an emoji as the picture. As you type, Dyson-Nestbox lists the words that use **sounds not taught yet** (⛔) and words that use taught letters but are not in the word lists (👀 – check that they read as they are written, or add them under *Words*).
 - **Children see it**: untick to hide a story (built-in or your own) from the children.
 - **🖨️** prints a story as a little book, two pages to a sheet.
 
@@ -66,7 +66,7 @@ Record each sound once, as you say it in class: the **pure sound**, short – �
 
 ## 📝 Words
 
-Every word of every set, with its sound buttons. **Untick** a word to hide it from children (it stays visible to staff). **＋ Add a word**: write it sound by sound with “·”, “-” or “.” between the sounds, then “|” and an emoji for a picture, for example `sh-i-p|🚢` or `F-i-sch|🐟`; a silent letter gets “°” (`l·ou·p°`). Dyson Nestbox works out from which set children can read it, and refuses a sound that is not in the list.
+Every word of every set, with its sound buttons. **Untick** a word to hide it from children (it stays visible to staff). **＋ Add a word**: write it sound by sound with “·”, “-” or “.” between the sounds, then “|” and an emoji for a picture, for example `sh-i-p|🚢` or `F-i-sch|🐟`; a silent letter gets “°” (`l·ou·p°`). Dyson-Nestbox works out from which set children can read it, and refuses a sound that is not in the list.
 
 ## Children: practice, in class or at home
 
@@ -92,4 +92,4 @@ On the child's page, **🔤 Phonics** shows the set, the sounds the child knows,
 
 ## Where the ideas come from
 
-Systematic synthetic phonics – teach a few sounds, blend them into words at once, read made-up words to check decoding, a sound check every few weeks, groups by stage – is common practice, seen for example in Read Write Inc. (Ruth Miskin) and Reading Eggs. Dyson Nestbox uses the ideas only; none of their pictures, rhymes, mnemonic phrases, cards, word lists or order of sounds. See [credits](../credits.md).
+Systematic synthetic phonics – teach a few sounds, blend them into words at once, read made-up words to check decoding, a sound check every few weeks, groups by stage – is common practice, seen for example in Read Write Inc. (Ruth Miskin) and Reading Eggs. Dyson-Nestbox uses the ideas only; none of their pictures, rhymes, mnemonic phrases, cards, word lists or order of sounds. See [credits](../credits.md).

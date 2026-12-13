@@ -1,4 +1,4 @@
-<!-- translated from curriculum.md, sha256 a00a82213b24 -->
+<!-- translated from curriculum.md, sha256 993965d46d13 -->
 # Lehrplan-Standards, Notenbuch und Notizen fürs Zeugnis
 
 Lehrkräfte können Lehrplan-Standards mit einer Aufgabe verknüpfen, jedes Kind danach bewerten und alles in einem **Notenbuch** sehen, zusammen mit Quizzen, Rechtschreibung, Einmaleins, Tippen und Luxemburgisch-Übungen. Die Seite **Notizen fürs Zeugnis** fasst alles für ein Kind zusammen, fertig zum Kopieren in ein Zeugnis.
@@ -32,7 +32,7 @@ Kinder und Familien sehen diese Stufen in der App nicht. Sie sind als personenbe
 
 ## Eingebaute Rahmen
 
-Die eingebauten Aussagen sind **kurze Zusammenfassungen auf Englisch, Französisch, Deutsch und Luxemburgisch**, geschrieben, damit Sie den richtigen Standard schnell finden. Sie sind nicht der offizielle Wortlaut. Codes wie `COMP-KS2-3` oder `LB-EO-C2-1` wurden für Dyson Nestbox erfunden, wo ein Rahmen keine eigenen Codes hat; CSTA-Codes sind die der CSTA.
+Die eingebauten Aussagen sind **kurze Zusammenfassungen auf Englisch, Französisch, Deutsch und Luxemburgisch**, geschrieben, damit Sie den richtigen Standard schnell finden. Sie sind nicht der offizielle Wortlaut. Codes wie `COMP-KS2-3` oder `LB-EO-C2-1` wurden für Dyson-Nestbox erfunden, wo ein Rahmen keine eigenen Codes hat; CSTA-Codes sind die der CSTA.
 
 | Rahmen | Was enthalten ist | Offizielle Quelle | Lizenz |
 |---|---|---|---|
@@ -51,9 +51,9 @@ Admins können jeden Rahmen unter **Schuladmin → Lehrplan** ausschalten.
 
 Der neue *plan d’études de l’enseignement fondamental* (MENJE/SCRIPT, veröffentlicht im Februar 2026) gilt für die **Zyklen 1 und 2 ab dem Schuljahr 2026/27** und für die **Zyklen 3 und 4 ab 2027/28**. Für jeden Zyklus, Bereich und Teilbereich beschreibt er eine gemeinsame **Grundstufe**, die am Ende des Zyklus erwartet wird (*niveau socle*, SO), und eine **fortgeschrittene Stufe**, die darüber hinausgeht (*niveau avancé*, AV). Solange die Grundstufe nicht erreicht ist, ist das Kind *en voie d’acquisition*.
 
-In Dyson Nestbox ist jeder Punkt ein Teilbereich für einen Zyklus, zum Beispiel `C2-MA-NO` *Zahlen und Rechenoperationen – Ende Zyklus 2, Grundstufe*. Bewerten Sie so:
+In Dyson-Nestbox ist jeder Punkt ein Teilbereich für einen Zyklus, zum Beispiel `C2-MA-NO` *Zahlen und Rechenoperationen – Ende Zyklus 2, Grundstufe*. Bewerten Sie so:
 
-| Dyson Nestbox | Plan d’études |
+| Dyson-Nestbox | Plan d’études |
 |---|---|
 | Noch nicht · Auf dem Weg | *en voie d’acquisition* |
 | **Erreicht** | Grundstufe erreicht (*niveau socle*) |
@@ -65,7 +65,7 @@ Was enthalten ist:
 - **Zyklen 2, 3 und 4**: Sprachen (Luxemburgisch, Deutsch und Französisch, jeweils mit Sprechen, Hörverstehen, Schreiben und Lesen), Mathematik (5 Teilbereiche), Naturwissenschaften (4), Kunst und Musik (3), Bewegung, Sport und Gesundheit (6), *Vie et société* (6).
 - **Zyklen 2–4**: die sieben fächerübergreifenden Themen (Gesundheit und Wohlbefinden, Beziehungs- und Sexualerziehung, nachhaltige Entwicklung, Medien/Digitales/KI, Wirtschaft und Geld, Kultur und Erbe, demokratische Bürgerschaft und Menschenrechte).
 
-Die Codes wurden für Dyson Nestbox erfunden: `C` + Zyklus, ein Bereich (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) und ein Teilbereich. Es werden nur die offiziellen Namen der Bereiche verwendet. Die Deskriptoren selbst (*l’élève est capable de…*) stehen auf [plandetudes.lu](https://plandetudes.lu/) – der Plattform, die das Ministerium für Lehrkräfte aufbaut – und werden nicht in Dyson Nestbox kopiert. Braucht Ihre Schule die ausführlichen Deskriptoren, importieren Sie sie als eigenen Rahmen (siehe unten).
+Die Codes wurden für Dyson-Nestbox erfunden: `C` + Zyklus, ein Bereich (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) und ein Teilbereich. Es werden nur die offiziellen Namen der Bereiche verwendet. Die Deskriptoren selbst (*l’élève est capable de…*) stehen auf [plandetudes.lu](https://plandetudes.lu/) – der Plattform, die das Ministerium für Lehrkräfte aufbaut – und werden nicht in Dyson-Nestbox kopiert. Braucht Ihre Schule die ausführlichen Deskriptoren, importieren Sie sie als eigenen Rahmen (siehe unten).
 
 ## Andere Rahmen importieren (ISTE, der vollständige plan d’études, eigene Ziele)
 
@@ -82,6 +82,6 @@ code,text,strand,band
 - Ein erneuter Import mit demselben Kurznamen **ersetzt** die Liste. Bereits vergebene Stufen gelten weiter, solange die Codes gleich bleiben.
 - Entfernen Sie einen importierten Rahmen, bleiben die vergebenen Stufen erhalten; sie zeigen dann nur noch den Code.
 
-**ISTE Standards:** Dyson Nestbox enthält sie nicht, weil die ISTE sie gesondert lizenziert. Die ISTE erlaubt die kostenlose Nutzung im nichtkommerziellen Unterricht nach ihrer Vereinbarung *permitted educational use*, die auch das Einstellen der Standards auf der eigenen Plattform der Schule abdeckt. Nehmen Sie diese Vereinbarung auf [iste.org/standards](https://iste.org/standards) oder [iste.org/permissions-licensing](https://iste.org/permissions-licensing) an und importieren Sie dann die Standards, die Ihre Schule nutzt (zum Beispiel die ISTE Standards for Students, Codes 1.1.a bis 1.7.d).
+**ISTE Standards:** Dyson-Nestbox enthält sie nicht, weil die ISTE sie gesondert lizenziert. Die ISTE erlaubt die kostenlose Nutzung im nichtkommerziellen Unterricht nach ihrer Vereinbarung *permitted educational use*, die auch das Einstellen der Standards auf der eigenen Plattform der Schule abdeckt. Nehmen Sie diese Vereinbarung auf [iste.org/standards](https://iste.org/standards) oder [iste.org/permissions-licensing](https://iste.org/permissions-licensing) an und importieren Sie dann die Standards, die Ihre Schule nutzt (zum Beispiel die ISTE Standards for Students, Codes 1.1.a bis 1.7.d).
 
 **Plan d’études:** Um den offiziellen französischen Wortlaut oder andere Fächer (Französisch, Deutsch, Mathematik …) zu nutzen, kopieren Sie die benötigten Deskriptoren aus dem veröffentlichten *plan d’études* in eine CSV-Datei und importieren Sie sie, zum Beispiel mit Codes `MA-C3-…`.

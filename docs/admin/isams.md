@@ -1,14 +1,14 @@
 # Connecting iSAMS
 
-Dyson Nestbox can fill itself from **iSAMS**: pupils, their forms or teaching sets, staff and parent emails. The connection is **read-only and one-way** — Dyson Nestbox never writes anything back to iSAMS — and it only keeps the few fields it needs.
+Dyson-Nestbox can fill itself from **iSAMS**: pupils, their forms or teaching sets, staff and parent emails. The connection is **read-only and one-way** — Dyson-Nestbox never writes anything back to iSAMS — and it only keeps the few fields it needs.
 
 > Status: built against the iSAMS Batch API’s documented JSON format and tested with sample data. Please test with a copy of your school’s data first, and tell us how it goes.
 >
-> **From 1.25.0: the key's client secret.** From **2 November 2026** iSAMS accepts Batch API requests only when they authenticate with the key's own **client secret** (as the maintained iSAMS client library spkm/isams-api does). Dyson Nestbox 1.25.0 does the same: it asks iSAMS for a short-lived token with the key and its secret (`/auth/connect/token`, scope `apiv1`), then reads the Batch API with that token. Enter the **client secret** next to the key (step 2). The Batch API is expected to give way to the REST API; a REST connector is on the roadmap. If the connection fails, the **CSV export** from iSAMS still works (see [importing people](import.md)).
+> **From 1.25.0: the key's client secret.** From **2 November 2026** iSAMS accepts Batch API requests only when they authenticate with the key's own **client secret** (as the maintained iSAMS client library spkm/isams-api does). Dyson-Nestbox 1.25.0 does the same: it asks iSAMS for a short-lived token with the key and its secret (`/auth/connect/token`, scope `apiv1`), then reads the Batch API with that token. Enter the **client secret** next to the key (step 2). The Batch API is expected to give way to the REST API; a REST connector is on the roadmap. If the connection fails, the **CSV export** from iSAMS still works (see [importing people](import.md)).
 
 ## What is read, and what is kept
 
-| From iSAMS | Kept in Dyson Nestbox |
+| From iSAMS | Kept in Dyson-Nestbox |
 |---|---|
 | Current pupils: forename / preferred name, surname, NC year, form, school ID | First name (preferred name if set), last name, year group, class. The school ID is **not stored** — only a keyed hash, so records can be matched next time. |
 | Contacts: name, email, linked pupils, correspondence flag | First name, last name, email, links to their children. Only contacts marked for correspondence by default. |
@@ -21,17 +21,17 @@ Dyson Nestbox can fill itself from **iSAMS**: pupils, their forms or teaching se
 
 Ask your iSAMS administrator (in the *Control Panel → API Services Manager → Batch API*):
 
-1. Create a new key named “Dyson Nestbox”.
+1. Create a new key named “Dyson-Nestbox”.
 2. Allow **only** these methods:
    - PupilManager: **Current Pupils**, **Contacts (Filtered)**
    - HRManager: **Current Staff**
    - SchoolManager: **Forms**
    - TeachingManager: **Sets**, **Set Lists** (only if you want classes from teaching sets)
-3. Under the key’s filters, limit pupils to the year groups that use Dyson Nestbox if you can.
-4. If iSAMS lets you restrict by IP, allow only your Dyson Nestbox server’s IP.
+3. Under the key’s filters, limit pupils to the year groups that use Dyson-Nestbox if you can.
+4. If iSAMS lets you restrict by IP, allow only your Dyson-Nestbox server’s IP.
 5. Copy the key **and its Client Secret** (shown when you save the key in *Manage Batch API Keys*; iSAMS calls the key the Client ID).
 
-## 2. Connect in Dyson Nestbox
+## 2. Connect in Dyson-Nestbox
 
 **Admin → Import and iSAMS → Connect iSAMS or OneRoster**
 
@@ -52,8 +52,8 @@ The preview shows exactly what would change: new and changed pupils, staff, pare
 When applying, you can choose whether new staff and parents get email invitations straight away.
 
 - Pupils who disappear from iSAMS start the **leaving process**: their parents get the Hatch pack, then everything is deleted when the link expires.
-- People you added by hand in Dyson Nestbox are never removed by a sync.
-- Changing a name or class in iSAMS updates it in Dyson Nestbox at the next sync.
+- People you added by hand in Dyson-Nestbox are never removed by a sync.
+- Changing a name or class in iSAMS updates it in Dyson-Nestbox at the next sync.
 
 ## Nightly sync and its safety stop
 

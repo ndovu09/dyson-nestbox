@@ -1,6 +1,6 @@
 // Project Gutenberg books for the reading shelf (server/books/gutenberg.js): character sets, the book's details,
 // the story between the START and END lines, blocks, left-out sections, pages, pictures and ZIP files (1.33.0).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

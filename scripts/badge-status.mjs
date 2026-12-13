@@ -6,7 +6,7 @@
 // evidence in the repository is checked offline on every build by tests/badge-criteria.test.js.
 //
 //   node scripts/badge-status.mjs            report; exit 1 if the badge dropped
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

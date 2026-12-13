@@ -1,5 +1,5 @@
 // Seating plans and praise (1.27.0). No points totals for others, no league tables, no behaviour marks.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, query, state, shuffled } from '../core.js';
 import { howLink } from './common.js';

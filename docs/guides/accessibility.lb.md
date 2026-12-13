@@ -1,7 +1,7 @@
-<!-- translated from accessibility.md, sha256 a90985d59873 -->
+<!-- translated from accessibility.md, sha256 bd81bde498b5 -->
 # Astellunge fir Liesen a Gesinn
 
-All Kont ka wielen, wéi Dyson Nestbox ausgesäit a sech liest. D’Astellunge gi mam Kont gespäichert, net um Apparat: E Kand huet op all gedeelten Tablet déi selwecht Astellungen, soubal et sech ugemellt huet.
+All Kont ka wielen, wéi Dyson-Nestbox ausgesäit a sech liest. D’Astellunge gi mam Kont gespäichert, net um Apparat: E Kand huet op all gedeelten Tablet déi selwecht Astellungen, soubal et sech ugemellt huet.
 
 ## Däischtere Modus a Beschreiwungen (1.12.0)
 

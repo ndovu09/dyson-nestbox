@@ -1,6 +1,6 @@
-<p align="center"><img src="web/icons/logo.svg" width="120" alt="Logo vun Dyson Nestbox: eng Hiem op hirem Nascht"></p>
+<p align="center"><img src="web/icons/logo.svg" width="120" alt="Logo vun Dyson-Nestbox: eng Hiem op hirem Nascht"></p>
 
-<h1 align="center">Dyson Nestbox</h1>
+<h1 align="center">Dyson-Nestbox</h1>
 
 <p align="center"><b>E séchert, privat Nascht fir d’Léiere vun de Kanner.</b><br>
 Aufgaben, Portfolioen, Quizzer, sécher Videoen a Kommunikatioun mat den Elteren — selwer gehost, gratis an Open Source.</p>
@@ -15,7 +15,7 @@ Aufgaben, Portfolioen, Quizzer, sécher Videoen a Kommunikatioun mat den Elteren
 
 ---
 
-Dyson Nestbox ass eng gratis Alternativ zu kommerziellen Klassen-Portfolio-Apps, gemaach fir Grondschoulen zu Lëtzebuerg an am Rescht vun der EU. Eng Schoul kann et op hirem eegene Server, engem Raspberry Pi oder engem klenge VPS an der EU lafe loossen. D’Donnéeë vun de Kanner bleiwen an der Schoul.
+Dyson-Nestbox ass eng gratis Alternativ zu kommerziellen Klassen-Portfolio-Apps, gemaach fir Grondschoulen zu Lëtzebuerg an am Rescht vun der EU. Eng Schoul kann et op hirem eegene Server, engem Raspberry Pi oder engem klenge VPS an der EU lafe loossen. D’Donnéeë vun de Kanner bleiwen an der Schoul.
 
 - **Keng extern Bibliothéiken.** Just Node.js (24; vun 22.13 un geet et och) a JavaScript am Browser: näischt mat `npm install` ze installéieren, keng Liwwerketten ze kontrolléieren.
 - **Keen Tracking.** Keng Reklammen, keng Statistiken, keng Schrëften, Scripten oder CDNe vun Drëtten. Just de Cookie, fir ugemellt ze bleiwen (an een fir d’Demo, wann Dir se ausprobéiert).
@@ -33,11 +33,11 @@ Dyson Nestbox ass eng gratis Alternativ zu kommerziellen Klassen-Portfolio-Apps,
 | **D’Administratioun** | Personal (Klassenenseignant, Fachenseignant, Betreiungspersonal, Administrateur) mat Zougang zu bestëmmten oder allen Klassen, Kanner an Elteren derbäisetzen. Import mat CSV, **iSAMS** oder **OneRoster**. Schouljoresenn, Delai fir den Download, roueg Stonnen, Reegele fir d’Fräigab, Delaie fir d’Läschen. Aktivitéits- a Läschprotokoll, Meldungen un de Responsabele fir de Kannerschutz, Export fir Ufroen op Zougang, **Choixe vun den Elteren** (online oder op Pabeier), **Elterenowend** fir déi ganz Schoul, Säit **Zoustand**, verschlësselt Fichieren an all Nuecht verschlësselt Sécherunge mat **Restauratiounstest**, **Accessibilitéitscheck**. D’Umeldung an zwee Schrëtt ass fir Administrateuren obligatoresch. |
 | **D’Schoulbibliothéik** | Bibliothekären léinen gedréckte Bicher un enger Theek aus an huelen se zréck – mat engem USB-Barcodescanner oder der Kamera. Déi gescannten ISBN fëllt Titel, Auteur an Ëmschlag aus; Bicher, déi an kengem Katalog stinn, ginn agetippt. Bibliothéikskaarten an Etikette mat Barcode fir ze drécken. D’Kanner gesinn hir Bicher a schreiwe Meenungen, déi d’Bibliothekärin fir d’éischt fräigëtt; d’Elteren gesinn, wéi eng Bicher all Kand doheem huet a scho gelies huet. Import an Export vun der ganzer Bibliothéik als CSV, Excel, MARC 21 oder MARCXML (zum Beispill aus Reading Cloud). |
 
-Ausserdeem: eng **PWA**, déi een installéiere kann (Chromebook, iPad, Android, Computer), Umeldung fir d’Personal mat Google Workspace oder Microsoft 365 (just fir d’Domain vun der Schoul), Login-Linken per E-Mail, Optioune fir d’Accessibilitéit an eng ëffentlech Säit **„Wat Dyson Nestbox späichert“**, déi direkt aus dem Code gemaach gëtt.
+Ausserdeem: eng **PWA**, déi een installéiere kann (Chromebook, iPad, Android, Computer), Umeldung fir d’Personal mat Google Workspace oder Microsoft 365 (just fir d’Domain vun der Schoul), Login-Linken per E-Mail, Optioune fir d’Accessibilitéit an eng ëffentlech Säit **„Wat Dyson-Nestbox späichert“**, déi direkt aus dem Code gemaach gëtt.
 
 **Android-App:** Famillen a Personal installéieren déi offiziell App iwwer d’Säit **📱 Android-App** vun all Installatioun – mat automateschen Updates iwwer [Obtainium](https://github.com/ImranR98/Obtainium) oder als APK aus de [Codeberg-Versiounen](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Ouni Google-Servicer.
 
-**iPhone an iPad:** Dyson Nestbox a Safari op den Home-Bildschierm setzen an d’Notifikatiounen aschalten. Eng native iOS-App (sechs Sproochen) ass an `ios/` a gëtt op GitHub gebaut, ouni Mac. D’Android-App 1.3.0 an d’iPhone-App kënne **Fotoen an Opnamen ouni Verbindung** maachen; si ginn un d’Schoul geschéckt, soubal den Telefon erëm online ass.
+**iPhone an iPad:** Dyson-Nestbox a Safari op den Home-Bildschierm setzen an d’Notifikatiounen aschalten. Eng native iOS-App (sechs Sproochen) ass an `ios/` a gëtt op GitHub gebaut, ouni Mac. D’Android-App 1.3.0 an d’iPhone-App kënne **Fotoen an Opnamen ouni Verbindung** maachen; si ginn un d’Schoul geschéckt, soubal den Telefon erëm online ass.
 
 ## Demo
 
@@ -83,4 +83,4 @@ Iddien, Iwwersetzungen, Feelermeldungen a Code si wëllkomm: kuckt [CONTRIBUTING
 
 ## Lizenz
 
-Copyright © 2026 d’Contributeure vun Dyson Nestbox. Ënner der Lizenz [EUPL-1.2](LICENSE).
+Copyright © 2026 d’Contributeure vun Dyson-Nestbox. Ënner der Lizenz [EUPL-1.2](LICENSE).

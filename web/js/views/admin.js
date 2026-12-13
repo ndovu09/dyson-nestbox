@@ -1,5 +1,5 @@
 // School admin and platform owner screens.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, UI_LANGS, errorText, ApiError, render, inApp, featureOn } from '../core.js';
 import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } from '../theme.js';
@@ -55,8 +55,8 @@ export async function overview(main) {
     d.urgent ? h('a', { class: 'card stat urgent', href: '#/messages?all=1' }, h('strong', null, d.urgent), h('span', null, '❗ ', t('Urgent messages waiting'))) : null),
   // No donate card inside the Android app (app-store payment rules); it stays on the website.
   state.me.donateUrl && !inApp ? h('div', { class: 'card donate-card row wrap between' },
-    h('div', { class: 'grow' }, h('h2', null, '♥ ', t('Support Dyson Nestbox')),
-      h('p', null, t('Dyson Nestbox is free, open source and has no adverts. If it is useful to your school, a donation helps pay for hosting, translations and new features.')),
+    h('div', { class: 'grow' }, h('h2', null, '♥ ', t('Support Dyson-Nestbox')),
+      h('p', null, t('Dyson-Nestbox is free, open source and has no adverts. If it is useful to your school, a donation helps pay for hosting, translations and new features.')),
       h('p', { class: 'small muted' }, t('The button opens PayPal in a new tab. Nothing is sent to PayPal unless you click it.'))),
     h('a', { class: 'btn primary', href: state.me.donateUrl, target: '_blank', rel: 'noopener noreferrer' }, '♥ ', t('Donate'))) : null,
   adminAppCard(),
@@ -377,7 +377,7 @@ export async function importPage(main) {
   const prevBtn = h('button', { class: 'btn ghost', type: 'button' }, t('Preview sync now'));
   prevBtn.addEventListener('click', busy(prevBtn, async () => { const r = await post('/api/admin/import/preview', {}); showPlan(r.plan, {}); }));
   main.append(h('div', { class: 'card stack' }, h('h2', null, t('Connect iSAMS or OneRoster')),
-    h('p', { class: 'small muted' }, t('Read-only and one-way: Dyson Nestbox only reads names, classes and parent emails, and never writes back. In iSAMS, create a Batch API key with only: Current Pupils, Contacts (Filtered), Current Staff, Forms, Sets and Set Lists.')),
+    h('p', { class: 'small muted' }, t('Read-only and one-way: Dyson-Nestbox only reads names, classes and parent emails, and never writes back. In iSAMS, create a Batch API key with only: Current Pupils, Contacts (Filtered), Current Staff, Forms, Sets and Set Lists.')),
     field(t('Source'), kind), isamsBox, orBox, field(t('Make classes from'), classSource), field(t('Only these year groups (optional)'), years),
     h('label', { class: 'check' }, auto, ' ', t('Sync automatically every night (stops if more than a quarter of pupils would leave)')),
     s?.lastRun ? h('p', { class: 'small' }, t('Last sync: {when}', { when: fmtTime(s.lastRun) }), ' – ', s.lastResult?.error ? h('span', { class: 'danger-text' }, s.lastResult.error) : JSON.stringify(s.lastResult)) : null,
@@ -457,7 +457,7 @@ function frontInfoCard(info = { enabled: false, title: {}, text: {} }) {
     toast(t('Saved.'));
   }));
   return h('div', { class: 'card stack' }, h('h2', null, t('Information on the front page')),
-    h('p', { class: 'small muted' }, t('Optional. Tell families and staff more about this Dyson Nestbox installation: who runs it, where it is hosted, who to contact, links to your own policies. Shown on the sign-in page in each person’s language (or the first language you filled in).'), ' ', howLink('guides/admin.md#information-on-the-front-page')),
+    h('p', { class: 'small muted' }, t('Optional. Tell families and staff more about this Dyson-Nestbox installation: who runs it, where it is hosted, who to contact, links to your own policies. Shown on the sign-in page in each person’s language (or the first language you filled in).'), ' ', howLink('guides/admin.md#information-on-the-front-page')),
     h('label', { class: 'check' }, on, ' ', t('Show this on the front page')),
     tabs, holder, h('p', { class: 'small muted' }, t('Plain text. Web and email addresses become links. Leave a blank line between paragraphs.')),
     h('details', null, h('summary', null, t('Preview')), preview), save);
@@ -517,7 +517,7 @@ const SAMPLE = {
 };
 function styleSample(id) {
   const v = SAMPLE[id];
-  const top = h('div', { class: 'ss-top' }, 'Dyson Nestbox'), body = h('div', { class: 'ss-body' }), card = h('div', { class: 'ss-card' }), btn = h('div', { class: 'ss-btn' });
+  const top = h('div', { class: 'ss-top' }, 'Dyson-Nestbox'), body = h('div', { class: 'ss-body' }), card = h('div', { class: 'ss-card' }), btn = h('div', { class: 'ss-btn' });
   body.append(card, btn);
   const box = h('div', { class: 'style-sample', 'aria-hidden': 'true' }, top, body);
   top.style.background = v.top[0]; top.style.color = v.top[1]; top.style.borderTop = v.top[2];
@@ -560,7 +560,7 @@ function stylesCard(d) {
   }));
   fill();
   return h('div', { class: 'card stack' }, h('h2', null, '🖌️ ', t('Styles')),
-    h('p', { class: 'small muted' }, t('Styles change shapes, type and spacing; your colours stay the same. Tick the styles people may choose for themselves under Settings → Style, and choose the default. Classic is the look Dyson Nestbox has always had.')),
+    h('p', { class: 'small muted' }, t('Styles change shapes, type and spacing; your colours stay the same. Tick the styles people may choose for themselves under Settings → Style, and choose the default. Classic is the look Dyson-Nestbox has always had.')),
     h('div', { class: 'style-grid' }, cards),
     h('div', { class: 'row wrap' }, field(t('Default for staff and families'), adultsSel), field(t('Default for pupils'), pupilsSel)),
     h('div', { class: 'row wrap' }, save, stop));
@@ -592,7 +592,7 @@ function accessibilityCard(A = {}) {
     toast(t('Saved.'));
   }));
   return h('div', { class: 'card stack' }, h('h2', null, '♿ ', t('Accessibility statement')),
-    h('p', { class: 'small muted' }, t('State schools in Luxembourg must publish an accessibility statement (law of 28 May 2019). Dyson Nestbox writes the standard parts in every language; you give the status, how you checked, a contact, and the problems you found – in as many languages as you can.'), ' ',
+    h('p', { class: 'small muted' }, t('State schools in Luxembourg must publish an accessibility statement (law of 28 May 2019). Dyson-Nestbox writes the standard parts in every language; you give the status, how you checked, a contact, and the problems you found – in as many languages as you can.'), ' ',
       h('a', { href: 'https://accessibilite.public.lu/en/obligations.html', target: '_blank', rel: 'noopener noreferrer' }, 'accessibilite.public.lu'), ' · ', h('a', { href: '#/accessibility', target: '_blank', rel: 'noopener' }, t('See the statement'))),
     h('label', { class: 'check' }, on, ' ', t('Publish the accessibility statement (link at the bottom of every page)')),
     h('div', { class: 'row wrap' }, field(t('Compliance status'), status), field(t('Prepared on'), prepared), field(t('Last reviewed on'), reviewed)),
@@ -710,7 +710,7 @@ function logoToPng(file) {
 
 // Written out so the translation check can find these names.
 function presetName(id) {
-  return { nestbox: t('Nestbox (default)'), ocean: t('Ocean'), forest: t('Forest'), plum: t('Plum'), slate: t('Slate'), berry: t('Berry') }[id] || id;
+  return { nestbox: t('Dyson-Nestbox (default)'), ocean: t('Ocean'), forest: t('Forest'), plum: t('Plum'), slate: t('Slate'), berry: t('Berry') }[id] || id;
 }
 
 function brandingCard(d) {
@@ -774,9 +774,9 @@ function brandingCard(d) {
     b.dataset.preset = p.id;
     return b;
   });
-  const pTop = h('div', { class: 'tp-top' }, '🐔 ', state.me?.school?.name || 'Dyson Nestbox');
+  const pTop = h('div', { class: 'tp-top' }, '🐔 ', state.me?.school?.name || 'Dyson-Nestbox');
   const pBtn = h('span', { class: 'tp-btn' }, t('Save'));
-  const pLink = h('span', { class: 'tp-link' }, t('What Dyson Nestbox stores'));
+  const pLink = h('span', { class: 'tp-link' }, t('What Dyson-Nestbox stores'));
   const pHl = h('span', { class: 'tp-hl' }, t('Demo – nothing you do here is saved.'));
   const pBody = h('div', { class: 'tp-body' }, pBtn, pLink, pHl);
   const previewBox = h('div', { class: 'theme-preview', 'aria-label': t('Preview') }, pTop, pBody);
@@ -904,7 +904,7 @@ export async function platform(main) {
     } }, '🗑')))));
 }
 
-// ---- Features (1.16.2): switch whole parts of Dyson Nestbox on and off for this school ------------------
+// ---- Features (1.16.2): switch whole parts of Dyson-Nestbox on and off for this school ------------------
 const FEATURE_TEXT = () => ({
   news: ['📰 ' + t('News and class story'), t('Announcements and the class story for families.')],
   messages: ['💬 ' + t('Messages'), t('Families and staff write to each other.')],

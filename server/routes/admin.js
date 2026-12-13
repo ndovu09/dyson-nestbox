@@ -1,6 +1,6 @@
 // School admin and platform owner routes: people, classes, settings, imports,
 // roster sync, audit log, concerns, and schools (online multi-school version).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { FEATURES, featuresOff, isFeatureKey } from '../features.js';
 import { fail, readJson, sendFileRange } from '../http.js';
@@ -465,7 +465,7 @@ export function register(r, app) {
     const c = ctx.db.get(`${CONCERN_SQL} WHERE c.id = ? AND c.school_id = ?`, Number(ctx.params.id), u.school_id);
     if (!c) fail(404, 'not_found');
     const x = concernRow(c);
-    const text = [`Dyson Nestbox – safeguarding concern #${x.id}`, `School: ${ctx.school?.name || ''}`, `Reported: ${x.at}`, `Reported by: ${x.reporter || '–'}`,
+    const text = [`Dyson-Nestbox – safeguarding concern #${x.id}`, `School: ${ctx.school?.name || ''}`, `Reported: ${x.at}`, `Reported by: ${x.reporter || '–'}`,
       `About: ${x.pupilFull || '–'}`, `Status: ${x.status}${x.closedAt ? ` (closed ${x.closedAt})` : ''}`, x.postId ? `Linked work: #${x.postId}` : '', '', x.body, '',
       `Downloaded by ${fullName(u)} on ${new Date().toISOString()}`].filter((l) => l !== null).join('\n');
     app.audit(ctx, 'concern_downloaded', String(x.id));

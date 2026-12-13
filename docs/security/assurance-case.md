@@ -1,6 +1,6 @@
 # Security assurance case
 
-**Claim:** when installed as the guides describe, Dyson Nestbox keeps pupils' and families' data confidential, unchanged and available against the threats in the [threat model](threat-model.md), within the limits listed under *Remaining risks*.
+**Claim:** when installed as the guides describe, Dyson-Nestbox keeps pupils' and families' data confidential, unchanged and available against the threats in the [threat model](threat-model.md), within the limits listed under *Remaining risks*.
 
 The argument rests on four parts: the threat model, the trust boundaries and what guards each one, secure design principles applied throughout, and countermeasures against the common kinds of weakness. Each part points to the code, tests or documents that show it. This document is kept up to date with every release that changes a boundary or a control (1.32.0).
 
@@ -28,7 +28,7 @@ Everything that crosses a boundary below is treated as untrusted until checked.
 
 The principles of Saltzer and Schroeder, and how the code follows them:
 
-| Principle | In Dyson Nestbox |
+| Principle | In Dyson-Nestbox |
 |---|---|
 | Economy of mechanism | No runtime dependencies: the server is plain Node.js and SQLite, with one router and one request pipeline, so there is little code to review. |
 | Fail-safe defaults | Access is denied unless a check allows it ("when in doubt, deny", CONTRIBUTING.md); what someone may not see answers 404; outside services are off until an admin turns them on; a pupil can save work only once the family has agreed. |

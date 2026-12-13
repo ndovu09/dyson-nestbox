@@ -1,6 +1,6 @@
 # Data processing agreement (GDPR Art. 28) — template
 
-> For when someone other than the school hosts Dyson Nestbox: an IT provider, the commune’s IT service, a school group or a hosting company. Have it reviewed by both parties’ legal advisers. The European Commission’s Standard Contractual Clauses for controllers and processors (Implementing Decision (EU) 2021/915) may be used instead or alongside.
+> For when someone other than the school hosts Dyson-Nestbox: an IT provider, the commune’s IT service, a school group or a hosting company. Have it reviewed by both parties’ legal advisers. The European Commission’s Standard Contractual Clauses for controllers and processors (Implementing Decision (EU) 2021/915) may be used instead or alongside.
 
 **Between**
 **[School / organising body]**, [address] (“the Controller”), and
@@ -8,11 +8,11 @@
 
 ## 1. Subject and duration
 
-The Processor hosts and operates an installation of the open-source software Dyson Nestbox for the Controller, at [URL], from [date] until the end of the main service agreement. Annex 1 describes the processing.
+The Processor hosts and operates an installation of the open-source software Dyson-Nestbox for the Controller, at [URL], from [date] until the end of the main service agreement. Annex 1 describes the processing.
 
 ## 2. Instructions
 
-The Processor processes personal data only on documented instructions from the Controller, including the settings the Controller makes in Dyson Nestbox, and this agreement. If an instruction seems to breach data protection law, the Processor informs the Controller immediately.
+The Processor processes personal data only on documented instructions from the Controller, including the settings the Controller makes in Dyson-Nestbox, and this agreement. If an instruction seems to breach data protection law, the Processor informs the Controller immediately.
 
 ## 3. Confidentiality
 
@@ -20,7 +20,7 @@ People authorised by the Processor to access the data are bound by confidentiali
 
 ## 4. Security
 
-The Processor implements the measures in Annex 2 and keeps them up to date, in particular: installing Dyson Nestbox security releases within [7] days, operating system updates, disk encryption, encrypted backups, access control to the server, and logging of administrative access.
+The Processor implements the measures in Annex 2 and keeps them up to date, in particular: installing Dyson-Nestbox security releases within [7] days, operating system updates, disk encryption, encrypted backups, access control to the server, and logging of administrative access.
 
 ## 5. Sub-processors
 
@@ -28,7 +28,7 @@ The Controller authorises the sub-processors in Annex 3. The Processor informs t
 
 ## 6. Assistance
 
-The Processor helps the Controller to respond to data subjects’ requests (Dyson Nestbox provides export, correction and deletion functions to school admins), with security, breach notification, DPIAs and prior consultation.
+The Processor helps the Controller to respond to data subjects’ requests (Dyson-Nestbox provides export, correction and deletion functions to school admins), with security, breach notification, DPIAs and prior consultation.
 
 ## 7. Personal data breaches
 
@@ -56,7 +56,7 @@ Where the Processor runs several schools on one installation (`MULTI_SCHOOL=true
 
 **Annex 1 – Description of processing:** see the Controller’s [record of processing](record-of-processing.md): purposes, categories of data subjects and data, retention.
 
-**Annex 2 – Technical and organisational measures:** [data centre certification], [disk encryption], [backup method and location], [access control and MFA for server administrators], [monitoring], [update policy], plus the built-in measures of Dyson Nestbox listed in [docs/security](../security/).
+**Annex 2 – Technical and organisational measures:** [data centre certification], [disk encryption], [backup method and location], [access control and MFA for server administrators], [monitoring], [update policy], plus the built-in measures of Dyson-Nestbox listed in [docs/security](../security/).
 
 **Annex 3 – Authorised sub-processors:**
 

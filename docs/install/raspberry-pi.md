@@ -1,6 +1,6 @@
 # Install on a Raspberry Pi
 
-A Raspberry Pi 4 or 5 with 4 GB of RAM comfortably runs Dyson Nestbox for a primary school. It uses about 5 watts.
+A Raspberry Pi 4 or 5 with 4 GB of RAM comfortably runs Dyson-Nestbox for a primary school. It uses about 5 watts.
 
 ## Shopping list
 
@@ -27,7 +27,7 @@ Pupil work is personal data, so a stolen Pi must not reveal it:
 ## Reaching it
 
 - **Inside school only:** use [HTTPS on a school network](https-on-a-school-network.md), e.g. `https://nestbox.school.lan`.
-- **From home too:** you need a public address. Ask your commune’s IT service or your internet provider for a fixed IP and port forwarding of 80/443 to the Pi, and a domain name. Alternatively, run Dyson Nestbox on an EU-hosted [VPS](vps.md) instead.
+- **From home too:** you need a public address. Ask your commune’s IT service or your internet provider for a fixed IP and port forwarding of 80/443 to the Pi, and a domain name. Alternatively, run Dyson-Nestbox on an EU-hosted [VPS](vps.md) instead.
 
 ## Performance tips
 

@@ -1,7 +1,7 @@
 // Photos, drawings, voice and video capture, plus offline drafts.
 // Photos are re-drawn on a canvas before upload, which removes location and camera
 // data (EXIF) on the device itself.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, toast, upload, post, modal, field } from './core.js';
 

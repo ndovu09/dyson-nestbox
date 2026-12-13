@@ -1,7 +1,7 @@
 // Moving a whole library in and out (1.20.0): CSV and Excel files with any column names (Reading Cloud,
 // Accelerated Reader and most library systems can export one), MARC 21 (.mrc) and MARCXML. What each column
 // holds is guessed from its name; the librarian checks the guess before anything is imported.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { readZip } from '../books/gutenberg.js';
 import { parseIso2709, parseMarcXml, recordToTitle } from './marc.js';

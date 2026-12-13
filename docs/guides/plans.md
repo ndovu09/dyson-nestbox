@@ -1,16 +1,16 @@
 # Learning plans
 
-*New in 1.27.0.* An **individual learning plan** for a child who needs extra support: their strengths, what is hard, what helps, the support they get, a few **targets** with how staff will help and how they will know, and **reviews**. In Luxembourg this can sit alongside the plan the school or the inclusion team already uses; Dyson Nestbox does not replace any official form.
+*New in 1.27.0.* An **individual learning plan** for a child who needs extra support: their strengths, what is hard, what helps, the support they get, a few **targets** with how staff will help and how they will know, and **reviews**. In Luxembourg this can sit alongside the plan the school or the inclusion team already uses; Dyson-Nestbox does not replace any official form.
 
 ## Who can see a plan
 
-A plan can show that a child has special educational needs, a disability or a health condition, so Dyson Nestbox treats it as sensitive:
+A plan can show that a child has special educational needs, a disability or a health condition, so Dyson-Nestbox treats it as sensitive:
 
 - **Staff** who teach the child, **plan leads** (for example the school's inclusion coordinator – admins choose them under **🎓 Training → Manage → Leads**) and **admins**. Every time a member of staff opens a child's plans it is written in the activity log.
 - The **family** only if you tick **Share with the family**. They are told by e-mail, can read the plan and its reviews, and can add a comment. **Staff only** notes are never shown to them.
 - The **child** only if you tick **Let the child see their targets in their own words**: they see **🎯 My targets** – the child-friendly line you wrote for each target, and *What helps me* – nothing else.
 
-The text is **encrypted** in the database, and the plan is deleted when the child's record is deleted. Since 1.28.2, **plan leads** (and staff who see every class) must use **two-step sign-in**: until they turn it on under Settings, Dyson Nestbox shows them only the page to set it up.
+The text is **encrypted** in the database, and the plan is deleted when the child's record is deleted. Since 1.28.2, **plan leads** (and staff who see every class) must use **two-step sign-in**: until they turn it on under Settings, Dyson-Nestbox shows them only the page to set it up.
 
 ## Writing a plan
 

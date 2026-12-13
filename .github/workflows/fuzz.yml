@@ -6,7 +6,7 @@
 #
 # Jazzer.js is installed here only, at an exact version (fuzz/package.json). The app itself still has no
 # dependencies. See docs/security/fuzzing.md.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 name: Fuzz
 on:

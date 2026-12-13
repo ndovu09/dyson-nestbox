@@ -1,6 +1,6 @@
 // Writes the small starting examples (seeds) each fuzz target begins from: fuzz/seeds/<target>/. Run once after
 // changing a target: node fuzz/make-seeds.mjs. Every seed is made up here – no real photos, names or records.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,7 +1,7 @@
 // QR code generator (byte mode, error correction level M, versions 1–10).
-// Based on the public QR Code specification (ISO/IEC 18004); written for Dyson Nestbox
+// Based on the public QR Code specification (ISO/IEC 18004); written for Dyson-Nestbox
 // so the app needs no outside libraries. Returns a square boolean matrix.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 const ECC_PER_BLOCK_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];

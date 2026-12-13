@@ -1,4 +1,4 @@
-# Dyson Nestbox: guide for school admins
+# Dyson-Nestbox: guide for school admins
 <!-- subtitle: Setting up your school, keeping it running, and solving common problems -->
 
 > Protect your account → School settings → Add people → Inform families → Check health → Weekly checks → End of the year
@@ -8,7 +8,7 @@
 1. Sign in and, in **Settings**, choose **Turn on two-step sign-in**. The admin pages need it.
 2. **Admin → School settings**: name, “Run by”, contact email, default language, privacy notice link, last day of the school year, how long things are kept, and the school networks where class QR codes work.
 3. **Admin → Features**: switch off what your school does not use. Nothing is deleted.
-4. **Admin → Staff**: add staff with their role. Tick **Safeguarding lead** and **Librarian** for the right people. Choose the role **IT admin** for whoever looks after Dyson Nestbox: they see only Health and Server status, and only they get problem reports and server alerts.
+4. **Admin → Staff**: add staff with their role. Tick **Safeguarding lead** and **Librarian** for the right people. Choose the role **IT admin** for whoever looks after Dyson-Nestbox: they see only Health and Server status, and only they get problem reports and server alerts.
 5. Add **pupils** and **parents** one by one, or with **Import and iSAMS** (CSV, iSAMS, OneRoster). You always see a preview first.
 6. If staff have school Microsoft or Google accounts: **Admin → School settings → How staff sign in → Staff must use the school’s account**. Parents keep their email and password; pupils their pictures or PIN.
 
@@ -41,7 +41,7 @@
 
 **1.27.0:** under **Training → Manage → Leads**, admins choose training leads and plan leads. Under **Rooms → Manage**, choose caretakers. Set the school's words for praise in a class's Praise tab. Before using learning plans, add them to the privacy notice and record of processing and check the legal basis with your DPO.
 
-**Server status and live lessons (1.29.0):** **Admin → Server status** shows the processor, memory, disk space, network and how quickly Nestbox answers, over the last hour or 24 hours – watch it during parents’ evenings and live lessons. Admins get an email when the disk is nearly full or the server stays overloaded. Live lessons use the same STUN/TURN server as video meetings; switch them off in **Admin → Features** if the school does not want them. Add them to the privacy notice and record of processing before the first one.
+**Server status and live lessons (1.29.0):** **Admin → Server status** shows the processor, memory, disk space, network and how quickly Dyson-Nestbox answers, over the last hour or 24 hours – watch it during parents’ evenings and live lessons. Admins get an email when the disk is nearly full or the server stays overloaded. Live lessons use the same STUN/TURN server as video meetings; switch them off in **Admin → Features** if the school does not want them. Add them to the privacy notice and record of processing before the first one.
 
 ## 6. End of the year
 

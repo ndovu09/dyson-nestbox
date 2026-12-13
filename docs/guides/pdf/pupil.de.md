@@ -1,12 +1,12 @@
-<!-- translated from pupil.en.md, sha256 edf7c5a770cb -->
-# Meine Anleitung für Dyson Nestbox
+<!-- translated from pupil.en.md, sha256 e9c94e6c39cf -->
+# Meine Anleitung für Dyson-Nestbox
 <!-- subtitle: Für Kinder. Lies sie beim ersten Mal mit einem Erwachsenen. -->
 
 > Scanne den QR-Code der Klasse → Tippe auf deinen Namen → Tippe auf deine 3 Bilder → Mach deine Arbeit → Tippe auf Ich bin fertig
 
 ## 1. Anmelden
 
-1. Öffne die Kamera oder die App Dyson Nestbox und scanne den **QR-Code der Klasse**.
+1. Öffne die Kamera oder die App Dyson-Nestbox und scanne den **QR-Code der Klasse**.
 2. Tippe auf **deinen Namen**.
 3. Tippe auf **deine 3 Bilder** in der richtigen Reihenfolge. Deine Bilder sind geheim: Verrate sie niemandem.
 4. Arbeitest du mit einem Freund an einem Tablet? Tippt auf **Arbeitet ihr zusammen?** und auf alle eure Namen. Danach tippt jeder auf seine eigenen Bilder.
@@ -38,7 +38,7 @@ Tippe auf **Ich bin fertig**, damit das nächste Kind das Tablet benutzen kann.
 
 ## 5. Eine Live-Stunde zu Hause
 
-Wenn deine Klasse eine Live-Stunde hat, ist auf deinem Nestbox ein roter Knopf **Live-Stunde jetzt – mach mit!**. Melde dich mit deiner Anmeldekarte für zu Hause an, tipp darauf und wähle **mit meiner Kamera** oder **ohne meine Kamera**. Du siehst, wer gerade präsentiert. Dein Mikrofon ist aus: Tipp auf **Hand hoch** und warte, bis deine Lehrkraft dich sprechen lässt. Nichts wird aufgezeichnet – bitte nimm die Stunde nicht auf und mach keine Fotos davon.
+Wenn deine Klasse eine Live-Stunde hat, ist auf deinem Dyson-Nestbox ein roter Knopf **Live-Stunde jetzt – mach mit!**. Melde dich mit deiner Anmeldekarte für zu Hause an, tipp darauf und wähle **mit meiner Kamera** oder **ohne meine Kamera**. Du siehst, wer gerade präsentiert. Dein Mikrofon ist aus: Tipp auf **Hand hoch** und warte, bis deine Lehrkraft dich sprechen lässt. Nichts wird aufgezeichnet – bitte nimm die Stunde nicht auf und mach keine Fotos davon.
 
 ## Wenn etwas nicht klappt
 

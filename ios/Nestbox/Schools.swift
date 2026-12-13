@@ -1,6 +1,6 @@
-// Saved schools (servers), their branding, and checking that an address really is a Dyson Nestbox.
+// Saved schools (servers), their branding, and checking that an address really is a Dyson-Nestbox.
 // Nothing here leaves the device except the two public look-ups in lookUpSchool().
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import Foundation
 
@@ -18,7 +18,7 @@ func L(_ key: String, _ args: CVarArg...) -> String {
     return args.isEmpty ? format : String(format: format, arguments: args)
 }
 
-/// One Dyson Nestbox installation the user has connected to, with the school's own branding.
+/// One Dyson-Nestbox installation the user has connected to, with the school's own branding.
 struct School: Codable, Identifiable, Equatable {
     var origin: String          // https://nestbox.myschool.lu – scheme and host only
     var name: String
@@ -67,7 +67,7 @@ func normaliseServer(_ input: String) -> String? {
     return "https://\(host)"
 }
 
-/// Refuses redirects: a Dyson Nestbox answers directly, and we never want to be sent somewhere else.
+/// Refuses redirects: a Dyson-Nestbox answers directly, and we never want to be sent somewhere else.
 final class NoRedirect: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
@@ -118,7 +118,7 @@ func lookUpSchool(_ origin: String) async -> Lookup {
     } catch {
         return .unreachable(error.localizedDescription)
     }
-    guard (wk["app"] as? String) == "Dyson Nestbox" else { return .notNestbox }
+    guard ["Dyson Nestbox", "Dyson-Nestbox"].contains(wk["app"] as? String ?? "") else { return .notNestbox }
     if let min = wk["minAppVersion"] as? Int, min > apiVersion { return .tooOld }
     // The school this address belongs to (one server can host several schools, each on its own address).
     var pub: [String: Any]? = nil

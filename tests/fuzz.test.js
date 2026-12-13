@@ -5,7 +5,7 @@
 //   FUZZ_RUNS=20000 node --test tests/fuzz.test.js          – a longer run (the weekly CI job)
 //   FUZZ_SEED=123456 node --test tests/fuzz.test.js         – repeat a failing run exactly
 //
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

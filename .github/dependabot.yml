@@ -5,7 +5,7 @@
 #
 # The server has no npm dependencies. What can go out of date: the pinned GitHub Actions in the workflows,
 # the Node.js base image in the Dockerfile, the Android app's libraries, and the fuzzing tool (Jazzer.js, CI only).
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 version: 2
 updates:

@@ -1,7 +1,7 @@
-<!-- translated from reading-books.md, sha256 41b8ae99e7ce -->
+<!-- translated from reading-books.md, sha256 a31927604a48 -->
 # Die Startliste der Lesebücher (1.19.0)
 
-Kinderbücher, die in **Frankreich und Luxemburg** frei genutzt werden dürfen, geprüft im Dezember 2026. Das Urheberrecht gilt dort für die Lebenszeit der Autorin oder des Autors **und** der Illustrierenden und Übersetzenden plus 70 Jahre (Frankreich fügt für Autoren, die „mort pour la France“ sind, 30 Jahre hinzu – hier keiner; seit Version 1.20.0 kennt auch der Code diese Regel). Ein Buch ist also ab dem 1. Januar frei, 71 Jahre nach dem Tod der letzten dieser Personen. Dyson Nestbox berechnet das aus den Jahreszahlen unten und lehnt ein Buch vor seinem Datum ab.
+Kinderbücher, die in **Frankreich und Luxemburg** frei genutzt werden dürfen, geprüft im Dezember 2026. Das Urheberrecht gilt dort für die Lebenszeit der Autorin oder des Autors **und** der Illustrierenden und Übersetzenden plus 70 Jahre (Frankreich fügt für Autoren, die „mort pour la France“ sind, 30 Jahre hinzu – hier keiner; seit Version 1.20.0 kennt auch der Code diese Regel). Ein Buch ist also ab dem 1. Januar frei, 71 Jahre nach dem Tod der letzten dieser Personen. Dyson-Nestbox berechnet das aus den Jahreszahlen unten und lehnt ein Buch vor seinem Datum ab.
 
 Die Bücher wurden für Kinder des angegebenen Alters ausgewählt und auf überholte Vorstellungen über Menschen und auf grobe Wörter geprüft. Bewusst weggelassen: *Struwwelpeter*, *Max und Moritz*, *Little Black Sambo*, die *Just So Stories*, *Doctor Dolittle*, *Peter Pan*, *The Water-Babies*, *The Secret Garden*, *Five Children and It* und andere mit rassistischen oder herabwürdigenden Stellen; *Winnie-the-Pooh* (Text frei ab 2027, Bilder erst ab 2047) und *Le Petit Prince* (in Frankreich noch geschützt). Jede Schule liest trotzdem die Seiten, die die Wortprüfung markiert, bevor Kinder ein Buch sehen.
 

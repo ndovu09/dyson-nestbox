@@ -1,6 +1,6 @@
-// The school's Dyson Nestbox, shown in a WebView, with the phone's camera, microphone, files and downloads
+// The school's Dyson-Nestbox, shown in a WebView, with the phone's camera, microphone, files and downloads
 // connected to it. Pages from the school's own address stay in the app; everything else opens in the browser.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 

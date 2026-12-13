@@ -1,7 +1,7 @@
 // Staff training and policies (1.27.0): a record of which member of staff has read which policy (the child protection
 // policy, the online safety policy…) and finished which training (first aid, safeguarding), when it runs out, and
 // reminders. The courses themselves are not here – a link or a file says where to find them.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireStaff, isStaff, fullName, STAFF } from '../perms.js';

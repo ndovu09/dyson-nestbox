@@ -1,6 +1,6 @@
 # Publishing the Android app on Google Play
 
-This is the checklist for putting Dyson Nestbox (`fr.dysonnestbox.app`) on Google Play, alongside the Codeberg releases and Obtainium. Everything Play asks for is listed here with the answer to give. (Written December 2026; Play Console wording changes from time to time.)
+This is the checklist for putting Dyson-Nestbox (`fr.dysonnestbox.app`) on Google Play, alongside the Codeberg releases and Obtainium. Everything Play asks for is listed here with the answer to give. (Written December 2026; Play Console wording changes from time to time.)
 
 ## Before you start
 
@@ -15,7 +15,7 @@ This is the checklist for putting Dyson Nestbox (`fr.dysonnestbox.app`) on Googl
 
 | Field | Answer |
 |---|---|
-| App name | `Dyson Nestbox` (30 characters at most) |
+| App name | `Dyson-Nestbox` (30 characters at most) |
 | Default language | English (United Kingdom) – en-GB |
 | App or game | **App** |
 | Free or paid | **Free** (cannot be changed to paid later) |

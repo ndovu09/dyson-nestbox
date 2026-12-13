@@ -1,7 +1,7 @@
 // The school library (1.20.0): the desk where librarians lend and take back books, the catalogue with
 // ISBN look-up, readers' reviews (approved by the librarian), import and export, printed labels and library
 // cards; "My library" for pupils and the library card on the family page.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, busy, modal, confirmBox, fmtDate, query, state, errorText, featureOn, upload, uploadTo } from '../core.js';
 import { code39Svg, code39Ok, readImage } from '../barcode.js';
@@ -311,7 +311,7 @@ export function addBookDialog(isbn) {
       field(t('Summary'), summary),
       h('div', { class: 'field' }, h('label', null, t('Cover')), coverBox),
       h('fieldset', { class: 'stack small-gap' }, h('legend', null, t('Copies')),
-        field(t('Copies with a new barcode label'), copies, t('Dyson Nestbox numbers them; print the labels afterwards.')),
+        field(t('Copies with a new barcode label'), copies, t('Dyson-Nestbox numbers them; print the labels afterwards.')),
         field(t('Or: barcodes already on the books'), barcodes, t('Scan each book’s label here, one a line.')),
         field(t('Where it goes'), location)),
       h('div', { class: 'row end' }, h('button', { class: 'btn ghost', type: 'button', onclick: start }, t('Back')),
@@ -602,7 +602,7 @@ async function settingsTab(body, s) {
     h('fieldset', { class: 'stack small-gap' }, h('legend', null, t('Lost and damaged books')),
       h('label', { class: 'check' }, chargeLost, ' ', t('Ask families to pay for a book lost while their child had it')),
       h('div', { class: 'grid-2' }, field(t('Admin fee on top (€)'), lostFee, t('The same for every lost book; 0 for none.')), field(t('Price for books without one (€)'), defPrice, t('Used when a book has no price written in.'))),
-      h('p', { class: 'small muted' }, t('Dyson Nestbox takes no money: it tells the parents who get the school’s bills what to pay, and you mark it paid or waived under Lost books. For a damaged book you choose each time.'))),
+      h('p', { class: 'small muted' }, t('Dyson-Nestbox takes no money: it tells the parents who get the school’s bills what to pay, and you mark it paid or waived under Lost books. For a damaged book you choose each time.'))),
     h('div', { class: 'grid-2' }, field(t('Barcode labels start with'), prefix), field(t('Next label number'), next)),
     h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'submit', onclick: act(async () => {
       await api('PUT', '/api/lending/settings', { loanDays: loanDays.value, maxLoans: maxLoans.value, maxRenewals: maxRen.value, pupilsRenew: pupilsRenew.checked, maxReservations: maxRes.value, holdDays: holdDays.value, sources: src.filter(([, b]) => b.checked).map(([k]) => k), barcodePrefix: prefix.value, nextBarcode: next.value,

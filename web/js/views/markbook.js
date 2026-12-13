@@ -1,7 +1,7 @@
 // Curriculum standards on tasks, the marking grid, the class mark book and report notes.
 // Marks use 4 steps: Not yet · Working towards · Met · Exceeding. Pupils and families do
 // not see these marks in the app (they are part of the Hatch pack at the end of the year).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox, fmtDate, query, errorText } from '../core.js';
 import { rankInfo } from './times.js';
@@ -360,7 +360,7 @@ export async function adminCurriculum(main, { nav, needs2fa }) {
   }));
   main.append(h('div', { class: 'card stack' }, h('h2', null, '⬆️ ', t('Import a framework')),
     h('p', { class: 'small' }, t('Use this for the ISTE Standards, the full plan d’études, or your school’s own goals. The file needs the columns code and text; strand and band are optional. Importing again with the same short name replaces the list.')),
-    h('p', { class: 'small muted' }, t('ISTE allows free use of its standards for non-commercial education under its permitted-use agreement. Accept that agreement on iste.org, then paste the standards here. Dyson Nestbox does not include them.')),
+    h('p', { class: 'small muted' }, t('ISTE allows free use of its standards for non-commercial education under its permitted-use agreement. Accept that agreement on iste.org, then paste the standards here. Dyson-Nestbox does not include them.')),
     h('div', { class: 'grid two' }, field(t('Name'), name), field(t('Short name (letters and numbers)'), key)),
     field(t('Standards (CSV)'), csvBox), fileBtn, h('div', null, go2)));
 }

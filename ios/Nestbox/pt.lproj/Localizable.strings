@@ -1,13 +1,13 @@
-/* Dyson Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
-"nestbox_logo_desc" = "Logótipo do Dyson Nestbox";
-"setup_title" = "Onde está o Nestbox da sua escola?";
+/* Dyson-Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
+"nestbox_logo_desc" = "Logótipo do Dyson-Nestbox";
+"setup_title" = "Onde está o Dyson-Nestbox da sua escola?";
 "setup_intro" = "Leia um código QR da sua escola ou escreva o endereço que a escola lhe deu.";
 "scan_qr" = "Ler um código QR";
 "address_label" = "Endereço da escola";
 "connect" = "Ligar";
 "checking" = "A verificar…";
 "use_default" = "Usar dyson-nestbox.fr";
-"setup_privacy" = "Esta app não tem publicidade nem rastreio. Só comunica com o Nestbox da sua escola.";
+"setup_privacy" = "Esta app não tem publicidade nem rastreio. Só comunica com o Dyson-Nestbox da sua escola.";
 "confirm_title" = "É esta a sua escola?";
 "run_by" = "Gerido por %1$@";
 "privacy_link" = "Como esta escola protege os seus dados";
@@ -27,13 +27,13 @@
 "offline_title" = "Não é possível aceder a %1$@";
 "offline_text" = "Verifique a ligação à internet e tente de novo.";
 "retry" = "Tentar de novo";
-"about_title" = "Acerca do Dyson Nestbox";
+"about_title" = "Acerca do Dyson-Nestbox";
 "about_text" = "Versão %1$@. Software livre e de código aberto (EUPL-1.2). Sem publicidade nem rastreio: os dados da sua escola ficam no servidor da própria escola, e esta app não envia nada para mais lado nenhum.";
 "connected_to" = "Ligado a %1$@ (%2$@)";
 "source_code" = "Código-fonte";
 "close" = "Fechar";
 "err_address" = "Isso não é um endereço https válido.";
-"err_not_nestbox" = "Este endereço não é um Dyson Nestbox.";
+"err_not_nestbox" = "Este endereço não é um Dyson-Nestbox.";
 "err_too_old" = "Esta escola precisa de uma versão mais recente da app. Atualize-a, por favor.";
 "err_unreachable" = "Não é possível aceder a este endereço. Verifique-o e a sua ligação à internet.";
 "qr_prompt" = "Aponte a câmara para o código QR";

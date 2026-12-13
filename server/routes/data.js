@@ -1,6 +1,6 @@
 // File downloads, Hatch pack links, and the admin "Data" page: year end, packs,
 // deletion log, access requests and backups.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import { fail, readJson, sendFileRange } from '../http.js';
@@ -31,7 +31,7 @@ export function register(r, app) {
     const k = app.db.get('SELECT * FROM packs WHERE token_hash = ?', sha256(ctx.params.token));
     const gone = () => {
       ctx.res.writeHead(410, { 'Content-Type': 'text/html; charset=utf-8' });
-      ctx.res.end('<!doctype html><meta charset="utf-8"><title>Dyson Nestbox</title><body style="font-family:system-ui;padding:40px;background:#FFF4DE;color:#3B2414"><h1>🐔 This link has expired</h1><p>This Hatch pack link is no longer available. Please sign in to Dyson Nestbox or contact the school.</p><p lang="fr">Ce lien a expiré.</p><p lang="de">Dieser Link ist abgelaufen.</p><p lang="lb">Dëse Link ass ofgelaf.</p></body>');
+      ctx.res.end('<!doctype html><meta charset="utf-8"><title>Dyson-Nestbox</title><body style="font-family:system-ui;padding:40px;background:#FFF4DE;color:#3B2414"><h1>🐔 This link has expired</h1><p>This Hatch pack link is no longer available. Please sign in to Dyson-Nestbox or contact the school.</p><p lang="fr">Ce lien a expiré.</p><p lang="de">Dieser Link ist abgelaufen.</p><p lang="lb">Dëse Link ass ofgelaf.</p></body>');
     };
     if (!k || Date.parse(k.expires_at) < Date.now() || k.downloads >= k.max_downloads || !fs.existsSync(k.path)) return gone();
     app.db.run('UPDATE packs SET downloads = downloads + 1 WHERE id = ?', k.id);

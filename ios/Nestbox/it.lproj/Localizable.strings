@@ -1,13 +1,13 @@
-/* Dyson Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
-"nestbox_logo_desc" = "Logo di Dyson Nestbox";
-"setup_title" = "Dov'è il Nestbox della tua scuola?";
+/* Dyson-Nestbox for iPhone and iPad – the app's own screens. Taken from the Android app's translations. */
+"nestbox_logo_desc" = "Logo di Dyson-Nestbox";
+"setup_title" = "Dov'è il Dyson-Nestbox della tua scuola?";
 "setup_intro" = "Scansiona un codice QR della scuola o scrivi l'indirizzo che ti ha dato la scuola.";
 "scan_qr" = "Scansiona un codice QR";
 "address_label" = "Indirizzo della scuola";
 "connect" = "Collega";
 "checking" = "Verifica in corso…";
 "use_default" = "Usa dyson-nestbox.fr";
-"setup_privacy" = "Questa app non ha pubblicità né tracciamento. Comunica solo con il Nestbox della tua scuola.";
+"setup_privacy" = "Questa app non ha pubblicità né tracciamento. Comunica solo con il Dyson-Nestbox della tua scuola.";
 "confirm_title" = "È questa la tua scuola?";
 "run_by" = "Gestito da %1$@";
 "privacy_link" = "Come questa scuola protegge i tuoi dati";
@@ -27,13 +27,13 @@
 "offline_title" = "Impossibile raggiungere %1$@";
 "offline_text" = "Controlla la connessione a internet e riprova.";
 "retry" = "Riprova";
-"about_title" = "Informazioni su Dyson Nestbox";
+"about_title" = "Informazioni su Dyson-Nestbox";
 "about_text" = "Versione %1$@. Software libero e open source (EUPL-1.2). Niente pubblicità né tracciamento: i dati della scuola restano sul suo server e questa app non invia nulla altrove.";
 "connected_to" = "Collegato a %1$@ (%2$@)";
 "source_code" = "Codice sorgente";
 "close" = "Chiudi";
 "err_address" = "Questo non è un indirizzo https valido.";
-"err_not_nestbox" = "Questo indirizzo non è un Dyson Nestbox.";
+"err_not_nestbox" = "Questo indirizzo non è un Dyson-Nestbox.";
 "err_too_old" = "Questa scuola richiede una versione più recente dell'app. Aggiornala, per favore.";
 "err_unreachable" = "Impossibile raggiungere questo indirizzo. Controllalo insieme alla connessione a internet.";
 "qr_prompt" = "Inquadra il codice QR con la fotocamera";

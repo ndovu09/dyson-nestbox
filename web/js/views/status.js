@@ -2,7 +2,7 @@
 // server/monitor.js every 10 seconds; this page refreshes every 15 seconds while it is open.
 // Charts are drawn here as plain SVG (no outside libraries): one chart per measure, each with its own axis,
 // a hover line that shows the values, and a table view of the same numbers for screen readers.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, fmtBytes, fmtTime, state } from '../core.js';
 import { adminNav, needs2fa } from './admin.js';
@@ -33,7 +33,7 @@ export async function statusPage(main) {
   });
   const foot = h('p', { class: 'small muted' });
   main.append(
-    h('p', { class: 'muted' }, t('How busy the server is and how much room it has left. Watch it during parents’ evenings and live lessons, when many people use Nestbox at once. Numbers only – nothing about any person.')),
+    h('p', { class: 'muted' }, t('How busy the server is and how much room it has left. Watch it during parents’ evenings and live lessons, when many people use Dyson-Nestbox at once. Numbers only – nothing about any person.')),
     top, cards,
     h('div', { class: 'row between wrap' }, h('h2', null, t('Over time')), h('nav', { class: 'tabs', 'aria-label': t('Time range') }, rangeBtns)),
     charts, advice(), foot);
@@ -48,16 +48,16 @@ export async function statusPage(main) {
     const liveNow = d.school?.liveLessons || [];
     const signed = d.school?.signedIn || {};
     cards.replaceChildren(
-      card('⚙️', t('Processor'), pct(st.cpu.value), t('Average of the last 10 minutes, all {n} cores. Nestbox itself: {p}.', { n: d.cores, p: pct(n.proc) }), st.cpu.level),
-      card('🧠', t('Memory'), pct(st.memory.value), t('Of {total} in use. Nestbox itself: {p}.', { total: fmtBytes(n.memTotal || 0), p: fmtBytes(n.procMem || 0) }), st.memory.level),
+      card('⚙️', t('Processor'), pct(st.cpu.value), t('Average of the last 10 minutes, all {n} cores. Dyson-Nestbox itself: {p}.', { n: d.cores, p: pct(n.proc) }), st.cpu.level),
+      card('🧠', t('Memory'), pct(st.memory.value), t('Of {total} in use. Dyson-Nestbox itself: {p}.', { total: fmtBytes(n.memTotal || 0), p: fmtBytes(n.procMem || 0) }), st.memory.level),
       card('💾', t('Disk space'), free, n.diskTotal ? t('{p} free of {total}.', { p: pct(st.disk.value), total: fmtBytes(n.diskTotal) }) + (d.sizes ? ' ' + t('Database {db}, files {files}, backups {backups}.', { db: fmtBytes(d.sizes.database), files: fmtBytes(d.sizes.files), backups: fmtBytes(d.sizes.backups) }) : '') : t('Not available on this system.'), st.disk.level),
-      card('⏱', t('Response'), st.loop.value == null ? '—' : `${Math.round(st.loop.value)} ms`, t('How late Nestbox answers because it is busy (the slowest moments of the last 10 minutes). Under 200 ms is fine.'), st.loop.level),
+      card('⏱', t('Response'), st.loop.value == null ? '—' : `${Math.round(st.loop.value)} ms`, t('How late Dyson-Nestbox answers because it is busy (the slowest moments of the last 10 minutes). Under 200 ms is fine.'), st.loop.level),
       card('🌐', t('Network'), n.rx == null ? '—' : `↓ ${mbit(n.rx).toFixed(1)} · ↑ ${mbit(n.tx).toFixed(1)}`, n.rx == null ? t('Not available on this system.') : t('Mbit/s in and out of the whole server now. Video through the school’s TURN server shows here.')),
       card('👥', t('People now'), String(n.people ?? '—'), t('Signed in on this server in the last 5 minutes. In this school: {list}.', { list: Object.entries(signed).map(([r, k]) => `${roleName(r)} ${k}`).join(', ') || '0' }) + ' ' + t('In live lessons: {a}. In video meetings: {b}.', { a: n.live?.people ?? 0, b: n.calls?.people ?? 0 }) + (liveNow.length ? ' ' + t('Live now: {classes}.', { classes: liveNow.join(', ') }) : '')));
     const from = Date.now() - range * 60000;
     const pts = d.minutes.filter((m) => m.t >= from);
     charts.replaceChildren(
-      chartBox(t('Processor (%)'), pts, [{ key: 'cpu', name: t('Whole server') }, { key: 'proc', name: t('Nestbox') }], { max: 100, warn: d.limits.cpu.warn, unit: ' %' }),
+      chartBox(t('Processor (%)'), pts, [{ key: 'cpu', name: t('Whole server') }, { key: 'proc', name: t('Dyson-Nestbox') }], { max: 100, warn: d.limits.cpu.warn, unit: ' %' }),
       chartBox(t('Memory in use (%)'), pts, [{ key: 'mem', name: t('Whole server') }], { max: 100, warn: d.limits.memory.warn, unit: ' %' }),
       chartBox(t('Network (Mbit/s)'), pts.map((m) => ({ ...m, rxM: mbit(m.rx), txM: mbit(m.tx) })), [{ key: 'rxM', name: t('In') }, { key: 'txM', name: t('Out') }], { unit: ' Mbit/s', digits: 1 }),
       chartBox(t('People'), pts, [{ key: 'people', name: t('Signed in') }, { key: 'live', name: t('In live lessons') }, { key: 'calls', name: t('In video meetings') }], { unit: '' }),
@@ -84,10 +84,10 @@ const roleName = (r) => ({ pupil: t('pupils'), parent: t('parents'), teacher: t(
 function advice() {
   return h('details', { class: 'card stack small-gap' }, h('summary', null, h('strong', null, '💡 ', t('What to do when the server is busy or full'))),
     h('ul', { class: 'stack small-gap' },
-      h('li', null, h('strong', null, t('Disk nearly full:')), ' ', t('check that backups are copied off the server and old ones are deleted (BACKUP_DAYS), then make the disk bigger with your hosting provider. Nestbox stops accepting uploads when the disk is full.')),
+      h('li', null, h('strong', null, t('Disk nearly full:')), ' ', t('check that backups are copied off the server and old ones are deleted (BACKUP_DAYS), then make the disk bigger with your hosting provider. Dyson-Nestbox stops accepting uploads when the disk is full.')),
       h('li', null, h('strong', null, t('Processor or response high during live lessons:')), ' ', t('the server only passes on set-up messages, so it is rarely the cause – unless the TURN server runs on the same machine and relays the video. Then the network figures are high too: give the server more bandwidth and processors, or run TURN on its own machine.')),
       h('li', null, h('strong', null, t('High during parents’ evenings:')), ' ', t('many families booking and joining at the same time. It passes; if the response stays above 1 second, choose a larger server.')),
-      h('li', null, h('strong', null, t('Memory high:')), ' ', t('restart Nestbox at a quiet time (sudo systemctl restart nestbox). If it fills up again, choose a server with more memory.'))),
+      h('li', null, h('strong', null, t('Memory high:')), ' ', t('restart Dyson-Nestbox at a quiet time (sudo systemctl restart nestbox). If it fills up again, choose a server with more memory.'))),
     h('p', { class: 'small muted' }, t('Admins get an email when the disk is nearly full or the processor or memory stays very high for 10 minutes – at most once every 6 hours.')));
 }
 

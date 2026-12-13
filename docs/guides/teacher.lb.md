@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 392f1f5f051f -->
+<!-- translated from teacher.md, sha256 be9c0c0b94a9 -->
 # Guide fir d’Enseignanten
 
 ## Mat der Klass ufänken
@@ -45,7 +45,7 @@ Wann e Kand (oder Dir, oder eng Famill) e Video derbäisetzt, kann een en **✂�
 
 ## D’Joresbuch vun der Schoul (1.18.0)
 
-Wann Är Schoul et benotzt (**Administratioun → Funktiounen → Joresbuch vun der Schoul**), kréien d’Famillen eng Fro méi: däerfen d’Fotoen an d’Videoe vun hirem Kand am Joresbuch vun der Schoul gedréckt ginn? All Elterendeel mat elterlecher Autoritéit muss jo soen. Eréischt da behält Dyson Nestbox eng **Kopie a voller Qualitéit** vun de Fotoen a Videoen, op deenen d’Kand ze gesinn ass (normalerweis gi se méi kleng gemaach).
+Wann Är Schoul et benotzt (**Administratioun → Funktiounen → Joresbuch vun der Schoul**), kréien d’Famillen eng Fro méi: däerfen d’Fotoen an d’Videoe vun hirem Kand am Joresbuch vun der Schoul gedréckt ginn? All Elterendeel mat elterlecher Autoritéit muss jo soen. Eréischt da behält Dyson-Nestbox eng **Kopie a voller Qualitéit** vun de Fotoen a Videoen, op deenen d’Kand ze gesinn ass (normalerweis gi se méi kleng gemaach).
 
 - Dréckt bei engem fräiginnene Foto oder Video op **📚 Fir d’Joresbuch**. Dat gëtt refuséiert, wann d’Famill net d’accord ass.
 - Den Admin vun Ärer Schoul stellt d’Joresbuch ënner **Administratioun → Joresbuch** zesummen, aus allem, wat d’Enseignanten an all Klass erausgesicht hunn.
@@ -56,7 +56,7 @@ Wann Är Schoul et benotzt (**Administratioun → Funktiounen → Joresbuch vun 
 
 ## D’Schoulbibliothéik (1.20.0)
 
-Wann Är Schoul gedréckt Bicher mat Dyson Nestbox ausléint, kann all Member vum Personal ënner **🏫 Schoulbibliothéik** am Menü d’Bicher duerchkucken. D’Bibliothekären (den Admin bestëmmt se) léinen och um Ausléin Bicher aus an huelen se zréck, setzen Bicher derbäi, andeems se d’ISBN scannen, drécken Etiketten, Bibliothéikskaarten a Barcode-Lëschte vun de Klassen, ginn d’Meenunge vun de Kanner fräi, gesinn d’Liesgeschicht vun all Kand a starten d’**Selwerausléin-Statioun**, wou d’Kanner selwer ausléinen a zréckbréngen (1.21.0). D’Kanner kënne Bicher reservéieren. 1.22.0: d’Bicher hunn e Präis, an d’Famill vun engem Kand, dat e Buch verluer huet, ka gefrot ginn ze bezuelen (💶 Verluer Bicher). Kuckt de [Guide fir d’Schoulbibliothéik](library.lb.md).
+Wann Är Schoul gedréckt Bicher mat Dyson-Nestbox ausléint, kann all Member vum Personal ënner **🏫 Schoulbibliothéik** am Menü d’Bicher duerchkucken. D’Bibliothekären (den Admin bestëmmt se) léinen och um Ausléin Bicher aus an huelen se zréck, setzen Bicher derbäi, andeems se d’ISBN scannen, drécken Etiketten, Bibliothéikskaarten a Barcode-Lëschte vun de Klassen, ginn d’Meenunge vun de Kanner fräi, gesinn d’Liesgeschicht vun all Kand a starten d’**Selwerausléin-Statioun**, wou d’Kanner selwer ausléinen a zréckbréngen (1.21.0). D’Kanner kënne Bicher reservéieren. 1.22.0: d’Bicher hunn e Präis, an d’Famill vun engem Kand, dat e Buch verluer huet, ka gefrot ginn ze bezuelen (💶 Verluer Bicher). Kuckt de [Guide fir d’Schoulbibliothéik](library.lb.md).
 
 **🔤 Lauter a Buschtawen** (1.23.0): wielt d’Sprooch(en) an d’Stuf vun Ärer Klass, weist Lauter a Wierder um Tableau mat Ärer eegener opgeholler Stëmm, iwwerpréift all Kand Laut fir Laut a gesitt d’Klass no Stufen; d’Kanner üben mat kuerze Spiller an der Klass oder doheem, an d’Resultater ginn an d’Notebuch. Kuckt de [Guide Lauter a Buschtawen](phonics.lb.md).
 
@@ -74,12 +74,12 @@ Wann Är Schoul gedréckt Bicher mat Dyson Nestbox ausléint, kann all Member vu
 
 ## Choix vun den Elteren {#parents-choices}
 
-D’Elteren decidéieren, ob hiert Kand Dyson Nestbox benotzen däerf, ob Fotoen a Videoe vun hirem Kand däerfen opgehale ginn, ob d’Stëmm vun hirem Kand däerf opgeholl ginn, an ob aner Famillen d’Fotoe vun hirem Kand gesi däerfen. Dyson Nestbox setzt hir Äntwerten duerch. Den Tab **🛡️ Choix vun den Elteren** op Ärer Klassesäit weist se fir all Kand:
+D’Elteren decidéieren, ob hiert Kand Dyson-Nestbox benotzen däerf, ob Fotoen a Videoe vun hirem Kand däerfen opgehale ginn, ob d’Stëmm vun hirem Kand däerf opgeholl ginn, an ob aner Famillen d’Fotoe vun hirem Kand gesi däerfen. Dyson-Nestbox setzt hir Äntwerten duerch. Den Tab **🛡️ Choix vun den Elteren** op Ärer Klassesäit weist se fir all Kand:
 
 ✓ erlaabt · ✕ net erlaabt · ⏳ nach keng Äntwert · ⚠️ d’Elteren hunn anescht geäntwert · ½ waart op deen aneren Elterendeel. **Alles ausser ✓ zielt als nee.**
 
 - **⏳ beim Numm vun engem Kand:** nach keen Elterendeel ass d’accord. D’Kand kann sech umellen a kucken, mee näischt, wat et mécht, gëtt gespäichert. Frot bei der Famill no, oder drot hire Pabeierformulaire an.
-- **📷✕:** d’Fotoen an d’Videoe vun dësem Kand waarden op Iech, och wann Är Klass keng Fräigi brauch. Gitt nëmme fräi, wann d’Kand **net ze gesinn ass** (de Foto vun engem Modell, enger Säit, enger Planz …). Dyson Nestbox freet Iech, et ze bestätegen, an hält Är Bestätegung fest.
+- **📷✕:** d’Fotoen an d’Videoe vun dësem Kand waarden op Iech, och wann Är Klass keng Fräigi brauch. Gitt nëmme fräi, wann d’Kand **net ze gesinn ass** (de Foto vun engem Modell, enger Säit, enger Planz …). Dyson-Nestbox freet Iech, et ze bestätegen, an hält Är Bestätegung fest.
 - **🎤✕:** d’Kand ka keng Stëmmnotizen, Videoen oder Liesopnamen maachen.
 - **👥✕:** bei der Gruppenaarbecht waarden d’Kopien an den Näschter vun de Klassekomeroden op Iech; gitt nëmme fräi, wann dëst Kand net ze gesinn ass.
 - **Wéinst dem Choix vun den Elteren nozekucken:** wann en Elterendeel seng Meenung ännert, gëtt dat, wat scho gedeelt gouf, direkt virun de Famille verstoppt an hei opgelëscht. Maacht d’Nascht vum Kand op a läscht et, oder wielt **Ech hunn et nogekuckt**. D’Liesopname vun engem Kand ouni Jo fir d’Stëmm stinn mat engem Knäppchen **Läschen** an der Lëscht.
@@ -181,7 +181,7 @@ Am Tab **📖 Virliesen** huelen d’Kanner sech op, wa se e kuerzen Text liesen
 2. D’Kanner maachen **📖 Virliesen** op hirem Startschierm op, drécken op de roude Knäppchen, liesen den Text haart a schécken d’Opnam. D’Längt vun der Opnam gëtt automatesch gemooss.
 3. Wielt **🎧 Lauschteren a bewäerten**. Spillt d’Opnam of, tippt op all Wuert, dat d’Kand falsch gelies huet (et gëtt rout), kontrolléiert d’Zäit a setzt, wann Dir wëllt, eng Notiz fir d’Kand derbäi, duerno **Späicheren**.
 
-Dyson Nestbox rechent dann d’**richteg gelies Wierder pro Minutt** aus. D’Säit vum Kand an d’Notize fir de Bulletin weisen eng Kurv dovun iwwer d’Joer. Et gëtt keng Stëmmerkennung a keng automatesch Bewäertung: et lauschtert ëmmer e Mënsch. D’Kanner gesinn, datt Dir nogelauschtert hutt, an Är Notiz, mee net d’Zuelen. D’Opnamen kommen an den Hatch-Pak a gi mam Rescht vun den Aarbechte vum Kand geläscht.
+Dyson-Nestbox rechent dann d’**richteg gelies Wierder pro Minutt** aus. D’Säit vum Kand an d’Notize fir de Bulletin weisen eng Kurv dovun iwwer d’Joer. Et gëtt keng Stëmmerkennung a keng automatesch Bewäertung: et lauschtert ëmmer e Mënsch. D’Kanner gesinn, datt Dir nogelauschtert hutt, an Är Notiz, mee net d’Zuelen. D’Opnamen kommen an den Hatch-Pak a gi mam Rescht vun den Aarbechte vum Kand geläscht.
 
 ## Liesbicher (📚 Bicher) {#reading-books-books}
 
@@ -190,7 +190,7 @@ D’Kanner kréien e **Bicherregal** mat Bicher fir eleng ze liesen, Säit fir S
 **Wou d’Bicher hierkommen** – maacht **📚 Bicher** am Menü op:
 
 - **Startlëscht** (all 80 Bicher mat hire Joren: [reading-books.lb.md](reading-books.lb.md)): 80 Kannerbicher, déi a Frankräich a Lëtzebuerg fräi benotzt kënne ginn – 20 op Englesch fir all Alter 5–6, 7–8 an 9–10 Joer (vill Billerbicher, ewéi d’Geschichte vum Beatrix Potter an dem L. Leslie Brooke), plus 10 op Franséisch an 10 op Däitsch. Jiddereen, deen se geschriwwen, illustréiert oder iwwersat huet, ass viru méi wéi 70 Joer gestuerwen. Si goufe fir Kanner erausgesicht; Bicher mat alen Virstellungen iwwer Leit (zum Beispill *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) sinn net op der Lëscht, an aus e puer Bicher goufen e puer Kapitelen ewechgelooss. Dréckt op **＋ Bei eis Bicher setzen**, an d’Buch kënnt aus dem Fichier mat de Startbicher um Server vun Ärer Schoul, mat alle Biller (1.20.0: den Admin luet dee Fichier eemol erof; bis dohi seet d’Lëscht et). Fir een eenzelt Buch kënnt Dir och op **Amplaz d’Datei eroplueden** drécken: luet de Fichier „HTML (zip)“ vum Buch selwer vu gutenberg.org erof a luet en erop (bis 40 MB). E Buch, deem säin Illustrateur nach geschützt (oder net genannt) ass, kënnt just als Text. Ee Buch (*The Aesop for Children*) gëtt den 1. Januar 2027 fräi a ka vun do un derbäigesat ginn.
-- **Captain Sharko's Motley Flock** vum James Dyson kënnt mat Dyson Nestbox, mat sengen eegene Biller.
+- **Captain Sharko's Motley Flock** vum James Dyson kënnt mat Dyson-Nestbox, mat sengen eegene Biller.
 - **Är eege Bicher**: **＋ E Buch maachen**, duerno Säiten derbäisetzen – Wierder, e Bild (Är eege Zeechnung oder Äre Foto, oder e Bild, dat Dir benotzen däerft), oder béides. Eng eidel Zeil fänkt en neien Abschnitt un; eng Zeil, déi mat `# ` ufänkt, ass eng Iwwerschrëft. Réckelt Säiten erop an erof, setzt eng Säit no enger anerer derbäi, oder läscht eng. Nëmmen deen, deen e Buch gemaach huet, oder en Admin, kann et änneren.
 
 ### D’Wuertkontroll {#the-word-check}
@@ -338,17 +338,17 @@ Aarte vu Froen: eng richteg Äntwert, méi richteg Äntwerten, richteg oder fals
 **🎬 Videoen** an der Klass gëtt de Kanner e Video ouni dat, wat soss dozou gehéiert – aner Videoen, Kommentarer, Reklammen.
 
 - **E Fichier** (Ären eegenen, oder een, deen Dir deele däerft) gëtt um eegene Server vun der Schoul gehalen. Näischt kënnt vun aanerwäerts – dat Sécherst, virun allem fir déi Klengst.
-- **E Link vu YouTube oder Vimeo**: pecht en an an dréckt op **🔎 Préiwen**. Dyson Nestbox freet YouTube oder Vimeo vum Server vun der Schoul aus, ob de Video existéiert an op anere Säite gewise ginn däerf, a behält eng Kopie vu sengem Titel a sengem Bild. D’Kanner gesinn nëmmen dat Bild, bis se op Ofspillen drécken. Duerno spillt de Player, deen d’Privatsphär respektéiert (youtube-nocookie.com, oder dee vu Vimeo mat „do not track“), **nëmmen deen Deel, deen Dir gewielt hutt**, an Dyson Nestbox mécht en zou, soubal deen Deel eriwwer ass, ier soss eppes proposéiert gëtt.
+- **E Link vu YouTube oder Vimeo**: pecht en an an dréckt op **🔎 Préiwen**. Dyson-Nestbox freet YouTube oder Vimeo vum Server vun der Schoul aus, ob de Video existéiert an op anere Säite gewise ginn däerf, a behält eng Kopie vu sengem Titel a sengem Bild. D’Kanner gesinn nëmmen dat Bild, bis se op Ofspillen drécken. Duerno spillt de Player, deen d’Privatsphär respektéiert (youtube-nocookie.com, oder dee vu Vimeo mat „do not track“), **nëmmen deen Deel, deen Dir gewielt hutt**, an Dyson-Nestbox mécht en zou, soubal deen Deel eriwwer ass, ier soss eppes proposéiert gëtt.
 
 Fir béid wielt Dir, wou et **ufänken** an **ophalen** soll (Minutten:Sekonnen), e **Fach**, **Notize fir d’Personal** a **Froen**, déi d’Kanner um Enn gesinn (*Denk drun no …*).
 
 **De Krop.** D’Kanner kënnen e Video eréischt gesinn, wann e Member vum Personal **Ech hunn dësen ganzen Deel vum Video gekuckt an en ass fir dës Klass gëeegent.** ukräizt – Ären Numm an d’Zäit ginn gehalen a beim Video gewisen. En neien Ufank oder en neit Enn brauch en neie Krop. E Kolleg ka e Video derbäisetzen, an Dir kräizt en méi spéit un.
 
-**Wat Dyson Nestbox mat YouTube oder Vimeo net ka.** Et deckt ni eppes an hirem Player zou, ännert näischt a blockéiert näischt – d’Reegele vu YouTube fir aner Säite verbidden dat –, dofir **kënnen Reklammen, déi de Besëtzer vum Video gewielt huet, trotzdeem gewise ginn**, an d’Knäppercher vum Player (wéi de Logo vu YouTube) funktionéiere weider. Kuckt Iech den Deel selwer un, huelt fir déi Klengst léiwer Fichieren, a benotzt Kanäl ouni Reklamm, wou et geet. Setzt hei keng Videoe mat Kanner derbäi, ouni datt d’Schoul d’Accorde dofir huet.
+**Wat Dyson-Nestbox mat YouTube oder Vimeo net ka.** Et deckt ni eppes an hirem Player zou, ännert näischt a blockéiert näischt – d’Reegele vu YouTube fir aner Säite verbidden dat –, dofir **kënnen Reklammen, déi de Besëtzer vum Video gewielt huet, trotzdeem gewise ginn**, an d’Knäppercher vum Player (wéi de Logo vu YouTube) funktionéiere weider. Kuckt Iech den Deel selwer un, huelt fir déi Klengst léiwer Fichieren, a benotzt Kanäl ouni Reklamm, wou et geet. Setzt hei keng Videoe mat Kanner derbäi, ouni datt d’Schoul d’Accorde dofir huet.
 
 ## Famillen
 
-- **📣 Matdeelen** publizéiert eng Neiegkeet vun der Klass; d’Elteren kréien eng E-Mail, datt et eng Neiegkeet gëtt (den Text bleift an Dyson Nestbox).
+- **📣 Matdeelen** publizéiert eng Neiegkeet vun der Klass; d’Elteren kréien eng E-Mail, datt et eng Neiegkeet gëtt (den Text bleift an Dyson-Nestbox).
 - **📸 Klasseliewen:** setzt bis zu 12 Fotoen oder Videoen bei eng Annonce. Dir musst dann soen, **wéi eng Kanner ze gesinn sinn**, oder **Kee Kand ass ze gesinn** ukräizen (eng Ausstellung, e Modell, just Hänn). Kanner mat 🚫 kënnen net ugekräizt ginn: hir Famill ass net d’accord, datt aner Famillen se gesinn, si däerfen also net op de Fotoe sinn. Wann eng Famill méi spéit hire Choix ännert, ginn d’Fotoen direkt virun alle Famille verstoppt an Dir gesitt firwat; läscht de Bäitrag oder publizéiert en nees ouni dat Kand. D’Famillen kënne ❤️ schécken (just eng Zuel). D’Beiträg gi mat den aneren Neiegkeeten no der Opbewaarungsfrist fir d’Messagë vun der Schoul geläscht.
 - **📅 Kalenner:** kuckt [Kalenner an Elteregespréicher](#calendar-and-parent-meetings).
 - **Messagen**: d’Elteren kënnen dem Personal vun der Klass vun hirem Kand schreiwen. An de Rouegstonne gitt Dir net informéiert. Ausserhalb vun de Schoulstonne musst Dir net äntweren.
@@ -359,7 +359,7 @@ Fir béid wielt Dir, wou et **ufänken** an **ophalen** soll (Minutten:Sekonnen)
 
 ## Fotoen an Opnamen, déi ouni Verbindung gemaach goufen (1.15.0)
 
-An der Android- oder iPhone-App mécht **Menü → 📷 Elo ophuelen, méi spéit derbäisetzen** Fotoen an Tounopnamen ouni Verbindung – op engem Ausfluch, um Schoulhaff, am Bësch. Si bleiwen an der App (net an de Fotoe vun Ärem Telefon) a ginn un d’Schoul geschéckt, wann Dir nees online sidd, nëmmen ënner Ärem eegenen Numm. Maacht duerno **📥 Op dësem Telefon opgeholl** an Nestbox op (e Bandeau weist Iech dat), wielt d’Kand, setzt e puer Wierder derbäi an **An d’Nascht setzen** – déi üblech Kontroll vum Choix vun den Elteren gëllt. Wat net bannent 7 Deeg derbäigesat gëtt, gëtt geläscht.
+An der Android- oder iPhone-App mécht **Menü → 📷 Elo ophuelen, méi spéit derbäisetzen** Fotoen an Tounopnamen ouni Verbindung – op engem Ausfluch, um Schoulhaff, am Bësch. Si bleiwen an der App (net an de Fotoe vun Ärem Telefon) a ginn un d’Schoul geschéckt, wann Dir nees online sidd, nëmmen ënner Ärem eegenen Numm. Maacht duerno **📥 Op dësem Telefon opgeholl** an Dyson-Nestbox op (e Bandeau weist Iech dat), wielt d’Kand, setzt e puer Wierder derbäi an **An d’Nascht setzen** – déi üblech Kontroll vum Choix vun den Elteren gëllt. Wat net bannent 7 Deeg derbäigesat gëtt, gëtt geläscht.
 
 ## Kalenner an Elteregespréicher {#calendar-and-parent-meetings}
 
@@ -381,11 +381,11 @@ An der Android- oder iPhone-App mécht **Menü → 📷 Elo ophuelen, méi spéi
 
 **🌙 Elterenowend plangen** (Admins, am Kalenner) riicht déi ganz Schoul op eemol an: den Dag, d’Stonnen, d’Minutte pro Gespréich, eng Paus fir vun engem Sall an deen aneren ze goen, op der Plaz / per Video / d’Famill wielt, wéini d’Reservatioun opgeet an zougeet, a wien matmécht. D’Klassenenseignante gesinn d’Famille vun hiren eegene Klassen; Personal ouni Klass (d’Schoulleedung, d’Koordinatioun fir spezifesch Bedierfnesser …) ka vun all Famill reservéiert ginn. D’Famillen ginn informéiert.
 
-- D’Famillen kënnen **✨ All d’Enseignante vu mengem Kand reservéieren**: Nestbox fënnt déi kuerst Rei vu fräien Zäite mat der Paus dertëscht.
+- D’Famillen kënnen **✨ All d’Enseignante vu mengem Kand reservéieren**: Dyson-Nestbox fënnt déi kuerst Rei vu fräien Zäite mat der Paus dertëscht.
 - **📋 Iwwersiicht** weist d’Zäiten, d’Reservatiounen, d’Sproochen an d’Uleies vun all Enseignant. **Verleeët** eng Reservatioun op eng aner fräi Zäit, oder **🔁 Engem Kolleg iwwerginn**, wann een krank ass: all seng Zäite ginn verluecht, an d’Famille ginn informéiert. **🖨 Drécken** gëtt all Enseignant säi Plang.
 - D’Enseignante gesinn **📋 Mäi Plang** fir hir eegen Zäiten.
 
-D’Iddie fir dat koumen aus kommerzielle Systemer fir Elterenowender (Reservatioun online, automatesch kuerst Pläng, Pausen, Waardelëschten, Video-Rendez-vousen am Browser, Vertriedungen); alles gouf fir Dyson Nestbox nei geschriwwen.
+D’Iddie fir dat koumen aus kommerzielle Systemer fir Elterenowender (Reservatioun online, automatesch kuerst Pläng, Pausen, Waardelëschten, Video-Rendez-vousen am Browser, Vertriedungen); alles gouf fir Dyson-Nestbox nei geschriwwen.
 
 D’Eventer ginn 60 Deeg no hirem Enn geläscht, d’Zäite fir d’Gespréicher an d’Elterenowender 30 Deeg duerno.
 

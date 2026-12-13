@@ -3,7 +3,7 @@
 // are marked up for screen readers, and the document has a title and a language. The text uses the PDF standard
 // font Helvetica, so the files are small; it covers the letters of English, French, German and Luxembourgish.
 // The same Markdown file is shown on Codeberg and in the built-in documentation.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import zlib from 'node:zlib';
 import { WIDTHS } from './helvetica-widths.js';
@@ -270,7 +270,7 @@ export function renderGuide({ markdown, lang = 'en', version = '', date = '', do
 
   // Footers, now that the number of pages is known
   pages.forEach((p, k) => {
-    const left = [docLabel, version ? `Dyson Nestbox ${version}` : '', date].filter(Boolean).join(' · ');
+    const left = [docLabel, version ? `Dyson-Nestbox ${version}` : '', date].filter(Boolean).join(' · ');
     const right = pageLabel(k + 1, pages.length);
     p.ops.push('/Artifact BMC', `${rgb(COLOR.line, true)} 0.6 w ${M.l} 44 m ${A4[0] - M.r} 44 l S`, rgb(COLOR.muted), 'BT /F1 8.5 Tf', `${M.l} 30 Td (${pdfText(left, missing)}) Tj`, 'ET',
       'BT /F1 8.5 Tf', `${(A4[0] - M.r - widthOf(right, false, 8.5)).toFixed(2)} 30 Td (${pdfText(right, missing)}) Tj`, 'ET', 'EMC');
@@ -335,11 +335,11 @@ function writePdf({ pages, root, title, lang, date, subject, version }) {
   set(structRoot, `<< /Type /StructTreeRoot /K ${root.num} 0 R /ParentTree ${parentTree} 0 R /ParentTreeNextKey ${pages.length} >>`);
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
   const stamp = d ? `D:${d[1]}${d[2]}${d[3]}120000Z` : '';
-  const xmp = `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><dc:title><rdf:Alt><rdf:li xml:lang="${lang}">${xmlEsc(title)}</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>${lang}</rdf:li></rdf:Bag></dc:language><dc:creator><rdf:Seq><rdf:li>Dyson Nestbox</rdf:li></rdf:Seq></dc:creator><pdf:Producer>Dyson Nestbox</pdf:Producer></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>`;
+  const xmp = `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><dc:title><rdf:Alt><rdf:li xml:lang="${lang}">${xmlEsc(title)}</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>${lang}</rdf:li></rdf:Bag></dc:language><dc:creator><rdf:Seq><rdf:li>Dyson-Nestbox</rdf:li></rdf:Seq></dc:creator><pdf:Producer>Dyson-Nestbox</pdf:Producer></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>`;
   const xmpBuf = Buffer.from(xmp, 'utf8');
   const meta = add({ dict: `<< /Type /Metadata /Subtype /XML /Length ${xmpBuf.length} >>`, data: xmpBuf });
   set(catalog, `<< /Type /Catalog /Pages ${pagesObj} 0 R /StructTreeRoot ${structRoot} 0 R /MarkInfo << /Marked true >> /Lang (${lang}) /ViewerPreferences << /DisplayDocTitle true >> /Metadata ${meta} 0 R >>`);
-  const info = add(`<< /Title ${pdfUtf16(title)} /Subject ${pdfUtf16(subject || '')} /Author (Dyson Nestbox) /Creator (Dyson Nestbox) /Producer (Dyson Nestbox)${version ? ` /DysonNestboxVersion (${String(version).replace(/[^\w.-]/g, '')})` : ''}${stamp ? ` /CreationDate (${stamp}) /ModDate (${stamp})` : ''} >>`);
+  const info = add(`<< /Title ${pdfUtf16(title)} /Subject ${pdfUtf16(subject || '')} /Author (Dyson-Nestbox) /Creator (Dyson-Nestbox) /Producer (Dyson-Nestbox)${version ? ` /DysonNestboxVersion (${String(version).replace(/[^\w.-]/g, '')})` : ''}${stamp ? ` /CreationDate (${stamp}) /ModDate (${stamp})` : ''} >>`);
   // Write
   const parts = [Buffer.from('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n', 'latin1')];
   let pos = parts[0].length;

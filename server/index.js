@@ -1,5 +1,5 @@
-// Dyson Nestbox server entry point.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// Dyson-Nestbox server entry point.
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import http from 'node:http';
 import { loadConfig } from './config.js';
@@ -14,7 +14,7 @@ const app = createApp(cfg);
 if (!app.db.get('SELECT 1 AS x FROM users LIMIT 1')) {
   const token = process.env.SETUP_TOKEN || randomToken(9);
   app.db.meta('setup_token_hash', sha256(token));
-  console.log('\n  🐔 Dyson Nestbox is not set up yet.');
+  console.log('\n  🐔 Dyson-Nestbox is not set up yet.');
   console.log(`  Open ${cfg.baseUrl}/#/setup and enter this setup code: ${token}\n`);
 }
 
@@ -22,7 +22,7 @@ const server = http.createServer(app.handle);
 server.requestTimeout = 15 * 60 * 1000; // large video uploads on slow school Wi-Fi
 server.headersTimeout = 60 * 1000;
 server.listen(cfg.port, cfg.host, () => {
-  console.log(`Dyson Nestbox listening on ${cfg.host}:${cfg.port} (${cfg.baseUrl})`);
+  console.log(`Dyson-Nestbox listening on ${cfg.host}:${cfg.port} (${cfg.baseUrl})`);
   if (!cfg.smtp) console.log('No SMTP server set: emails are saved in data/outbox instead of being sent.');
 });
 if (cfg.jobsEnabled) startJobs(app);

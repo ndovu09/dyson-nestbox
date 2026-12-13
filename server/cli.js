@@ -1,6 +1,6 @@
 // Command-line tools for server administrators.
 //   npm run cli -- help
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { loadConfig } from './config.js';
 import { openDb } from './db.js';
@@ -12,7 +12,7 @@ import { restore, restoreTest, latestDbBackup } from './backup.js';
 const [cmd, ...args] = process.argv.slice(2);
 const cfg = loadConfig({ jobsEnabled: false });
 
-const help = `Dyson Nestbox command-line tools
+const help = `Dyson-Nestbox command-line tools
 
   setup-code                 Print a new one-time setup code (only before first setup)
   backup                     Make an encrypted backup now (database and files)

@@ -26,7 +26,7 @@ What the project plans for the next twelve months, roughly in order. It is revie
 - OneRoster 1.2 next to 1.1; a short guide for a commune or school group hosting many schools (`MULTI_SCHOOL=true`) with a filled-in processor agreement.
 
 ## Practice ideas from other open-source learning apps
-Looked at in December 2026: TuxMath, KBruch, KAlgebra, Feed the Monster, eduActiv8/Childsplay, Openwords, Parley and KWordQuiz. Any of these would be written fresh for Dyson Nestbox (EUPL-1.2), not copied, since most are GPL desktop apps.
+Looked at in December 2026: TuxMath, KBruch, KAlgebra, Feed the Monster, eduActiv8/Childsplay, Openwords, Parley and KWordQuiz. Any of these would be written fresh for Dyson-Nestbox (EUPL-1.2), not copied, since most are GPL desktop apps.
 1. **Vocabulary pairs** (from Parley/KWordQuiz) – *partly done in 1.11.0 (Class → Vocabulary); KVTML import still to do*: two-language word lists (LB↔FR, DE↔FR, EN↔LB…) with flashcards, multiple choice and typed answers, using the spelling engine. Import and export of KVTML and CSV files so teachers can reuse existing lists.
 2. **Number facts beyond times tables** (from TuxMath) – *partly done in 1.13.0 (Number Nest's one-minute fact sets)*: addition, subtraction and division facts with the same per-fact tracking as times tables, and a calm optional “meteor” game mode with no leaderboard.
 3. **Fractions and percentages** (from KBruch): generated exercises for cycles 3–4 (compare, simplify, convert, mixed numbers), tagged to the plan d’études.

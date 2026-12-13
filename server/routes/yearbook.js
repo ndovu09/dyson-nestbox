@@ -3,7 +3,7 @@
 // Only then does the school keep a full-quality copy of a photo or video, next to the normal one. Staff mark
 // pieces of work "for the yearbook" and download the full-quality files, one by one or as a ZIP. The choice is
 // checked again at every download; when a family says no, the full-quality copies are removed (sweep).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';
@@ -145,7 +145,7 @@ export function register(r, app) {
           });
         }
       }
-      zip.add('README.txt', `Dyson Nestbox – yearbook files\n${groups.map((g) => g.c.name).join(', ')}\n\n${n} files, full quality where the school kept a copy.\nOnly pupils whose families agreed to the yearbook are included. Before export, staff confirmed that no other child can be recognised in these photos.\n${skipped.length ? `\nNot in this ZIP because they are too large – download them one by one:\n${skipped.map((x) => '- ' + x).join('\n')}\n` : ''}\nUse these files only for the school yearbook, and delete them when it is printed.\nIf a printer receives them, the school needs a processing agreement with the printer (GDPR art. 28) – see docs/legal/processor-agreement.md, “Printers”.\n`);
+      zip.add('README.txt', `Dyson-Nestbox – yearbook files\n${groups.map((g) => g.c.name).join(', ')}\n\n${n} files, full quality where the school kept a copy.\nOnly pupils whose families agreed to the yearbook are included. Before export, staff confirmed that no other child can be recognised in these photos.\n${skipped.length ? `\nNot in this ZIP because they are too large – download them one by one:\n${skipped.map((x) => '- ' + x).join('\n')}\n` : ''}\nUse these files only for the school yearbook, and delete them when it is printed.\nIf a printer receives them, the school needs a processing agreement with the printer (GDPR art. 28) – see docs/legal/processor-agreement.md, “Printers”.\n`);
       zip.close();
       app.audit(ctx, 'yearbook_downloaded', `${groups.map((g) => g.c.id).join(',')}:${n} confirmed${neutral ? ' neutral-names' : ''}`);
       const stream = fs.createReadStream(tmp);

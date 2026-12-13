@@ -1,7 +1,7 @@
-<!-- translated from accessibility.md, sha256 a90985d59873 -->
+<!-- translated from accessibility.md, sha256 bd81bde498b5 -->
 # Einstellungen zum Lesen und Sehen
 
-Jedes Konto kann wählen, wie Dyson Nestbox aussieht und sich liest. Die Einstellungen werden mit dem Konto gespeichert, nicht auf dem Gerät: Ein Kind hat auf jedem gemeinsam genutzten Tablet dieselben Einstellungen, sobald es sich anmeldet.
+Jedes Konto kann wählen, wie Dyson-Nestbox aussieht und sich liest. Die Einstellungen werden mit dem Konto gespeichert, nicht auf dem Gerät: Ein Kind hat auf jedem gemeinsam genutzten Tablet dieselben Einstellungen, sobald es sich anmeldet.
 
 ## Dunkler Modus und Beschreibungen (1.12.0)
 

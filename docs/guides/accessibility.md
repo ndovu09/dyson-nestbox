@@ -1,6 +1,6 @@
 # Reading and seeing settings
 
-Every account can choose how Dyson Nestbox looks and reads. The settings are saved with the account, not on the device, so a pupil gets the same settings on any shared tablet as soon as they sign in.
+Every account can choose how Dyson-Nestbox looks and reads. The settings are saved with the account, not on the device, so a pupil gets the same settings on any shared tablet as soon as they sign in.
 
 ## Dark mode and descriptions (1.12.0)
 

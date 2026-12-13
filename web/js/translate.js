@@ -1,7 +1,7 @@
 // "Translate" (1.24.0): a button under a message, a news item or a form. The text goes to this school's server, which
 // asks the translation engine the school runs itself – never an outside service. The original stays one tap away,
 // and a translation is always marked as a machine translation.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, state, errorText, featureOn, LANGS, UI_LANGS } from './core.js';
 

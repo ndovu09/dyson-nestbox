@@ -2,7 +2,7 @@
 
 ## Who decides
 
-Dyson Nestbox is maintained by its **maintainers**, listed in [`MAINTAINERS.md`](MAINTAINERS.md). Since 1.30.1 the maintainers have **equal access and equal say**: each can review and approve the others' work, change the repository's settings and sign releases with their own key. New maintainers are invited, by all the current maintainers together, after a sustained record of helpful contributions (code, translations, documentation, testing or support).
+Dyson-Nestbox is maintained by its **maintainers**, listed in [`MAINTAINERS.md`](MAINTAINERS.md). Since 1.30.1 the maintainers have **equal access and equal say**: each can review and approve the others' work, change the repository's settings and sign releases with their own key. New maintainers are invited, by all the current maintainers together, after a sustained record of helpful contributions (code, translations, documentation, testing or support).
 
 Decisions are made in the open, in issues and pull requests. Every change to `main` is approved by a maintainer other than its author ([working together](docs/developers/working-together.md)). We look for consensus; with two maintainers, a decision needs both. When we cannot agree, nothing changes until we do – we may ask someone we both trust for advice. With three or more maintainers, a simple majority decides when consensus fails.
 

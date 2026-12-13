@@ -1,6 +1,6 @@
-<p align="center"><img src="web/icons/logo.svg" width="120" alt="Logo de Dyson Nestbox : une poule sur son nid"></p>
+<p align="center"><img src="web/icons/logo.svg" width="120" alt="Logo de Dyson-Nestbox : une poule sur son nid"></p>
 
-<h1 align="center">Dyson Nestbox</h1>
+<h1 align="center">Dyson-Nestbox</h1>
 
 <p align="center"><b>Un nid sûr et privé pour les apprentissages des élèves.</b><br>
 Tâches, portfolios d’élèves, quiz, vidéos sûres et communication avec les parents — auto-hébergé, gratuit et libre.</p>
@@ -13,7 +13,7 @@ Tâches, portfolios d’élèves, quiz, vidéos sûres et communication avec les
 
 ---
 
-Dyson Nestbox est une alternative gratuite aux applications commerciales de portfolio de classe, conçue pour les écoles fondamentales au Luxembourg et dans le reste de l’UE. Une école peut l’installer sur son propre serveur, un Raspberry Pi ou un petit serveur virtuel (VPS) hébergé dans l’UE. Les données des élèves restent à l’école.
+Dyson-Nestbox est une alternative gratuite aux applications commerciales de portfolio de classe, conçue pour les écoles fondamentales au Luxembourg et dans le reste de l’UE. Une école peut l’installer sur son propre serveur, un Raspberry Pi ou un petit serveur virtuel (VPS) hébergé dans l’UE. Les données des élèves restent à l’école.
 
 - **Aucune bibliothèque externe.** Tout est écrit en Node.js (24 ; 22.13 et plus fonctionne aussi) et en JavaScript pour navigateur : rien à `npm install`, aucune chaîne d’approvisionnement à auditer.
 - **Aucun suivi.** Pas de publicité, de statistiques, de polices, scripts ou CDN de tiers. Seulement le cookie qui vous garde connecté (et un pour la démo, si vous l’essayez).
@@ -31,11 +31,11 @@ Dyson Nestbox est une alternative gratuite aux applications commerciales de port
 | **L’administration** | Ajout du personnel (titulaire, enseignant spécialisé, personnel d’encadrement, administrateur) avec accès à certaines classes ou à toutes, des élèves et des parents. Import CSV, **iSAMS** ou **OneRoster**. Date de fin d’année, délai de téléchargement, heures calmes, règles d’approbation, durées de conservation. Journal d’activité, journal des suppressions, signalements pour le responsable de la protection de l’enfance, export pour les demandes d’accès, **choix des parents** (en ligne ou sur papier), **soirée des parents** pour toute l’école, page **État**, fichiers chiffrés et sauvegardes chiffrées chaque nuit avec **test de restauration**, **vérification d’accessibilité**. Connexion en deux étapes obligatoire pour les administrateurs. |
 | **La bibliothèque de l’école** | Les bibliothécaires prêtent et reprennent les livres imprimés à un comptoir, avec un lecteur de codes-barres USB ou la caméra. L’ISBN scanné remplit le titre, l’auteur et la couverture ; un livre absent des catalogues se saisit à la main. Cartes de bibliothèque et étiquettes à imprimer. Les élèves voient leurs livres et écrivent des avis, que la bibliothécaire approuve d’abord ; les parents voient les livres que chaque enfant a à la maison et a déjà lus. Import et export de toute la bibliothèque en CSV, Excel, MARC 21 ou MARCXML (par exemple depuis Reading Cloud). |
 
-Également : **PWA** installable (Chromebook, iPad, Android, ordinateur), connexion du personnel avec Google Workspace ou Microsoft 365 (limitée au domaine de l’école), liens de connexion par e-mail, options d’accessibilité et une page publique **« Ce que Dyson Nestbox enregistre »** générée à partir du code.
+Également : **PWA** installable (Chromebook, iPad, Android, ordinateur), connexion du personnel avec Google Workspace ou Microsoft 365 (limitée au domaine de l’école), liens de connexion par e-mail, options d’accessibilité et une page publique **« Ce que Dyson-Nestbox enregistre »** générée à partir du code.
 
 **Application Android :** familles et personnel peuvent installer l’application officielle depuis la page **📱 Application Android** de chaque installation – avec mises à jour automatiques via [Obtainium](https://github.com/ImranR98/Obtainium) ou en APK depuis les [versions Codeberg](https://codeberg.org/ndovu09/dyson-nestbox/releases?q=Android+app). Sans services Google.
 
-**iPhone et iPad :** ajoutez Dyson Nestbox à l’écran d’accueil depuis Safari et activez les notifications. Une application iOS native (six langues) se trouve dans `ios/` et se compile sur GitHub, sans Mac. L’application Android 1.3.0 et l’application iPhone permettent de **prendre des photos et des enregistrements sans connexion** ; ils sont envoyés à l’école dès le retour en ligne.
+**iPhone et iPad :** ajoutez Dyson-Nestbox à l’écran d’accueil depuis Safari et activez les notifications. Une application iOS native (six langues) se trouve dans `ios/` et se compile sur GitHub, sans Mac. L’application Android 1.3.0 et l’application iPhone permettent de **prendre des photos et des enregistrements sans connexion** ; ils sont envoyés à l’école dès le retour en ligne.
 
 ## Démo
 
@@ -81,4 +81,4 @@ Idées, traductions, rapports de bugs et code sont les bienvenus : voir [CONTRIB
 
 ## Licence
 
-Copyright © 2026 les contributeurs de Dyson Nestbox. Sous licence [EUPL-1.2](LICENSE).
+Copyright © 2026 les contributeurs de Dyson-Nestbox. Sous licence [EUPL-1.2](LICENSE).

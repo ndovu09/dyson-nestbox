@@ -1,18 +1,18 @@
-# Dyson Nestbox – conformité au RGPD
+# Dyson-Nestbox – conformité au RGPD
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.30.0 · décembre 2026*
+*Dyson-Nestbox 1.30.0 · décembre 2026*
 
 ## Résumé
 
-Dyson Nestbox est conçu pour permettre à une école de respecter le règlement général sur la protection des données (RGPD) et le droit luxembourgeois, mais le logiciel ne peut pas rendre une école conforme à lui seul. L’école est responsable du traitement : elle décide quelles fonctions utiliser, pourquoi et pour combien de temps, et elle doit établir et publier ses propres documents.
+Dyson-Nestbox est conçu pour permettre à une école de respecter le règlement général sur la protection des données (RGPD) et le droit luxembourgeois, mais le logiciel ne peut pas rendre une école conforme à lui seul. L’école est responsable du traitement : elle décide quelles fonctions utiliser, pourquoi et pour combien de temps, et elle doit établir et publier ses propres documents.
 
-Ce document explique, article par article, comment Dyson Nestbox aide à remplir chaque obligation, et énumère précisément ce que chaque école et chaque hébergeur doivent faire. Il s’adresse aux directions d’école, aux délégués à la protection des données (DPD), aux administrateurs de l’école et à la personne qui gère le serveur.
+Ce document explique, article par article, comment Dyson-Nestbox aide à remplir chaque obligation, et énumère précisément ce que chaque école et chaque hébergeur doivent faire. Il s’adresse aux directions d’école, aux délégués à la protection des données (DPD), aux administrateurs de l’école et à la personne qui gère le serveur.
 
 - **Ce que le logiciel fait pour vous :** il collecte peu, sépare les données de chaque école, chiffre les fichiers, les sauvegardes et les informations sensibles, demande le consentement des familles là où il le faut, supprime les données à temps tout seul, journalise les accès et laisse les services externes facultatifs.
 - **Ce que l’école doit encore faire :** choisir la base juridique, établir le registre des traitements et l’analyse d’impact (AIPD), publier la notice d’information, signer un contrat de sous-traitance avec son hébergeur, répondre aux demandes des personnes et notifier les violations.
-- **Ce n’est pas un avis juridique.** Ce document décrit le logiciel. Le DPD de l’école doit confirmer la base juridique et valider l’AIPD et la notice d’information avant que de vrais élèves utilisent Dyson Nestbox.
+- **Ce n’est pas un avis juridique.** Ce document décrit le logiciel. Le DPD de l’école doit confirmer la base juridique et valider l’AIPD et la notice d’information avant que de vrais élèves utilisent Dyson-Nestbox.
 
 ## Qui est responsable
 
@@ -23,7 +23,7 @@ Chaque école est responsable du traitement de ses propres données ; la personn
 | L’école (ou son pouvoir organisateur) | Responsable du traitement (art. 4(7), 24) | Choisir les fonctions et la base juridique ; notice d’information, registre, AIPD et calendrier de conservation ; répondre aux demandes ; notifier les violations ; former le personnel ; désigner un DPD |
 | Qui gère le serveur (l’école elle-même, un prestataire informatique ou une personne qui héberge pour l’école) | Sous-traitant (art. 28), sauf si c’est l’école elle-même | Faire fonctionner le serveur en sécurité, sous contrat de sous-traitance signé ; agir uniquement sur instruction de l’école ; aider pour les demandes et les violations ; supprimer les données à la fin |
 | Hébergeur, fournisseur d’e-mail | Sous-traitants ultérieurs | Nommés dans le contrat de sous-traitance et acceptés par l’école |
-| Dyson Nestbox (le logiciel libre) | Pas sous-traitant quand l’école gère son propre serveur | Protection des données dès la conception : ce qui est collecté, protégé et supprimé ; versions de sécurité ; modèles de documents |
+| Dyson-Nestbox (le logiciel libre) | Pas sous-traitant quand l’école gère son propre serveur | Protection des données dès la conception : ce qui est collecté, protégé et supprimé ; versions de sécurité ; modèles de documents |
 | Services externes facultatifs (services de notification, connexion Google/Microsoft, lecteurs YouTube/Vimeo, lod.lu) | Responsables indépendants | Utilisés seulement si l’école les active ; nommés dans la notice d’information |
 
 Un serveur peut accueillir plusieurs écoles. Chacune reste un responsable distinct : chaque requête est limitée à l’école de la personne qui la fait, et chaque école a ses propres réglages, mentions légales et déclaration d’accessibilité.
@@ -32,9 +32,9 @@ Un serveur peut accueillir plusieurs écoles. Chacune reste un responsable disti
 
 Le logiciel est construit autour des six principes du RGPD ; l’école les applique par ses choix.
 
-| Principe | Comment Dyson Nestbox le respecte | L’école |
+| Principe | Comment Dyson-Nestbox le respecte | L’école |
 | --- | --- | --- |
-| Licéité, loyauté, transparence (5(1)(a)) | Questions de consentement là où le consentement est la bonne base ; une page actualisée, *Ce que Dyson Nestbox enregistre*, liste chaque type de données, pourquoi et combien de temps ; une lettre aux parents en six langues | Choisit et indique la base juridique ; publie la notice d’information |
+| Licéité, loyauté, transparence (5(1)(a)) | Questions de consentement là où le consentement est la bonne base ; une page actualisée, *Ce que Dyson-Nestbox enregistre*, liste chaque type de données, pourquoi et combien de temps ; une lettre aux parents en six langues | Choisit et indique la base juridique ; publie la notice d’information |
 | Limitation des finalités (5(1)(b)) | Chaque fonction a une seule finalité déclarée ; rien ne sert à la publicité, aux statistiques ou au profilage | Utilise les fonctions seulement pour l’enseignement, la communication et l’organisation scolaire |
 | Minimisation (5(1)(c)) | Pas de date de naissance, d’adresse, de téléphone, de genre, de nationalité, de photo de profil, de localisation, d’empreinte d’appareil ni de statistiques ; les élèves apparaissent avec prénom et initiale ; la localisation des photos est retirée ; les e-mails ne contiennent aucun travail d’élève | Désactive les fonctions inutilisées (**Administration → Fonctions**) ; n’ajoute pas ce type de données en texte libre |
 | Exactitude (5(1)(d)) | Noms et liens modifiables par le personnel ; import depuis iSAMS, OneRoster ou CSV pour garder classes et familles à jour | Tient ses données à jour |
@@ -48,18 +48,18 @@ La plupart des traitements reposent sur la mission ou le contrat de l’école ;
 
 - **Mission d’intérêt public (art. 6(1)(e))** – écoles publiques, pour l’enseignement et la communication scolaire selon les lois luxembourgeoises sur l’enseignement.
 - **Contrat et intérêt légitime (art. 6(1)(b), (f))** – écoles privées et internationales, selon le contrat d’inscription.
-- **Consentement (art. 6(1)(a), 7)** – pour les photos et vidéos où l’on voit un enfant, les enregistrements de voix, le partage des photos d’un enfant avec d’autres familles, l’album annuel et (si l’école le demande) l’utilisation même de Dyson Nestbox. Les parents répondent à chaque question séparément dans **Choix pour {enfant}** ou sur un formulaire papier. Sans réponse, c’est non. Chaque réponse est enregistrée avec sa date, son auteur et le texte affiché. Le retrait se fait en deux gestes ; les travaux déjà partagés sont de nouveau cachés jusqu’à vérification par un enseignant.
+- **Consentement (art. 6(1)(a), 7)** – pour les photos et vidéos où l’on voit un enfant, les enregistrements de voix, le partage des photos d’un enfant avec d’autres familles, l’album annuel et (si l’école le demande) l’utilisation même de Dyson-Nestbox. Les parents répondent à chaque question séparément dans **Choix pour {enfant}** ou sur un formulaire papier. Sans réponse, c’est non. Chaque réponse est enregistrée avec sa date, son auteur et le texte affiché. Le retrait se fait en deux gestes ; les travaux déjà partagés sont de nouveau cachés jusqu’à vérification par un enseignant.
 - **Consentement de l’enfant lui-même (art. 8)** – non utilisé : ce sont les parents qui répondent. Le Luxembourg a gardé l’âge de 16 ans pour les services de la société de l’information.
 - **Catégories particulières (art. 9)** – les plans d’apprentissage peuvent révéler des besoins éducatifs particuliers, un handicap ou un état de santé, et les signalements de protection aussi. Les deux sont chiffrés, ouverts seulement au personnel qui en a besoin, et chaque ouverture est journalisée. Le DPD de l’école choisit la base de l’art. 9 (par exemple art. 9(2)(g) avec les lois sur l’enseignement et l’inclusion, ou le consentement explicite des parents, art. 9(2)(a)).
 - **Autorité parentale conjointe (Code civil luxembourgeois, art. 372-1)** – si les parents répondent différemment, la réponse est non ; partager des photos avec d’autres familles et l’album annuel demandent l’accord de chaque parent titulaire de l’autorité parentale.
 
 ## Transparence et droits des personnes (art. 12 à 22)
 
-Chaque droit peut s’exercer avec les outils déjà présents dans Dyson Nestbox ; l’école répond dans un délai d’un mois (art. 12(3)).
+Chaque droit peut s’exercer avec les outils déjà présents dans Dyson-Nestbox ; l’école répond dans un délai d’un mois (art. 12(3)).
 
-| Droit | Comment cela fonctionne dans Dyson Nestbox |
+| Droit | Comment cela fonctionne dans Dyson-Nestbox |
 | --- | --- |
-| Information (art. 12 à 14) | Modèles de notice d’information en anglais, français, allemand, luxembourgeois et portugais ; la page *Ce que Dyson Nestbox enregistre* en bas de chaque page ; une lettre aux parents en six langues (**Administration → Lettre aux parents**) ; pour les enfants, **🔒 Ma vie privée**, en phrases courtes qui peuvent être lues à voix haute |
+| Information (art. 12 à 14) | Modèles de notice d’information en anglais, français, allemand, luxembourgeois et portugais ; la page *Ce que Dyson-Nestbox enregistre* en bas de chaque page ; une lettre aux parents en six langues (**Administration → Lettre aux parents**) ; pour les enfants, **🔒 Ma vie privée**, en phrases courtes qui peuvent être lues à voix haute |
 | Accès (art. 15) | Les familles voient à tout moment tous les travaux approuvés, retours et informations de leur enfant ; les administrateurs téléchargent un export complet d’un élève (**Administration → Données et fin d’année**) ; plans d’apprentissage et comptes rendus de rendez-vous sont partagés avec la famille quand l’école le décide |
 | Rectification (art. 16) | Le personnel et les administrateurs corrigent noms, classes et liens ; chacun modifie son nom, sa langue et ses réglages |
 | Effacement (art. 17) | Les administrateurs suppriment un élève ou un compte avec tous ses travaux et fichiers ; le journal des suppressions ne garde que des nombres ; les sauvegardes chiffrées expirent après 30 jours, donc les données supprimées en disparaissent aussi |
@@ -67,7 +67,7 @@ Chaque droit peut s’exercer avec les outils déjà présents dans Dyson Nestbo
 | Portabilité (art. 20) | Le **Hatch pack** : un zip de tout le nid d’un enfant, dans des formats ouverts, envoyé aux familles en fin d’année ou au départ de l’enfant |
 | Opposition (art. 21) | Traitée par l’école ; les questions de consentement et les interrupteurs de fonctions permettent d’arrêter un traitement pour un enfant ou pour tous |
 | Retrait du consentement (art. 7(3)) | Dans **Choix pour {enfant}**, aussi facilement qu’il a été donné |
-| Décisions automatisées (art. 22) | Aucune : Dyson Nestbox n’évalue, ne classe ni ne profile automatiquement les enfants, et n’a pas de classements |
+| Décisions automatisées (art. 22) | Aucune : Dyson-Nestbox n’évalue, ne classe ni ne profile automatiquement les enfants, et n’a pas de classements |
 | Réclamation (art. 77) | La notice d’information et la page de confidentialité nomment la CNPD (cnpd.public.lu) |
 
 ## Protection dès la conception et sécurité (art. 25, 32)
@@ -131,9 +131,9 @@ Il existe un modèle pour chaque document ; il ne devient valable que lorsque l�
 
 ## Spécificités luxembourgeoises
 
-Six règles luxembourgeoises s’ajoutent au RGPD, et Dyson Nestbox a une fonction ou un modèle pour chacune.
+Six règles luxembourgeoises s’ajoutent au RGPD, et Dyson-Nestbox a une fonction ou un modèle pour chacune.
 
-| Règle | Ce qu’elle demande | Dans Dyson Nestbox |
+| Règle | Ce qu’elle demande | Dans Dyson-Nestbox |
 | --- | --- | --- |
 | Loi du 1er août 2018 (loi CNPD) | La CNPD contrôle ; réclamations et notifications de violation lui sont adressées | Nommée dans la notice d’information, la procédure en cas de violation et la page de confidentialité |
 | Lois sur l’enseignement et l’inclusion scolaire | La base juridique de l’enseignement des écoles publiques et des plans de soutien | À indiquer par le DPD dans les modèles |
@@ -146,7 +146,7 @@ Les familles au Luxembourg parlent de nombreuses langues : l’interface existe 
 
 ## Ce que chaque école doit faire
 
-À faire avant que de vrais élèves utilisent Dyson Nestbox, avec le DPD de l’école, et à revoir chaque année scolaire.
+À faire avant que de vrais élèves utilisent Dyson-Nestbox, avec le DPD de l’école, et à revoir chaque année scolaire.
 
 ### Documents
 
@@ -159,7 +159,7 @@ Les familles au Luxembourg parlent de nombreuses langues : l’interface existe 
 - [ ] **Procédure en cas de violation** avec les noms et numéros de qui décide et qui notifie la CNPD.
 - [ ] **Conditions d’utilisation** et, pour les familles sans l’application, le **formulaire papier** des choix des parents.
 
-### Dans Dyson Nestbox
+### Dans Dyson-Nestbox
 
 - [ ] **Connexion en deux étapes** activée pour chaque administrateur, responsable de la protection de l’enfance et responsable des plans d’apprentissage (**Administration → Paramètres de l’école → 🔐 Connexion en deux étapes** indique qui manque) ; envisager **Tout le personnel**.
 - [ ] [Facultatif] Des comptes **administrateur informatique** pour les personnes qui s’occupent de la plateforme (**Administration → Personnel**), pour que les signalements de problèmes et les alertes du serveur n’aillent qu’à elles ; et, si l’école utilise Microsoft 365 ou Google Workspace, **Administration → Paramètres de l’école → 🏫 Connexion du personnel** réglé sur le compte de l’école.
@@ -188,14 +188,14 @@ La personne qui gère le serveur est responsable de tout ce qui entoure le logic
 - [ ] **Fichier de réglages** `/etc/dyson-nestbox.env` lisible seulement par root (`chmod 600`) ; `TRUST_PROXY=true` derrière Caddy ; lignes des mentions légales remplies.
 - [ ] **ffmpeg** installé (Administration → État le vérifie), pour que les métadonnées des photos et vidéos soient toujours retirées.
 - [ ] **Sauvegardes** copiées hors du serveur, et un **test de restauration** chaque trimestre.
-- [ ] **Mises à jour** : versions de Dyson Nestbox dans la semaine, versions de sécurité sous 48 heures ; le système d’exploitation automatiquement. Les versions sont signées et vérifiées avant installation.
+- [ ] **Mises à jour** : versions de Dyson-Nestbox dans la semaine, versions de sécurité sous 48 heures ; le système d’exploitation automatiquement. Les versions sont signées et vérifiées avant installation.
 - [ ] **Démo** désactivée sur les serveurs des écoles (`DEMO_ENABLED=false`).
 - [ ] **Journaux** gardés 14 jours au plus ; les adresses IP sont déjà raccourcies.
 - [ ] **Aider l’école** pour les demandes et les violations, et tout supprimer à la fin du contrat, sauvegardes comprises sous 30 jours.
 
 ## Documents et où les trouver
 
-Tous les documents se trouvent dans les dossiers `docs/legal/` et `docs/security/` du code source, et chaque serveur les montre sous **Comment fonctionne Dyson Nestbox** (`/docs/`).
+Tous les documents se trouvent dans les dossiers `docs/legal/` et `docs/security/` du code source, et chaque serveur les montre sous **Comment fonctionne Dyson-Nestbox** (`/docs/`).
 
 | Document | Fichier | Langues |
 | --- | --- | --- |
@@ -209,6 +209,6 @@ Tous les documents se trouvent dans les dossiers `docs/legal/` et `docs/security
 | Choix des parents (formulaire papier) | [image-consent.md](image-consent.md) | EN, FR, DE, LB |
 | Conditions d’utilisation ; supprimer vos données ; politique de l’application | [terms.md](terms.md), [delete-your-data.md](delete-your-data.md), [android-app-privacy.md](android-app-privacy.md) | EN, FR, DE, LB |
 | Modèle de menaces ; liste de durcissement | [threat-model.md](../security/threat-model.md), [hardening.md](../security/hardening.md) | EN |
-| Ce que Dyson Nestbox enregistre | La page *Ce que Dyson Nestbox enregistre* sur chaque serveur | Six langues |
+| Ce que Dyson-Nestbox enregistre | La page *Ce que Dyson-Nestbox enregistre* sur chaque serveur | Six langues |
 
 Les documents internes (registre, AIPD, contrat de sous-traitance, calendrier de conservation, procédure en cas de violation) restent en anglais pour le DPD et l’hébergeur ; les écoles peuvent les traduire si besoin. Tout ce que lisent les familles et les élèves existe en anglais, français, allemand et luxembourgeois.

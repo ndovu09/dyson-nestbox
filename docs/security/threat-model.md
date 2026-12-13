@@ -2,7 +2,7 @@
 
 The argument that these controls are enough – trust boundaries, design principles and countermeasures – is in the [assurance case](assurance-case.md) (1.32.0).
 
-This describes what Dyson Nestbox protects, from whom, and how. It helps operators make good decisions and reviewers know where to look.
+This describes what Dyson-Nestbox protects, from whom, and how. It helps operators make good decisions and reviewers know where to look.
 
 ## Assets
 
@@ -47,7 +47,7 @@ This describes what Dyson Nestbox protects, from whom, and how. It helps operato
 | **Supply-chain attack** | No npm dependencies, no CDNs, no third-party scripts or fonts. |
 | **Dangerous content for children** | No open web: no embeds, no recommendations, links only to allow-listed domains, teacher approval, concern reporting, no pupil-to-pupil messaging. |
 | **Insider (admin) misuse** | Activity log of exports, deletions, admin reading of messages (and a banner telling the admin it is logged); safeguarding concerns visible only to admins and designated leads. |
-| **Denial of service** | Request size limits, timeouts, rate limits; demo sessions capped and in memory only. Large-scale DoS must be handled at the network level. Rate limits are kept in memory: they reset when the service restarts and are per process, which is fine for the single-process server Dyson Nestbox is designed as; per-account lock-outs are stored in the database and survive restarts. |
+| **Denial of service** | Request size limits, timeouts, rate limits; demo sessions capped and in memory only. Large-scale DoS must be handled at the network level. Rate limits are kept in memory: they reset when the service restarts and are per process, which is fine for the single-process server Dyson-Nestbox is designed as; per-account lock-outs are stored in the database and survive restarts. |
 
 ## Out of scope / residual risks
 

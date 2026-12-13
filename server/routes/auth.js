@@ -1,6 +1,6 @@
 // Sign-in routes: first-run setup, passwords + 2FA, email links, invitations,
 // pupil class QR codes with picture passwords, home codes, demo sessions, public info.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { publicBadges } from '../badges.js';
 import { fail, readJson, sendJson, setCookie } from '../http.js';
@@ -367,8 +367,8 @@ export function register(r, app) {
     if (u.totp_enabled && !app.checkTotp(ctx.db, u, b.code)) fail(400, 'wrong_totp');
     const secret = newTotpSecret();
     ctx.db.run('UPDATE users SET totp_pending = ? WHERE id = ?', encryptText(cfg.secret, 'totp', secret), u.id);
-    const label = encodeURIComponent(`Dyson Nestbox:${u.email}`);
-    return { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Dyson%20Nestbox&algorithm=SHA1&digits=6&period=30` };
+    const label = encodeURIComponent(`Dyson-Nestbox:${u.email}`);
+    return { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Dyson-Nestbox&algorithm=SHA1&digits=6&period=30` };
   }, { noDemo: true });
   r.post('/api/me/totp/enable', async (ctx) => {
     requireUser(ctx);
@@ -438,7 +438,7 @@ export function register(r, app) {
     for (const u of users) {
       // 1.30.0: no password to reset for staff who sign in with the school's Microsoft or Google account
       if (mustUseSchoolSignIn(u, app.db.get('SELECT staff_sign_in FROM schools WHERE id = ?', u.school_id))) continue;
-      await sendPasswordReset(app, app.db, u, u.school_name || 'Dyson Nestbox');
+      await sendPasswordReset(app, app.db, u, u.school_name || 'Dyson-Nestbox');
     }
     return { ok: true };
   }, { noDemo: true });
@@ -621,6 +621,8 @@ export function register(r, app) {
   r.get('/.well-known/dyson-nestbox.json', (ctx) => {
     const schools = app.db.all('SELECT * FROM schools ORDER BY id LIMIT 50');
     const body = {
+      // "app" is a fixed value the apps check, so it keeps its original spelling "Dyson Nestbox" (1.33.1)
+      // even though the name is now written Dyson-Nestbox everywhere people read it.
       // apiVersion / minAppVersion: what the Android app checks before connecting (1.3.0).
       app: 'Dyson Nestbox', version: cfg.version, api: 1, apiVersion: 1, minAppVersion: 1, baseUrl: cfg.baseUrl, languages: LANGS,
       multiSchool: cfg.multiSchool, demo: !!app.demos,
@@ -631,7 +633,7 @@ export function register(r, app) {
     };
     sendJson(ctx.res, 200, body);
   });
-  // Android App Links: lets the Dyson Nestbox app open links to this server directly. Set
+  // Android App Links: lets the Dyson-Nestbox app open links to this server directly. Set
   // ANDROID_CERT_SHA256 to the app's signing certificate fingerprint(s), comma separated (1.3.0).
   r.get('/.well-known/assetlinks.json', (ctx) => {
     const prints = String(process.env.ANDROID_CERT_SHA256 || '').split(',').map((x) => x.trim().toUpperCase()).filter((x) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x));

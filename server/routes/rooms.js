@@ -4,12 +4,12 @@
 //   several units (a trolley of 30 laptops: two classes can each book 15).
 // - The school day: periods set once by an admin (or a room manager). Staff book by period or by any start and end.
 // - Bookings: once or repeating (every day, week or fortnight until a date), skipping closures (holidays, a room being
-//   painted). A booking that clashes is not made; Dyson Nestbox lists it and suggests a free room of the same type.
+//   painted). A booking that clashes is not made; Dyson-Nestbox lists it and suggests a free room of the same type.
 // - Rules per room: needs approval (the hall), only some staff (the maths trolley), how far ahead, hours a week.
 // - The usage map: for each room and item, how often each weekday and period is booked, and how often someone wanted
 //   it and could not have it ("demand"). Only managers and admins see it.
 // Bookings and demand are deleted a year after the day.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireStaff, isStaff, accessibleClass, fullName, STAFF } from '../perms.js';

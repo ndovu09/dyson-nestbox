@@ -1,7 +1,7 @@
 // Times tables: teachers assign tables to practise; pupils play quick games. Answers are
 // checked here. For each question only the fact, whether it was right and the time taken
 // are kept – enough for a heat map of known facts and personal bests. No leaderboards.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import {

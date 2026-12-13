@@ -1,6 +1,6 @@
 # Guide for school admins
 
-You look after your school’s Dyson Nestbox: people, classes, settings and the end of the year. Admins can see all of the school’s data, so your account must use **two-step sign-in**. Since 1.28.2, an admin who has not turned it on can do nothing else until they have, and admin sessions end after 2 hours without use.
+You look after your school’s Dyson-Nestbox: people, classes, settings and the end of the year. Admins can see all of the school’s data, so your account must use **two-step sign-in**. Since 1.28.2, an admin who has not turned it on can do nothing else until they have, and admin sessions end after 2 hours without use.
 
 ## 1. Protect your account
 
@@ -11,7 +11,7 @@ You look after your school’s Dyson Nestbox: people, classes, settings and the 
 
 ### Who must use two-step sign-in (1.28.2)
 
-**Admin → School settings → 🔐 Two-step sign-in.** Admins, **safeguarding leads**, **learning-plan leads** and staff who see **every class** must always use it: they can see the most sensitive records about children. Until they turn it on, Dyson Nestbox shows them only the page to set it up. You can choose **All staff** to ask everyone. The card lists who still has to turn it on. Staff who sign in with the school's Google or Microsoft account type their code afterwards; e-mailed sign-in links never replace the code.
+**Admin → School settings → 🔐 Two-step sign-in.** Admins, **safeguarding leads**, **learning-plan leads** and staff who see **every class** must always use it: they can see the most sensitive records about children. Until they turn it on, Dyson-Nestbox shows them only the page to set it up. You can choose **All staff** to ask everyone. The card lists who still has to turn it on. Staff who sign in with the school's Google or Microsoft account type their code afterwards; e-mailed sign-in links never replace the code.
 
 ## 2. School settings
 
@@ -47,18 +47,18 @@ Each school also has a short **web address** (for example `chicken-school`). It 
 At the top of **School settings**, under **Logo and colours**:
 
 - **School logo** — upload a PNG, JPEG or WebP image. It is shown in the top bar and on the sign-in page. It is redrawn as a small PNG in your browser before uploading, which removes hidden data such as location. The logo is visible to anyone who opens the site, so never use a photo of children.
-- **Colour scheme** — pick a ready-made scheme (Nestbox, Ocean, Forest, Plum, Slate, Berry) or choose your own **main colour** (top bar and buttons), **background colour** (must be light) and **highlight colour** (notices and banners). The preview shows the result before you save. Text colours are adjusted automatically so everything stays readable (WCAG AA contrast); backgrounds too dark for readable text are refused.
-- **Reset to default** brings back the original Nestbox look.
+- **Colour scheme** — pick a ready-made scheme (Dyson-Nestbox, Ocean, Forest, Plum, Slate, Berry) or choose your own **main colour** (top bar and buttons), **background colour** (must be light) and **highlight colour** (notices and banners). The preview shows the result before you save. Text colours are adjusted automatically so everything stays readable (WCAG AA contrast); backgrounds too dark for readable text are refused.
+- **Reset to default** brings back the original Dyson-Nestbox look.
 
 ### Information on the front page
 
 Optional. Under **School settings → Information on the front page**, write a short text about this installation for families and staff, in as many of the four languages as you like: who runs it, where it is hosted (for example "a server in France run by our school"), who to contact about data, links to your own policies. Tick **Show this on the front page**. Each visitor sees their own language, or the first language you filled in.
 
-It is plain text: leave a blank line between paragraphs; web addresses (`https://…`) and email addresses become links. No other formatting is possible, so nothing can be hidden in it. The front page also always shows links to the built-in documentation, *What Dyson Nestbox stores*, the source code and the version number.
+It is plain text: leave a blank line between paragraphs; web addresses (`https://…`) and email addresses become links. No other formatting is possible, so nothing can be hidden in it. The front page also always shows links to the built-in documentation, *What Dyson-Nestbox stores*, the source code and the version number.
 
 ### Screen-break reminder
 
-If you set a number of minutes (for example 20), pupils who have been using Dyson Nestbox for that long see a calm full-screen message inviting them to stand up, stretch and look out of the window. It lasts one minute, then they carry on where they were. Five minutes or more away from the screen counts as a break. Nothing is recorded. Set 0 to turn it off.
+If you set a number of minutes (for example 20), pupils who have been using Dyson-Nestbox for that long see a calm full-screen message inviting them to stand up, stretch and look out of the window. It lasts one minute, then they carry on where they were. Five minutes or more away from the screen counts as a break. Nothing is recorded. Set 0 to turn it off.
 
 ## 3. Add people
 
@@ -86,7 +86,7 @@ Pupils are shown to other people as first name and initial (e.g. “Mia M.”).
 
 ### Practice apps
 
-The typing game and *Moien, Hong!* (Luxembourgish) are included and appear for every pupil. *Moien, Hong!* plays native-speaker recordings straight from **lod.lu**, the State's Luxembourgish dictionary; this is listed on the public “What Dyson Nestbox stores” page. If your school does not want pupils' devices to contact lod.lu, ask the server operator to remove `"https://lod.lu"` from `web/apps/luxembourgish/app.json` (the games then work without sound). Mention it in your privacy notice if you keep it. See [practice apps](../developers/practice-apps.md).
+The typing game and *Moien, Hong!* (Luxembourgish) are included and appear for every pupil. *Moien, Hong!* plays native-speaker recordings straight from **lod.lu**, the State's Luxembourgish dictionary; this is listed on the public “What Dyson-Nestbox stores” page. If your school does not want pupils' devices to contact lod.lu, ask the server operator to remove `"https://lod.lu"` from `web/apps/luxembourgish/app.json` (the games then work without sound). Mention it in your privacy notice if you keep it. See [practice apps](../developers/practice-apps.md).
 
 ### Features: switch off what your school does not use (1.16.2)
 
@@ -118,7 +118,7 @@ Other switches stay where they were: approval of work, parents' choices and sign
 When a pupil’s work or a message worries someone, they use **Report a concern**. The report goes to the safeguarding leads by email (the email says only that there is a concern, never what it is) and appears under **Concerns**.
 
 - Concerns are stored **encrypted**, and only admins and safeguarding leads can open them. Each time the list is opened, and each download, is written to the activity log (1.28.2).
-- Dyson Nestbox is the reporting channel, not the school's child-protection file. **Before you mark a concern dealt with, put it into the school's own child-protection record**: **⬇️ Download for the safeguarding record** gives a text file with everything in it. Closed concerns are deleted from Dyson Nestbox 90 days after being closed.
+- Dyson-Nestbox is the reporting channel, not the school's child-protection file. **Before you mark a concern dealt with, put it into the school's own child-protection record**: **⬇️ Download for the safeguarding record** gives a text file with everything in it. Closed concerns are deleted from Dyson-Nestbox 90 days after being closed.
 - In an emergency, call 112.
 
 ## 6. Data requests
@@ -131,7 +131,7 @@ If a member of staff has their own child at the school, there is no need for a s
 
 ## 6b. Letter to parents
 
-**Admin → Letter to parents** makes a ready-to-print letter for families, with the school's logo and the Dyson Nestbox logo, in English, French, German or Luxembourgish. It is filled in from this school's settings, so it always says what Dyson Nestbox actually does here:
+**Admin → Letter to parents** makes a ready-to-print letter for families, with the school's logo and the Dyson-Nestbox logo, in English, French, German or Luxembourgish. It is filled in from this school's settings, so it always says what Dyson-Nestbox actually does here:
 
 - where the data is stored (this server's address, who runs it, and – if you type it – where the server is), and that there are no adverts, tracking or sharing with companies; encrypted connections and backups (with the backup period);
 - what is stored and what is never collected;
@@ -149,7 +149,7 @@ Choose the language and date, add who signs it and anything else you need, then 
 - **Private calendar links** for phones are stored only as a hash, can be stopped by their owner at any time, and are deleted after 180 days unused. They are not available in the demo.
 - **Class story:** photos and videos in news are checked against the parents' choices when they are posted (every child shown needs *photos* and *other families may see*), and hidden again at once if a family changes its mind. School-wide news may only have photos in which no child can be seen. Story pictures are deleted with the news item.
 - **Family hearts and comments** on a child's work are only possible for that child's own parents; every comment is read by a teacher before the child sees it. They are part of the child's record (and the Hatch pack) and are deleted with it.
-- The "What Dyson Nestbox stores" page lists all of this automatically.
+- The "What Dyson-Nestbox stores" page lists all of this automatically.
 
 ## 6d. School health and problem reports (1.9.0)
 
@@ -157,17 +157,17 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 - **Run a restore test now** once, and then every term (or `deploy/nestbox-cli.sh restore-test` on the server). It opens the latest backup in a temporary folder, checks the database and a sample of the backed-up files, and deletes the copy. A backup only helps if it can be restored.
 - **Problem reports:** parents and staff can use **🐞 Report a problem** at the bottom of every page. The report goes only to the school's **IT team** (1.30.0 – see below; you get an email that there is one, not what it says), with the technical details the person was shown before sending: version, page, screen size, browser, language and recent error messages. *(1.29.1)* Staff and parents can add a **screenshot** – taken from the page on a computer, or made with the device's own buttons – and circle or draw on what is wrong; they black out anything private with **⬛ Hide** and must tick that nothing private is visible. Click the picture to open it full size. It is stored encrypted, only admins and the sender can open it, and it is deleted with the report. Nothing is sent outside the school's server. **Mark as solved** when it is dealt with; solved reports are deleted after 90 days and all reports after 12 months.
-- **Check this device** (`#/device-check`, linked from the report window) tests whether a phone or tablet can do everything Dyson Nestbox needs: screen height, pop-ups, drawing, voice recording, uploads, calendar, storage and working offline. Nothing is kept.
+- **Check this device** (`#/device-check`, linked from the report window) tests whether a phone or tablet can do everything Dyson-Nestbox needs: screen height, pop-ups, drawing, voice recording, uploads, calendar, storage and working offline. Nothing is kept.
 
 ## 6i. Server status (1.29.0)
 
-**Admin → Server status** shows how busy the server is and how much room it has left: the processor (the whole server and Nestbox itself), memory, free disk space with the size of the database, files and backups, network traffic in and out, and the **response delay** (how much later Nestbox answers because it is busy; under 200 ms is fine). It also shows how many people are signed in, in live lessons and in video meetings. Graphs cover the last hour or 24 hours, refresh every 15 seconds, and can be read as a table. Only numbers are shown, never who.
+**Admin → Server status** shows how busy the server is and how much room it has left: the processor (the whole server and Dyson-Nestbox itself), memory, free disk space with the size of the database, files and backups, network traffic in and out, and the **response delay** (how much later Dyson-Nestbox answers because it is busy; under 200 ms is fine). It also shows how many people are signed in, in live lessons and in video meetings. Graphs cover the last hour or 24 hours, refresh every 15 seconds, and can be read as a table. Only numbers are shown, never who.
 
 Watch it during parents’ evenings and live lessons. The IT team (1.30.0; all admins if there is none) gets an email when the disk is nearly full or the processor or memory stays very high for 10 minutes, at most once every 6 hours for each problem. The page lists what to do in each case. On a server shared by several schools, the alerts go to the platform admins.
 
 ## 6k. IT admins and who gets problem reports (1.30.0)
 
-Whoever looks after Dyson Nestbox – a technician, the IT coordinator, an outside company – does not need to see children. Give them the role **IT admin** (**Admin → Staff → Add staff → Role**):
+Whoever looks after Dyson-Nestbox – a technician, the IT coordinator, an outside company – does not need to see children. Give them the role **IT admin** (**Admin → Staff → Add staff → Role**):
 
 - They see only **Health**, **Server status** and **problem reports** (with screenshots), can reply to a report by email, mark it solved or delete it, and run the restore test.
 - They see no classes, pupils, families, messages, concerns, settings or activity log; the server refuses everything else, whatever page they try.
@@ -190,10 +190,10 @@ Teachers can teach a class online from the class page (**📡 Live lessons**), f
 
 ## 6g. Reading books (1.19.0)
 
-**Admin → Features → 📚 Reading books** (on by default) switches the bookshelf on and off. Teachers add books from the starter list, make their own, and give them to classes (see the teacher guide). 1.20.0: the 80 books of the starter list come as **one file** published with Dyson Nestbox on Codeberg, so your server never asks Project Gutenberg's website (whose robot policy asks programs not to). Once, go to **📚 Books → Starter list** and press **⬇ Download the starter books** (a few hundred MB from `codeberg.org`; you can leave the page), or **Upload the file** if your server has no internet access. **Admin → Health → Reading books** shows whether it is there. Adding a book then takes seconds. Staff can still upload one book's “HTML (zip)” file (up to 40 MB). Books by someone officially recorded as *mort pour la France* would wait until 100 years after their death (none on the list). Admins can change and delete any book; teachers can change books brought in from the starter list, and their own. *Captain Sharko's Motley Flock* comes with Dyson Nestbox and can be hidden from pupils but not deleted. What each pupil has read (book, page, when finished) is kept like other learning records and goes when the pupil leaves.
+**Admin → Features → 📚 Reading books** (on by default) switches the bookshelf on and off. Teachers add books from the starter list, make their own, and give them to classes (see the teacher guide). 1.20.0: the 80 books of the starter list come as **one file** published with Dyson-Nestbox on Codeberg, so your server never asks Project Gutenberg's website (whose robot policy asks programs not to). Once, go to **📚 Books → Starter list** and press **⬇ Download the starter books** (a few hundred MB from `codeberg.org`; you can leave the page), or **Upload the file** if your server has no internet access. **Admin → Health → Reading books** shows whether it is there. Adding a book then takes seconds. Staff can still upload one book's “HTML (zip)” file (up to 40 MB). Books by someone officially recorded as *mort pour la France* would wait until 100 years after their death (none on the list). Admins can change and delete any book; teachers can change books brought in from the starter list, and their own. *Captain Sharko's Motley Flock* comes with Dyson-Nestbox and can be hidden from pupils but not deleted. What each pupil has read (book, page, when finished) is kept like other learning records and goes when the pupil leaves.
 ## 6h. School library (1.20.0)
 
-**Admin → Features → 🏫 School library** (on by default) lends the school's printed books. Mark the people who run it in **Admin → Staff → (name) → Librarian (runs the school library)**; admins are librarians anyway. Librarians use **🏫 School library** in the menu: the desk, the books, loans and reminders, reviews to approve, import and export (CSV, Excel, MARC – for example from Reading Cloud) and settings. 1.21.0: a **🖥️ self-service station** – a library computer where children bring books back and borrow them by scanning the book and then their name on a printed class barcode list; it can do nothing else, and closes with a PIN – and **reservations** (a reserved book is not lent at the station: the child is told to put it on the reserved pile). 1.22.0: ISBNs also looked up at the Library of Congress, with the fullest description and the biggest cover chosen; a **price** for each book, and – if the school turns it on – families of a child who lost a book are asked to pay its price plus an optional admin fee (Dyson Nestbox records it, the school collects it). Everything is in the [school library guide](library.md).
+**Admin → Features → 🏫 School library** (on by default) lends the school's printed books. Mark the people who run it in **Admin → Staff → (name) → Librarian (runs the school library)**; admins are librarians anyway. Librarians use **🏫 School library** in the menu: the desk, the books, loans and reminders, reviews to approve, import and export (CSV, Excel, MARC – for example from Reading Cloud) and settings. 1.21.0: a **🖥️ self-service station** – a library computer where children bring books back and borrow them by scanning the book and then their name on a printed class barcode list; it can do nothing else, and closes with a PIN – and **reservations** (a reserved book is not lent at the station: the child is told to put it on the reserved pile). 1.22.0: ISBNs also looked up at the Library of Congress, with the fullest description and the biggest cover chosen; a **price** for each book, and – if the school turns it on – families of a child who lost a book are asked to pay its price plus an optional admin fee (Dyson-Nestbox records it, the school collects it). Everything is in the [school library guide](library.md).
 
 **🔤 Phonics** (1.23.0, Admin → Features): sounds and words in English, French, German and Luxembourgish, used in class and at home, with results in the mark book – see the [phonics guide](phonics.md). ISBN look-ups send only the ISBN, from the server (Open Library, BnF, DNB, Google Books – each can be switched off in the library's settings).
 
@@ -205,7 +205,7 @@ Teachers can teach a class online from the class page (**📡 Live lessons**), f
 
 **⚖️ Legal notice** (1.28.1, Admin → School settings): who publishes the site and who hosts it, shown at **Legal notice** at the bottom of every page. The server's settings (`LEGAL_…` in the settings file) are the default; choose **Our own host** and/or **Our own publisher** if your school's details are different – for example when one server runs several schools, or the hosting changes. A school always gives its name, address, director of publication (usually the head teacher) and a contact e-mail (1.28.2: a school cannot publish anonymously; that is only for a private person, on the server). In Luxembourg, this information follows from the e-commerce Directive as applied by the amended law of 14 August 2000; in France from the LCEN. Changes are written to the activity log.
 
-**♿ Accessibility statement** (1.28.2, Admin → School settings): State schools in Luxembourg must publish one (law of 28 May 2019 on the accessibility of websites and mobile applications of public sector bodies). Dyson Nestbox writes the standard parts in all six languages – the commitment, the compliance status against EN 301 549, what Dyson Nestbox does for accessibility, and the enforcement procedure (SIP and the Ombudsman). You choose the status, the date and how you checked (self-assessment or a third party), give a contact e-mail, and list the problems you found in as many languages as you can. Tick **Publish** to show **Accessibility statement** at the bottom of every page. Review it at least once a year. Template and guidance: [accessibilite.public.lu](https://accessibilite.public.lu/en/obligations.html).
+**♿ Accessibility statement** (1.28.2, Admin → School settings): State schools in Luxembourg must publish one (law of 28 May 2019 on the accessibility of websites and mobile applications of public sector bodies). Dyson-Nestbox writes the standard parts in all six languages – the commitment, the compliance status against EN 301 549, what Dyson-Nestbox does for accessibility, and the enforcement procedure (SIP and the Ombudsman). You choose the status, the date and how you checked (self-assessment or a third party), give a contact e-mail, and list the problems you found in as many languages as you can. Tick **Publish** to show **Accessibility statement** at the bottom of every page. Review it at least once a year. Template and guidance: [accessibilite.public.lu](https://accessibilite.public.lu/en/obligations.html).
 
 **🖌️ Styles** (1.28.0, Admin → School settings): offer styles besides your colours – Calm, Compact, Playful, Notebook, Clear (high contrast) and Night – and choose the default for staff and families and for pupils. Nothing changes until you choose: Classic stays the default. See [styles](styles.md).
 

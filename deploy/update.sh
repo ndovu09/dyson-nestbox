@@ -1,5 +1,5 @@
 #!/bin/sh
-# Updates Dyson Nestbox to the newest release and restarts it.
+# Updates Dyson-Nestbox to the newest release and restarts it.
 # If the new version does not start, it goes back to the previous one automatically.
 #
 #   sudo /opt/dyson-nestbox/deploy/update.sh          # newest release (tag); leave out sudo if you are root
@@ -11,7 +11,7 @@
 # (For your own fork without signed tags: ALLOW_UNSIGNED=1.) Published release tags are never changed: if one was
 # moved on the code host, the update stops.
 #
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -eu
 
@@ -32,7 +32,7 @@ cd "$APP_DIR"
 [ -d .git ] || { echo "$APP_DIR is not a git copy. See docs/install/updating.md (switching to git)."; exit 1; }
 
 # Read the settings file the way systemd does (KEY=value per line), without running it as shell
-# code, so values such as MAIL_FROM=Dyson Nestbox <no-reply@school.lu> are safe.
+# code, so values such as MAIL_FROM=Dyson-Nestbox <no-reply@school.lu> are safe.
 load_env() {
   [ -f "$ENV_FILE" ] || return 0
   while IFS= read -r line || [ -n "$line" ]; do

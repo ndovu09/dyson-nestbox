@@ -1,6 +1,6 @@
 # Staff training and policies
 
-*New in 1.27.0.* A record of which member of staff has **read which policy** (child protection, online safety, the behaviour policy…) and **done which training** (first aid, safeguarding), when it **runs out**, and **reminders**. The courses and the policies themselves are not in Dyson Nestbox: add a link or a PDF.
+*New in 1.27.0.* A record of which member of staff has **read which policy** (child protection, online safety, the behaviour policy…) and **done which training** (first aid, safeguarding), when it **runs out**, and **reminders**. The courses and the policies themselves are not in Dyson-Nestbox: add a link or a PDF.
 
 ## For every member of staff
 

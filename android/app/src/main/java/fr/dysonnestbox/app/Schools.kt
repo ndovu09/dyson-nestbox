@@ -1,5 +1,5 @@
 // Saved schools (servers) and their branding. Nothing here leaves the device.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 
@@ -9,12 +9,12 @@ import android.net.Uri
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** One Dyson Nestbox installation the user has connected to, with the school's own branding. */
+/** One Dyson-Nestbox installation the user has connected to, with the school's own branding. */
 data class School(
     val origin: String,            // https://nestbox.myschool.lu – scheme and host only
     val name: String,              // school name, from the server
     val operator: String? = null,  // "Run by …", from the server
-    val logoUrl: String? = null,   // absolute URL of the school's logo (PNG), or null for the Nestbox logo
+    val logoUrl: String? = null,   // absolute URL of the school's logo (PNG), or null for the Dyson-Nestbox logo
     val primary: String? = null,   // theme colours chosen by the school (#RRGGBB)
     val background: String? = null,
     val accent: String? = null,

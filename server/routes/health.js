@@ -3,7 +3,7 @@
 // test, email, background jobs, encryption, versions. Problem reports: a person describes what went
 // wrong; the technical details (shown to them first) go with it. Nothing is sent to anyone outside the
 // school: reports go to the school's admins only.
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { featureOn } from '../features.js';
 import fs from 'node:fs';

@@ -1,18 +1,18 @@
-# Dyson Nestbox – DSGVO-Konformität
+# Dyson-Nestbox – DSGVO-Konformität
 
 [English](compliance.md) · [Français](compliance.fr.md) · [Deutsch](compliance.de.md) · [Lëtzebuergesch](compliance.lb.md)
 
-*Dyson Nestbox 1.30.0 · Dezember 2026*
+*Dyson-Nestbox 1.30.0 · Dezember 2026*
 
 ## Zusammenfassung
 
-Dyson Nestbox ist so gebaut, dass eine Schule die Datenschutz-Grundverordnung (DSGVO) und das luxemburgische Recht einhalten kann – aber die Software allein macht eine Schule nicht konform. Die Schule ist die Verantwortliche: Sie entscheidet, welche Funktionen sie nutzt, wozu und wie lange, und sie muss ihre eigenen Unterlagen erstellen und veröffentlichen.
+Dyson-Nestbox ist so gebaut, dass eine Schule die Datenschutz-Grundverordnung (DSGVO) und das luxemburgische Recht einhalten kann – aber die Software allein macht eine Schule nicht konform. Die Schule ist die Verantwortliche: Sie entscheidet, welche Funktionen sie nutzt, wozu und wie lange, und sie muss ihre eigenen Unterlagen erstellen und veröffentlichen.
 
-Dieses Dokument erklärt Artikel für Artikel, wie Dyson Nestbox jede Pflicht unterstützt, und listet genau auf, was jede Schule und jeder Betreiber tun muss. Es richtet sich an Schulleitungen, Datenschutzbeauftragte (DSB), Schul-Admins und an die Person, die den Server betreibt.
+Dieses Dokument erklärt Artikel für Artikel, wie Dyson-Nestbox jede Pflicht unterstützt, und listet genau auf, was jede Schule und jeder Betreiber tun muss. Es richtet sich an Schulleitungen, Datenschutzbeauftragte (DSB), Schul-Admins und an die Person, die den Server betreibt.
 
 - **Was die Software für Sie tut:** Sie erhebt wenig, trennt die Daten jeder Schule, verschlüsselt Dateien, Sicherungen und sensible Angaben, fragt Familien um Einwilligung, wo sie nötig ist, löscht Daten selbstständig rechtzeitig, protokolliert Zugriffe und lässt externe Dienste freiwillig.
 - **Was die Schule noch tun muss:** die Rechtsgrundlage wählen, das Verarbeitungsverzeichnis und die Datenschutz-Folgenabschätzung (DSFA) erstellen, den Datenschutzhinweis veröffentlichen, mit ihrem Betreiber einen Auftragsverarbeitungsvertrag schließen, Anfragen beantworten und Datenpannen melden.
-- **Keine Rechtsberatung.** Dieses Dokument beschreibt die Software. Die/der DSB der Schule sollte die Rechtsgrundlage bestätigen und DSFA und Datenschutzhinweis freigeben, bevor echte Kinder Dyson Nestbox nutzen.
+- **Keine Rechtsberatung.** Dieses Dokument beschreibt die Software. Die/der DSB der Schule sollte die Rechtsgrundlage bestätigen und DSFA und Datenschutzhinweis freigeben, bevor echte Kinder Dyson-Nestbox nutzen.
 
 ## Wer verantwortlich ist
 
@@ -23,7 +23,7 @@ Jede Schule ist Verantwortliche für ihre eigenen Daten; wer ihren Server betrei
 | Die Schule (oder ihr Träger) | Verantwortliche (Art. 4 Nr. 7, 24) | Funktionen und Rechtsgrundlage wählen; Datenschutzhinweis, Verarbeitungsverzeichnis, DSFA und Löschplan; Anfragen beantworten; Datenpannen melden; Personal schulen; eine/n DSB benennen |
 | Wer den Server betreibt (die Schule selbst, ein IT-Dienstleister oder eine Person, die für die Schule hostet) | Auftragsverarbeiter (Art. 28), außer es ist die Schule selbst | Den Server sicher betreiben, mit unterschriebenem Auftragsverarbeitungsvertrag; nur auf Weisung der Schule handeln; bei Anfragen und Datenpannen helfen; die Daten am Ende löschen |
 | Hosting-Firma, E-Mail-Anbieter | Unterauftragsverarbeiter | Im Auftragsverarbeitungsvertrag genannt und von der Schule genehmigt |
-| Dyson Nestbox (die Open-Source-Software) | Kein Auftragsverarbeiter, wenn die Schule ihren eigenen Server betreibt | Datenschutz durch Technikgestaltung: was erhoben, geschützt und gelöscht wird; Sicherheitsversionen; Vorlagen für die Unterlagen |
+| Dyson-Nestbox (die Open-Source-Software) | Kein Auftragsverarbeiter, wenn die Schule ihren eigenen Server betreibt | Datenschutz durch Technikgestaltung: was erhoben, geschützt und gelöscht wird; Sicherheitsversionen; Vorlagen für die Unterlagen |
 | Freiwillige externe Dienste (Push-Dienste, Anmeldung mit Google/Microsoft, YouTube-/Vimeo-Player, lod.lu) | Eigenständige Verantwortliche | Nur genutzt, wenn die Schule sie einschaltet; im Datenschutzhinweis genannt |
 
 Ein Server kann mehrere Schulen enthalten. Jede bleibt eine eigene Verantwortliche: Jede Abfrage ist auf die Schule der anfragenden Person beschränkt, und jede Schule hat ihre eigenen Einstellungen, ihr Impressum und ihre Erklärung zur Barrierefreiheit.
@@ -32,9 +32,9 @@ Ein Server kann mehrere Schulen enthalten. Jede bleibt eine eigene Verantwortlic
 
 Die Software ist um die sechs Grundsätze der DSGVO gebaut; die Schule wendet sie durch ihre Entscheidungen an.
 
-| Grundsatz | Wie Dyson Nestbox ihn erfüllt | Die Schule |
+| Grundsatz | Wie Dyson-Nestbox ihn erfüllt | Die Schule |
 | --- | --- | --- |
-| Rechtmäßigkeit, Treu und Glauben, Transparenz (5 Abs. 1 lit. a) | Einwilligungsfragen, wo die Einwilligung die richtige Grundlage ist; eine aktuelle Seite, *Was Dyson Nestbox speichert*, nennt jede Datenart, wozu und wie lange; ein Elternbrief in sechs Sprachen | Wählt und nennt die Rechtsgrundlage; veröffentlicht den Datenschutzhinweis |
+| Rechtmäßigkeit, Treu und Glauben, Transparenz (5 Abs. 1 lit. a) | Einwilligungsfragen, wo die Einwilligung die richtige Grundlage ist; eine aktuelle Seite, *Was Dyson-Nestbox speichert*, nennt jede Datenart, wozu und wie lange; ein Elternbrief in sechs Sprachen | Wählt und nennt die Rechtsgrundlage; veröffentlicht den Datenschutzhinweis |
 | Zweckbindung (lit. b) | Jede Funktion hat einen genannten Zweck; nichts dient Werbung, Statistik oder Profiling | Nutzt die Funktionen nur für Unterricht, Kommunikation und Schulorganisation |
 | Datenminimierung (lit. c) | Keine Geburtsdaten, Wohnadressen, Telefonnummern, Geschlecht, Staatsangehörigkeit, Profilfotos, Standorte, Gerätekennungen oder Statistiken; Kinder erscheinen mit Vornamen und Initiale; Standortangaben in Fotos werden entfernt; E-Mails enthalten keine Arbeiten von Kindern | Schaltet ungenutzte Funktionen aus (**Verwaltung → Funktionen**); trägt solche Daten nicht in Freitext ein |
 | Richtigkeit (lit. d) | Namen und Verknüpfungen vom Personal änderbar; Import aus iSAMS, OneRoster oder CSV hält Klassen und Familien aktuell | Hält ihre Angaben aktuell |
@@ -48,18 +48,18 @@ Die meisten Verarbeitungen beruhen auf dem Auftrag oder dem Vertrag der Schule; 
 
 - **Öffentliche Aufgabe (Art. 6 Abs. 1 lit. e)** – öffentliche Schulen, für Unterricht und schulische Kommunikation nach den luxemburgischen Schulgesetzen.
 - **Vertrag und berechtigtes Interesse (Art. 6 Abs. 1 lit. b, f)** – Privat- und internationale Schulen, nach dem Aufnahmevertrag.
-- **Einwilligung (Art. 6 Abs. 1 lit. a, 7)** – für Fotos und Videos, auf denen ein Kind zu sehen ist, Sprachaufnahmen, das Zeigen von Fotos eines Kindes an andere Familien, das Jahrbuch der Schule und (falls die Schule fragt) die Nutzung von Dyson Nestbox überhaupt. Eltern beantworten jede Frage einzeln unter **Entscheidungen für {Kind}** oder auf einem Papierformular. Keine Antwort gilt als Nein. Jede Antwort wird mit Datum, Person und dem angezeigten Text gespeichert. Der Widerruf braucht zwei Klicks; schon geteilte Arbeiten werden wieder verborgen, bis eine Lehrkraft sie prüft.
+- **Einwilligung (Art. 6 Abs. 1 lit. a, 7)** – für Fotos und Videos, auf denen ein Kind zu sehen ist, Sprachaufnahmen, das Zeigen von Fotos eines Kindes an andere Familien, das Jahrbuch der Schule und (falls die Schule fragt) die Nutzung von Dyson-Nestbox überhaupt. Eltern beantworten jede Frage einzeln unter **Entscheidungen für {Kind}** oder auf einem Papierformular. Keine Antwort gilt als Nein. Jede Antwort wird mit Datum, Person und dem angezeigten Text gespeichert. Der Widerruf braucht zwei Klicks; schon geteilte Arbeiten werden wieder verborgen, bis eine Lehrkraft sie prüft.
 - **Einwilligung des Kindes selbst (Art. 8)** – nicht verwendet: Die Eltern antworten. Luxemburg hat das Alter von 16 Jahren für Dienste der Informationsgesellschaft beibehalten.
 - **Besondere Kategorien (Art. 9)** – Förderpläne können sonderpädagogischen Förderbedarf, eine Behinderung oder Gesundheitsdaten zeigen, Kinderschutzmeldungen ebenfalls. Beide sind verschlüsselt, nur für das Personal zugänglich, das sie braucht, und jedes Öffnen wird protokolliert. Die/der DSB der Schule wählt die Grundlage nach Art. 9 (zum Beispiel Art. 9 Abs. 2 lit. g mit den Schul- und Inklusionsgesetzen oder die ausdrückliche Einwilligung der Eltern, Art. 9 Abs. 2 lit. a).
 - **Gemeinsame elterliche Sorge (luxemburgisches Zivilgesetzbuch, Art. 372-1)** – antworten die Eltern unterschiedlich, gilt Nein; das Zeigen von Fotos an andere Familien und das Jahrbuch brauchen jeden sorgeberechtigten Elternteil.
 
 ## Transparenz und Rechte der betroffenen Personen (Art. 12–22)
 
-Jedes Recht lässt sich mit den Werkzeugen in Dyson Nestbox ausüben; die Schule antwortet innerhalb eines Monats (Art. 12 Abs. 3).
+Jedes Recht lässt sich mit den Werkzeugen in Dyson-Nestbox ausüben; die Schule antwortet innerhalb eines Monats (Art. 12 Abs. 3).
 
-| Recht | So funktioniert es in Dyson Nestbox |
+| Recht | So funktioniert es in Dyson-Nestbox |
 | --- | --- |
-| Information (Art. 12–14) | Vorlagen für den Datenschutzhinweis auf Englisch, Französisch, Deutsch, Luxemburgisch und Portugiesisch; die Seite *Was Dyson Nestbox speichert* unten auf jeder Seite; ein Elternbrief in sechs Sprachen (**Verwaltung → Elternbrief**); für Kinder **🔒 Meine Privatsphäre** in kurzen Sätzen, die vorgelesen werden können |
+| Information (Art. 12–14) | Vorlagen für den Datenschutzhinweis auf Englisch, Französisch, Deutsch, Luxemburgisch und Portugiesisch; die Seite *Was Dyson-Nestbox speichert* unten auf jeder Seite; ein Elternbrief in sechs Sprachen (**Verwaltung → Elternbrief**); für Kinder **🔒 Meine Privatsphäre** in kurzen Sätzen, die vorgelesen werden können |
 | Auskunft (Art. 15) | Familien sehen jederzeit alle freigegebenen Arbeiten, Rückmeldungen und Angaben zu ihrem Kind; Admins laden einen vollständigen Export eines Kindes herunter (**Verwaltung → Daten und Schuljahresende**); Förderpläne und Gesprächszusammenfassungen werden mit der Familie geteilt, wenn die Schule es entscheidet |
 | Berichtigung (Art. 16) | Personal und Admins korrigieren Namen, Klassen und Verknüpfungen; jede Person ändert ihren eigenen Namen, ihre Sprache und Einstellungen |
 | Löschung (Art. 17) | Admins löschen ein Kind oder ein Konto mit allen Arbeiten und Dateien; das Löschprotokoll behält nur Zahlen; verschlüsselte Sicherungen laufen nach 30 Tagen ab, gelöschte Daten verschwinden also auch dort |
@@ -67,7 +67,7 @@ Jedes Recht lässt sich mit den Werkzeugen in Dyson Nestbox ausüben; die Schule
 | Datenübertragbarkeit (Art. 20) | Das **Hatch-Paket**: ein Zip mit dem ganzen Nest eines Kindes in offenen Formaten, zum Schuljahresende oder beim Weggang an die Familie gesendet |
 | Widerspruch (Art. 21) | Von der Schule bearbeitet; Einwilligungsfragen und Funktionsschalter erlauben, eine Verarbeitung für ein Kind oder für alle zu beenden |
 | Widerruf der Einwilligung (Art. 7 Abs. 3) | Unter **Entscheidungen für {Kind}**, so einfach wie die Erteilung |
-| Automatisierte Entscheidungen (Art. 22) | Keine: Dyson Nestbox bewertet, reiht oder profiliert Kinder nicht automatisch und hat keine Ranglisten |
+| Automatisierte Entscheidungen (Art. 22) | Keine: Dyson-Nestbox bewertet, reiht oder profiliert Kinder nicht automatisch und hat keine Ranglisten |
 | Beschwerde (Art. 77) | Datenschutzhinweis und Datenschutzseite nennen die CNPD (cnpd.public.lu) |
 
 ## Datenschutz durch Technik und Sicherheit (Art. 25, 32)
@@ -131,9 +131,9 @@ Für jedes Dokument gibt es eine Vorlage; gültig wird sie erst, wenn die Schule
 
 ## Besonderheiten in Luxemburg
 
-Sechs luxemburgische Regeln kommen zur DSGVO hinzu, und Dyson Nestbox hat für jede eine Funktion oder Vorlage.
+Sechs luxemburgische Regeln kommen zur DSGVO hinzu, und Dyson-Nestbox hat für jede eine Funktion oder Vorlage.
 
-| Regel | Was sie verlangt | In Dyson Nestbox |
+| Regel | Was sie verlangt | In Dyson-Nestbox |
 | --- | --- | --- |
 | Gesetz vom 1. August 2018 (CNPD-Gesetz) | Die CNPD überwacht; Beschwerden und Meldungen von Datenpannen gehen an sie | Genannt im Datenschutzhinweis, im Verfahren bei Datenpannen und auf der Datenschutzseite |
 | Schul- und Inklusionsgesetze | Die Rechtsgrundlage für den Unterricht öffentlicher Schulen und für Förderpläne | Von der/dem DSB in den Vorlagen einzutragen |
@@ -159,7 +159,7 @@ Vor dem Einsatz mit echten Kindern zusammen mit der/dem DSB erledigen und jedes 
 - [ ] **Verfahren bei Datenpannen** mit Namen und Telefonnummern: wer entscheidet, wer an die CNPD meldet.
 - [ ] **Nutzungsbedingungen** und für Familien ohne App das **Papierformular** für die Entscheidungen der Eltern.
 
-### In Dyson Nestbox
+### In Dyson-Nestbox
 
 - [ ] **Zwei-Schritt-Anmeldung** für jeden Admin, jede/n Kinderschutzbeauftragte/n und jede/n Verantwortliche/n für Förderpläne eingeschaltet (**Verwaltung → Schuleinstellungen → 🔐 Zwei-Schritt-Anmeldung** zeigt, wer fehlt); **Gesamtes Personal** in Betracht ziehen.
 - [ ] [Freiwillig] Konten als **IT-Administrator** für die Personen, die die Plattform betreuen (**Verwaltung → Personal**), damit Problemmeldungen und Serverwarnungen nur an sie gehen; und, wenn die Schule Microsoft 365 oder Google Workspace nutzt, **Verwaltung → Schuleinstellungen → 🏫 Wie sich das Personal anmeldet** auf das Schulkonto stellen.
@@ -195,7 +195,7 @@ Wer den Server betreibt, ist für alles rund um die Software zuständig; [harden
 
 ## Unterlagen und wo sie zu finden sind
 
-Alle Unterlagen liegen in den Ordnern `docs/legal/` und `docs/security/` des Quellcodes, und jeder Server zeigt sie unter **So funktioniert Dyson Nestbox** (`/docs/`).
+Alle Unterlagen liegen in den Ordnern `docs/legal/` und `docs/security/` des Quellcodes, und jeder Server zeigt sie unter **So funktioniert Dyson-Nestbox** (`/docs/`).
 
 | Unterlage | Datei | Sprachen |
 | --- | --- | --- |
@@ -209,6 +209,6 @@ Alle Unterlagen liegen in den Ordnern `docs/legal/` und `docs/security/` des Que
 | Entscheidungen der Eltern (Papierformular) | [image-consent.md](image-consent.md) | EN, FR, DE, LB |
 | Nutzungsbedingungen; Daten löschen; Datenschutz der App | [terms.md](terms.md), [delete-your-data.md](delete-your-data.md), [android-app-privacy.md](android-app-privacy.md) | EN, FR, DE, LB |
 | Bedrohungsmodell; Härtungs-Checkliste | [threat-model.md](../security/threat-model.md), [hardening.md](../security/hardening.md) | EN |
-| Was Dyson Nestbox speichert | Die Seite *Was Dyson Nestbox speichert* auf jedem Server | Sechs Sprachen |
+| Was Dyson-Nestbox speichert | Die Seite *Was Dyson-Nestbox speichert* auf jedem Server | Sechs Sprachen |
 
 Die internen Unterlagen (Verarbeitungsverzeichnis, DSFA, Auftragsverarbeitungsvertrag, Löschplan, Verfahren bei Datenpannen) bleiben auf Englisch für DSB und Betreiber; Schulen können sie bei Bedarf übersetzen. Alles, was Familien und Kinder lesen, gibt es auf Englisch, Französisch, Deutsch und Luxemburgisch.

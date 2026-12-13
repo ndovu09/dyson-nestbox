@@ -10,7 +10,7 @@
 # Before trusting a key, compare its fingerprint in two places: SECURITY.md in the project and the maintainer's own
 # Codeberg profile (or ask them in person). The key itself is taken only from this installed version's
 # deploy/allowed_signers – so update to the release that adds it first.
-# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail
 APP_DIR=${APP_DIR:-/opt/dyson-nestbox}

@@ -3,7 +3,7 @@
 // Supports headings, paragraphs, lists (nested), code blocks, tables, quotes, rules,
 // links, images (shown as links), **bold**, *italic*, `code`; comment lines are hidden and "## Heading {#anchor}"
 // fixes a heading's anchor (1.33.0).
-// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

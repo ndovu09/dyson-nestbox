@@ -1,11 +1,11 @@
-<!-- translated from styles.md, sha256 ba2dc6a488da -->
+<!-- translated from styles.md, sha256 a45bf503ee0b -->
 # Stiler
 
-*Nei an der Versioun 1.28.0.* Nieft hire Faarwe kann eng Schoul **Stiler** ubidden – si änneren d’Formen, d’Schrëft, d’Ofstänn an déi iewescht Leescht, ni d’Faarwe vun der Schoul. Näischt ännert sech, ier en Admin eppes wielt: **Klassesch**, de Look, deen Dyson Nestbox ëmmer hat, bleift fir jiddereen de Standard.
+*Nei an der Versioun 1.28.0.* Nieft hire Faarwe kann eng Schoul **Stiler** ubidden – si änneren d’Formen, d’Schrëft, d’Ofstänn an déi iewescht Leescht, ni d’Faarwe vun der Schoul. Näischt ännert sech, ier en Admin eppes wielt: **Klassesch**, de Look, deen Dyson-Nestbox ëmmer hat, bleift fir jiddereen de Standard.
 
 | Stil | Wéi en ausgesäit | Fir |
 |---|---|---|
-| **Klassesch** | De Look, deen Dyson Nestbox ëmmer hat | Jiddereen |
+| **Klassesch** | De Look, deen Dyson-Nestbox ëmmer hat | Jiddereen |
 | **Roueg** | Flaach a roueg, keng Schieten, méi Plaz | Jiddereen |
 | **Kompakt** | Méi kleng Schrëft a méi enk Reien, déi iewescht Leescht an der Faarf vun der Schoul – fir Büroen a laang Lëschten (Bibliothéik, Admins) | Personal a Famillen |
 | **Verspillt** | Déck, ronn Formen an eng ronn Schrëft | Jiddereen |
