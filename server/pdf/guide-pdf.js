@@ -3,6 +3,7 @@
 // are marked up for screen readers, and the document has a title and a language. The text uses the PDF standard
 // font Helvetica, so the files are small; it covers the letters of English, French, German and Luxembourgish.
 // The same Markdown file is shown on Codeberg and in the built-in documentation.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import zlib from 'node:zlib';
 import { WIDTHS } from './helvetica-widths.js';
@@ -30,8 +31,9 @@ export function parseGuide(md) {
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim() || /^<!--.*-->$/.test(line.trim())) { i++; continue; }
-    if (/^# /.test(line)) { title = line.slice(2).trim(); i++; continue; }
-    if (/^#{2,3} /.test(line)) { blocks.push({ type: 'h2', text: line.replace(/^#+ /, '').trim() }); i++; continue; }
+    // 1.33.0: a fixed anchor ("{#anchor}") is for the web pages only, never printed
+    if (/^# /.test(line)) { title = line.slice(2).replace(/\s*\{#[a-z0-9-]+\}\s*$/, '').trim(); i++; continue; }
+    if (/^#{2,3} /.test(line)) { blocks.push({ type: 'h2', text: line.replace(/^#+ /, '').replace(/\s*\{#[a-z0-9-]+\}\s*$/, '').trim() }); i++; continue; }
     if (/^> /.test(line)) {
       const text = line.slice(2).trim();
       if (text.includes('→')) blocks.push({ type: 'flow', steps: text.split('→').map((s) => s.trim()).filter(Boolean) });

@@ -1,4 +1,5 @@
 // School admin and platform owner screens.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, fmtBytes, LANGS, UI_LANGS, errorText, ApiError, render, inApp, featureOn } from '../core.js';
 import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } from '../theme.js';

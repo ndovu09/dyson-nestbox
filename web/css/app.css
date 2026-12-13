@@ -1,4 +1,5 @@
 /* Dyson Nestbox styles. System fonts only (no font downloads). WCAG 2.1 AA colours.
+   SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
    SPDX-License-Identifier: EUPL-1.2 */
 :root {
   --cream: #FFF4DE; --cream-2: #F6E7C8; --paper: #FFFFFF; --wood: #7E4828; --wood-dark: #5C3219; --wood-light: #B8743F;

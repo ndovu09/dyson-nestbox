@@ -5,6 +5,7 @@
 // are copied. Files that are deleted from Dyson Nestbox move to BACKUP_DIR/files-removed/<day>/ and are
 // deleted for good after BACKUP_DAYS, like the database backups, so a deleted file does not live on.
 // Copy BACKUP_DIR to another place (another server, a disk at school) so a broken server can be rebuilt.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

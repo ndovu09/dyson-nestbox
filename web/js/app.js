@@ -1,6 +1,7 @@
 // Dyson Nestbox web app: start-up, page frame and routes.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, get, UI_LANGS, api, currentPath, inApp, openOutside, featureOn, confirmBox } from './core.js';
+import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, get, UI_LANGS, api, currentPath, inApp, openOutside, featureOn, confirmBox, guideUrl } from './core.js';
 import * as pub from './views/public.js';
 import * as common from './views/common.js';
 import * as pupil from './views/pupil.js';
@@ -359,8 +360,7 @@ const school = () => state.me?.school || state.publicInfo?.school || null;
 function helpUrl(r) {
   const guide = { admin: 'admin', teacher: 'teacher', specialist: 'teacher', support: 'teacher', parent: 'parent', platform: 'admin' }[r];
   if (!guide) return '/docs/';
-  const file = guide === 'parent' && ['fr', 'de', 'lb', 'pt', 'it'].includes(state.lang) ? `parent.${state.lang}` : guide;
-  return `/docs/guides/${file}.md`;
+  return guideUrl(`guides/${guide}.md`);
 }
 
 function brandLogo() {
@@ -407,7 +407,7 @@ function frame() {
     !r && /^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/guide/pupil' }, t('Pip’s guide for pupils')), ' · ']
       : r === 'parent' || !r ? [h('a', { href: '#/guide/parent' }, t('Pip’s guide for parents')), ' · '] : null,
     h('a', { href: '/docs/', target: '_blank', rel: 'noopener' }, t('How Dyson Nestbox works')), ' · ',
-    r && !['pupil', 'parent', 'platform'].includes(r) ? [h('a', { href: '/docs/guides/printable.md', target: '_blank', rel: 'noopener' }, '📄 ', t('Printable guides')), ' · '] : null, // 1.20.1
+    r && !['pupil', 'parent', 'platform'].includes(r) ? [h('a', { href: guideUrl('guides/printable.md'), target: '_blank', rel: 'noopener' }, '📄 ', t('Printable guides')), ' · '] : null, // 1.20.1
     android.androidLinks() && !/^\/(c|h)\//.test(currentPath()) ? [h('a', { href: '#/android' }, '📱 ', t('Android app')), ' · '] : null,
     h('a', { href: '#/privacy' }, t('What Dyson Nestbox stores')), ' · ',
     state.me?.legal || state.publicInfo?.legal ? [h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')), ' · '] : null,

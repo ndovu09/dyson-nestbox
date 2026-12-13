@@ -1,5 +1,6 @@
 // Clubs (1.27.0): staff run clubs with places, a waiting list and a register; families ask for a place; children see
 // their clubs. No payments.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, query, state } from '../core.js';
 import { howLink } from './common.js';

@@ -6,6 +6,7 @@
 // repository and then runs deploy/update.sh (backup → install → restart → check → roll back
 // on failure). Progress is written to /var/lib/dyson-nestbox-update/update-status.json (1.16.1: a folder
 // only root can change; before 1.16.1 it was DATA_DIR) and releases must be signed (see deploy/update.sh).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

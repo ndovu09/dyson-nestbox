@@ -1,6 +1,8 @@
 // Shared rules for the fuzz targets (1.31.0). A target throws only when one of these rules is broken:
 // Jazzer.js then keeps the input that broke it. Anything a parser is allowed to do (refuse an input, return null)
-// is not a finding. SPDX-License-Identifier: EUPL-1.2
+// is not a finding.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-License-Identifier: EUPL-1.2
 
 /** Breaks the run with a clear message when a rule does not hold. */
 export function must(ok, what) {

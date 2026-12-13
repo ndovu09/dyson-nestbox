@@ -2,6 +2,7 @@
 // A home for the school's own Dyson Nestbox: the website in a WKWebView, plus what a phone can add –
 // QR set-up, several schools, notifications, the calendar, printing and saving files.
 // No adverts, no tracking, no analytics: the app only talks to the school's own server.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import SwiftUI
 import UserNotifications

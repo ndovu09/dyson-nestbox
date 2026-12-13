@@ -1,4 +1,5 @@
 // End-to-end API tests. Run with: npm test
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

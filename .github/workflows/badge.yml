@@ -1,0 +1,29 @@
+# OpenSSF Best Practices badge (1.33.0): every week, and on every release tag, compares the live badge on
+# bestpractices.dev (project 18089) with the level recorded in .bestpractices.json. It fails when the badge has
+# dropped – an answer changed, or the site now asks for something the project no longer meets – and lists the gold
+# criteria that are not yet Met in the run's summary. The evidence in the repository itself is checked on every
+# build by tests/badge-criteria.test.js. See docs/developers/releasing.md.
+# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+# SPDX-License-Identifier: EUPL-1.2
+name: Badge
+on:
+  schedule:
+    - cron: '41 5 * * 1' # Mondays 05:41 UTC
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Live badge against .bestpractices.json
+        run: node scripts/badge-status.mjs

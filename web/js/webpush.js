@@ -1,6 +1,7 @@
 // Notifications in this browser (1.13.0, Web Push): computers, Android browsers, and iPhones/iPads where
 // Dyson Nestbox has been added to the Home Screen (iOS 16.4 or later). Inside the Android app, appnotify.js is
 // used instead. The push message is empty; see server/webpush.js.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, get, post, toast, inApp, featureOn } from './core.js';
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Writes the printable guides to docs/pdf/ (1.20.1). Runs before `npm test`, so every release commit carries
 // PDFs that match its version; the same PDFs are made by the server at /docs/pdf/….
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

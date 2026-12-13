@@ -1,4 +1,6 @@
-// Dyson Nestbox for Android – SPDX-License-Identifier: EUPL-1.2
+// Dyson Nestbox for Android
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-License-Identifier: EUPL-1.2
 pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
 }

@@ -14,6 +14,7 @@
 // "… error GET /api/…" and answered 500 server_error. To find where a code is raised: npm run errors -- <code>.
 // More output: LOG_REQUESTS=1 logs every request (status and time); NESTBOX_DEBUG=<areas> adds debug lines
 // (server/debug.js). See docs/developers/debugging.md.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { blockedFeature } from './features.js';
 import path from 'node:path';

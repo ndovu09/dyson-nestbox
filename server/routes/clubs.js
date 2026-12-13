@@ -1,6 +1,7 @@
 // Clubs (1.27.0): after-school and lunchtime clubs with places, a waiting list, a register for each session and
 // clubs that repeat every week or fortnight. Families ask for a place for their child; when a place comes free, the
 // first child on the waiting list gets it and the family is told. No payments.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, isStaff, childIds, fullName, pupilName } from '../perms.js';

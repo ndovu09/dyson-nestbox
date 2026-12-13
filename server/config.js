@@ -1,5 +1,6 @@
 // Dyson Nestbox configuration. Every setting comes from an environment variable,
 // so the same code runs on a school server, a Raspberry Pi or the online service.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

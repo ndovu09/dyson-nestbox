@@ -6,6 +6,7 @@
 //
 // The VAPID signing key is derived from SECRET_KEY, so nothing extra is stored. Changing SECRET_KEY changes the
 // key, and browsers then need to turn notifications on again.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { featureOn } from './features.js';
 import crypto from 'node:crypto';

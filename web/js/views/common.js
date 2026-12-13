@@ -1,9 +1,10 @@
 // Shared screens and components: post cards, adding work, quiz player, video player,
 // messages, settings and reporting a concern.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
-  upload, uploadTo, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn } from '../core.js';
+  upload, uploadTo, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn, guideUrl } from '../core.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
 import { refreshOutbox, outboxBeforeSignOut } from '../outbox.js';
@@ -19,7 +20,7 @@ import { issueNotice, withConsentCheck } from './consent.js';
 import { translateButton } from '../translate.js';
 
 /** "ⓘ How this works" link to the built-in documentation of this version. */
-export const howLink = (docPath, label) => h('a', { href: '/docs/' + docPath, target: '_blank', rel: 'noopener', class: 'how-link' }, 'ⓘ ', label || t('How this works'));
+export const howLink = (docPath, label) => h('a', { href: guideUrl(docPath), target: '_blank', rel: 'noopener', class: 'how-link' }, 'ⓘ ', label || t('How this works'));
 
 export const isStaffRole = (r) => ['admin', 'teacher', 'support', 'specialist'].includes(r);
 

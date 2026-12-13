@@ -1,4 +1,5 @@
 // Fuzz target: PNG cleaning (server/files.js stripPng) – text, time and EXIF chunks never survive.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { stripPng } from '../../server/files.js';
 import { cleanedOnce, must } from '../check.js';

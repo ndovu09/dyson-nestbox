@@ -1,5 +1,6 @@
 // What the Dyson Nestbox website may ask the app to do (window.NestboxApp in the page). Every call is checked
 // against the school that is open, so a page from anywhere else gets nothing.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 James Dyson (Dyson-Fereday Education)
+// SPDX-License-Identifier: EUPL-1.2
 /* Moien, Hong! service worker.
    - The app itself (page, manifest, icons) is cached so it opens offline.
    - Fonts and the chicken logo are cached the first time they load.

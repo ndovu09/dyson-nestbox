@@ -1,4 +1,5 @@
 // Fuzz target: the roster CSV import (server/roster/sources.js parseCsv) never throws and returns rows of fields.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { parseCsv } from '../../server/roster/sources.js';
 import { must } from '../check.js';

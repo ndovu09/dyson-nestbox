@@ -5,6 +5,7 @@
 // imported or edited page goes through a word check; staff read what it finds before pupils see the book.
 // Teachers give books to classes. Pupils read page by page, with the text as big as they like; their
 // place is kept, and teachers see how far each pupil has read next to the rest of the mark book.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';

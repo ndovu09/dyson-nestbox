@@ -8,6 +8,7 @@
 // (keyboard use, screen readers, meaning) – see docs/review/accessibility.md.
 // Inspired by the automated accessibility checks of every page in Trellis by Aleksandar Gjorgjiev
 // (https://github.com/Pen-Tester-ORG/SafeTrellis), which uses axe-core; this is our own smaller checker.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, toast } from '../core.js';
 

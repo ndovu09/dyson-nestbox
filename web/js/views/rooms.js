@@ -1,6 +1,7 @@
 // Booking rooms and equipment (1.26.0) – for staff only.
 // Day grid (every room and item, by period), a room's week, my bookings, requests for managers, managing rooms,
 // the school day and closures, and the usage map (how full each weekday and period is, and who was turned away).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, query, state, upload } from '../core.js';
 import { howLink } from './common.js';

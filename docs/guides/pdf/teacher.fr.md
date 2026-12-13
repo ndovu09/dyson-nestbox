@@ -1,3 +1,4 @@
+<!-- translated from teacher.en.md, sha256 7c26a0c34ffb -->
 # Dyson Nestbox : guide pour les enseignants
 <!-- subtitle: L’année scolaire étape par étape, et que faire quand quelque chose ne marche pas -->
 

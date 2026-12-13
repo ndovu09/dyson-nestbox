@@ -15,6 +15,7 @@
  *
  * Progress is saved to the pupil's account on the school's own server, included in the
  * end-of-year Hatch pack, and deleted with the pupil's other data. Nothing is sent elsewhere.
+ * SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
  * SPDX-License-Identifier: EUPL-1.2
  */
 (function () {

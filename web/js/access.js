@@ -1,6 +1,7 @@
 // Reading and accessibility settings (1.0.0) and the pupils' screen-break reminder.
 // Settings are saved with the person's account, so they follow a pupil from one shared
 // tablet to the next. Before signing in, the choices made on this device are used.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state } from './core.js';
 import { STYLES, styleFor, styleOf, cleanStyles } from './styles.js';

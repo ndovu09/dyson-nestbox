@@ -3,6 +3,7 @@
 // there?" (server/routes/appnews.js). The key it uses can do nothing else. The notification shows only a number
 // and the school's name – never names, pictures or messages.
 // For quicker notifications on iPhone, families can also use the Home Screen web app with Web Push (1.13.0).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import Foundation
 import BackgroundTasks

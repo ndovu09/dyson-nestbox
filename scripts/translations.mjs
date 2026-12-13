@@ -6,6 +6,7 @@
 //                                                 better email texts are listed in translations-lb-email.md for a developer
 //
 // Languages: fr, de, lb, pt. The CSV is UTF-8 with a BOM, so Excel shows accents correctly.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

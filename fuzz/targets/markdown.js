@@ -1,5 +1,7 @@
 // Fuzz target: Markdown (server/markdown.js renderMarkdown, used for guides, notices and the school's own pages)
-// never produces scripts, active elements, event handlers or javascript:/data: links. SPDX-License-Identifier: EUPL-1.2
+// never produces scripts, active elements, event handlers or javascript:/data: links.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
+// SPDX-License-Identifier: EUPL-1.2
 import { renderMarkdown, webLinksOnly } from '../../server/markdown.js';
 import { must } from '../check.js';
 

@@ -1,6 +1,7 @@
 // Staff sign-in with Google Workspace or Microsoft Entra ID (OpenID Connect,
 // authorization code flow with PKCE). Only accounts from the school's own domain or
 // tenant are accepted, and only for staff the school admin has already added.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import crypto from 'node:crypto';
 import { redirect, fail, readJson as readJsonBody } from './http.js';

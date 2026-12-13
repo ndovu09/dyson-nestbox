@@ -1,5 +1,6 @@
 // Dyson Nestbox for Android: connects to dyson-nestbox.fr or any school's own installation, takes on that
 // school's name, logo and colours, and shows its Nestbox with the phone's camera, microphone and files.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 

@@ -12,6 +12,7 @@
 // on Codeberg (tag starter-books-<version>); schools' servers then download it from Codeberg, once.
 // --write puts the file's address and SHA-256 into server/books/starter-pack.json (commit that before the next
 // release, so servers check the file they download).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

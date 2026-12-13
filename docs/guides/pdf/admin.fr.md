@@ -1,3 +1,4 @@
+<!-- translated from admin.en.md, sha256 1b5467b657a5 -->
 # Dyson Nestbox : guide pour les administrateurs de l’école
 <!-- subtitle: Mettre l’école en place, la faire fonctionner, et résoudre les problèmes courants -->
 

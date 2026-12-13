@@ -3,6 +3,7 @@
 //        npm run i18n -- --write (add missing keys with the English text, marked for translation)
 //        npm run i18n -- --strict (1.30.1, used by the tests on Codeberg: also fails on a sentence still in English –
 //                                  three words or more, the same as the English, i.e. a --write copy nobody translated)
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import path from 'node:path';

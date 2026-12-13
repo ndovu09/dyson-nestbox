@@ -2,6 +2,7 @@
 // meetings that families book themselves, and a private calendar link for phones.
 // Times are school-local ("2026-12-14T15:30") in the school's time zone (SCHOOL_TIMEZONE,
 // default Europe/Luxembourg); calendar files give them in UTC.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import {

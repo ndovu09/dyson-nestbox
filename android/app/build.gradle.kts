@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 plugins {
     id("com.android.application")
@@ -58,9 +59,14 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     // No Google Play Services, no analytics, no crash reporters: nothing below sends data anywhere.
     dependenciesInfo { includeInApk = false; includeInBundle = false }
+}
+
+// 1.33.0: the compilerOptions DSL (works with Kotlin 2.2 and is required from Kotlin 2.5, where the old
+// android { kotlinOptions { jvmTarget = "17" } } stops the build with an error).
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
 // Reproducible builds (F-Droid): baseline profiles can differ between machines, so they are not generated.

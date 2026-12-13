@@ -1,3 +1,4 @@
+<!-- translated from pupil.en.md, sha256 edf7c5a770cb -->
 # Mäi Guide fir Dyson Nestbox
 <!-- subtitle: Fir Kanner. Lies en déi éischte Kéier mat engem Erwuessenen. -->
 

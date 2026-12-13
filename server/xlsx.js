@@ -1,5 +1,6 @@
 // Minimal Excel (.xlsx) writer, no outside libraries: text and numbers, a bold header row,
 // one or more sheets. Text is written as inline strings, so nothing is ever a formula.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';

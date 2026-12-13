@@ -7,6 +7,7 @@
 //   class total and their own books, never a ranking of classmates.
 // - "Books you might like": school library books a child has not read yet – by the same author or in the same series
 //   as books they read, about the same things, liked by their class – available ones first.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireClass, canSeePupil, isStaff, pupilClassIds, pupilName, fullName, STAFF } from '../perms.js';

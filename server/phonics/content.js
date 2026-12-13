@@ -11,6 +11,7 @@
 //   "ow#2"        the second sound of the same letters (snow, not cow)
 // Capital letters are kept for display (German nouns); sounds are matched in small letters.
 // Each sound has a hint word and picture, used when no teacher has recorded the sound yet.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 const G = (id, hint, pic, kind = 'd') => ({ id, hint, pic, kind });

@@ -3,6 +3,7 @@
 // recording, uploads, offline storage and the calendar. The Android emulator test opens this page inside
 // the real app and reads window.__deviceCheck. Nothing is kept: the test upload is deleted by the
 // nightly clean-up, and nothing is recorded.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, upload, state, modal, inApp, appCan, recentErrors, query } from '../core.js';
 

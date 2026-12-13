@@ -55,6 +55,19 @@ Branches, reviews, conflicts and who signs releases: [working together](working-
 
 When `main` has something worth releasing:
 
+**Before every release – dynamic analysis (1.33.0).** These run with Node's assertions on (they always are in `node:test`), and a release is not tagged unless they pass:
+
+- `npm test` on the release branch: among the other tests, the **route sweep** (`tests/route-sweep.test.js`) calls every API route as every role with odd and broken input and fails on any server error, and the **fuzz tests** feed thousands of made-up files to the photo cleaners, importers and the Markdown renderer ([fuzzing](../security/fuzzing.md)). Codeberg runs it on the release pull request; `scripts/tag-release.sh` waits for it.
+- `npm run coverage`: at least 80 % of the server's branches and 90 % of its lines are reached by the tests (the GitHub mirror runs it on every push).
+- The weekly **coverage-guided fuzzing** run on the GitHub mirror (Actions → Fuzz) is green for the commit being released, or has been run by hand on it (Run workflow). For a **major** release (`X.0.0`) also run the long plain fuzz run locally: `FUZZ_RUNS=20000 node --test tests/fuzz.test.js`.
+- Any finding is fixed before the release, or written down with a reason in [security reviews](../security/reviews.md).
+
+**Before every release – the badge criteria and the translations (1.33.0).**
+
+- `npm test` also runs `tests/badge-criteria.test.js`: one check for every [OpenSSF Best Practices](https://www.bestpractices.dev/projects/18089) criterion whose evidence is in the repository (licence and copyright lines, coverage limits, review and two-factor rules, TLS settings, security headers, the date of the last security review, …). A failure names the criterion; fix the cause, or – if the answer on bestpractices.dev really has to change – change it there and here in the same pull request.
+- `npm test` also runs `tests/guides.test.js`: every guide in English, French, German and Luxembourgish, each translation made from the current English ([translating](translating.md#keeping-the-guides-translated-1330)).
+- After tagging, the **Badge** workflow on the GitHub mirror compares the live badge with `.bestpractices.json` (also every Monday); `node scripts/badge-status.mjs` does the same by hand. Once a year, and whenever a feature changes what an answer says, read the answers on bestpractices.dev again and update their links.
+
 1. Choose the new version number ([Semantic Versioning](https://semver.org/)):
    - `0.2.1` — bug or security fixes only
    - `0.3.0` — new features

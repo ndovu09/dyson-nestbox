@@ -4,6 +4,7 @@
 // DEBUGGING IN THE BROWSER: in the console, localStorage.nestboxDebug = 'api' logs every API call with its status
 // and time ('api,live' for live lessons too; delete the key to stop). recentErrors() holds the last errors, which a
 // problem report (🐞) sends to the school's admins. errorText() turns an error code from the server into words.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 // Let element.append()/replaceChildren() take arrays and skip null/false children.
@@ -17,6 +18,14 @@ export const LANGS = { en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtz
 // Languages of the screens (1.9.0: also Portuguese, for families).
 export const UI_LANGS = { ...LANGS, pt: 'Português', it: 'Italiano' };
 export const state = { me: null, lang: 'en', strings: {}, publicInfo: null };
+/** 1.33.0: a guide in the reader's language. Every guide exists in English, French, German and Luxembourgish (npm test
+ *  checks this, and that the anchors the app links to exist in each), the parent guide also in Portuguese and Italian. */
+export function guideUrl(docPath, lang = state.lang) {
+  const m = /^(?:\/docs\/)?guides\/([a-z-]+)\.md(#.*)?$/.exec(docPath);
+  const langs = m && m[1] === 'parent' ? ['fr', 'de', 'lb', 'pt', 'it'] : ['fr', 'de', 'lb'];
+  if (!m || m[1] === 'pupil' || !langs.includes(lang)) return docPath.startsWith('/docs/') ? docPath : '/docs/' + docPath;
+  return `/docs/guides/${m[1]}.${lang}.md${m[2] || ''}`;
+}
 
 // Running inside the Dyson Nestbox Android app (1.3.0)? The app adds "DysonNestboxApp/<n>" to its user agent
 // and offers window.NestboxApp. Pages that work better on a computer then offer to open in the browser.

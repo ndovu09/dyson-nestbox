@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 James Dyson (Dyson-Fereday Education)
+// SPDX-License-Identifier: EUPL-1.2
 // Dyson-Fereday Typing - passage data
 // Excerpts from public-domain editions (Project Gutenberg plain-text files),
 // cleaned for typing: straight quotes, " - " for dashes, italics marks removed.

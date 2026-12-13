@@ -3,6 +3,7 @@
 // each child, the class at a glance (sets, groups, the mark book), their own voices, and the school's own words.
 // Pupils: short games with only the sounds their class has been taught – in class on a tablet, or at home.
 // Families: a short summary on their child's page.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, go, toast, field, modal, query, state, errorText, featureOn, upload, LANGS, confirmBox, shuffled } from '../core.js';
 import { speakNow, voiceFor } from '../speak.js';

@@ -1,0 +1,6 @@
+{
+  "project": 18089,
+  "level": "silver",
+  "recorded": "2026-12-13",
+  "note": "The badge level the project has reached on bestpractices.dev. The weekly Badge workflow fails if the live badge is lower (scripts/badge-status.mjs). Raise it in the pull request after a new level is reached."
+}

@@ -32,6 +32,15 @@ is installed on a server or built into the app, so the app keeps its rule of no 
 "Refused" is not a finding: a parser may say no. A finding is a crash, a hang (more than 5 seconds for one input) or
 a broken rule.
 
+## The route sweep (1.33.0)
+
+`tests/route-sweep.test.js` does the same for the server's API as a whole. It calls every route (about 490) as a
+visitor, a pupil, a parent, a teacher and an admin, with an empty body, a plausible one, one where every field has
+the wrong type, one that is not an object, broken JSON, and ids that do not exist – over 10,000 calls in about
+15 seconds, in every `npm test`. The rule: the server answers below 500 (a mistake by the caller is a 4xx) and still
+works afterwards. Its first run found two routes and the cookie reader that answered a server error
+([security reviews](reviews.md)).
+
 ## When the Fuzz workflow fails
 
 1. Open the failed run on GitHub (Actions → Fuzz). The log names the target and the rule.

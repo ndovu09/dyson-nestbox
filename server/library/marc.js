@@ -3,6 +3,7 @@
 // Bibliothèque nationale de France sends). Library systems such as Reading Cloud export their catalogue in
 // one of these, or as CSV (see transfer.js).
 // A record: { leader, format: 'MARC21'|'UNIMARC', fields: [{ tag, value } | { tag, ind1, ind2, sub: [[code, value], …] }] }
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 
 const FT = 0x1e; const RT = 0x1d; const SD = 0x1f;

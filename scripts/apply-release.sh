@@ -20,6 +20,7 @@
 #
 # DEBUGGING: "gone different ways" = commits on this laptop's main that are not on Codeberg (git log origin/main..main):
 # put them on a branch (git switch -c my-work; git switch main; git reset --hard origin/main) and open a pull request.
+# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail
 zip="${1:?Usage: scripts/apply-release.sh <release zip> [--force]}"

@@ -1,4 +1,5 @@
 // The Developer Certificate of Origin check used on Codeberg pull requests (1.32.0, scripts/check-signoff.mjs).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

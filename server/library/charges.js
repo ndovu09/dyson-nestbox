@@ -1,6 +1,7 @@
 // What families are asked to pay for a lost or damaged library book (1.22.0). Dyson Nestbox takes no money: it
 // records the amount, tells the parents who get the school's bills, and lets the librarian mark it paid or waived.
 // The amount is the book's price (or the school's standard price) plus the school's admin fee, if it has one.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { queue } from '../notify.js';
 

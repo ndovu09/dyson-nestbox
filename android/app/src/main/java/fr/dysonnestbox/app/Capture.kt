@@ -3,6 +3,7 @@
 // (never in the phone's gallery, never backed up) and are uploaded as soon as the phone is online and the same
 // person is signed in. Then, on the website (📷 Captured on this phone), they choose the child and add them to
 // the nest. The phone never holds names or class lists: only the pictures and sounds, and only until uploaded.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 package fr.dysonnestbox.app
 

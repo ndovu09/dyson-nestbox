@@ -2,6 +2,7 @@
 //
 // DEBUGGING: sweep() (hourly) deletes what has reached its retention period and returns counts per school;
 // run it by hand with deploy/nestbox-cli.sh sweep to see what it would remove next.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import { sweepForms, KEEP_DAYS } from './routes/forms.js';

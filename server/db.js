@@ -8,6 +8,7 @@
 //   sudo -u nestbox sqlite3 -readonly "$DATA_DIR/nestbox.sqlite" '.tables'
 // Never change a live database by hand; if you must, stop the service and take a backup first
 // (deploy/nestbox-cli.sh backup). Which data is kept and for how long: STORES (near the end) and lifecycle.js.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';

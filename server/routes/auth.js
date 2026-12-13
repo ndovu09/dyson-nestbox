@@ -1,5 +1,6 @@
 // Sign-in routes: first-run setup, passwords + 2FA, email links, invitations,
 // pupil class QR codes with picture passwords, home codes, demo sessions, public info.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { publicBadges } from '../badges.js';
 import { fail, readJson, sendJson, setCookie } from '../http.js';

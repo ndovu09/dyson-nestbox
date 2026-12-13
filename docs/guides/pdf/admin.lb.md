@@ -1,3 +1,4 @@
+<!-- translated from admin.en.md, sha256 1b5467b657a5 -->
 # Dyson Nestbox: Guide fir d’Administrateure vun der Schoul
 <!-- subtitle: D’Schoul ariichten, de Betrib sécheren an heefeg Problemer léisen -->
 

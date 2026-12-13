@@ -8,6 +8,7 @@
 # 1.16.1: progress and the log are written to a folder that only root can change
 # (/var/lib/dyson-nestbox-update), never into the app's own data folder, and the request file
 # is only read if it is an ordinary file.
+# SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -u
 APP_DIR=${APP_DIR:-/opt/dyson-nestbox}

@@ -1,4 +1,5 @@
 # Pupil quick card — print and stick near the tablets
+<!-- languages: en fr de lb – this card holds all four languages itself -->
 
 Four languages on one page. Print in colour, A4 landscape.
 

@@ -1,3 +1,4 @@
+<!-- translated from teacher.en.md, sha256 7c26a0c34ffb -->
 # Dyson Nestbox: Guide fir Enseignanten
 <!-- subtitle: D’Schouljoer Schrëtt fir Schrëtt, a wat ze maachen ass, wann eppes net klappt -->
 

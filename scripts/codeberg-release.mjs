@@ -9,6 +9,7 @@
 // The access token comes from CODEBERG_TOKEN, or from the token git already keeps for codeberg.org in
 // ~/.git-credentials. It is never printed. A v… release is only made for a tag that is already on Codeberg,
 // so release tags stay the signed ones you pushed (Codeberg would otherwise make an unsigned tag).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import os from 'node:os';

@@ -1,4 +1,5 @@
 // Pupil screens: big buttons, few words, pictures everywhere.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, go, fmtDate, featureOn } from '../core.js';
 import { myLessons, pupilTile } from './lessons.js';

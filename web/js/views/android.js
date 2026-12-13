@@ -1,6 +1,7 @@
 // "Get the Android app": how families and staff install the official app, with automatic
 // updates through Obtainium or as a plain download from the project's Codeberg releases.
 // Not shown inside the app itself, and never to pupils.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, go, inApp } from '../core.js';
 import { publicInfo } from './public.js';

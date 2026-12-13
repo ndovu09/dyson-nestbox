@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 James Dyson (Dyson-Fereday Education)
+// SPDX-License-Identifier: EUPL-1.2
 // Dyson-Fereday Typing - game logic (version see APP_VERSION in i18n.js)
 // Needs i18n.js and passages.js loaded first.
 "use strict";

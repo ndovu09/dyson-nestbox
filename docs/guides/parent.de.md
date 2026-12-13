@@ -1,3 +1,4 @@
+<!-- translated from parent.md, sha256 25e7af3ac473 -->
 # Anleitung für Eltern und Erziehungsberechtigte
 
 [English](parent.md) · [Français](parent.fr.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)

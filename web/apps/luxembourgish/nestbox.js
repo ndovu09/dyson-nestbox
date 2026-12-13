@@ -3,6 +3,7 @@
 // loaded from their account on the school's own server, and saves it back as they play.
 // Outside Nestbox (for example at ndovu.org.uk/luxembourgish/) this file does nothing.
 // The app waits for window.NestboxReady before it starts.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 (function () {
   "use strict";

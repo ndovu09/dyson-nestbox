@@ -1,4 +1,5 @@
 // Teacher routes for a class: pupils, sign-in cards, class QR code and settings.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireClass, pupilName, cleanAccess } from '../perms.js';

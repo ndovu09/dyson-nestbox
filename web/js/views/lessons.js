@@ -15,6 +15,7 @@
 //  - "Connecting…" that never ends: the STUN/TURN server is not reachable from that home – see deploy/setup-turn.sh.
 //  - No sound from a pupil who may speak: their browser may have muted the microphone (their 🎤 button), or Chrome
 //    has not started the host's audio yet – the host must have clicked on the page (the join button does that).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, go, toast, errorText, confirmBox, fmtDate, fmtTime, busy, featureOn, modal, debugLog } from '../core.js';
 

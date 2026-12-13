@@ -1,6 +1,7 @@
 // Reading books (1.19.0): the pupil's bookshelf and reader, the school's book library (the starter list of
 // public-domain books, books that come with Dyson Nestbox, and books staff make), the book editor with the
 // word check, giving books to classes, and how far each pupil has read.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, uploadTo, query, state, errorText, featureOn } from '../core.js';
 import { howLink } from './common.js';

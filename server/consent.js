@@ -12,6 +12,7 @@
 // - Showing photos of the child to other families is not an everyday act, so every parent with
 //   parental responsibility that the school has on record must say yes (or the school records a
 //   paper form signed by all of them).
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { featureOn } from './features.js';
 

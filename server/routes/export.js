@@ -5,6 +5,7 @@
 // The iSAMS layout is one row per pupil with the iSAMS SchoolID first, as needed by
 // iSAMS Tracking → External data → Import External Data (Excel spreadsheet), where the
 // columns are then mapped to tracking fields. Every export is written to the activity log.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireStaff, requireClass, staffClassIds } from '../perms.js';

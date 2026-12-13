@@ -2,6 +2,7 @@
 // page opens, when the device comes back online, when the app returns to the front, and every minute while some is
 // waiting. Nothing is thrown away silently: work the server refuses stays here with the reason until the person
 // deletes it. Each person only ever sees and sends their own saved work; it is deleted once sent, or after 14 days.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, post, upload, toast, modal, confirmBox, errorText, fmtDate } from './core.js';
 import { listDrafts, removeDraft, updateDraft } from './media.js';

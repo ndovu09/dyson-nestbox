@@ -3,6 +3,7 @@
 // the school's own server (so it follows them between devices and appears for their teacher).
 // Outside Nestbox (for example at ndovu.org.uk/type/) this file does nothing.
 // Needs script.js (for its globals) and /js/nestbox-bridge.js loaded first.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 (function () {
   "use strict";

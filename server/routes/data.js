@@ -1,5 +1,6 @@
 // File downloads, Hatch pack links, and the admin "Data" page: year end, packs,
 // deletion log, access requests and backups.
+// SPDX-FileCopyrightText: 2026 The Dyson Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
 import { fail, readJson, sendFileRange } from '../http.js';

@@ -1,3 +1,4 @@
+<!-- translated from parent.md, sha256 25e7af3ac473 -->
 # Uleedung fir Elteren an Erzéiungsberechtegt
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
