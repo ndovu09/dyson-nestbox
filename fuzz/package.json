@@ -1,0 +1,10 @@
+{
+  "name": "dyson-nestbox-fuzz",
+  "private": true,
+  "type": "module",
+  "description": "Coverage-guided fuzzing of Dyson Nestbox's parsers with Jazzer.js. Runs in CI only (.github/workflows/fuzz.yml); nothing here is shipped to servers or the app. See docs/security/fuzzing.md.",
+  "license": "EUPL-1.2",
+  "devDependencies": {
+    "@jazzer.js/core": "4.0.0"
+  }
+}

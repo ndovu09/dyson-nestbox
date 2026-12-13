@@ -1,0 +1,65 @@
+# Weekly coverage-guided fuzzing with Jazzer.js (1.31.0). Each target in fuzz/targets feeds millions of generated
+# inputs to one parser – photo cleaning, the CSV class import, Markdown, library (MARC) import, encrypted values and
+# files – and stops on the first input that breaks one of its rules. That input is uploaded as "fuzz-findings-…":
+# download it, add it to fuzz/seeds/<target>/ with the fix, and the plain test (tests/fuzz-targets.test.js) keeps
+# it fixed. Inputs that reached new code are kept between runs in the Actions cache, so each week starts further on.
+#
+# Jazzer.js is installed here only, at an exact version (fuzz/package.json). The app itself still has no
+# dependencies. See docs/security/fuzzing.md. SPDX-License-Identifier: EUPL-1.2
+name: Fuzz
+on:
+  schedule:
+    - cron: '41 2 * * 0' # Sundays 02:41 UTC
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes per target
+        default: '5'
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: fuzz (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [jpeg, png, webp, csv, markdown, marc, sealed, files]
+    env:
+      TARGET: ${{ matrix.target }}
+      MINUTES: ${{ github.event.inputs.minutes || '5' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      - name: Corpus from earlier runs
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-${{ matrix.target }}-
+      - name: Install Jazzer.js (exact version from fuzz/package.json)
+        working-directory: fuzz
+        run: npm install --no-audit --no-fund --no-package-lock --ignore-scripts=false
+      - name: Plain check first (seeds and random changes, no Jazzer.js)
+        run: FUZZ_RUNS=500 node --no-warnings --test tests/fuzz-targets.test.js
+      - name: Fuzz
+        working-directory: fuzz
+        run: |
+          case "$MINUTES" in ''|*[!0-9]*) echo "minutes must be a number"; exit 1;; esac
+          mkdir -p "corpus/$TARGET" findings
+          npx --no-install jazzer "targets/$TARGET" "corpus/$TARGET" "seeds/$TARGET" \
+            --sync --timeout 5000 --includes server/ \
+            -- -max_total_time=$(( MINUTES * 60 )) -max_len=131072 -rss_limit_mb=2048 -artifact_prefix=findings/
+      - name: Keep what broke a rule
+        if: failure()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: fuzz-findings-${{ matrix.target }}
+          path: fuzz/findings/
+          retention-days: 30

@@ -1,0 +1,37 @@
+# Dependabot (1.31.0) – reminders, not merges. GitHub is only a mirror of Codeberg: a pull request merged here
+# would be overwritten by the next mirror push. So when Dependabot opens one, copy the change into a pull request
+# on Codeberg (or ask Claude to fold it into the next release), let the tests run there, and close it here.
+# See docs/developers/working-together.md ("Dependabot reminders").
+#
+# The app itself has no npm dependencies. What can go out of date: the pinned GitHub Actions in the workflows,
+# the Node.js base image in the Dockerfile, and the fuzzing tool (Jazzer.js, CI only).
+# SPDX-License-Identifier: EUPL-1.2
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*'] # one pull request for all actions
+    commit-message:
+      prefix: ci
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: docker
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: npm
+    directory: /fuzz
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: fuzz
+    open-pull-requests-limit: 2

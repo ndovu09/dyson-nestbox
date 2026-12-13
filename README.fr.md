@@ -9,6 +9,8 @@ Tâches, portfolios d’élèves, quiz, vidéos sûres et communication avec les
 <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.lb.md">Lëtzebuergesch</a>
 </p>
 
+<p align="center"><a href="https://scorecard.dev/viewer/?uri=github.com/ndovu09/dyson-nestbox"><img src="https://api.scorecard.dev/projects/github.com/ndovu09/dyson-nestbox/badge" alt="OpenSSF Scorecard (évaluation de sécurité)"></a></p>
+
 ---
 
 Dyson Nestbox est une alternative gratuite aux applications commerciales de portfolio de classe, conçue pour les écoles fondamentales au Luxembourg et dans le reste de l’UE. Une école peut l’installer sur son propre serveur, un Raspberry Pi ou un petit serveur virtuel (VPS) hébergé dans l’UE. Les données des élèves restent à l’école.
