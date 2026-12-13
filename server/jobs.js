@@ -1,5 +1,5 @@
 // Background jobs, checked once a minute: notification emails, hourly clean-up,
-// pack reminders, nightly backups, year end and roster sync.
+// pack reminders, nightly backups, year end, roster sync and (1.32.0, if switched on) the project's OpenSSF results.
 //
 // DEBUGGING: each job runs at most once per key – its marker is in the meta table (key 'job:<name>:<day>'). To run
 // today's backup again, delete that marker or use deploy/nestbox-cli.sh backup. NESTBOX_DEBUG=jobs logs each round.
@@ -17,6 +17,7 @@ import { planReminders } from './routes/plans.js';
 import { trainingReminders } from './routes/training.js';
 import { formReminders } from './routes/forms.js';
 import { sendWeeklySummaries } from './summary.js';
+import { refreshBadges } from './badges.js';
 
 const DIGEST_TIME = process.env.DIGEST_TIME || '16:30';
 
@@ -46,6 +47,7 @@ export function startJobs(app) {
         if (d.getDay() === 5) await once('weekly:' + day, () => sendQueued(app, 'weekly', d));
         if (d.getDay() === 5) await once('summary:' + day, () => sendWeeklySummaries(app, d)); // 1.9.0
       }
+      if (app.cfg?.projectBadges) await once('badges:' + day, () => refreshBadges(app)); // 1.32.0: OpenSSF results, once a day
       await once('sweep:' + day + 'T' + d.getHours(), async () => { sweep(app); await sendReminders(app); app.files.sealOld(db, 300); /* 1.9.0: encrypt older files */ });
       if (d.getHours() >= 1) await once('backup:' + day, () => backup(app));
       if (d.getHours() >= 8) await once('calendar:' + day, () => { calendarReminders(db); formReminders(db, day); roomReminders(db); planReminders(db); trainingReminders(db); }); // 1.27.0: plan reviews, training; 1.8.0: day-before reminders; 1.24.0: form deadlines; 1.26.0: room bookings

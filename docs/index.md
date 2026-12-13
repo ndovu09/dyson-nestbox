@@ -21,13 +21,13 @@ Everything about how Dyson Nestbox works, for the version running on this server
 - The page **What Dyson Nestbox stores** (link at the bottom of every page) is generated from the code and lists every kind of data, why it is kept and when it is deleted.
 - **[GDPR compliance](legal/compliance.md)** ([FR](legal/compliance.fr.md), [DE](legal/compliance.de.md), [LB](legal/compliance.lb.md)): how Dyson Nestbox meets the GDPR and Luxembourg law, and what each school and host must do.
 - Templates for the school: [privacy notice](legal/privacy-notice.md) ([FR](legal/privacy-notice.fr.md), [DE](legal/privacy-notice.de.md), [LB](legal/privacy-notice.lb.md), [PT](legal/privacy-notice.pt.md)), [record of processing](legal/record-of-processing.md), [impact assessment (DPIA)](legal/dpia.md), [retention schedule](legal/retention.md), [processor agreement](legal/processor-agreement.md), [breach procedure](legal/breach-procedure.md), [parents’ choices form](legal/image-consent.md); how [parents’ choices](admin/consent.md) work, and [separated parents](admin/separated-parents.md). See the [legal overview](legal/README.md).
-- Security: [threat model](security/threat-model.md), [hardening](security/hardening.md), [security policy and reporting](../SECURITY.md).
+- Security: [threat model](security/threat-model.md), [assurance case](security/assurance-case.md), [fuzzing](security/fuzzing.md), [hardening](security/hardening.md), [security policy and reporting](../SECURITY.md).
 
 ## Running a server
 
 - **[Complete installation guide](install/complete-guide.md)** – a new server from start to finish, with a final checklist
 - Install: [VPS](install/vps.md) · [systemd](install/systemd.md) · [Docker](install/docker.md) · [Raspberry Pi](install/raspberry-pi.md) · [Synology](install/synology.md) · [YunoHost](install/yunohost.md) · [HTTPS on a school network](install/https-on-a-school-network.md)
-- [Configuration (including email)](install/configuration.md) · [Updating](install/updating.md) · [Backups](install/backups.md)
+- [Configuration (including email)](install/configuration.md) · [Updating](install/updating.md) · [Backups](install/backups.md) · [Uninstalling](install/uninstall.md)
 - School data: [importing people](admin/import.md) · [iSAMS](admin/isams.md) · [staff sign-in with Google or Microsoft](admin/staff-sign-in.md)
 
 ## Thanks

@@ -6,6 +6,33 @@ Dyson Nestbox is maintained by its **maintainers**, listed in [`MAINTAINERS.md`]
 
 Decisions are made in the open, in issues and pull requests. Every change to `main` is approved by a maintainer other than its author ([working together](docs/developers/working-together.md)). We look for consensus; with two maintainers, a decision needs both. When we cannot agree, nothing changes until we do – we may ask someone we both trust for advice. With three or more maintainers, a simple majority decides when consensus fails.
 
+## Roles and responsibilities
+
+| Role | Who | Responsibilities |
+|---|---|---|
+| **Maintainer** | Listed in [`MAINTAINERS.md`](MAINTAINERS.md) | Reviews and merges pull requests (never their own without another maintainer's approval), keeps the repository settings and branch rules, answers issues, takes part in every decision below. |
+| **Release signer** | Each maintainer, with their own key | Tags releases with their own SSH key (fingerprints in [`SECURITY.md`](SECURITY.md)); keeps the key offline-backed-up and never shares it ([how](docs/developers/working-together.md)). |
+| **Security contact** | The maintainers | Receives private reports ([`SECURITY.md`](SECURITY.md)), confirms within 3 working days, fixes, publishes the release and advisory, credits the reporter. |
+| **Reviewer** | A maintainer who is not the author | Checks a pull request for correctness, privacy, accessibility and translations before it is merged. |
+| **Contributor** | Anyone | Proposes changes and translations through pull requests, signed off under the [Developer Certificate of Origin](CONTRIBUTING.md#sign-off-the-developer-certificate-of-origin), and reports bugs in issues. |
+| **School operator** | Each school or host running a server | Runs and updates their own installation and is the data controller for it ([`SECURITY.md`](SECURITY.md), [hardening](docs/security/hardening.md)). Not a project role: operators have no access to the repository through running a server. |
+
+## If a maintainer is not available
+
+The project must be able to carry on within a week if any one person can no longer take part. Every account the project needs is therefore held by at least two maintainers, each with their own login – never a shared password.
+
+| What | Needed for | Today (13 December 2026) | Goal |
+|---|---|---|---|
+| Codeberg repository | Code, reviews, releases | James (owner) | A Codeberg organisation with both maintainers as owners |
+| GitHub mirror | CI, security scans, iPhone builds | James (owner) | A GitHub organisation with both maintainers as owners |
+| Release signing | Installing updates on schools' servers | James's key | Both keys in `deploy/allowed_signers` (either can release) |
+| Security reports | [`SECURITY.md`](SECURITY.md) | James's e-mail address | A project address that reaches both maintainers |
+| Domain and demo server (dyson-nestbox.fr) | The demo and the project's own school | James | Both maintainers with access; renewal details written down |
+| Android signing key, Google Play and F-Droid | App updates | James | Keystore in the repository's Actions secrets (both maintainers can build); both maintainers on the Play Console |
+| Apple developer account | iPhone app | James | Both maintainers on App Store Connect |
+
+When a maintainer joins or leaves, this table is updated in the same pull request as `MAINTAINERS.md`.
+
 ## Principles that cannot be changed by a simple majority
 
 Changes to these need agreement from all maintainers and a public discussion of at least 30 days:

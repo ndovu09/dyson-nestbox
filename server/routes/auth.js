@@ -1,6 +1,7 @@
 // Sign-in routes: first-run setup, passwords + 2FA, email links, invitations,
 // pupil class QR codes with picture passwords, home codes, demo sessions, public info.
 // SPDX-License-Identifier: EUPL-1.2
+import { publicBadges } from '../badges.js';
 import { fail, readJson, sendJson, setCookie } from '../http.js';
 import {
   hashSecret, verifySecret, hashPicture, passwordProblem, sha256, randomToken, newTotpSecret, totpStep,
@@ -676,7 +677,7 @@ export function register(r, app) {
   r.get('/api/public/school', (ctx) => {
     const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
       : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
-    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, staffSignIn: s?.staff_sign_in === 'school' ? 'school' : 'any', demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!legalFor(cfg, s).hostName };
+    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, staffSignIn: s?.staff_sign_in === 'school' ? 'school' : 'any', demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!legalFor(cfg, s).hostName, badges: publicBadges(cfg, app.db) };
   });
 
   oidc.register(r, app);

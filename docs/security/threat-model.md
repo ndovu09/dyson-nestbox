@@ -1,5 +1,7 @@
 # Threat model
 
+The argument that these controls are enough – trust boundaries, design principles and countermeasures – is in the [assurance case](assurance-case.md) (1.32.0).
+
 This describes what Dyson Nestbox protects, from whom, and how. It helps operators make good decisions and reviewers know where to look.
 
 ## Assets

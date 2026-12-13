@@ -98,6 +98,7 @@ Full guides:
 - [Synology NAS](docs/install/synology.md)
 - [YunoHost](docs/install/yunohost.md)
 - [EU-hosted VPS (Luxembourg and France)](docs/install/vps.md)
+- [Uninstalling](docs/install/uninstall.md) – removing everything, after giving families their children's work
 - [HTTPS on a school network with no public domain](docs/install/https-on-a-school-network.md)
 - [Backups and restore](docs/install/backups.md)
 - [Updating](docs/install/updating.md)

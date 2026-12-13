@@ -1,0 +1,78 @@
+// The project's OpenSSF results on the sign-in page (1.32.0), when PROJECT_BADGES=true (off by default).
+//
+// Visitors' browsers never contact another website for this: once a day the server itself asks the two OpenSSF
+// services for this project's current results (only over HTTPS, only these two hosts – server/fetchout.js), keeps the
+// last good answer in the meta table, and the sign-in page draws the badges from it. A link opens the full results.
+// Nothing about the school, its users or its pupils is sent: the requests name only the project.
+//
+// DEBUGGING: the last answer is in the meta table under 'project_badges'; NESTBOX_DEBUG=jobs shows the daily run.
+// SPDX-License-Identifier: EUPL-1.2
+import { fetchOut } from './fetchout.js';
+import { debug } from './debug.js';
+
+// This software's own entries. A fork that registers its own would change these.
+export const BEST_PRACTICES_ID = 18089;
+export const SCORECARD_REPO = 'github.com/ndovu09/dyson-nestbox';
+export const LINKS = Object.freeze({
+  bestPractices: `https://www.bestpractices.dev/projects/${BEST_PRACTICES_ID}`,
+  scorecard: `https://scorecard.dev/viewer/?uri=${SCORECARD_REPO}`,
+});
+const SOURCES = Object.freeze({
+  bestPractices: { url: `https://www.bestpractices.dev/projects/${BEST_PRACTICES_ID}.json`, hosts: ['www.bestpractices.dev'] },
+  scorecard: { url: `https://api.scorecard.dev/projects/${SCORECARD_REPO}`, hosts: ['api.scorecard.dev'] },
+});
+const LEVELS = ['in_progress', 'passing', 'silver', 'gold'];
+const KEY = 'project_badges';
+
+const pct = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : null);
+const isoOrNull = (v) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null);
+
+/** Only the fields the page shows, checked: anything unexpected gives null, never odd text on the sign-in page. */
+export function parseBestPractices(json) {
+  if (!json || typeof json !== 'object' || json.id !== BEST_PRACTICES_ID || !LEVELS.includes(json.badge_level)) return null;
+  return {
+    level: json.badge_level,
+    passing: pct(json.badge_percentage_0), silver: pct(json.badge_percentage_1), gold: pct(json.badge_percentage_2),
+    updated: isoOrNull(json.updated_at),
+  };
+}
+
+export function parseScorecard(json) {
+  if (!json || typeof json !== 'object' || json.repo?.name !== SCORECARD_REPO) return null;
+  const score = Number(json.score);
+  if (!Number.isFinite(score) || score < 0 || score > 10) return null;
+  return { score: Math.round(score * 10) / 10, date: isoOrNull(json.date) };
+}
+
+/** Asks both services; keeps the previous answer for any that fails. Returns what is stored now. */
+export async function refreshBadges(app) {
+  const stored = readBadges(app.db) || {};
+  const next = { ...stored };
+  for (const [name, parse] of [['bestPractices', parseBestPractices], ['scorecard', parseScorecard]]) {
+    try {
+      const buf = await fetchOut(SOURCES[name].url, { hosts: SOURCES[name].hosts, maxBytes: 512 * 1024, timeoutMs: 20000, accept: 'application/json' });
+      const parsed = parse(JSON.parse(buf.toString('utf8')));
+      if (parsed) next[name] = { ...parsed, checked: new Date().toISOString() };
+      else debug('jobs', 'badges: unexpected answer from', name);
+    } catch (e) {
+      debug('jobs', 'badges:', name, e.code || e.message);
+    }
+  }
+  app.db.meta(KEY, JSON.stringify(next));
+  return next;
+}
+
+export function readBadges(db) {
+  try { return JSON.parse(db.meta(KEY) || 'null'); } catch { return null; }
+}
+
+/** What /api/public/school adds for the sign-in page, or null when switched off or nothing is known yet. */
+export function publicBadges(cfg, db) {
+  if (!cfg.projectBadges) return null;
+  const b = readBadges(db);
+  if (!b?.bestPractices && !b?.scorecard) return null;
+  return {
+    bestPractices: b.bestPractices ? { level: b.bestPractices.level, passing: b.bestPractices.passing, checked: b.bestPractices.checked, url: LINKS.bestPractices } : null,
+    scorecard: b.scorecard ? { score: b.scorecard.score, checked: b.scorecard.checked, url: LINKS.scorecard } : null,
+  };
+}
