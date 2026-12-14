@@ -1,0 +1,16 @@
+# Checks that android/gradle/wrapper/gradle-wrapper.jar is one that Gradle published (1.34.2), before a workflow
+# runs ./gradlew. android.yml and codeql.yml call this after checkout.
+#
+# Why a local action rather than calling gradle/actions/wrapper-validation in each workflow: OpenSSF Scorecard's
+# Binary-Artifacts check accepts the wrapper jar only if the FIRST workflow file (in name order) that calls
+# gradle/actions/wrapper-validation has passed on the latest commit. When that was android.yml, Scorecard often
+# finished before the app build did and counted the jar as an unchecked binary. Now only gradle-wrapper.yml calls
+# it directly – it runs on every push and takes seconds – and the other workflows run the same check through here.
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
+# SPDX-License-Identifier: EUPL-1.2
+name: Gradle wrapper is Gradle's own
+description: Compare the Gradle wrapper jar with the checksums Gradle publishes.
+runs:
+  using: composite
+  steps:
+    - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

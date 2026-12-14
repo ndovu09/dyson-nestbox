@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.34.2] – 2026-12-14
+
+**OpenSSF Scorecard counts the Gradle wrapper check again.** CI only: nothing changes on servers, in the database or in the apps.
+
+### Fixed
+- **Binary-Artifacts.** Scorecard accepts `android/gradle/wrapper/gradle-wrapper.jar` only if the first workflow file, by name, that calls `gradle/actions/wrapper-validation` has passed on the latest commit. That file was `android.yml`, which builds the app for several minutes, so on the 1.34.1 merge Scorecard finished first and counted the jar as an unchecked binary. `android.yml` and `codeql.yml` now run the same check through a local action, `.github/actions/gradle-wrapper`, so the only workflow that calls it directly is `gradle-wrapper.yml` – on every push, in seconds. The check still runs before every `./gradlew`.
+
+### Changed
+- Dependabot also watches the local action's pinned action (`directories` in `.github/dependabot.yml`).
+- `tests/supply-chain.test.js`: local actions must be pinned by commit like the workflows; only `gradle-wrapper.yml` may call the wrapper check directly, and every workflow that runs `./gradlew` checks the wrapper first.
+
 ## [1.34.1] – 2026-12-14
 
 **Fixes from the weekly review of 14 December 2026, Dyson-Fereday Typing 6.2, and CodeQL for the Android app.** No database changes. After updating, check **Admin → Health → Security contact**; if your server uses live lessons with STUN only, set up the TURN relay first (see below).

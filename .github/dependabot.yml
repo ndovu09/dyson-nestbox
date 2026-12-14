@@ -10,7 +10,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories: ['/', '/.github/actions/*'] # 1.34.2: the workflows and the local action
     schedule:
       interval: weekly
       day: monday
