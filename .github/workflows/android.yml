@@ -21,7 +21,8 @@ jobs:
         with:
           persist-credentials: false
       # 1.31.0: the one binary in the repository is Gradle's wrapper jar; check it is Gradle's own before running it.
-      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # 1.34.2: through the local action, so that Scorecard reads gradle-wrapper.yml's quick check (see the action).
+      - uses: ./.github/actions/gradle-wrapper
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
       # 1.30.3: no android-actions/setup-android – GitHub's ubuntu runners come with the Android SDK installed and its
@@ -60,7 +61,8 @@ jobs:
         with:
           persist-credentials: false
       # 1.31.0: the one binary in the repository is Gradle's wrapper jar; check it is Gradle's own before running it.
-      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # 1.34.2: through the local action, so that Scorecard reads gradle-wrapper.yml's quick check (see the action).
+      - uses: ./.github/actions/gradle-wrapper
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
