@@ -1,4 +1,4 @@
-<!-- translated from home-learning.md, sha256 3ed19ac72805 -->
+<!-- translated from home-learning.md, sha256 667db2c28e18 -->
 # Apprendre à la maison : cours en direct (1.29.0)
 
 Un jour de neige, pendant un confinement, ou chaque fois que la classe ne peut pas venir à l’école, vous pouvez faire cours en ligne depuis Dyson-Nestbox. Il n’y a rien à installer et aucun service extérieur : tout fonctionne dans le navigateur. Les familles sont déjà inscrites, et les élèves se connectent comme pour le travail à la maison.
@@ -7,7 +7,7 @@ Un jour de neige, pendant un confinement, ou chaque fois que la classe ne peut p
 
 ## Avant le premier cours
 
-- **Administrateur :** les cours en direct utilisent le même serveur STUN/TURN que les visioconférences (`deploy/setup-turn.sh`). Sans lui, la page de la classe l’indique. La fonction peut être désactivée sous **Administration → Fonctions → Cours en direct**.
+- **Administrateur :** les cours en direct utilisent le même serveur TURN que les visioconférences (`deploy/setup-turn.sh`). Depuis la 1.34.1, ils ont besoin de son relais TURN, et non de STUN seul : les élèves passent alors par le relais, et l’adresse internet de leur domicile n’atteint jamais le navigateur de l’enseignant. Sans lui, la page de la classe l’indique. La fonction peut être désactivée sous **Administration → Fonctions → Cours en direct**.
 - **Administrateur :** ajoutez les cours en direct à la notice d’information sur la vie privée et au registre des traitements de l’école (les modèles dans `docs/legal` les contiennent déjà), et expliquez aux familles comment l’école les utilise.
 - **Les élèves ont besoin de leur carte de connexion pour la maison.** Vérifiez que les familles l’ont, ou imprimez de nouvelles cartes (**Code QR de la classe et cartes de connexion**).
 - **Il vous faut un ordinateur avec une caméra et une bonne connexion.** Votre ordinateur envoie le cours à chaque élève : une connexion filaire ou la fibre est l’idéal. Fermez les autres programmes. Environ 10 Mbit/s en envoi suffisent pour une classe de 25 ; la page du cours montre combien vous envoyez.
@@ -73,6 +73,6 @@ Le serveur travaille peu pendant un cours en direct : la vidéo ne passe pas par
 | L’image des élèves saccade | Trop d’élèves pour votre débit d’envoi. Demandez aux élèves d’éteindre leur caméra, arrêtez de partager un écran animé, ou utilisez une connexion filaire. |
 | Personne n’entend un élève que vous avez laissé parler | Son bouton 🎤 doit être activé. Son navigateur doit autoriser le micro. |
 | Vous avez perdu votre connexion | Rouvrez le cours (**Aller au cours**) : tout le monde se reconnecte. Ou un collègue le reprend. |
-| La page de la classe n’a pas de bouton Cours en direct | L’administrateur a désactivé la fonction, ou il n’y a pas encore de serveur STUN/TURN. |
+| La page de la classe n’a pas de bouton Cours en direct | L’administrateur a désactivé la fonction, ou il n’y a pas encore de serveur relais TURN (STUN seul ne suffit plus depuis la 1.34.1). |
 
 Développeurs : voir [Debugging](../developers/debugging.md), section 6 (en anglais).

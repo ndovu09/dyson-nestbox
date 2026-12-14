@@ -60,7 +60,7 @@ Mapped to the [OWASP Top 10 (2021)](https://owasp.org/Top10/):
 
 - 146 automated tests (about 93 % of the server's lines), run on every pull request (`npm test`).
 - Coverage-guided fuzzing of the parsers and the encryption every week ([fuzzing](fuzzing.md)), with its findings log.
-- Static analysis on every push: Semgrep, CodeQL, Gitleaks, Trivy and mobsfscan; findings triaged in the [threat model](threat-model.md).
+- Static analysis on every push: Semgrep, CodeQL (JavaScript, workflows and, since 1.34.1, the Android app's Kotlin), Gitleaks and Trivy; findings triaged in the [threat model](threat-model.md).
 - An OWASP ZAP baseline scan of a demo server every week, and OpenSSF Scorecard.
 - A review pack for independent reviewers: [docs/review](../review/README.md).
 

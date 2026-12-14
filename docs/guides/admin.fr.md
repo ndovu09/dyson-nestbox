@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 0c964f45a017 -->
+<!-- translated from admin.md, sha256 d407b9f45f83 -->
 # Guide pour les administrateurs de l’école
 
 Vous vous occupez du Dyson-Nestbox de votre école : les personnes, les classes, les paramètres et la fin de l’année. Les administrateurs peuvent voir toutes les données de l’école : votre compte doit donc utiliser la **connexion en deux étapes**. Depuis la version 1.28.2, un administrateur qui ne l’a pas activée ne peut rien faire d’autre tant qu’il ne l’a pas fait, et les sessions d’administration se terminent après 2 heures sans utilisation.
@@ -180,7 +180,7 @@ Pour faire d’un administrateur informatique un enseignant (ou l’inverse), mo
 
 ## 6j. Cours en direct (1.29.0)
 
-Les enseignants peuvent faire cours en ligne à une classe depuis la page de la classe (**📡 Cours en direct**), par exemple un jour de neige : voir le [guide de l’apprentissage à la maison](home-learning.fr.md). Les cours en direct ont besoin du même serveur STUN/TURN que les visioconférences, et peuvent être désactivés sous **Fonctions**. Avant le premier, vérifiez que la notice d’information sur la vie privée et le registre des traitements de l’école les mentionnent (les modèles dans `docs/legal` le font), et que les familles ont les cartes de connexion à la maison de leurs enfants.
+Les enseignants peuvent faire cours en ligne à une classe depuis la page de la classe (**📡 Cours en direct**), par exemple un jour de neige : voir le [guide de l’apprentissage à la maison](home-learning.fr.md). Les cours en direct ont besoin du même serveur TURN que les visioconférences – depuis la 1.34.1, un relais TURN et non STUN seul, pour que l’adresse internet du domicile des élèves n’atteigne jamais le navigateur de l’enseignant – et peuvent être désactivés sous **Fonctions**. Avant le premier, vérifiez que la notice d’information sur la vie privée et le registre des traitements de l’école les mentionnent (les modèles dans `docs/legal` le font), et que les familles ont les cartes de connexion à la maison de leurs enfants.
 
 ## 6f. Album annuel de l’école (1.18.0)
 
@@ -215,6 +215,8 @@ Les enseignants peuvent faire cours en ligne à une classe depuis la page de la 
 **🚪 Salles et matériel** (1.26.0, Administration → Fonctions, activé par défaut) : le personnel réserve les salles et le matériel ; choisissez des **gestionnaires des salles** sous **🚪 Salles → Gérer**, qui ajoutent des salles (avec une photo, une description ou juste un nom), règlent les périodes et les jours de fermeture de l’école, valident les demandes et voient la **carte d’utilisation** des salles, des jours et des périodes les plus chargés. Voir [salles et matériel](rooms.fr.md).
 
 **🎬 Vidéos sûres** (1.26.0) : les liens YouTube et Vimeo sont vérifiés par le serveur et ne lisent que la partie choisie ; chaque vidéo doit être cochée « Je l’ai regardée en entier » par un membre du personnel avant que les enfants la voient (les vidéos déjà partagées avant la version 1.26.0 comptent comme cochées par la personne qui les a ajoutées). La page ne peut intégrer que youtube-nocookie.com et player.vimeo.com. Voir le guide des enseignants.
+
+**▶️ Liens YouTube et Vimeo** (1.34.1, Administration → Fonctions, activé par défaut) : avant qu’un enfant lance la vidéo, l’image indique *« Lancer la vidéo connecte à YouTube (Google). Des publicités peuvent s’afficher. »* (ou Vimeo), car la lecture charge le lecteur de ce site sur l’appareil de l’enfant, qui peut y enregistrer des données et afficher des publicités choisies par le propriétaire de la vidéo. Désactivez cette fonction pour n’utiliser **que les fichiers vidéo de votre école** : les enfants ne voient alors aucune vidéo YouTube ou Vimeo, le personnel ne peut plus ajouter de liens, et les liens déjà ajoutés sont conservés, signalés, jusqu’à ce que la fonction soit réactivée. Pour les plus jeunes classes, les fichiers sont le choix le plus sûr.
 
 **Remplacements** (1.25.0) : quand un enseignant titulaire donne un remplacement, les administrateurs de l’école reçoivent un e-mail avec qui, quelle classe et les dates, et peuvent y mettre fin sous **Remplacements**.
 

@@ -46,7 +46,7 @@ export async function classLessons(main, { id }) {
     h('a', { class: 'back', href: `#/class/${id}` }, '← ', d.className),
     h('h1', null, '📡 ', t('Live lessons')),
     h('p', { class: 'muted' }, t('Teach your class online – for example on a snow day or during a lockdown. You see all your pupils; your pupils see whoever is presenting: you, or a pupil you choose. You decide who speaks and who presents. Nothing is recorded.')),
-    d.network ? null : h('p', { class: 'notice warn' }, '⚠️ ', t('Live lessons need a STUN/TURN server. Ask your admin to set one up (the same one as for video meetings).')),
+    d.network ? null : h('p', { class: 'notice warn' }, '⚠️ ', t('Live lessons need a TURN relay server, so pupils’ home internet addresses stay hidden. Ask your admin to set one up (the same one as for video meetings).')),
     d.network ? startCard(id) : null,
     list);
   const draw = (lessons) => {

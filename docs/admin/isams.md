@@ -29,7 +29,10 @@ Ask your iSAMS administrator (in the *Control Panel → API Services Manager →
    - TeachingManager: **Sets**, **Set Lists** (only if you want classes from teaching sets)
 3. Under the key’s filters, limit pupils to the year groups that use Dyson-Nestbox if you can.
 4. If iSAMS lets you restrict by IP, allow only your Dyson-Nestbox server’s IP.
-5. Copy the key **and its Client Secret** (shown when you save the key in *Manage Batch API Keys*; iSAMS calls the key the Client ID).
+5. **Integrator tab** (1.34.1): iSAMS asks who will use the key. Enter *Integrator:* `Dyson-Nestbox (self-hosted by <your school>)` and *Product:* `Dyson-Nestbox class lists`, so the key is easy to recognise and remove later.
+6. **Cache expiry:** Batch data can be up to 24 hours old. Dyson-Nestbox syncs once a night, so the default is fine; if you need changes (a new pupil, a class move) to show the same day, set a shorter cache expiry on the key, for example 1 hour, and press **Preview sync now** after making the change in iSAMS.
+7. Do **not** give the key the *Medical* or *SEN* methods, even though Dyson-Nestbox would drop that data while reading: what the key cannot read cannot leak.
+8. Copy the key **and its Client Secret** (shown when you save the key in *Manage Batch API Keys*; iSAMS calls the key the Client ID).
 
 ## 2. Connect in Dyson-Nestbox
 
@@ -39,6 +42,7 @@ Ask your iSAMS administrator (in the *Control Panel → API Services Manager →
 - **iSAMS address:** your iSAMS site, e.g. `https://isams.myschool.lu` (must be https)
 - **Batch API key:** paste the key. It is stored encrypted and shown masked afterwards.
 - **Batch API key’s client secret** (1.25.0): paste the secret. Also stored encrypted and masked; it is only ever sent in the body of the token request, never in an address.
+- **Changing the address** (1.34.1): if you change the iSAMS address, type the key and the secret again. The saved ones are never sent to a new address; saving a new address without them is refused.
 - **Make classes from:** *Forms (tutor groups)*, *Teaching sets*, or *Both*.
 - **Only these year groups (optional):** e.g. `1, 2, 3`.
 - **Sync automatically every night:** leave off until you are happy with a manual sync.

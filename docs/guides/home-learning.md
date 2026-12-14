@@ -6,7 +6,7 @@ On a snow day, during a lockdown, or whenever the class cannot come to school, y
 
 ## Before the first lesson
 
-- **Admin:** live lessons use the same STUN/TURN server as video meetings (`deploy/setup-turn.sh`). Without it, the class page says so. The feature can be switched off under **Admin → Features → Live lessons**.
+- **Admin:** live lessons use the same TURN server as video meetings (`deploy/setup-turn.sh`). Since 1.34.1 they need its TURN relay, not STUN alone: pupils then connect through the relay, so their home internet addresses never reach the teacher's browser. Without it, the class page says so. The feature can be switched off under **Admin → Features → Live lessons**.
 - **Admin:** add live lessons to the school's privacy notice and record of processing (the templates in `docs/legal` already include them), and tell families how the school uses them.
 - **Pupils need their home sign-in card.** Check that families have it, or print new cards (**Class QR and sign-in cards**).
 - **You need a computer with a camera and a good connection.** Your computer sends the lesson to every pupil, so a wired or fibre connection is best. Close other programs. About 10 Mbit/s of upload is enough for a class of 25; the lesson page shows how much you are sending.
@@ -72,6 +72,6 @@ The server does little work during a live lesson: the video does not pass throug
 | Pupils' picture is jerky | Too many pupils for your upload. Ask pupils to turn cameras off, stop sharing a moving screen, or use a wired connection. |
 | Nobody hears a pupil you let speak | Their 🎤 button must be on. Their browser must have the microphone allowed. |
 | You lost your connection | Open the lesson again (**Go to the lesson**): everyone reconnects. Or a colleague takes it over. |
-| The class page has no Live lessons button | The admin has switched the feature off, or there is no STUN/TURN server yet. |
+| The class page has no Live lessons button | The admin has switched the feature off, or there is no TURN relay server yet (STUN alone is not enough since 1.34.1). |
 
 Developers: see [Debugging](../developers/debugging.md), section 6.

@@ -8,7 +8,7 @@ Dyson-Nestbox is meant to be fully open about what it does with children's data.
 |---|---|
 | **What Dyson-Nestbox stores** (link at the bottom of every page, `/#/privacy`) | Every kind of data the app keeps, why, and when it is deleted. The list is generated from the program itself, so it cannot drift from what the program does. It also lists data that is never collected and any outside website a pupil's device may contact. |
 | **This documentation** (`/docs/`) | The guides, the data-protection templates and the security documents for the exact version running on this server. |
-| **Version** (front page and footer) | The version number. [What changed in each version](CHANGELOG.md) is listed here too. |
+| **Version** (front page and footer) | The version number. [What changed in each version](../CHANGELOG.md) is listed here too. |
 | `/.well-known/dyson-nestbox.json` | A machine-readable summary of the same information. |
 | `/.well-known/security.txt` | How to report a security problem. |
 | **Source code** (link on the front page) | The complete program, published under the EUPL-1.2 licence. Anyone can read it, run it or have it audited. |

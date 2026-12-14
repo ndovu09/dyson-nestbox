@@ -1,6 +1,6 @@
 // What the build pulls in from outside stays pinned (1.34.0): every GitHub Action by commit, the container base
-// image by digest, and the CI-only tools (Jazzer.js and fast-check for fuzzing, mobsfscan for the Android scan) by
-// version and hash. A change that loosens one of these fails here, before OpenSSF Scorecard's Pinned-Dependencies
+// image by digest, and the CI-only fuzzing tools (Jazzer.js and fast-check) by version and hash. 1.34.1: no pip
+// installs at all any more (mobsfscan was replaced by CodeQL for the Android app). A change that loosens one of these fails here, before OpenSSF Scorecard's Pinned-Dependencies
 // check would notice. See docs/security/threat-model.md ("OpenSSF Scorecard").
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
@@ -44,11 +44,7 @@ test('CI installs only from lockfiles and hashes', () => {
   for (const [where, p] of Object.entries(lock.packages)) {
     if (where && !p.link) assert.ok(p.integrity, `fuzz/package-lock.json: ${where} has a hash`);
   }
-  const req = read('.github/requirements/mobsfscan-requirements.txt');
-  const pins = req.split('\n').filter((l) => /^[A-Za-z0-9]/.test(l));
-  assert.ok(pins.some((l) => l.startsWith('mobsfscan==')), 'mobsfscan is listed');
-  for (const l of pins) assert.match(l, /^[\w.-]+(\[[\w,]+\])?==[\w.]+ \\$/, `pinned by version: ${l}`);
-  assert.equal(req.match(/--hash=sha256:[0-9a-f]{64}/g)?.length >= pins.length, true, 'every package has a hash');
+  assert.ok(!fs.existsSync(path.join(ROOT, '.github/requirements')), 'no Python tools in CI (1.34.1)');
 });
 
 test('the container base image is pinned by digest', () => {

@@ -1,6 +1,8 @@
 # Working together on Dyson-Nestbox
 
-Dyson-Nestbox has two maintainers with **equal access: James and Alek**. Both can change the code, review and approve the other's work, change the repository's settings and sign releases – each with their own accounts and keys, never shared ones. Neither depends on the other being available, and neither can change `main` without the other seeing it.
+Dyson-Nestbox is set up for maintainers with **equal access** – James, and Alek and Kevin as they join ([`MAINTAINERS.md`](../../MAINTAINERS.md)). Each can change the code, review and approve the others' work, change the repository's settings and sign releases – each with their own accounts and keys, never shared ones. Nobody depends on one person being available, and nobody can change `main` without the others seeing it.
+
+**Today (December 2026)** James is the only maintainer with access. Until a second maintainer can approve, *required approvals* stays at 0 and James merges after Codeberg's tests pass; the approval rule below applies from the day a second maintainer has access (set it to 1 then).
 
 Nobody pushes to `main`. Every change goes in on its own branch through a **pull request** on Codeberg. A pull request can only be merged when Codeberg's tests pass on it and someone else has approved it. Then one person's change cannot quietly break another's: the tests run against both, and a second pair of eyes sees it first.
 

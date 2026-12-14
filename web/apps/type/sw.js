@@ -3,12 +3,12 @@
 // Dyson-Fereday Typing - offline support. Scope: /type/ only.
 // Only this app's caches (names starting "df-typing-") are ever deleted,
 // so other apps on the same domain keep their offline files.
-const CACHE_NAME = "df-typing-v6.1-nestbox1"; // Dyson-Nestbox build: logo replaced, connector added
+const CACHE_NAME = "df-typing-v6.2-nestbox1"; // Dyson-Nestbox build: logo replaced, connector added
 const OLD_CACHES = ["ndovu-typing-v1"]; // previous version of this app
 const ASSETS = [
   "./", "./index.html", "./dashboard.html", "./privacy.html", "./accessibility.html",
-  "./style.css?v=6.1", "./i18n.js?v=6.1", "./passages.js?v=6.1", "./script.js?v=6.1",
-  "./manifest.json", "./cemani.svg", "./how-to.html", "./video/poster.jpg", "./nestbox.js?v=6.1"
+  "./style.css?v=6.2", "./i18n.js?v=6.2", "./passages.js?v=6.2", "./script.js?v=6.2",
+  "./manifest.json", "./cemani.svg", "./how-to.html", "./video/poster.jpg", "./nestbox.js?v=6.2"
 ];
 
 self.addEventListener("install", (event) => {

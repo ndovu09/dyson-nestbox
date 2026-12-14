@@ -10,7 +10,7 @@ What the project plans for the next twelve months, roughly in order. It is revie
 - Rooms: import the timetable's periods and rooms from the MIS or a CSV; vehicles (the minibus) as equipment with a driver check.
 - Native-speaker review of Luxembourgish, French, German, Portuguese and Italian (interface, guides, e-mails and the plan d'études labels), by people.
 - A pilot term with one school, with a short feedback form for teachers and families.
-- First builds of Android app 1.3.0 and the iPhone app (TestFlight), the Google Play closed test and an F-Droid submission.
+- Android app 1.3.1 is out (Codeberg, December 2026); next: the first iPhone build (TestFlight), the Google Play closed test and the F-Droid submission.
 - Video calls tried across real networks (school Wi-Fi, home broadband, mobile data) with the school's own TURN server.
 - **iSAMS:** the Batch API with the key's client secret is in 1.25.0 (as iSAMS requires since 2 November 2026); confirm it with iSAMS and a pilot school, then a REST API connector with OAuth2 client credentials (no secret in the address), read-only, and a listing in the iSAMS marketplace. Until then, CSV import works.
 - Live testing of the iSAMS and Microsoft 365 connectors with a pilot school.

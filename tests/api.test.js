@@ -3879,6 +3879,20 @@ test('1.26.0: safe videos – links checked with YouTube or Vimeo, a part of the
     const vim = (await teacher.post('/api/videos', { url: 'https://vimeo.com/76979871', classId: classA, checked: true, title: 'Frogs' })).data;
     const vk = (await f17.pupil.get('/api/videos')).data.videos.find((x) => x.id === vim.id);
     assert.equal(vk.title, 'Frogs'); assert.match(vk.player, /player\.vimeo\.com\/video\/76979871/);
+    // 1.34.1: Admin → Features → "YouTube and Vimeo links" off = the school's own files only
+    const sid = app.db.get('SELECT school_id FROM videos WHERE id = ?', vim.id).school_id;
+    const offBefore = app.db.get('SELECT features_off FROM schools WHERE id = ?', sid).features_off;
+    app.db.run('UPDATE schools SET features_off = ? WHERE id = ?', JSON.stringify(['video_links']), sid);
+    try {
+      assert.ok(!(await f17.pupil.get('/api/videos')).data.videos.some((x) => x.id === vim.id), 'children do not see link videos');
+      const marked = (await teacher.get('/api/videos')).data;
+      assert.equal(marked.linksAllowed, false);
+      const mv = marked.videos.find((x) => x.id === vim.id);
+      assert.equal(mv.switchedOff, true); assert.equal(mv.player, null, 'staff see it marked, without a player');
+      assert.equal((await teacher.post('/api/videos/check', { url: 'https://youtu.be/dQw4w9WgXcQ' })).data.error, 'feature_off');
+      assert.equal((await teacher.post('/api/videos', { url: 'https://youtu.be/dQw4w9WgXcQ', classId: classA })).data.error, 'feature_off');
+    } finally { app.db.run('UPDATE schools SET features_off = ? WHERE id = ?', offBefore, sid); }
+    assert.ok((await f17.pupil.get('/api/videos')).data.videos.some((x) => x.id === vim.id), 'back when switched on again');
     // Another class's teacher cannot change or delete them; school-wide is for admins
     assert.equal((await sue.put(`/api/videos/${add.id}`, { checked: true })).status, 404);
     assert.equal((await teacher.post('/api/videos', { url: 'https://youtu.be/dQw4w9WgXcQ' })).data.error, 'school_wide_admin_only');
@@ -4313,9 +4327,13 @@ test('1.29.0: home learning – a live lesson the teacher controls, pupils who o
   assert.equal((await pupil.post(`/api/home-code/${card.homeUrl.split('/h/')[1]}/login`, { pictures: card.pictures })).status, 200);
   test.pupil = pupil;
   const ice = app.cfg.meetingIce;
+  const keepIce = { stun: [...ice.stun], turn: [...ice.turn], turnSecret: ice.turnSecret, relayOnly: ice.relayOnly };
   ice.stun.length = 0;
   assert.equal((await teacher.post(`/api/live/class/${classId}`, { title: 'Fractions', now: true })).status, 409, 'no STUN/TURN server: refused');
   ice.stun.push('stun:turn.school.lu:3478');
+  // 1.34.1: STUN alone is not enough – without a TURN relay pupils' home addresses would reach the teacher
+  assert.equal((await teacher.post(`/api/live/class/${classId}`, { title: 'Fractions', now: true })).data.error, 'live_network_missing', 'STUN only: refused');
+  Object.assign(ice, { turn: ['turn:turn.school.lu:3478?transport=udp'], turnSecret: 'x'.repeat(32), relayOnly: 'families' });
   try {
     const before = app.db.get("SELECT COUNT(*) AS n FROM outbox WHERE kind = 'live_lesson'").n;
     const made = await teacher.post(`/api/live/class/${classId}`, { title: 'Fractions', now: true, minutes: 45 });
@@ -4330,6 +4348,11 @@ test('1.29.0: home learning – a live lesson the teacher controls, pupils who o
     assert.equal((await parent.get(`/api/live/${id}`)).status, 403);
     const pInfo = (await test.pupil.get(`/api/live/${id}`)).data;
     assert.equal(pInfo.role, 'pupil');
+    // 1.34.1: pupils go through the relay, and the TURN user name says nothing about who they are
+    assert.equal(pInfo.iceTransportPolicy, 'relay');
+    const turnUser = pInfo.iceServers.find((x) => x.username)?.username || '';
+    assert.match(turnUser, /^\d+:[A-Za-z0-9_-]{12}$/);
+    assert.ok(!turnUser.endsWith(':nb' + pupilId), 'not the account number');
     assert.equal(pInfo.pupilsInClass, undefined, 'pupils are not told about the class');
     assert.equal((await teacher.get(`/api/live/${id}`)).data.role, 'host');
 
@@ -4401,7 +4424,7 @@ test('1.29.0: home learning – a live lesson the teacher controls, pupils who o
     assert.equal(app.db.get('SELECT COUNT(*) AS n FROM live_attendance WHERE lesson_id = ?', id).n, 0);
     assert.equal(app.db.get('SELECT COUNT(*) AS n FROM live_lessons WHERE id = ?', id).n, 0);
   } finally {
-    ice.stun.length = 0;
+    Object.assign(ice, keepIce);
   }
 });
 
@@ -4597,4 +4620,22 @@ test('1.30.0: staff can be made to sign in with the school’s Microsoft or Goog
   assert.equal((await new Client().post('/api/login', { email: 'tom@school.lu', password: 'family password 1' })).status, 200, 'passwords work again');
   teacher = new Client();
   assert.equal((await teacher.post('/api/login', { email: 'tom@school.lu', password: 'family password 1' })).status, 200);
+});
+
+test('1.34.1: iSAMS – a saved key and secret are never sent to a new address', async () => {
+  const before = (await admin.get('/api/admin/roster')).data.source;
+  const put = (config) => admin.put('/api/admin/roster', { kind: 'isams', config, mapping: {}, autoSync: false });
+  assert.equal((await put({ url: 'https://isams.school.lu', apiKey: 'KEY-1234', clientSecret: 'SECRET-5678' })).status, 200);
+  let src = (await admin.get('/api/admin/roster')).data.source;
+  assert.equal(src.config.apiKey, '••••1234');
+  // Same address: the masked values keep what is saved
+  assert.equal((await put({ url: 'https://isams.school.lu', apiKey: src.config.apiKey, clientSecret: src.config.clientSecret })).status, 200);
+  // New address without typing them again: refused, and nothing is sent anywhere
+  assert.equal((await put({ url: 'https://evil.example', apiKey: src.config.apiKey, clientSecret: src.config.clientSecret })).data.error, 'secret_required_for_new_address');
+  assert.equal((await admin.get('/api/admin/roster')).data.source.config.url, 'https://isams.school.lu', 'the old settings stay');
+  // New address with both typed again: accepted
+  assert.equal((await put({ url: 'https://isams2.school.lu', apiKey: 'NEWKEY-9999', clientSecret: 'NEWSECRET-0000' })).status, 200);
+  src = (await admin.get('/api/admin/roster')).data.source;
+  assert.equal(src.config.url, 'https://isams2.school.lu'); assert.equal(src.config.apiKey, '••••9999');
+  if (!before) await admin.put('/api/admin/roster', { kind: 'none' });
 });

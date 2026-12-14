@@ -275,3 +275,45 @@ body.dyslexia-mode #target-text { letter-spacing: 0.15em; word-spacing: 0.3em; l
 @media (prefers-reduced-motion: reduce) { #player-character .cemi { animation: none; } }
 
 #result-title:focus, #main-stage:focus { outline: none; }
+
+/* ===== Version 6.2: passage, typing box and keyboard always visible together ===== */
+/* Sizes follow the screen height as well as its width, so short laptop screens fit. */
+#display-area { padding: clamp(12px, 2.4vh, 40px) clamp(14px, 3vw, 40px); margin: clamp(6px, 1.5vh, 20px) auto; }
+#race-track { height: clamp(30px, 6vh, 60px); margin-bottom: clamp(6px, 1.6vh, 30px); }
+#player-character, #ghost-character { font-size: clamp(22px, min(5vw, 5vh), 40px); }
+.cemi { width: clamp(28px, min(6vw, 6vh), 52px); }
+#display-area > .small-note { margin: 2px 0 6px; font-size: 0.8rem; }
+
+/* The passage window: a fixed number of lines, scrolled by script as the pupil types. */
+#target-text {
+  --lines: 3;
+  font-size: clamp(1.05rem, min(3.4vw, 4.2vh), 2rem);
+  line-height: 1.5;
+  height: auto;
+  max-height: calc(var(--lines) * 1.5em);
+  overflow: hidden;
+  padding: 0;
+  margin-bottom: clamp(8px, 1.8vh, 25px);
+  position: relative; /* so each letter's offsetTop is measured from the window */
+}
+body.dyslexia-mode #target-text { max-height: calc(var(--lines) * 1.8em); }
+@media (min-height: 900px) { #target-text { --lines: 4; } }
+/* Soft fade at the edge where more text is waiting */
+#target-text.more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 0.55em), rgba(0,0,0,0.25)); mask-image: linear-gradient(to bottom, #000 calc(100% - 0.55em), rgba(0,0,0,0.25)); }
+#target-text.more-above { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.35), #000 0.55em); mask-image: linear-gradient(to bottom, rgba(0,0,0,0.35), #000 0.55em); }
+#target-text.more-above.more-below { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.35), #000 0.55em, #000 calc(100% - 0.55em), rgba(0,0,0,0.25)); mask-image: linear-gradient(to bottom, rgba(0,0,0,0.35), #000 0.55em, #000 calc(100% - 0.55em), rgba(0,0,0,0.25)); }
+
+#typing-input { font-size: clamp(1rem, min(3vw, 3.2vh), 1.8rem); padding: clamp(6px, 1.4vh, 15px); }
+#game-message { margin: 4px 0; min-height: 0; }
+#game-message:empty { display: none; }
+#virtual-keyboard { margin: clamp(4px, 1vh, 20px) auto 0; padding: 0 2vw; gap: clamp(3px, 0.8vh, 10px); }
+.key { height: clamp(24px, min(8vw, 5.4vh), 50px); font-size: clamp(0.75rem, min(2vw, 2.2vh), 1.2rem); border-radius: 10px; }
+#stats-bar { margin: clamp(4px, 1vh, 10px) auto; padding: clamp(6px, 1.2vh, 15px); }
+#boss-banner { margin: clamp(4px, 1vh, 10px) auto; padding: clamp(6px, 1.2vh, 12px); }
+
+/* Compact header while a level is being played */
+body.in-game header { padding: 6px 10px; margin: 6px auto; }
+body.in-game #site-logo, body.in-game header h1 { display: none; }
+body.in-game #settings-bar { gap: 6px; margin-top: 0; }
+body.in-game #settings-bar .btn-3d { font-size: 0.8rem; padding: 5px 10px; margin: 2px; box-shadow: 0 3px 0 rgba(0,0,0,0.15); }
+body.in-game #current-level-display { margin: 4px 0 0; }

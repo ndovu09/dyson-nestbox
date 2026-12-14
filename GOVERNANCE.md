@@ -4,13 +4,15 @@
 
 Dyson-Nestbox is maintained by its **maintainers**, listed in [`MAINTAINERS.md`](MAINTAINERS.md). Since 1.30.1 the maintainers have **equal access and equal say**: each can review and approve the others' work, change the repository's settings and sign releases with their own key. New maintainers are invited, by all the current maintainers together, after a sustained record of helpful contributions (code, translations, documentation, testing or support).
 
-Decisions are made in the open, in issues and pull requests. Every change to `main` is approved by a maintainer other than its author ([working together](docs/developers/working-together.md)). We look for consensus; with two maintainers, a decision needs both. When we cannot agree, nothing changes until we do – we may ask someone we both trust for advice. With three or more maintainers, a simple majority decides when consensus fails.
+Decisions are made in the open, in issues and pull requests. Every change to `main` is approved by a maintainer other than its author ([working together](docs/developers/working-together.md)).
+
+**How it is today (December 2026).** James is the only maintainer with access so far; Alek and Kevin are joining ([`MAINTAINERS.md`](MAINTAINERS.md)). Until one of them can approve, James merges his own pull requests once Codeberg's tests pass, and every merge stays visible on Codeberg; there is no second reviewer yet. On the day a second maintainer has access, Codeberg's rule for `main` is set to **1 required approval** and the sentence above applies in full. The OpenSSF Best Practices answers say the same. We look for consensus; with two maintainers, a decision needs both. When we cannot agree, nothing changes until we do – we may ask someone we both trust for advice. With three or more maintainers, a simple majority decides when consensus fails.
 
 ## Roles and responsibilities
 
 | Role | Who | Responsibilities |
 |---|---|---|
-| **Maintainer** | Listed in [`MAINTAINERS.md`](MAINTAINERS.md) | Reviews and merges pull requests (never their own without another maintainer's approval), keeps the repository settings and branch rules, answers issues, takes part in every decision below. |
+| **Maintainer** | Listed in [`MAINTAINERS.md`](MAINTAINERS.md) | Reviews and merges pull requests (never their own without another maintainer's approval, once there is a second maintainer – see *How it is today*), keeps the repository settings and branch rules, answers issues, takes part in every decision below. |
 | **Release signer** | Each maintainer, with their own key | Tags releases with their own SSH key (fingerprints in [`SECURITY.md`](SECURITY.md)); keeps the key offline-backed-up and never shares it ([how](docs/developers/working-together.md)). |
 | **Security contact** | The maintainers | Receives private reports ([`SECURITY.md`](SECURITY.md)), confirms within 3 working days, fixes, publishes the release and advisory, credits the reporter. |
 | **Reviewer** | A maintainer who is not the author | Checks a pull request for correctness, privacy, accessibility and translations before it is merged. |

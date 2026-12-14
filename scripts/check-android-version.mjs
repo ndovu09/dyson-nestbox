@@ -27,7 +27,7 @@ export const NOTES_LIMIT = 500; // characters, Google Play's limit for "What's n
 export function goesIntoApp(file) {
   if (!file.startsWith('android/')) return false;
   if (/^android\/app\/src\/(test|androidTest|debug)\//.test(file)) return false;
-  if (/^android\/(fdroid\/|\.mobsf|[^/]+\.(md|sh)$)/.test(file)) return false;
+  if (/^android\/(fdroid\/|[^/]+\.(md|sh)$)/.test(file)) return false;
   return /^android\/(app\/|gradle\/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$)/.test(file);
 }
 

@@ -42,13 +42,15 @@ const log = (...a) => debug('live', ...a);
 export function register(r, app) {
   const ice = app.cfg.meetingIce || { stun: [], turn: [], turnSecret: '' };
   // Live lessons need the same STUN/TURN servers as video meetings (deploy/setup-turn.sh).
-  const networkReady = () => ice.stun.length > 0 || (ice.turn.length > 0 && !!ice.turnSecret);
+  // 1.34.1: live lessons need a TURN relay, not only STUN. Without it each pupil's device connects straight to the
+  // teacher's browser, which then sees the family's home internet address (weekly review, 14 December 2026).
+  const networkReady = () => ice.turn.length > 0 && !!ice.turnSecret;
   const iceServers = (u) => {
     const out = [];
     if (ice.stun.length) out.push({ urls: ice.stun });
     if (ice.turn.length && ice.turnSecret) {
       // Time-limited TURN credentials (coturn "use-auth-secret"), valid for 3 hours, tied to nothing personal.
-      const username = `${Math.floor(Date.now() / 1000) + 3 * 3600}:nb${u.id}`;
+      const username = `${Math.floor(Date.now() / 1000) + 3 * 3600}:${crypto.randomBytes(9).toString('base64url')}` // 1.34.1: random, not the account number;
       out.push({ urls: ice.turn, username, credential: crypto.createHmac('sha1', ice.turnSecret).update(username).digest('base64') });
     }
     return out;

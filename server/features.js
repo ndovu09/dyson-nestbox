@@ -33,6 +33,7 @@ export const FEATURES = [
   { key: 'praise', group: 'learning' }, // 1.27.0: praise in the school's own words – no points or league tables
   { key: 'vocab', group: 'learning' },
   { key: 'videos', group: 'learning' },
+  { key: 'video_links', group: 'learning' }, // 1.34.1: YouTube and Vimeo links in Videos; off = the school's own video files only
   { key: 'live', group: 'learning' }, // 1.29.0: home learning – live lessons taught online
   { key: 'practice', group: 'learning' },
   { key: 'class_wall', group: 'learning' },

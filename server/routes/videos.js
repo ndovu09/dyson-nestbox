@@ -10,11 +10,16 @@
 //     YouTube API terms) – so adverts chosen by the video's owner may still be shown. Use files for the youngest.
 //  3. "I've watched all of this and it's suitable": a member of staff ticks this (who and when are kept). Until
 //     then, children cannot see the video at all.
+// 1.34.1: everyone sees a one-line notice on the picture before pressing play ("Pressing play connects to YouTube
+// (Google). Adverts may appear."), and Admin → Features → "YouTube and Vimeo links" (video_links) can limit a
+// school to its own files: then children see no link videos, and staff cannot add new ones (existing ones are
+// kept, marked, and come back when the switch is turned on again).
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireClass, accessibleClass, pupilClassIds, staffClassIds, fullName, isStaff } from '../perms.js';
 import { sniff } from '../files.js';
+import { featureOn } from '../features.js';
 
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
@@ -110,17 +115,25 @@ export function register(r, app) {
     };
   };
 
+  /** 1.34.1: may this school use YouTube and Vimeo links? (Admin → Features → video_links) */
+  const linksOn = (db, u) => featureOn(db.get('SELECT features_off FROM schools WHERE id = ?', u.school_id), 'video_links');
+  const isLink = (v) => v.kind === 'youtube' || v.kind === 'vimeo';
+
   r.get('/api/videos', (ctx) => {
     const u = requireUser(ctx, ['pupil', 'admin', 'teacher', 'support', 'specialist']);
     const ids = u.role === 'pupil' ? pupilClassIds(ctx.db, u.id) : staffClassIds(ctx.db, u);
     const rows = ctx.db.all(`SELECT v.*, f.processing, f.mime FROM videos v JOIN files f ON f.id = v.file_id WHERE v.school_id = ? AND (v.class_id IS NULL OR v.class_id IN ${inList(ids)})
       ${u.role === 'pupil' ? 'AND v.checked_at IS NOT NULL' : ''} ORDER BY v.id DESC`, u.school_id, ...ids);
-    return { videos: rows.map((v) => videoOut(ctx.db, v, u)) };
+    const links = linksOn(ctx.db, u);
+    // School files only: children do not see link videos at all; staff see them marked, without a player.
+    const shown = links || isStaff(u) ? rows : rows.filter((v) => !isLink(v));
+    return { linksAllowed: links, videos: shown.map((v) => (links || !isLink(v) ? videoOut(ctx.db, v, u) : { ...videoOut(ctx.db, v, u), player: null, switchedOff: true })) };
   });
 
   /** Staff: "Check" – what a link is, before it is added (the picture comes back as a data: address). */
   r.post('/api/videos/check', async (ctx) => {
     const u = requireStaff(ctx);
+    if (!linksOn(ctx.db, u)) fail(403, 'feature_off');
     if (!app.limiter.hit('videocheck:' + u.id, 60, 3600000)) fail(429, 'too_many_requests');
     const b = await readJson(ctx.req);
     const v = await lookUp(b.url);
@@ -152,6 +165,7 @@ export function register(r, app) {
     let fileId, kind = 'file', source = {};
     let title = clip(b.title, 200);
     if (b.url) {
+      if (!linksOn(ctx.db, u)) fail(403, 'feature_off');
       if (!app.limiter.hit('videocheck:' + u.id, 60, 3600000)) fail(429, 'too_many_requests');
       const v = await lookUp(b.url);
       if (!v.picture) fail(502, 'video_check_failed');

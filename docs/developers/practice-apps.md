@@ -4,7 +4,7 @@ Practice apps are small learning games that run **inside Dyson-Nestbox from the 
 
 | Folder | App | Origin |
 |---|---|---|
-| `web/apps/type/` | **Dyson-Fereday Typing** — 250 touch-typing levels, boss battles, trophies, six keyboard layouts | `ndovu.org.uk/type/` v6.1 |
+| `web/apps/type/` | **Dyson-Fereday Typing** — 250 touch-typing levels, boss battles, trophies, six keyboard layouts | `ndovu.org.uk/type/` v6.2 (10 December 2026) |
 | `web/apps/french/` | **Bonjour, Pip !** (1.10.0) — French words in pictures: listen and tap, picture cards with spaced repetition, falling-words typing with accent keys | written for Dyson-Nestbox |
 | `web/apps/luxembourgish/` | **Moien, Hong!** — Luxembourgish for 7–10-year-olds: games, culture cards, certificates | `ndovu.org.uk/luxembourgish/` v1 |
 | `web/apps/data/` | **Dyson-Mills Data** (1.14.0) — bar, line and pie charts, tally charts, pictograms and branching databases; *📥 Add to my nest* turns a chart into work for the teacher to approve | `ndovu.org.uk/data/` v2.4 |
@@ -90,7 +90,8 @@ Both apps were changed as little as possible, so updating them stays easy.
 
 **Typing (`type/`)**
 - `index.html`: two script tags added at the end (`/js/nestbox-bridge.js`, `nestbox.js`).
-- `/dyson-fereday.png` (not part of the upload) replaced by `cemani.svg` in the pages and the manifest; service-worker cache name and file list updated.
+- `/dyson-fereday.png` (not part of the upload) replaced by `cemani.svg` in the pages and the manifest; service-worker cache name (`df-typing-v6.2-nestbox1`) and file list updated; SPDX copyright lines added to each file.
+- 1.34.1: updated to 6.2 – the passage shows three or four lines and scrolls as you type, and the header shrinks while typing, so the passage, typing box and keyboard fit on short laptop screens. Same changes as above; `UPSTREAM-README.md` is the 6.2 upload notes.
 - `nestbox.js` copies the pupil's saved `df_*` progress into browser storage when the game opens, watches the game's own saves, and sends them to Dyson-Nestbox (keeping the newest 300 history rows). It hides “Save/Load Progress” (progress codes are not needed in Dyson-Nestbox), adds “🐔 Back to Dyson-Nestbox”, and adjusts the privacy lines.
 
 **Moien, Hong! (`luxembourgish/`)**

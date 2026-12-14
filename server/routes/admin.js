@@ -513,6 +513,14 @@ export function register(r, app) {
       if (b.config?.[k] !== undefined && !String(b.config[k]).startsWith('••••')) config[k] = String(b.config[k]).trim();
     }
     if (config.url && !/^https:\/\//.test(config.url)) fail(400, 'https_required');
+    // 1.34.1: a key or secret is never sent to an address it was not entered for. When the address (or the token
+    // address) changes, the saved ones are dropped and must be typed again (weekly review, 14 December 2026).
+    const fresh = (k) => b.config?.[k] !== undefined && !String(b.config[k]).startsWith('••••') && String(b.config[k]).trim() !== '';
+    const moved = prev?.kind === b.kind && ((prev.config?.url || '') !== (config.url || '') || (prev.config?.tokenUrl || '') !== (config.tokenUrl || ''));
+    if (moved) {
+      for (const k of ['apiKey', 'clientSecret']) if (!fresh(k)) delete config[k];
+      if ((b.kind === 'isams' && (!config.apiKey || !config.clientSecret)) || (b.kind === 'oneroster' && prev.config?.clientSecret && !config.clientSecret)) fail(400, 'secret_required_for_new_address');
+    }
     const mapping = {
       classSource: ['forms', 'sets', 'both'].includes(b.mapping?.classSource) ? b.mapping.classSource : 'forms',
       yearGroups: String(b.mapping?.yearGroups || '').split(',').map((s) => s.trim()).filter(Boolean),

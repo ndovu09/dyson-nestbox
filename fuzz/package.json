@@ -10,5 +10,8 @@
   },
   "scripts": {
     "properties": "node --test properties/*.test.js"
+  },
+  "overrides": {
+    "tar": "8.1.8"
   }
 }
