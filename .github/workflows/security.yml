@@ -2,14 +2,16 @@
 #
 #   every push and pull request: code scan (Semgrep), leaked-secret scan (Gitleaks), short fuzz run,
 #                                container image and Dockerfile scan (Trivy)
-#   every Monday and on demand:  all of the above, plus a long fuzz run, a scan of a running server
-#                                (OWASP ZAP baseline) and a scan of the Android app's source (mobsfscan)
+#   every Monday and on demand:  all of the above, plus a long fuzz run and a scan of a running server
+#                                (OWASP ZAP baseline). 1.34.1: the Android app's source is scanned by CodeQL
+#                                (codeql.yml) instead of mobsfscan.
 #
 # Pull requests fail only on NEW Semgrep findings, so existing ones can be triaged without blocking work.
 # Findings appear under Security → Code scanning (free for public repositories).
-# CodeQL is not in this file: turn on its "Default setup" in Settings → Code security instead.
+# CodeQL has its own file, codeql.yml (1.34.0; Kotlin added in 1.34.1). Keep GitHub's CodeQL "Default setup" off:
+# GitHub refuses results from codeql.yml while the default setup is on.
 #
-# Tools run as containers or pip packages in CI only; nothing is added to the app, which keeps
+# Tools run as containers in CI only; nothing is added to the app, which keeps
 # its rule of no runtime or build dependencies.
 # SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
@@ -135,29 +137,3 @@ jobs:
         with:
           name: zap-report
           path: zap/
-
-  android:
-    name: Android app source (mobsfscan)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-      - name: Scan
-        run: |
-          # 1.34.0: exact versions and hashes for mobsfscan and everything it needs.
-          pip install --require-hashes --no-deps -r .github/requirements/mobsfscan-requirements.txt
-          # android/.mobsf: test and debug code skipped, rules that do not fit this app switched off – each with its reason.
-          mobsfscan --config android/.mobsf android/ --sarif -o mobsfscan.sarif || true  # report only, triage first
-      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        if: always() && hashFiles('mobsfscan.sarif') != ''
-        with:
-          sarif_file: mobsfscan.sarif
-          category: mobsfscan

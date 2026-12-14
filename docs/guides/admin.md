@@ -179,7 +179,7 @@ To change an IT admin into a teacher (or the other way), edit them and change th
 
 ## 6j. Live lessons (1.29.0)
 
-Teachers can teach a class online from the class page (**📡 Live lessons**), for example on a snow day: see the [home learning guide](home-learning.md). Live lessons need the same STUN/TURN server as video meetings, and can be switched off under **Features**. Before the first one, make sure the school's privacy notice and record of processing mention them (the templates in `docs/legal` do), and that families have their children's home sign-in cards.
+Teachers can teach a class online from the class page (**📡 Live lessons**), for example on a snow day: see the [home learning guide](home-learning.md). Live lessons need the same TURN server as video meetings – since 1.34.1 a TURN relay, not STUN alone, so pupils' home internet addresses never reach the teacher's browser – and can be switched off under **Features**. Before the first one, make sure the school's privacy notice and record of processing mention them (the templates in `docs/legal` do), and that families have their children's home sign-in cards.
 
 ## 6f. School yearbook (1.18.0)
 
@@ -214,6 +214,8 @@ Teachers can teach a class online from the class page (**📡 Live lessons**), f
 **🚪 Rooms and equipment** (1.26.0, Admin → Features, on by default): staff book rooms and equipment; choose **room managers** under **🚪 Rooms → Manage**, who add rooms (with a photo, a description or just a name), set the school's periods and closed days, approve requests and see the **usage map** of the busiest rooms, days and periods. See [rooms and equipment](rooms.md).
 
 **🎬 Safe videos** (1.26.0): YouTube and Vimeo links are checked by the server and play only the chosen part; every video needs a member of staff's "I watched it all" tick before children see it (videos already shared before 1.26.0 count as ticked by the person who added them). The page may only frame youtube-nocookie.com and player.vimeo.com. See the teacher guide.
+
+**▶️ YouTube and Vimeo links** (1.34.1, Admin → Features, on by default): before a child presses play, the video picture says *“Pressing play connects to YouTube (Google). Adverts may appear.”* (or Vimeo), because playing loads that site's player on the child's device, which may store data there and show adverts chosen by the video's owner. Switch this off to use **your school's own video files only**: children then see no YouTube or Vimeo videos, staff cannot add new links, and the links already added are kept, marked, until it is switched on again. For the youngest classes, files are the safer choice.
 
 **Cover** (1.25.0): when a class teacher gives cover, the school's admins get an e-mail with who, which class and the dates, and can end it under **Class cover**.
 

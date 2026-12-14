@@ -14,6 +14,7 @@ import { queue } from '../notify.js';
 import { latestDbBackup, restoreTest } from '../backup.js';
 import { isEncryptedFile } from '../filecrypt.js';
 import { hasFfmpeg, titleFont } from '../files.js';
+import { securityContact } from '../securitytxt.js';
 
 const json = (s) => { try { return JSON.parse(s || 'null'); } catch { return null; } };
 const started = new Date().toISOString();
@@ -89,6 +90,9 @@ export function register(r, app) {
       let sources = ['openlibrary', 'bnf', 'dnb', 'google']; try { if (s) sources = JSON.parse(s.sources); } catch {}
       add('library', 'ok', { sources, titles: db.get('SELECT COUNT(*) AS n FROM lib_titles WHERE school_id = ?', u.school_id).n });
     }
+    // 1.34.1: the security contact researchers see in /.well-known/security.txt
+    const sc = securityContact(process.env.SECURITY_CONTACT, cfg.baseUrl);
+    add('securityContact', !sc.ok ? 'bad' : sc.given ? 'ok' : 'warn', { contact: sc.contact, given: !!sc.given, usable: sc.ok });
     add('version', 'ok', { version: cfg.version, node: process.versions.node, startedAt: started, androidApp: cfg.androidLatest });
     const open = db.get("SELECT COUNT(*) AS n FROM problem_reports WHERE school_id = ? AND status = 'open'", u.school_id).n;
     add('problems', open ? 'warn' : 'ok', { open });

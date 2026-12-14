@@ -1,4 +1,4 @@
-<!-- translated from home-learning.md, sha256 3ed19ac72805 -->
+<!-- translated from home-learning.md, sha256 667db2c28e18 -->
 # Lernen zu Hause: Live-Stunden (1.29.0)
 
 An einem Schneetag, in einem Lockdown oder wann immer die Klasse nicht in die Schule kommen kann, können Sie die Klasse von Dyson-Nestbox aus online unterrichten. Es muss nichts installiert werden und es gibt keinen Dienst von außen: Alles läuft im Browser. Die Familien sind schon eingerichtet, und die Kinder melden sich an wie beim Lernen zu Hause.
@@ -7,7 +7,7 @@ An einem Schneetag, in einem Lockdown oder wann immer die Klasse nicht in die Sc
 
 ## Vor der ersten Stunde
 
-- **Admin:** Live-Stunden nutzen denselben STUN/TURN-Server wie Videogespräche (`deploy/setup-turn.sh`). Ohne ihn sagt die Klassenseite das. Die Funktion lässt sich unter **Verwaltung → Funktionen → Live-Stunden** ausschalten.
+- **Admin:** Live-Stunden nutzen denselben TURN-Server wie Videogespräche (`deploy/setup-turn.sh`). Seit 1.34.1 brauchen sie sein TURN-Relay, nicht STUN allein: Die Kinder verbinden sich dann über das Relay, sodass ihre Internetadresse zu Hause nie den Browser der Lehrkraft erreicht. Ohne ihn sagt die Klassenseite das. Die Funktion lässt sich unter **Verwaltung → Funktionen → Live-Stunden** ausschalten.
 - **Admin:** Nehmen Sie die Live-Stunden in die Datenschutzhinweise und das Verarbeitungsverzeichnis der Schule auf (die Vorlagen in `docs/legal` enthalten sie schon), und erklären Sie den Familien, wie die Schule sie nutzt.
 - **Die Kinder brauchen ihre Anmeldekarte für zu Hause.** Prüfen Sie, ob die Familien sie haben, oder drucken Sie neue Karten (**Klassen-QR-Code und Anmeldekarten**).
 - **Sie brauchen einen Computer mit Kamera und eine gute Verbindung.** Ihr Computer schickt die Stunde an jedes Kind, darum ist eine Kabel- oder Glasfaserverbindung am besten. Schließen Sie andere Programme. Etwa 10 Mbit/s im Upload reichen für eine Klasse mit 25 Kindern; die Seite der Stunde zeigt, wie viel Sie senden.
@@ -73,6 +73,6 @@ Während einer Live-Stunde hat der Server wenig zu tun: Das Video geht nicht üb
 | Das Bild der Kinder ruckelt | Zu viele Kinder für Ihren Upload. Bitten Sie die Kinder, die Kameras auszuschalten, teilen Sie keinen bewegten Bildschirm mehr oder nutzen Sie eine Kabelverbindung. |
 | Niemand hört ein Kind, das Sie sprechen lassen | Sein 🎤-Knopf muss an sein. Sein Browser muss das Mikrofon erlauben. |
 | Ihre Verbindung ist weg | Öffnen Sie die Stunde wieder (**Zur Stunde**): Alle verbinden sich neu. Oder eine Kollegin oder ein Kollege übernimmt. |
-| Die Klassenseite hat keinen Knopf Live-Stunden | Der Admin hat die Funktion ausgeschaltet, oder es gibt noch keinen STUN/TURN-Server. |
+| Die Klassenseite hat keinen Knopf Live-Stunden | Der Admin hat die Funktion ausgeschaltet, oder es gibt noch keinen TURN-Relay-Server (STUN allein reicht seit 1.34.1 nicht mehr). |
 
 Für Entwickler: siehe [Debugging](../developers/debugging.md), Abschnitt 6 (auf Englisch).

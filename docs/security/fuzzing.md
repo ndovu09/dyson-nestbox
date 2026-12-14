@@ -21,7 +21,7 @@ under another purpose (`sealed.test.js`). Run them on your laptop with
 
 Jazzer.js and fast-check are installed only inside the fuzzing jobs, from `fuzz/package-lock.json` (exact versions
 and their hashes, `npm ci`, 1.34.0). Nothing in `fuzz/` is installed on a server or built into the app, so the app
-keeps its rule of no dependencies.
+keeps its rule of no dependencies. 1.34.1: `fuzz/package.json` forces `tar` 8.1.8 (`overrides`) for Jazzer.js's build helper, because every `tar` 7 release has published advisories; `npm audit` on the lockfile reports none.
 
 ## The targets and their rules
 

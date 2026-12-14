@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 0c964f45a017 -->
+<!-- translated from admin.md, sha256 d407b9f45f83 -->
 # Guide fir d’Administrateure vun der Schoul
 
 Dir këmmert Iech ëm den Dyson-Nestbox vun Ärer Schoul: d’Leit, d’Klassen, d’Astellungen an d’Enn vum Schouljoer. D’Admins kënnen all Donnéeë vun der Schoul gesinn, dofir muss Äre Kont d’**Umeldung an zwee Schrëtt** benotzen. Zënter der Versioun 1.28.2 kann en Admin, deen se net ugeschalt huet, näischt anescht maachen, bis en et gemaach huet, an Admin-Sessiounen hale no 2 Stonnen ouni Notzung op.
@@ -180,7 +180,7 @@ Fir aus engem IT-Administrateur en Enseignant ze maachen (oder ëmgekéiert), ä
 
 ## 6j. Live-Stonnen (1.29.0)
 
-D’Enseignante kënnen eng Klass vun der Klassesäit aus online ënnerriichten (**📡 Live-Stonnen**), zum Beispill un engem Schnéidag: kuckt de [Guide fir doheem ze léieren](home-learning.lb.md). D’Live-Stonne brauchen dee selwechte STUN/TURN-Server wéi d’Videogespréicher a kënnen ënner **Funktiounen** ausgeschalt ginn. Kontrolléiert virun der éischter, ob d’Informatiounen zum Dateschutz an de Register vun de Veraarbechtunge vun der Schoul se ernimmen (d’Modeller an `docs/legal` maachen et), an ob d’Famillen d’Umeldekaarte fir doheem vun hire Kanner hunn.
+D’Enseignante kënnen eng Klass vun der Klassesäit aus online ënnerriichten (**📡 Live-Stonnen**), zum Beispill un engem Schnéidag: kuckt de [Guide fir doheem ze léieren](home-learning.lb.md). D’Live-Stonne brauchen dee selwechten TURN-Server wéi d’Videogespréicher – zënter 1.34.1 en TURN-Relais, net STUN eleng, fir datt d’Internetadress vun doheem vun de Kanner ni bei de Browser vun der Enseignante ukënnt – a kënnen ënner **Funktiounen** ausgeschalt ginn. Kontrolléiert virun der éischter, ob d’Informatiounen zum Dateschutz an de Register vun de Veraarbechtunge vun der Schoul se ernimmen (d’Modeller an `docs/legal` maachen et), an ob d’Famillen d’Umeldekaarte fir doheem vun hire Kanner hunn.
 
 ## 6f. Joresbuch vun der Schoul (1.18.0)
 
@@ -215,6 +215,8 @@ D’Enseignante kënnen eng Klass vun der Klassesäit aus online ënnerriichten 
 **🚪 Säll a Material** (1.26.0, Administratioun → Funktiounen, standardméisseg un): d’Personal reservéiert Säll a Material; wielt ënner **🚪 Säll → Verwalten** d’**Saalverwalter**, déi Säll derbäisetzen (mat engem Foto, enger Beschreiwung oder just engem Numm), d’Stonnen an déi zouen Deeg vun der Schoul festleeën, d’Ufroen akzeptéieren an d’**Notzungskaart** vun de Säll, Deeg a Stonne gesinn, déi am meeschte gefrot sinn. Kuckt [Säll a Material](rooms.lb.md).
 
 **🎬 Sécher Videoen** (1.26.0): d’Linke vu YouTube a Vimeo gi vum Server kontrolléiert a spillen nëmmen dee gewielten Deel of; all Video brauch de Krop „Ech hunn en ganz gekuckt“ vun engem Member vum Personal, ier d’Kanner en gesinn (Videoen, déi scho virun der Versioun 1.26.0 gedeelt goufen, zielen als ugekräizt vun deem, deen se derbäigesat huet). D’Säit däerf nëmmen youtube-nocookie.com a player.vimeo.com abannen. Kuckt de Guide fir d’Enseignanten.
+
+**▶️ YouTube- a Vimeo-Linken** (1.34.1, Administratioun → Funktiounen, standardméisseg un): Ier e Kand op Ofspille dréckt, steet um Videobild *„Beim Ofspille gëtt eng Verbindung mat YouTube (Google) gemaach. Et ka Reklamm erschéngen.“* (oder Vimeo), well d’Ofspillen de Player vun där Websäit op den Apparat vum Kand lued, déi do Donnéeë späichere a Reklamm weise kann, déi de Besëtzer vum Video gewielt huet. Schalt dat aus, fir **nëmmen déi eege Videodateie vun Ärer Schoul** ze benotzen: D’Kanner gesinn dann keng YouTube- oder Vimeo-Videoen, d’Personal kann keng nei Linken derbäisetzen, an déi Linken, déi schonn derbäi sinn, bleiwe markéiert, bis d’Funktioun nees ugeschalt gëtt. Fir déi jéngst Klassen si Dateien déi méi sécher Wiel.
 
 **Vertriedung** (1.25.0): wann e Klassenenseignant eng Vertriedung gëtt, kréien d’Admins vun der Schoul eng E-Mail mat wien, wéi eng Klass an den Datumen, a kënnen se ënner **Vertriedungen** ophalen.
 

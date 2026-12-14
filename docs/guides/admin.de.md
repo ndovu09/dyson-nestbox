@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 0c964f45a017 -->
+<!-- translated from admin.md, sha256 d407b9f45f83 -->
 # Anleitung für Schul-Admins
 
 Sie betreuen das Dyson-Nestbox Ihrer Schule: Personen, Klassen, Einstellungen und das Schuljahresende. Admins können alle Daten der Schule sehen, deshalb muss Ihr Konto die **Zwei-Schritt-Anmeldung** nutzen. Seit Version 1.28.2 kann ein Admin, der sie nicht eingeschaltet hat, nichts anderes tun, bis er es getan hat, und Admin-Sitzungen enden nach 2 Stunden ohne Nutzung.
@@ -180,7 +180,7 @@ Um einen IT-Administrator zur Lehrkraft zu machen (oder umgekehrt), bearbeiten S
 
 ## 6j. Live-Stunden (1.29.0)
 
-Lehrkräfte können eine Klasse von der Klassenseite aus online unterrichten (**📡 Live-Stunden**), zum Beispiel an einem Schneetag: siehe die [Anleitung zum Lernen zu Hause](home-learning.de.md). Live-Stunden brauchen denselben STUN/TURN-Server wie Videogespräche und lassen sich unter **Funktionen** ausschalten. Prüfen Sie vor der ersten, dass die Datenschutzhinweise und das Verarbeitungsverzeichnis der Schule sie erwähnen (die Vorlagen in `docs/legal` tun das) und dass die Familien die Anmeldekarten für zu Hause ihrer Kinder haben.
+Lehrkräfte können eine Klasse von der Klassenseite aus online unterrichten (**📡 Live-Stunden**), zum Beispiel an einem Schneetag: siehe die [Anleitung zum Lernen zu Hause](home-learning.de.md). Live-Stunden brauchen denselben TURN-Server wie Videogespräche – seit 1.34.1 ein TURN-Relay, nicht STUN allein, damit die Internetadresse der Kinder zu Hause nie den Browser der Lehrkraft erreicht – und lassen sich unter **Funktionen** ausschalten. Prüfen Sie vor der ersten, dass die Datenschutzhinweise und das Verarbeitungsverzeichnis der Schule sie erwähnen (die Vorlagen in `docs/legal` tun das) und dass die Familien die Anmeldekarten für zu Hause ihrer Kinder haben.
 
 ## 6f. Jahrbuch der Schule (1.18.0)
 
@@ -215,6 +215,8 @@ Lehrkräfte können eine Klasse von der Klassenseite aus online unterrichten (**
 **🚪 Räume und Ausstattung** (1.26.0, Verwaltung → Funktionen, standardmäßig an): Das Personal bucht Räume und Ausstattung; bestimmen Sie unter **🚪 Räume → Verwalten** die **Raumverwaltung**, die Räume anlegt (mit Foto, Beschreibung oder nur einem Namen), die Stunden und Schließtage der Schule festlegt, Anfragen freigibt und die **Nutzungskarte** der gefragtesten Räume, Tage und Stunden sieht. Siehe [Räume und Ausstattung](rooms.de.md).
 
 **🎬 Sichere Videos** (1.26.0): YouTube- und Vimeo-Links werden vom Server geprüft und spielen nur den gewählten Teil ab; jedes Video braucht das Häkchen „Ich habe es ganz angesehen“ eines Mitglieds des Personals, bevor Kinder es sehen (Videos, die schon vor Version 1.26.0 geteilt wurden, gelten als von der Person angehakt, die sie hinzugefügt hat). Die Seite darf nur youtube-nocookie.com und player.vimeo.com einbetten. Siehe Anleitung für Lehrkräfte.
+
+**▶️ YouTube- und Vimeo-Links** (1.34.1, Verwaltung → Funktionen, standardmäßig an): Bevor ein Kind auf Abspielen drückt, steht auf dem Videobild *„Beim Abspielen wird eine Verbindung zu YouTube (Google) hergestellt. Es kann Werbung erscheinen.“* (oder Vimeo), denn das Abspielen lädt den Player dieser Website auf das Gerät des Kindes, die dort Daten speichern und vom Eigentümer des Videos gewählte Werbung zeigen kann. Schalten Sie dies aus, um **nur die eigenen Videodateien Ihrer Schule** zu nutzen: Kinder sehen dann keine YouTube- oder Vimeo-Videos, das Personal kann keine neuen Links hinzufügen, und bereits hinzugefügte Links bleiben gekennzeichnet erhalten, bis die Funktion wieder eingeschaltet wird. Für die jüngsten Klassen sind Dateien die sicherere Wahl.
 
 **Vertretung** (1.25.0): Gibt eine Klassenlehrkraft eine Vertretung, bekommen die Admins der Schule eine E-Mail mit wer, welche Klasse und den Daten und können sie unter **Vertretungen** beenden.
 

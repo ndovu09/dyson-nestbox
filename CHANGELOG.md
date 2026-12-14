@@ -4,6 +4,32 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.34.1] – 2026-12-14
+
+**Fixes from the weekly review of 14 December 2026, Dyson-Fereday Typing 6.2, and CodeQL for the Android app.** No database changes. After updating, check **Admin → Health → Security contact**; if your server uses live lessons with STUN only, set up the TURN relay first (see below).
+
+### Security and privacy
+- **security.txt contact checked** (`server/securitytxt.js`). `SECURITY_CONTACT` is published only if it is `mailto:` with one address, or an `https:` link. Anything else – on the demo server another setting had been pasted onto its line, so the contact read `mailto:j.dyson@orang` followed by Android fingerprints – falls back to `security@<domain>` and shows as a problem in **Admin → Health → Security contact**, with what to change. `Expires` is now fixed by the release date (`releaseDate` in `publiccode.yml`, plus 180 days) instead of moving forward on every request, so a server that has not been updated for half a year shows an expired file, as RFC 9116 intends. Tests in `tests/securitytxt.test.js`.
+- **A notice before YouTube or Vimeo plays.** Every child and adult now sees one line on the video picture: *“Pressing play connects to YouTube (Google). Adverts may appear.”* (or Vimeo), in all six languages, and screen readers read it with the play button (ePrivacy art. 5(3); GDPR art. 12–13).
+- **School files only** – Admin → Features → **▶️ YouTube and Vimeo links in Videos** (on by default). Switched off: children see no YouTube or Vimeo videos, staff cannot check or add links (`403 feature_off`), and link videos already added are kept and shown to staff marked, without a player, until it is switched on again. The admin guide (four languages) recommends files for the youngest classes, and the privacy notice templates (five languages) mention both.
+- **Live lessons need a TURN relay.** STUN alone is no longer enough to start one (`live_network_missing`): with a TURN relay, pupils connect through it (relaying is the default for pupils), so their home internet addresses never reach the teacher's browser. Admin and home-learning guides updated in four languages. **If you run live lessons with STUN only, set up TURN first** (`deploy/setup-turn.sh`).
+- **Random TURN user names** for live lessons and video meetings: the time-limited user name no longer ends in the account number (`nb<id>`).
+- **iSAMS: a key and secret are never sent to a new address.** Changing the iSAMS address (or a OneRoster token address) drops the saved key and secret; saving a new address without typing them again is refused (`secret_required_for_new_address`). `docs/admin/isams.md` adds the Integrator tab, cache expiry and “no Medical or SEN methods” steps.
+
+### Changed
+- **Dyson-Fereday Typing 6.2** (from `ndovu.org.uk/type`, 10 December 2026): the passage shows three or four lines and scrolls as you type, and the header shrinks while typing, so the passage, typing box and keyboard fit together on short laptop screens. The Dyson-Nestbox changes are kept (connector, `cemani.svg` instead of the site logo, copyright lines); cache `df-typing-v6.2-nestbox1`.
+- **CodeQL now also scans the Android app** (`codeql.yml`, `java-kotlin`, built with Gradle), and **mobsfscan is removed**. mobsfscan 1.2.0 requires exactly Semgrep 1.172.0, which requires old versions of `pyjwt`, `mcp`, `opentelemetry-api` and `wcmatch` with 43 published advisories; OpenSSF Scorecard counted them once 1.34.0 made the list visible. CI now installs no Python packages at all. `android/.mobsf` and `.github/requirements/` are gone; the earlier mobsfscan triage stays in the threat model.
+- **`tar` 8.1.8 for the fuzzing tools** (`overrides` in `fuzz/package.json`): every `tar` 7 release has advisories; `npm audit` on the lockfile now reports none.
+- **Codeberg's test workflow pinned to commits** (`actions/checkout` and `actions/setup-node` v4.4.0), as on GitHub.
+- **Governance as it is today.** `GOVERNANCE.md`, `MAINTAINERS.md` and `docs/developers/working-together.md` say plainly that James is the only maintainer with access so far and merges after the tests pass; Alek and Kevin are listed as joining, and the 1-approval rule starts the day a second maintainer has access.
+- `docs/legal/compliance.md` (four languages): a Luxembourg example of the art. 9 basis for learning plans (art. 9(2)(g) with the laws on basic education and school inclusion), to be confirmed by the school's DPO.
+
+### Fixed
+- `docs/transparency.md` linked to `CHANGELOG.md` in its own folder; now `../CHANGELOG.md`.
+- The comment in `security.yml` still said to use CodeQL's *Default setup*; it now says to keep it off (GitHub refuses `codeql.yml`'s results while it is on).
+- ROADMAP: Android app 1.3.1 is out.
+- **Note on tags:** 1.28.1 and 1.28.2 have no tag of their own; both shipped inside the signed tag v1.28.3 (the 1.25.0 entry said every version would get one). Published tags are not moved.
+
 ## [1.34.0] – 2026-12-13
 
 **Build and supply-chain checks for OpenSSF Scorecard, and a new version number for every Android app change.** Nothing changes on the website for schools: no new features, no database changes, nothing to do on servers beyond the usual update. The Android app goes to 1.3.1.

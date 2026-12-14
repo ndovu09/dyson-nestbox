@@ -4,8 +4,8 @@
 // Every key must exist in all four languages: run checkI18n() in the console to list gaps.
 // Luxembourgish uses the ISO 639-1 code "lb" (older saved setting "lu" is converted).
 
-const APP_VERSION = "6.1";
-const LAST_UPDATED = "2026-11-25"; // change this date with every release
+const APP_VERSION = "6.2";
+const LAST_UPDATED = "2026-12-10"; // change this date with every release
 
 const MONTHS = {
   en: ["January","February","March","April","May","June","July","August","September","October","November","December"],

@@ -183,7 +183,8 @@ export function errorText(e) {
     use_school_sign_in: t('Staff at this school sign in with the school’s Microsoft or Google account. Use the button above.'),
     school_sign_in_not_set_up: t('Set up Microsoft or Google sign-in for the school first (School settings).'),
     // 1.29.0: live lessons (home learning)
-    live_network_missing: t('Live lessons need a STUN/TURN server. Ask your admin to set one up (the same one as for video meetings).'),
+    live_network_missing: t('Live lessons need a TURN relay server, so pupils’ home internet addresses stay hidden. Ask your admin to set one up (the same one as for video meetings).'),
+    secret_required_for_new_address: t('The address changed, so enter the key and secret again. They are never sent to a new address.'),
     live_already_running: t('A live lesson is already running for this class. Join it or end it first.'),
     live_not_planned: t('This lesson cannot be started any more.'),
     live_too_early: t('This lesson can be started 10 minutes before its time.'),

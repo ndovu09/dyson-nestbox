@@ -1,4 +1,4 @@
-<!-- translated from home-learning.md, sha256 3ed19ac72805 -->
+<!-- translated from home-learning.md, sha256 667db2c28e18 -->
 # Doheem léieren: Live-Stonnen (1.29.0)
 
 Un engem Schnéidag, wärend engem Lockdown oder ëmmer, wann d’Klass net an d’Schoul ka kommen, kënnt Dir d’Klass vun Dyson-Nestbox aus online ënnerriichten. Et muss näischt installéiert ginn an et gëtt kee Service vu baussen: Alles leeft am Browser. D’Famillen sinn schonn ageriicht, an d’Kanner mellen sech un wéi fir d’Léieren doheem.
@@ -7,7 +7,7 @@ Un engem Schnéidag, wärend engem Lockdown oder ëmmer, wann d’Klass net an d
 
 ## Virun der éischter Stonn
 
-- **Admin:** d’Live-Stonne benotzen dee selwechte STUN/TURN-Server wéi d’Videogespréicher (`deploy/setup-turn.sh`). Ouni hie seet d’Klassesäit dat. D’Funktioun kann ënner **Administratioun → Funktiounen → Live-Stonnen** ausgeschalt ginn.
+- **Admin:** d’Live-Stonne benotzen dee selwechten TURN-Server wéi d’Videogespréicher (`deploy/setup-turn.sh`). Zënter 1.34.1 brauche si säin TURN-Relais, net STUN eleng: D’Kanner verbanne sech dann iwwer de Relais, sou datt hir Internetadress vun doheem ni bei de Browser vun der Enseignante ukënnt. Ouni hie seet d’Klassesäit dat. D’Funktioun kann ënner **Administratioun → Funktiounen → Live-Stonnen** ausgeschalt ginn.
 - **Admin:** setzt d’Live-Stonnen an d’Informatiounen zum Dateschutz an an de Register vun de Veraarbechtunge vun der Schoul (d’Modeller an `docs/legal` hunn se schonn dran), an erkläert de Famillen, wéi d’Schoul se notzt.
 - **D’Kanner brauchen hir Umeldekaart fir doheem.** Kontrolléiert, ob d’Famillen se hunn, oder dréckt nei Kaarten (**QR-Code vun der Klass an Umeldekaarten**).
 - **Dir braucht e Computer mat Kamera an eng gutt Verbindung.** Äre Computer schéckt d’Stonn un all Kand, dofir ass e Kabel oder Glasfaser am beschten. Maacht aner Programmer zou. Ongeféier 10 Mbit/s am Upload ginn duer fir eng Klass vu 25; d’Säit vun der Stonn weist, wéi vill Dir schéckt.
@@ -73,6 +73,6 @@ Wärend enger Live-Stonn huet de Server wéineg ze dinn: De Video geet net duerc
 | D’Bild vun de Kanner ruckelt | Ze vill Kanner fir Ären Upload. Frot d’Kanner, d’Kameraen auszemaachen, deelt keen Bildschierm méi, op deem sech vill beweegt, oder benotzt e Kabel. |
 | Keen héiert e Kand, dat Dir schwätze loosst | Säin 🎤-Knäppchen muss un sinn. Säi Browser muss de Mikro erlaben. |
 | Är Verbindung ass fort | Maacht d’Stonn nees op (**Bei d’Stonn**): Jiddereen verbënnt sech nei. Oder e Kolleg iwwerhëlt se. |
-| D’Klassesäit huet kee Knäppchen Live-Stonnen | Den Admin huet d’Funktioun ausgeschalt, oder et gëtt nach keen STUN/TURN-Server. |
+| D’Klassesäit huet kee Knäppchen Live-Stonnen | Den Admin huet d’Funktioun ausgeschalt, oder et gëtt nach keen TURN-Relaisserver (STUN eleng geet zënter 1.34.1 net méi duer). |
 
 Fir Entwéckler: kuckt [Debugging](../developers/debugging.md), Sektioun 6 (op Englesch).

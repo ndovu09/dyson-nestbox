@@ -69,7 +69,7 @@ export function register(r, app) {
     if (ice.stun.length) out.push({ urls: ice.stun });
     if (ice.turn.length && ice.turnSecret) {
       // Time-limited TURN credentials (coturn "use-auth-secret"): valid for 3 hours, tied to nothing personal.
-      const username = `${Math.floor(Date.now() / 1000) + 3 * 3600}:nb${u.id}`;
+      const username = `${Math.floor(Date.now() / 1000) + 3 * 3600}:${crypto.randomBytes(9).toString('base64url')}` // 1.34.1: random, not the account number;
       const credential = crypto.createHmac('sha1', ice.turnSecret).update(username).digest('base64');
       out.push({ urls: ice.turn, username, credential });
     }

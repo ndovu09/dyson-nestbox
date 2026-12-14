@@ -1314,6 +1314,8 @@ button.ph-sword.tricky { background: none; border: 0; font: inherit; color: var(
 .video-poster-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .video-play { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 2.2rem; display: flex; align-items: center; justify-content: center; }
 .video-poster:hover .video-play, .video-poster:focus-visible .video-play { background: var(--focus); }
+/* 1.34.1: what pressing play does, on the picture itself (always readable: white on a dark band) */
+.video-notice { position: absolute; left: 0; right: 0; bottom: 0; padding: .45rem .75rem; background: rgba(0,0,0,.78); color: #fff; font-size: .95rem; line-height: 1.3; text-align: left; }
 .video-frame-wrap { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
 .video-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video-thumb { width: 96px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex: none; }

@@ -1,5 +1,8 @@
 # CodeQL code scanning (1.34.0): GitHub's own static analysis of the JavaScript (server, web app, scripts) and of
-# these workflow files, on every push to the mirror and weekly. Findings appear under Security → Code scanning,
+# these workflow files, on every push to the mirror and weekly. 1.34.1: also the Android app's Kotlin (java-kotlin,
+# built with Gradle), replacing mobsfscan – whose fixed Semgrep version pulled in Python packages with known
+# vulnerabilities. CodeQL's Android checks cover WebView settings, intents, cleartext traffic, debuggable builds and
+# backups. Findings appear under Security → Code scanning,
 # next to Semgrep's (security.yml); triage them as described in docs/security/threat-model.md. Nothing is built or
 # installed: JavaScript and workflows are read as they are (build-mode none). CI only – nothing reaches servers.
 # SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
@@ -18,14 +21,20 @@ jobs:
   analyze:
     name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       security-events: write # upload the results to Security → Code scanning
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript, actions]
+        include:
+          - language: javascript-typescript
+            build-mode: none
+          - language: actions
+            build-mode: none
+          - language: java-kotlin # the Android app, compiled by Gradle below
+            build-mode: manual
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,12 +42,22 @@ jobs:
       - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: ${{ matrix.language }}
-          build-mode: none
+          build-mode: ${{ matrix.build-mode }}
           # The fuzzing seeds and generated PDFs are test data and output, not code.
           config: |
             paths-ignore:
               - fuzz/seeds
               - docs/pdf
+      # Kotlin needs a build. Java 21 as in android.yml; the Android SDK is already on GitHub's ubuntu runners.
+      - if: matrix.language == 'java-kotlin'
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "21" }
+      - if: matrix.language == 'java-kotlin'
+        name: Build the Android app for CodeQL
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:${{ matrix.language }}

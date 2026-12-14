@@ -203,6 +203,7 @@ function showMenu() {
   mode = "level";
   ["game-screen", "result-modal", "placement-modal"].forEach((id) => document.getElementById(id).classList.add("hidden"));
   document.getElementById("menu-screen").classList.remove("hidden");
+  document.body.classList.remove("in-game");
   document.getElementById("current-level-display").textContent = "";
   renderLevelGrid(); updateAvatarLocker();
 }
@@ -246,7 +247,22 @@ function startLevel(index) {
 function openGame() {
   ["menu-screen", "result-modal", "placement-modal"].forEach((id) => document.getElementById(id).classList.add("hidden"));
   document.getElementById("game-screen").classList.remove("hidden");
+  document.body.classList.add("in-game"); // compact header while typing
   document.getElementById("game-message").textContent = "";
+}
+
+// Bring the race track, passage, typing box and keyboard into view together, scrolling
+// as little as possible so the compact header (Home Menu, level name) stays visible when it fits.
+function scrollGameIntoView() {
+  requestAnimationFrame(() => {
+    const y = window.scrollY, vh = window.innerHeight;
+    const gsTop = document.getElementById("game-screen").getBoundingClientRect().top + y - 6;
+    const kbBottom = document.getElementById("virtual-keyboard").getBoundingClientRect().bottom + y + 8;
+    const statsBottom = document.getElementById("stats-bar").getBoundingClientRect().bottom + y + 8;
+    const wantBottom = statsBottom - gsTop <= vh ? statsBottom : kbBottom;
+    const top = Math.min(gsTop, Math.max(0, wantBottom - vh));
+    window.scrollTo({ top, behavior: "auto" });
+  });
 }
 
 // --- 7. Typing screen ---
@@ -263,7 +279,29 @@ function setPassage(text) {
   for (const ch of text) { const sp = document.createElement("span"); sp.textContent = ch; sp.setAttribute("aria-hidden", "true"); frag.appendChild(sp); }
   targetDisplay.appendChild(frag);
   targetDisplay.setAttribute("aria-label", `${t("passageLabel")}: ${text}`);
+  targetDisplay.scrollTop = 0;
+  followCaret(0, true);
+  scrollGameIntoView();
 }
+
+// --- Passage window ---
+// Long passages show only a few lines at once (3, or 4 on tall screens). The window scrolls
+// line by line so the line being typed stays second from the top: one line of context above,
+// the next line(s) below. Nothing is cut from the passage; it just scrolls on as the pupil types.
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function followCaret(pos, instant) {
+  const spans = targetDisplay.children;
+  if (!spans.length) return;
+  const sp = spans[Math.min(pos, spans.length - 1)];
+  const lh = parseFloat(getComputedStyle(targetDisplay).lineHeight) || 30;
+  const line = Math.round(sp.offsetTop / lh);
+  const maxTop = Math.max(0, targetDisplay.scrollHeight - targetDisplay.clientHeight);
+  const top = Math.min(maxTop, Math.max(0, (line - 1) * lh));
+  if (Math.abs(targetDisplay.scrollTop - top) > 1) targetDisplay.scrollTo({ top, behavior: instant || reduceMotion ? "auto" : "smooth" });
+  targetDisplay.classList.toggle("more-above", top > 1);
+  targetDisplay.classList.toggle("more-below", top < maxTop - 1);
+}
+window.addEventListener("resize", () => { if (currentText) followCaret(inputField.value.length, true); });
 
 function resetRun() {
   clearInterval(ghostInterval);
@@ -415,6 +453,7 @@ inputField.addEventListener("input", () => {
   document.getElementById("live-wpm").textContent = Math.round((typed.length / 5) / (secs / 60));
   document.getElementById("live-acc").textContent = Math.max(0, Math.round(((typed.length - errors) / Math.max(1, typed.length)) * 100));
 
+  followCaret(firstError !== -1 ? firstError : typed.length);
   highlightNextKey(firstError !== -1 ? null : currentText[typed.length] || null);
   if (typed.length === currentText.length && firstError === -1) { playSound("win"); clearInterval(ghostInterval); finishRun(); }
 });

@@ -4,7 +4,7 @@
 // is loaded for the chosen part only, and closed at the end of it (nothing is ever drawn over the player itself).
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload } from '../core.js';
+import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, featureOn } from '../core.js';
 import { pickFile, progressBar } from '../media.js';
 
 const mmss = (s) => (s === null || s === undefined || s === '' ? '' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
@@ -50,7 +50,10 @@ function linkPlayer(v, opts) {
   const poster = () => {
     stop();
     const img = h('img', { src: v.picture, alt: '' , class: 'video-poster-img' });
-    const play = h('button', { class: 'video-poster', type: 'button', 'aria-label': t('Play {title}', { title: v.title }) }, img, h('span', { class: 'video-play' }, '▶'));
+    // 1.34.1: everyone is told, on the picture itself, what pressing play does (ePrivacy art. 5(3)).
+    const noteId = `video-note-${v.id}`;
+    const note = h('span', { class: 'video-notice', id: noteId }, v.kind === 'vimeo' ? t('Pressing play connects to Vimeo. Adverts may appear.') : t('Pressing play connects to YouTube (Google). Adverts may appear.'));
+    const play = h('button', { class: 'video-poster', type: 'button', 'aria-label': t('Play {title}', { title: v.title }), 'aria-describedby': noteId }, img, h('span', { class: 'video-play' }, '▶'), note);
     play.addEventListener('click', start);
     box.replaceChildren(play, opts.staff ? h('p', { class: 'small muted' }, '⚠ ', t('Plays from {site}. Adverts chosen by the video’s owner may still appear.', { site: v.kind === 'vimeo' ? 'Vimeo' : 'YouTube' })) : null);
   };
@@ -97,7 +100,10 @@ function linkPlayer(v, opts) {
   return box;
 }
 
-export const videoPlayer = (v, opts = {}) => (v.kind === 'youtube' || v.kind === 'vimeo' ? linkPlayer(v, opts) : filePlayer(v, opts));
+export const videoPlayer = (v, opts = {}) => (v.switchedOff
+  // 1.34.1: the school allows its own files only (Admin → Features); staff still see the video, marked, without a player.
+  ? h('p', { class: 'notice' }, t('YouTube and Vimeo links are switched off for this school (Admin → Features), so children do not see this video.'))
+  : v.kind === 'youtube' || v.kind === 'vimeo' ? linkPlayer(v, opts) : filePlayer(v, opts));
 
 // ---- Children ---------------------------------------------------------------------------------------------------------
 export async function pupilVideos(main) {
@@ -190,9 +196,12 @@ export async function videosTab(body, classId) {
     toast(d.checked ? t('Video added.') : t('Video added. Children will see it once someone ticks that they watched it all.'));
     reload();
   }));
+  const links = featureOn('video_links');
+  if (!links) fileBtn.replaceChildren('⬆ ', t('Upload a video file'));
   body.append(h('div', { class: 'card stack' }, h('h2', null, t('Add a video')),
-    h('p', { class: 'small muted' }, t('Paste a YouTube or Vimeo link, or upload a file you are allowed to share. Choose the part to show and the questions to ask at the end. Children never see other videos or comments.')),
-    h('div', { class: 'row' }, url, checkBtn), fileBtn, prog.el, found, partsBox));
+    links ? h('p', { class: 'small muted' }, t('Paste a YouTube or Vimeo link, or upload a file you are allowed to share. Choose the part to show and the questions to ask at the end. Children never see other videos or comments.'))
+      : h('p', { class: 'small muted' }, t('Upload a video file you are allowed to share. Your school uses its own video files only, so YouTube and Vimeo links cannot be added (Admin → Features).')),
+    links ? h('div', { class: 'row' }, url, checkBtn) : null, fileBtn, prog.el, found, partsBox));
 
   if (!mine.length) { body.append(h('div', { class: 'empty' }, t('No videos yet.'))); return; }
   body.append(h('div', { class: 'video-grid' }, mine.map((v) => {

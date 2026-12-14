@@ -2,6 +2,7 @@
 // pupil class QR codes with picture passwords, home codes, demo sessions, public info.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
+import { securityTxt } from '../securitytxt.js';
 import { publicBadges } from '../badges.js';
 import { fail, readJson, sendJson, setCookie } from '../http.js';
 import {
@@ -662,8 +663,8 @@ export function register(r, app) {
     return { ...A, school: s.name, operator: s.operator || '', baseUrl: cfg.baseUrl };
   });
   r.get('/.well-known/security.txt', (ctx) => {
-    const contact = process.env.SECURITY_CONTACT || 'mailto:security@' + new URL(cfg.baseUrl).hostname;
-    const body = `Contact: ${contact}\nExpires: ${new Date(Date.now() + 180 * 86400000).toISOString()}\nPreferred-Languages: en, fr, de, lb\nPolicy: ${cfg.baseUrl}/docs/SECURITY.md\n`;
+    // 1.34.1: the contact is checked and Expires is fixed by the release (server/securitytxt.js).
+    const body = securityTxt(cfg, process.env.SECURITY_CONTACT);
     ctx.res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     ctx.res.end(body);
   });

@@ -47,6 +47,9 @@ export function loadConfig(overrides = {}) {
   // Placeholder addresses (YOUR-ORG) are ignored so no broken link is shown.
   let pkg = {};
   try { pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')); } catch {}
+  // 1.34.1: the release date (publiccode.yml) fixes security.txt's Expires, so it changes with each release only.
+  let releaseDate = '';
+  try { releaseDate = fs.readFileSync(new URL('../publiccode.yml', import.meta.url), 'utf8').match(/^releaseDate:\s*"?(\d{4}-\d{2}-\d{2})"?/m)?.[1] || ''; } catch {}
   let docsUrl = overrides.docsUrl ?? env.DOCS_URL ?? pkg.homepage ?? '';
   if (!/^https:\/\//.test(docsUrl) || /YOUR-ORG/.test(docsUrl)) docsUrl = '';
   docsUrl = docsUrl.replace(/\/$/, '');
@@ -127,6 +130,7 @@ export function loadConfig(overrides = {}) {
     webUpdates: bool(overrides.webUpdates ?? env.WEB_UPDATES, false),
     updateRepo: updateRepo.replace(/\/$/, ''),
     version: pkg.version || '0.0.0',
+    releaseDate,
     docsUrl,
     port: int(overrides.port ?? env.PORT, 8080),
     host: overrides.host ?? env.HOST ?? '0.0.0.0',
