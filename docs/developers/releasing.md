@@ -75,6 +75,7 @@ When `main` has something worth releasing:
    - `0.3.0` — new features
 2. Update it in `package.json` (`"version"`) and `web/sw.js` (`VERSION`), so phones and tablets pick up the new app files.
 3. Add a section at the top of `CHANGELOG.md`: what was added, changed and fixed, and any data-protection impact.
+   Since 1.34.3: if you added a file that cannot carry SPDX lines from someone else (a font, a picture, a licence), add it to `REUSE.toml` and run `pipx run reuse lint` (or `reuse lint`); it must end with *Congratulations*. Pictures, JSON and Markdown of the project's own are covered already.
 4. Since 1.30.1: put steps 1–3 in a release pull request (branch `release/X.Y.Z`). When it is merged, `scripts/tag-release.sh` does this step and step 5: it checks the version and the changelog, waits for Codeberg's tests to have passed on that commit of `main`, signs and pushes the tag and makes the Codeberg release. By hand, it is (1.16.1):
 
    ```bash

@@ -46,8 +46,10 @@ const CHECKS = [
   ['gold', 'copyright_per_file / license_per_file', 'every server file starts with its SPDX copyright and licence lines (npm run lint checks every source file)', () => {
     for (const [f, text] of serverCode()) {
       const head = text.split('\n').slice(0, 40).join('\n'); // after the file's opening comment
+      // REUSE-IgnoreStart (these lines mention the SPDX tags, they are not this file's own)
       assert.match(head, /SPDX-FileCopyrightText: \d{4}/, f);
       assert.match(head, /SPDX-License-Identifier: EUPL-1\.2/, f);
+      // REUSE-IgnoreEnd
     }
   }],
   ['gold', 'small_tasks', 'CONTRIBUTING.md points newcomers to good first issues', () => assert.match(read('CONTRIBUTING.md'), /good first issue/)],

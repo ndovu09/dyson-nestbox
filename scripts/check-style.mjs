@@ -7,8 +7,10 @@
 //                 indentation with spaces (never tabs), no leftover merge-conflict markers
 //   shell         a #! line and `set -u` (most also -e and pipefail; web-update.sh handles each error itself)
 //   JavaScript    parses (node --check), no `debugger`, no eval() or new Function() (they run text as code)
+// REUSE-IgnoreStart (these lines mention the SPDX tags, they are not this file's own)
 //   source files  (1.33.0) a copyright line and a licence line, REUSE-style: "SPDX-FileCopyrightText: <year> <holder>"
 //                 and "SPDX-License-Identifier: EUPL-1.2" (JavaScript, shell, Kotlin, Swift, CSS, HTML, Python, YAML)
+// REUSE-IgnoreEnd
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import fs from 'node:fs';
@@ -77,8 +79,10 @@ export function checkText(rel, text) {
     });
   }
   if (SOURCE.test(rel)) {
+    // REUSE-IgnoreStart (these lines mention the SPDX tags, they are not this file's own)
     if (!/SPDX-FileCopyrightText: \d{4}(-\d{4})? \S/.test(text)) add(0, 'missing the copyright line "SPDX-FileCopyrightText: <year> <holder>"');
     if (!text.includes('SPDX-License-Identifier: EUPL-1.2')) add(0, 'missing the licence line "SPDX-License-Identifier: EUPL-1.2"');
+    // REUSE-IgnoreEnd
   }
   return problems;
 }
