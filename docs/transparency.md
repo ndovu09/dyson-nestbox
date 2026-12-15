@@ -22,7 +22,7 @@ Dyson-Nestbox is meant to be fully open about what it does with children's data.
 - No data is sold or shared. Emails never contain pupils' work, only a link to sign in.
 - Pupils cannot message each other. They only see a classmate's work when a teacher puts it on the class wall and that child's family allowed it (1.9.0); comments there are read by a teacher first.
 
-- The optional **Security checks** card on the sign-in page (`PROJECT_BADGES`, 1.32.0) shows the project's OpenSSF results without loading anything from OpenSSF: the school's server fetches them once a day, and only a click on a badge opens the OpenSSF website.
+- The optional **Security checks** card on the sign-in page (`PROJECT_BADGES`, 1.32.0) shows the project's OpenSSF results (1.35.0: and its REUSE compliance) without loading anything from those websites: the school's server fetches them once a day, and only a click on a badge opens the website it comes from.
 
 ## Pip’s video guides
 

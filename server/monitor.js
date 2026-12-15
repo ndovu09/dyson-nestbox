@@ -30,6 +30,7 @@ import { techContacts } from './perms.js';
 import { debug } from './debug.js';
 
 const SAMPLE_MS = 10000;
+const SLOW_LOG_MS = 1000; // 1.35.0: requests and pauses this long are written to the log (journalctl -u nestbox | grep -E 'slow|busy')
 const KEEP_MINUTES = 24 * 60;
 const SIZES_MS = 15 * 60000;
 const ALERT_EVERY_MS = 6 * 3600000;
@@ -88,7 +89,7 @@ export class Monitor {
     this.current = []; // samples of the minute in progress
     this.now = null; // the latest sample
     this.sizes = null; // { database, files, backups, at }
-    this.reqs = { n: 0, err: 0, slow: 0 };
+    this.reqs = { n: 0, err: 0, slow: 0, slowRoute: '' };
     this.started = Date.now();
     this.loop = monitorEventLoopDelay({ resolution: 20 });
     this.loop.enable();
@@ -114,11 +115,15 @@ export class Monitor {
   }
   stop() { clearInterval(this.timer); clearInterval(this.saver); clearInterval(this.sizer); this.loop.disable(); this.save(); }
 
-  /** Called by app.handle after each request (long polls of calls and lessons are left out of the timing). */
-  request(status, ms, longPoll = false) {
+  /** Called by app.handle after each request (long polls of calls and lessons are left out of the timing).
+   *  1.35.0: `route` is the method and route pattern ("GET /api/classes/:id"), never the address with its ids or
+   *  tokens; a request slower than SLOW_LOG_MS is written to the log, so a red Response card can be traced. */
+  request(status, ms, longPoll = false, route = '') {
     this.reqs.n++;
     if (status >= 500) this.reqs.err++;
-    if (!longPoll && ms > this.reqs.slow) this.reqs.slow = ms;
+    if (longPoll) return;
+    if (ms > this.reqs.slow) { this.reqs.slow = ms; this.reqs.slowRoute = route; }
+    if (ms >= SLOW_LOG_MS) console.warn(`${new Date().toISOString()} slow request: ${route || '?'} took ${ms} ms`);
   }
 
   sample() {
@@ -136,6 +141,11 @@ export class Monitor {
     try { const s = fs.statfsSync(this.app.cfg.dataDir); diskFree = s.bavail * s.bsize; diskTotal = s.blocks * s.bsize; } catch { /* statfs needs Node 18.15+ */ }
     const loop = this.loop.percentile(99) / 1e6;
     this.loop.reset();
+    // 1.35.0: when Dyson-Nestbox could not answer for a second or more, say so in the log with the slowest request
+    // of these 10 seconds (the work that blocked it is usually that request, or a job if there was none).
+    if (loop >= SLOW_LOG_MS) {
+      console.warn(`${new Date(at).toISOString()} busy: answers were up to ${Math.round(loop)} ms late in the last ${Math.round(secs)} s; slowest request: ${this.reqs.slowRoute ? `${this.reqs.slowRoute} (${this.reqs.slow} ms)` : 'none – a background job'}`);
+    }
     const live = this.app.liveStats?.() || { lessons: 0, people: 0 };
     const calls = this.app.meetingStats?.() || { calls: 0, people: 0 };
     let people = null;
@@ -147,7 +157,7 @@ export class Monitor {
       loop: round(loop), people, live, calls,
     };
     this.current.push({ ...this.now, req: this.reqs.n, err: this.reqs.err, slow: this.reqs.slow });
-    this.reqs = { n: 0, err: 0, slow: 0 };
+    this.reqs = { n: 0, err: 0, slow: 0, slowRoute: '' };
     this.lastCpu = c; this.lastProc = p; this.lastNet = net; this.lastAt = at;
     debug('monitor', { cpu: this.now.cpu, proc: this.now.proc, mem: this.now.mem, loop: this.now.loop, people, live: live.people, calls: calls.people });
     // Close the minute: one point per minute is enough for the graphs and keeps the history small.

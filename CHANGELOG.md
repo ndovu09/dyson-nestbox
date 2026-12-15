@@ -4,6 +4,18 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.35.0] – 2026-12-15
+
+**The Security checks card shows the OpenSSF Baseline level and REUSE compliance too, and slow moments are logged with their cause.** No database changes. Only servers with `PROJECT_BADGES=true` show the card; nothing changes for the others.
+
+### Added
+- **Security checks card** (sign-in page, `PROJECT_BADGES=true`): besides the Best Practices level and the Scorecard score, it now shows the **OpenSSF Baseline** level (level 1–3, or how far into level 1) and whether the project is **REUSE** compliant (Free Software Foundation Europe: the copyright and licence of every file are recorded). As before, the server fetches the results once a day – now from `www.bestpractices.dev`, `api.scorecard.dev` and `api.reuse.software`, naming only the project – checks every field before keeping it, keeps the last good answer if a service is down or still checking, and the page draws the badges itself, so visitors' browsers contact nobody else. In all six languages.
+
+- **What made the server slow is now in the log.** A request that takes a second or more is logged as `slow request: <method> <route pattern> took … ms`, and a second-long pause as `busy: answers were up to … ms late …` with the slowest request of those seconds (or *a background job*). Route patterns only, never addresses with ids or tokens. So a red **Response** card on **Admin → Server** – as on the demo server on 15 December, a single 3.3-second pause with one person signed in – can be traced with `journalctl -u nestbox | grep -E 'slow request|busy:'` (developers' debugging guide). Tests in `tests/monitor.test.js`.
+
+### Changed
+- Configuration, transparency and assurance-case pages name the third host (`api.reuse.software`).
+
 ## [1.34.3] – 2026-12-15
 
 **Every file's copyright and licence on record (REUSE), the OpenSSF Baseline answers, and what the outside checks of the demo found.** No changes to the app, the server or the database.

@@ -55,7 +55,7 @@ function transparencyStrip(info) {
     h('a', { href: '/docs/CHANGELOG.md', target: '_blank', rel: 'noopener' }, '🏷 ', t('Version {v}', { v: info.version || '' })));
 }
 
-// 1.32.0: the project's OpenSSF results, when the server has PROJECT_BADGES=true. The server fetches them once a day
+// 1.32.0: the project's OpenSSF results (1.35.0: and REUSE), when the server has PROJECT_BADGES=true. The server fetches them once a day
 // (server/badges.js), so this page loads nothing from another website; the links open the full results there.
 const BP_LEVEL = { in_progress: 'bp-progress', passing: 'bp-passing', silver: 'bp-silver', gold: 'bp-gold' };
 function bestPracticesLevel(b) {
@@ -64,22 +64,30 @@ function bestPracticesLevel(b) {
   if (b.level === 'gold') return t('gold');
   return t('in progress ({p} %)', { p: b.passing ?? 0 });
 }
+// 1.35.0: the OpenSSF Baseline level (1–3) and REUSE (FSFE: the copyright and licence of every file are recorded).
+function baselineLevel(b) {
+  return b.level >= 1 ? t('level {n}', { n: b.level }) : t('in progress ({p} %)', { p: b.next ?? 0 });
+}
 function securityChecksCard(badges) {
   if (!badges) return null;
   const pill = (href, name, value, cls) => h('a', { class: 'oss-badge', href, target: '_blank', rel: 'noopener noreferrer' },
     h('span', { class: 'oss-name' }, name), h('span', { class: 'oss-value ' + cls }, value));
   const bp = badges.bestPractices;
+  const bl = badges.baseline;
   const sc = badges.scorecard;
+  const re = badges.reuse;
   const score = sc ? Number(sc.score).toLocaleString(state.lang, { maximumFractionDigits: 1 }) : '';
   const scoreCls = !sc ? '' : sc.score >= 7 ? 'sc-good' : sc.score >= 4 ? 'sc-mid' : 'sc-low';
-  const checked = [bp?.checked, sc?.checked].filter(Boolean).sort().pop();
+  const checked = [bp?.checked, sc?.checked, re?.checked].filter(Boolean).sort().pop();
   return h('section', { class: 'card stack security-checks', 'aria-labelledby': 'security-checks-title' },
     h('h2', { id: 'security-checks-title' }, '🛡️ ', t('Security checks')),
-    h('p', null, t('Independent checks of how Dyson-Nestbox is built and looked after, by the Open Source Security Foundation (OpenSSF).')),
+    h('p', null, t('Independent checks of how Dyson-Nestbox is built and looked after: by the Open Source Security Foundation (OpenSSF), and by REUSE (Free Software Foundation Europe) for the copyright and licence of every file.')),
     h('div', { class: 'row wrap' },
       bp ? pill(bp.url, 'OpenSSF Best Practices', bestPracticesLevel(bp), BP_LEVEL[bp.level] || 'bp-progress') : null,
-      sc ? pill(sc.url, 'OpenSSF Scorecard', `${score} / 10`, scoreCls) : null),
-    h('p', { class: 'muted small' }, checked ? t('Checked {date}', { date: fmtDate(checked) }) + ' · ' : '', t('The results open on the OpenSSF websites.')));
+      bl ? pill(bl.url, 'OpenSSF Baseline', baselineLevel(bl), bl.level >= 1 ? 'bp-passing' : 'bp-progress') : null,
+      sc ? pill(sc.url, 'OpenSSF Scorecard', `${score} / 10`, scoreCls) : null,
+      re ? pill(re.url, 'REUSE', re.compliant ? t('compliant') : t('not yet compliant'), re.compliant ? 'bp-passing' : 'bp-progress') : null),
+    h('p', { class: 'muted small' }, checked ? t('Checked {date}', { date: fmtDate(checked) }) + ' · ' : '', t('The results open on the OpenSSF and REUSE websites.')));
 }
 
 function langPicker() {

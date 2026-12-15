@@ -1,7 +1,8 @@
 // The project's OpenSSF results on the sign-in page (1.32.0), when PROJECT_BADGES=true (off by default).
+// 1.35.0: also the OpenSSF Baseline level (from the same Best Practices answer) and REUSE compliance (FSFE).
 //
-// Visitors' browsers never contact another website for this: once a day the server itself asks the two OpenSSF
-// services for this project's current results (only over HTTPS, only these two hosts – server/fetchout.js), keeps the
+// Visitors' browsers never contact another website for this: once a day the server itself asks the three services
+// for this project's current results (only over HTTPS, only these three hosts – server/fetchout.js), keeps the
 // last good answer in the meta table, and the sign-in page draws the badges from it. A link opens the full results.
 // Nothing about the school, its users or its pupils is sent: the requests name only the project.
 //
@@ -17,10 +18,14 @@ export const SCORECARD_REPO = 'github.com/ndovu09/dyson-nestbox';
 export const LINKS = Object.freeze({
   bestPractices: `https://www.bestpractices.dev/projects/${BEST_PRACTICES_ID}`,
   scorecard: `https://scorecard.dev/viewer/?uri=${SCORECARD_REPO}`,
+  baseline: `https://www.bestpractices.dev/projects/${BEST_PRACTICES_ID}/baseline-1`,
+  reuse: `https://api.reuse.software/info/${SCORECARD_REPO}`,
 });
 const SOURCES = Object.freeze({
   bestPractices: { url: `https://www.bestpractices.dev/projects/${BEST_PRACTICES_ID}.json`, hosts: ['www.bestpractices.dev'] },
   scorecard: { url: `https://api.scorecard.dev/projects/${SCORECARD_REPO}`, hosts: ['api.scorecard.dev'] },
+  // 1.35.0: REUSE is registered for the GitHub mirror, which holds the same commits as Codeberg.
+  reuse: { url: `https://api.reuse.software/status/${SCORECARD_REPO}.json`, hosts: ['api.reuse.software'] },
 });
 const LEVELS = ['in_progress', 'passing', 'silver', 'gold'];
 const KEY = 'project_badges';
@@ -35,7 +40,24 @@ export function parseBestPractices(json) {
     level: json.badge_level,
     passing: pct(json.badge_percentage_0), silver: pct(json.badge_percentage_1), gold: pct(json.badge_percentage_2),
     updated: isoOrNull(json.updated_at),
+    baseline: parseBaseline(json),
   };
+}
+
+/** 1.35.0: the OpenSSF Baseline level reached (0–3) and how far into the next one, or null if the answer has none.
+ *  `baseline_tiered_percentage` counts like the metal series: 88 = 88 % of level 1, 100 = level 1, 250 = level 2 and
+ *  half of level 3. */
+export function parseBaseline(json) {
+  const t = Number(json?.baseline_tiered_percentage);
+  if (!Number.isFinite(t) || t < 0 || t > 300) return null;
+  const level = Math.min(3, Math.floor(t / 100));
+  return { level, next: level === 3 ? null : Math.round(t - level * 100) };
+}
+
+/** 1.35.0: REUSE compliance of this project's latest commit, or null for anything else (still checking, unregistered). */
+export function parseReuse(json) {
+  if (!json || typeof json !== 'object' || !['compliant', 'non-compliant'].includes(json.status)) return null;
+  return { compliant: json.status === 'compliant', commit: /^[0-9a-f]{40}$/.test(json.hash || '') ? json.hash : null };
 }
 
 export function parseScorecard(json) {
@@ -45,11 +67,11 @@ export function parseScorecard(json) {
   return { score: Math.round(score * 10) / 10, date: isoOrNull(json.date) };
 }
 
-/** Asks both services; keeps the previous answer for any that fails. Returns what is stored now. */
+/** Asks the three services; keeps the previous answer for any that fails. Returns what is stored now. */
 export async function refreshBadges(app) {
   const stored = readBadges(app.db) || {};
   const next = { ...stored };
-  for (const [name, parse] of [['bestPractices', parseBestPractices], ['scorecard', parseScorecard]]) {
+  for (const [name, parse] of [['bestPractices', parseBestPractices], ['scorecard', parseScorecard], ['reuse', parseReuse]]) {
     try {
       const buf = await fetchOut(SOURCES[name].url, { hosts: SOURCES[name].hosts, maxBytes: 512 * 1024, timeoutMs: 20000, accept: 'application/json' });
       const parsed = parse(JSON.parse(buf.toString('utf8')));
@@ -71,9 +93,12 @@ export function readBadges(db) {
 export function publicBadges(cfg, db) {
   if (!cfg.projectBadges) return null;
   const b = readBadges(db);
-  if (!b?.bestPractices && !b?.scorecard) return null;
+  if (!b?.bestPractices && !b?.scorecard && !b?.reuse) return null;
+  const base = b.bestPractices?.baseline;
   return {
     bestPractices: b.bestPractices ? { level: b.bestPractices.level, passing: b.bestPractices.passing, checked: b.bestPractices.checked, url: LINKS.bestPractices } : null,
+    baseline: base ? { level: base.level, next: base.next, checked: b.bestPractices.checked, url: LINKS.baseline } : null,
     scorecard: b.scorecard ? { score: b.scorecard.score, checked: b.scorecard.checked, url: LINKS.scorecard } : null,
+    reuse: b.reuse ? { compliant: b.reuse.compliant, checked: b.reuse.checked, url: LINKS.reuse } : null,
   };
 }

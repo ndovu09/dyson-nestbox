@@ -50,6 +50,14 @@ Add any of these to `/etc/dyson-nestbox.env`, then run `sudo systemctl restart n
 | `NESTBOX_DEBUG=jobs` | Each round of background jobs and any failure |
 | `NESTBOX_DEBUG=*` | All of the above (noisy: use it for a short time only) |
 
+**Without any setting (1.35.0):** when **Admin → Server** shows a red *Response* card, look for what was slow:
+
+```bash
+journalctl -u nestbox --since "1 hour ago" | grep -E 'slow request|busy:'
+```
+
+A request that took a second or more is logged as `slow request: GET /api/… took 3300 ms` – the route pattern, never the address with its ids or tokens. A second-long pause is logged as `busy: answers were up to … ms late …; slowest request: …`; *none – a background job* means a scheduled job (backups, the hourly clean-up, reminders) was running. Send those lines when you ask for help.
+
 Areas can be combined: `NESTBOX_DEBUG=live,monitor`. Debug lines never contain personal data, only ids, counts, states and error codes, so they can be shared when you ask for help. Keep it that way when you add new ones: use `debug(area, …)` from `server/debug.js`, and never pass names, email addresses, message text, codes or tokens.
 
 ## 4. In the browser
