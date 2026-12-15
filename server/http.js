@@ -39,7 +39,7 @@ export class Router {
   // 1.30.2: a route is matched part by part ('/api/classes/:id' = "api", "classes", then any one part, called id),
   // not with a regular expression built from the pattern. One trailing slash is allowed, as before.
   add(method, pattern, handler, opts = {}) {
-    this.routes.push({ method, parts: pattern.split('/'), handler, opts });
+    this.routes.push({ method, pattern, parts: pattern.split('/'), handler, opts });
   }
   get(p, h, o) { this.add('GET', p, h, o); }
   post(p, h, o) { this.add('POST', p, h, o); }

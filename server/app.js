@@ -232,6 +232,7 @@ export function createApp(cfg, deps = {}) {
     try {
       const route = app.router.match(req.method, p);
       if (route) {
+        ctx.routePattern = route.pattern; // 1.35.0: named in the "slow request" log line, never the address itself
         loadSession(req, ctx);
         const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
         if (unsafe && !ctx.bearer && req.headers['x-nestbox'] !== '1') fail(403, 'csrf_check_failed');
@@ -283,7 +284,7 @@ export function createApp(cfg, deps = {}) {
         if (!res.headersSent) sendJson(res, 500, { error: 'server_error' });
       }
     }
-    app.monitor.request(res.statusCode, Date.now() - started, /\/signal$/.test(p)); // 1.29.0: requests per minute, errors, slowest
+    app.monitor.request(res.statusCode, Date.now() - started, /\/signal$/.test(p), `${req.method} ${ctx.routePattern || (p.startsWith('/api/') ? '/api/…' : 'page or file')}`); // 1.29.0: requests per minute, errors, slowest; 1.35.0: and which route
     if (logRequests) console.log(`${new Date().toISOString()} ${shortIp(ctx.ip)} ${req.method} ${p.replace(/\/(pack|c|h)\/[^/]+/, '/$1/…')} ${res.statusCode} ${Date.now() - started}ms`);
   };
 

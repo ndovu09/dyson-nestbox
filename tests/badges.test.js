@@ -10,7 +10,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { loadConfig } from '../server/config.js';
 import { createApp } from '../server/app.js';
-import { parseBestPractices, parseScorecard, refreshBadges, publicBadges, BEST_PRACTICES_ID, SCORECARD_REPO } from '../server/badges.js';
+import { parseBestPractices, parseScorecard, parseBaseline, parseReuse, refreshBadges, publicBadges, BEST_PRACTICES_ID, SCORECARD_REPO } from '../server/badges.js';
 
 const dirs = [];
 function makeApp(overrides = {}) {
@@ -21,6 +21,8 @@ function makeApp(overrides = {}) {
 after(() => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); });
 
 const BP = { id: BEST_PRACTICES_ID, name: 'dyson-nestbox', badge_level: 'passing', badge_percentage_0: 100, badge_percentage_1: 15, badge_percentage_2: 13, updated_at: '2026-12-13T09:24:45.322Z' };
+const BP_BASE = { ...BP, badge_level: 'silver', baseline_tiered_percentage: 88 };
+const RE = { hash: '0bb105a6c87a628400e91f8ea8a45e637f0cdf2e', last_access: '2026-12-15T20:57:14.387874', lint_code: 0, status: 'compliant' };
 const SC = { date: '2026-12-13T09:34:07Z', score: 6, repo: { name: SCORECARD_REPO, commit: 'abc' }, checks: [] };
 
 /** Replaces fetch with fixed answers for the two hosts, and records every address asked. */
@@ -38,7 +40,7 @@ function stubFetch(answers) {
 }
 
 test('1.32.0: badges – only well-formed answers about this project are kept', () => {
-  assert.deepEqual(parseBestPractices(BP), { level: 'passing', passing: 100, silver: 15, gold: 13, updated: '2026-12-13T09:24:45.322Z' });
+  assert.deepEqual(parseBestPractices(BP), { level: 'passing', passing: 100, silver: 15, gold: 13, updated: '2026-12-13T09:24:45.322Z', baseline: null });
   assert.equal(parseBestPractices({ ...BP, id: 1 }), null, 'another project');
   assert.equal(parseBestPractices({ ...BP, badge_level: '<script>' }), null, 'unknown level');
   assert.equal(parseBestPractices('passing'), null);
@@ -54,7 +56,7 @@ test('1.32.0: badges – only well-formed answers about this project are kept', 
 test('1.32.0: badges – off by default; when on, the sign-in page gets them without any outside request', async () => {
   const off = makeApp();
   assert.equal(off.cfg.projectBadges, false);
-  const stub = stubFetch({ 'www.bestpractices.dev': BP, 'api.scorecard.dev': SC });
+  const stub = stubFetch({ 'www.bestpractices.dev': BP, 'api.scorecard.dev': SC, 'api.reuse.software': RE });
   try {
     await refreshBadges(off);
     assert.equal(publicBadges(off.cfg, off.db), null, 'switched off: nothing on the page, even with stored results');
@@ -62,7 +64,7 @@ test('1.32.0: badges – off by default; when on, the sign-in page gets them wit
     assert.equal(publicBadges(on.cfg, on.db), null, 'nothing known yet');
     stub.asked.length = 0;
     await refreshBadges(on);
-    assert.deepEqual(stub.asked.map((u) => new URL(u).hostname).sort(), ['api.scorecard.dev', 'www.bestpractices.dev'], 'only the two OpenSSF hosts');
+    assert.deepEqual(stub.asked.map((u) => new URL(u).hostname).sort(), ['api.reuse.software', 'api.scorecard.dev', 'www.bestpractices.dev'], 'only the three hosts (1.35.0: REUSE too)');
     assert.ok(stub.asked.every((u) => u.startsWith('https://')));
     const b = publicBadges(on.cfg, on.db);
     assert.equal(b.bestPractices.level, 'passing');
@@ -72,11 +74,12 @@ test('1.32.0: badges – off by default; when on, the sign-in page gets them wit
 
     // A failed or odd answer keeps yesterday's result
     stub.restore();
-    const bad = stubFetch({ 'www.bestpractices.dev': new Error('offline'), 'api.scorecard.dev': '{"score":"broken"' });
+    const bad = stubFetch({ 'www.bestpractices.dev': new Error('offline'), 'api.scorecard.dev': '{"score":"broken"', 'api.reuse.software': { status: 'checking' } });
     await refreshBadges(on);
     bad.restore();
     assert.equal(publicBadges(on.cfg, on.db).bestPractices.level, 'passing');
     assert.equal(publicBadges(on.cfg, on.db).scorecard.score, 6);
+    assert.equal(publicBadges(on.cfg, on.db).reuse.compliant, true, 'a REUSE answer still being checked keeps the last one');
 
     // The sign-in page's public information carries them
     const server = http.createServer(on.handle);
@@ -89,4 +92,35 @@ test('1.32.0: badges – off by default; when on, the sign-in page gets them wit
   } finally {
     stub.restore();
   }
+});
+
+test('1.35.0: badges – the OpenSSF Baseline level and REUSE compliance', async () => {
+  assert.deepEqual(parseBaseline({ baseline_tiered_percentage: 88 }), { level: 0, next: 88 });
+  assert.deepEqual(parseBaseline({ baseline_tiered_percentage: 100 }), { level: 1, next: 0 });
+  assert.deepEqual(parseBaseline({ baseline_tiered_percentage: 250 }), { level: 2, next: 50 });
+  assert.deepEqual(parseBaseline({ baseline_tiered_percentage: 300 }), { level: 3, next: null });
+  assert.equal(parseBaseline({}), null, 'an answer without Baseline fields');
+  assert.equal(parseBaseline({ baseline_tiered_percentage: 301 }), null);
+  assert.equal(parseBaseline({ baseline_tiered_percentage: '<b>' }), null);
+  assert.deepEqual(parseReuse(RE), { compliant: true, commit: RE.hash });
+  assert.deepEqual(parseReuse({ status: 'non-compliant', hash: 'x' }), { compliant: false, commit: null });
+  assert.equal(parseReuse({ status: 'checking' }), null);
+  assert.equal(parseReuse({ status: '<script>' }), null);
+  assert.equal(parseReuse('compliant'), null);
+
+  const on = makeApp({ projectBadges: true });
+  const stub = stubFetch({ 'www.bestpractices.dev': BP_BASE, 'api.scorecard.dev': SC, 'api.reuse.software': RE });
+  try {
+    await refreshBadges(on);
+  } finally {
+    stub.restore();
+  }
+  assert.ok(stub.asked.some((u) => u === `https://api.reuse.software/status/${SCORECARD_REPO}.json`));
+  const b = publicBadges(on.cfg, on.db);
+  assert.equal(b.bestPractices.level, 'silver');
+  assert.deepEqual({ level: b.baseline.level, next: b.baseline.next }, { level: 0, next: 88 });
+  assert.equal(b.baseline.url, `https://www.bestpractices.dev/projects/${BEST_PRACTICES_ID}/baseline-1`);
+  assert.equal(b.reuse.compliant, true);
+  assert.equal(b.reuse.url, `https://api.reuse.software/info/${SCORECARD_REPO}`);
+  assert.ok(!('commit' in b.reuse), 'the page gets only what it shows');
 });
