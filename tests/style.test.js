@@ -14,6 +14,7 @@ test('1.32.0: code style – every file follows the rules in CONTRIBUTING.md', a
 
 test('1.32.0: code style – the checker catches what it should, and not code in strings or comments', () => {
   const rules = (rel, text) => checkText(rel, text).map((p) => p.rule);
+  // REUSE-IgnoreStart (these lines mention the SPDX tags, they are not this file's own)
   const head = '// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors\n// SPDX-License-Identifier: EUPL-1.2\n';
   assert.deepEqual(rules('server/x.js', head + 'const a = 1;\n'), []);
   assert.ok(rules('server/x.js', '// SPDX-License-Identifier: EUPL-1.2\nconst a = 1;\n').some((r) => r.includes('copyright')), '1.33.0: the copyright line is required');
@@ -28,6 +29,7 @@ test('1.32.0: code style – the checker catches what it should, and not code in
   assert.ok(rules('a.sh', 'set -eu\n').some((r) => r.includes('#!')));
   assert.ok(rules('a.sh', '#!/bin/sh\necho hi\n').some((r) => r.includes('set -u')));
   const spdx = '// SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors\n// SPDX-License-Identifier: EUPL-1.2\n';
+  // REUSE-IgnoreEnd
   assert.ok(rules('server/x.js', spdx + 'eval(s);\n').some((r) => r.includes('eval')));
   assert.ok(rules('server/x.js', spdx + 'const f = new Function("return 1");\n').some((r) => r.includes('Function')));
   assert.ok(rules('server/x.js', spdx + 'debug' + 'ger;\n').some((r) => r.includes('debugger')));

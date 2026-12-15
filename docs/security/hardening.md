@@ -32,6 +32,28 @@ Dyson-Nestbox is secure by default at the application level. The server around i
 
 Dyson-Nestbox already sends `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy` (camera/microphone only for self, no geolocation), `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, and `Strict-Transport-Security` when `BASE_URL` is https. Your proxy does not need to add anything.
 
+## Checking from outside (1.34.3)
+
+Free tests that look at your server the way a visitor does. Run them after setting up and after big changes; the
+results are public links you can show a school or an auditor.
+
+| Test | What it checks |
+|---|---|
+| [Internet.nl](https://internet.nl/) – website test | IPv6, DNSSEC, HTTPS and TLS settings, security headers, `security.txt`, route authorisation (RPKI). 100 % puts the domain in its Hall of Fame. |
+| [Webbkoll](https://webbkoll.5july.net/) | What a browser sees: cookies, third-party requests, Content-Security-Policy, Referrer-Policy. Dyson-Nestbox should show **0 cookies and 0 third-party requests** on the sign-in page. |
+| [MDN HTTP Observatory](https://developer.mozilla.org/en-US/observatory) | Security headers, as a grade. |
+| [SSL Labs](https://www.ssllabs.com/ssltest/) | The HTTPS certificate and TLS settings in detail. |
+
+What the first check of the demo server (`dyson-nestbox.fr`, 15 December 2026) found, and what to do on yours:
+
+- [ ] **IPv6** – the web server had no IPv6 address. Ask your provider for one (most give it free), add an `AAAA` record next to the `A` record, and open ports 80/443 for IPv6 in the provider's firewall too. Caddy listens on IPv6 by itself.
+- [ ] **DNSSEC** – turn it on where the domain is registered (for a domain at Scaleway: *Domains and DNS → your domain → DNSSEC*). It protects families from being sent to a fake address.
+- [ ] **Keep Caddy current** – an old Caddy still accepted the outdated SHA-1 hash in the TLS 1.2 key exchange and offered no quantum-safe key exchange. Caddy built with Go 1.25 or later refuses SHA-1 there, and Go 1.24 or later adds the hybrid quantum-safe exchange by default. Check with `caddy version`; install Caddy from its official package repository (see the install guide), not from the distribution's older copy, and let `unattended-upgrades` or `apt upgrade` keep it current.
+- [ ] **CAA record** – says which certificate authorities may issue certificates for your domain. Caddy uses Let's Encrypt and falls back to ZeroSSL, so allow both: `CAA 0 issue "letsencrypt.org"` and `CAA 0 issue "sectigo.com"`.
+- [ ] `security.txt` – passes. Internet.nl suggests an `Encryption:` line (a link to your public key) when the contact is an e-mail address, and a signed file; both are optional.
+- [ ] *HTTP compression* is shown as information only and does not change the score; leave it on (it makes pages much faster on school Wi-Fi).
+- [ ] *HSTS preload* (Webbkoll) is optional and hard to undo: it tells browsers never to use plain HTTP for the domain and every subdomain. Only add `preload` and submit the domain at [hstspreload.org](https://hstspreload.org/) if every subdomain will always have HTTPS.
+
 ## Shared devices in class
 
 - Use device management (Google Admin, Apple School Manager, Intune) to install the app (PWA) and keep devices updated.

@@ -1,0 +1,95 @@
+# Copyright and licence of the files that cannot carry their own SPDX lines (pictures, fonts, JSON, Markdown,
+# store texts, test seeds), in the REUSE format (https://reuse.software/spec-3.3/). Source files name theirs in
+# their own first lines. When several entries match a file, the LAST one counts, so the general entry comes first
+# and the exceptions after it. `reuse lint` (and api.reuse.software, for the README badge) checks that every file
+# is covered; `tests/reuse.test.js` checks that the licence texts in LICENSES/ match the licences used (1.34.3).
+# The licence texts are in LICENSES/; LICENSE (the EUPL-1.2, English) stays where people expect it.
+version = 1
+
+# Everything of the project's own: the code (whose own lines win), docs, translations, store texts, pictures,
+# guide videos and screenshots (made with the demo school), icons, Android and iOS resources, test seeds.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 The Dyson-Nestbox contributors"
+SPDX-License-Identifier = "EUPL-1.2"
+
+# Text that only mentions the SPDX tags (the changelog, the guides, NOTICE, the READMEs): the entry decides.
+[[annotations]]
+path = ["*.md", "docs/**/*.md", "NOTICE", "android/README.md", "web/apps/README.md", "web/fonts/README.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 The Dyson-Nestbox contributors"
+SPDX-License-Identifier = "EUPL-1.2"
+
+# Captain Sharko's Motley Flock: story by James Dyson, pictures drawn for Dyson-Nestbox from his photos (and the
+# photos themselves), shared under the EUPL-1.2 with the app (book.json, "credits").
+[[annotations]]
+path = "web/books/captain-sharko/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 James Dyson"
+SPDX-License-Identifier = "EUPL-1.2"
+
+# Dyson-Fereday Typing and "Moien, Hong!": by James Dyson / Dyson-Fereday Education, included under the EUPL-1.2
+# (NOTICE). Their code files carry the same lines themselves.
+[[annotations]]
+path = ["web/apps/type/**", "web/apps/luxembourgish/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 James Dyson (Dyson-Fereday Education)"
+SPDX-License-Identifier = "EUPL-1.2"
+
+# Dyson-Mills Data (web/apps/data): by James Dyson, included under the EUPL-1.2 (NOTICE).
+[[annotations]]
+path = "web/apps/data/**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 James Dyson"
+SPDX-License-Identifier = "EUPL-1.2"
+
+# Gradle's wrapper (the jar is Gradle's own, checked against Gradle's checksums on every push).
+[[annotations]]
+path = "android/gradle/wrapper/gradle-wrapper.jar"
+precedence = "override"
+SPDX-FileCopyrightText = "2015-2021 the original authors (Gradle)"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Fonts, each under the SIL Open Font License 1.1, with its licence text next to it (docs/credits.md).
+[[annotations]]
+path = ["web/fonts/OpenDyslexic-*.woff2", "web/fonts/OFL-OpenDyslexic.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2012-2019 Abbie Gonzalez"]
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["web/fonts/ComicRelief-*.ttf", "web/fonts/OFL-ComicRelief.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2013 The Comic Relief Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["web/fonts/styles/inter-*.woff2", "web/fonts/styles/OFL-inter.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2016 The Inter Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["web/fonts/styles/nunito-*.woff2", "web/fonts/styles/OFL-nunito.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2014 The Nunito Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["web/fonts/styles/fraunces-*.woff2", "web/fonts/styles/OFL-fraunces.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2020 The Fraunces Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["web/fonts/styles/source-sans-3-*.woff2", "web/fonts/styles/OFL-source-sans-3.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2020 Adobe (Source Sans 3)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["web/fonts/styles/atkinson-hyperlegible-*.woff2", "web/fonts/styles/OFL-atkinson-hyperlegible.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2020 Braille Institute of America, Inc."
+SPDX-License-Identifier = "OFL-1.1"

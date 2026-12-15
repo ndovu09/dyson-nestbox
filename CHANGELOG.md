@@ -4,6 +4,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.34.3] – 2026-12-15
+
+**Every file's copyright and licence on record (REUSE), the OpenSSF Baseline answers, and what the outside checks of the demo found.** No changes to the app, the server or the database.
+
+### Added
+- **REUSE compliance** ([reuse.software](https://reuse.software/), FSFE). `LICENSES/` holds the text of every licence used: EUPL-1.2 (the project), OFL-1.1 (the bundled fonts), Apache-2.0 (Gradle's wrapper) and CC-BY-NC-SA-4.0 (the CSTA summaries). `REUSE.toml` gives the copyright holder and licence of every file that cannot carry its own SPDX lines – pictures, fonts, JSON, Markdown, store texts, test seeds: the project's own, Captain Sharko and Dyson-Mills Data (James Dyson), Dyson-Fereday Typing and "Moien, Hong!" (James Dyson / Dyson-Fereday Education), each font's authors, and Gradle. `reuse lint` reports every file covered. `tests/reuse.test.js` checks that the licence texts and the licences used stay in step.
+- **Two badges** in the READMEs (all four languages): the OpenSSF Baseline badge (same Best Practices project, 18089) and the REUSE badge (api.reuse.software, registered for the GitHub mirror, which always holds the same commits as Codeberg).
+- **`docs/security/baseline.md`**: an answer and its evidence for each of the 43 OpenSSF Baseline criteria of levels 1 and 2, with links that fill the form on bestpractices.dev (to check and save), and what level 3 still needs.
+- **`docs/security/hardening.md` – Checking from outside**: Internet.nl, Webbkoll, the MDN HTTP Observatory and SSL Labs, and what the first check of the demo server found: no IPv6 address, no DNSSEC, an old Caddy that still accepts SHA-1 in the TLS 1.2 key exchange and has no quantum-safe key exchange, no CAA record. Webbkoll found 0 cookies and 0 third-party requests.
+
+### Changed
+- NOTICE: Dyson-Mills Data (`web/apps/data`) by James Dyson, included under the EUPL-1.2 (its page now names him); Dyson-Fereday Typing v6.2; and where the licence of files without SPDX lines is recorded.
+- Three code files that *mention* the SPDX tags (the style checker and two tests) mark those lines with `REUSE-IgnoreStart`/`REUSE-IgnoreEnd`, so they are not read as their own licence.
+- Releasing guide: add outside material to `REUSE.toml` and run `reuse lint`.
+
 ## [1.34.2] – 2026-12-14
 
 **OpenSSF Scorecard counts the Gradle wrapper check again.** CI only: nothing changes on servers, in the database or in the apps.

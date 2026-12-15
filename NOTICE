@@ -12,7 +12,8 @@ runs the service. The EUPL does not grant rights to names or logos (Article 5).
 
 Each source file names its copyright holder and licence in two lines (SPDX-FileCopyrightText
 and SPDX-License-Identifier, as in the REUSE specification, https://reuse.software/).
-The full licence text is in LICENSE (English). The EUPL is equally valid in all
+Files that cannot hold those lines (pictures, fonts, JSON, Markdown) are listed in REUSE.toml,
+and every licence text used is in LICENSES/ (1.34.3). The full EUPL text is also in LICENSE (English). The EUPL is equally valid in all
 23 official EU languages: https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
 
 Third-party material
@@ -40,12 +41,14 @@ languages; they are not the official text.
   permitted educational use agreement.
 
 Bundled practice apps
-- web/apps/type: Dyson-Fereday Typing v6.1 by James Dyson / Dyson-Fereday Education,
+- web/apps/type: Dyson-Fereday Typing v6.2 by James Dyson / Dyson-Fereday Education,
   included by its author under the EUPL-1.2 like the rest of the project (1.33.0). Level texts are excerpts from public-domain books
   (Project Gutenberg). Cemi the Cemani chicken drawing by the same author.
 - web/apps/luxembourgish: "Moien, Hong!" v1 by James Dyson / Dyson-Fereday Education,
   included by its author under the EUPL-1.2 like the rest of the project (1.33.0). Words and native-speaker audio: LOD – Lëtzebuerger Online
   Dictionnaire, Zenter fir d'Lëtzebuerger Sprooch (CC0); audio is streamed from lod.lu.
+- web/apps/data: Dyson-Mills Data 2.4 by James Dyson, included by its author under the
+  EUPL-1.2 like the rest of the project (1.34.3).
   Each folder contains a small connector (nestbox.js) added for Dyson-Nestbox.
 
 Tools used at runtime (installed separately by the operator, not distributed here)
