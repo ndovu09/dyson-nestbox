@@ -2,7 +2,7 @@
 // private link for the phone's calendar.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, errorText, field, busy, modal, confirmBox, fmtDate, appCan, featureOn } from '../core.js';
+import { h, t, api, get, post, state, go, toast, errorText, field, fieldError, busy, modal, confirmBox, fmtDate, appCan, featureOn } from '../core.js';
 import { isStaffRole } from './common.js';
 
 const dayOf = (s) => String(s || '').slice(0, 10);
@@ -148,8 +148,9 @@ function editEvent(e) {
     h('label', { class: 'check' }, notify, ' 🔔 ', e ? t('Tell families about the change') : t('Tell families about this event')),
     h('div', { class: 'row end' }, save)], { wide: true });
   save.addEventListener('click', busy(save, async () => {
-    if (!title.value.trim() || !date.value) { toast(t('Please add a title and a day.'), 'error'); return; }
-    if (!allDay.checked && !from.value) { toast(t('Please add a start time, or tick “All day”.'), 'error'); return; }
+    // 1.35.1: the words also go under the field that is missing, and the form scrolls back up to it.
+    if (!title.value.trim() || !date.value) { fieldError(title.value.trim() ? date : title, t('Please add a title and a day.')); return; }
+    if (!allDay.checked && !from.value) { fieldError(from, t('Please add a start time, or tick “All day”.')); return; }
     const payload = {
       classId: sel.value ? Number(sel.value) : null, title: title.value, allDay: allDay.checked, place: place.value, body: body.value, rsvp: rsvp.checked, notify: notify.checked,
       start: allDay.checked ? date.value : `${date.value}T${from.value}`,
@@ -386,7 +387,7 @@ function offerMeetings(m) {
     h('div', { class: 'row wrap' }, field(t('Minutes each'), minutes), field(t('Break between (minutes)'), gap)), field(t('How'), mode), field(t('Place (optional)'), place),
     h('div', { class: 'row end' }, save)]);
   save.addEventListener('click', busy(save, async () => {
-    if (!date.value) { toast(t('Please choose a day.'), 'error'); return; }
+    if (!date.value) { fieldError(date, t('Please choose a day.')); return; }
     const r = await post('/api/meetings/slots', { classId: Number(sel.value), date: date.value, from: from.value, to: to.value, minutes: Number(minutes.value), gap: Number(gap.value), place: place.value, mode: mode.value });
     close(); toast(t('{n} times offered. Families have been told.', { n: r.created })); reload();
   }));
@@ -423,7 +424,7 @@ function planEvening(m) {
     h('div', { class: 'row end' }, save)], { wide: true });
   save.addEventListener('click', busy(save, async () => {
     const staff = people.filter((p) => p.c.checked).map((p) => Number(p.c.value));
-    if (!day.value || !title.value.trim() || !staff.length) { toast(t('Please add a title, a day and at least one person.'), 'error'); return; }
+    if (!day.value || !title.value.trim() || !staff.length) { fieldError(!title.value.trim() ? title : !day.value ? day : null, t('Please add a title, a day and at least one person.')); return; }
     const r = await post('/api/meetings/evenings', { title: title.value, day: day.value, from: from.value, to: to.value, minutes: Number(minutes.value), gap: Number(gap.value), mode: mode.value, place: place.value, opensOn: opens.value || null, closesOn: closes.value || null, staff });
     close(); toast(t('{n} times offered. Families have been told.', { n: r.created })); go(`/meetings/evening/${r.id}`);
   }));
@@ -455,7 +456,7 @@ export async function eveningPage(main, { id }) {
       const freeOthers = (s) => tch.slots.filter((x) => x.free && x.id !== s.id);
       const card = h('div', { class: 'card stack small-gap' }, h('div', { class: 'row between wrap' }, h('h2', null, tch.teacher, ' ', h('span', { class: 'pill' }, t('{n} of {t} booked', { n: tch.booked, t: tch.total }))),
         d.canManage ? h('button', { class: 'btn ghost small no-print', type: 'button', onclick: () => substitute(tch) }, '🔁 ', t('Hand over to a colleague')) : null));
-      const table = h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, t('Time')), h('th', null, t('Pupil')), h('th', null, t('Family')), h('th', null, t('Notes')), h('th', { class: 'no-print' }, ''))),
+      const table = h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, t('Time ##clock')), h('th', null, t('Pupil')), h('th', null, t('Family')), h('th', null, t('Notes')), h('th', { class: 'no-print' }, ''))),
         h('tbody', null, tch.slots.map((s) => h('tr', null,
           h('td', null, timeOf(s.start), s.bookedMode === 'video' ? ' 📹' : ''),
           h('td', null, s.pupil || h('span', { class: 'muted' }, t('free'))),

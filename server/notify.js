@@ -55,7 +55,7 @@ export async function sendQueued(app, mode, date = new Date()) {
       button: { label: tr(u.lang, 'notify_button'), url: cfg.baseUrl + '/' },
     });
     try {
-      await mailer.send({ to: u.email, ...mail, attachments });
+      await mailer.send({ to: u.email, ...mail, attachments, schoolId: u.school_id });
       db.run("UPDATE outbox SET sent_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE user_id = ? AND sent_at IS NULL", u.id);
       sent++;
       db.meta('mail:last_sent', new Date().toISOString()); // for the admin health page (1.9.0)

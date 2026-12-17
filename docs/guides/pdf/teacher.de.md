@@ -1,4 +1,4 @@
-<!-- translated from teacher.en.md, sha256 c61b2370bea3 -->
+<!-- translated from teacher.en.md, sha256 d279e35f66e8 -->
 # Dyson-Nestbox: Anleitung für Lehrkräfte
 <!-- subtitle: Das Schuljahr Schritt für Schritt, und was zu tun ist, wenn etwas nicht klappt -->
 
@@ -7,7 +7,7 @@
 ## 1. Vor der ersten Stunde
 
 1. Nehmen Sie die Einladung per E-Mail an und wählen Sie ein Passwort (oder melden Sie sich mit Google oder Microsoft an, wenn Ihre Schule das eingerichtet hat – schreibt Ihre Schule ihr Konto vor, nutzen Sie diese Schaltfläche: Es gibt kein eigenes Passwort). Wählen Sie in **Einstellungen** **Zwei-Schritt-Anmeldung einschalten**.
-2. Öffnen Sie Ihre Klasse und prüfen Sie die Liste der Kinder. Fehlt jemand oder ist in der falschen Klasse? Fragen Sie den Admin der Schule.
+2. Öffnen Sie Ihre Klasse. Ihre Bereiche sind in fünf Gruppen geordnet (Arbeit, Klasse, Aktivitäten, Lesen und Familien); die Zeile darunter zeigt die Bereiche der gewählten Gruppe. Prüfen Sie die Liste der Kinder (**Klasse → Kinder**). Fehlt jemand oder ist in der falschen Klasse? Fragen Sie den Admin der Schule.
 3. Wählen Sie **Klassen-QR-Code und Anmeldekarten**. Drucken Sie das QR-Plakat der Klasse für die Wand und eine Anmeldekarte für jedes Kind (in einem verschlossenen Umschlag nach Hause schicken).
 4. Prüfen Sie, ob die Familien den **Elternbrief** haben und die **Entscheidungen der Eltern** beantwortet haben. Jedes Kind kann Dyson-Nestbox, Fotos, Sprachaufnahmen und das Teilen nur so weit nutzen, wie seine Familie zugestimmt hat.
 5. Probieren Sie alles selbst mit der **Kinderansicht** aus (obere Leiste oder Klassenseite), bevor Sie es der Klasse zeigen.
@@ -22,7 +22,7 @@
 
 ## 3. Jede Woche
 
-- Stellen Sie die **Rechtschreib**-Liste und das **Einmaleins** ein, geben Sie **Lesebücher** und sehen Sie sich den Bücher-Tab der Klasse an (wer liest, Wörter zum Üben).
+- Stellen Sie die **Rechtschreib**-Liste und das **Einmaleins** ein, geben Sie **Lesebücher** und sehen Sie sich in Ihrer Klasse **Lesen → Bücher** an (wer liest, Wörter zum Üben).
 - Sehen Sie sich die **Übersicht** jeder Aufgabe an und erinnern Sie Kinder, die noch nicht abgegeben haben.
 - Die Familien bekommen automatisch eine **Freitagszusammenfassung** per E-Mail.
 

@@ -11,7 +11,7 @@ import { adminAppCard } from './android.js';
 import { STYLES, cleanStyles } from '../styles.js';
 import { styleName, styleAbout, setPreviewStyle } from '../access.js';
 
-const ROLES = () => ({ admin: t('Admin'), it: t('IT admin'), teacher: t('Class teacher'), support: t('Support staff'), specialist: t('Specialist teacher'), parent: t('Parent'), pupil: t('Pupil') });
+const ROLES = () => ({ admin: t('Admin ##role'), it: t('IT admin'), teacher: t('Class teacher'), support: t('Support staff'), specialist: t('Specialist teacher'), parent: t('Parent'), pupil: t('Pupil') });
 const PICS = ['🐔', '🐮', '🐶', '🐱', '🐸', '🐝', '🦊', '🐟', '🍎'];
 
 export function adminNav(active) {
@@ -336,7 +336,7 @@ export async function importPage(main) {
   // CSV
   const pupilsCsv = h('textarea', { rows: 5, placeholder: 'first_name,last_name,class,year_group,pupil_id,parent1_name,parent1_email,parent2_name,parent2_email,parent_lang' });
   const staffCsv = h('textarea', { rows: 4, placeholder: 'first_name,last_name,email,role,classes' });
-  const loadFile = (ta) => h('input', { type: 'file', accept: '.csv,text/csv', onchange: async (e) => { ta.value = await e.target.files[0].text(); } });
+  const loadFile = (ta) => h('input', { type: 'file', accept: '.csv,text/csv', 'aria-label': t('Choose a file'), onchange: async (e) => { ta.value = await e.target.files[0].text(); } });
   const csvBtn = h('button', { class: 'btn primary', type: 'button' }, t('Preview CSV import'));
   csvBtn.addEventListener('click', busy(csvBtn, async () => {
     const body = { kind: 'csv', pupilsCsv: pupilsCsv.value, staffCsv: staffCsv.value };
@@ -361,7 +361,7 @@ export async function importPage(main) {
   const isamsSecret = h('input', { value: s?.kind === 'isams' ? s?.config?.clientSecret || '' : '', autocomplete: 'off' });
   const isamsBox = h('div', { class: 'stack small-gap' }, field(t('iSAMS address'), url), field(t('Batch API key'), apiKey),
     field(t('Batch API key’s client secret'), isamsSecret, t('Since November 2026 iSAMS needs it: API Services Manager → Manage Batch API Keys shows the Client Secret of each key.')));
-  const orBox = h('div', { class: 'stack small-gap' }, field(t('OneRoster base URL'), url.cloneNode()), field(t('Token URL'), tokenUrl), field(t('Client ID'), clientId), field(t('Client secret'), clientSecret));
+  const orBox = h('div', { class: 'stack small-gap' }, field(t('OneRoster base URL'), Object.assign(url.cloneNode(), { id: '' })), field(t('Token URL'), tokenUrl), field(t('Client ID'), clientId), field(t('Client secret'), clientSecret));
   const orUrl = orBox.querySelector('input'); orUrl.value = url.value;
   const showKind = () => { isamsBox.classList.toggle('hidden', kind.value !== 'isams'); orBox.classList.toggle('hidden', kind.value !== 'oneroster'); };
   kind.addEventListener('change', showKind); showKind();
@@ -418,7 +418,7 @@ export async function settingsPage(main) {
       s.classCodeNetworks ? null : h('div', { class: 'notice small' }, '⚠️ ', t('Class QR codes now work anywhere. Anyone with a photo of a class QR code can see the pupils’ first names and try their pictures. We recommend limiting them to the school’s network.')),
       field(t('Allowed websites for task links (optional)'), inp('linkDomains', { placeholder: 'ndovu.org.uk, lod.lu' }))),
     h('div', { class: 'card stack' }, h('h2', null, t('Quiet hours for staff')),
-      h('div', { class: 'row' }, field(t('From'), inp('quietStart', { type: 'time' })), field(t('To'), inp('quietEnd', { type: 'time' }))), chk('quietWeekends', t('Also at weekends'))),
+      h('div', { class: 'row' }, field(t('From'), inp('quietStart', { type: 'time' })), field(t('Until'), inp('quietEnd', { type: 'time' }))), chk('quietWeekends', t('Also at weekends'))),
     h('div', { class: 'card stack' }, h('h2', null, t('Staff sign-in with Google or Microsoft')),
       field(t('Google Workspace domain'), inp('googleDomain', { placeholder: 'myschool.lu' })),
       field(t('Microsoft Entra tenant ID'), inp('microsoftTenant', { placeholder: '00000000-0000-0000-0000-000000000000' }), t('The server administrator must also add the app keys. See the documentation.'))),

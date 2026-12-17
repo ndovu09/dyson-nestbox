@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 4893a2bc1742 -->
+<!-- translated from parent.md, sha256 8757237911d6 -->
 # Anleitung für Eltern und Erziehungsberechtigte
 
 [English](parent.md) · [Français](parent.fr.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -23,7 +23,7 @@ Auf einem Android-Telefon oder -Tablet können Sie statt des Browsers die **Dyso
 
 - **Aus Google Play** (oder F-Droid, sobald die Schule es anzeigt): Tippen Sie auf **Jetzt bei Google Play**.
 - **Ohne App-Store, mit automatischen Updates:** Tippen Sie auf **Dyson-Nestbox mit Obtainium holen**. Obtainium ist eine freie, kostenlose App, die die App aktuell hält und nur Updates annimmt, die von Dyson-Nestbox signiert sind.
-- **Oder laden Sie die Datei** von der Codeberg-Seite des Projekts herunter (ohne automatische Updates).
+- **Oder die App-Datei herunterladen:** von der Codeberg-Seite des Projekts (ohne automatische Updates).
 
 Beim ersten Öffnen scannen Sie den QR-Code aus dem Brief der Schule oder geben die Webadresse der Schule ein und melden sich wie gewohnt an. Auf iPhone oder iPad öffnen Sie die Website in Safari und wählen **Teilen → Zum Home-Bildschirm**.
 
@@ -81,6 +81,7 @@ Hat Ihr Kind zwei Elternteile mit elterlicher Sorge, antwortet jeder von Ihnen. 
 
 - Öffnen Sie einen Termin, um zu **antworten** (ja, nein oder vielleicht, und wie viele Personen) oder **Hilfe anzubieten**, wenn Helfer gesucht werden. Sie bekommen am Vortag eine Erinnerung und eine Nachricht, falls er abgesagt wird.
 - **🤝 Elterngespräche:** Bietet die Lehrkraft Gesprächstermine an, erscheinen sie oben im Kalender. Tippen Sie bei einem freien Termin auf **Buchen** (haben Sie zwei Kinder in der Klasse, wählen Sie, um welches es geht). Sie können absagen und einen anderen Termin wählen. Andere Familien sehen nicht, welchen Termin Sie gebucht haben.
+- **🌙 Elternabende (1.14.0):** Plant die Schule einen Elternabend, erscheint er oben mit dem Tag und dem Zeitpunkt, ab dem gebucht werden kann. **✨ Alle Lehrkräfte meines Kindes buchen** sucht für Sie die kürzeste Folge freier Zeiten. Sie können angeben, in welcher Sprache Sie sprechen möchten und worüber (das sieht nur die Lehrkraft). Sind bei einer Lehrkraft alle Zeiten vergeben: **Auf die Warteliste** – Sie erfahren es, sobald eine Zeit frei wird.
 - **📹 Videogespräche:** Bietet die Schule Video an, können Sie es bei der Buchung wählen. Öffnen Sie einige Minuten vorher den Kalender und tippen Sie auf **Am Videogespräch teilnehmen** (Telefon, Tablet oder Computer – nichts zu installieren). Das Gespräch läuft direkt zwischen Ihnen und der Lehrkraft, wird nicht aufgezeichnet und endet zur gebuchten Zeit.
 - **📝 Zusammenfassungen:** Gespräche werden nicht aufgezeichnet. Die Lehrkraft kann Ihnen danach eine kurze Zusammenfassung schicken (was vereinbart wurde, wie es weitergeht); Sie finden sie im Kalender unter **📝 Zusammenfassungen Ihrer Gespräche**.
 - **Buchen bei mehreren Lehrkräften:** Dyson-Nestbox lässt keine zwei Gespräche zur selben Zeit zu; freie Zeiten, die sich mit einem Ihrer Gespräche überschneiden, sind markiert. Nach der Buchung erhalten Sie eine Bestätigung per E-Mail mit einer Kalenderdatei und neben jedem Gespräch **📲 In meinen Kalender**.
@@ -106,7 +107,7 @@ An einem Schneetag oder während eines Lockdowns kann die Lehrkraft Ihres Kindes
 
 Am letzten Schultag (oder wenn Ihr Kind die Schule verlässt) wird alles aus seinem Nest in ein **Hatch-Paket** gepackt. Sie erhalten eine E-Mail mit einem privaten Download-Link, der nur begrenzt gültig ist (meist 30 Tage). Die Datei öffnet sich in jedem Browser, auch offline, in allen vier Sprachen. Speichern Sie sie auf Ihrem Computer oder einem USB-Stick.
 
-Das Paket enthält auch ein **Jahresbuch** (`book.html`): öffnen und drucken oder *Als PDF speichern* – ein Andenken mit den Lieblingsarbeiten Ihres Kindes zuerst. Aufnahmen vom Vorlesen sind ebenfalls dabei, wenn die Klasse sie genutzt hat.
+Das Paket enthält auch ein **Jahrbuch** (`book.html`): öffnen und drucken oder *Als PDF speichern* – ein Andenken mit den Lieblingsarbeiten Ihres Kindes zuerst. Aufnahmen vom Vorlesen sind ebenfalls dabei, wenn die Klasse sie genutzt hat.
 
 **Nach Ablauf des Links löscht die Schule die Arbeiten Ihres Kindes aus Dyson-Nestbox.** Sie erhalten 7 Tage und 1 Tag vorher eine Erinnerung.
 

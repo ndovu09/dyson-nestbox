@@ -2,7 +2,7 @@
 // videos and concerns.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
+import { h, t, api, get, post, state, go, toast, fieldError, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
 import { qrSvg } from '../qr.js';
 import { postCard, addWork, newAnnouncement, howLink, nextStepsCard, bookDialog, tryAsPupil, previewButtons, yearbookConfirm } from './common.js';
 import { readingTab, readingChart } from './reading.js';
@@ -15,6 +15,7 @@ import { standardsPicker, markbookTab } from './markbook.js';
 import { saveToLibrary } from './library.js';
 import { practiceTab, practiceApps } from './practice.js';
 import { consentBadges, classConsentTab, pupilConsentModal } from './consent.js';
+import { groupSections } from '../checks.js';
 
 // The staff home page: "Today" (1.12.0). What needs attention in four numbers, the work waiting
 // for approval (approve right here), the tasks due soon with how many have handed in, then the classes.
@@ -88,6 +89,24 @@ const tabLabel = (label) => { const m = /^(\S+)\s(.*)$/u.exec(label); return m &
 const FEATURE_OF_TAB = { plans: 'plans', seating: 'seating', praise: 'praise', spelling: 'spelling', times: 'times', reading: 'reading', books: 'books', vocab: 'vocab', quizzes: 'quizzes', videos: 'videos', practice: 'practice', homereading: 'home_reading', forms: 'forms' };
 const TABS = (hasApps) => [['approvals', '🥚 ' + t('To approve')], ['nest', '🪺 ' + t('Class nest')], ['pupils', '👧 ' + t('Pupils')], ['praise', '⭐ ' + t('Praise')], ['seating', '🪑 ' + t('Seating')], ['plans', '🧩 ' + t('Learning plans')], ['tasks', '📝 ' + t('Tasks')], ['spelling', '🐝 ' + t('Spelling')], ['times', '✖️ ' + t('Times tables')], ['reading', '📖 ' + t('Reading aloud')], ['books', '📚 ' + t('Books')], ['homereading', '🏡 ' + t('Home reading')], ['forms', '📋 ' + t('Forms')], ['markbook', '📒 ' + t('Mark book')], ['vocab', '🗣️ ' + t('Vocabulary')], ['quizzes', '❓ ' + t('Quizzes')], ['videos', '🎬 ' + t('Videos')], hasApps ? ['practice', '🎮 ' + t('Practice')] : null, ['consent', '🛡️ ' + t('Parents’ choices')], ['settings', '⚙️ ' + t('Class settings')]].filter(Boolean).filter(([k]) => !FEATURE_OF_TAB[k] || featureOn(FEATURE_OF_TAB[k]));
 
+// 1.35.1 (an outside tester's suggestion): the sections are sorted into five groups – a row of groups, then the
+// sections of the group that is open – instead of twenty links in a row, which were hard to scan on a phone.
+// Which section is in which group: CLASS_GROUPS in checks.js. A group's own link leads to its first section.
+const GROUP_NAMES = () => ({ work: t('Work'), class: t('Class'), activities: t('Activities'), reading: t('Reading'), families: t('Families') });
+function classNav(id, tab, tabs, pending) {
+  const label = new Map(tabs);
+  const names = GROUP_NAMES();
+  const groups = groupSections(tabs.map(([k]) => k), tab);
+  const cur = groups.find((g) => g.on);
+  const waiting = (show) => (show && pending ? h('span', { class: 'badge' }, pending) : null);
+  return h('nav', { class: 'class-nav', 'aria-label': t('Class sections') },
+    // the number waiting for approval shows on the group while another group is open, and on the section itself
+    h('div', { class: 'tabs' }, groups.map((g) => h('a', { href: `#/class/${id}/${g.keys[0]}`, class: 'tab' + (g.on ? ' on' : ''), 'aria-current': g.on ? 'true' : null },
+      names[g.id], waiting(!g.on && g.keys.includes('approvals'))))),
+    cur ? h('div', { class: 'subtabs', role: 'group', 'aria-label': names[cur.id] }, cur.keys.map((k) => h('a', { href: `#/class/${id}/${k}`, class: 'chip' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null },
+      ...tabLabel(label.get(k)), waiting(k === 'approvals')))) : null);
+}
+
 export async function classPage(main, { id, tab = 'approvals' }) {
   const [d, apps] = await Promise.all([get(`/api/classes/${id}`), practiceApps()]);
   const c = d.class;
@@ -103,7 +122,7 @@ export async function classPage(main, { id, tab = 'approvals' }) {
         featureOn('class_wall') ? h('a', { class: 'btn ghost', href: `#/wall?class=${id}` }, '🧱 ', t('Class wall')) : null,
         featureOn('yearbook') ? h('a', { class: 'btn ghost', href: `#/yearbook/${id}` }, '📚 ', t('Yearbook')) : null,
         featureOn('news') ? h('button', { class: 'btn ghost', type: 'button', onclick: () => newAnnouncement(id) }, '📣 ', t('Announce')) : null)),
-    h('nav', { class: 'tabs', 'aria-label': t('Class sections') }, TABS(apps.length > 0).map(([k, label]) => h('a', { href: `#/class/${id}/${k}`, class: 'tab' + (k === tab ? ' on' : ''), 'aria-current': k === tab ? 'page' : null }, ...tabLabel(label), k === 'approvals' && d.pending ? h('span', { class: 'badge' }, d.pending) : null))));
+    classNav(id, tab, TABS(apps.length > 0), d.pending));
   const body = h('div', { class: 'stack' });
   main.append(body);
   if (tab === 'approvals' || tab === 'nest') {
@@ -240,7 +259,7 @@ export async function taskEdit(main, { id }) {
   if (!isNew) main.append(tryAsPupil(classId, `/task/${id}`));
   const title = h('input', { name: 'title', required: true, maxlength: 200, value: a?.title || '' });
   let langTab = LANGS[state.lang] ? state.lang : 'en'; // 1.30.0: no Portuguese or Italian tab – those are interface languages only
-  const ins = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 5, maxlength: 5000, lang: l, value: a?.instructions?.[l] || '' })]));
+  const ins = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 5, maxlength: 5000, lang: l, value: a?.instructions?.[l] || '', 'aria-label': t('Instructions') + ' – ' + LANGS[l] })]));
   // 1.8.0: "I can…" in the same languages, shown with the language buttons
   const ican = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('input', { type: 'text', maxlength: 200, lang: l, value: a?.ican?.[l] || '', placeholder: t('for example: add two numbers up to 20'), 'aria-label': t('I can…') + ' – ' + LANGS[l] })]));
   const icanWrap = h('div');
@@ -258,7 +277,7 @@ export async function taskEdit(main, { id }) {
   // 1.7.0: show from a later day, repeat, and (new tasks) set the same task for other classes.
   const todayDay = new Date().toLocaleDateString('sv');
   const showFrom = h('input', { type: 'date', min: todayDay, value: a?.availableFrom || '' });
-  const every = h('select', null, [['', t('Does not repeat')], ['day', t('Every day')], ['weekday', t('Every school day (Monday to Friday)')], ['week', t('Every week')], ['month', t('Every month')]].map(([v, l]) => h('option', { value: v }, l)));
+  const every = h('select', { 'aria-label': t('Repeat') }, [['', t('Does not repeat')], ['day', t('Every day')], ['weekday', t('Every school day (Monday to Friday)')], ['week', t('Every week')], ['month', t('Every month')]].map(([v, l]) => h('option', { value: v }, l)));
   const until = h('input', { type: 'date', min: todayDay });
   const untilField = field(t('Repeat until'), until, t('A copy of the task appears on each day. Pupils see each one from its day; you can change or delete any of them.'));
   untilField.classList.add('hidden');
@@ -281,7 +300,7 @@ export async function taskEdit(main, { id }) {
   const offMin = h('input', { type: 'number', min: 0, max: 120, value: a?.offMinutes || '', class: 'narrow-input', 'aria-label': t('Minutes') });
   const save = h('button', { class: 'btn primary big', type: 'button' }, isNew ? t('Create task') : t('Save task'));
   save.addEventListener('click', busy(save, async () => {
-    if (!title.value.trim()) { toast(t('Please add a title.'), 'error'); return; }
+    if (!title.value.trim()) { fieldError(title, t('Please add a title.')); return; }
     rec.stop(); await new Promise((r) => setTimeout(r, 300));
     const audio = rec.getBlob();
     const body = {
@@ -297,7 +316,7 @@ export async function taskEdit(main, { id }) {
     if (isNew) {
       body.alsoClassIds = [...alsoPick.querySelectorAll('input:checked')].map((x) => Number(x.value));
       if (every.value) {
-        if (!until.value) { toast(t('Please choose an end date for the repeats.'), 'error'); return; }
+        if (!until.value) { fieldError(until, t('Please choose an end date for the repeats.')); return; }
         body.repeat = { every: every.value, start: showFrom.value || todayDay, until: until.value };
       }
     }
@@ -365,7 +384,7 @@ export async function quizEdit(main, { id }) {
 }
 function questionEditor(q, i, all, repaint) {
   const card = h('div', { class: 'card stack small-gap' });
-  const type = h('select', null, Object.entries(QTYPES()).map(([k, l]) => h('option', { value: k, selected: q.type === k }, l)));
+  const type = h('select', { 'aria-label': t('Kind') }, Object.entries(QTYPES()).map(([k, l]) => h('option', { value: k, selected: q.type === k }, l)));
   type.addEventListener('change', () => {
     const nt = type.value;
     Object.keys(q).forEach((k) => { if (!['prompt', 'points'].includes(k)) delete q[k]; });
@@ -378,16 +397,16 @@ function questionEditor(q, i, all, repaint) {
     if (nt === 'match') q.pairs = [['', ''], ['', '']];
     repaint();
   });
-  const prompt = h('input', { value: q.prompt, maxlength: 500, placeholder: t('Question') });
+  const prompt = h('input', { value: q.prompt, maxlength: 500, placeholder: t('Question'), 'aria-label': t('Question') });
   prompt.addEventListener('input', () => { q.prompt = prompt.value; });
   const inner = h('div', { class: 'stack small-gap' });
   const optList = (key, withAnswer) => {
     q[key].forEach((o, k) => {
-      const inp = h('input', { value: o, maxlength: 200, placeholder: t('Answer {n}', { n: k + 1 }) });
+      const inp = h('input', { value: o, maxlength: 200, placeholder: t('Answer {n}', { n: k + 1 }), 'aria-label': t('Answer {n}', { n: k + 1 }) });
       inp.addEventListener('input', () => { q[key][k] = inp.value; });
       let mark = null;
-      if (withAnswer === 'one') { mark = h('input', { type: 'radio', name: 'q' + i, checked: q.answer === k, 'aria-label': t('Right answer') }); mark.addEventListener('change', () => { q.answer = k; }); }
-      if (withAnswer === 'many') { mark = h('input', { type: 'checkbox', checked: (q.answer || []).includes(k), 'aria-label': t('Right answer') }); mark.addEventListener('change', () => { const s = new Set(q.answer || []); mark.checked ? s.add(k) : s.delete(k); q.answer = [...s]; }); }
+      if (withAnswer === 'one') { mark = h('input', { type: 'radio', class: 'q-mark', name: 'q' + i, checked: q.answer === k, 'aria-label': t('Right answer') }); mark.addEventListener('change', () => { q.answer = k; }); }
+      if (withAnswer === 'many') { mark = h('input', { type: 'checkbox', class: 'q-mark', checked: (q.answer || []).includes(k), 'aria-label': t('Right answer') }); mark.addEventListener('change', () => { const s = new Set(q.answer || []); mark.checked ? s.add(k) : s.delete(k); q.answer = [...s]; }); }
       inner.append(h('div', { class: 'row' }, mark, inp, h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Remove'), onclick: () => { q[key].splice(k, 1); repaint(); } }, '✕')));
     });
     inner.append(h('button', { class: 'linklike small', type: 'button', onclick: () => { q[key].push(''); repaint(); } }, '＋ ', t('Add')));
@@ -403,7 +422,7 @@ function questionEditor(q, i, all, repaint) {
   }
   if (q.type === 'match') {
     q.pairs.forEach((p, k) => {
-      const a = h('input', { value: p[0], placeholder: t('Left') }); const b = h('input', { value: p[1], placeholder: t('Right') });
+      const a = h('input', { value: p[0], placeholder: t('Left side'), 'aria-label': t('Left side') }); const b = h('input', { value: p[1], placeholder: t('Right side'), 'aria-label': t('Right side') });
       a.addEventListener('input', () => { q.pairs[k][0] = a.value; }); b.addEventListener('input', () => { q.pairs[k][1] = b.value; });
       inner.append(h('div', { class: 'row' }, a, '↔', b, h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('Remove'), onclick: () => { q.pairs.splice(k, 1); repaint(); } }, '✕')));
     });
@@ -484,7 +503,7 @@ export async function concerns(main) {
   main.append(h('h1', null, '⚑ ', t('Concerns')), h('p', { class: 'small muted' }, t('Closed concerns are deleted 90 days after they were closed. Put every concern into the school’s child-protection record before closing it. Each time this page is opened, it is noted in the activity log.')));
   if (!list.length) return main.append(h('div', { class: 'empty' }, t('No concerns reported.')));
   main.append(list.map((c) => h('div', { class: 'card stack small-gap' + (c.status === 'open' ? ' open-concern' : '') },
-    h('div', { class: 'row between' }, h('strong', null, c.pupil || t('No pupil named')), h('span', { class: 'tag' }, c.status === 'open' ? t('Open') : t('Closed'))),
+    h('div', { class: 'row between' }, h('strong', null, c.pupil || t('No pupil named')), h('span', { class: 'tag' }, c.status === 'open' ? t('Open ##status') : t('Closed'))),
     h('div', { class: 'small muted' }, t('From {who}', { who: c.reporter }), ' · ', fmtTime(c.at)),
     h('p', { class: 'pre' }, c.body),
     // 1.28.2: download for the school's own child-protection record; closing reminds the lead to keep that record

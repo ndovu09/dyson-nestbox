@@ -216,7 +216,7 @@ export function register(r, app) {
       if (ctx.demo || !s.email) continue;
       const mail = compose({ lang: s.lang, school: ctx.school.name, name: s.first_name, subject: tr(s.lang, 'urgent_subject', { school: ctx.school.name }),
         lines: [tr(s.lang, 'urgent_body', { from: fullName(from), pupil: pupil?.first_name || '' })], button: { label: tr(s.lang, 'urgent_button'), url: `${cfg.baseUrl}/#/messages/${t.id}` } });
-      app.mailer.send({ to: s.email, ...mail }).catch((e) => console.error('urgent mail failed', e.message));
+      app.mailer.send({ to: s.email, ...mail, schoolId: t.school_id }).catch((e) => console.error('urgent mail failed', e.message));
     }
   }
 
@@ -393,7 +393,7 @@ export function register(r, app) {
       const leads = ctx.db.all("SELECT * FROM users WHERE school_id = ? AND status = 'active' AND (is_safeguarding = 1 OR role = 'admin') AND email IS NOT NULL", u.school_id);
       for (const l of leads) {
         const mail = compose({ lang: l.lang, school: ctx.school.name, name: l.first_name, subject: tr(l.lang, 'concern_subject'), lines: [tr(l.lang, 'concern_body')], button: { label: tr(l.lang, 'notify_button'), url: `${cfg.baseUrl}/#/concerns` } });
-        app.mailer.send({ to: l.email, ...mail }).catch((e) => console.error('concern mail failed', e.message));
+        app.mailer.send({ to: l.email, ...mail, schoolId: u.school_id }).catch((e) => console.error('concern mail failed', e.message));
       }
     }
     app.audit(ctx, 'concern_reported', id);

@@ -67,6 +67,14 @@ route('/setup', pub.setup);
 route('/privacy', pub.privacy);
 route('/legal', pub.legalNotice);
 route('/accessibility', pub.accessibilityStatement); // 1.28.2
+// 1.35.2: the two links at the foot of the page that open a form are real addresses too. Opened in a new tab, from
+// a bookmark or from a link in a message they said "Page not found"; now the home page is shown with the form on top.
+const homeWith = (open) => () => {
+  window.addEventListener('hashchange', () => setTimeout(open, 60), { once: true });
+  location.replace('#/');
+};
+route('/feedback', homeWith(() => health.sendFeedback()));
+route('/report', homeWith(() => { const r = state.me?.user?.role; if (r && r !== 'pupil' && !state.me?.demo) health.reportProblem(); }));
 route('/guide/:kind', guide.guidePage);
 route('/android', android.androidPage);
 route('/task-overview/:id', byRole({ staff: teacher.taskOverview }));
@@ -350,7 +358,7 @@ function demoBanner() {
     return b;
   };
   return h('div', { class: 'demo-banner', role: 'note' }, h('strong', null, t('Demo – nothing you do here is saved.')), ' ', t('Try it as:'), ' ',
-    sw('teacher', t('Teacher')), sw('pupil', t('Pupil')), sw('parent', t('Parent')), sw('admin', t('Admin')), sw('support', t('Support staff')));
+    sw('teacher', t('Teacher')), sw('pupil', t('Pupil')), sw('parent', t('Parent')), sw('admin', t('Admin ##role')), sw('support', t('Support staff')));
 }
 
 const school = () => state.me?.school || state.publicInfo?.school || null;
@@ -392,6 +400,10 @@ function frame() {
     const menuBtn = links.length ? h('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-label': t('Menu'), 'aria-expanded': 'false' }, '☰') : null;
     const nav = h('nav', { class: 'main-nav', 'aria-label': t('Main') }, links);
     menuBtn?.addEventListener('click', () => { const o = nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(o)); });
+    // 1.35.1 (an outside tester's suggestion): the sign-in page has its own row with the six languages by name,
+    // so the top bar does not offer the same choice a second time there. (If that page cannot be shown, the
+    // renderer below brings the top bar's choice back.)
+    langSel.hidden = !state.me && /^\/(login)?$/.test(currentPath().split('?')[0]);
     header = h('header', { class: 'top' },
       h('a', { href: '#/', class: 'brand' }, brandLogo(), h('span', null, 'Dyson-Nestbox')),
       state.me?.school ? h('span', { class: 'school-name' }, state.me.school.name) : null,
@@ -480,6 +492,9 @@ setRenderer(async (handler, params) => {
     console.error(e);
     main.replaceChildren(h('div', { class: 'card stack center' }, h('h2', null, '🐣 ', errorText(e)), h('a', { class: 'btn primary', href: '#/' }, t('Home'))));
   }
+  // 1.35.1: a page without its own row of languages (an error instead of the sign-in page) gets the top bar's choice back
+  const hiddenLang = document.querySelector('header.top .lang-select[hidden]');
+  if (hiddenLang && !main.querySelector('.lang-row')) hiddenLang.hidden = false;
   document.title = (holder.querySelector('h1')?.textContent || 'Dyson-Nestbox') + ' · Dyson-Nestbox';
   window.scrollTo(0, 0);
 });

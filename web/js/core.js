@@ -6,6 +6,8 @@
 // problem report (🐞) sends to the school's admins. errorText() turns an error code from the server into words.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
+import { toastHost, invalidKind } from './checks.js';
+import { icon } from './icons.js';
 
 // Let element.append()/replaceChildren() take arrays and skip null/false children.
 for (const m of ['append', 'prepend', 'replaceChildren']) {
@@ -73,8 +75,11 @@ export function openOutside(url) {
 }
 
 // ---- Translations: English text is the key; other languages map from it ----------
+// 1.35.2: one English word can need two different words in another language ("Open" on a button is "Ouvrir",
+// "Open" as a state is "Ouvert"). Such a key carries a hint after " ##" – t('Open ##status') – which translators
+// see and readers never do: it is cut off whenever the English text itself is shown.
 export function t(s, vars) {
-  let out = (state.lang !== 'en' && state.strings[s]) || s;
+  let out = (state.lang !== 'en' && state.strings[s]) || (s.includes(' ##') ? s.replace(/ ##[\w-]+$/, '') : s);
   if (vars) out = out.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
   return out;
 }
@@ -391,17 +396,29 @@ export async function render() {
 }
 
 // ---- Dialogs and toasts -----------------------------------------------------
+// 1.35.1: the message bars sit where they can be read. A pop-up, and a part of the page shown full screen, are
+// drawn above everything else on the page, so a message left in <body> was hidden behind them (found by an outside
+// tester on the New event form). toastHost() in checks.js chooses the place; a tap on a message puts it away.
+function placeToasts(box = $('#toasts')) {
+  if (!box) return;
+  const host = toastHost(document);
+  if (box.parentNode !== host) host.appendChild(box);
+}
 export function toast(msg, kind = 'ok') {
-  let box = $('#toasts');
-  if (!box) { box = h('div', { id: 'toasts', 'aria-live': 'polite' }); document.body.appendChild(box); }
+  const box = $('#toasts') || h('div', { id: 'toasts', 'aria-live': 'polite' });
+  placeToasts(box);
   const el = h('div', { class: `toast ${kind}`, role: kind === 'error' ? 'alert' : 'status' }, msg);
+  el.addEventListener('click', () => el.remove());
+  for (const old of [...box.children]) if (old.className === el.className && old.textContent === el.textContent) old.remove(); // said again: shown once
   box.appendChild(el);
   setTimeout(() => el.remove(), kind === 'error' ? 6000 : 3500);
 }
+document.addEventListener('fullscreenchange', () => placeToasts());
 export function modal(title, content, { wide = false, onClose = null } = {}) {
   const dlg = h('dialog', { class: 'modal' + (wide ? ' wide' : ''), 'aria-label': title });
   let closed = false;
-  const close = () => { if (closed) return; closed = true; dlg.close(); dlg.remove(); onClose?.(); };
+  // The messages move out before the pop-up goes (to the pop-up underneath, or the page), so none is lost with it.
+  const close = () => { if (closed) return; closed = true; dlg.close(); placeToasts(); dlg.remove(); onClose?.(); };
   dlg.append(
     h('div', { class: 'modal-head' }, h('h2', null, title), h('button', { class: 'icon-btn', onclick: close, 'aria-label': t('Close') }, '✕')),
     h('div', { class: 'modal-body' }, content),
@@ -422,14 +439,16 @@ export function modal(title, content, { wide = false, onClose = null } = {}) {
 }
 export function confirmBox(text, { ok = t('Yes'), cancel = t('Cancel'), danger = false } = {}) {
   return new Promise((resolve) => {
-    let done = false;
-    const finish = (v) => { if (!done) { done = true; close(); resolve(v); } };
+    // 1.35.1: closing the box with ✕ or the Esc key answers "no". Before, nothing was answered, and a button
+    // waiting for the answer (Approve all, Finish…) stayed greyed out until the page was loaded again.
+    let answer = false;
+    const finish = (v) => { answer = v; close(); };
     const close = modal(t('Please confirm'), [
       h('p', null, text),
       h('div', { class: 'row end' },
-        h('button', { class: 'btn ghost', onclick: () => finish(false) }, cancel),
-        h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => finish(true) }, ok)),
-    ]);
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => finish(false) }, cancel),
+        h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), type: 'button', onclick: () => finish(true) }, ok)),
+    ], { onClose: () => resolve(answer) });
   });
 }
 
@@ -462,6 +481,94 @@ export function field(label, input, hint) {
   input.id = id;
   return h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('div', { class: 'hint' }, hint) : null);
 }
+/** A password field with a button that shows or hides what was typed (1.35.1, an outside tester's suggestion). */
+export function passwordField(label, input, hint) {
+  const f = field(label, input, hint);
+  for (const [k, v] of [['autocapitalize', 'off'], ['autocorrect', 'off'], ['spellcheck', 'false']]) input.setAttribute(k, v);
+  const btn = h('button', { class: 'pw-toggle', type: 'button' });
+  const paint = () => {
+    const shown = input.type !== 'password';
+    const text = shown ? t('Hide password') : t('Show password');
+    btn.replaceChildren(icon(shown ? 'eyeOff' : 'eye'));
+    btn.setAttribute('aria-label', text);
+    btn.title = text;
+  };
+  btn.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; paint(); });
+  const wrap = h('div', { class: 'pw-wrap' });
+  wrap.hidePassword = () => { if (input.type !== 'password') { input.type = 'password'; paint(); } };
+  input.replaceWith(wrap);
+  wrap.append(input, btn);
+  paint();
+  return f;
+}
+// Back to dots before a form is sent, so that the browser keeps it as a password and not as ordinary text.
+document.addEventListener('submit', (e) => { e.target?.querySelectorAll?.('.pw-wrap').forEach((w) => w.hidePassword?.()); }, true);
+
+// ---- What is wrong with a field (1.35.1) ---------------------------------------
+// One way to say it everywhere: the words in the red bar, the same words under the field, the field outlined in
+// red and the cursor in it (which also brings the field into view in a long form). The mark goes as soon as the
+// person changes the field.
+const marks = new WeakMap();
+const errId = (input) => `${input.id || (input.id = 'f' + randomInt(2 ** 31).toString(36))}-err`;
+export function clearFieldError(input) {
+  if (!input?.removeAttribute) return;
+  marks.get(input)?.();
+  marks.delete(input);
+  input.removeAttribute('aria-invalid');
+  const id = errId(input);
+  input.closest('.field')?.querySelectorAll('.field-error').forEach((n) => { if (n.id === id) n.remove(); });
+  const rest = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter((x) => x && x !== id);
+  if (rest.length) input.setAttribute('aria-describedby', rest.join(' ')); else input.removeAttribute('aria-describedby');
+}
+function markField(input, msg) {
+  clearFieldError(input);
+  input.setAttribute('aria-invalid', 'true');
+  const wrap = input.closest('.field');
+  if (wrap) {
+    const id = errId(input);
+    wrap.appendChild(h('div', { class: 'field-error', id }, msg));
+    input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), id].filter(Boolean).join(' '));
+  }
+  const clear = () => clearFieldError(input);
+  input.addEventListener('input', clear);
+  input.addEventListener('change', clear);
+  marks.set(input, () => { input.removeEventListener('input', clear); input.removeEventListener('change', clear); });
+}
+export function fieldError(input, msg) {
+  toast(msg, 'error');
+  if (!input?.setAttribute) return;
+  markField(input, msg);
+  try { input.focus(); } catch {}
+}
+// Forms say what is missing in the app's own words and in the language of the screen. Before, the browser's own
+// bubble appeared ("Please include an '@' in the email address"): in the language of the phone, not of the screen,
+// and unlike every other message. The browser still does the checking; this only changes how it is said. Every
+// field that is not right gets its words under it; the red bar and the cursor go to the first one.
+function fieldName(el) {
+  return (el.labels?.[0]?.textContent || el.getAttribute('aria-label') || el.placeholder || '').replace(/\s+/g, ' ').trim();
+}
+function invalidText(el) {
+  const kind = invalidKind(el.validity, el.type);
+  const name = fieldName(el);
+  if (kind === 'email') return t('Please type the full email address, for example name@example.com.');
+  if (kind === 'choose') return t('Please choose one of the options.');
+  if (!name) return t('Please check the field marked in red.');
+  if (kind === 'missing') return t('Please fill in “{field}”.', { field: name });
+  if (kind === 'short') return t('“{field}” needs at least {n} characters.', { field: name, n: el.minLength });
+  return t('Please check “{field}”.', { field: name });
+}
+document.addEventListener('invalid', (e) => {
+  const el = e.target;
+  if (!el?.validity || !el.form) return;
+  let msg, first;
+  try {
+    msg = invalidText(el);
+    first = el === [...el.form.elements].find((x) => x.willValidate && !x.validity.valid); // the browser goes through the fields in order
+  } catch { return; } // then the browser says it in its own way
+  e.preventDefault(); // no bubble from the browser
+  if (el.type === 'radio') { if (first) { toast(msg, 'error'); el.focus(); } return; } // a group of options: nothing to outline
+  if (first) fieldError(el, msg); else markField(el, msg);
+}, true);
 export function formData(form) {
   const out = {};
   for (const el of form.elements) {

@@ -2,7 +2,7 @@
 // email links, invitations, first-run setup, demo and "What Dyson-Nestbox stores".
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, errorText, field, formData, busy, UI_LANGS, setLang, query, fmtDate } from '../core.js';
+import { h, t, api, get, post, state, go, toast, errorText, field, fieldError, passwordField, formData, busy, UI_LANGS, setLang, query, fmtDate } from '../core.js';
 import { guideLink } from './guide.js';
 import { androidCard } from './android.js';
 
@@ -126,7 +126,7 @@ export async function landing(main) {
   const schoolField = field(t('School'), schoolSel);
   schoolField.classList.add('hidden');
   const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Sign in'));
-  form.append(h('h2', null, t('Staff and parents')), field(t('Email'), email), field(t('Password'), pw), totpField, schoolField, btn,
+  form.append(h('h2', null, t('Staff and parents')), field(t('Email'), email), passwordField(t('Password'), pw), totpField, schoolField, btn,
     h('div', { class: 'row wrap between login-links' },
       h('button', { class: 'linklike', type: 'button', onclick: () => resetDialog(email.value) }, t('Forgot your password?')),
       h('button', { class: 'linklike', type: 'button', onclick: () => magicLinkDialog(email.value) }, t('Email me a sign-in link instead'))));
@@ -185,7 +185,7 @@ export async function landing(main) {
     info.school?.privacyUrl ? h('p', { class: 'center muted small' }, h('a', { href: info.school.privacyUrl, rel: 'noopener', target: '_blank' }, t('Privacy notice'))) : null);
 }
 
-const ROLE_LABEL = () => ({ teacher: t('Teacher'), parent: t('Parent'), pupil: t('Pupil'), admin: t('Admin'), support: t('Support staff') });
+const ROLE_LABEL = () => ({ teacher: t('Teacher'), parent: t('Parent'), pupil: t('Pupil'), admin: t('Admin ##role'), support: t('Support staff') });
 function demoButton(role) {
   const b = h('button', { class: 'btn ghost', type: 'button' }, ROLE_LABEL()[role]);
   b.addEventListener('click', busy(b, async () => {
@@ -235,9 +235,9 @@ export async function resetPassword(main, { token }) {
   const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Save new password'));
   const f = h('form', { class: 'card stack narrow' },
     h('h1', null, t('Choose a new password')), h('p', { class: 'muted' }, info.email),
-    field(t('New password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), field(t('Type it again'), pw2), btn);
+    passwordField(t('New password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), passwordField(t('Type it again'), pw2), btn);
   f.addEventListener('submit', busy(btn, async () => {
-    if (pw.value !== pw2.value) { toast(t('The two passwords are different.'), 'error'); return; }
+    if (pw.value !== pw2.value) { fieldError(pw2, t('The two passwords are different.')); return; }
     const r = await post(`/api/password-reset/${token}`, { password: pw.value });
     toast(t('Your password has been changed.'));
     if (r.signIn) return go('/');
@@ -283,10 +283,10 @@ export async function invite(main, { token }) {
     h('h1', null, t('Welcome, {name}!', { name: info.firstName })),
     h('p', null, t('You have been invited to Dyson-Nestbox at {school}.', { school: info.school })),
     h('p', { class: 'muted' }, info.email),
-    field(t('Language'), lang), field(t('Choose a password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), field(t('Type it again'), pw2), btn,
+    field(t('Language'), lang), passwordField(t('Choose a password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), passwordField(t('Type it again'), pw2), btn,
     h('p', { class: 'small muted' }, h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores'))));
   f.addEventListener('submit', busy(btn, async () => {
-    if (pw.value !== pw2.value) { toast(t('The two passwords are different.'), 'error'); return; }
+    if (pw.value !== pw2.value) { fieldError(pw2, t('The two passwords are different.')); return; }
     await post(`/api/invite/${token}`, { password: pw.value, lang: lang.value });
     await setLang(lang.value);
     await refreshMe();
@@ -325,7 +325,7 @@ export async function setup(main) {
     field(t('First name'), h('input', { name: 'firstName', required: true, autocomplete: 'given-name' })),
     field(t('Last name'), h('input', { name: 'lastName', autocomplete: 'family-name' })),
     field(t('Email'), h('input', { name: 'email', type: 'email', required: true, autocomplete: 'email' })),
-    field(t('Password'), h('input', { name: 'password', type: 'password', minlength: 10, required: true, autocomplete: 'new-password' }), t('At least 10 characters.')),
+    passwordField(t('Password'), h('input', { name: 'password', type: 'password', minlength: 10, required: true, autocomplete: 'new-password' }), t('At least 10 characters.')),
     field(t('Language'), h('select', { name: 'lang' }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === state.lang }, n)))),
     s.multiSchool ? null : networkStep(s.network),
     btn);
@@ -535,7 +535,7 @@ export async function privacy(main) {
 export async function legalNotice(main) {
   let L;
   const slug = state.publicInfo?.school?.slug || state.me?.school?.slug;
-  try { L = await get('/api/public/legal' + (slug ? '?slug=' + encodeURIComponent(slug) : '')); } catch { main.append(h('div', { class: 'empty' }, t('This installation has no legal notice.'))); return; }
+  try { L = await get('/api/public/legal' + (slug ? '?slug=' + encodeURIComponent(slug) : '')); } catch { main.append(h('h1', null, '⚖️ ', t('Legal notice')), h('div', { class: 'empty' }, t('This installation has no legal notice.'))); return; }
   const row = (label, ...v) => (v.some(Boolean) ? h('div', { class: 'stack small-gap' }, h('strong', null, label), ...v.filter(Boolean).map((x) => h('span', null, x))) : null);
   main.append(h('div', { class: 'card stack' },
     h('h1', null, '⚖️ ', t('Legal notice')),
@@ -558,7 +558,7 @@ export async function legalNotice(main) {
 export async function accessibilityStatement(main) {
   let A;
   const slug = state.publicInfo?.school?.slug || state.me?.school?.slug;
-  try { A = await get('/api/public/accessibility' + (slug ? '?slug=' + encodeURIComponent(slug) : '')); } catch { main.append(h('div', { class: 'empty' }, t('This school has not published an accessibility statement yet.'))); return; }
+  try { A = await get('/api/public/accessibility' + (slug ? '?slug=' + encodeURIComponent(slug) : '')); } catch { main.append(h('h1', null, '♿ ', t('Accessibility statement')), h('div', { class: 'empty' }, t('This school has not published an accessibility statement yet.'))); return; }
   const status = {
     full: t('This website is fully compliant with the European standard EN 301 549 V3.2.1.'),
     partial: t('This website is partially compliant with the European standard EN 301 549 V3.2.1, because of the problems listed below.'),

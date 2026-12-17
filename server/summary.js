@@ -57,7 +57,7 @@ export async function sendWeeklySummaries(app, at = new Date()) {
       image: image ? { cid: image.cid, alt: image.alt, note: tr(u.lang, 'weekly_picture_note') } : null,
     });
     try {
-      await mailer.send({ to: u.email, ...mail, images: image ? [image] : [] });
+      await mailer.send({ to: u.email, ...mail, images: image ? [image] : [], schoolId: u.school_id });
       sent++;
     } catch (e) { console.error('weekly summary failed', e.message); }
   }

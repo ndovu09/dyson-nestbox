@@ -151,7 +151,8 @@ export function audioRecorder({ maxSeconds = 180 } = {}) {
       if (s >= maxSeconds) stopRec();
     }, 250);
   });
-  return { el: h('div', { class: 'recorder' }, btn, status, player), getBlob: () => blob, stop: stopRec };
+  // hasRecording (1.35.1): `started` is set when a recording begins and stays, so from then on there is a recording or one is being made.
+  return { el: h('div', { class: 'recorder' }, btn, status, player), getBlob: () => blob, stop: stopRec, hasRecording: () => started > 0 };
 }
 
 // ---- Progress bar ---------------------------------------------------------------

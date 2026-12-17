@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 be9c0c0b94a9 -->
+<!-- translated from teacher.md, sha256 8c988232c796 -->
 # Anleitung für Lehrkräfte
 
 ## Mit der Klasse beginnen
@@ -90,6 +90,16 @@ Die Eltern entscheiden, ob ihr Kind Dyson-Nestbox nutzen darf, ob Fotos und Vide
 Mehr für Admins: [Entscheidungen der Eltern](../admin/consent.md) (auf Englisch).
 
 ## Ihre Klassenseite
+
+Die Bereiche einer Klasse sind in fünf Gruppen geordnet (1.35.1). Die erste Zeile zeigt die Gruppen; die Zeile darunter zeigt die Bereiche der Gruppe, in der Sie gerade sind. Der Name einer Gruppe öffnet ihren ersten Bereich. Die Zahl der Arbeiten, die auf Sie warten, steht bei **Arbeit**, solange eine andere Gruppe geöffnet ist. Bereiche, die Ihre Schule ausgeschaltet hat, fehlen.
+
+| Gruppe | Ihre Bereiche |
+|---|---|
+| **Arbeit** | 🥚 Freizugeben · 🪺 Klassennest · 📝 Aufgaben · 📒 Notenbuch |
+| **Klasse** | 👧 Kinder · ⭐ Lob · 🪑 Sitzplan · 🧩 Förderpläne · ⚙️ Klasseneinstellungen |
+| **Aktivitäten** | 🐝 Rechtschreibung · ✖️ Einmaleins · 🗣️ Wortschatz · ❓ Quiz · 🎬 Videos · 🎮 Üben |
+| **Lesen** | 📖 Vorlesen · 📚 Bücher · 🏡 Lesen zu Hause |
+| **Familien** | 🛡️ Entscheidungen der Eltern · 📋 Formulare |
 
 | Reiter | Was Sie dort tun |
 |---|---|

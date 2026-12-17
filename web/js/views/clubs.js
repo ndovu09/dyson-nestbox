@@ -78,8 +78,8 @@ export async function clubPage(main, { id }) {
     h('span', { class: 'row small-gap' },
       m.status === 'waiting' ? h('button', { class: 'btn small', type: 'button', onclick: async () => { await post(`/api/clubs/${id}/promote`, { pupilId: m.pupilId }); reload(); } }, t('Give a place')) : null,
       h('button', { class: 'linklike small', type: 'button', onclick: async () => { if (await confirmBox(t('Take {name} off the list?', { name: m.name }))) { await post(`/api/clubs/${id}/leave`, { pupilId: m.pupilId }); reload(); } } }, '✕')));
-  const clsSel = h('select', null, h('option', { value: '' }, t('Class…')), (state.me.classes || []).map((k) => h('option', { value: k.id }, k.name)));
-  const kidSel = h('select', { disabled: true }, h('option', { value: '' }, t('Child…')));
+  const clsSel = h('select', { 'aria-label': t('Class') }, h('option', { value: '' }, t('Class…')), (state.me.classes || []).map((k) => h('option', { value: k.id }, k.name)));
+  const kidSel = h('select', { disabled: true, 'aria-label': t('Child') }, h('option', { value: '' }, t('Child…')));
   clsSel.addEventListener('change', async () => {
     kidSel.replaceChildren(h('option', { value: '' }, t('Child…')));
     if (!clsSel.value) return;

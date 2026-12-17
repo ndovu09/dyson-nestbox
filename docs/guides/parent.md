@@ -22,7 +22,7 @@ On an Android phone or tablet you can use the **Dyson-Nestbox app** instead of t
 
 - **From Google Play** (or F-Droid, once the school lists it): tap **Get it on Google Play**.
 - **Without an app store, with automatic updates:** tap **Get Dyson-Nestbox with Obtainium**. Obtainium is a free, open-source app that keeps the app up to date and only accepts updates signed by Dyson-Nestbox.
-- **Or download the file** from the project’s Codeberg page (no automatic updates).
+- **Or download the app file** from the project’s Codeberg page (no automatic updates).
 
 When you open the app, scan the QR code from the school’s letter or type the school’s web address, then sign in as usual. On an iPhone or iPad, open the website in Safari and choose **Share → Add to Home Screen**.
 

@@ -1,0 +1,139 @@
+# OpenSSF Security Insights (https://security-insights.openssf.org/), version 2.2.0 of the specification:
+# what this project does about security, in a form that programs can read. People read SECURITY.md and
+# docs/security/ instead. Look at this file again at every release that changes how the project is built,
+# checked or released, and move "last-reviewed" on.
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
+# SPDX-License-Identifier: EUPL-1.2
+header:
+  schema-version: 2.2.0
+  last-updated: '2026-12-17'
+  last-reviewed: '2026-12-17'
+  url: https://codeberg.org/ndovu09/dyson-nestbox/raw/branch/main/security-insights.yml
+  comment: The project lives on Codeberg; github.com/ndovu09/dyson-nestbox is a mirror that runs the scanners.
+
+project:
+  name: Dyson-Nestbox
+  homepage: https://codeberg.org/ndovu09/dyson-nestbox
+  roadmap: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/ROADMAP.md
+  administrators:
+    - name: James Dyson
+      primary: true
+      email: j.dyson@orange.fr
+      social: https://codeberg.org/ndovu09
+  repositories:
+    - name: dyson-nestbox
+      url: https://codeberg.org/ndovu09/dyson-nestbox
+      comment: Server, web app, Android and iOS apps, documentation. The only repository.
+  documentation:
+    quickstart-guide: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/README.md
+    detailed-guide: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/docs/index.md
+    code-of-conduct: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/CODE_OF_CONDUCT.md
+    design: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/docs/developers/architecture.md
+    release-process: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/docs/developers/releasing.md
+    signature-verification: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/SECURITY.md
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    policy: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/SECURITY.md
+    contact:
+      name: James Dyson
+      primary: true
+      email: j.dyson@orange.fr
+    comment: By e-mail with "Security" in the subject, never in a public issue. Use the demo or a test install, never real pupils' data.
+    in-scope:
+      - The server and the web app in this repository
+      - The Android and iOS apps in this repository
+      - The install and update scripts in deploy/ and scripts/
+    out-of-scope:
+      - A school's own server settings, network or hosting (write to the contact in that server's /.well-known/security.txt)
+      - Denial of service by sheer volume of requests
+
+repository:
+  url: https://codeberg.org/ndovu09/dyson-nestbox
+  status: active
+  accepts-change-request: true
+  accepts-automated-change-request: false
+  core-team:
+    - name: James Dyson
+      primary: true
+      email: j.dyson@orange.fr
+      social: https://codeberg.org/ndovu09
+  license:
+    expression: EUPL-1.2
+    url: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/LICENSES/EUPL-1.2.txt
+  documentation:
+    contributing-guide: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/CONTRIBUTING.md
+    governance: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/GOVERNANCE.md
+    review-policy: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/docs/developers/code-review.md
+    security-policy: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/SECURITY.md
+  release:
+    automated-pipeline: false
+    changelog: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/CHANGELOG.md
+    distribution-points:
+      - uri: https://codeberg.org/ndovu09/dyson-nestbox/releases
+        comment: Source releases, as tags signed with a maintainer's SSH key (deploy/allowed_signers), and the Android app's APK.
+      - uri: https://github.com/ndovu09/dyson-nestbox/releases
+        comment: The same releases on the mirror, with build provenance (SLSA) made by the Release workflow.
+  security:
+    assessments:
+      self:
+        comment: >-
+          Threat model, assurance case and hardening notes in docs/security/, looked at again for every release.
+          Every route is called as every role with odd input before each release (tests/route-sweep.test.js), and
+          the walls between schools and between families are swept the same way (tests/school-walls.test.js).
+        date: '2026-12-17'
+        evidence: https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/docs/security/assurance-case.md
+    champions:
+      - name: James Dyson
+        primary: true
+        email: j.dyson@orange.fr
+    tools:
+      - name: CodeQL
+        type: SAST
+        rulesets: [default]
+        integration: { adhoc: false, ci: true, release: false }
+        results: {}
+        comment: JavaScript, Kotlin (the Android app) and the workflows, on the mirror (.github/workflows/codeql.yml).
+      - name: Semgrep
+        type: SAST
+        rulesets: [default]
+        integration: { adhoc: false, ci: true, release: false }
+        results: {}
+      - name: Gitleaks
+        type: secret
+        rulesets: [default]
+        integration: { adhoc: false, ci: true, release: false }
+        results: {}
+        comment: The whole history, on every push and pull request.
+      - name: Trivy
+        type: container
+        rulesets: [default]
+        integration: { adhoc: false, ci: true, release: false }
+        results: {}
+        comment: Known vulnerabilities in the container image, and misconfigurations in the Dockerfile and compose file.
+      - name: Jazzer.js
+        type: fuzzing
+        rulesets: [default]
+        integration: { adhoc: false, ci: true, release: false }
+        results: {}
+        comment: The server's parsers; with property tests (fast-check). See docs/security/fuzzing.md.
+      - name: OWASP ZAP baseline
+        type: other
+        rulesets: [default]
+        integration: { adhoc: false, ci: true, release: false }
+        results: {}
+        comment: A passive scan of a throw-away server's public pages.
+      - name: OpenSSF Scorecard
+        type: other
+        rulesets: [default]
+        integration: { adhoc: false, ci: true, release: false }
+        results: {}
+        comment: https://scorecard.dev/viewer/?uri=github.com/ndovu09/dyson-nestbox
+      - name: Dependabot
+        type: SCA
+        rulesets: [default]
+        integration: { adhoc: false, ci: true, release: false }
+        results: {}
+        comment: >-
+          The server and the web app use no third-party packages at all. Dependabot watches the GitHub Actions, the
+          container base image, the Android build (Gradle) and the fuzzing tools.

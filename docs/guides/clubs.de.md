@@ -17,7 +17,7 @@ Das Personal kann ein Kind aus jeder Klasse hinzufügen, ein Kind herausnehmen o
 
 ## Die Anwesenheit
 
-Öffnen Sie die AG und tippen Sie auf **📋 Heutige Anwesenheit aufnehmen** (oder auf **Anwesenheit** neben einem beliebigen Termin): **Anwesend**, **Zu spät**, **Abwesend** oder **Entschuldigt**, und **Alle anderen sind da** für den Rest. Wenn Sie die heutige Anwesenheit speichern, bekommen die Familien der als **abwesend** markierten Kinder sofort eine E-Mail – so fehlt ein Kind, das beim Fußball erwartet wurde und nicht kam, nie, ohne dass es jemand weiß.
+Öffnen Sie die AG und tippen Sie auf **📋 Heutige Anwesenheit erfassen** (oder auf **Anwesenheit** neben einem beliebigen Termin): **Anwesend**, **Zu spät**, **Abwesend** oder **Entschuldigt**, und **Alle anderen sind da** für den Rest. Wenn Sie die heutige Anwesenheit speichern, bekommen die Familien der als **abwesend** markierten Kinder sofort eine E-Mail – so fehlt ein Kind, das beim Fußball erwartet wurde und nicht kam, nie, ohne dass es jemand weiß.
 
 **Sagen Sie einen Termin ab** (mit einem Grund), bekommen die Familien der Kinder in der AG eine E-Mail. **Anwesenheitsliste (CSV)** lädt alle Termine herunter.
 

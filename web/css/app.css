@@ -85,7 +85,7 @@ footer.foot { text-align: center; color: var(--muted); font-size: .85rem; paddin
 .btn:disabled, .btn.busy { opacity: .6; cursor: progress; }
 .icon-btn { background: none; border: 0; font-size: 1.2rem; cursor: pointer; padding: 6px 8px; border-radius: 8px; min-width: 40px; min-height: 40px; color: inherit; }
 .icon-btn:disabled { opacity: .3; }
-.linklike { background: none; border: 0; color: var(--wood-dark); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px; }
+.linklike { background: none; border: 0; color: var(--wood-dark); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px; min-width: 24px; min-height: 24px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--paper); font: inherit; cursor: pointer; color: inherit; }
 .chip.on { border-color: var(--wood); background: var(--cream-2); font-weight: 600; }
 .field { display: flex; flex-direction: column; gap: 4px; }
@@ -190,6 +190,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 
 /* Quiz */
 .quiz-top { display: flex; justify-content: space-between; } .quiz-prompt { font-size: 1.4rem; }
+.quiz-top h1 { font: inherit; font-weight: 700; margin: 0; } /* 1.35.2: the quiz's name is the page's heading, and looks as before */
+input[type].q-mark, .ui-pro input[type].q-mark { width: 24px; height: 24px; margin: 0; flex: none; } /* 1.35.2: big enough to hit (WCAG 2.5.8) */
 .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 .choice { padding: 18px; font: inherit; font-size: 1.2rem; border-radius: 16px; border: 3px solid var(--line); background: var(--paper); cursor: pointer; color: var(--ink); }
 .choice.on { border-color: var(--wood); background: var(--cream-2); font-weight: 700; }
@@ -225,13 +227,20 @@ dialog::backdrop { background: rgba(59,36,20,.45); }
 .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 0; } .modal-head h2 { margin: 0; }
 .modal-body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
 #toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 100; width: min(520px, 92vw); }
-.toast { background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow); }
+.toast { background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow); cursor: pointer; }
 .toast.error { background: var(--err); }
+/* 1.35.1: the message bars where they can be read. Inside a pop-up or a full-screen part they keep this place on the
+   screen (toast() in core.js moves them in, because those are drawn above the rest of the page); on a phone they
+   sit above the bottom bar instead of on top of it; and in dark mode the words are dark on the light bar (they were
+   white on it). */
+@media (max-width: 760px) { body.has-bottom-bar > #toasts { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+body.ui-pro.dark .toast { color: #1C1713; }
+body.ui-pro.dark .toast.error { color: #2A0F0C; }
 
 /* Print: class QR poster and sign-in cards */
 @media print {
   body { background: #fff; font-size: 12pt; }
-  header, footer, .no-print, .demo-banner, .tabs, .link-notice, .skip { display: none !important; }
+  header, footer, .no-print, .demo-banner, .tabs, .class-nav, .link-notice, .skip, #toasts { display: none !important; }
   main { max-width: none; padding: 0; }
   .class-qr { page-break-after: always; box-shadow: none; }
   .card-sheet { grid-template-columns: 1fr 1fr; }
@@ -326,7 +335,7 @@ main:has(.app-page) { max-width: none; padding: 0; }
 .tt-box { display: flex; flex-direction: column; align-items: center; gap: 14px; border-radius: var(--radius); padding: 10px 0; }
 .tt-q { font-size: clamp(2rem, 9vw, 3.2rem); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; min-height: 1.3em; }
 .tt-typed { display: inline-block; min-width: 1.4em; border-bottom: 4px solid var(--wood-light); color: var(--wood-dark); }
-.tt-typed.tt-blank { color: var(--line); }
+.tt-typed.tt-blank { color: var(--muted); } /* 1.35.2: the "?" of an empty answer could hardly be seen (1.4:1) */
 .tt-correction { color: var(--err); font-size: .7em; }
 .tt-pad { display: grid; grid-template-columns: repeat(3, minmax(64px, 96px)); gap: 10px; }
 .tt-key { font: inherit; font-size: 1.7rem; font-weight: 700; min-height: 64px; border-radius: 16px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation; user-select: none; }
@@ -546,7 +555,7 @@ main:has(.app-page) { max-width: none; padding: 0; }
 
 /* ---- 1.0.0 -------------------------------------------------------------------------- */
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.how-link { font-size: .85rem; white-space: nowrap; }
+.how-link { font-size: .85rem; white-space: nowrap; display: inline-block; min-height: 24px; line-height: 24px; } /* 1.35.2: 24 px to hit */
 
 /* Reading and seeing settings */
 body.text-large { font-size: 20px; } body.text-xl { font-size: 23px; }
@@ -631,7 +640,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .front-info { margin-top: 18px; }
 .front-info.preview { border: 1px dashed var(--line); border-radius: 10px; padding: 12px; }
 .transparency { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: 18px 0 6px; font-size: .92rem; }
-.transparency a { text-decoration: none; } .transparency a:hover { text-decoration: underline; }
+.transparency a { text-decoration: none; display: inline-block; padding: 2px 0; } .transparency a:hover { text-decoration: underline; } /* 1.35.1: 24 px tall to tap (was 23) */
 
 /* Report evidence and competence overview */
 .evidence { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -641,6 +650,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .proud-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .proud-item { margin: 0; } .proud-item img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; }
 .heat-table td.heat { background: color-mix(in srgb, var(--ok-bg) calc((1 - var(--heat)) * 100%), #8fd19a calc(var(--heat) * 100%)); }
+.heat-table td.heat .muted { color: var(--ink); } /* 1.35.2: grey on the green was 3.8:1 */
 .access-form .field { display: flex; flex-direction: column; gap: 4px; }
 @media print { .evidence-img { width: 80px; height: 60px; } .how-link { display: none; } }
 .pin-num { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--comb); color: #fff; font-size: .78rem; font-weight: 700; align-items: center; justify-content: center; }
@@ -665,7 +675,7 @@ fieldset > legend + * { clear: both; }
 .consent-table td:first-child, .consent-table th:first-child { text-align: left; }
 .consent-state { font-size: 1.1rem; }
 .cs-no, .cs-disagree { color: var(--err); }
-.cs-yes { color: #2e7d32; }
+.cs-yes { color: var(--ok); } /* 1.35.1: the same green, and its lighter shade in dark mode (it was 3.5 : 1 there) */
 
 /* Support the project (1.2.3) */
 .donate-link { opacity: .8; }
@@ -1105,11 +1115,11 @@ mark.word-flag { background: #FFD6D9; color: inherit; border-radius: 4px; paddin
 .lib-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
 .lib-facts dt { color: var(--muted); } .lib-facts dd { margin: 0; }
 .lib-avail { font-weight: 600; margin: 0; }
-.lib-stars { color: #c98a00; letter-spacing: 1px; } .lib-stars.big { font-size: 1.3rem; margin: 0; }
+.lib-stars { color: #9a6700; letter-spacing: 1px; } body.dark .lib-stars, body.dark .lib-star-pick button { color: #d99a1a; } /* 1.35.2: 2.95:1 before, now at least 4.4:1 */ .lib-stars.big { font-size: 1.3rem; margin: 0; }
 .lib-reviews { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .lib-reviews li { border-left: 3px solid var(--cream-2); padding-left: 12px; } .lib-reviews p { margin: 4px 0; }
 .lib-star-pick { display: flex; gap: 4px; }
-.lib-star-pick button { font-size: 2rem; line-height: 1; background: none; border: 0; cursor: pointer; color: #c98a00; padding: 4px; min-width: 44px; min-height: 44px; }
+.lib-star-pick button { font-size: 2rem; line-height: 1; background: none; border: 0; cursor: pointer; color: #9a6700; padding: 4px; min-width: 44px; min-height: 44px; }
 .lib-review-form { border-top: 1px solid var(--line); padding-top: 12px; }
 .lib-review-body mark { background: var(--warn-bg); padding: 0 2px; }
 .lib-cover-pick { gap: 8px; }
@@ -1459,3 +1469,28 @@ body.ui-pro.dark .status-chart-box { --s1: #338ced; --s2: #e76624; --s3: #00a888
 .oss-value.sc-low { background: #B3261E; }
 .oss-value.bp-silver { background: #C0C0C0; color: #1A1A1A; }
 .oss-value.bp-gold { background: #FFD700; color: #1A1A1A; }
+
+/* 1.35.1: a field that is not right – outlined in red, with the words under it (fieldError() in core.js) */
+:is(input, select, textarea)[aria-invalid="true"] { border-color: var(--err); }
+.ui-pro :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--err); }
+.ui-pro :is(input, select, textarea)[aria-invalid="true"]:focus { border-color: var(--err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--err) 22%, transparent); }
+.field-error { color: var(--err); font-size: .88rem; font-weight: 600; }
+
+/* 1.35.1: a password field with a button to show or hide what was typed (passwordField() in core.js) */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 52px; }
+.pw-toggle { position: absolute; top: 2px; right: 2px; bottom: 2px; width: 46px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 8px; color: var(--muted); cursor: pointer; }
+.pw-toggle:hover { color: var(--ink); }
+.pw-toggle .ico svg { width: 22px; height: 22px; }
+
+/* 1.35.1: class page – the sections in groups: a row of groups, then the sections of the group that is open */
+.class-nav { margin: 0 0 18px; }
+.class-nav .tabs, .ui-pro .class-nav .tabs { margin-bottom: 10px; }
+.subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.subtabs .chip { text-decoration: none; min-height: 36px; }
+/* On a phone the groups stand three to a row, the same width each, so that the last one is not left alone on a line. */
+@media (max-width: 480px) {
+  .class-nav .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .class-nav .tab { text-align: center; white-space: normal; padding-left: 4px; padding-right: 4px; }
+}
+a.back { display: inline-block; min-height: 24px; line-height: 24px; } /* 1.35.2: 24 px to hit */

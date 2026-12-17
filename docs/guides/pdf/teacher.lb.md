@@ -1,4 +1,4 @@
-<!-- translated from teacher.en.md, sha256 c61b2370bea3 -->
+<!-- translated from teacher.en.md, sha256 d279e35f66e8 -->
 # Dyson-Nestbox: Guide fir Enseignanten
 <!-- subtitle: D’Schouljoer Schrëtt fir Schrëtt, a wat ze maachen ass, wann eppes net klappt -->
 
@@ -7,7 +7,7 @@
 ## 1. Virun der éischter Stonn
 
 1. Huelt d’Invitatioun per E-Mail un a wielt e Passwuert (oder mellt Iech mat Google oder Microsoft un, wann Är Schoul dat ageriicht huet – schreift Är Schoul hire Kont vir, benotzt dee Knäppchen: et gëtt kee separaat Passwuert). Wielt an den **Astellungen** **Umeldung an zwee Schrëtt aschalten**.
-2. Maacht Är Klass op a kontrolléiert d’Lëscht vun de Kanner. Feelt een oder ass an der falscher Klass? Frot den Administrateur vun der Schoul.
+2. Maacht Är Klass op. Hir Beräicher sinn a fënnef Gruppen zortéiert (Aarbecht, Klass, Aktivitéiten, Liesen a Famillen); d’Zeil drënner weist d’Beräicher vun der gewielter Grupp. Kontrolléiert d’Lëscht vun de Kanner (**Klass → Kanner**). Feelt een oder ass an der falscher Klass? Frot den Administrateur vun der Schoul.
 3. Wielt **QR-Code vun der Klass an Umeldekaarten**. Dréckt de QR-Plakat vun der Klass fir d’Mauer an eng Umeldekaart fir all Kand (an engem zouene Couvert heemschécken).
 4. Kuckt no, ob d’Familljen den **Elterebréif** hunn an op de **Choix vun den Elteren** geäntwert hunn. All Kand kann Dyson-Nestbox, Fotoen, Stëmm an d’Deelen nëmmen esou wäit benotzen, wéi seng Famill zougestëmmt huet.
 5. Probéiert alles selwer mat der **Kanner-Usiicht** aus (iewescht Leescht oder Säit vun der Klass), ier Dir et der Klass weist.
@@ -22,7 +22,7 @@
 
 ## 3. All Woch
 
-- Stellt d’**Rechtschreiwungs**-Lëscht an d’**Eemol-Eens** an, gitt **Liesbicher** a kuckt de Bicher-Tab vun der Klass (wie liest, Wierder fir ze üben).
+- Stellt d’**Rechtschreiwungs**-Lëscht an d’**Eemol-Eens** an, gitt **Liesbicher** a kuckt an Ärer Klass **Liesen → Bicher** (wie liest, Wierder fir ze üben).
 - Kuckt d’**Iwwersiicht** vun all Aufgab a erënnert d’Kanner, déi nach net ofginn hunn.
 - D’Familljen kréien automatesch e **Freidesresumé** per E-Mail.
 
@@ -49,7 +49,7 @@ Bei der **Ausléin** scannt Dir d’Bibliothéikskaart vum Kand oder tippt den N
 
 **Doheem liesen, Formulairen a Vertriedungen (1.24.0):** d’Familljen droen d’Liesen doheem an; den Tab **Doheem liesen** vun der Klass weist all Kand an d’**Liesaktioun** vun der Klass (kee Classement). **Formulairen** freet d’Familljen no engem Ausfluch oder enger Aktivitéit: gesinn, wien geäntwert huet, erënneren, Pabeierziedelen androen, d’Lëscht drécken – an do ni no der Gesondheet froen. Ewech? **Astellunge vun der Klass → Vertriedung ginn** gëtt d’Klass bis zu engem Datum engem Kolleg; et hält vu selwer op.
 
-**Säll a sécher Videoen (1.26.0):** Ënner **Säll** reservéiert Dir de Festsall, de Computersall oder den iPad-Won no Stonnen, eemol oder all Woch; ass eppes besat, gëtt e fräie Sall vun der selwechter Zort proposéiert. Ënner **Videoen** setzt Dir e YouTube- oder Vimeo-Link an an dréckt op **Kontrolléieren**, oder lued e Fichier erop; wielt Start, Stopp an d’Froe fir d’Enn. D’Kanner gesinn e Video eréischt, wann een aus dem Personal ugekräizt huet, datt hien e ganz gekuckt huet. Reklamm, déi de Besëtzer vun engem YouTube-Video gewielt huet, ka trotzdeem optrieden; fir déi Jéngst si Fichieren méi sécher.
+**Säll a sécher Videoen (1.26.0):** Ënner **Säll** reservéiert Dir de Festsall, de Computersall oder den iPad-Won no Stonnen, eemol oder all Woch; ass eppes besat, gëtt e fräie Sall vun der selwechter Zort proposéiert. Ënner **Videoen** setzt Dir e YouTube- oder Vimeo-Link an an dréckt op **Préiwen**, oder lued e Fichier erop; wielt Start, Stopp an d’Froe fir d’Enn. D’Kanner gesinn e Video eréischt, wann een aus dem Personal ugekräizt huet, datt hien e ganz gekuckt huet. Reklamm, déi de Besëtzer vun engem YouTube-Video gewielt huet, ka trotzdeem optrieden; fir déi Jéngst si Fichieren méi sécher.
 
 **Clubs, Léierpläng, Sëtzpläng, Lob a Formatiounen (1.27.0):** **Clubs** hu Plazen, eng Waardelëscht an d’Presenz; d’Familljen vun engem Kand, dat haut als absent agedroen ass, kréien eng E-Mail. **Léierpläng** (Tab vun der Klass) si verschlësselt an nëmme fir d’Personal vum Kand, d’Responsabel vun de Pläng an d’Admins siichtbar; deelt een bewosst mat der Famill. **Sëtzplang** a **Lob** sinn Tabs vun der Klass – Lob mat de Wierder vun der Schoul, ouni Punkten a Ranglëschten. **Säll → Problem mellen** fir alles, wat futti ass. **Formatiounen** weist d’Reegele fir ze liesen an d’Formatiounen.
 

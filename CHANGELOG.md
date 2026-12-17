@@ -4,6 +4,63 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.35.2] – 2026-12-17
+
+**A full check of the code, every page as every kind of person, the guides and the walls between schools – and what it found, fixed.** About 1,900 page visits and 1,400 button presses as an admin, a teacher, support staff, a parent and a pupil gave no script error and no server error; the faults were in who-sees-what on a server with several schools, in words that mean two things, and in small accessibility details. The report is in the project's documents ("full check, 17 December 2026"). This version contains 1.35.1, which was built the day before and not released on its own. No database changes; no new app version.
+
+### Security
+- **A pupil's name could cross from one school to another** on a server with several schools: an admin or a learning-plan lead of school B who asked for the learning plans of a pupil number of school A (`GET /api/plans/pupil/:pupilId`) was answered with that pupil's first name, the first letter of the family name and the picture – no plan, no other data. The check now also asks that the pupil belongs to the same school. A server with one school was not affected.
+- **The e-mail check page showed the whole server's list.** **Admin → School settings → E-mail** lists the last messages sent (address shortened to its first letter and domain, subject, time, result). The list was the server's, so on a server with several schools an admin also saw the other schools' entries. Each message is now recorded with its school, and an admin sees only their own school's.
+- **"What Dyson-Nestbox stores", the letter to parents, the legal notice and the accessibility statement always spoke for the first school of the server.** On a server with several schools, people of the second school read the first school's name, contact and keeping times (and a demo visitor read the real school's). These pages now use the school of the person who is signed in, or the school named in the address.
+- **Addresses that start with a dot are not pages of the app.** `/.env`, `/.git/config` and the like were answered "200 OK" with the app's empty page – nothing was ever disclosed, but outside scanners list that as a file that was found. They are answered 404 now; the real `/.well-known/` files are unchanged.
+- **New test: the walls between schools and between families** ([`tests/school-walls.test.js`](tests/school-walls.test.js), part of `npm test`). One school fills itself through every route that adds or changes; then a visitor and the pupil, parent, teacher and admin of a second school call every one of the server's routes with the first school's ids – no answer may contain a word of the first school's, and none of its rows may be different afterwards. The same inside one school: a pupil and a parent against another class and family. The routes are read from the router, so new routes are swept without being added by hand. It finds the three faults above on 1.35.1.
+
+### Fixed
+- **Words that mean two things.** The English text is the key for every translation, so one English word used in two senses got one translation for both. Found by comparing every guide with the screens: **Open** (a button, and a state: French showed "Ouvert" on buttons, Portuguese and Italian "Abrir/Apri" for a state), **Left/Right** in the quiz editor's matching pairs (shown as "Parti" and "Bonne réponse", "Fortgaangen" and "Richteg"…), **Book** as a column heading in the library ("Réserver"), **Subject** of a video or library item ("Objet", "Betreff") and of a message in Portuguese and Italian ("Disciplina", "Materia"), **You** on a pupil's lane in the times-tables race ("Vous", "Sie"), **Time** of day ("Temps", "Tempo"), **To** at the end of a period ("À", "An"; now **Until**, as on the other forms), **Finished** for a video ("Fertig gelesen"), **Admin** as a person, and the heading **School admin** in French and Luxembourgish (a person; now "Administration de l'école", "Administratioun vun der Schoul", as in the guides). A key can now carry a hint for translators after ` ##` – `t('Open ##status')` – which is never shown.
+- **"💡 Ideas and feedback" and "🐞 Report a problem"** at the foot of the page said "Page not found" when opened in a new tab or from a bookmark. They are real addresses now: the home page opens with the form on top.
+- **Accessibility**, from running the app's own checker on every page instead of its usual list: the fields whose name was only the grey example text, or nothing – in two dozen places (quiz and task editors, learning plans, clubs, the live board, class videos, reading reviews, rooms, library reviews, praise words, the import page) – now have a name that stays; "ⓘ How this works", small text buttons and the right-answer marks in the quiz editor are 24 px to hit; the library's stars (2.95:1) and the "?" of an empty answer in the times-tables games (1.4:1) can be seen; the quiz a pupil takes, and the legal and accessibility pages when empty, have a heading; the practice apps' page has a heading for screen readers; one doubled id on **Admin → Import**.
+
+### Tests
+- **A false alarm in the Markdown fuzz rule.** The rule that looks for script links threw every HTML entity away before looking, so the harmless relative address `jav&amp;ascript:…` – a "&" typed by an author, which no browser takes for a script – was read as `javascript:…`. A random seed met it during this check (`FUZZ_SEED=770509152`); sooner or later it would have turned a test run red for no reason. The rule now reads an address as a browser does: entities decoded once, then tabs, newlines and control characters ignored. Ten further seeds of 3,000 changes on each of the eight targets found nothing.
+
+### Documentation
+- **Guides:** the paragraph on **🌙 Parents' evenings** (booking all of a child's teachers, the waiting list) was in the English parent guide only; it is now in the French, German, Luxembourgish, Portuguese and Italian ones. About twenty button names in the guides now read exactly as on the screen (for example "Faire l'appel d'aujourd'hui", "Heutige Anwesenheit erfassen", "E Kolleeg invitéieren", "Or download the app file"). The printable guides are made again.
+- **Privacy notice for parents** (the template, in English, French, German, Luxembourgish and Portuguese): a row for **🐞 Report a problem**, which was in the retention schedule and the record of processing but not in the notice.
+- **API:** password reset, `/.well-known/assetlinks.json` and the e-mail test were missing from [docs/developers/api.md](docs/developers/api.md). **Settings:** `UPDATE_REPO`, `WEB_UPDATES`, `UPDATE_DIR` and `ALLOWED_SIGNERS_FILE` are in [docs/install/configuration.md](docs/install/configuration.md).
+- **[`security-insights.yml`](security-insights.yml)** (new): the OpenSSF Security Insights file – who to write to, how releases are signed, which scanners run – in the form that OpenSSF's tools read.
+- The review is recorded in [docs/security/reviews.md](docs/security/reviews.md).
+
+## [1.35.1] – 2026-12-16
+
+**What the first outside test of the Android app found: one message that could not be read, and five suggestions – all changed.** The app shows the school's server pages, so these changes reach every installed app with this server update; there is no new app version. No database changes.
+
+### Fixed
+- **Messages hidden behind a pop-up** (the test's one failed check, *minor*): on **Calendar → New event**, pressing **Add to the calendar** without a title or a day showed "Please add a title and a day." *behind* the form, so nothing seemed to happen. A pop-up – and a part of the page shown full screen, such as the phonics board – is drawn above everything else on the page, and the red and dark message bars were left underneath. They are now shown inside whichever is on top, in every pop-up of the app, and screen readers hear them there too.
+- **The words also appear at the field.** When a form finds one field missing, that field is outlined in red, the same words stand under it, and the cursor moves there – so a long form on a phone scrolls back to what is missing. Used by New event, parents' evenings and meeting times, tasks, spelling lists, rooms and faults, live lessons, library books, standards, captured photos and problem reports.
+- **Message bars in dark mode** had white words on a light bar and could not be read; the words are now dark. On a phone the bars sit above the bottom bar instead of on top of it. A tap puts a message away, and the same message is not stacked twice.
+- **Closing a question with ✕ or Esc** now answers *no*. Before, nothing was answered, and the button that had asked – **Approve all**, **Delete**, **Finish** – stayed greyed out until the page was loaded again.
+- **Quiz:** going back to a spoken question no longer loses its recording, and a recording stops when the pupil leaves the question.
+- Found by the app's own accessibility check while testing these changes: the green *✓ Allowed* under **Parents' choices** was too dark to read in dark mode (3.5 : 1, now 9.6 : 1), and the four links under the sign-in page were 23 px tall to tap (now 27).
+
+### Changed
+- **Forms speak in the app's own words** (suggestion 1). A badly formed email address on the sign-in page brought up the browser's own bubble ("Please include an '@'…") – in the language of the phone, not of the screen. Every form now says it in the red bar and under the field, in the six languages: *Please type the full email address, for example name@example.com.*, *Please fill in "Password".*, *"New password" needs at least 10 characters.* The browser still does the checking.
+- **Show or hide the password** (suggestion 2): an eye button in every password field – sign in, new password, invitation, first set-up, Settings. The password goes back to dots when the form is sent.
+- **One language choice on the sign-in page** (suggestion 3): the row with the six languages by name stays; the drop-down in the top bar is left out on that page only.
+- **Quizzes ask before finishing with gaps** (suggestion 4). A pupil could tap **Next** through every question and finish with 0 out of 5. Now: *Questions without an answer yet: 1, 3, 5. Finish anyway?* – **Back to the questions** opens the first of them. Putting things in order always counts as answered; a matching question counts when every line has a partner; a spoken question is left out when recordings are switched off for the pupil.
+- **Class page: the sections in five groups** (suggestion 5), on every screen size. The twenty links in a row took up most of a phone screen before any work showed. Now a first row has the groups, and a second row the sections of the group that is open:
+  - **Work** – To approve, Class nest, Tasks, Mark book
+  - **Class** – Pupils, Praise, Seating, Learning plans, Class settings
+  - **Activities** – Spelling, Times tables, Vocabulary, Quizzes, Videos, Practice
+  - **Reading** – Reading aloud, Books, Home reading
+  - **Families** – Parents' choices, Forms
+
+  A group's name opens its first section; the number waiting for approval shows on **Work** while another group is open. Every address (`#/class/1/tasks`) works as before. Teacher guide updated in English, French, German and Luxembourgish.
+
+### For developers
+- `web/js/checks.js` holds the decisions that need no browser (where a message goes, what is wrong with a field, which questions have no answer, the groups of the class page), with `tests/checks.test.js`. A new section of the class page must be added to `CLASS_GROUPS`; the test fails if it is forgotten.
+- `fieldError(input, text)` and `passwordField(label, input, hint)` in `core.js` – see [architecture](docs/developers/architecture.md#browser).
+- [Publishing on Google Play](docs/developers/google-play.md) records what the closed test found, for the questions Play asks before production access.
+
 ## [1.35.0] – 2026-12-15
 
 **The Security checks card shows the OpenSSF Baseline level and REUSE compliance too, and slow moments are logged with their cause.** No database changes. Only servers with `PROJECT_BADGES=true` show the card; nothing changes for the others.

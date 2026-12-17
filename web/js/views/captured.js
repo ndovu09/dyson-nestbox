@@ -4,7 +4,7 @@
 // pictures and sounds until they are uploaded, then deletes them.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, state, toast, busy, go, fmtDate, inApp, appCan, featureOn } from '../core.js';
+import { h, t, get, post, api, state, toast, fieldError, busy, go, fmtDate, inApp, appCan, featureOn } from '../core.js';
 import { withConsentCheck } from './consent.js';
 import { isStaffRole } from './common.js';
 
@@ -60,7 +60,7 @@ export async function capturedPage(main) {
       h('p', { class: 'small muted' }, fmtDate(f.createdAt, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })),
       media, who ? h('label', { class: 'field' }, h('span', null, t('Who is it for?')), who) : null, words, h('div', { class: 'row wrap' }, add, del));
     add.addEventListener('click', busy(add, async () => {
-      if (who && !who.value) { toast(t('Please choose who it is for.'), 'error'); return; }
+      if (who && !who.value) { fieldError(who, t('Please choose who it is for.')); return; }
       const body = { kind: f.kind === 'photo' ? 'photo' : f.kind, body: words.value.trim(), fileIds: [f.id], pupilId: who ? Number(who.value) : undefined };
       const r = isStaffRole(role) ? await withConsentCheck((extra) => post('/api/posts', { ...body, ...extra })) : await post('/api/posts', body);
       if (!r) return;

@@ -174,7 +174,7 @@ const GAMES = {
     const rival = h('span', { class: 'tt-runner rival', 'aria-hidden': 'true' }, '🐓');
     const status = h('p', { class: 'small muted center', 'aria-live': 'polite' }, t('First to {n} right answers wins.', { n: GOAL }));
     const track = h('div', { class: 'tt-track' },
-      h('div', { class: 'tt-lane' }, h('span', { class: 'tt-lane-label' }, t('You')), me, h('span', { class: 'tt-flag', 'aria-hidden': 'true' }, '🏁')),
+      h('div', { class: 'tt-lane' }, h('span', { class: 'tt-lane-label' }, t('You ##pupil')), me, h('span', { class: 'tt-flag', 'aria-hidden': 'true' }, '🏁')),
       h('div', { class: 'tt-lane' }, h('span', { class: 'tt-lane-label' }, g.best ? t('Your best') : t('Practice hen')), rival, h('span', { class: 'tt-flag', 'aria-hidden': 'true' }, '🏁')));
     const box = h('div', { class: 'tt-box' });
     stage.replaceChildren(track, status, box);

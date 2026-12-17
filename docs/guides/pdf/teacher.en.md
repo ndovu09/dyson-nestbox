@@ -6,7 +6,7 @@
 ## 1. Before the first lesson
 
 1. Accept the email invitation and choose a password (or sign in with Google or Microsoft if your school set it up – if your school requires its account, use that button: there is no separate password). In **Settings**, choose **Turn on two-step sign-in**.
-2. Open your class and check the list of pupils. Someone missing or in the wrong class? Ask the school’s admin.
+2. Open your class. Its sections are sorted into five groups (Work, Class, Activities, Reading and Families); the row under them shows the sections of the group you chose. Check the list of pupils (**Class → Pupils**). Someone missing or in the wrong class? Ask the school’s admin.
 3. Choose **Class QR and sign-in cards**. Print the class QR poster for the wall, and a sign-in card for each pupil (send them home in a sealed envelope).
 4. Check that families have the **letter to parents** and have answered the **parents’ choices**. Each pupil can use Dyson-Nestbox, photos, voice and sharing only as far as their family agreed.
 5. Try everything yourself with **Pupil view** (top bar or class page) before you show the class.
@@ -21,7 +21,7 @@
 
 ## 3. Every week
 
-- Set the **spelling** list and **times tables**, give **reading books**, and look at the class’s Books tab (who reads, words to work on).
+- Set the **spelling** list and **times tables**, give **reading books**, and look at **Reading → Books** in your class (who reads, words to work on).
 - Check the **overview** of each task and send reminders to pupils who have not handed in.
 - Families get a **Friday summary** by email automatically.
 

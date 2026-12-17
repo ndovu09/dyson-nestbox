@@ -17,7 +17,7 @@ D’Personal kann e Kand aus all Klass derbäisetzen, e Kand eraushuelen oder en
 
 ## D’Presenz
 
-Maacht de Club op an tippt op **📋 D’Presenz vun haut huelen** (oder op **Presenz** nieft engem Termin): **Present**, **Ze spéit**, **Absent** oder **Entschëllegt**, an **All déi aner sinn do** fir de Rescht. Wann Dir d’Presenz vun haut späichert, kréien d’Famille vun de Kanner, déi als **absent** markéiert sinn, direkt eng E-Mail – sou feelt e Kand, dat beim Fussball erwaart gouf an net komm ass, ni, ouni datt et een weess.
+Maacht de Club op an tippt op **📋 Haut d’Presenz ophuelen** (oder op **Presenz** nieft engem Termin): **Present**, **Ze spéit**, **Absent** oder **Entschëllegt**, an **All déi aner sinn do** fir de Rescht. Wann Dir d’Presenz vun haut späichert, kréien d’Famille vun de Kanner, déi als **absent** markéiert sinn, direkt eng E-Mail – sou feelt e Kand, dat beim Fussball erwaart gouf an net komm ass, ni, ouni datt et een weess.
 
 **Sot en Termin of** (mat engem Grond), da kréien d’Famille vun de Kanner am Club eng E-Mail. **Presenzlëscht (CSV)** luet all d’Terminen erof.
 

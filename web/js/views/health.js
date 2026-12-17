@@ -1,7 +1,7 @@
 // School health (admin) and "Report a problem" (everyone except pupils) – 1.9.0.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, state, toast, modal, field, busy, confirmBox, fmtTime, inApp, appCan, recentErrors, upload } from '../core.js';
+import { h, t, get, post, api, state, toast, fieldError, modal, field, busy, confirmBox, fmtTime, inApp, appCan, recentErrors, upload } from '../core.js';
 import { screenshotPart } from '../screenshot.js';
 import { adminNav, needs2fa } from './admin.js';
 
@@ -117,7 +117,7 @@ export function reportProblem() {
   shot = screenshotPart(shotSlot.closest('dialog'));
   shotSlot.append(shot.el);
   send.addEventListener('click', busy(send, async () => {
-    if (!text.value.trim()) { toast(t('Please describe the problem.'), 'error'); return; }
+    if (!text.value.trim()) { fieldError(text, t('Please describe the problem.')); return; }
     if (!shot.ready()) { toast(t('Please hide anything private in the screenshot and tick the box, or remove the screenshot.'), 'error'); return; }
     let shotId = null;
     const blob = await shot.blob();

@@ -14,7 +14,7 @@ function detailsFields(item, lists) {
   const shared = h('input', { type: 'checkbox', checked: item.shared !== false });
   const dl = [h('datalist', { id: 'lib-subjects' }, (lists.subjects || []).map((s) => h('option', { value: s }))), h('datalist', { id: 'lib-years' }, (lists.yearGroups || []).map((s) => h('option', { value: s })))];
   return {
-    el: [field(t('Title'), title), h('div', { class: 'grid two' }, field(t('Subject'), subject), field(t('Year group'), year)),
+    el: [field(t('Title'), title), h('div', { class: 'grid two' }, field(t('Subject ##school'), subject), field(t('Year group'), year)),
       h('label', { class: 'check' }, shared, ' ', t('Share with all staff at this school')), dl],
     value: () => ({ title: title.value, subject: subject.value, yearGroup: year.value, shared: shared.checked }),
   };
@@ -59,7 +59,7 @@ export async function libraryPage(main) {
   const back = q0.class ? `#/class/${q0.class}/${q0.kind === 'quiz' ? 'quizzes' : 'tasks'}` : '#/';
   const search = h('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search'), value: q0.q || '' });
   const kind = h('select', { 'aria-label': t('Type') }, [['', t('Tasks and quizzes')], ['task', t('Tasks')], ['quiz', t('Quizzes')]].map(([v, l]) => h('option', { value: v, selected: (q0.kind || '') === v }, l)));
-  const subject = h('select', { 'aria-label': t('Subject') });
+  const subject = h('select', { 'aria-label': t('Subject ##school') });
   const year = h('select', { 'aria-label': t('Year group') });
   const mine = h('input', { type: 'checkbox' });
   const list = h('div', { class: 'stack' });

@@ -262,7 +262,7 @@ export function register(r, app) {
     if (!app.limiter.hit('mailtest:' + u.id, 5, 10 * 60000)) fail(429, 'too_many_attempts');
     const mail = compose({ lang: u.lang, school: ctx.school.name, name: u.first_name, subject: tr(u.lang, 'test_subject'), lines: [tr(u.lang, 'test_body', { school: ctx.school.name })] });
     try {
-      const r2 = await app.mailer.send({ to: u.email, ...mail });
+      const r2 = await app.mailer.send({ to: u.email, ...mail, schoolId: u.school_id });
       return { ok: true, result: r2, to: u.email };
     } catch (e) {
       return { ok: false, error: String(e.message || e).replace(/AUTH \S+ \S+/g, 'AUTH …').slice(0, 300), to: u.email };
@@ -472,9 +472,17 @@ export function register(r, app) {
     sendFileRange(ctx.req, ctx.res, { buffer: Buffer.from(text, 'utf8'), mime: 'text/plain; charset=utf-8', name: `concern-${x.id}.txt`, download: true });
   });
   r.get('/api/admin/email-log', (ctx) => {
-    admin(ctx);
+    const me = admin(ctx);
+    // 1.35.2: one server can hold several schools, and the list of sent messages is the server's. Show an admin
+    // only their own school's: messages sent for this school, or (when the sender did not say) to an address
+    // that belongs to this school and to no other.
+    const ofThisSchool = (m) => {
+      if (m.schoolId != null) return m.schoolId === me.school_id;
+      const schools = ctx.db.all('SELECT DISTINCT school_id FROM users WHERE lower(email) = lower(?)', String(m.to || ''));
+      return schools.length > 0 && schools.every((s) => s.school_id === me.school_id);
+    };
     return { smtp: cfg.smtp ? { host: cfg.smtp.host, port: cfg.smtp.port, secure: cfg.smtp.secure, from: cfg.smtp.from } : null,
-      recent: ctx.demo ? [] : app.mailer.sent.slice(-20).reverse().map((m) => ({ to: m.to.replace(/^(.).*(@.*)$/, '$1…$2'), subject: m.subject, at: m.at, status: m.status, error: m.error || null })) };
+      recent: ctx.demo ? [] : app.mailer.sent.filter(ofThisSchool).slice(-20).reverse().map((m) => ({ to: m.to.replace(/^(.).*(@.*)$/, '$1…$2'), subject: m.subject, at: m.at, status: m.status, error: m.error || null })) };
   });
 
   // ---- Imports and roster sync ------------------------------------------------

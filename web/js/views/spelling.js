@@ -3,7 +3,7 @@
 // language if it has one. Without either, games use the example sentence or a quick look.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText, randomInt } from '../core.js';
+import { h, t, api, get, post, go, toast, fieldError, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText, randomInt } from '../core.js';
 import { audioRecorder } from '../media.js';
 import { tryAsPupil } from './common.js';
 import { voiceFor as findVoice } from '../speak.js';
@@ -178,7 +178,7 @@ export async function spellingEdit(main, { id }) {
   const save = h('button', { class: 'btn primary big', type: 'button' }, isNew ? t('Create spelling list') : t('Save spelling list'));
   save.addEventListener('click', busy(save, async () => {
     const words = rows.filter((r) => r.word.trim());
-    if (!title.value.trim()) { toast(t('Please add a title.'), 'error'); return; }
+    if (!title.value.trim()) { fieldError(title, t('Please add a title.')); return; }
     if (!words.length) { toast(t('Please add at least one word.'), 'error'); return; }
     const body = {
       classId: Number(classId), title: title.value, lang: lang.value, weekOf: weekOf.value || null, testDate: testDate.value || null, caseSensitive: caseSens.checked,

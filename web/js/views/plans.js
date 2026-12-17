@@ -11,7 +11,7 @@ const NOTE = () => ({ review: t('Review'), staff: t('Staff only'), voice: t('Wha
 /** The class tab: who has a plan, and when it is to be reviewed. */
 export async function plansTab(body, classId) {
   const [d, cls] = await Promise.all([get(`/api/plans?classId=${classId}`), get(`/api/classes/${classId}`)]);
-  const pick = h('select', null, h('option', { value: '' }, t('Child…')), cls.pupils.filter((p) => !p.sample).map((p) => h('option', { value: p.id }, p.name)));
+  const pick = h('select', { 'aria-label': t('Child') }, h('option', { value: '' }, t('Child…')), cls.pupils.filter((p) => !p.sample).map((p) => h('option', { value: p.id }, p.name)));
   body.append(h('div', { class: 'card stack small-gap' },
     h('div', { class: 'row between wrap' }, h('h2', null, '🧩 ', t('Learning plans')), howLink('guides/plans.md')),
     h('p', { class: 'small muted' }, t('Plans for children who need extra support: what helps them, targets, and reviews. Only the staff who teach the child, plan leads and admins can open them, and each time is logged. Families see a plan only if you share it.')),
@@ -29,7 +29,7 @@ function targetEditor(list) {
   const box = h('div', { class: 'stack small-gap' });
   const draw = () => box.replaceChildren(...list.map((x, i) => {
     const inp = (k, ph, rows) => { const el = rows ? h('textarea', { rows, placeholder: ph }, x[k] || '') : h('input', { value: x[k] || '', placeholder: ph }); el.addEventListener('input', () => { x[k] = el.value; }); return el; };
-    const st = h('select', null, Object.entries(TSTATUS()).map(([k, [, l]]) => h('option', { value: k, selected: k === x.status }, l)));
+    const st = h('select', { 'aria-label': t('Status') }, Object.entries(TSTATUS()).map(([k, [, l]]) => h('option', { value: k, selected: k === x.status }, l)));
     st.addEventListener('change', () => { x.status = st.value; });
     return h('div', { class: 'card stack small-gap target-edit' },
       h('div', { class: 'row between' }, h('strong', null, t('Target {n}', { n: i + 1 })), h('button', { class: 'linklike small', type: 'button', 'aria-label': t('Remove'), onclick: () => { list.splice(i, 1); draw(); } }, '✕')),
@@ -56,7 +56,7 @@ export async function planPage(main, { pupilId }) {
     const strengths = ta('strengths'), needs = ta('needs'), support = ta('support', 2), helps = ta('helps', 2);
     const review = h('input', { type: 'date', value: v.reviewOn || '' });
     const fam = h('input', { type: 'checkbox', checked: v.familyCanSee }), kid = h('input', { type: 'checkbox', checked: v.pupilCanSee });
-    const status = h('select', null, [['active', t('Active')], ['closed', t('Closed')]].map(([k, l]) => h('option', { value: k, selected: k === v.status }, l)));
+    const status = h('select', { 'aria-label': t('Status') }, [['active', t('Active')], ['closed', t('Closed')]].map(([k, l]) => h('option', { value: k, selected: k === v.status }, l)));
     const ok = h('button', { class: 'btn primary', type: 'button' }, t('Save'));
     const close = modal(p ? p.title : t('New plan'), [
       field(t('Title'), title), field(t('Strengths'), strengths), field(t('What is hard'), needs), field(t('What helps'), helps, t('Children see this if you let them see their targets.')),
@@ -80,8 +80,9 @@ export async function planPage(main, { pupilId }) {
 /** One plan, for staff or a family. */
 function planCard(p, { staff = false, onEdit, onChange } = {}) {
   const sec = (label, text) => (text ? h('div', null, h('h3', null, label), h('p', { class: 'pre-wrap' }, text)) : null);
-  const noteText = h('textarea', { rows: 2, maxlength: 4000, placeholder: staff ? t('What has changed? What next?') : t('Your comment for the school') });
-  const kind = h('select', null, ['review', 'voice', 'staff'].map((k) => h('option', { value: k }, NOTE()[k])));
+  const noteAsk = staff ? t('What has changed? What next?') : t('Your comment for the school');
+  const noteText = h('textarea', { rows: 2, maxlength: 4000, placeholder: noteAsk, 'aria-label': noteAsk });
+  const kind = h('select', { 'aria-label': t('Kind') }, ['review', 'voice', 'staff'].map((k) => h('option', { value: k }, NOTE()[k])));
   const add = h('button', { class: 'btn', type: 'button' }, staff ? t('Add') : t('Send'));
   add.addEventListener('click', busy(add, async () => { if (!noteText.value.trim()) return; await post(`/api/plans/${p.id}/notes`, { text: noteText.value, kind: kind.value }); toast(t('Saved.')); onChange?.(); }));
   return h('div', { class: 'card stack plan-card' + (p.status === 'closed' ? ' closed' : '') },

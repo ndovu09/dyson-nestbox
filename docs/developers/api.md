@@ -19,6 +19,7 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 | GET | `/api/public/stores` | What is stored, why, how long; what is never stored |
 | GET | `/.well-known/dyson-nestbox.json` | Machine-readable server info (for the Android app’s server discovery) |
 | GET | `/.well-known/security.txt` | |
+| GET | `/.well-known/assetlinks.json` | Android App Links: the app's package and signing certificate (`ANDROID_PACKAGE`, `ANDROID_CERT_SHA256`); `[]` when not set |
 | GET/POST | `/api/setup` | First-run setup with the setup code |
 
 ## Sign-in
@@ -28,6 +29,8 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 | POST | `/api/login` | `{ email, password, totp?, schoolId?, client? }` → may answer `totp_required` or `choose_school` |
 | POST | `/api/logout` | |
 | POST | `/api/magic-link` · `/api/magic-link/redeem` | Email sign-in link (15 min, single use) |
+| POST | `/api/password-reset` | `{ email }` – always the same answer, whether or not the address is known; sends a link (1 hour, single use). Not for staff who must use the school's Microsoft or Google account |
+| GET/POST | `/api/password-reset/:token` | GET: `{ firstName, email, lang }` for the page; POST `{ password }` sets the new password and ends the person's other sessions. Two-step sign-in still applies afterwards |
 | GET/POST | `/api/invite/:token` | Accept an invitation, set password |
 | GET | `/api/class-code/:token` | Class name and pupils (first name + initial, avatar) |
 | POST | `/api/class-code/:token/login` | `{ pupilId, pictures: [i,j,k] }` or `{ pupilId, pin }` |
@@ -347,7 +350,7 @@ A station is a computer with an `nb_kiosk` cookie (HttpOnly, SameSite=Strict; th
 `GET /api/admin/competences?framework=` – counts per standard and class of pupils' latest level (no names). `PUT /api/admin/settings` also takes `featuresOff: ['messages', 'app:type', …]` (1.16.2; unknown keys are dropped; `GET` returns `features: { off, list, apps }`, and `/api/me` gives `school.featuresOff`; a switched-off feature answers `403 { error: 'feature_off', feature }`), `breakMinutes` and `frontInfo: { enabled, title: { en… }, text: { en… } }`.
 
 
-`GET /api/admin/overview` · `GET/POST /api/admin/users` · `PATCH/DELETE /api/admin/users/:id` · `POST /api/admin/users/:id/invite|unlock|reset-2fa|leave` · `GET/POST /api/admin/classes` · `PATCH/DELETE /api/admin/classes/:id` · `GET/PUT /api/admin/settings` · `GET /api/admin/audit` · `GET /api/admin/concerns` · `PATCH /api/admin/concerns/:id` · `GET /api/admin/email-log` · `POST /api/admin/import/preview|apply` · `GET/PUT /api/admin/roster` · `GET /api/admin/data` · `POST /api/admin/year-end/run` · `GET /api/admin/packs/:id/download` · `GET /api/admin/export/:pupilId` · `POST /api/admin/backup`
+`GET /api/admin/overview` · `GET/POST /api/admin/users` · `PATCH/DELETE /api/admin/users/:id` · `POST /api/admin/users/:id/invite|unlock|reset-2fa|leave` · `GET/POST /api/admin/classes` · `PATCH/DELETE /api/admin/classes/:id` · `GET/PUT /api/admin/settings` · `GET /api/admin/audit` · `GET /api/admin/concerns` · `PATCH /api/admin/concerns/:id` · `GET /api/admin/email-log` (1.35.2: only the admin's own school's messages) · `POST /api/admin/email-test` (a test message to the admin's own address) · `POST /api/admin/import/preview|apply` · `GET/PUT /api/admin/roster` · `GET /api/admin/data` · `POST /api/admin/year-end/run` · `GET /api/admin/packs/:id/download` · `GET /api/admin/export/:pupilId` · `POST /api/admin/backup`
 
 ## Logo and colours (admin)
 

@@ -140,7 +140,7 @@ export async function praiseTab(body, classId) {
     })) : h('p', { class: 'muted' }, t('No praise yet.'))));
   if (state.me.user.role === 'admin') {
     const v = await get('/api/praise/values');
-    const ta = h('textarea', { rows: 5 }, v.own ? v.values.join('\n') : '');
+    const ta = h('textarea', { rows: 5, 'aria-label': t('The school’s own words for praise (admins)') }, v.own ? v.values.join('\n') : '');
     const save = h('button', { class: 'btn', type: 'button' }, t('Save'));
     save.addEventListener('click', busy(save, async () => { await api('PUT', '/api/admin/praise-values', { values: ta.value }); toast(t('Saved.')); reload(); }));
     body.append(h('details', { class: 'card' }, h('summary', null, t('The school’s own words for praise (admins)')),

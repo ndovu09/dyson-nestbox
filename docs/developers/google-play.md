@@ -102,6 +102,14 @@ cd android && JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./release.sh
 3. **Apply for production access** (Dashboard), answering the questions about the test.
 4. **Production:** promote the release, choose countries, submit for review (usually a few days for a first app).
 
+### What the first outside test found (December 2026)
+
+During the closed test an outside testing service (PrimeTestLab, report Nº 12646: app 1.3.1 on a phone with Android 14) ran seven checks. Six passed. One failed, as *minor*: on the New event form the message saying what was missing was hidden behind the form. The report also made five suggestions: the app's own words for a badly formed email address, a button to show the password, one language choice on the sign-in page, a question before a quiz is finished with unanswered questions, and the class page's sections sorted into groups.
+
+All six points were changed in server **1.35.1** (see the [changelog](../../CHANGELOG.md)). The app shows the school's server pages, so the testers had the changes as soon as the demo server was updated – without a new upload to Play.
+
+Keep this for step 3: when you apply for production access, Play asks what feedback the testers gave and what you changed because of it. The two paragraphs above are the answer.
+
 ## 7. Every later update
 
 Google Play accepts each `versionCode` only once. Since 1.34.0 Codeberg refuses to merge a pull request that changes the app without raising `versionCode`, changing `versionName` and adding the change notes in four languages (see [Android app → Publishing](android-app.md#publishing)), so by the time a change is merged its version is ready. Then, on the laptop – **no need to open Android Studio**: `release.sh` builds from the terminal with the Java and Android SDK that Android Studio installed.
