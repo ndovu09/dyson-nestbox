@@ -174,7 +174,7 @@ Deen, deen sech ëm Dyson-Nestbox këmmert – en Techniker, den IT-Koordinateur
 - Hie gesäit keng Klassen, Kanner, Famillen, Messagen, Meldunge vu Suergen, Astellungen an net d’Aktivitéitsprotokoll; de Server refuséiert alles anescht, egal wéi eng Säit e probéiert.
 - Hie muss d’Umeldung an zwee Schrëtt benotzen, wéi d’Admins.
 
-**Problemmeldungen a Warnunge vum Server ginn nëmmen un d’IT-Equipe:** d’IT-Administrateuren, plus all Admin, bei deem Dir op senger Personalsäit **Kritt och d’Problemmeldungen an d’Warnunge vum Server (IT-Equipe)** ukräizt. Ass keen an der IT-Equipe, gi se wéi virdrun un all d’Admins. **Administratioun → Zoustand** weist uewen, wien se kritt. Op engem Server, deen e puer Schoulen deelen, ginn d’Warnunge vum Server weiderhin un d’Admins vun der Plattform.
+**Problemmeldungen a Warnunge vum Server ginn nëmmen un d’IT-Equipe:** d’IT-Administrateuren, plus all Admin, bei deem Dir op senger Personalsäit **Kritt och Problemmeldungen a Serverwarnungen (IT-Team)** ukräizt. Ass keen an der IT-Equipe, gi se wéi virdrun un all d’Admins. **Administratioun → Zoustand** weist uewen, wien se kritt. Op engem Server, deen e puer Schoulen deelen, ginn d’Warnunge vum Server weiderhin un d’Admins vun der Plattform.
 
 Fir aus engem IT-Administrateur en Enseignant ze maachen (oder ëmgekéiert), ännert d’Persoun an ännert d’Roll: d’Klassen an d’Rechter als Personal gi geläscht, wann een IT-Administrateur gëtt.
 

@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 4893a2bc1742 -->
+<!-- translated from parent.md, sha256 8757237911d6 -->
 # Guida per genitori e tutori
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md)
@@ -25,7 +25,7 @@ Su un telefono o tablet Android puoi usare l’**app Dyson-Nestbox** invece del 
 
 - **Da Google Play** (o da F-Droid, quando la scuola lo indica): tocca **Disponibile su Google Play**.
 - **Senza app store, con aggiornamenti automatici:** tocca **Ottieni Dyson-Nestbox con Obtainium**. Obtainium è un’app gratuita e open source che tiene aggiornata l’app e accetta solo aggiornamenti firmati da Dyson-Nestbox.
-- **Oppure scarica il file** dalla pagina Codeberg del progetto (senza aggiornamenti automatici).
+- **Oppure scarica il file dell’app:** dalla pagina Codeberg del progetto (senza aggiornamenti automatici).
 
 Quando apri l’app, inquadra il codice QR della lettera della scuola o scrivi l’indirizzo web della scuola, poi accedi come al solito. Su iPhone o iPad, apri il sito in Safari e scegli **Condividi → Aggiungi alla schermata Home**.
 
@@ -82,6 +82,7 @@ Se tuo figlio ha due genitori con responsabilità genitoriale, rispondete entram
 
 - Apri un evento per **rispondere** (sì, no o forse, e quante persone) o per **offrire aiuto** quando servono aiutanti. Ricevi un promemoria il giorno prima e un messaggio se viene annullato.
 - **🤝 Colloqui con i genitori:** quando l’insegnante propone degli orari, compaiono in cima al calendario. Tocca **Prenota** su un orario libero (se hai due figli nella classe, scegli di quale si parla). Puoi annullare e scegliere un altro orario. Le altre famiglie non vedono quale orario hai prenotato.
+- **🌙 Colloqui con i genitori, la serata (1.14.0):** quando la scuola organizza una serata di colloqui, compare in alto con il giorno e il momento in cui aprono le prenotazioni. **✨ Prenota tutti gli insegnanti di mio figlio** trova per te la serie più breve di orari liberi. Puoi dire in quale lingua vorresti parlare e di che cosa (lo vede solo l’insegnante). Se gli orari di un insegnante sono tutti occupati, **Mettiti in lista d’attesa**: ricevi un avviso quando si libera un orario.
 - **📹 Colloqui in video:** se la scuola offre il video, puoi sceglierlo al momento della prenotazione. Qualche minuto prima, apri il Calendario e tocca **Partecipa alla videochiamata** (telefono, tablet o computer – niente da installare). La chiamata va direttamente tra te e l’insegnante, non viene registrata e termina all’ora prenotata.
 - **📝 Riepiloghi:** i colloqui non vengono registrati. L’insegnante può inviarti poi un breve riepilogo (cosa è stato concordato, i prossimi passi); lo trovi nel Calendario in **📝 Riepiloghi dei tuoi colloqui**.
 - **Prenotare con più insegnanti:** Dyson-Nestbox non permette di prenotare due colloqui alla stessa ora; gli orari liberi che si sovrappongono a uno dei tuoi sono segnalati. Dopo la prenotazione ricevi un’e-mail di conferma con un file di calendario, e **📲 Aggiungi al mio calendario** accanto a ogni colloquio.

@@ -756,10 +756,11 @@ export class Mailer {
     this.outbox = path.join(cfg.dataDir, 'outbox');
     this.sent = []; // last few messages, for tests and the admin "email check" page
   }
-  async send({ to, subject, text, html, images, attachments }) {
+  /** `schoolId` (1.35.2): which school the message belongs to, so the admin "email check" page shows a school only its own. */
+  async send({ to, subject, text, html, images, attachments, schoolId = null }) {
     const from = this.cfg.smtp?.from || this.cfg.mailFrom;
     const mime = buildMime({ from, to, subject, text, html, images, attachments });
-    const entry = { to, subject, text, images: (images || []).map((im) => im.cid), attachments: (attachments || []).map((a) => a.filename), at: new Date().toISOString(), status: 'sending' };
+    const entry = { to, subject, text, images: (images || []).map((im) => im.cid), attachments: (attachments || []).map((a) => a.filename), at: new Date().toISOString(), status: 'sending', schoolId };
     this.sent.push(entry);
     if (this.sent.length > 50) this.sent.shift();
     if (!this.cfg.smtp) {

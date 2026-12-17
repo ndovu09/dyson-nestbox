@@ -3,7 +3,7 @@
 // not see these marks in the app (they are part of the Hatch pack at the end of the year).
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox, fmtDate, query, errorText } from '../core.js';
+import { h, t, api, get, post, state, go, toast, fieldError, field, busy, modal, confirmBox, fmtDate, query, errorText } from '../core.js';
 import { rankInfo } from './times.js';
 import { appName } from './practice.js';
 import { readingChart } from './reading.js';
@@ -353,7 +353,7 @@ export async function adminCurriculum(main, { nav, needs2fa }) {
   fileBtn.addEventListener('change', async () => { const f = fileBtn.files[0]; if (f) csvBox.value = await f.text(); });
   const go2 = h('button', { class: 'btn primary', type: 'button' }, '⬆️ ', t('Import'));
   go2.addEventListener('click', busy(go2, async () => {
-    if (!name.value.trim() || !csvBox.value.trim()) { toast(t('Please add a name and the list of standards.'), 'error'); return; }
+    if (!name.value.trim() || !csvBox.value.trim()) { fieldError(name.value.trim() ? csvBox : name, t('Please add a name and the list of standards.')); return; }
     const r = await post('/api/admin/standards/import', { name: name.value, key: key.value || name.value, csv: csvBox.value });
     toast(t('{n} standards imported.', { n: r.count }));
     reload();

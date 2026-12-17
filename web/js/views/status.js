@@ -143,7 +143,7 @@ function chartBox(title, pts, series, { max = null, warn = null, unit = '', digi
 }
 function table(pts, series, digits, unit) {
   const rows = pts.slice(-60).reverse(); // the last hour is enough to read
-  return h('table', { class: 'table small' }, h('thead', null, h('tr', null, h('th', null, t('Time')), series.map((sr) => h('th', null, sr.name)))),
+  return h('table', { class: 'table small' }, h('thead', null, h('tr', null, h('th', null, t('Time ##clock')), series.map((sr) => h('th', null, sr.name)))),
     h('tbody', null, rows.map((p) => h('tr', null, h('td', null, clock(p.t)), series.map((sr) => h('td', null, p[sr.key] == null ? '—' : fmt(p[sr.key], digits) + unit))))));
 }
 const fmt = (v, digits) => Number(v).toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });

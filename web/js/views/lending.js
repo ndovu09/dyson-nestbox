@@ -3,7 +3,7 @@
 // cards; "My library" for pupils and the library card on the family page.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, go, toast, field, busy, modal, confirmBox, fmtDate, query, state, errorText, featureOn, upload, uploadTo } from '../core.js';
+import { h, t, get, post, api, go, toast, fieldError, field, busy, modal, confirmBox, fmtDate, query, state, errorText, featureOn, upload, uploadTo } from '../core.js';
 import { code39Svg, code39Ok, readImage } from '../barcode.js';
 import { howLink, isStaffRole } from './common.js';
 
@@ -317,7 +317,7 @@ export function addBookDialog(isbn) {
       h('div', { class: 'row end' }, h('button', { class: 'btn ghost', type: 'button', onclick: start }, t('Back')),
         h('button', { class: 'btn primary', type: 'button', onclick: act(async () => {
           const b = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]));
-          if (!b.title.trim()) { f.title.focus(); return toast(t('Please give the title.'), 'error'); }
+          if (!b.title.trim()) return fieldError(f.title, t('Please give the title.'));
           const codes = barcodes.value.split(/\n/).map((x) => x.trim()).filter(Boolean);
           const r = await post('/api/lending/titles', { ...b, coverUrl: coverFile ? undefined : coverUrl || undefined, coverFile: coverFile || undefined, copies: Number(copies.value) + codes.length, barcodes: codes, location: location.value, lookedUp: !!found });
           toast(t('“{title}” is in the library.', { title: r.title.title }));
@@ -428,7 +428,7 @@ function reviewForm(b, mine) {
   const starBtns = h('div', { class: 'lib-star-pick', role: 'radiogroup', 'aria-label': t('Stars') });
   const draw = () => starBtns.replaceChildren(...[1, 2, 3, 4, 5].map((n) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(n === stars), 'aria-label': t('{n} stars', { n }), class: n <= stars ? 'on' : '', onclick: () => { stars = n; draw(); } }, n <= stars ? '★' : '☆')));
   draw();
-  const text = h('textarea', { rows: 3, maxlength: 1000, placeholder: t('What did you like? Who would enjoy it?') }, mine?.body || '');
+  const text = h('textarea', { rows: 3, maxlength: 1000, placeholder: t('What did you like? Who would enjoy it?'), 'aria-label': t('What did you like? Who would enjoy it?') }, mine?.body || '');
   const hide = h('input', { type: 'checkbox', checked: !!mine?.hideName });
   const status = mine ? { pending: ['⏳', t('The librarian will read your review soon.')], approved: ['✅', t('Everyone at school can read your review.')], rejected: ['✋', t('The librarian did not put your review up.')] }[mine.status] : null;
   return h('div', { class: 'stack lib-review-form' }, h('h3', null, mine ? t('Your review') : t('Write a review')),
@@ -462,7 +462,7 @@ async function loansTab(body, s) {
       }) }, '✉️ ', t('Remind families')) : null,
       h('a', { class: 'btn ghost', href: '/api/lending/export?what=loans&open=1', download: '' }, '⬇ CSV')),
     d.loans.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
-      h('thead', null, h('tr', null, [t('Book'), t('Borrower'), t('Class'), t('Lent'), view === 'returned' ? t('Brought back') : t('Due back'), ''].map((x) => h('th', null, x)))),
+      h('thead', null, h('tr', null, [t('Book ##noun'), t('Borrower'), t('Class'), t('Lent'), view === 'returned' ? t('Brought back') : t('Due back'), ''].map((x) => h('th', null, x)))),
       h('tbody', null, d.loans.map((l) => h('tr', { class: l.overdue ? 'lib-late-row' : '' },
         h('td', null, h('a', { href: `#/lending/title/${l.titleId}` }, l.title), ' ', h('span', { class: 'small muted' }, l.barcode)),
         h('td', null, l.borrower?.name || h('em', { class: 'muted' }, t('a former pupil'))), h('td', null, l.borrower?.className || ''),
@@ -743,11 +743,11 @@ async function reservationsTab(body) {
   body.append(
     h('p', { class: 'small muted' }, t('A book that comes back goes on the reserved pile for the first person waiting, and their family is told. Not collected within {n} days, it goes to the next person or back on the shelf.', { n: d.holdDays })),
     h('section', { class: 'card stack' }, h('h2', null, '📥 ', t('On the reserved pile ({n})', { n: d.ready.length })),
-      d.ready.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, [t('Book'), t('Barcode'), t('For'), t('Until'), ''].map((x) => h('th', null, x)))),
+      d.ready.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, [t('Book ##noun'), t('Barcode'), t('For'), t('Until'), ''].map((x) => h('th', null, x)))),
         h('tbody', null, d.ready.map((r) => h('tr', null, h('td', null, h('a', { href: `#/lending/title/${r.titleId}` }, r.title)), h('td', null, h('code', null, r.barcode)), h('td', null, who(r)), h('td', null, fmtDate(r.until)),
           h('td', null, h('button', { class: 'btn ghost small', type: 'button', onclick: act(async () => { if (await confirmBox(t('Cancel this reservation? The book goes to the next person waiting, or back on the shelf.'))) { await api('DELETE', `/api/lending/reservations/${r.id}`); reload(); } }) }, t('Cancel')))))))) : h('p', { class: 'muted' }, t('Nothing on the pile.'))),
     h('section', { class: 'card stack' }, h('h2', null, '⏳ ', t('Waiting ({n})', { n: d.waiting.length })),
-      d.waiting.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, [t('Book'), t('For'), t('Queue'), t('Since'), ''].map((x) => h('th', null, x)))),
+      d.waiting.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, [t('Book ##noun'), t('For'), t('Queue'), t('Since'), ''].map((x) => h('th', null, x)))),
         h('tbody', null, d.waiting.map((r) => h('tr', null, h('td', null, h('a', { href: `#/lending/title/${r.titleId}` }, r.title), r.shelfmark ? h('span', { class: 'small muted' }, ` ${r.shelfmark}`) : null), h('td', null, who(r)), h('td', null, `#${r.position}`), h('td', null, fmtDate(r.createdAt)),
           h('td', null, h('span', { class: 'row' },
             r.onShelf && r.position === 1 ? h('button', { class: 'btn primary small', type: 'button', onclick: act(async () => { const x = await post(`/api/lending/reservations/${r.id}/hold`, {}); toast(t('Take copy {code} off the shelf and put it on the reserved pile.', { code: x.barcode })); reload(); }) }, '📥 ', t('On the shelf – put it aside')) : null,

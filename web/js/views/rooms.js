@@ -3,7 +3,7 @@
 // the school day and closures, and the usage map (how full each weekday and period is, and who was turned away).
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, go, toast, field, modal, busy, confirmBox, fmtDate, query, state, upload } from '../core.js';
+import { h, t, get, post, api, go, toast, fieldError, field, modal, busy, confirmBox, fmtDate, query, state, upload } from '../core.js';
 import { howLink } from './common.js';
 import { pickFile, imageToJpeg } from '../media.js';
 
@@ -86,7 +86,7 @@ export function bookDialog(info, { room, day, slot, onDone }) {
   const timesRow = h('div', { class: 'row wrap' }, field(t('Starts'), from), field(t('Ends'), to));
   const close = modal(t('Book a room or equipment'), [
     field(t('Room or equipment'), sel), about,
-    h('div', { class: 'row wrap' }, field(t('Day'), date), field(info.periods.length ? t('Period') : t('Time'), periodSel)), timesRow, unitsField,
+    h('div', { class: 'row wrap' }, field(t('Day'), date), field(info.periods.length ? t('Period') : t('Time ##clock'), periodSel)), timesRow, unitsField,
     field(t('What for'), title), h('div', { class: 'row wrap' }, field(t('Class'), cls), field(t('Repeat'), repeat), untilField),
     field(t('Note'), note), h('label', { class: 'check' }, remind, t('E-mail me a reminder the day before')),
     result, h('div', { class: 'row end' }, ok)], { wide: true });
@@ -242,7 +242,7 @@ export async function roomsRequests(main) {
   main.append(tabs('requests', info));
   if (!d.requests.length) { main.append(h('div', { class: 'empty' }, t('No requests waiting.'))); return; }
   main.append(h('div', { class: 'stack' }, d.requests.map((b) => {
-    const reason = h('input', { maxlength: 300, placeholder: t('A message (optional)') });
+    const reason = h('input', { maxlength: 300, placeholder: t('A message (optional)'), 'aria-label': t('A message (optional)') });
     const decide = (approve) => async (e) => {
       e.target.disabled = true;
       await post(`/api/rooms/bookings/${b.id}/decide`, { approve, series: b.inSeries > 1, reason: reason.value });
@@ -282,7 +282,7 @@ export async function roomsUsage(main) {
   const kindSel = h('select', null, [['', t('Everything')], ['room', t('Rooms')], ['equipment', t('Equipment')]].map(([v, l]) => h('option', { value: v, selected: v === kind }, l)));
   const roomSel = h('select', null, h('option', { value: 'all' }, t('All of them together')), d.rooms.map((r) => h('option', { value: r.id, selected: String(r.id) === pick }, r.name)));
   const apply = h('button', { class: 'btn', type: 'button', onclick: () => nav({ from: fromIn.value, to: toIn.value, kind: kindSel.value, room: roomSel.value }) }, t('Show'));
-  main.append(h('div', { class: 'card row wrap usage-filters' }, field(t('From'), fromIn), field(t('To'), toIn), field(t('Show'), kindSel), field(t('Room or equipment'), roomSel), apply,
+  main.append(h('div', { class: 'card row wrap usage-filters' }, field(t('From'), fromIn), field(t('Until'), toIn), field(t('Show'), kindSel), field(t('Room or equipment'), roomSel), apply,
     h('div', { class: 'row small-gap' },
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => nav({ from: addDays(info.today, -27), to: info.today }) }, t('Last 4 weeks')),
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => nav({ from: addDays(info.today, -83), to: info.today }) }, t('Last 12 weeks'))),
@@ -365,7 +365,7 @@ function roomDialog(settings, r = null) {
         h('label', { class: 'check' }, active, t('Can be booked (untick to hide it without losing its history)')))),
     h('div', { class: 'row end' }, ok)], { wide: true });
   ok.addEventListener('click', busy(ok, async () => {
-    if (!name.value.trim()) { toast(t('Please add a name.'), 'error'); return; }
+    if (!name.value.trim()) { fieldError(name, t('Please add a name.')); return; }
     const body = { kind: kind.value, name: name.value, type: type.value, building: building.value, capacity: capacity.value === '' ? null : Number(capacity.value), units: Number(units.value) || 1,
       description: desc.value, needsApproval: approval.checked, maxWeeksAhead: Number(weeks.value) || 0, maxHoursWeek: Number(hours.value) || 0,
       onlyUsers: only.filter((o) => o.box.checked).map((o) => o.s.id), active: active.checked, ...(photoId !== undefined ? { photoFileId: photoId || null } : {}) };
@@ -419,7 +419,7 @@ export async function roomsManage(main) {
     settings.closures.length ? h('ul', null, settings.closures.map((c) => h('li', null, fmtDate(c.startsOn), c.endsOn !== c.startsOn ? ` – ${fmtDate(c.endsOn)}` : '', ' · ',
       c.roomId ? (all.rooms.find((r) => r.id === c.roomId)?.name || '') : t('The whole school'), c.label ? ` · ${c.label}` : '', ' ',
       h('button', { class: 'linklike small', type: 'button', 'aria-label': t('Remove'), onclick: async () => { await api('DELETE', `/api/rooms-settings/closures/${c.id}`); reload(); } }, '✕')))) : null,
-    h('div', { class: 'row wrap' }, field(t('From'), cFrom), field(t('To'), cTo), field(t('Which'), cRoom), field(t('Why'), cLabel), addClosure)));
+    h('div', { class: 'row wrap' }, field(t('From'), cFrom), field(t('Until'), cTo), field(t('Which'), cRoom), field(t('Why'), cLabel), addClosure)));
 
   // Room managers (admins choose them)
   if (settings.canSetManagers) {
@@ -453,7 +453,7 @@ export function faultDialog(info, room = null) {
     h('p', { class: 'small muted' }, t('The caretakers and room managers get an e-mail. You get one when it is fixed.')), h('div', { class: 'row end' }, ok)]);
   sync();
   ok.addEventListener('click', busy(ok, async () => {
-    if (!desc.value.trim()) { toast(t('Please say what is wrong.'), 'error'); return; }
+    if (!desc.value.trim()) { fieldError(desc, t('Please say what is wrong.')); return; }
     await post(`/api/rooms/${sel.value}/faults`, { description: desc.value, photoFileId: photoId, outOfUse: out.checked, unitsOut: Number(units.value) || 1 });
     close(); toast(t('Thank you – reported.')); go(`/rooms/faults?t=${Date.now()}`);
   }));
@@ -464,7 +464,7 @@ export async function roomsFaults(main) {
   const [info, d] = await Promise.all([get('/api/rooms'), get(`/api/faults${q.done ? '?status=done' : ''}`)]);
   main.append(tabs('faults', info),
     h('div', { class: 'row between wrap' }, h('div', { class: 'row small-gap' },
-      h('a', { class: 'chip' + (q.done ? '' : ' on'), href: '#/rooms/faults' }, t('Open')), h('a', { class: 'chip' + (q.done ? ' on' : ''), href: '#/rooms/faults?done=1' }, t('Closed (90 days)'))),
+      h('a', { class: 'chip' + (q.done ? '' : ' on'), href: '#/rooms/faults' }, t('Open ##status')), h('a', { class: 'chip' + (q.done ? ' on' : ''), href: '#/rooms/faults?done=1' }, t('Closed (90 days)'))),
       h('button', { class: 'btn primary', type: 'button', onclick: () => faultDialog(info) }, '🔧 ', t('Report a fault'))));
   if (!d.faults.length) { main.append(h('div', { class: 'empty' }, q.done ? t('Nothing closed lately.') : t('No faults reported. 🎉'))); return; }
   const STATUS = { open: ['warn', t('Reported')], in_progress: ['', t('Being fixed')], done: ['ok', t('Fixed')], wont_fix: ['', t('Closed without a repair')] };
@@ -477,7 +477,7 @@ export async function roomsFaults(main) {
     if (!q.done && d.caretaker) {
       const st = h('select', { 'aria-label': t('Status') }, Object.entries(STATUS).map(([k, [, l]]) => h('option', { value: k, selected: k === f.status }, l)));
       const who = h('select', { 'aria-label': t('Who fixes it') }, h('option', { value: '' }, t('Nobody yet')), d.staff.map((s) => h('option', { value: s.id, selected: s.id === f.assignedTo }, s.name)));
-      const notes = h('input', { value: f.notes, maxlength: 2000, placeholder: t('Notes (sent to the person who reported it when you close it)') });
+      const notes = h('input', { value: f.notes, maxlength: 2000, placeholder: t('Notes (sent to the person who reported it when you close it)'), 'aria-label': t('Notes') });
       const outN = h('input', { type: 'number', min: 0, max: f.units, value: f.unitsOut, class: 'short', 'aria-label': t('How many are out of use?') });
       const save = h('button', { class: 'btn small primary', type: 'button' }, t('Save'));
       save.addEventListener('click', busy(save, async () => { await api('PUT', `/api/faults/${f.id}`, { status: st.value, assignedTo: who.value ? Number(who.value) : null, notes: notes.value, unitsOut: Number(outN.value) || 0 }); toast(t('Saved.')); go(`/rooms/faults?t=${Date.now()}`); }));

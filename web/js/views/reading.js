@@ -128,7 +128,7 @@ export async function review(main, { id }) {
 function reviewCard(a, words, classId, passageId) {
   const wrong = new Set(a.errors || []);
   const secs = h('input', { type: 'number', min: 1, max: 1800, step: 0.1, value: a.seconds ?? '', class: 'narrow-input', 'aria-label': t('Seconds') });
-  const note = h('input', { maxlength: 500, value: a.note || '', placeholder: t('Note for the pupil (optional)') });
+  const note = h('input', { maxlength: 500, value: a.note || '', placeholder: t('Note for the pupil (optional)'), 'aria-label': t('Note for the pupil (optional)') });
   const result = h('strong', { class: 'wcpm' });
   const calc = () => {
     const s = Number(secs.value);

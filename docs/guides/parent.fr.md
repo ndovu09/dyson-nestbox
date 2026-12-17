@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 4893a2bc1742 -->
+<!-- translated from parent.md, sha256 8757237911d6 -->
 # Guide pour les parents et tuteurs
 
 [English](parent.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -23,7 +23,7 @@ Sur un téléphone ou une tablette Android, vous pouvez utiliser l’**applicati
 
 - **Depuis Google Play** (ou F-Droid, quand l’école l’indique) : touchez **Disponible sur Google Play**.
 - **Sans magasin d’applications, avec mises à jour automatiques :** touchez **Obtenir Dyson-Nestbox avec Obtainium**. Obtainium est une application libre et gratuite qui tient l’application à jour et n’accepte que des mises à jour signées par Dyson-Nestbox.
-- **Ou téléchargez le fichier** depuis la page Codeberg du projet (sans mises à jour automatiques).
+- **Ou télécharger le fichier de l’application** : depuis la page Codeberg du projet (sans mises à jour automatiques).
 
 À la première ouverture, scannez le code QR de la lettre de l’école ou saisissez l’adresse web de l’école, puis connectez-vous comme d’habitude. Sur iPhone ou iPad, ouvrez le site dans Safari et choisissez **Partager → Sur l’écran d’accueil**.
 
@@ -81,6 +81,7 @@ Si votre enfant a deux parents qui exercent l’autorité parentale, chacun rép
 
 - Ouvrez un événement pour **répondre** (oui, non ou peut-être, et combien de personnes) ou **proposer votre aide** quand des volontaires sont recherchés. Vous recevez un rappel la veille, et un message en cas d’annulation.
 - **🤝 Rencontres avec les parents :** quand l’enseignant propose des créneaux, ils apparaissent en haut du calendrier. Touchez **Réserver** sur un créneau libre (si vous avez deux enfants dans la classe, choisissez lequel). Vous pouvez annuler et choisir un autre créneau. Les autres familles ne voient pas quel créneau vous avez réservé.
+- **🌙 Soirées des parents (1.14.0) :** quand l’école prévoit une soirée des parents, elle apparaît en haut avec le jour et le moment où les réservations ouvrent. **✨ Réserver tous les enseignants de mon enfant** trouve pour vous la suite de créneaux libres la plus courte. Vous pouvez indiquer la langue que vous souhaitez parler et ce dont vous aimeriez parler (seul l’enseignant le voit). Si tous les créneaux d’un enseignant sont pris, **Rejoindre la liste d’attente** : vous êtes prévenu dès qu’un créneau se libère.
 - **📹 Rendez-vous en vidéo :** si l’école propose la vidéo, vous pouvez la choisir en réservant. Quelques minutes avant l’heure, ouvrez le Calendrier et touchez **Rejoindre l’appel vidéo** (téléphone, tablette ou ordinateur – rien à installer). L’appel passe directement entre vous et l’enseignant, n’est pas enregistré et se termine à l’heure réservée.
 - **📝 Comptes rendus :** les rendez-vous ne sont pas enregistrés. L’enseignant peut vous envoyer ensuite un court compte rendu (ce qui a été convenu, la suite) ; vous le trouvez sous **📝 Comptes rendus de vos rendez-vous** dans le Calendrier.
 - **Réserver avec plusieurs enseignants :** Dyson-Nestbox ne permet pas de réserver deux rendez-vous à la même heure ; les créneaux qui chevauchent l’un des vôtres sont signalés. Après la réservation, vous recevez un e-mail de confirmation avec un fichier de calendrier, et **📲 Ajouter à mon calendrier** à côté de chaque rendez-vous.

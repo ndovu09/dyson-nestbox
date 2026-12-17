@@ -94,7 +94,7 @@ function linkPlayer(v, opts) {
     window.addEventListener('hashchange', () => stop(), { once: true });
     box.replaceChildren(h('div', { class: 'video-frame-wrap' }, frame),
       h('div', { class: 'row between wrap' }, h('span', { class: 'small muted' }, v.end ? t('Plays {from} to {to}', { from: mmss(v.start || 0), to: mmss(v.end) }) : ''),
-        h('button', { class: 'btn ghost', type: 'button', onclick: finish }, '⏹ ', t('Finished'))));
+        h('button', { class: 'btn ghost', type: 'button', onclick: finish }, '⏹ ', t('Finished ##video'))));
   }
   poster();
   return box;
@@ -139,7 +139,7 @@ function partsForm(v = {}) {
   const node = h('div', { class: 'stack' },
     field(t('Title'), els.title),
     h('div', { class: 'row wrap' }, field(t('Start at'), els.start, t('minutes:seconds')), field(t('Stop at'), els.end, t('Empty: the end of the video'))),
-    field(t('Subject'), els.subject), subjects,
+    field(t('Subject ##school'), els.subject), subjects,
     field(t('Notes for staff'), els.notes, t('Only staff see these.')),
     field(t('Questions for the end'), els.questions, t('One per line. Children see them when the video finishes.')),
     h('label', { class: 'check video-tick' }, els.checked, h('span', null, h('strong', null, t('I have watched all of this part of the video and it is suitable for this class.')),
@@ -157,7 +157,7 @@ export async function videosTab(body, classId) {
   const reload = () => go(`/class/${classId}/videos?t=${Date.now()}`);
 
   // Adding: a link (checked with YouTube or Vimeo) or a file
-  const url = h('input', { type: 'url', placeholder: 'https://www.youtube.com/watch?v=…', class: 'grow' });
+  const url = h('input', { type: 'url', placeholder: 'https://www.youtube.com/watch?v=…', class: 'grow', 'aria-label': t('Video') + ' – YouTube, Vimeo' });
   const checkBtn = h('button', { class: 'btn', type: 'button' }, '🔎 ', t('Check'));
   const found = h('div', { class: 'video-found', hidden: true });
   const parts = partsForm();

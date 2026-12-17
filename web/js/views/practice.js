@@ -38,7 +38,8 @@ export async function appPage(main, { app }) {
   };
   window.addEventListener('message', onMessage);
   main.classList.add('app-page');
-  main.append(h('iframe', { class: 'practice-frame', src: a.url, title: appName(a), allow: 'autoplay; fullscreen; microphone' }));
+  main.append(h('h1', { class: 'sr-only' }, appName(a)), // 1.35.2: the page has a heading for screen readers; the app fills the screen
+    h('iframe', { class: 'practice-frame', src: a.url, title: appName(a), allow: 'autoplay; fullscreen; microphone' }));
 }
 
 export async function practiceTab(body, classId) {

@@ -6,6 +6,18 @@ The assurance case – why we believe the security requirements are met – is i
 
 **How reviews are done.** The reviews below were carried out by a maintainer working with an AI assistant (Claude, by Anthropic): the assistant read the code, the tests and the documentation against the threat model and the security requirements, and proposed findings and fixes; a maintainer checked each finding, decided, and merged every fix through a reviewed pull request with tests. This is said openly because it matters for how much weight to give them. They are not a replacement for an independent review by a security professional, which we would welcome ([SECURITY.md](../../SECURITY.md)).
 
+## 17 December 2026 – full check: walls between schools and families (1.35.2)
+
+- **Scope:** the whole of 1.35.1. Static checks (ESLint with import checks on all 182 source files: no error), the test suite with coverage (96.9 % of lines), every page of the web app opened as an admin, a teacher, support staff, a parent and a pupil at phone and desktop width and in six languages (about 1,900 page visits, then about 1,400 button presses), and two new sweeps of every API route: as the five roles of a second school with the first school's ids (4,865 calls), and as a pupil, a parent and a teacher of one class against another class and family in the same school (3,657 calls). Also read: the outgoing requests (`fetchout.js`, push services, updates, translation, sign-in with a school account), redirects, the upload path, the session and CSRF handling, the deploy files (systemd unit, Dockerfile, compose, Caddy), and a search of the repository for secrets.
+- **Found and fixed in 1.35.2:**
+  - on a server with several schools, `GET /api/plans/pupil/:pupilId` told an admin or plan lead of another school the pupil's first name, initial and picture (no plan and nothing else);
+  - on a server with several schools, **Admin → School settings → E-mail** listed the last messages of every school (shortened address, subject, time, result);
+  - "What Dyson-Nestbox stores", the letter to parents, the legal notice and the accessibility statement named the first school of the server, whoever asked;
+  - addresses starting with a dot (`/.env`, `/.git/config`) were answered 200 with the app's page; nothing was disclosed, but scanners report it. Now 404.
+- **Not found:** no change or deletion of another school's or family's rows by any role; no answer to a pupil or parent with another family's data; no script error, no server error, no request to another site from any page.
+- **Kept:** both sweeps are now [`tests/school-walls.test.js`](../../tests/school-walls.test.js) and run with `npm test`.
+- **Could not be checked from where the review ran:** the live site from outside (Internet.nl, Mozilla Observatory, SSL Labs), a real phone, and the roles that the demo does not offer (IT admin, librarian, platform owner) beyond the API sweeps.
+
 ## 13 December 2026 – route sweep and coverage (1.33.0)
 
 - **Scope:** every one of the server's API routes (490), called as a visitor, pupil, parent, teacher and admin with empty, plausible, wrongly-typed and malformed bodies and with ids that do not exist – over 10,000 calls, now part of `npm test` ([`tests/route-sweep.test.js`](../../tests/route-sweep.test.js)). New unit tests for the book and library importers, the roster sources, the HTTP helpers and configuration.

@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 be9c0c0b94a9 -->
+<!-- translated from teacher.md, sha256 8c988232c796 -->
 # Guide pour les enseignants
 
 ## Lancer votre classe
@@ -90,6 +90,16 @@ Les parents décident si leur enfant peut utiliser Dyson-Nestbox, si des photos 
 Plus de détails pour les administrateurs : [Choix des parents](../admin/consent.md) (en anglais).
 
 ## La page de votre classe
+
+Les sections d’une classe sont rangées en cinq groupes (1.35.1). La première ligne montre les groupes ; la ligne du dessous montre les sections du groupe où vous êtes. Le nom d’un groupe ouvre sa première section. Le nombre de travaux qui vous attendent s’affiche sur **Travail** tant qu’un autre groupe est ouvert. Les sections que votre école a désactivées n’apparaissent pas.
+
+| Groupe | Ses sections |
+|---|---|
+| **Travail** | 🥚 À approuver · 🪺 Nid de la classe · 📝 Tâches · 📒 Carnet de notes |
+| **Classe** | 👧 Élèves · ⭐ Félicitations · 🪑 Plan de classe · 🧩 Plans d’apprentissage · ⚙️ Paramètres de la classe |
+| **Activités** | 🐝 Orthographe · ✖️ Tables de multiplication · 🗣️ Vocabulaire · ❓ Quiz · 🎬 Vidéos · 🎮 Entraînement |
+| **Lecture** | 📖 Lecture à voix haute · 📚 Livres · 🏡 Lecture à la maison |
+| **Familles** | 🛡️ Choix des parents · 📋 Formulaires |
 
 | Onglet | Ce que vous y faites |
 |---|---|

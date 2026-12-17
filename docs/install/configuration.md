@@ -56,6 +56,10 @@ Server settings are environment variables (in `.env` for Docker, `/etc/dyson-nes
 | `SECURITY_CONTACT` | – | Contact shown in `/.well-known/security.txt`. |
 | `APPS_DIR` | `web/apps` | Folder with practice apps (one folder each, with an `app.json`). Keep your own apps outside the code folder by pointing this elsewhere. See [practice apps](../developers/practice-apps.md). |
 | `DOCS_URL` | `homepage` in package.json | Address of the project’s documentation (Codeberg or GitHub repository). Adds a **Help** link in the footer that opens the guide for the person’s role. Must start with `https://`. |
+| `UPDATE_REPO` | `homepage` in package.json | The Codeberg (Forgejo) or GitHub project that **Admin → Updates** asks for new releases. Empty or not a project address: no check is made. See [updating](updating.md). |
+| `WEB_UPDATES` | `false` | Lets an admin start an update from **Admin → Updates**. Needs the two systemd units set up by `deploy/enable-web-updates.sh`; only releases signed by a key in `allowed_signers` are installed. See [updating](updating.md). |
+| `UPDATE_DIR` | `/var/lib/dyson-nestbox-update` | Where the server reads how a web update went (`update-status.json`, `update.log`); the request itself is written to `DATA_DIR/update-request`. Change it only together with the systemd units from `enable-web-updates.sh`. |
+| `ALLOWED_SIGNERS_FILE` | `/etc/dyson-nestbox/allowed_signers` | The list of release keys. **Admin → Health** says whether the file is there, that is, whether updates are checked against a release key. The update script uses the same file. |
 | `SETUP_TOKEN` | random | Choose the first-run setup code yourself (useful for automated installs). |
 | `LOG_REQUESTS` | `false` | Log each request (method, path, status, time). Tokens in paths are hidden and IP addresses are shortened (last part removed). |
 | `NESTBOX_DEBUG` | – | (1.29.0) Extra log lines by area, separated by commas: `live`, `monitor`, `mail`, `jobs`, or `*` for all. Never contains personal data. See [Debugging](../developers/debugging.md). |

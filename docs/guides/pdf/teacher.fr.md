@@ -1,4 +1,4 @@
-<!-- translated from teacher.en.md, sha256 c61b2370bea3 -->
+<!-- translated from teacher.en.md, sha256 d279e35f66e8 -->
 # Dyson-Nestbox : guide pour les enseignants
 <!-- subtitle: L’année scolaire étape par étape, et que faire quand quelque chose ne marche pas -->
 
@@ -7,7 +7,7 @@
 ## 1. Avant le premier cours
 
 1. Acceptez l’invitation reçue par e-mail et choisissez un mot de passe (ou connectez-vous avec Google ou Microsoft si votre école l’a prévu – si votre école exige son compte, utilisez ce bouton : il n’y a pas de mot de passe séparé). Dans **Paramètres**, choisissez **Activer la connexion en deux étapes**.
-2. Ouvrez votre classe et vérifiez la liste des élèves. Un élève manque ou n’est pas dans la bonne classe ? Demandez à l’administrateur de l’école.
+2. Ouvrez votre classe. Ses sections sont rangées en cinq groupes (Travail, Classe, Activités, Lecture et Familles) ; la ligne du dessous montre les sections du groupe choisi. Vérifiez la liste des élèves (**Classe → Élèves**). Un élève manque ou n’est pas dans la bonne classe ? Demandez à l’administrateur de l’école.
 3. Choisissez **Code QR de la classe et cartes de connexion**. Imprimez l’affiche du code QR pour le mur, et une carte de connexion par élève (à envoyer à la maison sous enveloppe fermée).
 4. Vérifiez que les familles ont reçu la **lettre aux parents** et ont répondu aux **choix des parents**. Chaque élève peut utiliser Dyson-Nestbox, les photos, la voix et le partage seulement dans la mesure où sa famille l’a accepté.
 5. Essayez tout vous-même avec la **Vue élève** (barre du haut ou page de la classe) avant de le montrer à la classe.
@@ -22,7 +22,7 @@
 
 ## 3. Chaque semaine
 
-- Préparez la liste d’**orthographe** et les **tables de multiplication**, donnez des **livres de lecture**, et regardez l’onglet Livres de la classe (qui lit, mots à travailler).
+- Préparez la liste d’**orthographe** et les **tables de multiplication**, donnez des **livres de lecture**, et regardez **Lecture → Livres** dans votre classe (qui lit, mots à travailler).
 - Consultez la **vue d’ensemble** de chaque tâche et envoyez un rappel aux élèves qui n’ont pas rendu leur travail.
 - Les familles reçoivent automatiquement un **résumé du vendredi** par e-mail.
 
@@ -47,7 +47,7 @@ Au **Comptoir**, scannez la carte de bibliothèque de l’élève ou tapez son n
 
 **Sons et lettres : histoires et fiches (1.24.0) :** **Histoires** propose de petits livres pour chaque série, à lire au tableau (touchez un son pour l’entendre) ou sur les tablettes des enfants ; écrivez les vôtres, chaque mot est vérifié avec les sons de la série. **Imprimer** donne les tapis de sons, cartes de sons, cartes de mots et cartes de mots-outils.
 
-**Lecture à la maison, formulaires et remplacements (1.24.0) :** les familles notent la lecture à la maison ; l’onglet **Lecture à la maison** de la classe montre chaque enfant et le **défi lecture** de la classe (sans classement). **Formulaires** interroge les familles sur une sortie ou une activité : voyez qui a répondu, envoyez un rappel, saisissez les coupons papier, imprimez la liste – et n’y posez jamais de questions de santé. Absent ? **Réglages de la classe → Donner un remplacement** confie la classe à un collègue jusqu’à une date ; cela s’arrête tout seul.
+**Lecture à la maison, formulaires et remplacements (1.24.0) :** les familles notent la lecture à la maison ; l’onglet **Lecture à la maison** de la classe montre chaque enfant et le **défi lecture** de la classe (sans classement). **Formulaires** interroge les familles sur une sortie ou une activité : voyez qui a répondu, envoyez un rappel, saisissez les coupons papier, imprimez la liste – et n’y posez jamais de questions de santé. Absent ? **Paramètres de la classe → Donner un remplacement** confie la classe à un collègue jusqu’à une date ; cela s’arrête tout seul.
 
 **Salles et vidéos sûres (1.26.0) :** **Salles** réserve la salle des fêtes, la salle informatique ou le chariot d’iPad par période, une fois ou chaque semaine ; si c’est pris, une salle libre du même type est proposée. Dans **Vidéos**, collez un lien YouTube ou Vimeo et appuyez sur **Vérifier**, ou téléversez un fichier ; choisissez le début, la fin et les questions de fin. Les enfants ne voient une vidéo qu’après qu’un membre du personnel a coché qu’il l’a regardée en entier. Des publicités choisies par le propriétaire d’une vidéo YouTube peuvent encore apparaître : pour les plus jeunes, un fichier est plus sûr.
 

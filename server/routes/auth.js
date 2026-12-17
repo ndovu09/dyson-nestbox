@@ -48,7 +48,7 @@ export async function sendInvite(app, db, user, school) {
       lines: [tr(user.lang, 'invite_body', { school: school.name }), tr(user.lang, 'ignore')],
       button: { label: tr(user.lang, 'invite_button'), url: `${app.cfg.baseUrl}/#/invite/${token}` },
     });
-    await app.mailer.send({ to: user.email, ...mail }).catch((e) => console.error('invite mail failed', e.message));
+    await app.mailer.send({ to: user.email, ...mail, schoolId: user.school_id }).catch((e) => console.error('invite mail failed', e.message));
   }
   return token;
 }
@@ -65,7 +65,7 @@ export async function sendPasswordReset(app, db, user, schoolName, { byAdmin = f
       lines: [tr(user.lang, byAdmin ? 'reset_admin_body' : 'reset_body', { school: schoolName }), tr(user.lang, 'ignore')],
       button: { label: tr(user.lang, 'reset_button'), url },
     });
-    await app.mailer.send({ to: user.email, ...mail }).catch((e) => console.error('reset mail failed', e.message));
+    await app.mailer.send({ to: user.email, ...mail, schoolId: user.school_id }).catch((e) => console.error('reset mail failed', e.message));
   }
   return url;
 }
@@ -413,7 +413,7 @@ export function register(r, app) {
         lines: [tr(u.lang, 'magic_body'), tr(u.lang, 'ignore')],
         button: { label: tr(u.lang, 'magic_button'), url: `${cfg.baseUrl}/#/magic/${token}` },
       });
-      await app.mailer.send({ to: u.email, ...mail }).catch((e) => console.error('magic mail failed', e.message));
+      await app.mailer.send({ to: u.email, ...mail, schoolId: u.school_id }).catch((e) => console.error('magic mail failed', e.message));
     }
     return { ok: true }; // same answer whether or not the address exists
   }, { noDemo: true });
@@ -640,13 +640,22 @@ export function register(r, app) {
     const prints = String(process.env.ANDROID_CERT_SHA256 || '').split(',').map((x) => x.trim().toUpperCase()).filter((x) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x));
     sendJson(ctx.res, 200, prints.length ? [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: process.env.ANDROID_PACKAGE || 'fr.dysonnestbox.app', sha256_cert_fingerprints: prints } }] : []);
   });
+  // Which school a public page is about (1.35.2, one rule for the three pages below): the school of the person who
+  // is signed in; or the school named in the address; or, on a server with one school, that school. Before this,
+  // "What Dyson-Nestbox stores" and the parents' letter always named the first school of the server, so on a server
+  // with several schools the people of the second school read the first school's name, contact and keeping times,
+  // and a demo visitor read the real school's.
+  const publicSchoolFor = (ctx, slug) => {
+    const db = ctx.db || app.db; // a demo session has its own database
+    return (ctx.user?.school_id && db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id))
+      || (slug && db.get('SELECT * FROM schools WHERE slug = ?', String(slug)))
+      || (!cfg.multiSchool || ctx.demo ? db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null)
+      || null;
+  };
   // 1.16.1: the legal notice ("mentions légales") of this installation, when the operator has filled it in.
   r.get('/api/public/legal', (ctx) => {
     // 1.28.1: the school's own details where its admin gave them (Admin → School settings → Legal notice)
-    const db = ctx.db || app.db; // a demo session has its own database
-    const s = (ctx.user?.school_id && db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id))
-      || (ctx.query.slug && db.get('SELECT * FROM schools WHERE slug = ?', String(ctx.query.slug)))
-      || db.get('SELECT * FROM schools ORDER BY id LIMIT 1');
+    const s = publicSchoolFor(ctx, ctx.query.slug);
     const L = legalFor(cfg, s);
     if (!L.hostName) fail(404, 'not_found');
     return { publisher: L.publisher, address: L.address, phone: L.phone, director: L.director, email: L.email, hostName: L.hostName, hostAddress: L.hostAddress, hostPhone: L.hostPhone,
@@ -654,12 +663,9 @@ export function register(r, app) {
   });
   // 1.28.2: the school's accessibility statement (law of 28 May 2019), when its admin has published one.
   r.get('/api/public/accessibility', (ctx) => {
-    const db = ctx.db || app.db;
-    const s = (ctx.user?.school_id && db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id))
-      || (ctx.query.slug && db.get('SELECT * FROM schools WHERE slug = ?', String(ctx.query.slug)))
-      || db.get('SELECT * FROM schools ORDER BY id LIMIT 1');
+    const s = publicSchoolFor(ctx, ctx.query.slug);
     const A = cleanAccessibility(s?.accessibility);
-    if (!A.enabled) fail(404, 'not_found');
+    if (!s || !A.enabled) fail(404, 'not_found');
     return { ...A, school: s.name, operator: s.operator || '', baseUrl: cfg.baseUrl };
   });
   r.get('/.well-known/security.txt', (ctx) => {
@@ -669,7 +675,7 @@ export function register(r, app) {
     ctx.res.end(body);
   });
   r.get('/api/public/stores', (ctx) => {
-    const s = ctx.query.school ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.school) : app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1');
+    const s = publicSchoolFor(ctx, ctx.query.school);
     return {
       stores: STORES, never: NEVER_STORED,
       // Practice apps whose sound comes straight from another site (the pupil's device contacts it).

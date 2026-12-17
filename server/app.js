@@ -270,7 +270,10 @@ export function createApp(cfg, deps = {}) {
         // built-in documentation for this version (server/docs.js)
       } else if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(req, res, WEB_ROOT, p)) {
         // served
-      } else if (req.method === 'GET' && !path.extname(p)) {
+      } else if (req.method === 'GET' && !path.extname(p) && !/(^|\/)\./.test(p)) {
+        // Any other address without a file ending is a page of the app. 1.35.2: not names that start with a dot
+        // (/.env, /.git/config …) – no such file is ever served, and scanners that look for them now get a plain
+        // 404 instead of the app's page with "200 OK", which their reports list as a file that was found.
         serveStatic(req, res, WEB_ROOT, '/index.html');
       } else {
         res.writeHead(404, { 'Content-Type': 'text/plain' });

@@ -279,7 +279,7 @@ export async function startLeaving(app, db, pupil, { days, demoFiles, packDir, s
       lines: [tr(parent.lang, 'pack_body', { pupil: pupil.first_name }), tr(parent.lang, 'pack_deadline', { pupil: pupil.first_name, date })],
       button: { label: tr(parent.lang, 'pack_button'), url: `${app.cfg.baseUrl}/pack/${token}` },
     });
-    await app.mailer.send({ to: parent.email, ...mail }).catch((e) => console.error('pack mail failed', e.message));
+    await app.mailer.send({ to: parent.email, ...mail, schoolId: pupil.school_id }).catch((e) => console.error('pack mail failed', e.message));
   }
   return { file, expires, parents: tokens.length };
 }
@@ -462,7 +462,7 @@ export async function sendReminders(app, db = app.db) {
       lines: [tr(k.lang, 'pack_deadline', { pupil: name, date: k.expires_at.slice(0, 10) })],
       button: { label: tr(k.lang, 'pack_button'), url: `${app.cfg.baseUrl}/pack/${token}` },
     });
-    await app.mailer.send({ to: k.email, ...mail }).catch((e) => console.error('reminder failed', e.message));
+    await app.mailer.send({ to: k.email, ...mail, schoolId: k.school_id }).catch((e) => console.error('reminder failed', e.message));
   }
   return due.length;
 }

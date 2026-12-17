@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
-  upload, uploadTo, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn, guideUrl } from '../core.js';
+  upload, uploadTo, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn, guideUrl, passwordField } from '../core.js';
+import { unanswered } from '../checks.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
 import { refreshOutbox, outboxBeforeSignOut } from '../outbox.js';
@@ -240,7 +241,7 @@ export function bookDialog(pupilId, name) {
     h('p', null, t('A book of {name}’s work that the family can see, with feedback, next steps and “I can…”. Open it, then print it or save it as a PDF.', { name })),
     h('div', { class: 'row wrap' }, h('button', { class: 'chip', type: 'button', onclick: () => quick(1) }, t('Last month')), h('button', { class: 'chip', type: 'button', onclick: () => quick(3) }, t('Last 3 months')),
       h('button', { class: 'chip', type: 'button', onclick: () => { from.value = ''; to.value = today; } }, t('Everything this year'))),
-    h('div', { class: 'row wrap' }, field(t('From'), from), field(t('To'), to)), field(t('Language'), lang),
+    h('div', { class: 'row wrap' }, field(t('From'), from), field(t('Until'), to)), field(t('Language'), lang),
     inApp && !appCan('printPage') ? h('p', { class: 'small muted' }, t('To print, open Dyson-Nestbox in a web browser on a computer or tablet, or update the Android app.')) : null,
     h('div', { class: 'row end' }, open)]);
   open.addEventListener('click', () => {
@@ -651,14 +652,21 @@ export async function quizPlayer(main, id) {
     if (q.type === 'voice' && state.me?.consent && !state.me.consent.voice) {
       body.append(h('p', { class: 'notice' }, '🎤 ', t('Recordings are not switched on for you. Ask your teacher.')));
     } else if (q.type === 'voice') {
-      const rec = audioRecorder({ maxSeconds: 120 });
-      body.append(rec.el);
-      voice[i] = rec;
+      // 1.35.1: one recorder for each question, kept when the pupil comes back to it (a new one lost the recording)
+      voice[i] = voice[i] || audioRecorder({ maxSeconds: 120 });
+      body.append(voice[i].el);
     }
     const last = i === quiz.questions.length - 1;
     const next = h('button', { class: 'btn primary big', type: 'button' }, last ? t('Finish') : t('Next') + ' →');
     next.addEventListener('click', busy(next, async () => {
+      voice[i]?.stop(); // a recording ends when the pupil leaves its question
       if (!last) { i++; show(); return; }
+      // 1.35.1 (an outside tester's suggestion): a pupil could tap Next through every question and finish with
+      // 0 out of 5. Before the quiz is handed in, say which questions have no answer yet and offer to go back.
+      const canRecord = !(state.me?.consent && !state.me.consent.voice);
+      const open = unanswered(quiz.questions, answers, { canRecord, recorded: (k) => !!voice[k]?.hasRecording() });
+      if (open.length && !(await confirmBox(t('Questions without an answer yet: {list}. Finish anyway?', { list: open.map((k) => k + 1).join(', ') }),
+        { ok: t('Finish anyway'), cancel: t('Back to the questions') }))) { i = open[0]; show(); return; }
       const voiceFiles = {};
       for (const [qi, rec] of Object.entries(voice)) {
         rec.stop(); await new Promise((r) => setTimeout(r, 300));
@@ -674,9 +682,9 @@ export async function quizPlayer(main, id) {
         h('a', { class: 'btn primary', href: '#/quizzes' }, t('Back to quizzes'))));
     }));
     area.replaceChildren(
-      h('div', { class: 'quiz-top' }, h('strong', null, quiz.title), h('span', { class: 'muted' }, `${i + 1} / ${quiz.questions.length}`)),
+      h('div', { class: 'quiz-top' }, h('h1', null, quiz.title), h('span', { class: 'muted' }, `${i + 1} / ${quiz.questions.length}`)),
       h('div', { class: 'card stack' }, h('h2', { class: 'quiz-prompt' }, q.prompt), speakButton([q.prompt, ...(q.options || [])].join('. ')), body),
-      h('div', { class: 'row between' }, i > 0 ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { i--; show(); } }, '← ', t('Back')) : h('span'), next));
+      h('div', { class: 'row between' }, i > 0 ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { voice[i]?.stop(); i--; show(); } }, '← ', t('Back')) : h('span'), next));
   };
   show();
   main.append(area);
@@ -989,7 +997,7 @@ export async function settings(main) {
     const nw = h('input', { type: 'password', autocomplete: 'new-password', minlength: 10 });
     const b = h('button', { class: 'btn primary', type: 'button' }, t('Change password'));
     b.addEventListener('click', busy(b, async () => { await post('/api/me/password', { current: cur.value, next: nw.value }); cur.value = nw.value = ''; toast(t('Password changed. Other devices have been signed out.')); }));
-    main.append(h('div', { class: 'card stack' }, h('h2', null, t('Password')), field(t('Current password'), cur), field(t('New password'), nw, t('At least 10 characters.')), b));
+    main.append(h('div', { class: 'card stack' }, h('h2', null, t('Password')), passwordField(t('Current password'), cur), passwordField(t('New password'), nw, t('At least 10 characters.')), b));
     main.append(twoFactorCard(me));
   }
   const out = h('button', { class: 'btn ghost', type: 'button' }, t('Sign out'));
@@ -1001,7 +1009,7 @@ function twoFactorCard(me) {
   // whose role needs it cannot turn it off, only move it to a new phone.
   const required = !!state.me.twoStep?.required;
   const card = h('div', { class: 'card stack' }, h('h2', null, t('Two-step sign-in')));
-  const pwField = () => { const i = h('input', { type: 'password', autocomplete: 'current-password' }); return [i, me.hasPassword ? field(t('Current password'), i) : null]; };
+  const pwField = () => { const i = h('input', { type: 'password', autocomplete: 'current-password' }); return [i, me.hasPassword ? passwordField(t('Current password'), i) : null]; };
   const codeField = () => { const i = h('input', { inputmode: 'numeric', maxlength: 7, autocomplete: 'one-time-code' }); return [i, field(t('Current code'), i)]; };
   function startSetup(body) {
     return async () => {

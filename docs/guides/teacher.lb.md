@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 be9c0c0b94a9 -->
+<!-- translated from teacher.md, sha256 8c988232c796 -->
 # Guide fir d’Enseignanten
 
 ## Mat der Klass ufänken
@@ -19,7 +19,7 @@ Alles, wat se derbäisetzen, kënnt als eege Kopie an **d’Nascht vun all Kand*
 - **Fräiginn, zréckschécken a Feedback** bei enger Kopie gëllen fir de ganze Grupp, Dir maacht et also nëmmen eemol. Feedback, deen Dir opgeholl hutt, gëtt matkopéiert.
 - **Markéierunge mam Bic an ugepecht Notizen** kommen nëmmen op d’Kopie, déi Dir markéiert.
 - **Quizzer, Rechtschreiwung, Eemol-Eens, Virliesen an Übungsappen** zielen nëmme fir dat Kand, dat sech als éischt ugemellt huet, well se d’Léiere vun engem eenzele Kand moossen. Frot d’Kanner, dat eleng ze maachen.
-- Wann e Kand aus dem Grupp kee Jo dofir huet, datt aner Famillen seng Fotoe gesinn, waarden d’Kopien an den Näschter vun deenen anere Kanner op Iech, mam Hiweis **🛡️ Nokucken, ier d’Famillen et gesinn** (kuckt [Choix vun den Elteren](#parents-choices)).
+- Wann e Kand aus dem Grupp kee Jo dofir huet, datt aner Famillen seng Fotoe gesinn, waarden d’Kopien an den Näschter vun deenen anere Kanner op Iech, mam Hiweis **🛡️ Nokucken, ier Familljen et gesi kënnen** (kuckt [Choix vun den Elteren](#parents-choices)).
 - **👋 Ech si fäerdeg** mellt de ganze Grupp of.
 
 Wann de QR-Code vun der Klass eng Kéier ausserhalb vun der Schoul weiderginn gëtt, wielt **En neie Klassecode maachen** – deen ale funktionéiert direkt net méi. Wann anerer d’Biller vun engem Kand kennen, maacht d’Kand op a wielt **Nei Biller**.
@@ -82,14 +82,24 @@ D’Elteren decidéieren, ob hiert Kand Dyson-Nestbox benotzen däerf, ob Fotoen
 - **📷✕:** d’Fotoen an d’Videoe vun dësem Kand waarden op Iech, och wann Är Klass keng Fräigi brauch. Gitt nëmme fräi, wann d’Kand **net ze gesinn ass** (de Foto vun engem Modell, enger Säit, enger Planz …). Dyson-Nestbox freet Iech, et ze bestätegen, an hält Är Bestätegung fest.
 - **🎤✕:** d’Kand ka keng Stëmmnotizen, Videoen oder Liesopnamen maachen.
 - **👥✕:** bei der Gruppenaarbecht waarden d’Kopien an den Näschter vun de Klassekomeroden op Iech; gitt nëmme fräi, wann dëst Kand net ze gesinn ass.
-- **Wéinst dem Choix vun den Elteren nozekucken:** wann en Elterendeel seng Meenung ännert, gëtt dat, wat scho gedeelt gouf, direkt virun de Famille verstoppt an hei opgelëscht. Maacht d’Nascht vum Kand op a läscht et, oder wielt **Ech hunn et nogekuckt**. D’Liesopname vun engem Kand ouni Jo fir d’Stëmm stinn mat engem Knäppchen **Läschen** an der Lëscht.
-- **Pabeierformulairen:** **Detailer → Pabeierformulaire, Bréif oder E-Mail androen**. Schreift, wien ënnerschriwwen huet, a behaalt de Pabeier.
+- **Wéinst de Choixe vun den Elteren nozekucken:** wann en Elterendeel seng Meenung ännert, gëtt dat, wat scho gedeelt gouf, direkt virun de Famille verstoppt an hei opgelëscht. Maacht d’Nascht vum Kand op a läscht et, oder wielt **Ech hunn et nogekuckt**. D’Liesopname vun engem Kand ouni Jo fir d’Stëmm stinn mat engem Knäppchen **Läschen** an der Lëscht.
+- **Pabeierformulairen:** **Detailer → Pabeierformulaire, Bréif oder E-Mail erfaassen**. Schreift, wien ënnerschriwwen huet, a behaalt de Pabeier.
 - **All fräiginn** iwwersprengt d’Aarbechten, déi nogekuckt musse ginn.
 - **Lauschtert och op d’Kand.** Och mam Jo vun den Elteren: maacht oder deelt kee Foto vun engem Kand, dat et net wëllt.
 
 Méi Detailer fir d’Admins: [Choix vun den Elteren](../admin/consent.md) (op Englesch).
 
 ## Är Klassesäit
+
+D’Beräicher vun enger Klass sinn a fënnef Gruppen zortéiert (1.35.1). Déi éischt Zeil weist d’Gruppen; d’Zeil drënner weist d’Beräicher vun der Grupp, an där Dir grad sidd. Den Numm vun enger Grupp mécht hiren éischte Beräich op. D’Zuel vun den Aarbechten, déi op Iech waarden, steet bei **Aarbecht**, soulaang eng aner Grupp op ass. Beräicher, déi Är Schoul ausgeschalt huet, feelen.
+
+| Grupp | Hir Beräicher |
+|---|---|
+| **Aarbecht** | 🥚 Fräizeginn · 🪺 Nascht vun der Klass · 📝 Aufgaben · 📒 Notebuch |
+| **Klass** | 👧 Kanner · ⭐ Lob · 🪑 Sëtzplang · 🧩 Léierpläng · ⚙️ Astellunge vun der Klass |
+| **Aktivitéiten** | 🐝 Rechtschreiwung · ✖️ Eemol-Eens · 🗣️ Wuertschatz · ❓ Quizzer · 🎬 Videoen · 🎮 Üben |
+| **Liesen** | 📖 Virliesen · 📚 Bicher · 🏡 Doheem liesen |
+| **Famillen** | 🛡️ Choix vun den Elteren · 📋 Formulairen |
 
 | Tab | Wat Dir do maacht |
 |---|---|
@@ -136,7 +146,7 @@ Schreift ënner d’Uleedung, wat d’Kanner solle kënnen (**🎯 Ech kann …*
 
 ### Aufgaben ouni Schierm {#tasks-away-from-the-screen}
 
-Kräizt **Dës Aufgab gëtt ouni Schierm gemaach** un fir alles, wat d’Kanner mat hiren Hänn, dobaussen oder an engem Grupp maachen: bauen, sortéieren, Blieder sichen, en Experiment. Setzt derbäi, wann Dir wëllt, wéi vill Minutten et soll daueren. D’Kanner gesinn dann **Lass – leet den Tablet ewech**, dat wärend der Aarbecht eng roueg gréng Säit mat enger Auer weist, an **Ech si zréck – e Foto vu menger Aarbecht derbäisetzen**, wa se fäerdeg sinn. Dat ënnerstëtzt d’Zil vum Ministère, e gesonde Gläichgewiicht tëscht der Zäit um Schierm an Aktivitéiten an der richteger Welt ze fannen.
+Kräizt **Dës Aufgab gëtt ouni Écran gemaach** un fir alles, wat d’Kanner mat hiren Hänn, dobaussen oder an engem Grupp maachen: bauen, sortéieren, Blieder sichen, en Experiment. Setzt derbäi, wann Dir wëllt, wéi vill Minutten et soll daueren. D’Kanner gesinn dann **Lass – leet den Tablet ewech**, dat wärend der Aarbecht eng roueg gréng Säit mat enger Auer weist, an **Ech sinn zréck – eng Foto vu menger Aarbecht derbäisetzen**, wa se fäerdeg sinn. Dat ënnerstëtzt d’Zil vum Ministère, e gesonde Gläichgewiicht tëscht der Zäit um Schierm an Aktivitéiten an der richteger Welt ze fannen.
 
 ## Feedback
 
@@ -355,7 +365,7 @@ Fir béid wielt Dir, wou et **ufänken** an **ophalen** soll (Minutten:Sekonnen)
   - **➕ Kolleeg derbäisetzen** hëlt e weidere Member vum Personal an d’Gespréich (zum Beispill d’Schoulleedung oder e Fachenseignant); en gesäit all d’Messagen dervir.
   - **↪ Un e Kolleeg weiderginn** gëtt d’Gespréich weider, wann et bei der falscher Persoun ukomm ass: de Kolleeg iwwerhëlt, an Dir verloosst et. *(1.28.5)* Dir behaalt eng **Kopie, déi een nëmme liese kann**, vun de Messagë bis zur Iwwergab, an Äre Messagen als *Är Kopie* markéiert – nei gesitt Dir net, an Dir kënnt zu all Moment **🗑 Meng Kopie läschen**. Wann et Iech zréckginn gëtt, sidd Dir nees am Gespréich. **🚪 Gespréich verloossen** funktionéiert, soulaang een aus der Schoul dran bleift.
   - Den Elterendeel gesäit ëmmer, wien derbäikomm ass, u wien weiderginn gouf a wien fortgaangen ass.
-  - **❗ Dréngend**: d’Elteren kënnen e Message als dréngend markéieren. E steet dann rout uewen an Ärer Lëscht, an all déi aus der Schoul am Gespréich kréien direkt eng E-Mail, och an de Rouegstonnen (d’E-Mail seet just, datt et en dréngende Message gëtt, net wat drasteet). Äntweren, oder **✓ Dréngende Message als erleedegt markéieren** (zum Beispill no engem Telefonsuruff), hëlt en ewech. D’Admins gesinn an der Iwwersiicht vun der Administratioun, wéi vill dréngend Messagë waarden. D’Elteren ginn drun erënnert, an engem Noutfall d’Schoul unzeruffen.
+  - **❗ Dréngend**: d’Elteren kënnen e Message als dréngend markéieren. E steet dann rout uewen an Ärer Lëscht, an all déi aus der Schoul am Gespréich kréien direkt eng E-Mail, och an de Rouegstonnen (d’E-Mail seet just, datt et en dréngende Message gëtt, net wat drasteet). Äntweren, oder **✓ Dréngend Noriicht als erleedegt markéieren** (zum Beispill no engem Telefonsuruff), hëlt en ewech. D’Admins gesinn an der Iwwersiicht vun der Administratioun, wéi vill dréngend Messagë waarden. D’Elteren ginn drun erënnert, an engem Noutfall d’Schoul unzeruffen.
 
 ## Fotoen an Opnamen, déi ouni Verbindung gemaach goufen (1.15.0)
 
@@ -370,8 +380,8 @@ An der Android- oder iPhone-App mécht **Menü → 📷 Elo ophuelen, méi spéi
 - **📲 An de Kalenner vu mengem Handy:** mécht e private Link, op deen d’Kalenner-App vun Ärem Telefon sech abonnéiere kann. Jiddereen, deen de Link huet, kann de Kalenner vun Ärer Schoul gesinn, haalt en also fir Iech; en neie Link stoppt deen alen, an *Mäi Link ausschalten* schalt en aus. All Event huet och **A mäi Kalenner** fir eng eenzel Androung.
 
 - **📹 Videogespréicher (1.14.0):** ënner *Wéi* wielt *Videoappell* oder *d’Famill wielt*. Famillen, déi Video wielen, kréien e Knäppchen **Beim Videogespréich matmaachen**; Dir kritt **Videogespréich starten** nieft hirem Numm. D’Gespréich geet 5 Minutte virun der Zäit op an hält um reservéierten Enn op, mat enger Auer am Eck. Et leeft direkt tëscht Ärem Apparat an deem vun der Famill, am Browser oder an der App; et gëtt net opgeholl, an de Server vun der Schoul gesäit ni d’Bild oder den Toun. (Är Schoul muss fir d’éischt e STUN/TURN-Server ariichten – bis dohi bleift d’Méiglechkeet fir Video verstoppt.)
-- **📝 Notizen zu de Gespréicher (1.15.0):** d’Gespréicher ginn ni opgeholl. Amplaz huet all reservéiert Gespréich **📝 Notizen** – am Videogespréich, op sengem Schierm um Enn, an Ärer Lëscht vun den Zäiten an an der Iwwersiicht vum Elterenowend. *Meng Notizen* si just fir d’Personal, dat d’Kand enseignéiert. De *Resumé fir d’Famill* ass fräiwëlleg; kräizt **De Resumé elo der Famill schécken** un, an d’Famill kritt en per Notifikatioun an E-Mail (haalt et kuerz: wat Dir ofgemaach hutt, wéi et weidergeet). D’Notize gi no engem Joer geläscht.
-- **👥 Videogespréicher am Grupp (1.16.0):** bis zu 4 Leit – Dir, d’Elteren vum Kand (all eenzel op sengem eegenen Telefon oder Computer) a bis zu zwee Kolleegen. Maacht op der Säit vum Gespréich **👥 E Kolleg invitéieren** op (zum Beispill d’Schoulleedung, en Enseignant fir d’Ënnerstëtzung oder e Kolleg, deen iwwersetzt); si ginn informéiert a fannen **Beim Videogespréich matmaachen** an hirem Kalenner. Eng fënneft Persoun kann eréischt eran, wann een anere fortgaangen ass.
+- **📝 Notizen zu de Gespréicher (1.15.0):** d’Gespréicher ginn ni opgeholl. Amplaz huet all reservéiert Gespréich **📝 Notizen** – am Videogespréich, op sengem Schierm um Enn, an Ärer Lëscht vun den Zäiten an an der Iwwersiicht vum Elterenowend. *Meng Notizen* si just fir d’Personal, dat d’Kand enseignéiert. De *Resumé fir d’Famill* ass fräiwëlleg; kräizt **De Resumé elo un d’Famill schécken** un, an d’Famill kritt en per Notifikatioun an E-Mail (haalt et kuerz: wat Dir ofgemaach hutt, wéi et weidergeet). D’Notize gi no engem Joer geläscht.
+- **👥 Videogespréicher am Grupp (1.16.0):** bis zu 4 Leit – Dir, d’Elteren vum Kand (all eenzel op sengem eegenen Telefon oder Computer) a bis zu zwee Kolleegen. Maacht op der Säit vum Gespréich **👥 E Kolleeg invitéieren** op (zum Beispill d’Schoulleedung, en Enseignant fir d’Ënnerstëtzung oder e Kolleg, deen iwwersetzt); si ginn informéiert a fannen **Beim Videogespréich matmaachen** an hirem Kalenner. Eng fënneft Persoun kann eréischt eran, wann een anere fortgaangen ass.
 - **⏭ Dat nächst Gespréich (1.16.0):** wann e Gespréich ophält (oder Dir et verloosst), weist de Schierm mat den Notizen Äert nächst Gespréich. **Notizen späicheren an op dat nächst Gespréich** späichert fir d’éischt Är Notizen. Kräizt **Automatesch op dat nächst Gespréich** un, fir 15 Sekonnen nodeems et opgaangen ass, dohi bruecht ze ginn (Är Notize gi fir d’éischt gespäichert; **Hei bleiwen** stoppt et). D’Auer warnt Iech 2 Minutte virum Enn, an d’Gespréich mécht um reservéierten Enn zou.
 - **Keng duebel Reservatiounen (1.16.0):** eng Famill ka keng zwee Enseignanten zur selwechter Zäit reservéieren, an Dir kënnt keng Reservatioun op eng Zäit verleeën, wou d’Famill schonn een anere gesäit. Famillen, déi reservéieren, kréien eng Bestätegung per E-Mail mat engem Kalennerfichier. Är Lëscht vun den Zäiten an d’Iwwersiicht vum Elterenowend aktualiséiere sech vum selwen all 30 Sekonnen.
 - **Sprooch an Uleies:** d’Famillen kënnen uginn, a wéi enger Sprooch se schwätze wëllen an iwwer wat. Dir gesitt béides nieft hirer Reservatioun.
@@ -382,7 +392,7 @@ An der Android- oder iPhone-App mécht **Menü → 📷 Elo ophuelen, méi spéi
 **🌙 Elterenowend plangen** (Admins, am Kalenner) riicht déi ganz Schoul op eemol an: den Dag, d’Stonnen, d’Minutte pro Gespréich, eng Paus fir vun engem Sall an deen aneren ze goen, op der Plaz / per Video / d’Famill wielt, wéini d’Reservatioun opgeet an zougeet, a wien matmécht. D’Klassenenseignante gesinn d’Famille vun hiren eegene Klassen; Personal ouni Klass (d’Schoulleedung, d’Koordinatioun fir spezifesch Bedierfnesser …) ka vun all Famill reservéiert ginn. D’Famillen ginn informéiert.
 
 - D’Famillen kënnen **✨ All d’Enseignante vu mengem Kand reservéieren**: Dyson-Nestbox fënnt déi kuerst Rei vu fräien Zäite mat der Paus dertëscht.
-- **📋 Iwwersiicht** weist d’Zäiten, d’Reservatiounen, d’Sproochen an d’Uleies vun all Enseignant. **Verleeët** eng Reservatioun op eng aner fräi Zäit, oder **🔁 Engem Kolleg iwwerginn**, wann een krank ass: all seng Zäite ginn verluecht, an d’Famille ginn informéiert. **🖨 Drécken** gëtt all Enseignant säi Plang.
+- **📋 Iwwersiicht** weist d’Zäiten, d’Reservatiounen, d’Sproochen an d’Uleies vun all Enseignant. **Verleeën** eng Reservatioun op eng aner fräi Zäit, oder **🔁 Engem Kolleg iwwerginn**, wann een krank ass: all seng Zäite ginn verluecht, an d’Famille ginn informéiert. **🖨 Drécken** gëtt all Enseignant säi Plang.
 - D’Enseignante gesinn **📋 Mäi Plang** fir hir eegen Zäiten.
 
 D’Iddie fir dat koumen aus kommerzielle Systemer fir Elterenowender (Reservatioun online, automatesch kuerst Pläng, Pausen, Waardelëschten, Video-Rendez-vousen am Browser, Vertriedungen); alles gouf fir Dyson-Nestbox nei geschriwwen.

@@ -17,7 +17,7 @@ Le personnel peut ajouter un enfant de n’importe quelle classe, retirer un enf
 
 ## L’appel
 
-Ouvrez le club et appuyez sur **📋 Faire l’appel du jour** (ou sur **Appel** à côté de n’importe quelle séance) : **Présent**, **En retard**, **Absent** ou **Excusé**, et **Tous les autres sont là** pour le reste. Quand vous enregistrez l’appel du jour, les familles des enfants marqués **absents** reçoivent tout de suite un e-mail – ainsi, un enfant attendu au football qui n’est pas venu ne manque jamais sans que personne ne le sache.
+Ouvrez le club et appuyez sur **📋 Faire l’appel d’aujourd’hui** (ou sur **Appel** à côté de n’importe quelle séance) : **Présent**, **En retard**, **Absent** ou **Excusé**, et **Tous les autres sont là** pour le reste. Quand vous enregistrez l’appel du jour, les familles des enfants marqués **absents** reçoivent tout de suite un e-mail – ainsi, un enfant attendu au football qui n’est pas venu ne manque jamais sans que personne ne le sache.
 
 **Annulez** une séance (avec une raison) et les familles des enfants du club reçoivent un e-mail. **Registre (CSV)** télécharge toutes les séances.
 

@@ -20,6 +20,9 @@ const clip = (s, n) => String(s ?? '').trim().slice(0, n);
 /** Can this member of staff open this pupil's plans? Their teachers, plan leads and admins. */
 export function staffMayOpen(db, u, pupilId) {
   if (!isStaff(u)) return false;
+  // 1.35.2: only pupils of the member of staff's own school – before this, an admin or plan lead of another
+  // school on the same server was told the pupil's name with an id they guessed.
+  if (!db.get("SELECT 1 AS x FROM users WHERE id = ? AND school_id = ? AND role = 'pupil'", Number(pupilId) || 0, u.school_id)) return false;
   if (u.role === 'admin' || u.plan_lead) return true;
   const mine = new Set(staffClassIds(db, u));
   return pupilClassIds(db, pupilId).some((c) => mine.has(c));

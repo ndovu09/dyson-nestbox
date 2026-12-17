@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 4893a2bc1742 -->
+<!-- translated from parent.md, sha256 8757237911d6 -->
 # Uleedung fir Elteren an Erzéiungsberechtegt
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -25,7 +25,7 @@ Op engem Android-Telefon oder -Tablet kënnt Dir amplaz vum Browser d’**Dyson-
 
 - **Aus Google Play** (oder F-Droid, soubal d’Schoul et weist): tippt op **Op Google Play kréien**.
 - **Ouni App-Store, mat automateschen Updates:** tippt op **Dyson-Nestbox mat Obtainium kréien**. Obtainium ass eng fräi, gratis App, déi d’App aktuell hält an just Updates unhëlt, déi vun Dyson-Nestbox ënnerschriwwe sinn.
-- **Oder lued de Fichier** vun der Codeberg-Säit vum Projet erof (ouni automatesch Updates).
+- **Oder de Fichier vun der App eroflueden:** vun der Codeberg-Säit vum Projet (ouni automatesch Updates).
 
 Beim éischten Opmaache scannt Dir de QR-Code aus dem Bréif vun der Schoul oder gitt d’Webadress vun der Schoul an, an da mellt Dir Iech wéi gewinnt un. Op engem iPhone oder iPad maacht d’Websäit a Safari op a wielt **Deelen → Zum Home-Bildschierm**.
 
@@ -83,6 +83,7 @@ Huet Äert Kand zwee Elteren mat elterlecher Autoritéit, äntwert all eenzelt. 
 
 - Maacht en Event op, fir ze **äntweren** (jo, nee oder vläicht, a wéi vill Leit) oder **Hëllef unzebidden**, wann Hëllef gesicht gëtt. Dir kritt den Dag virdrun eng Erënnerung, an e Message, wann en ofgesot gëtt.
 - **🤝 Elteregespréicher:** Wann d’Léierpersoun Rendez-vousen ubitt, stinn se uewen am Kalenner. Tippt bei engem fräien Termin op **Reservéieren** (wann Dir zwee Kanner an der Klass hutt, wielt, ëm wéi eent et geet). Dir kënnt ofsoen an en aneren Termin wielen. Aner Famillen gesinn net, wéi en Termin Dir reservéiert hutt.
+- **🌙 Elterenowender (1.14.0):** Wann d’Schoul en Elterenowend plangt, steet en uewen mam Dag a mam Moment, vun deem un ee reservéiere kann. **✨ All d’Enseignante vu mengem Kand reservéieren** fënnt fir Iech déi kierzt Rei vu fräien Zäiten. Dir kënnt uginn, a wéi enger Sprooch Dir wëllt schwätzen a wouriwwer (dat gesäit nëmmen d’Léierpersoun). Wann bei enger Léierpersoun all d’Zäite vergi sinn: **Op d’Waardelëscht** – Dir kritt Bescheed, soubal eng Zäit fräi gëtt.
 - **📹 Videogespréicher:** Wann d’Schoul Video ubitt, kënnt Dir et beim Buche wielen. E puer Minutten virdrun, maacht de Kalenner op an tippt op **Beim Videogespréich matmaachen** (Telefon, Tablet oder Computer – näischt ze installéieren). D’Gespréich leeft direkt tëscht Iech an der Léierpersoun, gëtt net opgeholl an hält zur gebuchter Zäit op.
 - **📝 Resuméen:** Gespréicher ginn net opgeholl. D’Léierpersoun kann Iech duerno e kuerze Resumé schécken (wat ofgemaach gouf, wéi et weidergeet); Dir fannt en am Kalenner ënner **📝 Resuméen vun Äre Gespréicher**.
 - **Mat e puer Léierpersoune buchen:** Dyson-Nestbox léisst keng zwee Gespréicher zur selwechter Zäit zou; fräi Zäiten, déi sech mat engem vun Äre Gespréicher iwwerschneiden, sinn markéiert. No der Buchung kritt Dir eng Confirmatioun per E-Mail mat enger Kalennerdatei, an nieft all Gespréich **📲 A mäi Kalenner**.

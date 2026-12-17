@@ -90,6 +90,16 @@ More detail for admins: [Parents’ choices](../admin/consent.md).
 
 ## Your class page
 
+The sections of a class are sorted into five groups (1.35.1). The first row shows the groups; the row under it shows the sections of the group you are in. A group's name opens its first section. The number of pieces of work waiting for you shows on **Work** while another group is open. Sections your school has switched off are left out.
+
+| Group | Its sections |
+|---|---|
+| **Work** | 🥚 To approve · 🪺 Class nest · 📝 Tasks · 📒 Mark book |
+| **Class** | 👧 Pupils · ⭐ Praise · 🪑 Seating · 🧩 Learning plans · ⚙️ Class settings |
+| **Activities** | 🐝 Spelling · ✖️ Times tables · 🗣️ Vocabulary · ❓ Quizzes · 🎬 Videos · 🎮 Practice |
+| **Reading** | 📖 Reading aloud · 📚 Books · 🏡 Home reading |
+| **Families** | 🛡️ Parents’ choices · 📋 Forms |
+
 | Tab | What you do there |
 |---|---|
 | 🥚 **To approve** | Work waiting for you. **Approve** (families can see it), **Send back** with a note on what to improve, or mark it **Staff only**. |

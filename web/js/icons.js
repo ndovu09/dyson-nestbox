@@ -25,6 +25,9 @@ const P = {
   cover: '<circle cx="9" cy="7" r="3"/><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><path d="M15 9h6m-2.5-2.5L21 9l-2.5 2.5"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   updates: '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/>',
+  // 1.35.1: show or hide a password
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M9.9 5.8A8.7 8.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a15.6 15.6 0 0 1-2.6 3.4M14.1 14.1A3 3 0 0 1 9.9 9.9"/><path d="M6.6 6.6C4 8.4 2.5 12 2.5 12S6 18.5 12 18.5a8.6 8.6 0 0 0 5.4-1.9"/><path d="m3.5 3.5 17 17"/>',
 };
 
 /** An icon as a <span> holding an inline SVG (decorative: hidden from screen readers). */

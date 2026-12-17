@@ -55,3 +55,16 @@ for (const t of targets.filter((x) => !only || x === only)) {
     }
   });
 }
+
+test('the Markdown rule reads an address as a browser does (1.35.2, a false alarm met by a random seed)', async () => {
+  const { fuzz, browserReads } = await import(path.join(root, 'fuzz/targets/markdown.js'));
+  // A "&" typed by the author stays a "&": a relative address, which no browser runs.
+  assert.equal(browserReads('jav&amp;ascript:alert(0)'), 'jav&ascript:alert(0)');
+  fuzz(Buffer.from('Read the [guide](/docs/guide.md) or [write to us](jav&ascript:alert(0)).'));
+  // What a browser would run is still seen for what it is.
+  assert.equal(browserReads('java&#x09;script:alert(1)'), 'javascript:alert(1)');
+  assert.equal(browserReads('java&#10;script:alert(1)'), 'javascript:alert(1)');
+  assert.equal(browserReads('javascript&colon;alert(1)'), 'javascript:alert(1)');
+  assert.equal(browserReads('&#106;avascript:alert(1)'), 'javascript:alert(1)');
+  assert.equal(browserReads(' \tjava\nscript:alert(1)'), 'javascript:alert(1)');
+});

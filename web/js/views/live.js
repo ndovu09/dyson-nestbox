@@ -17,7 +17,7 @@ export async function livePage(main, { classId }) {
     h('p', { class: 'muted' }, t('Show this on the board. The class answers together, you tap whether they got it. One class score, no names, nothing is saved.'), ' ', howLink('guides/teacher.md#live-class-practice')),
     area);
 
-  const count = h('select', null, [5, 10, 15, 20].map((n) => h('option', { value: n, selected: n === 10 }, String(n))));
+  const count = h('select', { 'aria-label': t('Questions') }, [5, 10, 15, 20].map((n) => h('option', { value: n, selected: n === 10 }, String(n))));
   // Times tables
   const tables = h('div', { class: 'row wrap' }, Array.from({ length: 12 }, (_, i) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', value: i + 1, checked: [2, 5, 10].includes(i + 1) }), ' ', String(i + 1))));
   const division = h('input', { type: 'checkbox' });
@@ -33,7 +33,7 @@ export async function livePage(main, { classId }) {
     board(area, qs, t('Times tables'), classId);
   });
   // Spelling
-  const listSel = h('select', null, sp.lists.map((l) => h('option', { value: l.id }, `${l.title} (${LANGS[l.lang] || l.lang})`)));
+  const listSel = h('select', { 'aria-label': t('Spelling') }, sp.lists.map((l) => h('option', { value: l.id }, `${l.title} (${LANGS[l.lang] || l.lang})`)));
   const startSpell = h('button', { class: 'btn primary', type: 'button', disabled: !sp.lists.length }, '▶ ', t('Start'));
   startSpell.addEventListener('click', async () => {
     const { list } = await get(`/api/spelling/${listSel.value}`);
@@ -41,7 +41,7 @@ export async function livePage(main, { classId }) {
     board(area, qs, list.title, classId);
   });
   // Quiz
-  const quizSel = h('select', null, qz.quizzes.map((q) => h('option', { value: q.id }, q.title)));
+  const quizSel = h('select', { 'aria-label': t('Quiz') }, qz.quizzes.map((q) => h('option', { value: q.id }, q.title)));
   const startQuiz = h('button', { class: 'btn primary', type: 'button', disabled: !qz.quizzes.length }, '▶ ', t('Start'));
   startQuiz.addEventListener('click', async () => {
     const { quiz } = await get(`/api/quizzes/${quizSel.value}`);

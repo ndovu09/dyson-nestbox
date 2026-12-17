@@ -17,7 +17,7 @@
 //    has not started the host's audio yet – the host must have clicked on the page (the join button does that).
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, go, toast, errorText, confirmBox, fmtDate, fmtTime, busy, featureOn, modal, debugLog } from '../core.js';
+import { h, t, get, post, go, toast, fieldError, errorText, confirmBox, fmtDate, fmtTime, busy, featureOn, modal, debugLog } from '../core.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const newSid = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
@@ -65,7 +65,7 @@ function startCard(classId) {
   const go1 = h('button', { class: 'btn primary', type: 'button' }, '📡 ', t('Start now'));
   const plan = h('button', { class: 'btn ghost', type: 'button' }, '📅 ', t('Plan for later'));
   const create = (now) => async () => {
-    if (!title.value.trim()) { title.focus(); return toast(t('Please give the lesson a title.'), 'error'); }
+    if (!title.value.trim()) return fieldError(title, t('Please give the lesson a title.'));
     try {
       const r = await post(`/api/live/class/${classId}`, { title: title.value, minutes: Number(minutes.value), now, startsAt: now ? undefined : when.value, tellFamilies: tell.checked });
       if (now) go(`/lesson/${r.lesson.id}`); else { toast(t('Planned. Families can see it on the day.')); go(`/live-lessons/${classId}`); }

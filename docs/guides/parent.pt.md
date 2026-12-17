@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 4893a2bc1742 -->
+<!-- translated from parent.md, sha256 8757237911d6 -->
 # Guia para pais e encarregados de educação
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Italiano](parent.it.md)
@@ -23,7 +23,7 @@ Num telemóvel ou tablet Android pode usar a **aplicação Dyson-Nestbox** em ve
 
 - **No Google Play** (ou no F-Droid, quando a escola o indicar): toque em **Disponível no Google Play**.
 - **Sem loja de aplicações, com atualizações automáticas:** toque em **Obter o Dyson-Nestbox com o Obtainium**. O Obtainium é uma aplicação gratuita e de código aberto que mantém a aplicação atualizada e só aceita atualizações assinadas pelo Dyson-Nestbox.
-- **Ou descarregue o ficheiro** da página do projeto no Codeberg (sem atualizações automáticas).
+- **Ou descarregar o ficheiro da aplicação:** da página do projeto no Codeberg (sem atualizações automáticas).
 
 Quando abrir a aplicação, leia o código QR da carta da escola ou escreva o endereço web da escola e depois entre como habitualmente. Num iPhone ou iPad, abra o site no Safari e escolha **Partilhar → Adicionar ao ecrã principal**.
 
@@ -81,6 +81,7 @@ Se o seu filho tiver dois pais com autoridade parental, cada um responde. Se as 
 
 - Abra um evento para **responder** (sim, não ou talvez, e quantas pessoas) ou para **oferecer ajuda** quando se procuram voluntários. Recebe um lembrete na véspera e uma mensagem se for cancelado.
 - **🤝 Reuniões com os pais:** quando o professor propõe horários, aparecem no topo do calendário. Toque em **Reservar** num horário livre (se tiver dois filhos na turma, escolha a que criança diz respeito). Pode cancelar e escolher outro horário. As outras famílias não veem que horário reservou.
+- **🌙 Reuniões de pais (1.14.0):** quando a escola marca uma reunião de pais, ela aparece no topo com o dia e o momento em que as reservas abrem. **✨ Marcar com todos os professores do meu filho** encontra por si a sequência mais curta de horários livres. Pode indicar a língua em que gostaria de falar e o assunto de que gostaria de falar (só o professor vê). Se todos os horários de um professor estiverem ocupados, **Entrar na lista de espera** – é avisado quando um horário ficar livre.
 - **📹 Reuniões por vídeo:** se a escola oferecer vídeo, pode escolhê-lo ao reservar. Alguns minutos antes, abra o Calendário e toque em **Entrar na videochamada** (telemóvel, tablet ou computador – nada a instalar). A chamada liga-o diretamente ao professor, não é gravada e termina à hora reservada.
 - **📝 Resumos:** as reuniões não são gravadas. O professor pode enviar-lhe depois um pequeno resumo (o que foi combinado, o que se segue); encontra-o no Calendário em **📝 Resumos das suas reuniões**.
 - **Reservar com vários professores:** o Dyson-Nestbox não deixa reservar duas reuniões à mesma hora; os horários livres que coincidem com uma das suas reuniões aparecem assinalados. Depois de reservar, recebe um e-mail de confirmação com um ficheiro de calendário, e **📲 Adicionar ao meu calendário** ao lado de cada reunião.

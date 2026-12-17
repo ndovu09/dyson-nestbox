@@ -10,7 +10,7 @@ An- an ausschalten ënner **Administratioun → Funktiounen → Formulairen fir 
 1. **📋 Formulairen** (iewescht Menü, oder **Formulairen** an enger Klass) → **＋ Neie Formulaire**.
 2. Schreift den **Titel**, d’**Aart** (Ausfluch, Aktivitéit, Club, anescht) a **wat d’Famillen solle wëssen**: wat geschitt, wat matzebréngen ass, wéi d’Kanner ënnerwee sinn.
 3. Setzt den **Dag** an d’Auerzäiten derbäi (an e leschten Dag fir en Ausfluch vu méi Deeg), **wou**, d’**Käschten** a **wéi bezuelt gëtt**, an den Datum, **bis wéini d’Äntwerte gebraucht ginn**.
-4. **Wat d’Famillen äntweren**:
+4. **Wat d’Familljen äntweren**:
    - *Dierf mäi Kand matmaachen? (jo / nee)* – fir Ausflich an Aktivitéiten;
    - *Ech hunn dat gelies* – fir Informatiounen, déi se bestätege sollen;
    - *Just d’Froen hei drënner*.
