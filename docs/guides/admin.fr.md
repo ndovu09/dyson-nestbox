@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 7363b0ccfee1 -->
+<!-- translated from admin.md, sha256 c281f743822e -->
 # Guide pour les administrateurs de l’école
 
 Vous vous occupez du Dyson-Nestbox de votre école : les personnes, les classes, les paramètres et la fin de l’année. Les administrateurs peuvent voir toutes les données de l’école : votre compte doit donc utiliser la **connexion en deux étapes**. Depuis la version 1.28.2, un administrateur qui ne l’a pas activée ne peut rien faire d’autre tant qu’il ne l’a pas fait, et les sessions d’administration se terminent après 2 heures sans utilisation.
@@ -167,6 +167,12 @@ Choisissez la langue et la date, ajoutez qui signe et tout ce dont vous avez bes
 **Administration → État du serveur** montre à quel point le serveur est occupé et combien de place il lui reste : le processeur (tout le serveur et Dyson-Nestbox lui-même), la mémoire, l’espace disque libre avec la taille de la base de données, des fichiers et des sauvegardes, le trafic réseau entrant et sortant, et le **délai de réponse** (de combien Dyson-Nestbox répond plus tard parce qu’il est occupé ; moins de 200 ms, c’est bien). Il montre aussi combien de personnes sont connectées, en cours en direct et en visioconférence. Les graphiques couvrent la dernière heure ou les dernières 24 heures, se mettent à jour toutes les 15 secondes et peuvent être lus sous forme de tableau. Seuls des chiffres sont montrés, jamais qui.
 
 Surveillez-le pendant les soirées des parents et les cours en direct. L’équipe informatique (1.30.0 ; tous les administrateurs s’il n’y en a pas) reçoit un e-mail quand le disque est presque plein ou quand le processeur ou la mémoire restent très hauts pendant 10 minutes, au plus une fois toutes les 6 heures pour chaque problème. La page liste quoi faire dans chaque cas. Sur un serveur partagé par plusieurs écoles, les alertes vont aux administrateurs de la plateforme.
+
+## 6l. Un badge pour votre serveur (1.37.0) {#6l-a-badge-for-your-server-1370}
+
+**Administration → Mises à jour** contient une carte **Badge Dyson-Roost pour ce serveur**. Dyson-Roost regarde votre serveur de l’extérieur une fois par semaine – HTTPS et réglages de sécurité, l’avis de confidentialité et les mentions légales qu’il affiche, et si Dyson-Nestbox est à jour – et lui attribue un niveau, de « en progression » à platine. Dyson-Roost est fait par les mêmes personnes que Dyson-Nestbox : ce n’est donc pas un contrôle indépendant.
+
+Rien n’est vérifié tant que vous n’avez pas choisi **Activer**. Seule l’adresse du serveur est envoyée, jamais rien sur les élèves, les familles ou le personnel. Tout le monde peut voir le niveau ; les détails ne s’ouvrent qu’avec **votre lien privé**, à garder comme un mot de passe. **Désactiver** retire le serveur de Dyson-Roost à sa prochaine vérification. Pour en savoir plus (en anglais) : [un badge Dyson-Roost pour votre serveur](../admin/server-badge.md).
 
 ## 6k. Administrateurs informatiques et qui reçoit les signalements de problèmes (1.30.0) {#6k-it-admins-and-who-gets-problem-reports-1300}
 

@@ -10,7 +10,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { loadConfig } from '../server/config.js';
 import { createApp } from '../server/app.js';
-import { parseBestPractices, parseScorecard, parseBaseline, parseReuse, refreshBadges, publicBadges, BEST_PRACTICES_ID, SCORECARD_REPO } from '../server/badges.js';
+import { parseBestPractices, parseScorecard, parseBaseline, parseReuse, parseRoost, refreshBadges, publicBadges, BEST_PRACTICES_ID, SCORECARD_REPO, ROOST_KEY } from '../server/badges.js';
 
 const dirs = [];
 function makeApp(overrides = {}) {
@@ -64,7 +64,7 @@ test('1.32.0: badges – off by default; when on, the sign-in page gets them wit
     assert.equal(publicBadges(on.cfg, on.db), null, 'nothing known yet');
     stub.asked.length = 0;
     await refreshBadges(on);
-    assert.deepEqual(stub.asked.map((u) => new URL(u).hostname).sort(), ['api.reuse.software', 'api.scorecard.dev', 'www.bestpractices.dev'], 'only the three hosts (1.35.0: REUSE too)');
+    assert.deepEqual(stub.asked.map((u) => new URL(u).hostname).sort(), ['api.reuse.software', 'api.scorecard.dev', 'roost.dyson-nestbox.fr', 'www.bestpractices.dev'], 'only these four hosts (1.35.0: REUSE; 1.36.0: Dyson-Roost)');
     assert.ok(stub.asked.every((u) => u.startsWith('https://')));
     const b = publicBadges(on.cfg, on.db);
     assert.equal(b.bestPractices.level, 'passing');
@@ -123,4 +123,43 @@ test('1.35.0: badges – the OpenSSF Baseline level and REUSE compliance', async
   assert.equal(b.reuse.compliant, true);
   assert.equal(b.reuse.url, `https://api.reuse.software/info/${SCORECARD_REPO}`);
   assert.ok(!('commit' in b.reuse), 'the page gets only what it shows');
+});
+
+test('1.36.0: badges – Dyson-Roost, the project\u2019s own check, with a result that runs out', async () => {
+  const soon = new Date(Date.now() + 30 * 86400000).toISOString();
+  const RO = { project: { key: ROOST_KEY, url: `https://${ROOST_KEY}`, status: 'ok', tier: 'working', score: 92, checkedAt: '2026-12-18T17:05:00.000Z', expires: soon, provisional: true }, report: { checks: [] }, history: [] };
+  assert.deepEqual(parseRoost(RO), { tier: 'working', score: 92, date: '2026-12-18T17:05:00.000Z', expires: soon });
+  assert.equal(parseRoost({ project: { ...RO.project, tier: 'gold', score: 90.6 } }).score, 91);
+  assert.equal(parseRoost({ project: { ...RO.project, key: 'codeberg.org/someone/else' } }), null, 'another project');
+  assert.equal(parseRoost({ project: { ...RO.project, tier: 'expired' } }), null, 'a result that has run out');
+  assert.equal(parseRoost({ project: { ...RO.project, tier: '<script>' } }), null);
+  assert.equal(parseRoost({ project: { ...RO.project, score: '92' } }), null);
+  assert.equal(parseRoost({ project: { ...RO.project, score: 101 } }), null);
+  assert.equal(parseRoost({ project: { ...RO.project, expires: 'soon' } }), null);
+  assert.equal(parseRoost({ project: { ...RO.project, tier: null, score: null } }), null, 'listed but not checked yet');
+  assert.equal(parseRoost([]), null);
+
+  const on = makeApp({ projectBadges: true });
+  let stub = stubFetch({ 'roost.dyson-nestbox.fr': RO });
+  try { await refreshBadges(on); } finally { stub.restore(); }
+  assert.ok(stub.asked.includes(`https://roost.dyson-nestbox.fr/api/projects/${ROOST_KEY}`));
+  let b = publicBadges(on.cfg, on.db);
+  assert.deepEqual({ tier: b.roost.tier, score: b.roost.score, url: b.roost.url }, { tier: 'working', score: 92, url: `https://roost.dyson-nestbox.fr/r/${ROOST_KEY}` });
+  assert.ok(b.roost.checked, 'when this server asked');
+  assert.deepEqual(Object.keys(b.roost).sort(), ['checked', 'score', 'tier', 'url'], 'the page gets only what it shows');
+  assert.equal(b.bestPractices, null, 'the card can show Dyson-Roost alone');
+
+  // Dyson-Roost does not answer: the last result stays, until the day it runs out.
+  stub = stubFetch({ 'roost.dyson-nestbox.fr': new Error('offline') });
+  try { await refreshBadges(on); } finally { stub.restore(); }
+  assert.equal(publicBadges(on.cfg, on.db).roost.score, 92);
+  const kept = JSON.parse(on.db.meta('project_badges'));
+  kept.roost.expires = new Date(Date.now() - 1000).toISOString();
+  on.db.meta('project_badges', JSON.stringify(kept));
+  assert.equal(publicBadges(on.cfg, on.db), null, 'run out, and nothing else known: no card');
+  kept.scorecard = { score: 7.1, checked: new Date().toISOString() };
+  on.db.meta('project_badges', JSON.stringify(kept));
+  b = publicBadges(on.cfg, on.db);
+  assert.equal(b.roost, null, 'run out: not shown');
+  assert.equal(b.scorecard.score, 7.1);
 });

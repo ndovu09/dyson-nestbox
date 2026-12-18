@@ -41,6 +41,7 @@ import * as standardsRoutes from './routes/standards.js';
 import * as libraryRoutes from './routes/library.js';
 import * as exportRoutes from './routes/export.js';
 import * as updateRoutes from './routes/updates.js';
+import * as roostRoutes from './routes/roost.js'; // 1.37.0: the Dyson-Roost badge for this server
 import * as readingRoutes from './routes/reading.js';
 import { serveDocs } from './docs.js';
 import * as consentRoutes from './routes/consent.js';
@@ -93,7 +94,7 @@ const TWO_STEP_OPEN = [
   ['GET', '/api/me'], ['PUT', '/api/me'], ['POST', '/api/me/totp/setup'], ['POST', '/api/me/totp/enable'],
   ['POST', '/api/me/password'], ['POST', '/api/logout'],
 ];
-const twoStepOpen = (method, p) => p.startsWith('/api/public/') || p === '/api/health' || p.startsWith('/.well-known/')
+const twoStepOpen = (method, p) => p.startsWith('/api/public/') || p === '/api/health' || p.startsWith('/.well-known/') || p === '/privacy' || p === '/legal'
   || TWO_STEP_OPEN.some(([m, x]) => (m === method || (m === 'GET' && method === 'HEAD')) && p === x);
 
 /**
@@ -216,7 +217,7 @@ export function createApp(cfg, deps = {}) {
       "SELECT 1 AS x FROM users u JOIN class_pupils a ON a.pupil_id = u.id JOIN class_pupils b ON b.class_id = a.class_id AND b.pupil_id = ? WHERE u.id = ? AND u.status = 'active' AND u.role = 'pupil'", user.id, id));
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes, booksRoutes, lendingRoutes, kioskRoutes, phonicsRoutes, coverRoutes, formsRoutes, homeReadingRoutes, translateRoutes, roomRoutes, videoRoutes, clubRoutes, planRoutes, seatingRoutes, trainingRoutes, liveRoutes, statusRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, roostRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes, booksRoutes, lendingRoutes, kioskRoutes, phonicsRoutes, coverRoutes, formsRoutes, homeReadingRoutes, translateRoutes, roomRoutes, videoRoutes, clubRoutes, planRoutes, seatingRoutes, trainingRoutes, liveRoutes, statusRoutes]) mod.register(app.router, app);
 
   const PUPIL_ALWAYS = ['/api/logout', '/api/class-code', '/api/home-code', '/api/demo', '/api/me'];
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');

@@ -19,6 +19,7 @@ import { trainingReminders } from './routes/training.js';
 import { formReminders } from './routes/forms.js';
 import { sendWeeklySummaries } from './summary.js';
 import { refreshBadges } from './badges.js';
+import { refreshSite, readState as roostState } from './roostsite.js';
 
 const DIGEST_TIME = process.env.DIGEST_TIME || '16:30';
 
@@ -48,7 +49,8 @@ export function startJobs(app) {
         if (d.getDay() === 5) await once('weekly:' + day, () => sendQueued(app, 'weekly', d));
         if (d.getDay() === 5) await once('summary:' + day, () => sendWeeklySummaries(app, d)); // 1.9.0
       }
-      if (app.cfg?.projectBadges) await once('badges:' + day, () => refreshBadges(app)); // 1.32.0: OpenSSF results, once a day
+      if (app.cfg?.projectBadges) await once('badges:' + day, () => refreshBadges(app)); // 1.32.0: OpenSSF results, once a day (1.36.0: and Dyson-Roost)
+      if (roostState(db).on) await once('roost-site:' + day, () => refreshSite(app)); // 1.37.0: this server's own Dyson-Roost level, once a day
       await once('sweep:' + day + 'T' + d.getHours(), async () => { sweep(app); await sendReminders(app); app.files.sealOld(db, 300); /* 1.9.0: encrypt older files */ });
       if (d.getHours() >= 1) await once('backup:' + day, () => backup(app));
       if (d.getHours() >= 8) await once('calendar:' + day, () => { calendarReminders(db); formReminders(db, day); roomReminders(db); planReminders(db); trainingReminders(db); }); // 1.27.0: plan reviews, training; 1.8.0: day-before reminders; 1.24.0: form deadlines; 1.26.0: room bookings

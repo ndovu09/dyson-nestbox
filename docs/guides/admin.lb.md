@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 7363b0ccfee1 -->
+<!-- translated from admin.md, sha256 c281f743822e -->
 # Guide fir d’Administrateure vun der Schoul
 
 Dir këmmert Iech ëm den Dyson-Nestbox vun Ärer Schoul: d’Leit, d’Klassen, d’Astellungen an d’Enn vum Schouljoer. D’Admins kënnen all Donnéeë vun der Schoul gesinn, dofir muss Äre Kont d’**Umeldung an zwee Schrëtt** benotzen. Zënter der Versioun 1.28.2 kann en Admin, deen se net ugeschalt huet, näischt anescht maachen, bis en et gemaach huet, an Admin-Sessiounen hale no 2 Stonnen ouni Notzung op.
@@ -167,6 +167,12 @@ Wielt d’Sprooch an den Datum, setzt derbäi, wien ënnerschreift, an alles, wa
 **Administratioun → Serverstatus** weist, wéi beschäftegt de Server ass a wéi vill Plaz en nach huet: de Prozessor (de ganze Server an Dyson-Nestbox selwer), d’Memoire, de fräie Späicherplaz mat der Gréisst vun der Datebank, de Fichieren an de Sécherungen, den Netzwierkverkéier eran an eraus, an d’**Äntwertverzögerung** (wéi vill méi spéit Dyson-Nestbox äntwert, well en beschäftegt ass; ënner 200 ms ass gutt). E weist och, wéi vill Leit ugemellt, a Live-Stonnen an a Videogespréicher sinn. D’Grafike weisen déi lescht Stonn oder déi lescht 24 Stonnen, aktualiséiere sech all 15 Sekonnen a kënnen als Tabell gelies ginn. Et gi just Zuele gewisen, ni wien.
 
 Kuckt en wärend den Elterenowender an de Live-Stonnen. D’IT-Equipe (1.30.0; all d’Admins, wann et keng gëtt) kritt eng E-Mail, wann de Späicher bal voll ass oder de Prozessor oder d’Memoire 10 Minutte laang ganz héich bleiwen, héchstens eemol all 6 Stonne pro Problem. D’Säit lëscht op, wat an all Fall ze maachen ass. Op engem Server, deen e puer Schoulen deelen, ginn d’Warnungen un d’Admins vun der Plattform.
+
+## 6l. E Badge fir Äre Server (1.37.0) {#6l-a-badge-for-your-server-1370}
+
+Ënner **Administratioun vun der Schoul → Updates** gëtt et d’Kaart **Dyson-Roost-Badge fir dëse Server**. Dyson-Roost kuckt sech Äre Server eemol an der Woch vu baussen un – HTTPS a Sécherheetsastellungen, d’Dateschutzerklärung an d’Impressum, déi e weist, an ob Dyson-Nestbox um neiste Stand ass – a gëtt him e Niveau, vun „um Wee“ bis Platin. Dyson-Roost gëtt vun deene selwechte Leit gemaach wéi Dyson-Nestbox, et ass also keng onofhängeg Kontroll.
+
+Et gëtt näischt kontrolléiert, ier Dir **Aschalten** wielt. Geschéckt gëtt nëmmen d’Adress vum Server, ni eppes iwwer Kanner, Familljen oder Personal. Den Niveau ka jidderee gesinn; d’Detailer ginn nëmme mat **Ärem private Link** op, deen Dir ewéi e Passwuert haalt. **Ausschalten** hëlt de Server bei der nächster Kontroll aus Dyson-Roost eraus. Méi dozou (op Englesch): [en Dyson-Roost-Badge fir Äre Server](../admin/server-badge.md).
 
 ## 6k. IT-Administrateuren a wien d’Problemmeldunge kritt (1.30.0) {#6k-it-admins-and-who-gets-problem-reports-1300}
 

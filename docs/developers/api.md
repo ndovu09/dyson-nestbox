@@ -194,6 +194,10 @@ Times are school-local strings (`2026-12-14T15:30`, or `2026-12-14` for all-day)
 |---|---|---|
 | GET | `/api/admin/health` | Admin or IT admin (TOTP); 1.30.0 adds `techTeam: { people: [{ id, name, role }], allAdmins }` – who gets problem reports and server alerts: `{ checks: [{ key, status: ok\|warn\|bad\|unknown, value }] }` for `disk`, `data`, `encryption`, `key`, `backup`, `restoreTest`, `email`, `jobs`, `version`, `problems` |
 | POST | `/api/admin/health/restore-test` | Admin: runs the restore test → `{ result }` |
+| GET | `/api/admin/roost` | (1.37.0) The Dyson-Roost badge for this server. One school: admin (TOTP); several schools: platform owner. → `{ available, host, on, listed, legalReady, result: { tier, checkedAt, expires, nextCheck }, page, privateLink, badge }`; `?refresh=1` asks Dyson-Roost for the newest level |
+| POST | `/api/admin/roost` | `{ on, listed? }` → the same, plus `outcome` (`queued`, `known`, `no_file`, `unreachable`, `wait`, `network`). On: makes the key, publishes `/.well-known/dyson-roost.json`, tells Dyson-Roost the address. Off: the file answers 404 |
+| POST | `/api/admin/roost/key` · `/api/admin/roost/check` | A new private link · ask Dyson-Roost to check again |
+| GET | `/.well-known/dyson-roost.json` · `/privacy` · `/legal` | Public. The consent file (404 when off), and the privacy and legal notices as plain HTML (`?lang=`, `?school=slug`) |
 | POST | `/api/problems` | Parents and staff: `{ body, details, shotId? }` (1.29.1: `shotId` = a file uploaded with `purpose=problem_shot` by the same person, used by one report only; admins get it as `shot: '/files/<id>'` in `/api/admin/problems`) – only `version, appVersion, page, screen, viewport, pixelRatio, browser, language, online, standalone, errors, time` are kept; 10 an hour |
 | GET | `/api/admin/problems` | Admin or IT admin |
 | POST | `/api/admin/problems/:id/close` | Admin or IT admin: `{ open? }` |
