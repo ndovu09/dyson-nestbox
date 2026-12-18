@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, toast, busy, confirmBox, fmtTime, errorText } from '../core.js';
+import { roostCard } from './roost.js'; // 1.37.0
 
 const STATE = () => ({
   queued: ['⏳', t('Waiting to start…')], running: ['⚙️', t('Installing… the site restarts in a moment.')],
@@ -14,7 +15,7 @@ export async function updatesPage(main, { nav, needs2fa }) {
   let d;
   try { d = await get('/api/admin/updates'); } catch (e) { return needs2fa ? needs2fa(main, e) : main.append(h('p', { class: 'notice error' }, errorText(e))); }
   const box = h('div', { class: 'stack' });
-  main.append(box);
+  main.append(box, roostCard()); // 1.37.0: the Dyson-Roost badge for this server, under the updates
   const draw = () => {
     const st = d.status;
     const S = STATE();

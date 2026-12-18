@@ -76,18 +76,27 @@ function securityChecksCard(badges) {
   const bl = badges.baseline;
   const sc = badges.scorecard;
   const re = badges.reuse;
+  const ro = badges.roost; // 1.36.0: Dyson-Roost, the project's own check – shown apart and named as such
+  const st = badges.site; // 1.37.0: this server's own Dyson-Roost level, when its admin switched that on
+  const ROOST = { working: [t('working towards'), 'bp-progress'], bronze: [t('bronze'), 'bp-passing'], silver: [t('silver'), 'bp-silver'], gold: [t('gold'), 'bp-gold'], platinum: [t('platinum'), 'bp-gold'] };
   const score = sc ? Number(sc.score).toLocaleString(state.lang, { maximumFractionDigits: 1 }) : '';
   const scoreCls = !sc ? '' : sc.score >= 7 ? 'sc-good' : sc.score >= 4 ? 'sc-mid' : 'sc-low';
-  const checked = [bp?.checked, sc?.checked, re?.checked].filter(Boolean).sort().pop();
+  const checked = [bp?.checked, sc?.checked, re?.checked, ro?.checked, st?.checked].filter(Boolean).sort().pop();
+  const outside = bp || bl || sc || re;
   return h('section', { class: 'card stack security-checks', 'aria-labelledby': 'security-checks-title' },
     h('h2', { id: 'security-checks-title' }, '🛡️ ', t('Security checks')),
-    h('p', null, t('Independent checks of how Dyson-Nestbox is built and looked after: by the Open Source Security Foundation (OpenSSF), and by REUSE (Free Software Foundation Europe) for the copyright and licence of every file.')),
+    outside ? h('p', null, t('Independent checks of how Dyson-Nestbox is built and looked after: by the Open Source Security Foundation (OpenSSF), and by REUSE (Free Software Foundation Europe) for the copyright and licence of every file.')) : null,
     h('div', { class: 'row wrap' },
       bp ? pill(bp.url, 'OpenSSF Best Practices', bestPracticesLevel(bp), BP_LEVEL[bp.level] || 'bp-progress') : null,
       bl ? pill(bl.url, 'OpenSSF Baseline', baselineLevel(bl), bl.level >= 1 ? 'bp-passing' : 'bp-progress') : null,
       sc ? pill(sc.url, 'OpenSSF Scorecard', `${score} / 10`, scoreCls) : null,
       re ? pill(re.url, 'REUSE', re.compliant ? t('compliant') : t('not yet compliant'), re.compliant ? 'bp-passing' : 'bp-progress') : null),
-    h('p', { class: 'muted small' }, checked ? t('Checked {date}', { date: fmtDate(checked) }) + ' · ' : '', t('The results open on the OpenSSF and REUSE websites.')));
+    // On a school's own server the result is about the project, not about that server: say so (everywhere but the project's own site).
+    ro && ROOST[ro.tier] ? h('p', null, t('Dyson-Roost is the project’s own weekly check of the Dyson-Nestbox code and of the project’s website, dyson-nestbox.fr. The same people make both, so it is not an independent check.'), st || location.hostname === 'dyson-nestbox.fr' ? '' : ' ' + t('It does not test this school’s server.')) : null,
+    ro && ROOST[ro.tier] ? h('div', { class: 'row wrap' }, pill(ro.url, 'Dyson-Roost', `${ROOST[ro.tier][0]} · ${ro.score} / 100`, ROOST[ro.tier][1])) : null,
+    st && ROOST[st.tier] ? h('p', null, t('This server is checked by Dyson-Roost too, from outside, every week: its HTTPS and security settings, its privacy and legal notices, and whether Dyson-Nestbox is up to date.')) : null,
+    st && ROOST[st.tier] ? h('div', { class: 'row wrap' }, pill(st.url, t('This server'), ROOST[st.tier][0], ROOST[st.tier][1])) : null,
+    h('p', { class: 'muted small' }, checked ? t('Checked {date}', { date: fmtDate(checked) }) + (outside ? ' · ' : '') : '', outside ? t('The results open on the OpenSSF and REUSE websites.') : ''));
 }
 
 function langPicker() {

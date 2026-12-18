@@ -167,6 +167,12 @@ Choose the language and date, add who signs it and anything else you need, then 
 
 Watch it during parents’ evenings and live lessons. The IT team (1.30.0; all admins if there is none) gets an email when the disk is nearly full or the processor or memory stays very high for 10 minutes, at most once every 6 hours for each problem. The page lists what to do in each case. On a server shared by several schools, the alerts go to the platform admins.
 
+## 6l. A badge for your server (1.37.0)
+
+**Admin → Updates** has a card **Dyson-Roost badge for this server**. Dyson-Roost looks at your server from outside once a week – HTTPS and security settings, the privacy and legal notices it shows, and whether Dyson-Nestbox is up to date – and gives it a level, from working towards to platinum. Dyson-Roost is made by the same people as Dyson-Nestbox, so it is not an independent check.
+
+Nothing is checked until you choose **Turn on**. Only the server's address is sent, never anything about pupils, families or staff. Anyone can see the level; the details open only with **your private link**, which you keep like a password. **Turn off** removes the server from Dyson-Roost at its next check. More: [a Dyson-Roost badge for your server](../admin/server-badge.md).
+
 ## 6k. IT admins and who gets problem reports (1.30.0)
 
 Whoever looks after Dyson-Nestbox – a technician, the IT coordinator, an outside company – does not need to see children. Give them the role **IT admin** (**Admin → Staff → Add staff → Role**):

@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 7363b0ccfee1 -->
+<!-- translated from admin.md, sha256 c281f743822e -->
 # Anleitung für Schul-Admins
 
 Sie betreuen das Dyson-Nestbox Ihrer Schule: Personen, Klassen, Einstellungen und das Schuljahresende. Admins können alle Daten der Schule sehen, deshalb muss Ihr Konto die **Zwei-Schritt-Anmeldung** nutzen. Seit Version 1.28.2 kann ein Admin, der sie nicht eingeschaltet hat, nichts anderes tun, bis er es getan hat, und Admin-Sitzungen enden nach 2 Stunden ohne Nutzung.
@@ -167,6 +167,12 @@ Wählen Sie Sprache und Datum, fügen Sie hinzu, wer unterschreibt, und was Sie 
 **Verwaltung → Serverstatus** zeigt, wie ausgelastet der Server ist und wie viel Platz er noch hat: den Prozessor (der ganze Server und Dyson-Nestbox selbst), den Arbeitsspeicher, den freien Speicherplatz mit der Größe von Datenbank, Dateien und Sicherungen, den ein- und ausgehenden Netzwerkverkehr und die **Antwortverzögerung** (um wie viel später Dyson-Nestbox antwortet, weil es beschäftigt ist; unter 200 ms ist gut). Außerdem zeigt er, wie viele Menschen angemeldet, in Live-Stunden und in Videogesprächen sind. Die Grafiken umfassen die letzte Stunde oder die letzten 24 Stunden, aktualisieren sich alle 15 Sekunden und lassen sich als Tabelle lesen. Es werden nur Zahlen gezeigt, nie wer.
 
 Behalten Sie ihn bei Elternabenden und Live-Stunden im Blick. Das IT-Team (1.30.0; alle Admins, wenn es keines gibt) bekommt eine E-Mail, wenn der Speicher fast voll ist oder Prozessor oder Arbeitsspeicher 10 Minuten lang sehr hoch bleiben, höchstens einmal alle 6 Stunden pro Problem. Die Seite listet, was in jedem Fall zu tun ist. Auf einem Server, den sich mehrere Schulen teilen, gehen die Warnungen an die Plattform-Admins.
+
+## 6l. Ein Abzeichen für Ihren Server (1.37.0) {#6l-a-badge-for-your-server-1370}
+
+Unter **Schuladmin → Updates** gibt es die Karte **Dyson-Roost-Abzeichen für diesen Server**. Dyson-Roost sieht sich Ihren Server einmal pro Woche von außen an – HTTPS und Sicherheitseinstellungen, den Datenschutzhinweis und das Impressum, die er zeigt, und ob Dyson-Nestbox aktuell ist – und gibt ihm eine Stufe, von „auf dem Weg“ bis Platin. Dyson-Roost stammt von denselben Personen wie Dyson-Nestbox und ist deshalb keine unabhängige Prüfung.
+
+Es wird nichts geprüft, bevor Sie **Einschalten** wählen. Gesendet wird nur die Adresse des Servers, nie etwas über Kinder, Familien oder Personal. Die Stufe kann jeder sehen; die Einzelheiten öffnen sich nur mit **Ihrem privaten Link**, den Sie wie ein Passwort aufbewahren. **Ausschalten** entfernt den Server bei der nächsten Prüfung aus Dyson-Roost. Mehr dazu (auf Englisch): [ein Dyson-Roost-Abzeichen für Ihren Server](../admin/server-badge.md).
 
 ## 6k. IT-Administratoren und wer Problemmeldungen bekommt (1.30.0) {#6k-it-admins-and-who-gets-problem-reports-1300}
 

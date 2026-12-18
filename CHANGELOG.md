@@ -4,6 +4,36 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.37.0] – 2026-12-18
+
+**A Dyson-Roost badge for each school's own server, with one switch.** Contains 1.36.0, which had not been merged.
+
+### Added
+- **Dyson-Roost badge for this server** (**Admin → Updates**; on a server with several schools, the platform owner only). Dyson-Roost 0.3.0 can check a school's server from outside once a week: its HTTPS and security settings, DNS, the privacy and legal notices it shows, that nothing is loaded from other sites, and whether the installed version is the newest. The code part of the result comes from the one shared check of the project; the rest is the school's own. **Nothing is checked until an admin chooses Turn on.** The switch then does what had to be done by hand: it makes a private key, publishes the consent file `/.well-known/dyson-roost.json` (with the running version, so it is right after every update), and tells Dyson-Roost the server's address. The card shows the level, **your private link** (it opens every result and what to improve; everyone else sees the level only), the code for a badge on the school's website, **Check again**, **New private link** and **Turn off**. Turning it off takes the file away, and Dyson-Roost removes the server at its next check. See [a Dyson-Roost badge for your server](docs/admin/server-badge.md).
+- **What leaves the server:** its public address, in one request to roost.dyson-nestbox.fr, and what the file says (project, version, where the notices are, the security contact already in `security.txt`, the SHA-256 of the key). No name and nothing from the school's data. The key is kept encrypted with the server's secret; Dyson-Roost never stores it. Turning the switch on and off, and a new key, are written to the activity log. Dyson-Roost is made by the same maintainer, and the card says that it is not an independent check.
+- **`/privacy` and `/legal`: two pages that need no JavaScript,** in the six languages. The app's own pages are drawn by the browser, so a text browser, a screen reader with scripts off, a search engine or an outside checker saw nothing. `/privacy` is a short privacy notice from the school's settings: the controller and contact, where the legal basis is written down, how long things are kept, people's rights and the authority to complain to. `/legal` is the legal notice, and says so plainly, with 404, when none has been filled in.
+- **This server's own level on the sign-in page:** when the switch is on, the **Security checks** card gets a line **This server** with the level (asked from Dyson-Roost once a day by the server; browsers still load nothing from outside). It is shown also when `PROJECT_BADGES` is off, and it replaces the sentence "It does not test this school's server".
+
+### Documentation
+- [A Dyson-Roost badge for your server](docs/admin/server-badge.md) (new), the admin guide (section 6l, in English, French, German and Luxembourgish), [transparency](docs/transparency.md), [hardening](docs/security/hardening.md), the [assurance case](docs/security/assurance-case.md) and the [API reference](docs/developers/api.md).
+
+### Tests
+- [`tests/roostsite.test.js`](tests/roostsite.test.js): nothing is published or sent before the switch; only the people who run the server can use it; the file is there before Dyson-Roost is told, and Dyson-Roost is told only the address; the key is stored encrypted and its SHA-256 matches the file; a server without a public HTTPS name is refused; the two pages contain no script and nothing from another site, escape what an admin typed, and say what Dyson-Roost 0.3.0 looks for in English, French and German; off takes the file and the sign-in line away.
+
+## [1.36.0] – 2026-12-18
+
+**The Dyson-Roost result on the sign-in page's Security checks card.**
+
+### Added
+- **Dyson-Roost on the Security checks card** (servers with `PROJECT_BADGES=true`). Under the independent results (OpenSSF, REUSE) the card now has its own line for Dyson-Roost, with the level and the score out of 100, for example "working towards · 92 / 100". The card says what it is: the project's own weekly check of the Dyson-Nestbox code and of the project's website, made by the same people, so **not an independent check**. On any server other than dyson-nestbox.fr it adds that the school's own server is not tested by it. A tap opens the verification page on roost.dyson-nestbox.fr.
+- As for the other results, visitors' browsers load nothing from another site: **once a day** the server itself asks `roost.dyson-nestbox.fr` (HTTPS only, this one host, the request names only the project), keeps only the level, the score and the date the result runs out, and keeps the last good answer if Dyson-Roost does not reply. A result that has run out (35 days after Dyson-Roost's last successful check) is no longer shown. Three new words and two sentences in the six languages.
+
+### Documentation
+- [Configuration](docs/install/configuration.md) (`PROJECT_BADGES` now names four hosts), [transparency](docs/transparency.md), the [assurance case](docs/security/assurance-case.md) and [hardening](docs/security/hardening.md), which also says what the line means on a school's own server.
+
+### Tests
+- [`tests/badges.test.js`](tests/badges.test.js): only a well-formed answer about this project is kept; the page gets only what it shows; an unanswered request keeps the last result; a result that has run out is not shown.
+
 ## [1.35.4] – 2026-12-18
 
 **The Dyson-Roost badge in the READMEs.** Contains 1.35.3, which had not been merged.

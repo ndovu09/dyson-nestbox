@@ -65,7 +65,9 @@ The first result, on 18 December 2026: score 92 of 100, lowest area 71 (regular 
 - [ ] In Codeberg → Settings → Webhooks, add `https://roost.dyson-nestbox.fr/api/hook/codeberg.org/ndovu09/dyson-nestbox` as a push webhook, so the result is checked again after each push (at most once an hour).
 - [ ] Sign commits (`git config --global commit.gpgsign true` with an SSH key that Codeberg knows as a signing key): each maintainer with their own key.
 
-The badge is drawn by the Dyson-Roost server, so it changes by itself and expires 35 days after the last successful check. It is shown in the READMEs on Codeberg and GitHub only. A Dyson-Nestbox server shows it as a link, like every other badge, and loads nothing from another site.
+The badge is drawn by the Dyson-Roost server, so it changes by itself and expires 35 days after the last successful check. The READMEs on Codeberg and GitHub show the picture. A Dyson-Nestbox server loads nothing from another site: with `PROJECT_BADGES=true` it asks Dyson-Roost for the result once a day and writes it on the **Security checks** card of the sign-in page itself (1.36.0), apart from the independent results.
+
+**On a school's own server** that line is about the project: the code, and the project's website dyson-nestbox.fr. Since 1.37.0 a school's server can have **its own badge**: one switch at **Admin → Updates** lets Dyson-Roost check that server from outside every week (HTTPS and headers, DNS, the privacy and legal notices, outside loads, the version installed). The code part comes from the project's check; the rest is the school's own result. See [a Dyson-Roost badge for your server](../admin/server-badge.md). It is still the project's own tool: for independent tests of a server, use the ones at the top of this page.
 
 ### Checking the organisation, not only the server
 
