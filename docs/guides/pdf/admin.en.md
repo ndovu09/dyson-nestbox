@@ -33,6 +33,7 @@
 
 - New pupils, leavers (**Leaving: send Hatch pack**) and changes of staff.
 - A family asks for their data: open the pupil and choose **Download a copy (access request)**.
+- To shut someone out at once without deleting anything (1.35.3): open the person and choose **Pause this account**. If something may be against the law, call the police, pause the account and delete nothing.
 - Reading books: once, go to **Books → Starter list** and choose **Download the starter books**.
 
 **New school year (1.24.0):** **Admin → Classes → Move classes up for the new year** moves every class on in one step, with new teachers; children staying down or leaving can be picked one by one, and a summary comes first. Print the new class QR cards afterwards. **Class cover** gives a class to a cover teacher until a date.

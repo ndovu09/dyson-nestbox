@@ -9,7 +9,7 @@ Aufgaben, Portfolioen, Quizzer, sécher Videoen a Kommunikatioun mat den Elteren
 <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.lb.md">Lëtzebuergesch</a>
 </p>
 
-<p align="center"><a href="https://scorecard.dev/viewer/?uri=github.com/ndovu09/dyson-nestbox"><img src="https://api.scorecard.dev/projects/github.com/ndovu09/dyson-nestbox/badge" alt="OpenSSF Scorecard (Sécherheetsbewäertung)"></a> <a href="https://www.bestpractices.dev/projects/18089"><img src="https://www.bestpractices.dev/projects/18089/badge" alt="OpenSSF Best Practices (gutt Praxis)"></a> <a href="https://www.bestpractices.dev/projects/18089/baseline-1"><img src="https://www.bestpractices.dev/projects/18089/baseline" alt="OpenSSF Baseline (Sécherheets-Basis)"></a> <a href="https://api.reuse.software/info/github.com/ndovu09/dyson-nestbox"><img src="https://api.reuse.software/badge/github.com/ndovu09/dyson-nestbox" alt="REUSE-konform (Urheberrecht a Lizenz vun all Fichier)"></a></p>
+<p align="center"><a href="https://scorecard.dev/viewer/?uri=github.com/ndovu09/dyson-nestbox"><img src="https://api.scorecard.dev/projects/github.com/ndovu09/dyson-nestbox/badge" alt="OpenSSF Scorecard (Sécherheetsbewäertung)"></a> <a href="https://www.bestpractices.dev/projects/18089"><img src="https://www.bestpractices.dev/projects/18089/badge" alt="OpenSSF Best Practices (gutt Praxis)"></a> <a href="https://www.bestpractices.dev/projects/18089/baseline-1"><img src="https://www.bestpractices.dev/projects/18089/baseline" alt="OpenSSF Baseline (Sécherheets-Basis)"></a> <a href="https://api.reuse.software/info/github.com/ndovu09/dyson-nestbox"><img src="https://api.reuse.software/badge/github.com/ndovu09/dyson-nestbox" alt="REUSE-konform (Urheberrecht a Lizenz vun all Fichier)"></a> <a href="docs/standard-for-public-code.md"><img src="docs/badges/standard-for-public-code-commitment.svg" alt="Standard for Public Code: Engagement (eis eegen Aschätzung)"></a> <a href="https://roost.dyson-nestbox.fr/r/codeberg.org/ndovu09/dyson-nestbox"><img src="https://roost.dyson-nestbox.fr/badge/codeberg.org/ndovu09/dyson-nestbox.svg?lang=lb" alt="Dyson-Roost-Badge (dem Projet säin eegent Préifgeschier; opmaachen, fir d’Resultat nozekucken)"></a></p>
 
 > ⚠️ Dës Iwwersetzung muss nach vun engem Mammesproochler nogekuckt ginn. Verbesserunge si wëllkomm!
 
@@ -79,7 +79,7 @@ Déi aktuell Versioun (kuckt d’[Ännerungsprotokoll](CHANGELOG.md)) ass mat en
 
 ## Matmaachen
 
-Iddien, Iwwersetzungen, Feelermeldungen a Code si wëllkomm: kuckt [CONTRIBUTING.md](CONTRIBUTING.md). **Ni Donnéeë vu Kanner an en Issue oder e Screenshot setzen** — benotzt d’Demo. Sécherheetsproblemer: kuckt [SECURITY.md](SECURITY.md).
+Iddien, Iwwersetzungen, Feelermeldungen a Code si wëllkomm: kuckt [CONTRIBUTING.md](CONTRIBUTING.md). Froen, Iddien a Feeler: d’[Issues op Codeberg](https://codeberg.org/ndovu09/dyson-nestbox/issues); proposéiert an ugeholl Ännerungen: d’[Pull Requests](https://codeberg.org/ndovu09/dyson-nestbox/pulls). **Ni Donnéeë vu Kanner an en Issue oder e Screenshot setzen** — benotzt d’Demo. Sécherheetsproblemer: kuckt [SECURITY.md](SECURITY.md).
 
 ## Lizenz
 

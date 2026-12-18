@@ -4,6 +4,33 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.35.4] – 2026-12-18
+
+**The Dyson-Roost badge in the READMEs.** Contains 1.35.3, which had not been merged.
+
+### Documentation
+- **Dyson-Roost badge** in the four READMEs (in French, German and Luxembourgish in their own language). It opens the [verification page](https://roost.dyson-nestbox.fr/r/codeberg.org/ndovu09/dyson-nestbox), where every result can be checked. [Dyson-Roost](https://codeberg.org/ndovu09/dyson-roost) is a second project by the same maintainer, so the badge is the project's own check, not an outside one; the badge's description and [hardening](docs/security/hardening.md) say so. First result, 18 December 2026: score 92, level *working towards compliance*, because no project gets a level before its repository is 90 days old (1 March 2027 for this one).
+- **`roost.json`** (new, at the top of the repository) tells Dyson-Roost what it cannot see from outside: the website, the mirror on GitHub, the OpenSSF Best Practices project (18089), that the software handles personal data and has screens, the Sustainable Development Goal it serves (4, quality education) and the number of the Digital Public Goods application.
+- [Hardening](docs/security/hardening.md) gained a part on Dyson-Roost with the two steps that are the maintainer's to do: the push webhook on Codeberg and signed commits.
+- Nothing changes on a Dyson-Nestbox server: the badge is shown in the READMEs on Codeberg and GitHub, and a server shows badges as links and loads nothing from another site.
+
+## [1.35.3] – 2026-12-17
+
+**A content and safeguarding policy in four languages, a way to pause any account without deleting it, and the project's own assessment against the Standard for Public Code.**
+
+### Added
+- **⏸ Pause this account.** An admin can now shut one person out at once and delete nothing: **Admin → Staff**, **Pupils** or **Parents**, open the person, **⏸ Pause this account**. The person is signed out on every device and cannot sign in until an admin chooses **▶️ Open the paused account again**. Until now a pause existed only at the end of a class cover, so the only way to stop an account was to delete it – and deleting an account erases the person's work and messages, which is the wrong thing to do while a school or the police look into a worry. An admin cannot pause their own account, so one admin who can sign in always remains. Both steps are written to the activity log (`account_paused`, `account_resumed`). In the lists of people, ⏸ now marks every paused account, not only staff. `POST /api/admin/users/:id/pause`. No new data is stored: the pause uses a field that already existed.
+
+### Documentation
+- **[Content and safeguarding policy](docs/legal/content-policy.md)** (new; English, French, German, Luxembourgish): what must never be on a Dyson-Nestbox server; what the software does before anyone sees something (teachers approve work and comments, pupils cannot send private messages, videos are watched first, photos of a child need every parent's agreement, files are checked); what to do when something worrying appears; and who does what – school, host and project. For content that may be against the law, above all a sexual picture of a child: do not look again, copy or forward it; tell the safeguarding lead; call the police; **pause the account and delete nothing until the police say so**. With the hotlines for illegal content on the internet (BEE SECURE Stopline, Point de Contact, jugendschutz.net, the Internet Watch Foundation, INHOPE) and the helplines in Luxembourg. Linked from the terms of use, the legal overview, the documentation index, the admin guide and the GDPR compliance document, whose checklists for schools and hosts each gained a line for it.
+- **[Dyson-Nestbox and the Standard for Public Code](docs/standard-for-public-code.md)** (new): the project commits to the 16 criteria of the Foundation for Public Code's standard (version 0.8.0) and says where it stands on each requirement, with the evidence. It is the project's own assessment, not a certificate. Nine criteria are met, six partly and one not yet; the biggest gaps are named plainly: no second reviewer yet, no use by several schools yet, and the non-commercial licence of the CSTA summaries. The Standard's **commitment** badge is in the four READMEs and links to this page (the badge is the Foundation's, CC0-1.0; its licence text is in `LICENSES/` and `REUSE.toml` names it).
+- What the assessment found missing and this release adds: **which language counts** ([translating](docs/developers/translating.md): English is authoritative; French, German and Luxembourgish are kept in step for everything a school reads); **which versions are ready to use** ([releasing](docs/developers/releasing.md): signed tags only, and the project is in beta); a **list of the open standards used**, with links, and of the optional connectors that are not open (in the assessment page); and links from the READMEs to the **issue tracker and the pull requests**.
+- **[Hardening](docs/security/hardening.md):** the result of the second outside check (MDN HTTP Observatory A+, 135 points, 12 of 12; Caddy 2.11.9; `AAAA` and `CAA` records), and a new part on checking the organisation, not only the server: for hosts in Luxembourg, the free **Light Cybercheck** of the Luxembourg House of Cybersecurity. The host's checklist in the compliance document has it too, and a line on keeping what may be evidence.
+- **Terms of use:** "switch accounts off" now reads "pause accounts", and the terms point to the content and safeguarding policy, in the four languages.
+
+### Tests
+- [`tests/pause.test.js`](tests/pause.test.js): an admin pauses a parent, a pupil and another admin; the person's sessions stop at once and a new one is not accepted; nothing is deleted; the account opens again; a teacher, a visitor and an admin on their own account are refused.
+
 ## [1.35.2] – 2026-12-17
 
 **A full check of the code, every page as every kind of person, the guides and the walls between schools – and what it found, fixed.** About 1,900 page visits and 1,400 button presses as an admin, a teacher, support staff, a parent and a pupil gave no script error and no server error; the faults were in who-sees-what on a server with several schools, in words that mean two things, and in small accessibility details. The report is in the project's documents ("full check, 17 December 2026"). This version contains 1.35.1, which was built the day before and not released on its own. No database changes; no new app version.

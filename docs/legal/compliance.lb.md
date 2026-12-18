@@ -168,6 +168,7 @@ Ier richteg Kanner Dyson-Nestbox benotzen, mam DSB vun der Schoul erleedegen, an
 - [ ] **Funktiounen:** alles ausschalten, wat d’Schoul net benotzt, virun allem Funktioune mat externe Servicer.
 - [ ] **Live-Stonnen** [wa se benotzt ginn]: Dateschutzinformatioun a Verzeechnes vun de Veraarbechtungen ergänzt; Famillje gesot, datt d’Kamera fräiwëlleg ass an näischt opgeholl gëtt; Personal gefrot, sech sou ze setzen, datt näischt Privates ze gesinn ass, a bei allem, wat een an engem Doheem gesäit oder héiert, d’Kannerschutzprozedur ze befollegen.
 - [ ] **Responsabel fir de Kannerschutz** genannt; all Meldung an d’Kannerschutzakt vun der Schoul iwwerholl, ier se ofgeschloss gëtt.
+- [ ] **Richtlinn fir Inhalter a Kannerschutz** ([content-policy.md](content-policy.md#letzebuergesch)) vun all Admin an all Responsabele fir de Kannerschutz gelies: wat bei illegalen Inhalter ze maachen ass – d’Police ruffen, de Kont pauséieren, näischt läschen, an den Inhalt ni kopéieren oder weiderschécken.
 - [ ] **Impressum** nogekuckt an (ëffentlech Schoulen) **Deklaratioun iwwer d’Accessibilitéit** publizéiert.
 - [ ] **Choix vun den Elteren** mam DSB nogekuckt; **Elterebréif** an de Sprooche vun de Famillen geschéckt.
 - [ ] **Personal informéiert**, wéi et mat Donnéeën ëmgeet: Aarbechte fräiginn, ier Famillen se gesinn; keng medezinesch Rapporten a Pläng oder Formulairen; kuerz, sachlech Notizen zu Gespréicher; keng perséinlech Donnéeën an Titele vun Aufgaben.
@@ -193,6 +194,8 @@ Wien de Server bedreift, ass fir alles ronderëm d’Software zoustänneg; [hard
 - [ ] **Demo** op de Serveren vun de Schoulen ausgeschalt (`DEMO_ENABLED=false`).
 - [ ] **Protokoller** héchstens 14 Deeg gehalen; IP-Adresse si schonn ofgekierzt.
 - [ ] **Der Schoul hëllefen** bei Ufroen an Datepannen, an um Enn vum Kontrakt alles läschen, Sécherungen inklusiv, bannent 30 Deeg.
+- [ ] **Ophalen, wat e Beweis ka sinn,** wann d’Schoul oder d’Police et freet, an nëmmen op hir schrëftlech Ufro an d’Fichiere vun de Kanner kucken ([content-policy.md](content-policy.md#letzebuergesch), Abschnitt 6).
+- [ ] [Lëtzebuerg] De gratis, anonyme **Light Cybercheck** vum Luxembourg House of Cybersecurity (<https://cybercheck.lu/assessments/light>) eemol am Joer fir déi eegen Organisatioun maachen, a seng Lëscht vu Moossnamen ëmsetzen.
 
 ## Dokumenter a wou een se fënnt
 
@@ -207,6 +210,7 @@ All Dokumenter leien an den Dossieren `docs/legal/` an `docs/security/` vum Quel
 | Kontrakt iwwer d’Optragsveraarbechtung | [processor-agreement.md](processor-agreement.md) | EN |
 | Plang fir d’Läschen | [retention.md](retention.md) | EN |
 | Prozedur bei Datepannen | [breach-procedure.md](breach-procedure.md) | EN |
+| Richtlinn fir Inhalter a Kannerschutz | [content-policy.md](content-policy.md#letzebuergesch) | EN, FR, DE, LB |
 | Choix vun den Elteren (Pabeierformulaire) | [image-consent.md](image-consent.md) | EN, FR, DE, LB |
 | Benotzungskonditiounen; Donnéeë läschen; Dateschutz vun der App | [terms.md](terms.md), [delete-your-data.md](delete-your-data.md), [android-app-privacy.md](android-app-privacy.md) | EN, FR, DE, LB |
 | Bedrohungsmodell; Checklëscht fir d’Sécherheet vum Server | [threat-model.md](../security/threat-model.md), [hardening.md](../security/hardening.md) | EN |

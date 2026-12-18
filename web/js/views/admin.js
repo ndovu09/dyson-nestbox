@@ -89,7 +89,7 @@ export async function people(main, { role }) {
         u.status !== 'active' ? h('span', { class: 'tag' }, { invited: t('Invited'), leaving: t('Leaving'), left: t('Left') }[u.status]) : null,
         u.fromRoster ? h('span', { class: 'tag', title: t('From iSAMS or import') }, '⇅') : null,
         u.locked ? h('span', { class: 'tag' }, '🔒') : null,
-        u.paused ? h('span', { class: 'tag', title: t('Paused after a cover ended') }, '⏸') : null))));
+        u.paused ? h('span', { class: 'tag', title: t('Account paused.') }, '⏸') : null))));
   };
   search.addEventListener('input', paint);
   paint();
@@ -248,7 +248,13 @@ function editUser(u, classes, reload) {
   });
   if (u.role !== 'pupil' && u.totpEnabled) act('🔐 ' + t('Reset two-step sign-in'), async () => { if (await confirmBox(t('They will need to set up two-step sign-in again.'))) { await post(`/api/admin/users/${u.id}/reset-2fa`); toast(t('Done.')); } });
   if (u.locked) act('🔓 ' + t('Unlock'), async () => { await post(`/api/admin/users/${u.id}/unlock`); toast(t('Unlocked.')); reload(); });
-  if (u.paused) act('▶️ ' + t('Open the paused account again'), async () => { await post(`/api/cover/resume/${u.id}`); toast(t('Done.')); reload(); }); // 1.24.0
+  if (u.paused) act('▶️ ' + t('Open the paused account again'), async () => { await post(`/api/cover/resume/${u.id}`); toast(t('Done.')); close(); reload(); }); // 1.24.0; 1.35.3: closes the card
+  // 1.35.3: pause any account – signed out now, nothing deleted (see the content and safeguarding policy).
+  else if (['active', 'leaving'].includes(u.status) && u.id !== state.me?.user?.id) act('⏸ ' + t('Pause this account'), async () => {
+    if (await confirmBox(t('{name} is signed out now and cannot sign in until you open the account again. Nothing is deleted.', { name: u.firstName }), { ok: t('Pause this account') })) {
+      await post(`/api/admin/users/${u.id}/pause`); toast(t('Account paused.')); close(); reload();
+    }
+  });
   if (u.role === 'pupil' && u.status === 'active') {
     act('⬇ ' + t('Download a copy (access request)'), async () => { location.href = `/api/admin/export/${u.id}`; });
     act('🐣 ' + t('Leaving: send Hatch pack'), async () => {

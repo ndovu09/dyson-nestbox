@@ -6,6 +6,13 @@ This is the workflow for maintainers: change the code on your own computer, test
 your laptop ──git push──► Codeberg (code + docs + releases) ──update.sh──► each school's server
 ```
 
+## Which versions are ready to use (1.35.3)
+
+- **Use tagged releases only.** A release is a signed tag `vX.Y.Z` with an entry in the [changelog](../../CHANGELOG.md); `update.sh` installs nothing else. The `main` branch between two tags can hold unfinished work and is not for servers.
+- **The project is in beta** (`developmentStatus: beta` in `publiccode.yml`). Releases pass the whole test suite and run on the demo server, but no release has yet been through a term with real pupils, an independent security review or a review of the translations by native speakers. The README says so under *Status and known limitations*, and the [roadmap](../../ROADMAP.md) lists what is still to do.
+- **A release depends only on released software:** it needs no outside libraries, and runs on a released version of Node.js (24, or 22.13 and newer) with the stable packages of the operating system (ffmpeg, Caddy).
+- Version numbers follow [Semantic Versioning](https://semver.org/): see step 3.
+
 ## 1. Change and test on your laptop
 
 ```bash

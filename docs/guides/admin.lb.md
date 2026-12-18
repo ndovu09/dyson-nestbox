@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 d407b9f45f83 -->
+<!-- translated from admin.md, sha256 7363b0ccfee1 -->
 # Guide fir d’Administrateure vun der Schoul
 
 Dir këmmert Iech ëm den Dyson-Nestbox vun Ärer Schoul: d’Leit, d’Klassen, d’Astellungen an d’Enn vum Schouljoer. D’Admins kënnen all Donnéeë vun der Schoul gesinn, dofir muss Äre Kont d’**Umeldung an zwee Schrëtt** benotzen. Zënter der Versioun 1.28.2 kann en Admin, deen se net ugeschalt huet, näischt anescht maachen, bis en et gemaach huet, an Admin-Sessiounen hale no 2 Stonnen ouni Notzung op.
@@ -120,6 +120,8 @@ Wann eng Aarbecht oder e Message vun engem Kand engem Suerge mécht, benotzt hie
 
 - D’Meldunge ginn **verschlësselt** gespäichert, an nëmmen d’Admins an d’Responsabel fir de Kannerschutz kënnen se opmaachen. All Kéier, wann d’Lëscht opgemaach gëtt, an all Download gëtt am Aktivitéitsprotokoll festgehalen (1.28.2).
 - Dyson-Nestbox ass de Wee fir ze mellen, net d’Kannerschutzakt vun der Schoul. **Ier Dir eng Meldung als erleedegt markéiert, setzt se an déi eege Kannerschutzakt vun der Schoul**: **⬇️ Fir d’Kannerschutzakt eroflueden** gëtt en Textfichier mat allem, wat dozou gehéiert. Zougemaach Meldunge ginn 90 Deeg nom Zoumaachen aus Dyson-Nestbox geläscht.
+- **Een direkt aussparen, ouni eppes ze läschen** (1.35.3): **Administratioun → Personal**, **Kanner** oder **Elteren**, d’Persoun opmaachen, **⏸ Dëse Kont pauséieren**. D’Persoun gëtt ofgemellt a ka sech net umellen, bis Dir **▶️ De pauséierte Kont nees opmaachen** wielt. Benotzt dat, soulaang d’Schoul enger Suerg nogeet: Wien e Kont läscht, läscht och dat, wat d’Schoul oder d’Police kéinte brauchen.
+- **Wann en Inhalt géint d’Gesetz ka sinn** – virun allem e sexuellt Bild vun engem Kand –, maacht en net nach eng Kéier op, kopéiert en net a schéckt en net weider. Rufft d’Police (113 zu Lëtzebuerg), pauséiert de Kont a läscht näischt. D’Schrëtt stinn an der [Richtlinn fir Inhalter a Kannerschutz](../legal/content-policy.md#letzebuergesch).
 - An engem Noutfall rufft d’112 un.
 
 ## 6. Ufroen zu den Donnéeën

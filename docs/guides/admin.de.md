@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 d407b9f45f83 -->
+<!-- translated from admin.md, sha256 7363b0ccfee1 -->
 # Anleitung für Schul-Admins
 
 Sie betreuen das Dyson-Nestbox Ihrer Schule: Personen, Klassen, Einstellungen und das Schuljahresende. Admins können alle Daten der Schule sehen, deshalb muss Ihr Konto die **Zwei-Schritt-Anmeldung** nutzen. Seit Version 1.28.2 kann ein Admin, der sie nicht eingeschaltet hat, nichts anderes tun, bis er es getan hat, und Admin-Sitzungen enden nach 2 Stunden ohne Nutzung.
@@ -120,6 +120,8 @@ Macht einer Person die Arbeit oder Nachricht eines Kindes Sorgen, nutzt sie **Ei
 
 - Meldungen werden **verschlüsselt** gespeichert, und nur Admins und Kinderschutzbeauftragte können sie öffnen. Jedes Öffnen der Liste und jeder Download wird im Aktivitätsprotokoll vermerkt (1.28.2).
 - Dyson-Nestbox ist der Meldeweg, nicht die Kinderschutzakte der Schule. **Bevor Sie eine Meldung als erledigt markieren, nehmen Sie sie in die eigene Kinderschutzakte der Schule auf**: **⬇️ Für die Kinderschutzakte herunterladen** liefert eine Textdatei mit allem, was dazugehört. Geschlossene Meldungen werden 90 Tage nach dem Schließen aus Dyson-Nestbox gelöscht.
+- **Jemanden sofort aussperren, ohne etwas zu löschen** (1.35.3): **Verwaltung → Personal**, **Kinder** oder **Eltern**, die Person öffnen, **⏸ Dieses Konto pausieren**. Die Person wird abgemeldet und kann sich nicht anmelden, bis Sie **▶️ Pausiertes Konto wieder öffnen** wählen. Nutzen Sie das, solange die Schule einer Sorge nachgeht: Wer ein Konto löscht, löscht auch, was die Schule oder die Polizei brauchen könnte.
+- **Wenn ein Inhalt gegen das Gesetz verstoßen kann** – vor allem ein sexuelles Bild eines Kindes –, öffnen Sie ihn nicht noch einmal, kopieren Sie ihn nicht und leiten Sie ihn nicht weiter. Rufen Sie die Polizei (113 in Luxemburg), pausieren Sie das Konto und löschen Sie nichts. Die Schritte stehen in der [Richtlinie zu Inhalten und Kinderschutz](../legal/content-policy.md#deutsch).
 - Im Notfall rufen Sie die 112 an.
 
 ## 6. Anfragen zu Daten

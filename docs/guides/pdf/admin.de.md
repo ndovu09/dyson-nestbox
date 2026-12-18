@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 560b885b1d43 -->
+<!-- translated from admin.en.md, sha256 ec17af2b88ae -->
 # Dyson-Nestbox: Anleitung für Schul-Admins
 <!-- subtitle: Die Schule einrichten, den Betrieb sichern und häufige Probleme lösen -->
 
@@ -34,6 +34,7 @@
 
 - Neue Kinder, Abgänge (**Abgang: Hatch-Paket senden**) und Änderungen beim Personal.
 - Eine Familie möchte ihre Daten: Öffnen Sie das Kind und wählen Sie **Eine Kopie herunterladen (Auskunftsersuchen)**.
+- Jemanden sofort aussperren, ohne etwas zu löschen (1.35.3): die Person öffnen und **Dieses Konto pausieren** wählen. Wenn ein Inhalt gegen das Gesetz verstoßen kann: Polizei rufen, Konto pausieren, nichts löschen.
 - Lesebücher: Einmal unter **Bücher → Startliste** **Startbücher herunterladen** wählen.
 
 **Neues Schuljahr (1.24.0):** **Admin → Klassen → Klassen ins neue Schuljahr versetzen** versetzt alle Klassen in einem Schritt, mit neuen Lehrkräften; Kinder, die wiederholen oder gehen, lassen sich einzeln wählen, und zuerst kommt eine Zusammenfassung. Drucken Sie danach die neuen QR-Karten der Klassen. **Vertretungen** gibt eine Klasse bis zu einem Datum einer Vertretung.
