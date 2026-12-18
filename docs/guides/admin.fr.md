@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 d407b9f45f83 -->
+<!-- translated from admin.md, sha256 7363b0ccfee1 -->
 # Guide pour les administrateurs de l’école
 
 Vous vous occupez du Dyson-Nestbox de votre école : les personnes, les classes, les paramètres et la fin de l’année. Les administrateurs peuvent voir toutes les données de l’école : votre compte doit donc utiliser la **connexion en deux étapes**. Depuis la version 1.28.2, un administrateur qui ne l’a pas activée ne peut rien faire d’autre tant qu’il ne l’a pas fait, et les sessions d’administration se terminent après 2 heures sans utilisation.
@@ -120,6 +120,8 @@ Quand un travail ou un message d’un élève inquiète quelqu’un, il utilise 
 
 - Les signalements sont conservés **chiffrés**, et seuls les administrateurs et les responsables de la protection de l’enfance peuvent les ouvrir. Chaque ouverture de la liste, et chaque téléchargement, est inscrit dans le journal d’activité (1.28.2).
 - Dyson-Nestbox est le canal de signalement, pas le dossier de protection de l’enfance de l’école. **Avant de marquer un signalement comme traité, versez-le au dossier de protection de l’enfance de l’école** : **⬇️ Télécharger pour le dossier de protection** donne un fichier texte avec tout ce qu’il contient. Les signalements clos sont supprimés de Dyson-Nestbox 90 jours après leur clôture.
+- **Pour écarter quelqu’un tout de suite sans rien supprimer** (1.35.3) : **Administration → Personnel**, **Élèves** ou **Parents**, ouvrez la personne, **⏸ Mettre ce compte en pause**. La personne est déconnectée et ne peut plus se connecter jusqu’à ce que vous choisissiez **▶️ Rouvrir le compte en pause**. Utilisez-le pendant que l’école examine une inquiétude : supprimer un compte supprime aussi ce dont l’école ou la police peut avoir besoin.
+- **Si un contenu peut être contraire à la loi** – avant tout une image à caractère sexuel d’un enfant – ne l’ouvrez pas de nouveau, ne le copiez pas, ne le transférez pas. Appelez la police (113 au Luxembourg), mettez le compte en pause et ne supprimez rien. Les étapes sont dans la [politique de contenu et de protection de l’enfance](../legal/content-policy.md#francais).
 - En cas d’urgence, appelez le 112.
 
 ## 6. Demandes concernant les données

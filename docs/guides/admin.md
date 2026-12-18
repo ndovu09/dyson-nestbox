@@ -119,6 +119,8 @@ When a pupil’s work or a message worries someone, they use **Report a concern*
 
 - Concerns are stored **encrypted**, and only admins and safeguarding leads can open them. Each time the list is opened, and each download, is written to the activity log (1.28.2).
 - Dyson-Nestbox is the reporting channel, not the school's child-protection file. **Before you mark a concern dealt with, put it into the school's own child-protection record**: **⬇️ Download for the safeguarding record** gives a text file with everything in it. Closed concerns are deleted from Dyson-Nestbox 90 days after being closed.
+- **To shut someone out at once without deleting anything** (1.35.3): **Admin → Staff**, **Pupils** or **Parents**, open the person, **⏸ Pause this account**. The person is signed out and cannot sign in until you choose **▶️ Open the paused account again**. Use it while the school looks into a worry: deleting an account also deletes what the school or the police may need.
+- **If something may be against the law** – above all a sexual picture of a child – do not open it again, copy it or forward it. Call the police (113 in Luxembourg), pause the account and delete nothing. The steps are in the [content and safeguarding policy](../legal/content-policy.md).
 - In an emergency, call 112.
 
 ## 6. Data requests

@@ -168,6 +168,7 @@ Les familles au Luxembourg parlent de nombreuses langues : l’interface existe 
 - [ ] **Fonctions :** désactiver tout ce que l’école n’utilise pas, surtout ce qui fait appel à des services externes.
 - [ ] **Cours en direct** [si utilisés] : notice d’information et registre des traitements mis à jour ; familles informées que la caméra est facultative et que rien n’est enregistré ; personnel invité à s’installer là où rien de privé n’est visible et à suivre la procédure de protection de l’enfance pour tout ce qui est vu ou entendu chez un élève.
 - [ ] **Responsable(s) de la protection de l’enfance** désigné(s) ; chaque signalement versé au dossier de protection de l’école avant d’être clos.
+- [ ] **Politique de contenu et de protection de l’enfance** ([content-policy.md](content-policy.md#francais)) lue par chaque administrateur et chaque responsable de la protection de l’enfance : que faire face à un contenu illégal – appeler la police, mettre le compte en pause, ne rien supprimer, et ne jamais le copier ni le transférer.
 - [ ] **Mentions légales** vérifiées et (écoles publiques) **déclaration d’accessibilité** publiée.
 - [ ] **Choix des parents** revus avec le DPD ; **lettre aux parents** envoyée dans les langues des familles.
 - [ ] **Personnel informé** de la façon de traiter les données : approuver les travaux avant que les familles les voient, pas de rapports médicaux dans les plans ou formulaires, notes de rendez-vous courtes et factuelles, pas de données personnelles dans les titres de tâches.
@@ -193,6 +194,8 @@ La personne qui gère le serveur est responsable de tout ce qui entoure le logic
 - [ ] **Démo** désactivée sur les serveurs des écoles (`DEMO_ENABLED=false`).
 - [ ] **Journaux** gardés 14 jours au plus ; les adresses IP sont déjà raccourcies.
 - [ ] **Aider l’école** pour les demandes et les violations, et tout supprimer à la fin du contrat, sauvegardes comprises sous 30 jours.
+- [ ] **Conserver ce qui peut servir de preuve** quand l’école ou la police le demande, et ne consulter les fichiers des élèves que sur leur demande écrite ([content-policy.md](content-policy.md#francais), section 6).
+- [ ] [Luxembourg] Le **Cybercheck « light »** gratuit et anonyme de la Luxembourg House of Cybersecurity (<https://cybercheck.lu/assessments/light>) fait une fois par an pour votre propre organisation, et sa liste d’actions suivie.
 
 ## Documents et où les trouver
 
@@ -207,6 +210,7 @@ Tous les documents se trouvent dans les dossiers `docs/legal/` et `docs/security
 | Contrat de sous-traitance | [processor-agreement.md](processor-agreement.md) | EN |
 | Calendrier de conservation | [retention.md](retention.md) | EN |
 | Procédure en cas de violation | [breach-procedure.md](breach-procedure.md) | EN |
+| Politique de contenu et de protection de l’enfance | [content-policy.md](content-policy.md#francais) | EN, FR, DE, LB |
 | Choix des parents (formulaire papier) | [image-consent.md](image-consent.md) | EN, FR, DE, LB |
 | Conditions d’utilisation ; supprimer vos données ; politique de l’application | [terms.md](terms.md), [delete-your-data.md](delete-your-data.md), [android-app-privacy.md](android-app-privacy.md) | EN, FR, DE, LB |
 | Modèle de menaces ; liste de durcissement | [threat-model.md](../security/threat-model.md), [hardening.md](../security/hardening.md) | EN |

@@ -168,6 +168,7 @@ Vor dem Einsatz mit echten Kindern zusammen mit der/dem DSB erledigen und jedes 
 - [ ] **Funktionen:** alles ausschalten, was die Schule nicht nutzt, vor allem Funktionen mit externen Diensten.
 - [ ] **Live-Stunden** [falls genutzt]: Datenschutzhinweise und Verarbeitungsverzeichnis ergänzt; Familien informiert, dass die Kamera freiwillig ist und nichts aufgezeichnet wird; Personal gebeten, sich so zu setzen, dass nichts Privates zu sehen ist, und bei allem, was in einem Zuhause zu sehen oder zu hören ist, das Kinderschutzverfahren zu befolgen.
 - [ ] **Kinderschutzbeauftragte** benannt; jede Meldung vor dem Abschließen in die Kinderschutzakte der Schule übernommen.
+- [ ] **Richtlinie zu Inhalten und Kinderschutz** ([content-policy.md](content-policy.md#deutsch)) von jedem Admin und allen Kinderschutzbeauftragten gelesen: was bei illegalen Inhalten zu tun ist – Polizei rufen, Konto pausieren, nichts löschen und den Inhalt nie kopieren oder weiterleiten.
 - [ ] **Impressum** geprüft und (öffentliche Schulen) **Erklärung zur Barrierefreiheit** veröffentlicht.
 - [ ] **Entscheidungen der Eltern** mit der/dem DSB durchgesehen; **Elternbrief** in den Sprachen der Familien versendet.
 - [ ] **Personal informiert**, wie es mit Daten umgeht: Arbeiten freigeben, bevor Familien sie sehen; keine ärztlichen Berichte in Plänen oder Formularen; kurze, sachliche Gesprächsnotizen; keine personenbezogenen Daten in Aufgabentiteln.
@@ -193,6 +194,8 @@ Wer den Server betreibt, ist für alles rund um die Software zuständig; [harden
 - [ ] **Demo** auf Schulservern ausgeschaltet (`DEMO_ENABLED=false`).
 - [ ] **Protokolle** höchstens 14 Tage aufbewahrt; IP-Adressen sind bereits gekürzt.
 - [ ] **Der Schule helfen** bei Anfragen und Datenpannen und am Vertragsende alles löschen, Sicherungen eingeschlossen, innerhalb von 30 Tagen.
+- [ ] **Aufbewahren, was ein Beweis sein kann,** wenn die Schule oder die Polizei es verlangt, und nur auf deren schriftliche Anfrage in die Dateien der Kinder sehen ([content-policy.md](content-policy.md#deutsch), Abschnitt 6).
+- [ ] [Luxemburg] Den kostenlosen, anonymen **Light Cybercheck** des Luxembourg House of Cybersecurity (<https://cybercheck.lu/assessments/light>) einmal im Jahr für die eigene Organisation durchführen und seine Maßnahmenliste umsetzen.
 
 ## Unterlagen und wo sie zu finden sind
 
@@ -207,6 +210,7 @@ Alle Unterlagen liegen in den Ordnern `docs/legal/` und `docs/security/` des Que
 | Auftragsverarbeitungsvertrag | [processor-agreement.md](processor-agreement.md) | EN |
 | Löschplan | [retention.md](retention.md) | EN |
 | Verfahren bei Datenpannen | [breach-procedure.md](breach-procedure.md) | EN |
+| Richtlinie zu Inhalten und Kinderschutz | [content-policy.md](content-policy.md#deutsch) | EN, FR, DE, LB |
 | Entscheidungen der Eltern (Papierformular) | [image-consent.md](image-consent.md) | EN, FR, DE, LB |
 | Nutzungsbedingungen; Daten löschen; Datenschutz der App | [terms.md](terms.md), [delete-your-data.md](delete-your-data.md), [android-app-privacy.md](android-app-privacy.md) | EN, FR, DE, LB |
 | Bedrohungsmodell; Härtungs-Checkliste | [threat-model.md](../security/threat-model.md), [hardening.md](../security/hardening.md) | EN |

@@ -2,6 +2,12 @@
 
 Everything people see must be available in **English, French, German and Luxembourgish** – the school's languages, used for tasks, practice apps, the curriculum and guides. The interface, emails, parent guides, the letter to parents and the Hatch pack are also in **Portuguese and Italian** (since 1.9.0 and 1.10.0), because many families in Luxembourg speak them at home; teachers' own content stays in the four school languages. The Android app's own screens are in the four school languages; the iPhone app's in all six. Native-speaker reviews are especially welcome for **Luxembourgish** — it was written carefully but not yet reviewed by a native speaker.
 
+## Which language counts (1.35.3)
+
+- **English is the authoritative language** for the source code and its comments, the documentation for developers, hosts and security reviewers (`docs/developers/`, `docs/install/`, `docs/admin/`, `docs/security/`), the changelog and the project files (README, CONTRIBUTING, GOVERNANCE, SECURITY). If a translation and the English text disagree, the English text counts and the translation is corrected.
+- **English, French, German and Luxembourgish are kept up to date together** for everything a school reads: the interface, the guides, the GDPR compliance document, the privacy notice, the terms and the content and safeguarding policy. `npm run i18n -- --strict` and `node scripts/check-guides.mjs --strict` stop a change when one of the four falls behind.
+- **Portuguese and Italian** are extra translations for families: the interface, e-mails, the parent guide, the letter to parents and the Hatch pack.
+
 ## Where the texts are
 
 | What | File |

@@ -48,7 +48,7 @@ export function resetPupilSecrets(cfg, db, pupilId, mode = 'picture') {
 function userRow(db, u) {
   const base = {
     id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
-    status: u.status, yearGroup: u.year_group, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
+    status: u.status, paused: !!u.paused, yearGroup: u.year_group, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
     isSafeguarding: !!u.is_safeguarding, isLibrarian: !!u.is_librarian, deleteAfter: u.delete_after, lastLogin: u.last_login,
     totpEnabled: !!u.totp_enabled, fromRoster: !!u.ext_id, locked: !!(u.locked_until && Date.parse(u.locked_until) > Date.now()),
     itContact: !!u.it_contact,
@@ -63,7 +63,6 @@ function userRow(db, u) {
   } else {
     base.classIds = db.all('SELECT class_id FROM class_staff WHERE user_id = ? AND cover_id IS NULL', u.id).map((r) => r.class_id);
     base.coverClassIds = db.all('SELECT class_id FROM class_staff WHERE user_id = ? AND cover_id IS NOT NULL', u.id).map((r) => r.class_id); // 1.24.0
-    base.paused = !!u.paused;
     // Staff who are also parents at the school (1.7.0)
     base.children = db.all('SELECT u.id, u.first_name, u.last_name FROM parent_links l JOIN users u ON u.id = l.pupil_id WHERE l.parent_id = ?', u.id)
       .map((p) => ({ id: p.id, name: pupilName(p) }));
@@ -236,6 +235,21 @@ export function register(r, app) {
     if (t.role === 'pupil') erasePupil(app, ctx.db, t.id); else eraseUser(app, ctx.db, t.id);
     app.audit(ctx, 'user_deleted', `${t.role}:${t.id}`);
     ctx.db.run('INSERT INTO deletion_log(school_id, summary) VALUES (?,?)', u.school_id, `Deleted now by an admin: 1 ${t.role} account`);
+    return { ok: true };
+  });
+
+  // 1.35.3: pause an account – the person is signed out at once and cannot sign in, and nothing is deleted.
+  // For a worry about what someone posted or wrote: deleting the account would also delete what the school, or
+  // the police, may need to see. Until now only a supply teacher's account could be paused (after a cover ended).
+  // Opening it again is POST /api/cover/resume/:userId, as before.
+  r.post('/api/admin/users/:id/pause', (ctx) => {
+    const u = admin(ctx);
+    const t = ctx.db.get('SELECT * FROM users WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (!t) fail(404, 'not_found');
+    if (t.id === u.id) fail(400, 'cannot_pause_self'); // so one admin who can sign in always remains: the one who asks
+    ctx.db.run('UPDATE users SET paused = 1 WHERE id = ?', t.id);
+    ctx.db.run('DELETE FROM sessions WHERE user_id = ?', t.id);
+    app.audit(ctx, 'account_paused', `${t.role}:${t.id}`);
     return { ok: true };
   });
 

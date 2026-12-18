@@ -54,6 +54,26 @@ What the first check of the demo server (`dyson-nestbox.fr`, 15 December 2026) f
 - [ ] *HTTP compression* is shown as information only and does not change the score; leave it on (it makes pages much faster on school Wi-Fi).
 - [ ] *HSTS preload* (Webbkoll) is optional and hard to undo: it tells browsers never to use plain HTTP for the domain and every subdomain. Only add `preload` and submit the domain at [hstspreload.org](https://hstspreload.org/) if every subdomain will always have HTTPS.
 
+The second check (17 December 2026, with 1.35.2 installed): MDN HTTP Observatory grade **A+**, 135 points, 12 of 12 tests passed. Caddy was updated from the Debian package (2.6.2) to 2.11.9 from Caddy's own package repository, and the `AAAA` and two `CAA` records were added. After a DNS change, wait about an hour before testing again: the old answer is remembered for a while.
+
+### Dyson-Roost: the project's own badge
+
+The READMEs show a **Dyson-Roost** badge. [Dyson-Roost](https://codeberg.org/ndovu09/dyson-roost) is a second project by the same maintainer. It reads a public repository and its website every week and gives one result for upkeep, security, EU and Luxembourg law, documentation and the outside tests above. **It is our own tool, so it is not an outside check.** What it adds is one place where anyone can see every result and follow the links to the outside tests themselves: the badge opens the [verification page](https://roost.dyson-nestbox.fr/r/codeberg.org/ndovu09/dyson-nestbox).
+
+The first result, on 18 December 2026: score 92 of 100, lowest area 71 (regular updates), level **working towards compliance**. No project gets a level before its repository is 90 days old and has had commits in 4 of the last 13 weeks; the repository on Codeberg reaches 90 days on 1 March 2027. Dyson-Roost listed as missing: signed commits, a software bill of materials, REUSE compliance confirmed for the address it checked, and the Sustainable Development Goals the project supports. The last one is answered by the file `roost.json` at the top of the repository (1.35.4), which also tells Dyson-Roost the website, the mirror on GitHub and the OpenSSF project number.
+
+- [ ] In Codeberg → Settings → Webhooks, add `https://roost.dyson-nestbox.fr/api/hook/codeberg.org/ndovu09/dyson-nestbox` as a push webhook, so the result is checked again after each push (at most once an hour).
+- [ ] Sign commits (`git config --global commit.gpgsign true` with an SSH key that Codeberg knows as a signing key): each maintainer with their own key.
+
+The badge is drawn by the Dyson-Roost server, so it changes by itself and expires 35 days after the last successful check. It is shown in the READMEs on Codeberg and GitHub only. A Dyson-Nestbox server shows it as a link, like every other badge, and loads nothing from another site.
+
+### Checking the organisation, not only the server
+
+The tests above look at the server. Whoever runs it should also look at their own habits: passwords, backups, who has access, what happens when a laptop is lost.
+
+- [ ] [Luxembourg] The **Light Cybercheck** of the Luxembourg House of Cybersecurity (<https://cybercheck.lu/assessments/light>): a free, anonymous list of questions that ends with a report and a list of actions. It gives no badge. Do it once a year and keep the report with the school's documents.
+- The funded **Fit 4 Cybersecurity** programme of Luxinnovation, which starts with the same questions, is for companies established in Luxembourg; a school or a private person cannot apply.
+
 ## Shared devices in class
 
 - Use device management (Google Admin, Apple School Manager, Intune) to install the app (PWA) and keep devices updated.

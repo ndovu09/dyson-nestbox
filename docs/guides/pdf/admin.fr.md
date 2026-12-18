@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 560b885b1d43 -->
+<!-- translated from admin.en.md, sha256 ec17af2b88ae -->
 # Dyson-Nestbox : guide pour les administrateurs de l’école
 <!-- subtitle: Mettre l’école en place, la faire fonctionner, et résoudre les problèmes courants -->
 
@@ -34,6 +34,7 @@
 
 - Nouveaux élèves, départs (**Départ : envoyer le Hatch pack**) et changements de personnel.
 - Une famille demande ses données : ouvrez l’élève et choisissez **Télécharger une copie (demande d’accès)**.
+- Pour écarter quelqu’un tout de suite sans rien supprimer (1.35.3) : ouvrez la personne et choisissez **Mettre ce compte en pause**. Si un contenu peut être contraire à la loi, appelez la police, mettez le compte en pause et ne supprimez rien.
 - Livres de lecture : une seule fois, allez dans **Livres → Liste de départ** et choisissez **Télécharger les livres de départ**.
 
 **Nouvelle année scolaire (1.24.0) :** **Admin → Classes → Faire passer les classes à la nouvelle année** fait passer toutes les classes en une étape, avec leurs nouveaux enseignants ; les enfants qui redoublent ou partent peuvent être choisis un par un, et un résumé s’affiche d’abord. Imprimez ensuite les nouvelles cartes QR des classes. **Remplacements** confie une classe à un remplaçant jusqu’à une date.

@@ -168,6 +168,7 @@ Complete these before real pupils use Dyson-Nestbox, with the school's DPO, and 
 - [ ] **Features:** switch off everything the school does not use, especially those with outside services.
 - [ ] **Live lessons** [if used]: privacy notice and record of processing updated; families told that the camera is optional and nothing is recorded; staff told to sit where nothing private shows and to follow the safeguarding procedure for anything seen or heard in a pupil's home.
 - [ ] **Safeguarding lead(s)** named; every concern copied into the school's child-protection file before it is closed.
+- [ ] **Content and safeguarding policy** ([content-policy.md](content-policy.md)) read by every admin and safeguarding lead: what to do when illegal content appears – call the police, pause the account, delete nothing, and never copy or forward it.
 - [ ] **Legal notice** checked, and (State schools) **accessibility statement** published.
 - [ ] **Parents' choices** reviewed with the DPO; **letter to parents** sent in the families' languages.
 - [ ] **Staff told** how to handle data: approve work before families see it, no medical reports in plans or forms, short factual meeting notes, no personal data in task titles.
@@ -193,6 +194,8 @@ Whoever runs the server is responsible for everything around the software; [hard
 - [ ] **Demo** turned off on school servers (`DEMO_ENABLED=false`).
 - [ ] **Logs** kept no longer than 14 days; IP addresses are already shortened.
 - [ ] **Help the school** with requests and breaches, and delete everything at the end of the contract, backups included within 30 days.
+- [ ] **Keep what may be evidence** when the school or the police ask, and look into pupils' files only on their written request ([content-policy.md](content-policy.md), section 6).
+- [ ] [Luxembourg] The free, anonymous **Light Cybercheck** of the Luxembourg House of Cybersecurity (<https://cybercheck.lu/assessments/light>) done once a year for your own organisation, and its list of actions followed.
 
 ## Documents and where to find them
 
@@ -207,6 +210,7 @@ All documents are in the `docs/legal/` and `docs/security/` folders of the sourc
 | Processor agreement | [processor-agreement.md](processor-agreement.md) | EN |
 | Retention schedule | [retention.md](retention.md) | EN |
 | Breach procedure | [breach-procedure.md](breach-procedure.md) | EN |
+| Content and safeguarding policy | [content-policy.md](content-policy.md) | EN, FR, DE, LB |
 | Parents' choices (paper form) | [image-consent.md](image-consent.md) | EN, FR, DE, LB |
 | Terms of use; deleting your data; app privacy policy | [terms.md](terms.md), [delete-your-data.md](delete-your-data.md), [android-app-privacy.md](android-app-privacy.md) | EN, FR, DE, LB |
 | Threat model; hardening checklist | [threat-model.md](../security/threat-model.md), [hardening.md](../security/hardening.md) | EN |

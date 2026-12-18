@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 560b885b1d43 -->
+<!-- translated from admin.en.md, sha256 ec17af2b88ae -->
 # Dyson-Nestbox: Guide fir d’Administrateure vun der Schoul
 <!-- subtitle: D’Schoul ariichten, de Betrib sécheren an heefeg Problemer léisen -->
 
@@ -34,6 +34,7 @@
 
 - Nei Kanner, Kanner déi fortginn (**Fortgoen: Hatch-Pak schécken**) an Ännerunge beim Personal.
 - Eng Famill wëll hir Donnéeën: Maacht d’Kand op a wielt **Eng Kopie eroflueden (Ufro op Zougang)**.
+- Een direkt aussparen, ouni eppes ze läschen (1.35.3): d’Persoun opmaachen an **Dëse Kont pauséieren** wielen. Wann en Inhalt géint d’Gesetz ka sinn: d’Police ruffen, de Kont pauséieren, näischt läschen.
 - Liesbicher: Eemol ënner **Bicher → Startlëscht** **Startbicher eroflueden** wielen.
 
 **Neit Schouljoer (1.24.0):** **Admin → Klassen → Klassen an dat neit Schouljoer versetzen** versetzt all Klassen an engem Schratt, mat neie Léierpersounen; Kanner, déi d’Klass widderhuelen oder fortginn, kënnen eenzel gewielt ginn, an als éischt kënnt e Resumé. Dréckt duerno déi nei QR-Kaarte vun de Klassen. **Vertriedungen** gëtt eng Klass bis zu engem Datum engem Remplaçant.
