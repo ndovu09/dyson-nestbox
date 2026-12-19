@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, go, toast, field, busy, confirmBox, fmtDate, query, errorText, randomInt, coinFlip } from '../core.js';
 import { tryAsPupil } from './common.js';
+import { sendOrKeep } from '../kept.js';
 
 // ---- Ranks (right answers a minute in Sprint or Hen race; same as the server) ----------
 const RANKS = () => [
@@ -450,12 +451,13 @@ export async function pupilGame(main, { id, game }) {
       keyHandler = null;
       stage.replaceChildren(h('p', { class: 'center' }, t('Counting your eggs…')));
       try {
-        const r = await post('/api/times/attempt', { setId: free ? null : cfg.id, tables: free ? cfg.tables : undefined, game, items });
+        const r = await sendOrKeep('/api/times/attempt', { setId: free ? null : cfg.id, tables: free ? cfg.tables : undefined, game, items });
+        if (r.kept) throw Object.assign(new Error('kept'), { kept: true }); // 1.42.0: no connection – saved on this device, sent later
         if (r.personalBest) best = r.rate;
         stage.replaceWith(resultCard(r, game, items, extra, play, back));
       } catch (e) {
         const correct = items.filter((it) => (it.op === 'tf' ? (it.shown === it.t * it.f) === it.given : it.op === 'p' ? it.ok : it.given === (it.op === 'x' ? it.t * it.f : it.f))).length;
-        stage.replaceChildren(h('p', { class: 'notice error' }, errorText(e)), h('p', null, t('You got {s} out of {m}!', { s: correct, m: items.length })),
+        stage.replaceChildren(e.kept ? h('p', { class: 'notice' }, '📤 ', t('No connection: your result is saved on this device and is sent when you are connected again.')) : h('p', { class: 'notice error' }, errorText(e)), h('p', null, t('You got {s} out of {m}!', { s: correct, m: items.length })),
           h('div', { class: 'row wrap center-row' }, h('button', { class: 'btn', type: 'button', onclick: play }, '🔁 ', t('Play again')), h('a', { class: 'btn primary', href: back }, t('Choose another game'))));
       }
     }

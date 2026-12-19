@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 057c5ed040c6 -->
+<!-- translated from parent.md, sha256 379f290d1acd -->
 # Guia para pais e encarregados de educação
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Italiano](parent.it.md)
@@ -104,6 +104,16 @@ Num dia de neve ou durante um confinamento, o professor do seu filho pode dar au
 - Nada é gravado. A imagem e o som vão diretamente entre os aparelhos, não pelo servidor da escola. Por favor, também não grave nem fotografe a aula: outras crianças podem estar a apresentar.
 - A escola guarda quem participou e quando (uma lista de presenças) durante 90 dias.
 - Serve um computador, tablet ou telemóvel com um navegador recente. Permita a câmara e o microfone quando o navegador pedir.
+
+## Com poucos dados ou sem ligação (1.42.0)
+
+Em **Definições → 📶 Dados e sem ligação** pode:
+
+- ativar o **modo de poupança de dados**: as imagens e os vídeos só são carregados quando lhes toca, e as fotografias que envia ficam mais pequenas;
+- ver aproximadamente quantos dados o Dyson-Nestbox usou no seu aparelho;
+- ativar **Guardar neste aparelho as páginas que abro**: as novidades, o calendário e o ninho do seu filho podem então ser lidos sem ligação, durante 7 dias depois da última vez que os abriu. As mensagens e os formulários nunca ficam guardados, e ao sair tudo é removido. Ative isto apenas num aparelho que seja seu.
+
+O seu filho pode guardar livros no aparelho (**📥 Guardar este livro neste aparelho**, por baixo de um livro) e lê-los sem ligação. Se a ligação cair durante um exercício de tabuada, de ortografia ou de sons e letras, o resultado fica à espera no aparelho e é enviado mais tarde. O guia completo (Low data and offline) existe em inglês, francês, alemão e luxemburguês: [Low data and offline](low-data.md).
 
 ## O fim do ano letivo: o Hatch pack
 

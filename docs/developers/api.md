@@ -563,3 +563,17 @@ Feature key `risks`. Staff = admin, teacher, support, specialist. "Editors" of a
 | POST | `/api/risks/import` | Admins and safety officers. `{ docs: [...], as: 'approved' | 'draft' }` – the saved files of the earlier /risks tool |
 | GET | `/api/public/risks/:pid` | No sign-in. Only when the school has switched reading without signing in on; the approved text only |
 
+
+## Low data and offline (1.42.0)
+
+Almost all of it happens in the browser (`web/js/offline-rules.js` holds the rules, `lowdata.js` and `kept.js` apply them). The server adds three things:
+
+| What | Where | Notes |
+|---|---|---|
+| The school's default | `PUT /api/admin/settings { lowData: true }`; `GET /api/me` → `school.lowData` | Admins. A device's own choice (`on`, `off`) wins over it |
+| The switch for reading offline | feature key `offline_reading` in `featuresOff` | No request is refused when it is off: the browser stops keeping pages and books |
+| Which books may be kept | `GET /api/bookshelf/:id` → `book.canKeep` (and `book.age`) | `true` for books from public collections (`source` is not `own`) |
+
+Results of practice that could not be sent go to the same addresses as before, later: `POST /api/times/attempt`, `POST /api/spelling/:id/attempt`, `POST /api/phonics/attempts`.
+
+In the browser: pages are kept in Cache storage `nestbox-kept-pages` (one person's, wiped at sign-out), books in `nestbox-kept-books`, waiting results in `localStorage` under `nb_later`, the data counter under `nb_data_used`, the choices under `nb_low_data` and `nb_keep_offline`. The service worker (`web/sw.js`) still never answers `/api` or `/files` from a cache.

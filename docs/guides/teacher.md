@@ -69,6 +69,8 @@ If your school lends printed books with Dyson-Nestbox, **🏫 School library** i
 
 **1.40.0:** **⚠️ Risk assessments** ([risk assessments](risks.md)): write one for a piece of equipment or an activity, send it for approval, print its QR label, and renew it when you are told it is about to run out.
 
+**1.42.0:** **📶 Low data and offline** ([Low data and offline](low-data.md)). Under **Settings → 📶 Data and offline** you can switch on low-data mode (pictures and videos load when tapped), and keep the pages you open on your own device: your dashboard, your class, the news and the calendar can then be read without a connection for 12 hours. Pupils can keep books from public collections on a device, and results of times tables, spelling and phonics practice are sent later when the connection drops.
+
 **1.41.0:** **🔳 QR codes** ([QR codes](qr.md)): make a code for a link, Wi-Fi, a contact or an e-mail, or many at once from a list (one per room, per pupil, per tray), and print them on A4 sticker sheets or a label printer. Made on your device: nothing is sent anywhere.
 
 **🚪 Rooms** (1.26.0): book the hall, the computer room or the iPad trolley by period, once or every week; see [rooms and equipment](rooms.md).

@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, errorText, field, fieldError, busy, modal, confirmBox, fmtDate, appCan, featureOn } from '../core.js';
 import { isStaffRole } from './common.js';
+import { lowData } from '../lowdata.js';
+import { pollMs } from '../offline-rules.js';
 
 const dayOf = (s) => String(s || '').slice(0, 10);
 const timeOf = (s) => (String(s || '').length > 10 ? String(s).slice(11, 16) : '');
@@ -245,7 +247,7 @@ function keepFresh(el, url, first, redraw) {
     const open = [...el.querySelectorAll('details')].map((x) => x.open);
     redraw(d);
     el.querySelectorAll('details').forEach((x, i) => { if (i < open.length) x.open = open[i]; });
-  }, 30000);
+  }, pollMs(30000, lowData())); // 1.42.0: every 30 seconds; every 2½ minutes in low-data mode
 }
 
 /** Notes during or after a meeting (1.15.0): private notes for staff, and a summary the family can receive. */

@@ -394,6 +394,7 @@ export function register(r, app) {
     quiet_start: 'time', quiet_end: 'time', quiet_weekends: 'bool', message_retention_days: [30, 730], staff_grace_days: [0, 90],
     google_domain: 'text', microsoft_tenant: 'text', class_code_networks: 'text', link_domains: 'text', pupil_idle_minutes: [5, 120],
     break_minutes: [0, 90], consent_required: 'bool',
+    low_data: 'bool', // 1.42.0: low-data mode by default on every device
     country: 'country', // 1.38.0: which country's law, authority and emergency numbers the pages name
   };
   const camel = (s) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase());

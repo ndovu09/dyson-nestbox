@@ -1,7 +1,7 @@
 // Dyson-Nestbox web app: start-up, page frame and routes.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, get, UI_LANGS, api, currentPath, inApp, openOutside, featureOn, confirmBox, guideUrl } from './core.js';
+import { h, t, state, route, render, setRenderer, go, toast, errorText, setLang, savedLang, post, get, UI_LANGS, api, currentPath, inApp, openOutside, featureOn, confirmBox, guideUrl, setSentCounter } from './core.js';
 import * as pub from './views/public.js';
 import * as common from './views/common.js';
 import * as pupil from './views/pupil.js';
@@ -17,6 +17,9 @@ import { icon } from './icons.js';
 import * as updates from './views/updates.js';
 import * as practice from './views/practice.js';
 import { outboxBanner, refreshOutbox, flushOutbox, startOutbox } from './outbox.js';
+import { keptBanner, keptReset } from './kept.js'; // 1.42.0: pages and books kept for reading offline
+import { startUsage, countSent } from './lowdata.js'; // 1.42.0: low-data mode and the data counter
+import * as keptbooks from './views/keptbooks.js';
 import { applyTheme, isDefault } from './theme.js';
 import * as reading from './views/reading.js';
 import * as books from './views/books.js';
@@ -146,6 +149,9 @@ route('/risks/:id', byRole({ staff: risks.view, pupil: risks.view, parent: risks
 route('/risks/:id/edit', byRole({ staff: risks.edit }));
 route('/qr', byRole({ staff: qrmaker.qrMaker })); // 1.41.0: the QR code maker
 route('/books/:id', byRole({ pupil: books.pupilReader }));
+// 1.42.0: books kept on this device open without a connection and without signing in (public collections only)
+route('/kept-books', keptbooks.keptShelf);
+route('/kept-books/:id', keptbooks.keptReader);
 route('/words', byRole({ pupil: books.pupilWords })); // 1.19.2: my words
 route('/show', byRole({ pupil: showcase.showcase }));
 route('/show/:pupilId', byRole({ staff: showcase.showcase, parent: showcase.showcase }));
@@ -422,7 +428,7 @@ function frame() {
       h('div', { class: 'top-right' }, viewSwitch(), langSel, menuBtn), nav);
   }
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, t('Skip to content'));
-  const banners = [demoBanner(), pupilViewBanner(), state.me?.switchView?.to === 'staff' && !state.me?.preview ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? outboxBanner() : null, state.me ? capturedBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, null];
+  const banners = [demoBanner(), pupilViewBanner(), state.me?.switchView?.to === 'staff' && !state.me?.preview ? h('div', { class: 'notice view-banner' }, '👪 ', t('You are in the parent view: you see what other parents see, without your staff access.')) : null, state.me ? keptBanner() : null, state.me ? outboxBanner() : null, state.me ? capturedBanner() : null, state.me && r !== 'pupil' ? health.appUpdateBanner() : null, null];
   const help = helpUrl(r);
   const version = state.me?.version || state.publicInfo?.version;
   const source = state.me?.sourceUrl || state.publicInfo?.sourceUrl;
@@ -455,6 +461,7 @@ let outboxUser = null;
 
 setRenderer(async (handler, params) => {
   stopSpeaking();
+  keptReset(); // 1.42.0: the "this page was kept on this device" bar belongs to one page only
   // 1.21.0: the library's self-service station takes the whole window and leads nowhere else.
   const appEl = document.getElementById('app');
   if (state.kioskMode || currentPath().startsWith('/kiosk')) {
@@ -521,6 +528,7 @@ async function boot() {
   if (!state.me) { try { state.kioskMode = !!(await get('/api/kiosk/status')).running; } catch {} }
   window.addEventListener('hashchange', () => render());
   startOutbox();
+  setSentCounter(countSent); startUsage(); // 1.42.0: the data counter on the Settings page
   await render();
   if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') {
     navigator.serviceWorker?.register('/sw.js').catch(() => {});

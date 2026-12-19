@@ -4,6 +4,47 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.42.0] – 2026-12-19
+
+**Low data and offline.** For schools and families where the connection is slow, dear or often missing: Dyson-Nestbox can use less data, some pages and books can be read without a connection, and more work is sent later instead of being lost. Guide: `docs/guides/low-data.md` (English, French, German, Luxembourgish).
+
+### Added
+- **Low-data mode** (**Settings → 📶 Data and offline**). Pictures load when they are tapped (a button shows the size), videos fetch nothing before play, photos are sent at 1024 pixels instead of 1600 (about half the data), and the meeting times on the calendar page look for changes every 2½ minutes instead of every 30 seconds. Each person chooses for their own device; a device whose browser has its data saver on gets it by itself.
+- **The school's default:** **Admin → Settings → School → Low-data mode on every device**.
+- **A data counter** on the Settings page: about how much data Dyson-Nestbox used on this device today, in the last 7 days and in the last 30 days. The browser counts; the numbers stay on the device.
+- **Reading without a connection, for parents and staff.** With **Keep the pages I open on this device** switched on, news, the calendar and meeting times, the class or the child's nest and what there is to practise can be read again offline: for 7 days (parents) or 12 hours (staff) after the page was last opened. A bar says when the copy was kept. Off unless a person switches it on.
+- **Books on the device.** **📥 Keep this book on this device** under a book keeps its words and pictures for 30 days, up to 12 books. Kept books open without a connection and without signing in, from **My books** or from the sign-in page. Only books from public collections can be kept.
+- **Practice results are sent later.** If the connection drops during times tables, spelling or phonics practice, the result waits on the device and is sent when the connection is back, like work in the outbox (1.4.0). The bar **📤 Work waiting to be sent** counts them too.
+- **Admin → Features → 📴 Reading without a connection** switches keeping pages and books off for the whole school.
+- **🗑 Remove everything kept on this device** on the Settings page.
+
+### Fixed
+- **The app could fail to open offline.** Three files the start page needs (`views/lessons.js`, `views/status.js`, `screenshot.js`) were missing from the service worker's list, so after an update the app opened offline only once it had been opened online again. A test now compares the list with what the start page loads.
+- A phonics result that could not be sent was dropped without a word; it now waits and is sent later.
+- A times tables result that could not be sent showed an error; it now says that it is saved and will be sent.
+
+### Security
+- **Private pages are never kept.** Only a fixed list of pages people read can be kept (`web/js/offline-rules.js`): never messages, forms, learning plans, health information, the mark book, reports, risk assessments or admin pages, and never pictures, videos or recordings.
+- **Who may keep pages:** parents and staff on their own device. Not admins, not pupils, not after a class code (shared tablets), not in the demo or in a preview. The choice belongs to the person who made it: somebody else signing in on the same device has not chosen anything.
+- **Kept pages never outlive the session:** 7 days for parents, 12 hours for staff. Signing out, a refused session, another person signing in, or switching the choice off removes them.
+- **Kept books hold no personal data:** a book the school wrote itself may show the children of a class, so it cannot be kept.
+- Results waiting to be sent are tagged with the person's number, sent only when that person is signed in again on that device, only to three fixed addresses, and dropped after 14 days.
+- The service worker still never answers `/api` or `/files` from a cache. Nothing new is stored on the server apart from the school's default (one column). No outside resources.
+- What remains: kept pages and books are in the browser's storage without encryption of their own. An unlocked, lost phone shows them. The threat model has three new rows.
+
+### Tests
+- `tests/offline.test.js` (new, 8 tests): the rules for low data, for who may keep pages and for how long, the list of pages that may and may not be kept (each kept page is also called as the person it is meant for), books, waiting results, the data counter, the service worker's list, and the server's part.
+- In a browser at phone width: a parent, a teacher, an admin and a pupil went through the Settings card, low-data pictures, keeping pages, going offline (home, news, calendar, class; messages refused), signing out (everything removed), keeping a book and reading it offline after a reload, and a result kept while offline.
+
+### Documentation
+- New guide `docs/guides/low-data.md` in four languages; sections in the parent guide (six languages) and notes in the admin and teacher guides (four languages); the threat model; `docs/developers/api.md`.
+
+### Not in this release
+- **Pictures, videos and recordings are not kept for offline reading**, apart from the pictures of a kept book.
+- **Writing offline is limited** to work (since 1.4.0) and practice results. Messages, forms and quizzes need a connection. Quiz answers are not kept yet: a quiz is marked by the server.
+- **Smaller copies of pictures made by the server** (thumbnails). Pictures were already made smaller before sending; low-data mode avoids loading them until asked.
+- Pupils who sign in with the class code keep books, not pages: their sessions end after 20 minutes.
+
 ## [1.41.0] – 2026-12-19
 
 **A QR code maker for staff, with many codes from a list and A4 sticker sheets.** It brings the school's separate QR tool into Dyson-Nestbox, and its engine now makes every QR code in the app.

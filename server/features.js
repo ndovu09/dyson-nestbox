@@ -17,6 +17,7 @@ export const FEATURES = [
   { key: 'family_comments', group: 'families' },
   { key: 'web_push', group: 'families' },
   { key: 'weekly_summary', group: 'families' },
+  { key: 'offline_reading', group: 'families' }, // 1.42.0: pages and books kept on a device for reading offline (kept by the browser: no request to refuse)
   { key: 'forms', group: 'families' }, // 1.24.0: trip and activity forms
   { key: 'clubs', group: 'families' }, // 1.27.0: clubs with places, a waiting list and registers
   { key: 'translate', group: 'families' }, // 1.24.0: translating messages with the school's own translation engine

@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 057c5ed040c6 -->
+<!-- translated from parent.md, sha256 379f290d1acd -->
 # Anleitung für Eltern und Erziehungsberechtigte
 
 [English](parent.md) · [Français](parent.fr.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -104,6 +104,16 @@ An einem Schneetag oder während eines Lockdowns kann die Lehrkraft Ihres Kindes
 - Nichts wird aufgezeichnet. Bild und Ton gehen direkt zwischen den Geräten, nicht über den Server der Schule. Bitte nehmen Sie die Stunde auch selbst nicht auf und fotografieren Sie sie nicht: Andere Kinder können gerade präsentieren.
 - Die Schule bewahrt auf, wer wann teilgenommen hat (eine Anwesenheitsliste), 90 Tage lang.
 - Ein Computer, Tablet oder Handy mit einem aktuellen Browser genügt. Erlauben Sie Kamera und Mikrofon, wenn der Browser fragt.
+
+## Mit wenig Daten oder ohne Verbindung (1.42.0)
+
+Unter **Einstellungen → 📶 Datenverbrauch und offline** können Sie:
+
+- den **Datensparmodus** einschalten: Bilder und Videos werden erst geladen, wenn Sie sie antippen, und Fotos, die Sie senden, sind kleiner;
+- sehen, wie viele Daten Dyson-Nestbox auf Ihrem Gerät ungefähr verbraucht hat;
+- **Die Seiten, die ich öffne, auf diesem Gerät behalten** einschalten: Neuigkeiten, der Kalender und das Nest Ihres Kindes lassen sich dann ohne Verbindung lesen, 7 Tage nach dem letzten Öffnen. Nachrichten und Formulare werden nie behalten, und beim Abmelden wird alles entfernt. Schalten Sie das nur auf einem Gerät ein, das Ihnen gehört.
+
+Ihr Kind kann Bücher auf dem Gerät behalten (**📥 Dieses Buch auf diesem Gerät behalten**, unter einem Buch) und ohne Verbindung lesen. Bricht die Verbindung beim Üben von Einmaleins, Rechtschreibung oder Lauten und Buchstaben ab, wartet das Ergebnis auf dem Gerät und wird später gesendet. Mehr dazu: [Wenig Daten und offline](low-data.de.md).
 
 ## Das Schuljahresende: das Hatch-Paket
 

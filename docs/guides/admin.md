@@ -224,6 +224,8 @@ Teachers can teach a class online from the class page (**📡 Live lessons**), f
 
 **1.40.0:** **⚠️ Risk assessments** ([risk assessments](risks.md)). Staff write them; you set the **approval chain** under **Risk assessments → ⚙ Approval chain** (it starts as Safety officer → Head teacher, and an admin approves a step until you name people). You can also import the files of the earlier risk assessment tool there, and allow approved assessments to be read without signing in, for QR labels on machines.
 
+**1.42.0:** **📶 Low data and offline** ([Low data and offline](low-data.md)). **Admin → Settings → School → Low-data mode on every device** makes pictures and videos load only when they are tapped, on every device of the school; each person can choose otherwise for their own device. Parents and staff can keep the pages they open on their own device to read them without a connection, and readers can keep books from public collections; **Admin → Features → 📴 Reading without a connection** switches that off. Nothing of this is stored on the server.
+
 **1.41.0:** **🔳 QR codes** ([QR codes](qr.md)) for staff: links, Wi-Fi, contacts and e-mail, many codes from a list, A4 sticker sheets and thermal labels. It runs on the device and stores nothing; **Admin → Features** switches it off.
 
 **🚪 Rooms and equipment** (1.26.0, Admin → Features, on by default): staff book rooms and equipment; choose **room managers** under **🚪 Rooms → Manage**, who add rooms (with a photo, a description or just a name), set the school's periods and closed days, approve requests and see the **usage map** of the busiest rooms, days and periods. See [rooms and equipment](rooms.md).

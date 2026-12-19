@@ -104,6 +104,16 @@ On a snow day or during a lockdown, your child’s teacher may teach the class o
 - The school keeps who joined and when (a register) for 90 days.
 - A computer, tablet or phone with a recent browser works. Allow the camera and microphone when the browser asks.
 
+## With little data or no connection (1.42.0)
+
+Under **Settings → 📶 Data and offline** you can:
+
+- switch on **low-data mode**: pictures and videos load only when you tap them, and photos you send are smaller;
+- see about how much data Dyson-Nestbox used on your device;
+- switch on **Keep the pages I open on this device**: the news, the calendar and your child’s nest can then be read without a connection, for 7 days after you last opened them. Messages and forms are never kept, and signing out removes everything. Only switch it on on a device that is yours.
+
+Your child can keep books on the device (**📥 Keep this book on this device**, under a book) and read them without a connection. If the connection drops during times tables, spelling or phonics practice, the result waits on the device and is sent later. More: [Low data and offline](low-data.md).
+
 ## The end of the school year: the Hatch pack
 
 On the last day of the school year (or when your child leaves the school), everything in your child’s nest is packed into a **Hatch pack**. You receive an email with a private download link, valid for a limited time (usually 30 days). The file opens in any web browser, even offline, in all four languages. Save it on your computer or a USB stick.
