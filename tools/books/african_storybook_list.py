@@ -27,6 +27,9 @@ TEXT_REPO = 'global-asp/asp-source'
 TEXT_COMMIT = 'b5c3d5b2266ad936e5f20fa878e839b32b02b4ba'
 IMAGES_REPO = 'global-asp/asp-imagebank'
 IMAGES_COMMIT = 'a56e6dbe7aeeb8ea3e53d9941664416e2e7356ad'
+# 1.44.0: translations of the same stories, in the content languages Dyson-Nestbox offers. They share the English
+# story's pictures (same number in the image bank), so a translation is kept only if it has exactly as many pages.
+TRANSLATIONS = ['fr', 'pt']
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'server', 'books', 'african-storybook.json')
 
 
@@ -55,6 +58,24 @@ def level_of(pages):
     1 first words, 2 first sentences, 3 first paragraphs, 4 longer paragraphs."""
     per_page = sum(words(p) for p in pages) / max(1, len(pages))
     return 1 if per_page <= 12 else 2 if per_page <= 30 else 3 if per_page <= 60 else 4
+
+
+def translations_of(text_repo, sid, pages):
+    out = {}
+    for lang in TRANSLATIONS:
+        folder = os.path.join(text_repo, lang)
+        names = [n for n in (os.listdir(folder) if os.path.isdir(folder) else []) if re.match(r'^' + sid + r'_[a-z0-9._-]+\.md$', n)]
+        if len(names) != 1:
+            continue
+        raw = open(os.path.join(folder, names[0]), 'rb').read()
+        md = raw.decode('utf-8')
+        meta = dict(re.findall(r'^\*\s*([A-Za-z ]+):\s*(.*)$', md, re.M))
+        got = pages_of(md)
+        if meta.get('License', '').strip('[] ') != 'CC-BY' or len(got) != pages or not all(got):
+            continue
+        out[lang] = {'file': names[0], 'sha256': hashlib.sha256(raw).hexdigest(), 'title': re.match(r'^#\s+(.+)$', md, re.M).group(1).strip(),
+                     'translation': (meta.get('Translated By') or meta.get('Translation') or '').strip(), 'words': sum(words(p) for p in got)}
+    return out
 
 
 def main():
@@ -102,6 +123,7 @@ def main():
             'translation': (meta.get('Translated By') or meta.get('Translation') or '').strip(), 'adaptation': meta.get('Adaptation', '').strip(),
             'licence': 'CC BY 4.0', 'level': level_of(pages), 'pages': len(pages), 'words': sum(words(p) for p in pages),
             'images': [[f, sha(os.path.join(folder, f))] for f in use],
+            'translations': translations_of(a.text, sid, len(pages)),
         })
     out = {
         '_about': 'English stories of the African Storybook (africanstorybook.org, an initiative of Saide), CC BY, as published by the Global African Storybook Project. Built by tools/books/african_storybook_list.py – do not edit by hand.',
@@ -111,6 +133,7 @@ def main():
     }
     levels = {lv: sum(1 for b in books if b['level'] == lv) for lv in (1, 2, 3, 4)}
     print(f'{len(books)} stories; left out for the licence: {left_out["licence"]}, for the pictures: {left_out["pictures"]}; levels {levels}')
+    print('translations: ' + ', '.join(f'{lang} {sum(1 for b in books if lang in b["translations"])}' for lang in TRANSLATIONS))
     if a.write:
         with open(OUT, 'w', encoding='utf-8') as f:
             f.write(json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('},{"id"', '},\n{"id"') + '\n')

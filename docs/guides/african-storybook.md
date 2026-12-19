@@ -27,11 +27,15 @@ If your server cannot reach the internet, these books cannot be added. Books alr
 
 The licence asks for the names of the people who made each book, the licence and the source. Dyson-Nestbox writes them on the last page of each book: the writer, the illustrator, the translator or adapter if there is one, the African Storybook, and the licence. Please keep them if you change the book.
 
+## In French and Portuguese
+
+*New in 1.44.0.* If your school uses French or Portuguese as content languages (Admin → Settings → School), the tab offers a language button: 72 stories in French and 51 in Portuguese. They are translations of the same stories, made for the African Storybook, with the same pictures – so every page has its picture here too. The translator is named in the credits. Each language is a book of its own in **Our books**.
+
 ## What is not on the list
 
 - Stories marked **non-commercial** (CC BY-NC) are left out, because some schools have their Dyson-Nestbox run by a company.
 - Stories whose pictures could not be matched to the pages for certain are left out.
-- Stories in other languages: these come with a later release, together with the content languages of a school.
+- Stories in African languages: the source has none in the Gambian languages yet. Stories in Fulfulde are not offered as Pulaar, because the two are written differently.
 
 ## Where the books come from
 

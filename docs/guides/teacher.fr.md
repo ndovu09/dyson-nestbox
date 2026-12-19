@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 503874fe8b4c -->
+<!-- translated from teacher.md, sha256 7ae4c485051e -->
 # Guide pour les enseignants
 
 ## Lancer votre classe
@@ -69,6 +69,8 @@ Si votre école prête des livres imprimés avec Dyson-Nestbox, **🏫 Biblioth�
 **1.27.0 :** **⚽ Clubs** avec places, liste d’attente et appel ([clubs](clubs.fr.md)) ; **🧩 Plans d’apprentissage** pour les enfants qui ont besoin d’un soutien supplémentaire ([plans d’apprentissage](plans.fr.md)) ; **🪑 Plan de classe** et **⭐ Félicitations** dans la classe – sans points ni classements ([plans de classe et félicitations](seating-praise.fr.md)) ; **🔧 Signaler un problème** dans Salles ; **🎓 Formations** – les règlements que vous avez lus et les formations que vous avez suivies ([formations](training.fr.md)).
 
 **1.40.0 :** **⚠️ Évaluations des risques** ([évaluations des risques](risks.fr.md)) : rédigez-en une pour un équipement ou une activité, envoyez-la pour validation, imprimez son étiquette QR, et renouvelez-la quand vous êtes prévenu qu’elle va expirer.
+
+**1.44.0 :** les tâches, les phrases « Je sais… », les listes d’orthographe, les textes de lecture et les livres peuvent être écrits dans **les langues choisies par votre école** (Administration → Paramètres → École) – pour une école gambienne, par exemple, en mandinka ou en wolof à côté de l’anglais. Une tâche en plusieurs langues montre aux élèves un bouton par langue. Les appareils ne savent pas lire la plupart de ces langues à voix haute : enregistrez les mots ou les consignes avec 🎙️.
 
 **1.42.0 :** **📶 Peu de données et hors ligne** ([Peu de données et hors ligne](low-data.fr.md)). Sous **Paramètres → 📶 Données et hors ligne**, vous pouvez activer le mode économie de données (les images et les vidéos se chargent quand on les touche), et garder sur votre propre appareil les pages que vous ouvrez : votre tableau de bord, votre classe, les nouvelles et le calendrier peuvent alors être lus sans connexion pendant 12 heures. Les élèves peuvent garder sur un appareil des livres issus de collections publiques, et les résultats des exercices de tables de multiplication, d’orthographe et de sons et lettres sont envoyés plus tard quand la connexion tombe.
 

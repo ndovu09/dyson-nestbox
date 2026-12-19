@@ -3,7 +3,7 @@
 // names, no pupil devices – and nothing is saved.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, go, toast, LANGS, shuffled, randomInt, coinFlip } from '../core.js';
+import { h, t, get, go, toast, shuffled, randomInt, coinFlip, langName } from '../core.js';
 import { howLink } from './common.js';
 import { speakNow } from '../speak.js';
 
@@ -33,7 +33,7 @@ export async function livePage(main, { classId }) {
     board(area, qs, t('Times tables'), classId);
   });
   // Spelling
-  const listSel = h('select', { 'aria-label': t('Spelling') }, sp.lists.map((l) => h('option', { value: l.id }, `${l.title} (${LANGS[l.lang] || l.lang})`)));
+  const listSel = h('select', { 'aria-label': t('Spelling') }, sp.lists.map((l) => h('option', { value: l.id }, `${l.title} (${langName(l.lang)})`)));
   const startSpell = h('button', { class: 'btn primary', type: 'button', disabled: !sp.lists.length }, '▶ ', t('Start'));
   startSpell.addEventListener('click', async () => {
     const { list } = await get(`/api/spelling/${listSel.value}`);

@@ -8,6 +8,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { toastHost, invalidKind } from './checks.js';
 import { icon } from './icons.js';
+import { CONTENT_LANGS, DEFAULT_CONTENT_LANGS, langNames } from './contentlangs.js';
 
 // Let element.append()/replaceChildren() take arrays and skip null/false children.
 for (const m of ['append', 'prepend', 'replaceChildren']) {
@@ -20,6 +21,10 @@ export const LANGS = { en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtz
 // Languages of the screens (1.9.0: also Portuguese, for families).
 export const UI_LANGS = { ...LANGS, pt: 'Português', it: 'Italiano' };
 export const state = { me: null, lang: 'en', strings: {}, publicInfo: null };
+/** 1.44.0: the languages of this school's own content, { code: name }, as the admin chose them (Admin → Settings). */
+export const schoolLangs = () => langNames(state.me?.school?.contentLangs || DEFAULT_CONTENT_LANGS);
+/** The name of a content language (also one the school no longer uses). */
+export const langName = (code) => CONTENT_LANGS[code] || UI_LANGS[code] || code;
 /** 1.33.0: a guide in the reader's language. Every guide exists in English, French, German and Luxembourgish (npm test
  *  checks this, and that the anchors the app links to exist in each), the parent guide also in Portuguese and Italian. */
 export function guideUrl(docPath, lang = state.lang) {
@@ -286,6 +291,7 @@ export function errorText(e) {
     import_wrong_book: t('Project Gutenberg sent a different book under this number. Nothing was added.'),
     import_failed_network: t('Your server could not reach Project Gutenberg. Upload the book’s file instead.'),
     asb_not_in_list: t('This book is not on the African Storybook list.'),
+    lang_not_used: t('Your school does not use this language. An admin can add it under Admin → Settings → School.'), // 1.44.0
     asb_unreachable: t('Your server could not reach GitHub, where the African Storybook books are kept. Try again later.'), // 1.43.0
     asb_changed: t('A file of this book is not the one Dyson-Nestbox checked, so nothing was added. Tell the people who develop Dyson-Nestbox.'),
     asb_picture_missing: t('A picture of this book could not be stored, so nothing was added: every page must have its picture.'),

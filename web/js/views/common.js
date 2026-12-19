@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import {
   h, t, api, get, post, state, go, toast, errorText, field, formData, busy, modal, confirmBox, fmtDate, fmtTime,
-  upload, uploadTo, LANGS, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn, guideUrl, passwordField } from '../core.js';
+  upload, uploadTo, UI_LANGS, setLang, personalInfoWarning, query, inApp, appCan, featureOn, guideUrl, passwordField, schoolLangs } from '../core.js';
 import { unanswered } from '../checks.js';
 import { practiceApps, clearPracticeStorage } from './practice.js';
 import { pickFile, imageToJpeg, drawingPad, audioRecorder, progressBar, saveDraft } from '../media.js';
@@ -149,7 +149,7 @@ function describeLine(p, { canEdit }) {
 // ---- "I can…" (1.8.0) ------------------------------------------------------------
 export const REFLECT = () => [[2, '😀', t('Yes, I can')], [1, '🙂', t('Nearly')], [0, '🤔', t('Not yet')]];
 export function icanText(ican) {
-  for (const l of [state.lang, 'fr', 'en', 'de', 'lb']) if (ican?.[l]) return ican[l];
+  for (const l of [state.lang, ...Object.keys(schoolLangs()), ...Object.keys(ican || {})]) if (ican?.[l]) return ican[l]; // 1.44.0
   return '';
 }
 function reflectionLine(p, { canChange }) {

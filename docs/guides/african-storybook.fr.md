@@ -1,4 +1,4 @@
-<!-- translated from african-storybook.md, sha256 cb9b8c80705e -->
+<!-- translated from african-storybook.md, sha256 5f645e946cc3 -->
 # Livres de l’African Storybook {#african-storybook-books}
 
 *Nouveau dans la version 1.43.0.* Des albums écrits et illustrés en Afrique, issus de l’**African Storybook** (africanstorybook.org), une initiative de Saide. Ils sont en anglais, ouverts à toutes les écoles quel que soit leur pays, et libres d’utilisation sous la licence Creative Commons Attribution (CC BY 4.0).
@@ -28,11 +28,15 @@ Si votre serveur n’a pas accès à internet, ces livres ne peuvent pas être a
 
 La licence demande les noms des personnes qui ont fait chaque livre, la licence et la source. Dyson-Nestbox les écrit à la dernière page de chaque livre : l’auteur, l’illustrateur, le traducteur ou l’adaptateur s’il y en a un, l’African Storybook et la licence. Merci de les garder si vous modifiez le livre.
 
+## En français et en portugais {#in-french-and-portuguese}
+
+*Nouveau dans la version 1.44.0.* Si votre école utilise le français ou le portugais comme langues de contenu (Administration → Paramètres → École), l’onglet propose un bouton par langue : 72 histoires en français et 51 en portugais. Ce sont des traductions des mêmes histoires, faites pour l’African Storybook, avec les mêmes images – chaque page a donc aussi son image. Le traducteur est nommé dans les crédits. Chaque langue est un livre à part dans **Nos livres**.
+
 ## Ce qui n’est pas sur la liste {#what-is-not-on-the-list}
 
 - Les histoires marquées **non commerciales** (CC BY-NC) sont écartées, car certaines écoles font gérer leur Dyson-Nestbox par une entreprise.
 - Les histoires dont les images n’ont pas pu être associées aux pages avec certitude sont écartées.
-- Les histoires dans d’autres langues : elles viendront dans une version ultérieure, avec les langues de contenu d’une école.
+- Les histoires en langues africaines : la source n’en a pas encore dans les langues gambiennes. Les histoires en fulfulde ne sont pas proposées comme du pulaar, car les deux s’écrivent différemment.
 
 ## D’où viennent les livres {#where-the-books-come-from}
 

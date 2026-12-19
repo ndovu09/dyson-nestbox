@@ -1,4 +1,4 @@
-<!-- translated from curriculum.md, sha256 993965d46d13 -->
+<!-- translated from curriculum.md, sha256 946465ca21a3 -->
 # Lehrplan-Standards, Notenbuch und Notizen fürs Zeugnis
 
 Lehrkräfte können Lehrplan-Standards mit einer Aufgabe verknüpfen, jedes Kind danach bewerten und alles in einem **Notenbuch** sehen, zusammen mit Quizzen, Rechtschreibung, Einmaleins, Tippen und Luxemburgisch-Übungen. Die Seite **Notizen fürs Zeugnis** fasst alles für ein Kind zusammen, fertig zum Kopieren in ein Zeugnis.
@@ -40,6 +40,7 @@ Die eingebauten Aussagen sind **kurze Zusammenfassungen auf Englisch, Französis
 | **Luxemburgischer plan d’études – Luxemburgisch (frühere Fassung)** | 8 Deskriptoren für Luxemburgisch, Zyklen 2–3: Sprechen (*s’exprimer oralement*) und Hörverstehen (*comprendre l’oral*). Beibehalten, damit frühere Bewertungen lesbar bleiben; schalten Sie sie ab, wenn Sie sie nicht mehr brauchen. | [script.lu](https://www.script.lu/) | Nur Zusammenfassungen |
 | **National Curriculum (England)** | Informatik Key Stages 1 und 2 (13), Mathematik: Malnehmen und Teilen für die Years 2, 3 und 4 (3), Sprachen Key Stage 2 (12) | [gov.uk](https://www.gov.uk/government/collections/national-curriculum) | Open Government Licence v3.0 |
 | **CSTA K–12 Computer Science Standards** (2017) | Stufen 1A (5–7 Jahre, 18 Standards) und 1B (8–11 Jahre, 21 Standards) | [csteachers.org](https://csteachers.org/k12standards/) | CC BY-NC-SA 4.0 |
+| **Gambia – Learning Achievement Targets, Lower Basic** (1.44.0) | 20 Einträge: jedes Kernfach der Grades 1–6 – Englisch, Mathematik und Integrated Studies in den Grades 1–4; Englisch, Mathematik, Naturwissenschaften und Social and Environmental Studies in den Grades 5–6 | [edugambia.gm](https://www.edugambia.gm/) (Ministerium für Grund- und Sekundarbildung) | Nur Grades und Fächer |
 
 Admins können jeden Rahmen unter **Schuladmin → Lehrplan** ausschalten.
 
@@ -66,6 +67,14 @@ Was enthalten ist:
 - **Zyklen 2–4**: die sieben fächerübergreifenden Themen (Gesundheit und Wohlbefinden, Beziehungs- und Sexualerziehung, nachhaltige Entwicklung, Medien/Digitales/KI, Wirtschaft und Geld, Kultur und Erbe, demokratische Bürgerschaft und Menschenrechte).
 
 Die Codes wurden für Dyson-Nestbox erfunden: `C` + Zyklus, ein Bereich (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) und ein Teilbereich. Es werden nur die offiziellen Namen der Bereiche verwendet. Die Deskriptoren selbst (*l’élève est capable de…*) stehen auf [plandetudes.lu](https://plandetudes.lu/) – der Plattform, die das Ministerium für Lehrkräfte aufbaut – und werden nicht in Dyson-Nestbox kopiert. Braucht Ihre Schule die ausführlichen Deskriptoren, importieren Sie sie als eigenen Rahmen (siehe unten).
+
+## Gambia: Lernziele der Lower Basic {#the-gambia-lower-basic-learning-achievement-targets}
+
+*Neu in 1.44.0.* Das Ministerium für Grund- und Sekundarbildung (MoBSE) veröffentlicht für jede Grade der Lower Basic **Learning Achievement Targets (LATs)**: Hefte, die Fach für Fach und Trimester für Trimester aufführen, was die Kinder wissen und können sollen. Dyson-Nestbox enthält die **Grades und Kernfächer** dieses Rahmens – einen Eintrag pro Fach und Grade, zum Beispiel `G4-EN` (Englisch, Grade 4) –, damit Sie Aufgaben damit verknüpfen und auf der 4-stufigen Skala bewerten können.
+
+- Er ist **standardmäßig an für Schulen, deren Land Gambia ist** (Verwaltung → Einstellungen → Schule), und für die anderen aus; jede Schule kann ihn unter **Schuladmin → Lehrplan** einschalten.
+- **Die Lernziele selbst sind nicht enthalten.** Die Hefte auf edugambia.gm nennen keine Lizenz, deshalb übernimmt Dyson-Nestbox ihren Wortlaut nicht. Um einzelne Lernziele zu bewerten, tippen Sie die, die Sie brauchen, aus dem Exemplar Ihrer Schule in eine CSV-Datei und importieren Sie sie (siehe unten), mit Codes wie `G4-EN-T1-01` und der Grade in der Spalte `band`.
+- Das MoBSE bereitet einen neuen kompetenzorientierten Lehrplan vor. Sobald er endgültig veröffentlicht ist, kann er auf die gleiche Weise hinzukommen; bis dahin sind die LATs die veröffentlichten Ziele des Ministeriums.
 
 ## Andere Rahmen importieren (ISTE, der vollständige plan d’études, eigene Ziele)
 

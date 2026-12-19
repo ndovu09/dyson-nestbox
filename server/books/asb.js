@@ -34,14 +34,32 @@ export function readList(json) {
     && Array.isArray(b.images) && b.images.length >= 2 && b.images.length <= 60 && b.images.every((x) => Array.isArray(x) && IMAGE.test(x[0]) && HEX64.test(x[1]))
     && Number.isInteger(b.pages) && b.pages === b.images.length - 1 && seen.add(b.id))
     .map((b) => ({ id: b.id, file: b.file, sha256: b.sha256, title: name(b.title).slice(0, 200), text: name(b.text), pictures: name(b.pictures), translation: name(b.translation),
-      adaptation: name(b.adaptation), licence: b.licence, level: b.level, pages: b.pages, words: Number(b.words) || 0, images: b.images.map(([f, s]) => [f, s]) }));
+      adaptation: name(b.adaptation), licence: b.licence, level: b.level, pages: b.pages, words: Number(b.words) || 0, images: b.images.map(([f, s]) => [f, s]),
+      translations: cleanTranslations(b) }));
   return { text, images, books };
 }
+
+/** 1.44.0: the same story in other languages, with the English story's pictures. Only languages on TRANSLATED. */
+export const TRANSLATED = ['fr', 'pt'];
+function cleanTranslations(b) {
+  const out = {};
+  for (const [lang, x] of Object.entries(b.translations && typeof b.translations === 'object' ? b.translations : {})) {
+    if (!TRANSLATED.includes(lang) || !x || !FILE.test(x.file) || !x.file.startsWith(b.id + '_') || !HEX64.test(x.sha256) || typeof x.title !== 'string' || !x.title.trim()) continue;
+    out[lang] = { file: x.file, sha256: x.sha256, title: name(x.title).slice(0, 200), translation: name(x.translation), words: Number(x.words) || 0 };
+  }
+  return out;
+}
+/** The languages a story can be read in: English and its translations. */
+export const langsOf = (b) => ['en', ...Object.keys(b.translations || {})];
 
 export const ASB = readList(JSON.parse(fs.readFileSync(path.join(here, 'african-storybook.json'), 'utf8')));
 
 const raw = (src, rest) => `https://raw.githubusercontent.com/${src.repo}/${src.commit}/${src.path}${rest}`;
-export const textUrl = (list, b) => raw(list.text, b.file);
+export const textUrl = (list, b, lang = 'en') => (lang === 'en' ? raw(list.text, b.file)
+  : b.translations?.[lang] ? raw({ ...list.text, path: `${lang}/` }, b.translations[lang].file) : null);
+/** The fields of a story in one language (title, file, checksum, translator), for the import and the credits. */
+export const inLang = (b, lang = 'en') => (lang === 'en' ? { lang: 'en', title: b.title, file: b.file, sha256: b.sha256, translation: b.translation }
+  : b.translations?.[lang] ? { lang, ...b.translations[lang] } : null);
 export const imageUrl = (list, b, file) => raw(list.images, `${b.id}/${file}`);
 export const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
@@ -68,14 +86,15 @@ export function pagesFrom(md) {
 }
 
 /** The credits line pupils see on the last page. CC BY asks for the names, the licence, the source and the changes. */
-export function creditsOf(b) {
+export function creditsOf(b, lang = 'en') {
+  const v = inLang(b, lang) || inLang(b);
   return [
     b.text && `Text: ${b.text}`,
     b.pictures && `Pictures: ${b.pictures}`,
-    b.translation && `Translation: ${b.translation}`,
+    v.translation && `Translation: ${v.translation}`,
     b.adaptation && `Adaptation: ${b.adaptation}`,
     'From the African Storybook (africanstorybook.org), an initiative of Saide',
     'Licence: Creative Commons Attribution 4.0 (CC BY 4.0, creativecommons.org/licenses/by/4.0)',
-    `Text and pictures as published by the Global African Storybook Project (github.com/global-asp), story ${b.id}; Dyson-Nestbox joined the lines of each page again`,
+    `Text and pictures as published by the Global African Storybook Project (github.com/global-asp), story ${b.id}${lang === 'en' ? '' : ` (${lang})`}; Dyson-Nestbox joined the lines of each page again`,
   ].filter(Boolean).join(' · ');
 }

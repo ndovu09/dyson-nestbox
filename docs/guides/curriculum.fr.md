@@ -1,4 +1,4 @@
-<!-- translated from curriculum.md, sha256 993965d46d13 -->
+<!-- translated from curriculum.md, sha256 946465ca21a3 -->
 # Objectifs du programme, carnet de notes et notes pour le bulletin
 
 Les enseignants peuvent lier des objectifs du programme à une tâche, évaluer chaque élève par rapport à ces objectifs et tout voir dans un seul **carnet de notes**, avec les quiz, l’orthographe, les tables de multiplication, la dactylographie et l’entraînement au luxembourgeois. La page **Notes pour le bulletin** rassemble tout pour un élève, prêt à copier dans un bulletin.
@@ -40,6 +40,7 @@ Les énoncés intégrés sont des **résumés courts en anglais, en français, e
 | **Plan d’études luxembourgeois – luxembourgeois (version antérieure)** | 8 descripteurs de luxembourgeois, cycles 2–3 : *s’exprimer oralement* et *comprendre l’oral*. Gardés pour que les anciens niveaux restent lisibles ; désactivez-les quand vous n’en avez plus besoin. | [script.lu](https://www.script.lu/) | Résumés seulement |
 | **National Curriculum (Angleterre)** | Informatique, key stages 1 et 2 (13), mathématiques : multiplications et divisions pour les Years 2, 3 et 4 (3), langues key stage 2 (12) | [gov.uk](https://www.gov.uk/government/collections/national-curriculum) | Open Government Licence v3.0 |
 | **CSTA K–12 Computer Science Standards** (2017) | Niveaux 1A (5–7 ans, 18 objectifs) et 1B (8–11 ans, 21 objectifs) | [csteachers.org](https://csteachers.org/k12standards/) | CC BY-NC-SA 4.0 |
+| **Gambie – Learning Achievement Targets, Lower Basic** (1.44.0) | 20 éléments : chaque matière principale des grades 1 à 6 – anglais, mathématiques et Integrated Studies en grades 1 à 4 ; anglais, mathématiques, sciences et Social and Environmental Studies en grades 5 et 6 | [edugambia.gm](https://www.edugambia.gm/) (ministère de l’Éducation de base et secondaire) | Grades et matières seulement |
 
 Les administrateurs peuvent désactiver n’importe quel référentiel sous **Administration de l’école → Programme**.
 
@@ -66,6 +67,14 @@ Contenu :
 - **Cycles 2 à 4** : les sept thèmes transversaux (santé et bien-être, éducation affective et sexuelle, développement durable, médias/numérique/IA, économie et argent, culture et patrimoine, citoyenneté démocratique et droits humains).
 
 Les codes ont été créés pour Dyson-Nestbox : `C` + cycle, un domaine (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) et un sous-domaine. Seuls les noms officiels des domaines sont utilisés. Les descripteurs eux-mêmes (*l’élève est capable de…*) sont sur [plandetudes.lu](https://plandetudes.lu/) – la plateforme que le ministère construit pour les enseignants – et ne sont pas recopiés dans Dyson-Nestbox. Si votre école a besoin des descripteurs détaillés, importez-les comme référentiel à vous (ci-dessous).
+
+## La Gambie : objectifs d’apprentissage du Lower Basic {#the-gambia-lower-basic-learning-achievement-targets}
+
+*Nouveau dans la version 1.44.0.* Le ministère de l’Éducation de base et secondaire (MoBSE) publie des **Learning Achievement Targets (LATs)** pour chaque grade du Lower Basic : des livrets qui indiquent, matière par matière et trimestre par trimestre, ce que les élèves doivent savoir et savoir faire. Dyson-Nestbox contient les **grades et les matières principales** de ce référentiel – un élément par matière et par grade, par exemple `G4-EN` (anglais, grade 4) – pour que vous puissiez y relier des tâches et les évaluer sur l’échelle en 4 niveaux.
+
+- Il est **activé par défaut pour les écoles dont le pays est la Gambie** (Administration → Paramètres → École), et désactivé pour les autres ; toute école peut l’activer dans **Administration de l’école → Programme**.
+- **Les objectifs eux-mêmes ne sont pas inclus.** Les livrets publiés sur edugambia.gm n’indiquent aucune licence, Dyson-Nestbox ne reprend donc pas leur texte. Pour évaluer des objectifs précis, saisissez ceux que vous utilisez, depuis l’exemplaire de votre école, dans un fichier CSV et importez-le (voir ci-dessous), avec des codes comme `G4-EN-T1-01` et le grade dans la colonne `band`.
+- Le MoBSE prépare un nouveau programme fondé sur les compétences. Une fois publié dans sa version définitive, il pourra être ajouté de la même façon ; d’ici là, les LATs sont les objectifs publiés par le ministère.
 
 ## Importer d’autres référentiels (ISTE, le plan d’études complet, vos propres objectifs)
 

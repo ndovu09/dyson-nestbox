@@ -3,12 +3,12 @@
 // word check, giving books to classes, and how far each pupil has read.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, uploadTo, query, state, errorText, featureOn } from '../core.js';
+import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, uploadTo, query, state, errorText, featureOn, schoolLangs, langName } from '../core.js';
 import { howLink } from './common.js';
 import { speakButton, stopSpeaking } from '../speak.js';
 import { keepBook, removeBook, isBookKept, keptBooks, keepAvailable } from '../kept.js';
 
-const BOOK_LANGS = () => ({ en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtzebuergesch', pt: 'Português', it: 'Italiano' });
+const BOOK_LANGS = () => schoolLangs(); // 1.44.0: the school's content languages
 const AGE_LABEL = () => ({ '5-6': t('Ages 5–6'), '7-8': t('Ages 7–8'), '9-10': t('Ages 9–10'), '': t('Any age') });
 const STATUS = () => ({ draft: ['✏️', t('Draft')], importing: ['⏳', t('Bringing it in…')], review: ['🔎', t('To check')], published: ['✅', t('Pupils can read it')], failed: ['⚠️', t('Could not bring it in')] });
 /** A button handler that shows it is busy and reports errors (like busy(), for buttons made inline). */
@@ -274,7 +274,7 @@ const NOTE = () => ({
 export async function libraryPage(main) {
   const tab = ['starter', 'african'].includes(query().tab) ? query().tab : 'ours';
   const classId = query().class || '';
-  const [{ books }, cat] = await Promise.all([get('/api/books'), tab === 'starter' ? get('/api/books/catalogue') : tab === 'african' ? get('/api/books/african') : Promise.resolve(null)]);
+  const [{ books }, cat] = await Promise.all([get('/api/books'), tab === 'starter' ? get('/api/books/catalogue') : tab === 'african' ? get(`/api/books/african?lang=${encodeURIComponent(query().lang || '')}`) : Promise.resolve(null)]);
   main.append(h('div', { class: 'row between wrap' }, h('h1', null, '📚 ', t('Books')),
     h('div', { class: 'row wrap' }, howLink('guides/teacher.md#reading-books-books'), h('button', { class: 'btn primary', type: 'button', onclick: newBookDialog }, '＋ ', t('Make a book')))),
   h('div', { class: 'tabs', role: 'tablist' },
@@ -292,7 +292,7 @@ export async function libraryPage(main) {
 }
 
 function filters(onChange, { withStatus } = {}) {
-  const lang = h('select', { 'aria-label': t('Language') }, h('option', { value: '' }, t('All languages')), Object.entries({ en: 'English', fr: 'Français', de: 'Deutsch' }).map(([k, v]) => h('option', { value: k }, v)));
+  const lang = h('select', { 'aria-label': t('Language') }, h('option', { value: '' }, t('All languages')), Object.entries(schoolLangs()).map(([k, v]) => h('option', { value: k }, v)));
   const age = h('select', { 'aria-label': t('Age') }, h('option', { value: '' }, t('All ages')), ['5-6', '7-8', '9-10'].map((k) => h('option', { value: k }, AGE_LABEL()[k])));
   const status = withStatus ? h('select', { 'aria-label': t('Status') }, h('option', { value: '' }, t('All')), Object.entries(STATUS()).map(([k, [i, v]]) => h('option', { value: k }, `${i} ${v}`))) : null;
   const q = h('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search') });
@@ -318,7 +318,7 @@ function bookCard(b, classId) {
     h('div', { class: 'stack small-gap grow' },
       h('a', { href: `#/book-edit/${b.id}` }, h('strong', null, b.title)),
       b.author ? h('span', { class: 'small muted' }, b.author) : null,
-      h('span', { class: 'small' }, BOOK_LANGS()[b.lang] || b.lang, b.age ? ' · ' + AGE_LABEL()[b.age] : '', ' · ', t('{n} pages', { n: b.pages })),
+      h('span', { class: 'small' }, langName(b.lang), b.age ? ' · ' + AGE_LABEL()[b.age] : '', ' · ', t('{n} pages', { n: b.pages })),
       h('span', { class: 'small status-line' }, icon, ' ', label, b.status === 'review' && b.flagged ? ' · ' + t('{n} pages to check', { n: b.flagged }) : '', b.status === 'failed' ? ' · ' + errorText({ code: b.importError }) : '',
         b.classIds.length ? ' · ' + t('Given to {n} classes', { n: b.classIds.length }) : ''),
       h('div', { class: 'row wrap' },
@@ -338,7 +338,7 @@ function starterList(main, cat, classId) {
     for (const e of shown) { const k = `${e.lang}|${e.age}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
     list.replaceChildren(...[...groups].map(([k, items]) => {
       const [lang, age] = k.split('|');
-      return h('section', { class: 'stack small-gap' }, h('h2', null, BOOK_LANGS()[lang], ' · ', AGE_LABEL()[age], ' ', h('span', { class: 'small muted' }, `(${items.length})`)),
+      return h('section', { class: 'stack small-gap' }, h('h2', null, langName(lang), ' · ', AGE_LABEL()[age], ' ', h('span', { class: 'small muted' }, `(${items.length})`)),
         h('div', { class: 'stack small-gap' }, items.map((e) => starterRow(e, cat.demo, classId))));
     }));
   };
@@ -375,6 +375,9 @@ const LEVEL = () => ({ 1: t('Level 1 · First words'), 2: t('Level 2 · First se
 function africanList(main, cat, classId) {
   main.append(h('p', { class: 'small muted' }, t('Picture books written and illustrated in Africa, from the African Storybook (africanstorybook.org), an initiative of Saide. They are free to use in every country under the Creative Commons Attribution licence: the names of the people who made each book go with it. Every page has its picture. Your server fetches a book only when you add it, and checks every file first.')));
   if (cat.demo) main.append(h('p', { class: 'notice' }, t('Books cannot be brought in in the demo.')));
+  // 1.44.0: the same stories in the school's other content languages (French and Portuguese translations)
+  if (cat.langs.length > 1) main.append(h('div', { class: 'row wrap', role: 'group', 'aria-label': t('Language') }, cat.langs.map((x) =>
+    h('a', { class: 'chip' + (x.lang === cat.lang ? ' on' : ''), href: `#/books-library?tab=african&lang=${x.lang}&class=${classId}`, hreflang: x.lang, 'aria-current': x.lang === cat.lang ? 'true' : null }, langName(x.lang), ` (${x.count})`))));
   const level = h('select', { 'aria-label': t('Reading level') }, h('option', { value: '' }, t('All levels')), Object.entries(LEVEL()).map(([k, v]) => h('option', { value: k }, v)));
   const q = h('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search') });
   const list = h('div', { class: 'stack' });
@@ -396,16 +399,17 @@ function africanList(main, cat, classId) {
 function africanRow(e, demo, classId) {
   const add = h('button', { class: 'btn small primary', type: 'button', disabled: demo || null }, '＋ ', t('Add to our books'));
   add.addEventListener('click', busy(add, async () => {
-    const r = await post('/api/books/african/import', { id: e.id });
+    const r = await post('/api/books/african/import', { id: e.id, lang: e.lang });
     toast(t('Bringing in “{title}”… it will be ready to check in a minute.', { title: e.title }));
     go(`/book-edit/${r.book.id}?class=${classId}`);
   }));
   const who = [e.text && t('Text: {names}', { names: e.text }), e.pictures && t('Pictures: {names}', { names: e.pictures }), e.translation && t('Translation: {names}', { names: e.translation })].filter(Boolean).join(' · ');
   return h('div', { class: 'card row between wrap starter-row' },
     h('div', { class: 'stack small-gap grow' },
-      h('strong', { lang: 'en' }, e.title),
+      h('strong', { lang: e.lang }, e.title),
       who ? h('span', { class: 'small muted' }, who) : null,
-      h('span', { class: 'small' }, '🖼 ', t('{n} pages, each with its picture', { n: e.pages }), ' · ', AGE_LABEL()[e.age])),
+      h('span', { class: 'small' }, '🖼 ', t('{n} pages, each with its picture', { n: e.pages }), ' · ', AGE_LABEL()[e.age],
+        e.otherLangs.length ? ' · ' + t('Also in: {list}', { list: e.otherLangs.map(langName).join(', ') }) : '')),
     h('div', { class: 'row wrap' },
       e.bookId ? h('a', { class: 'btn small', href: `#/book-edit/${e.bookId}` }, e.bookStatus === 'failed' ? '⚠️ ' : e.bookStatus === 'importing' ? '⏳ ' : '✅ ', t('In our books')) : add));
 }
@@ -466,7 +470,7 @@ function zipDialog(e) {
 function newBookDialog() {
   const title = h('input', { maxlength: 200, required: true });
   const author = h('input', { maxlength: 200, value: '' });
-  const lang = h('select', null, Object.entries(BOOK_LANGS()).map(([k, v]) => h('option', { value: k, selected: k === (['fr', 'de', 'lb'].includes(state.lang) ? state.lang : 'en') || null }, v)));
+  const lang = h('select', null, Object.entries(BOOK_LANGS()).map(([k, v]) => h('option', { value: k, selected: k === (BOOK_LANGS()[state.lang] ? state.lang : Object.keys(BOOK_LANGS())[0]) || null }, v)));
   const age = h('select', null, Object.entries(AGE_LABEL()).map(([k, v]) => h('option', { value: k }, v)));
   const save = h('button', { class: 'btn primary', type: 'button' }, t('Make the book'));
   const close = modal(t('Make a book'), [field(t('Title'), title), field(t('Written by'), author, t('For example the class, or a pupil’s first name.')), field(t('Language'), lang), field(t('Age'), age), save]);
@@ -560,7 +564,7 @@ function detailsCard(b, reload) {
   const title = h('input', { maxlength: 200, value: b.title });
   const author = h('input', { maxlength: 200, value: b.author });
   const illustrator = h('input', { maxlength: 200, value: b.illustrator });
-  const lang = h('select', null, Object.entries(BOOK_LANGS()).map(([k, v]) => h('option', { value: k, selected: k === b.lang || null }, v)));
+  const lang = h('select', null, Object.entries({ ...BOOK_LANGS(), [b.lang]: langName(b.lang) }).map(([k, v]) => h('option', { value: k, selected: k === b.lang || null }, v)));
   const age = h('select', null, Object.entries(AGE_LABEL()).map(([k, v]) => h('option', { value: k, selected: k === b.age || null }, v)));
   const credits = h('textarea', { rows: 2, maxlength: 1000, value: b.credits });
   const cover = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
@@ -661,7 +665,7 @@ async function chooseBooks(classId, given) {
   const draw = (v) => list.replaceChildren(...ready.filter((b) => (!v.lang || b.lang === v.lang) && (!v.age || b.age === v.age) && (!v.q || `${b.title} ${b.author}`.toLowerCase().includes(v.q))).map((b) => {
     if (!boxes.has(b.id)) boxes.set(b.id, h('input', { type: 'checkbox', checked: have.has(b.id) || null, disabled: have.has(b.id) || null }));
     return h('label', { class: 'row choose-book' }, boxes.get(b.id), b.cover ? h('img', { src: b.cover, alt: '', class: 'choose-thumb', loading: 'lazy' }) : h('span', { class: 'choose-thumb' }, '📖'),
-      h('span', { class: 'stack small-gap' }, h('strong', null, b.title), h('span', { class: 'small muted' }, [b.author, BOOK_LANGS()[b.lang], AGE_LABEL()[b.age], t('{n} pages', { n: b.pages })].filter(Boolean).join(' · '))));
+      h('span', { class: 'stack small-gap' }, h('strong', null, b.title), h('span', { class: 'small muted' }, [b.author, langName(b.lang), AGE_LABEL()[b.age], t('{n} pages', { n: b.pages })].filter(Boolean).join(' · '))));
   }));
   const save = h('button', { class: 'btn primary', type: 'button' }, t('Give to the class'));
   const close = modal(t('Give a book'), [ready.length ? [f.el, list] : h('p', { class: 'muted' }, t('No books are ready yet. Open “All books” to add some.')),
@@ -686,7 +690,7 @@ export function reportBooks(books) {
 
 // ---- 1.19.2: words pupils picked while reading -------------------------------------------------------
 const LANG_FLAG = { en: '🇬🇧', fr: '🇫🇷', de: '🇩🇪', lb: '🇱🇺', pt: '🇵🇹', it: '🇮🇹' };
-const langName = (l) => `${LANG_FLAG[l] || ''} ${BOOK_LANGS()[l] || l}`.trim();
+const flagName = (l) => `${LANG_FLAG[l] || ''} ${langName(l)}`.trim();
 
 export async function pupilWords(main) {
   const { words, spelling } = await get('/api/words');
@@ -696,7 +700,7 @@ export async function pupilWords(main) {
   for (const w of words) { if (!byLang.has(w.lang)) byLang.set(w.lang, []); byLang.get(w.lang).push(w); }
   for (const [lang, list] of byLang) {
     main.append(h('section', { class: 'stack' },
-      h('div', { class: 'row between wrap' }, h('h2', null, langName(lang), ' ', h('span', { class: 'small muted' }, t('{n} words', { n: list.length }))),
+      h('div', { class: 'row between wrap' }, h('h2', null, flagName(lang), ' ', h('span', { class: 'small muted' }, t('{n} words', { n: list.length }))),
         spelling[lang] ? h('a', { class: 'btn primary', href: `#/spelling/${spelling[lang]}` }, '🐝 ', t('Practise spelling them')) : null),
       h('div', { class: 'word-list' }, list.map((w) => {
         const del = h('button', { class: 'btn ghost small', type: 'button', 'aria-label': t('Delete'), title: t('I know it now') }, '✓ ', t('I know it now'));
@@ -716,7 +720,7 @@ export function wordsTable(pupils) {
   if (!withWords.length) return h('p', { class: 'small muted' }, t('No pupil has picked out a word yet. Pupils tap words they don’t know while reading.'));
   const langs = [...new Set(withWords.flatMap((p) => Object.keys(p.words)))].sort();
   return h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
-    h('thead', null, h('tr', null, h('th', null, t('Pupil')), langs.map((l) => h('th', null, langName(l))))),
+    h('thead', null, h('tr', null, h('th', null, t('Pupil')), langs.map((l) => h('th', null, flagName(l))))),
     h('tbody', null, withWords.map((p) => h('tr', null, h('th', { scope: 'row' }, p.avatar || '', ' ', p.name),
       langs.map((l) => h('td', null, (p.words[l] || []).length ? h('div', { class: 'word-chips' }, h('span', { class: 'small muted' }, `(${p.words[l].length}) `),
         p.words[l].map((w) => h('span', { class: 'chip', title: w.sentence || '' }, w.word))) : '–')))))));

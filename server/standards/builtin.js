@@ -10,6 +10,9 @@
 // CSTA K–12 Computer Science Standards (2017) – CC BY-NC-SA 4.0; the CSTA summaries in this
 // file are adapted from them and are shared under the same licence (CC BY-NC-SA 4.0).
 // Luxembourg plan d'études (SCRIPT/MENJE) – area names and levels only; see plandetudes.lu.
+// The Gambia (1.44.0): grades and core subjects of the Lower Basic Learning Achievement Targets (LATs) of the Ministry
+// of Basic and Secondary Education (MoBSE), from its LAT handbooks on edugambia.gm – grades and subjects only. The
+// handbooks state no licence, so their wording is not included: schools import it as CSV from their own copy.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2 AND CC-BY-NC-SA-4.0
 
@@ -26,6 +29,8 @@ export const BANDS = {
   c3: { en: 'Cycle 3 (ages 8–10)', fr: 'Cycle 3 (8–10 ans)', de: 'Zyklus 3 (8–10 Jahre)', lb: 'Cycle 3 (8–10 Joer)' },
   c4: { en: 'Cycle 4 (ages 10–12)', fr: 'Cycle 4 (10–12 ans)', de: 'Zyklus 4 (10–12 Jahre)', lb: 'Cycle 4 (10–12 Joer)' },
   c24: { en: 'Cycles 2–4', fr: 'Cycles 2 à 4', de: 'Zyklen 2–4', lb: 'Cyclen 2–4' },
+  // 1.44.0: The Gambia, Lower Basic (grades 1–6)
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`gm${n}`, { en: `Grade ${n} (Lower Basic)`, fr: `Grade ${n} (Lower Basic)`, de: `Grade ${n} (Lower Basic)`, lb: `Grade ${n} (Lower Basic)` }])),
 };
 
 export const STRANDS = {
@@ -50,6 +55,12 @@ export const STRANDS = {
   'pe-ar': { en: 'Arts and music', fr: 'Éveil à l’esthétique, à la création et à la culture, arts et musique', de: 'Ästhetik, Gestalten, Kultur, Kunst und Musik', lb: 'Ästhetik, Gestalten, Kultur, Konscht a Musek' },
   'pe-sp': { en: 'Movement, sport and health', fr: 'Expression corporelle, psychomotricité, sports et santé', de: 'Bewegung, Psychomotorik, Sport und Gesundheit', lb: 'Beweegung, Psychomotorik, Sport a Gesondheet' },
   'pe-vs': { en: 'Living together – Life and society', fr: 'Vie en commun et valeurs – Vie et société', de: 'Zusammenleben und Werte – Leben und Gesellschaft', lb: 'Zesummeliewen a Wäerter – Liewen a Gesellschaft' },
+  // 1.44.0: The Gambia – core subjects of the Lower Basic LATs
+  'gm-en': { en: 'English', fr: 'Anglais', de: 'Englisch', lb: 'Englesch' },
+  'gm-ma': { en: 'Mathematics', fr: 'Mathématiques', de: 'Mathematik', lb: 'Mathematik' },
+  'gm-is': { en: 'Integrated Studies', fr: 'Études intégrées (Integrated Studies)', de: 'Integrierte Studien (Integrated Studies)', lb: 'Integréiert Studien (Integrated Studies)' },
+  'gm-sc': { en: 'Science', fr: 'Sciences', de: 'Naturwissenschaften', lb: 'Naturwëssenschaften' },
+  'gm-ses': { en: 'Social and Environmental Studies', fr: 'Études sociales et environnementales', de: 'Sozial- und Umweltkunde', lb: 'Sozial- an Ëmweltkonscht' },
   'pe-tt': { en: 'Cross-curricular themes', fr: 'Thématiques transversales', de: 'Fächerübergreifende Themen', lb: 'Fächeriwwergräifend Themen' },
 };
 
@@ -211,6 +222,22 @@ function planEtudes2026() {
   return out;
 }
 
+/** The Gambia (1.44.0): one standard per grade and core subject – the subject's learning achievement targets for the grade. */
+function gambiaLats() {
+  const subjects = (n) => (n <= 4 ? ['EN', 'MA', 'IS'] : ['EN', 'MA', 'SC', 'SES']);
+  const strand = { EN: 'gm-en', MA: 'gm-ma', IS: 'gm-is', SC: 'gm-sc', SES: 'gm-ses' };
+  const out = [];
+  for (const n of [1, 2, 3, 4, 5, 6]) {
+    for (const s of subjects(n)) {
+      const name = STRANDS[strand[s]];
+      out.push({ key: `gm-lat:G${n}-${s}`, framework: 'gm-lat', code: `G${n}-${s}`, band: `gm${n}`, strand: strand[s], text: {
+        en: `${name.en} – learning achievement targets for Grade ${n}`, fr: `${name.fr} – objectifs d’apprentissage (LATs) de la Grade ${n}`,
+        de: `${name.de} – Lernziele (LATs) für Grade ${n}`, lb: `${name.lb} – Léierziler (LATs) fir d’Grade ${n}` } });
+    }
+  }
+  return out;
+}
+
 const make = (key, rows) => rows.map(([code, band, strand, en, fr, de, lb]) => ({ key: `${key}:${code}`, framework: key, code, band, strand, text: { en, fr, de, lb } }));
 
 export const BUILTIN_FRAMEWORKS = [
@@ -231,6 +258,12 @@ export const BUILTIN_FRAMEWORKS = [
     name: { en: 'National Curriculum in England', fr: 'National Curriculum (Angleterre)', de: 'National Curriculum (England)', lb: 'National Curriculum (England)' },
     source: 'https://www.gov.uk/government/collections/national-curriculum', licence: 'Open Government Licence v3.0',
     standards: make('en-nc', NC),
+  },
+  {
+    key: 'gm-lat', builtin: true, country: 'GM', // on by default only for schools whose Country is The Gambia
+    name: { en: 'The Gambia – Lower Basic Learning Achievement Targets (MoBSE)', fr: 'Gambie – Learning Achievement Targets, Lower Basic (MoBSE)', de: 'Gambia – Learning Achievement Targets, Lower Basic (MoBSE)', lb: 'Gambia – Learning Achievement Targets, Lower Basic (MoBSE)' },
+    source: 'https://www.edugambia.gm/', licence: 'Grades and core subjects from the Lower Basic LAT handbooks of the Ministry of Basic and Secondary Education (MoBSE); the targets’ wording is not included – import it as CSV from your school’s copy.',
+    standards: gambiaLats(),
   },
   {
     key: 'csta', builtin: true,

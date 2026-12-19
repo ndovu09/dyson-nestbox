@@ -39,6 +39,7 @@ The built-in statements are **short summaries in English, French, German and Lux
 | **Luxembourg plan d'études – Luxembourgish (earlier version)** | 8 Luxembourgish descriptors, cycles 2–3: speaking (*s'exprimer oralement*) and listening (*comprendre l'oral*). Kept so earlier marks stay readable; switch it off when you no longer need it. | [script.lu](https://www.script.lu/) | Summaries only |
 | **National Curriculum in England** | Computing key stages 1 and 2 (13), maths multiplication and division facts for Years 2, 3 and 4 (3), languages key stage 2 (12) | [gov.uk](https://www.gov.uk/government/collections/national-curriculum) | Open Government Licence v3.0 |
 | **CSTA K–12 Computer Science Standards** (2017) | Levels 1A (ages 5–7, 18 standards) and 1B (ages 8–11, 21 standards) | [csteachers.org](https://csteachers.org/k12standards/) | CC BY-NC-SA 4.0 |
+| **The Gambia – Lower Basic Learning Achievement Targets** (1.44.0) | 20 items: each core subject of grades 1–6 – English, Mathematics and Integrated Studies in grades 1–4; English, Mathematics, Science and Social and Environmental Studies in grades 5–6 | [edugambia.gm](https://www.edugambia.gm/) (Ministry of Basic and Secondary Education) | Grades and subjects only |
 
 Admins can switch any framework off in **School admin → Curriculum**.
 
@@ -65,6 +66,14 @@ What is included:
 - **Cycles 2–4**: the seven cross-curricular themes (health and well-being, relationships and sex education, sustainable development, media/digital/AI, economy and money, culture and heritage, democratic citizenship and human rights).
 
 Codes are made up for Dyson-Nestbox: `C` + cycle, a domain (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) and a sub-domain. Only the official names of the areas are used. The descriptors themselves (*l'élève est capable de…*) are on [plandetudes.lu](https://plandetudes.lu/) – the platform the Ministry is building for teachers – and are not copied into Dyson-Nestbox. If your school needs the detailed descriptors, import them as a framework of your own (below).
+
+## The Gambia: Lower Basic learning achievement targets
+
+*New in 1.44.0.* The Ministry of Basic and Secondary Education (MoBSE) publishes **Learning Achievement Targets (LATs)** for each grade of Lower Basic: handbooks that list, subject by subject and term by term, what pupils should know and be able to do. Dyson-Nestbox includes the framework's **grades and core subjects** – one item per subject and grade, such as `G4-EN` (English, Grade 4) – so you can link tasks to them and mark them on the 4-step scale.
+
+- It is **on by default for schools whose Country is The Gambia** (Admin → Settings → School), and off for others; any school can switch it on in **School admin → Curriculum**.
+- **The targets themselves are not included.** The handbooks on edugambia.gm state no licence, so Dyson-Nestbox does not copy their wording. To mark single targets, type the ones you use from your school's copy of the handbook into a CSV file and import it (below), with codes such as `G4-EN-T1-01` and the grade in the `band` column.
+- MoBSE is preparing a new competence-based curriculum. When it is published as final, it can be added the same way; until then the LATs are the ministry's published targets.
 
 ## Importing other frameworks (ISTE, the full plan d'études, your own goals)
 

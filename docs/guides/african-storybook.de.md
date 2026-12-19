@@ -1,4 +1,4 @@
-<!-- translated from african-storybook.md, sha256 cb9b8c80705e -->
+<!-- translated from african-storybook.md, sha256 5f645e946cc3 -->
 # Bücher des African Storybook {#african-storybook-books}
 
 *Neu in 1.43.0.* Bilderbücher, die in Afrika geschrieben und illustriert wurden, aus dem **African Storybook** (africanstorybook.org), einer Initiative von Saide. Sie sind auf Englisch, stehen jeder Schule offen, egal in welchem Land, und dürfen unter der Lizenz Creative Commons Namensnennung (CC BY 4.0) frei genutzt werden.
@@ -28,11 +28,15 @@ Hat Ihr Server keinen Zugang zum Internet, können diese Bücher nicht hinzugef�
 
 Die Lizenz verlangt die Namen der Menschen, die ein Buch gemacht haben, die Lizenz und die Quelle. Dyson-Nestbox schreibt sie auf die letzte Seite jedes Buches: Autorin oder Autor, Illustratorin oder Illustrator, gegebenenfalls Übersetzung oder Bearbeitung, das African Storybook und die Lizenz. Bitte behalten Sie sie, wenn Sie das Buch ändern.
 
+## Auf Französisch und Portugiesisch {#in-french-and-portuguese}
+
+*Neu in 1.44.0.* Nutzt Ihre Schule Französisch oder Portugiesisch als Inhaltssprachen (Verwaltung → Einstellungen → Schule), zeigt der Reiter eine Schaltfläche pro Sprache: 72 Geschichten auf Französisch und 51 auf Portugiesisch. Es sind Übersetzungen derselben Geschichten, für das African Storybook gemacht, mit denselben Bildern – auch hier hat also jede Seite ihr Bild. Die Übersetzerin oder der Übersetzer steht in den Namensangaben. Jede Sprache ist unter **Unsere Bücher** ein eigenes Buch.
+
 ## Was nicht auf der Liste steht {#what-is-not-on-the-list}
 
 - Geschichten mit dem Vermerk **nicht kommerziell** (CC BY-NC) sind nicht dabei, weil manche Schulen ihr Dyson-Nestbox von einem Unternehmen betreiben lassen.
 - Geschichten, deren Bilder sich nicht sicher den Seiten zuordnen ließen, sind nicht dabei.
-- Geschichten in anderen Sprachen: Sie kommen mit einer späteren Version, zusammen mit den Inhaltssprachen einer Schule.
+- Geschichten in afrikanischen Sprachen: Die Quelle hat noch keine in den gambischen Sprachen. Geschichten auf Fulfulde werden nicht als Pulaar angeboten, weil beide unterschiedlich geschrieben werden.
 
 ## Woher die Bücher kommen {#where-the-books-come-from}
 

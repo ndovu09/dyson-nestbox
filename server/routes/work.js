@@ -13,6 +13,7 @@ import { hmac, randomToken, shuffled } from '../security.js';
 import { standardExists } from './standards.js';
 import { consentState, postIssues, issuesOut } from '../consent.js';
 import { yearbookAllowed, checkFullCopies } from './yearbook.js';
+import { schoolLangs } from '../contentlangs.js';
 
 // The school's calendar day (the server runs in the school's time zone), as YYYY-MM-DD.
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -39,7 +40,6 @@ export function repeatDays(start, every, until, max = 200) {
   return out;
 }
 
-const LANGS = ['en', 'fr', 'de', 'lb'];
 const KINDS = ['text', 'photo', 'drawing', 'audio', 'video', 'file', 'home'];
 const STICKERS = ['⭐', '🌟', '👏', '💡', '❤️', '🐣', '🏆', '🎨', '📚', '👍'];
 const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NULL)');
@@ -875,6 +875,9 @@ export function register(r, app) {
     const c = requireClass(ctx, b.classId ?? existing?.class_id);
     if (!b.title && !existing) fail(400, 'missing_fields');
     const instructions = {};
+    // 1.44.0: the school's content languages, and any language the task already had (so nothing is lost)
+    const old = (s) => { try { return Object.keys(JSON.parse(s || '{}')); } catch { return []; } };
+    const LANGS = [...new Set([...schoolLangs(ctx.school), ...old(existing?.instructions), ...old(existing?.ican)])];
     for (const l of LANGS) if (b.instructions?.[l]) instructions[l] = String(b.instructions[l]).slice(0, 5000);
     if (b.linkUrl && !linkAllowed(ctx.school, b.linkUrl)) fail(400, 'link_not_allowed');
     const fileOk = (id, purpose) => {

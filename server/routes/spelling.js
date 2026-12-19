@@ -4,11 +4,11 @@
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
+import { pickLang } from '../contentlangs.js';
 import {
   requireUser, requireStaff, requireClass, accessibleClass, pupilClassIds, childIds, staffClassIds, pupilName, isStaff,
 } from '../perms.js';
 
-const LANGS = ['en', 'fr', 'de', 'lb'];
 const GAMES = ['learn', 'listen', 'unscramble', 'missing'];
 const MAX_WORDS = 30;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -91,7 +91,7 @@ export function register(r, app) {
     const c = requireClass(ctx, b.classId ?? existing?.class_id);
     const title = String(b.title ?? existing?.title ?? '').trim().slice(0, 120);
     if (!title) fail(400, 'missing_fields');
-    const lang = LANGS.includes(b.lang) ? b.lang : existing?.lang || 'en';
+    const lang = pickLang(ctx.school, b.lang, existing?.lang || 'en'); // 1.44.0: the school's content languages
     const list = Array.isArray(b.words) ? b.words : null;
     if (!existing && !list) fail(400, 'missing_fields');
     let clean = null;

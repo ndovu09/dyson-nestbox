@@ -865,8 +865,12 @@ test('standards: tasks link standards, teachers mark on 4 steps, mark book and r
   const list = await admin.get('/api/admin/standards');
   assert.equal(list.data.frameworks.find((f) => f.key === imp.data.key).count, 2);
   assert.equal((await teacher.put(`/api/assignments/${task.id}`, { standards: ['csta:1A-AP-08', `${imp.data.key}:1.2.d`] })).status, 200);
-  await admin.put('/api/admin/standards/enabled', { off: ['csta', 'unknown'] });
+  // 1.44.0: The Gambia's framework is off by default here (a Luxembourg school); the list of what is off decides, so leaving it out switches it on
+  assert.equal(list.data.frameworks.find((f) => f.key === 'gm-lat').enabled, false);
+  await admin.put('/api/admin/standards/enabled', { off: ['csta', 'unknown', 'gm-lat'] });
   assert.deepEqual((await teacher.get('/api/standards')).data.frameworks.map((f) => f.key), ['lu-pe26', 'lu-pe', 'en-nc', imp.data.key]);
+  await admin.put('/api/admin/standards/enabled', { off: ['csta'] });
+  assert.deepEqual((await teacher.get('/api/standards')).data.frameworks.map((f) => f.key), ['lu-pe26', 'lu-pe', 'en-nc', 'gm-lat', imp.data.key]);
   await admin.put('/api/admin/standards/enabled', { off: [] });
   await admin.del(`/api/admin/standards/import/${imp.data.key}`);
   const after = await teacher.get(`/api/assignments/${task.id}/marks`);
