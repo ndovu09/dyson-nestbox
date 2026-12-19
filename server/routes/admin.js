@@ -15,6 +15,7 @@ import { fromCsv, fromIsamsBatch, fetchIsams, fetchOneRoster, fromOneRoster } fr
 import { computePlan, applyPlan } from '../roster/sync.js';
 import { parseTheme, logoUrl, removeLogo } from './branding.js';
 import { cleanStyles } from '../../web/js/styles.js';
+import { cleanContentLangs, isContentLang, CONTENT_LANGS } from '../../web/js/contentlangs.js';
 import { cleanLegal, cleanAccessibility } from '../legal.js';
 
 const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it']; // people's languages (1.9.0: Portuguese, 1.10.0: Italian)
@@ -394,6 +395,7 @@ export function register(r, app) {
     quiet_start: 'time', quiet_end: 'time', quiet_weekends: 'bool', message_retention_days: [30, 730], staff_grace_days: [0, 90],
     google_domain: 'text', microsoft_tenant: 'text', class_code_networks: 'text', link_domains: 'text', pupil_idle_minutes: [5, 120],
     break_minutes: [0, 90], consent_required: 'bool',
+    content_langs: 'langs', // 1.44.0: a list of content languages
     low_data: 'bool', // 1.42.0: low-data mode by default on every device
     country: 'country', // 1.38.0: which country's law, authority and emergency numbers the pages name
   };
@@ -401,7 +403,7 @@ export function register(r, app) {
   r.get('/api/admin/settings', (ctx) => {
     admin(ctx);
     const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id);
-    return { settings: { ...Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), country: countryCode(cfg, s) }, countries: COUNTRY_CODES, yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), legal: { own: cleanLegal(s.legal), server: ctx.app.cfg.legal || {} }, twoStep: twoStepInfo(ctx.db, s), staffSignIn: staffSignInInfo(ctx.db, s), accessibility: cleanAccessibility(s.accessibility), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
+    return { settings: { ...Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), country: countryCode(cfg, s), contentLangs: cleanContentLangs(s.content_langs) }, contentLangChoices: CONTENT_LANGS, countries: COUNTRY_CODES, yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), legal: { own: cleanLegal(s.legal), server: ctx.app.cfg.legal || {} }, twoStep: twoStepInfo(ctx.db, s), staffSignIn: staffSignInInfo(ctx.db, s), accessibility: cleanAccessibility(s.accessibility), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
       // 1.16.2: features the admin can switch on and off, with the practice apps installed on this server
       features: { off: [...featuresOff(s)], list: FEATURES, apps: [...(app.practiceApps?.values() || [])].map((x) => ({ key: 'app:' + x.id, name: x.name, icon: x.icon })) } };
   });
@@ -446,6 +448,7 @@ export function register(r, app) {
       if (type === 'text') val = String(v).trim().slice(0, 300);
       else if (type === 'lang') { if (!LANGS.includes(v)) continue; val = v; }
       else if (type === 'country') { if (!COUNTRY_CODES.includes(v)) continue; val = v; }
+      else if (type === 'langs') { if (!Array.isArray(v) || !v.some(isContentLang)) continue; val = JSON.stringify(cleanContentLangs(v)); }
       else if (type === 'bool') val = v ? 1 : 0;
       else if (type === 'time') { if (!/^\d{2}:\d{2}$/.test(v)) continue; val = v; }
       else if (type === 'date') { if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) continue; val = v || null; }

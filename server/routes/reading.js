@@ -6,6 +6,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { fail, readJson } from '../http.js';
 import { requireUser, requireStaff, requireClass, accessibleClass, pupilClassIds, requirePupilAccess, pupilName, isStaff, fullName } from '../perms.js';
+import { isContentLang } from '../../web/js/contentlangs.js';
 
 const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it', 'other'];
 const MAX_ATTEMPTS = 10;
@@ -40,7 +41,7 @@ export function register(r, app) {
   const cleanPassage = (b, existing) => {
     const title = String(b.title ?? existing?.title ?? '').trim().slice(0, 200);
     const body = String(b.body ?? existing?.body ?? '').trim().slice(0, 4000);
-    const lang = LANGS.includes(b.lang) ? b.lang : existing?.lang || 'en';
+    const lang = LANGS.includes(b.lang) || isContentLang(b.lang) ? b.lang : existing?.lang || 'en'; // 1.44.0: and every content language
     if (!title || !wordsOf(body).length) fail(400, 'missing_fields');
     return { title, body, lang };
   };

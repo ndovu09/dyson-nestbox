@@ -5,7 +5,8 @@
 // recording (always offered first) is the way to hear the instructions.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, state, LANGS } from './core.js';
+import { h, t, state, langName } from './core.js';
+import { pickVoice } from './contentlangs.js';
 
 const LOCALE = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', lb: 'lb-LU', pt: 'pt-PT', it: 'it-IT' };
 const supported = () => typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -23,11 +24,8 @@ function voices() {
 }
 /** The best voice on this device for a language, or null. */
 export async function voiceFor(lang) {
-  const list = await voices();
-  const want = (LOCALE[lang] || lang || 'en').toLowerCase();
-  const base = want.slice(0, 2);
-  return list.find((v) => v.lang.toLowerCase().replace('_', '-') === want && v.localService) || list.find((v) => v.lang.toLowerCase().replace('_', '-') === want)
-    || list.find((v) => v.lang.toLowerCase().startsWith(base) && v.localService) || list.find((v) => v.lang.toLowerCase().startsWith(base)) || null;
+  // 1.44.0: matched on the whole language part (3-letter codes such as mnk, srr, snk must not pick another language's voice)
+  return pickVoice(await voices(), LOCALE[lang] || lang);
 }
 
 let current = null;
@@ -60,7 +58,7 @@ export function readable(text, lang, { big = true, label } = {}) {
     stopSpeaking();
     if (!supported()) { note.textContent = t('This device cannot read aloud.'); return false; }
     const v = await voiceFor(lang);
-    if (!v) { note.textContent = t('This device has no {language} voice. Ask your teacher to record the instructions.', { language: LANGS[lang] || lang }); return false; }
+    if (!v) { note.textContent = t('This device has no {language} voice. Ask your teacher to record the instructions.', { language: langName(lang) }); return false; }
     const u = new SpeechSynthesisUtterance(text);
     u.voice = v; u.lang = v.lang; u.rate = lang === 'en' ? 0.9 : 0.85;
     u.onboundary = (e) => {

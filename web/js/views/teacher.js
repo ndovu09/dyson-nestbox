@@ -2,7 +2,7 @@
 // videos and concerns.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, fieldError, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, LANGS, query, featureOn, errorText } from '../core.js';
+import { h, t, api, get, post, state, go, toast, fieldError, field, formData, busy, modal, confirmBox, fmtDate, fmtTime, upload, query, featureOn, errorText, schoolLangs, langName } from '../core.js';
 import { qrSvg } from '../qr.js';
 import { postCard, addWork, newAnnouncement, howLink, nextStepsCard, bookDialog, tryAsPupil, previewButtons, yearbookConfirm } from './common.js';
 import { readingTab, readingChart } from './reading.js';
@@ -258,17 +258,19 @@ export async function taskEdit(main, { id }) {
   const cls = await get(`/api/classes/${classId}`);
   if (!isNew) main.append(tryAsPupil(classId, `/task/${id}`));
   const title = h('input', { name: 'title', required: true, maxlength: 200, value: a?.title || '' });
-  let langTab = LANGS[state.lang] ? state.lang : 'en'; // 1.30.0: no Portuguese or Italian tab – those are interface languages only
-  const ins = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('textarea', { rows: 5, maxlength: 5000, lang: l, value: a?.instructions?.[l] || '', 'aria-label': t('Instructions') + ' – ' + LANGS[l] })]));
+  // 1.44.0: the school's content languages, and any language the task already has
+  const TL = { ...schoolLangs(), ...Object.fromEntries(Object.keys({ ...(a?.instructions || {}), ...(a?.ican || {}) }).map((l) => [l, langName(l)])) };
+  let langTab = TL[state.lang] ? state.lang : Object.keys(TL)[0];
+  const ins = Object.fromEntries(Object.keys(TL).map((l) => [l, h('textarea', { rows: 5, maxlength: 5000, lang: l, value: a?.instructions?.[l] || '', 'aria-label': t('Instructions') + ' – ' + TL[l] })]));
   // 1.8.0: "I can…" in the same languages, shown with the language buttons
-  const ican = Object.fromEntries(Object.keys(LANGS).map((l) => [l, h('input', { type: 'text', maxlength: 200, lang: l, value: a?.ican?.[l] || '', placeholder: t('for example: add two numbers up to 20'), 'aria-label': t('I can…') + ' – ' + LANGS[l] })]));
+  const ican = Object.fromEntries(Object.keys(TL).map((l) => [l, h('input', { type: 'text', maxlength: 200, lang: l, value: a?.ican?.[l] || '', placeholder: t('for example: add two numbers up to 20'), 'aria-label': t('I can…') + ' – ' + TL[l] })]));
   const icanWrap = h('div');
   const insWrap = h('div');
   const langBtns = h('div', { class: 'row wrap' });
   const showLang = () => {
-    langBtns.replaceChildren(...Object.entries(LANGS).map(([l, n]) => h('button', { type: 'button', class: 'chip' + (l === langTab ? ' on' : ''), onclick: () => { langTab = l; showLang(); } }, n, ins[l].value || ican[l].value ? ' ✓' : '')));
+    langBtns.replaceChildren(...Object.entries(TL).map(([l, n]) => h('button', { type: 'button', class: 'chip' + (l === langTab ? ' on' : ''), onclick: () => { langTab = l; showLang(); } }, n, ins[l].value || ican[l].value ? ' ✓' : '')));
     insWrap.replaceChildren(ins[langTab]);
-    icanWrap.replaceChildren(h('label', { class: 'row small-gap' }, h('span', null, '🎯 ', t('I can…'), ` (${LANGS[langTab]})`), ican[langTab]));
+    icanWrap.replaceChildren(h('label', { class: 'row small-gap' }, h('span', null, '🎯 ', t('I can…'), ` (${TL[langTab]})`), ican[langTab]));
   };
   Object.values(ins).forEach((x) => x.addEventListener('input', () => showLang()));
   Object.values(ican).forEach((x) => x.addEventListener('change', () => showLang()));

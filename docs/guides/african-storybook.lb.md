@@ -1,4 +1,4 @@
-<!-- translated from african-storybook.md, sha256 cb9b8c80705e -->
+<!-- translated from african-storybook.md, sha256 5f645e946cc3 -->
 # Bicher vum African Storybook {#african-storybook-books}
 
 *Nei an 1.43.0.* Billerbicher, déi an Afrika geschriwwen an illustréiert goufen, aus dem **African Storybook** (africanstorybook.org), enger Initiativ vu Saide. Si sinn op Englesch, stinn all Schoul op, egal a wéi engem Land, a kënne fräi ënner der Lizenz Creative Commons Attribution (CC BY 4.0) benotzt ginn.
@@ -28,11 +28,15 @@ Wann Äre Server keen Zougang zum Internet huet, kënnen dës Bicher net derbäi
 
 D’Lizenz freet no den Nimm vun de Leit, déi e Buch gemaach hunn, no der Lizenz an no der Quell. Dyson-Nestbox schreift se op déi lescht Säit vun all Buch: den Auteur, den Illustrateur, gegebenenfalls d’Iwwersetzung oder d’Adaptatioun, den African Storybook an d’Lizenz. Haalt se w.e.g., wann Dir d’Buch ännert.
 
+## Op Franséisch a Portugisesch {#in-french-and-portuguese}
+
+*Nei an 1.44.0.* Wann Är Schoul Franséisch oder Portugisesch als Inhaltssprooche benotzt (Administratioun → Astellungen → Schoul), weist de Reider e Knäppchen pro Sprooch: 72 Geschichten op Franséisch a 51 op Portugisesch. Et sinn Iwwersetzunge vun de selwechte Geschichten, fir den African Storybook gemaach, mat de selwechte Biller – och hei huet also all Säit hiert Bild. Den Iwwersetzer steet bei den Nimm vun den Auteuren. All Sprooch ass ënner **Eis Bicher** en eegent Buch.
+
 ## Wat net op der Lëscht ass {#what-is-not-on-the-list}
 
 - Geschichten, déi als **net kommerziell** (CC BY-NC) markéiert sinn, sinn net derbäi, well verschidde Schoulen hiren Dyson-Nestbox vun enger Firma bedreiwe loossen.
 - Geschichten, deenen hir Biller net sécher de Säiten zougeuerdnet konnte ginn, sinn net derbäi.
-- Geschichten an anere Sproochen: Si kommen an enger spéiderer Versioun, zesumme mat den Inhaltssprooche vun enger Schoul.
+- Geschichten an afrikanesche Sproochen: D’Quell huet nach keng an de gambesche Sproochen. Geschichten op Fulfulde ginn net als Pulaar ugebueden, well déi zwou anescht geschriwwe ginn.
 
 ## Wou d’Bicher hierkommen {#where-the-books-come-from}
 

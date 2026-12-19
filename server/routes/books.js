@@ -18,14 +18,16 @@ import * as G from '../books/gutenberg.js';
 import { hasFfmpeg, runFfmpeg, sniff } from '../files.js';
 import { fileURLToPath } from 'node:url';
 import { fetchOut } from '../fetchout.js';
-import { ASB, ASB_HOSTS, textUrl, imageUrl, sha256 as sha256Of, pagesFrom, creditsOf, ageOf } from '../books/asb.js';
+import { ASB, ASB_HOSTS, textUrl, imageUrl, sha256 as sha256Of, pagesFrom, creditsOf, ageOf, inLang, langsOf } from '../books/asb.js';
+import { schoolLangs } from '../contentlangs.js';
 import { packInfo, bookFromPack, installPack, bodyToFile, downloadToFile, PUBLISHED, packPath, expectedSha256 } from '../books/pack.js';
+import { isContentLang } from '../../web/js/contentlangs.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(here, '..', '..', 'web');
 export const CATALOGUE = JSON.parse(fs.readFileSync(path.join(here, '..', 'books', 'catalogue.json'), 'utf8')).books;
 export const BUILTIN = ['captain-sharko'];
-const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it'];
+const LANGS = { includes: isContentLang }; // 1.44.0: every content language (web/js/contentlangs.js)
 const AGES = ['5-6', '7-8', '9-10', ''];
 const MAX_PAGES = 800;
 const MAX_TEXT = 6000;
@@ -100,7 +102,7 @@ export function wordsByLang(db, pupilId) {
   return out;
 }
 
-const SPELLING_LANGS = ['en', 'fr', 'de', 'lb'];
+const SPELLING_LANGS = LANGS; // 1.44.0: words from books make a spelling list in any content language
 const MAX_SPELLING = 30; // like a teacher's list: the newest 30 words
 /**
  * The pupil's own spelling list for one language ("Words from my books"): the newest words they picked,
@@ -212,12 +214,21 @@ export function register(r, app) {
 
   // 1.43.0: African Storybook books in English – for every school, whatever its country.
   app.asbList ||= ASB; // tests put a list of their own here
+  // 1.44.0: in the school's content languages that have stories (English, and translations into French and Portuguese)
+  const asbRef = (id, lang) => (lang === 'en' ? id : `${id}-${lang}`);
+  const asbLangs = (school) => schoolLangs(school).filter((l) => app.asbList.books.some((e) => langsOf(e).includes(l)));
   r.get('/api/books/african', (ctx) => {
     const u = requireStaff(ctx);
+    const langs = asbLangs(ctx.school);
+    const lang = langs.includes(ctx.query.lang) ? ctx.query.lang : langs.includes('en') ? 'en' : langs[0] || 'en';
     const have = new Map(ctx.db.all("SELECT id, source_ref, status FROM books WHERE school_id = ? AND source = 'asb'", u.school_id).map((b) => [b.source_ref, b]));
     return {
-      books: app.asbList.books.map((e) => ({ id: e.id, title: e.title, text: e.text, pictures: e.pictures, translation: e.translation, adaptation: e.adaptation, level: e.level, age: ageOf(e.level),
-        pages: e.pages, words: e.words, bookId: have.get(e.id)?.id || null, bookStatus: have.get(e.id)?.status || null })),
+      lang, langs: langs.map((l) => ({ lang: l, count: app.asbList.books.filter((e) => langsOf(e).includes(l)).length })),
+      books: app.asbList.books.filter((e) => langsOf(e).includes(lang)).map((e) => {
+        const v = inLang(e, lang), b = have.get(asbRef(e.id, lang));
+        return { id: e.id, lang, title: v.title, text: e.text, pictures: e.pictures, translation: v.translation, adaptation: e.adaptation, level: e.level, age: ageOf(e.level),
+          pages: e.pages, words: v.words || e.words, otherLangs: langsOf(e).filter((l) => l !== lang && langs.includes(l)), bookId: b?.id || null, bookStatus: b?.status || null };
+      }),
       demo: !!ctx.demo,
     };
   });
@@ -407,20 +418,24 @@ export function register(r, app) {
     const u = requireStaff(ctx);
     const x = await readJson(ctx.req);
     const entry = app.asbList.books.find((e) => e.id === String(x.id ?? ''));
-    if (!entry) fail(404, 'asb_not_in_list');
-    const old = ctx.db.get("SELECT * FROM books WHERE school_id = ? AND source = 'asb' AND source_ref = ?", u.school_id, entry.id);
+    const lang = x.lang === undefined ? 'en' : String(x.lang);
+    const v = entry && inLang(entry, lang);
+    if (!entry || !v) fail(404, 'asb_not_in_list');
+    if (!asbLangs(ctx.school).includes(lang)) fail(400, 'lang_not_used'); // 1.44.0: a language the school does not use
+    const ref = asbRef(entry.id, lang);
+    const old = ctx.db.get("SELECT * FROM books WHERE school_id = ? AND source = 'asb' AND source_ref = ?", u.school_id, ref);
     if (old && old.status !== 'failed') fail(409, 'book_already_imported', { bookId: old.id });
     if (old) ctx.db.run('DELETE FROM books WHERE id = ?', old.id);
     const id = ctx.db.insert(`INSERT INTO books(school_id, title, author, illustrator, lang, age, source, source_ref, credits, status, created_by)
-      VALUES (?,?,?,?, 'en', ?, 'asb', ?, ?, 'importing', ?)`, u.school_id, entry.title, entry.text, entry.pictures, ageOf(entry.level), entry.id, creditsOf(entry), u.id);
-    app.audit(ctx, 'book_import_started', `${id} asb ${entry.id}`);
+      VALUES (?,?,?,?,?,?, 'asb', ?, ?, 'importing', ?)`, u.school_id, v.title, entry.text, entry.pictures, lang, ageOf(entry.level), ref, creditsOf(entry, lang), u.id);
+    app.audit(ctx, 'book_import_started', `${id} asb ${ref}`);
     const job = { db: ctx.db, user: ctx.user, demo: ctx.demo };
-    enqueue(() => importAsb(job, id, entry));
+    enqueue(() => importAsb(job, id, entry, lang));
     return { book: bookOut(ctx.db, u, ctx.db.get('SELECT * FROM books WHERE id = ?', id)) };
   }, { noDemo: true });
 
   /** Fetches one story and its pictures, keeps them only if every file matches the list, and puts one picture on every page. */
-  async function importAsb(job, bookId, entry) {
+  async function importAsb(job, bookId, entry, lang = 'en') {
     const { db } = job;
     const list = app.asbList;
     const failWith = (code) => db.run("UPDATE books SET status = 'failed', import_error = ?, updated_at = ? WHERE id = ?", String(code).slice(0, 60), nowIso(), bookId);
@@ -432,7 +447,8 @@ export function register(r, app) {
     };
     const saved = [];
     try {
-      const md = (await fetchChecked(textUrl(list, entry), entry.sha256, 512 * 1024)).toString('utf8');
+      const v = inLang(entry, lang);
+      const md = (await fetchChecked(textUrl(list, entry, lang), v.sha256, 512 * 1024)).toString('utf8');
       const pages = pagesFrom(md);
       if (pages.length !== entry.pages || !pages.every((p) => p)) return failWith('asb_changed');
       // The cover is the first picture; page n has picture n + 1. Every page must get its picture, or nothing is kept.
@@ -446,7 +462,7 @@ export function register(r, app) {
       if (!db.get('SELECT 1 AS x FROM books WHERE id = ?', bookId)) throw Object.assign(new Error('gone'), { code: 'gone' });
       db.tx(() => {
         pages.forEach((text, i) => db.run('INSERT INTO book_pages(book_id, position, text, image_file, image_alt, flags) VALUES (?,?,?,?,?,?)',
-          bookId, i, clip(text, MAX_TEXT), saved[i + 1], '', JSON.stringify(checkText(text, 'en'))));
+          bookId, i, clip(text, MAX_TEXT), saved[i + 1], '', JSON.stringify(checkText(text, lang))));
         db.run("UPDATE books SET status = 'review', import_error = NULL, cover_file = ?, updated_at = ? WHERE id = ?", saved[0], nowIso(), bookId);
       });
     } catch (e) {

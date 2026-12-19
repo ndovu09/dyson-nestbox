@@ -2,7 +2,7 @@
 // it again in any class, this year or next.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox, fmtDate, query, LANGS } from '../core.js';
+import { h, t, api, get, post, state, go, toast, field, busy, modal, confirmBox, fmtDate, query, langName } from '../core.js';
 
 const KIND = () => ({ task: ['📝', t('Task')], quiz: ['❓', t('Quiz')] });
 const firstText = (ins) => ins[state.lang] || ins.en || Object.values(ins)[0] || '';
@@ -93,7 +93,7 @@ export async function libraryPage(main) {
       h('details', null, h('summary', { class: 'small' }, t('Preview')),
         h('div', { class: 'stack small-gap' },
           ins ? h('p', { class: 'pre' }, ins) : null,
-          Object.keys(it.instructions).length > 1 ? h('p', { class: 'small muted' }, t('Instructions in: {list}', { list: Object.keys(it.instructions).map((l) => LANGS[l]).join(', ') })) : null,
+          Object.keys(it.instructions).length > 1 ? h('p', { class: 'small muted' }, t('Instructions in: {list}', { list: Object.keys(it.instructions).map((l) => langName(l)).join(', ') })) : null,
           it.audio ? h('audio', { controls: true, src: it.audio, preload: 'none' }) : null,
           it.image ? h('img', { src: it.image, alt: '', class: 'lib-img' }) : null,
           it.linkUrl ? h('p', { class: 'small' }, '🔗 ', it.linkUrl) : null,

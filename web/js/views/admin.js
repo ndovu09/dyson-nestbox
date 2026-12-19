@@ -419,6 +419,12 @@ export async function settingsPage(main) {
       // 1.38.0: which country's law, authority and emergency numbers the pages name
       field(t('Country'), h('select', { name: 'country' }, (d.countries || ['LU']).map((c) => h('option', { value: c, selected: s.country === c }, countryNames()[c] || c))),
         t('The privacy pages, the letter to parents and “Report a concern” name this country’s data protection law, its authority and its emergency numbers. Choose “Another country” if yours is not listed: no law or number is then named.')),
+      // 1.44.0: the languages of the school's own content
+      h('fieldset', { class: 'stack small-gap' }, h('legend', null, t('Languages of the school’s content')),
+        h('p', { class: 'small muted' }, t('The languages teachers can write tasks, “I can” lines, spelling lists, reading passages and books in. The menus and buttons stay in English, French, German, Luxembourgish, Portuguese and Italian.')),
+        h('div', { class: 'row wrap' }, Object.entries(d.contentLangChoices || {}).map(([c, n]) => h('label', { class: 'chip', lang: c },
+          h('input', { type: 'checkbox', name: 'contentLangs', value: c, checked: (s.contentLangs || []).includes(c) || null }), ' ', n))),
+        h('p', { class: 'small muted' }, t('Most devices cannot read Jola, Mandinka, Manjak, Pulaar, Serer, Soninke or Wolof aloud: record the words or the instructions yourself.'))),
       // 1.42.0: for schools where data is slow or dear
       chk('lowData', t('Low-data mode on every device, unless a person chooses otherwise')),
       h('p', { class: 'small muted' }, t('Pictures and videos then load only when they are tapped, photos are sent smaller, and pages refresh less often. Each person can change it for their own device under Settings.'))),
@@ -447,6 +453,8 @@ export async function settingsPage(main) {
     save);
   f.addEventListener('submit', busy(save, async () => {
     const v = formData(f);
+    v.contentLangs = [...f.querySelectorAll('input[name=contentLangs]:checked')].map((x) => x.value); // 1.44.0
+    if (!v.contentLangs.length) return toast(t('Choose at least one language for the school’s content.'), 'error');
     await api('PUT', '/api/admin/settings', v);
     await refreshMe().catch(() => {}); // 1.38.0: the country applies at once
     toast(t('Saved.'));

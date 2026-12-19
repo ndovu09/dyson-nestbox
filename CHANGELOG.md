@@ -4,6 +4,36 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.44.0] – 2026-12-19
+
+**Content languages per school, and The Gambia's curriculum.** Each school chooses the languages of its own content, including the seven languages of The Gambia's Learning in Language Policy, and Gambian schools get the grades and core subjects of the Ministry of Basic and Secondary Education's Lower Basic Learning Achievement Targets.
+
+### Added
+- **Languages of the school's content** (Admin → Settings → School): English, French, German, Luxembourgish, Portuguese, Italian, and Jola, Mandinka, Manjak, Pulaar, Serer, Soninke and Wolof. Teachers write tasks, “I can” lines, spelling lists, reading passages and books in them. The interface stays in its six languages. A school that chooses nothing keeps English, French, German and Luxembourgish, as before.
+- **Pupils choose the language of a task** when it has several (“Read in”), and see it in their own language first. A task with instructions only in Mandinka, for example, is no longer shown without its instructions.
+- **The Gambia – Lower Basic Learning Achievement Targets (MoBSE)** under School admin → Curriculum: one item per grade and core subject (grades 1–4: English, Mathematics, Integrated Studies; grades 5–6: English, Mathematics, Science, Social and Environmental Studies), taken from the Ministry's LAT handbooks on edugambia.gm. On by default only for schools whose Country is The Gambia.
+- **African Storybook books in French (72) and Portuguese (51)** for schools that use those languages: the same stories and pictures, every page with its picture, the translator in the credits.
+
+### Fixed
+- **Reading aloud picked a voice by the first two letters of the language**, so a Mandinka (`mnk`) text could have been read with a Mongolian voice, Serer (`srr`) with a Serbian one. The voice now has to be of the same language; otherwise the button says there is no voice.
+
+### Changed
+- A framework for one country is off by default elsewhere; an admin can still switch it on.
+- The list builder `tools/books/african_storybook_list.py` adds translations whose pages match the English story.
+
+### Not in this release
+- **The wording of the LATs.** The handbooks state no licence, so their text is not copied; schools import the targets they use as CSV from their own copy (the guide shows how). Upper Basic and the new competence-based curriculum, which MoBSE has not yet published as final, are not included.
+- **Interface in the Gambian languages:** menus and buttons need human translators; the content can already be in those languages.
+- **Reading aloud** in the Gambian languages: devices have no voices for them, so teachers record words and instructions.
+- **African Storybook books in African languages:** the source has no stories in the Gambian languages. Fulfulde stories are not offered as Pulaar.
+- Arabic (for madrassas) is not offered yet: it needs right-to-left pages.
+
+### Tests
+- `tests/content-langs.test.js` (new, 4 tests): the list of languages and what is stored; The Gambia's framework; translations of the African Storybook list; and a school choosing its languages – tasks (a dropped language is kept on an existing task), spelling lists, reading passages, books, the framework on for a Gambian school, French stories only once the school uses French, and a French story brought in with the English pictures.
+
+### Documentation
+- Guides in four languages: curriculum (The Gambia), admin and teacher (content languages), African Storybook (French and Portuguese); `docs/developers/api.md`.
+
 ## [1.43.0] – 2026-12-19
 
 **African Storybook books in English, for every school.** 227 picture books written and illustrated in Africa, from the African Storybook (an initiative of Saide), free to use in every country under CC BY 4.0. Guide: `docs/guides/african-storybook.md` (English, French, German, Luxembourgish).

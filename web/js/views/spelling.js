@@ -3,7 +3,7 @@
 // language if it has one. Without either, games use the example sentence or a quick look.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, go, toast, fieldError, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText, randomInt } from '../core.js';
+import { h, t, api, get, post, go, toast, fieldError, field, busy, modal, confirmBox, fmtDate, upload, query, errorText, randomInt, schoolLangs, langName } from '../core.js';
 import { audioRecorder } from '../media.js';
 import { tryAsPupil } from './common.js';
 import { sendOrKeep } from '../kept.js';
@@ -107,7 +107,7 @@ export async function spellingTab(body, classId) {
   body.append(h('div', { class: 'row end' }, h('a', { class: 'btn primary', href: `#/spelling-edit/new?class=${classId}` }, '＋ ', t('New spelling list'))));
   if (!lists.length) body.append(h('div', { class: 'empty' }, '🐝 ', t('No spelling lists yet.')));
   body.append(lists.map((l) => h('div', { class: 'card row between wrap' },
-    h('div', null, h('strong', null, l.title), ' ', h('span', { class: 'tag' }, LANGS[l.lang]),
+    h('div', null, h('strong', null, l.title), ' ', h('span', { class: 'tag' }, langName(l.lang)),
       h('div', { class: 'small muted' }, [weekLabel(l), t('{n} words', { n: l.wordCount }), t('{n} pupils tested', { n: l.tested })].filter(Boolean).join(' · '))),
     h('div', { class: 'row' },
       h('a', { class: 'btn ghost small', href: `#/spelling-results/${l.id}?class=${classId}` }, t('Results')),
@@ -125,7 +125,8 @@ export async function spellingEdit(main, { id }) {
   if (!isNew) main.append(tryAsPupil(classId, `/spelling/${id}`));
   const thisWeek = weekStart();
   const title = h('input', { required: true, maxlength: 120, value: existing?.title || t('Spelling – week of {date}', { date: fmtDate(thisWeek) }) });
-  const lang = h('select', null, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: (existing?.lang || 'en') === c }, n)));
+  const SL = { ...schoolLangs(), ...(existing?.lang ? { [existing.lang]: langName(existing.lang) } : {}) }; // 1.44.0
+  const lang = h('select', null, Object.entries(SL).map(([c, n]) => h('option', { value: c, selected: (existing?.lang || Object.keys(SL)[0]) === c }, n)));
   const weekOf = h('input', { type: 'date', value: existing ? existing.weekOf || '' : thisWeek });
   const testDate = h('input', { type: 'date', value: existing ? existing.testDate || '' : addDaysIso(thisWeek, 4) });
   const caseSens = h('input', { type: 'checkbox', checked: !!existing?.caseSensitive });

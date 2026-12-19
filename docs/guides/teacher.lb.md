@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 503874fe8b4c -->
+<!-- translated from teacher.md, sha256 7ae4c485051e -->
 # Guide fir d’Enseignanten
 
 ## Mat der Klass ufänken
@@ -69,6 +69,8 @@ Wann Är Schoul gedréckt Bicher mat Dyson-Nestbox ausléint, kann all Member vu
 **1.27.0:** **⚽ Clubs** mat Plazen, enger Waardelëscht an enger Presenz ([Clubs](clubs.lb.md)); **🧩 Léierpläng** fir Kanner, déi extra Ënnerstëtzung brauchen ([Léierpläng](plans.lb.md)); **🪑 Sëtzplang** a **⭐ Lob** an der Klass – ouni Punkten a Ranglëschten ([Sëtzpläng a Lob](seating-praise.lb.md)); **🔧 Problem mellen** ënner Säll; **🎓 Formatiounen** – d’Reegelen, déi Dir gelies, an d’Formatiounen, déi Dir gemaach hutt ([Formatiounen](training.lb.md)).
 
 **1.40.0:** **⚠️ Risikobewäertungen** ([Risikobewäertungen](risks.lb.md)): Schreift eng fir en Apparat oder eng Aktivitéit, schéckt se fir d’Validatioun, dréckt hiren QR-Etikett, an erneiert se, wann Dir gewuer gitt, datt se geschwënn ofleeft.
+
+**1.44.0:** Aufgaben, „Ech kann …“-Sätz, Rechtschreiwlëschten, Liestexter a Bicher kënnen an **de Sproochen, déi Är Schoul gewielt huet,** geschriwwe ginn (Administratioun → Astellungen → Schoul) – an enger gambescher Schoul zum Beispill op Mandinka oder Wolof nieft Englesch. Eng Aufgab a méi Sproochen weist de Kanner e Knäppchen pro Sprooch. Déi meescht vun dëse Sprooche kënnen d’Apparater net virliesen: Huelt d’Wierder oder d’Aufgab mat 🎙️ op.
 
 **1.42.0:** **📶 Wéineg Daten an offline** ([Wéineg Daten an offline](low-data.lb.md)). Ënner **Astellungen → 📶 Dateverbrauch an offline** kënnt Dir den Datespuermodus uschalten (Biller a Videoe gi beim Drop-Tippe gelueden) an d’Säiten, déi Dir opmaacht, op Ärem eegenen Apparat halen: Är Iwwersiicht, Är Klass, d’Neiegkeeten an de Kalenner kënnen dann 12 Stonne laang ouni Verbindung gelies ginn. Schüler kënne Bicher aus ëffentleche Sammlungen op engem Apparat halen, an d’Resultater beim Übe vum Eemol-Eens, vun der Rechtschreiwung a vu Lauter a Buschtawe gi méi spéit geschéckt, wann d’Verbindung ofbrécht.
 

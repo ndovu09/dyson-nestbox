@@ -1,15 +1,17 @@
 // Pupil screens: big buttons, few words, pictures everywhere.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, state, go, fmtDate, featureOn } from '../core.js';
+import { h, t, get, state, go, fmtDate, featureOn, schoolLangs, langName, query } from '../core.js';
 import { myLessons, pupilTile } from './lessons.js';
 import { postCard, addWork, quizPlayer, mediaEl, nextStepsCard, icanText } from './common.js';
 import { practiceApps, appName } from './practice.js';
 import { readable, stopSpeaking } from '../speak.js';
 
 /** The instructions in the pupil's language, or the first language the teacher wrote. */
-function instruction(ins) {
-  for (const l of [state.lang, 'fr', 'en', 'de', 'lb']) if (ins[l]) return { lang: l, text: ins[l] };
+/** 1.44.0: the pupil's language first, then the school's languages in their order, then any other. */
+const langOrder = (obj) => [...new Set([state.lang, ...Object.keys(schoolLangs()), ...Object.keys(obj || {})])];
+function instruction(ins, want) {
+  for (const l of [want, ...langOrder(ins)]) if (l && ins?.[l]) return { lang: l, text: ins[l] };
   return { lang: state.lang, text: '' };
 }
 
@@ -65,10 +67,15 @@ export async function task(main, { id }) {
   const { assignments } = await get('/api/assignments');
   const a = assignments.find((x) => String(x.id) === id);
   if (!a) return go('/tasks');
-  const ins = instruction(a.instructions);
+  const ins = instruction(a.instructions, query().lang);
   const r = ins.text ? readable(ins.text, ins.lang) : null;
+  // 1.44.0: instructions in several languages – the pupil can read them in another one
+  const other = Object.keys(a.instructions || {}).filter((l) => a.instructions[l]);
+  const langChips = other.length > 1 ? h('div', { class: 'row wrap', role: 'group', 'aria-label': t('Read in') }, h('span', { class: 'small muted' }, t('Read in')),
+    other.map((l) => h('a', { class: 'chip' + (l === ins.lang ? ' on' : ''), href: `#/task/${a.id}?lang=${l}`, lang: l, hreflang: l, 'aria-current': l === ins.lang ? 'true' : null }, langName(l)))) : null;
   const card = h('div', { class: 'card stack' },
     h('h1', null, a.offScreen ? '🌳 ' : '', a.title),
+    langChips,
     r ? r.el : null,
     a.audio ? h('div', null, h('p', { class: 'small muted' }, '🔊 ', t('Listen to your teacher')), h('audio', { src: a.audio, controls: true })) : null,
     r ? r.button : null,

@@ -3,10 +3,10 @@
 // are worked out from that. No speech recognition and no automatic scoring.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, fmtTime, upload, query, LANGS, state } from '../core.js';
+import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, fmtTime, upload, query, state, schoolLangs, langName } from '../core.js';
 import { howLink } from './common.js';
 
-const LANG_NAMES = () => ({ ...LANGS, pt: 'Português', it: 'Italiano', other: t('Other language') });
+const LANG_NAMES = () => ({ ...schoolLangs(), other: t('Other language') }); // 1.44.0: the school's content languages
 const wordsOf = (text) => String(text || '').split(/\s+/).filter(Boolean);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
@@ -91,7 +91,7 @@ export async function readingTab(body, classId) {
     h('button', { class: 'btn primary', type: 'button', onclick: () => passageDialog(classId) }, '＋ ', t('New text to read'))));
   if (!passages.length) return body.append(h('div', { class: 'empty' }, t('No texts yet.')));
   body.append(passages.map((p) => h('div', { class: 'card row between wrap' },
-    h('div', null, h('strong', null, p.title), h('div', { class: 'small muted' }, LANG_NAMES()[p.lang] || p.lang, ' · ', t('{n} words', { n: p.words }), ' · ', t('{n} readings', { n: p.attempts }))),
+    h('div', null, h('strong', null, p.title), h('div', { class: 'small muted' }, LANG_NAMES()[p.lang] || langName(p.lang), ' · ', t('{n} words', { n: p.words }), ' · ', t('{n} readings', { n: p.attempts }))),
     h('div', { class: 'row' }, p.toReview ? h('span', { class: 'badge' }, p.toReview) : null,
       h('a', { class: 'btn ghost small', href: `#/reading-review/${p.id}?class=${classId}` }, '🎧 ', t('Listen and mark')),
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => passageDialog(classId, p) }, t('Edit')),
@@ -100,7 +100,7 @@ export async function readingTab(body, classId) {
 
 function passageDialog(classId, p = null) {
   const title = h('input', { maxlength: 200, required: true, value: p?.title || '' });
-  const lang = h('select', null, Object.entries(LANG_NAMES()).map(([k, n]) => h('option', { value: k, selected: (p?.lang || 'lb') === k }, n)));
+  const lang = h('select', null, Object.entries(LANG_NAMES()).map(([k, n]) => h('option', { value: k, selected: (p?.lang || Object.keys(schoolLangs())[0]) === k }, n)));
   const text = h('textarea', { rows: 10, maxlength: 4000, value: p?.body || '' });
   const count = h('span', { class: 'small muted' });
   const upd = () => { count.textContent = t('{n} words', { n: wordsOf(text.value).length }); };

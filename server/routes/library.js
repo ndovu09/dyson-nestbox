@@ -7,8 +7,8 @@
 import { fail, readJson } from '../http.js';
 import { requireStaff, requireClass, accessibleClass } from '../perms.js';
 import { standardExists } from './standards.js';
+import { isContentLang } from '../../web/js/contentlangs.js';
 
-const LANGS = ['en', 'fr', 'de', 'lb'];
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
 
 export function register(r, app) {
@@ -98,7 +98,7 @@ export function register(r, app) {
     for (const c of classes) {
       if (it.kind === 'task') {
         const ins = {};
-        for (const l of LANGS) if (d.instructions?.[l]) ins[l] = String(d.instructions[l]).slice(0, 5000);
+        for (const l of Object.keys(d.instructions || {}).filter(isContentLang)) if (d.instructions[l]) ins[l] = String(d.instructions[l]).slice(0, 5000); // 1.44.0: every content language
         const audio = app.files.copy(ctx, it.audio_file, 'instruction_audio', u.id);
         const image = app.files.copy(ctx, it.image_file, 'instruction_image', u.id);
         const id = ctx.db.insert('INSERT INTO assignments(school_id, class_id, author_id, title, instructions, audio_file, image_file, link_url, due_date, off_screen, off_minutes) VALUES (?,?,?,?,?,?,?,?,?,?,?)',

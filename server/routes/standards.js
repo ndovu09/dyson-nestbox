@@ -9,6 +9,7 @@ import { fail, readJson } from '../http.js';
 import { requireStaff, requireAdmin, requireClass, accessibleClass, pupilClassIds, requirePupilAccess, pupilName } from '../perms.js';
 import { parseCsv } from '../roster/sources.js';
 import { BUILTIN_FRAMEWORKS, BUILTIN_BY_KEY, BANDS, STRANDS } from '../standards/builtin.js';
+import { countryCode } from '../countries.js';
 import { masteryLevels, rankFor } from './times.js';
 import { readingSeries } from './reading.js';
 
@@ -23,7 +24,7 @@ const inList = (ids) => (ids.length ? `(${ids.map(() => '?').join(',')})` : '(NU
 const slug = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 24).replace(/^-|-$/g, '');
 
 /** Frameworks for a school: built-in ones plus those it imported. */
-export function schoolFrameworks(db, school) {
+export function schoolFrameworks(db, school, cfg = null) {
   let off = [];
   try { off = JSON.parse(school.standards_off || '[]'); } catch {}
   const custom = new Map();
@@ -31,7 +32,9 @@ export function schoolFrameworks(db, school) {
     if (!custom.has(r.framework)) custom.set(r.framework, { key: r.framework, builtin: false, name: r.framework_name, source: '', licence: '', standards: [] });
     custom.get(r.framework).standards.push({ key: `${r.framework}:${r.code}`, framework: r.framework, code: r.code, band: r.band, strand: r.strand, text: r.text });
   }
-  return [...BUILTIN_FRAMEWORKS, ...custom.values()].map((f) => ({ ...f, enabled: !off.includes(f.key) }));
+  // 1.44.0: a framework for one country is on by default only there; "+key" in the list switches it on elsewhere
+  const country = countryCode(cfg, school);
+  return [...BUILTIN_FRAMEWORKS, ...custom.values()].map((f) => ({ ...f, enabled: !off.includes(f.key) && (!f.country || f.country === country || off.includes('+' + f.key)) }));
 }
 
 /** Details of one standard by key, or a placeholder if its framework was removed. */
@@ -77,19 +80,23 @@ export function register(r, app) {
   // ---- Frameworks ---------------------------------------------------------------------
   r.get('/api/standards', (ctx) => {
     requireStaff(ctx);
-    const fws = schoolFrameworks(ctx.db, ctx.school).filter((f) => f.enabled);
+    const fws = schoolFrameworks(ctx.db, ctx.school, app.cfg).filter((f) => f.enabled);
     return { frameworks: fws, bands: BANDS, strands: STRANDS };
   });
   r.get('/api/admin/standards', (ctx) => {
     requireAdminTotp(ctx);
-    return { frameworks: schoolFrameworks(ctx.db, ctx.school).map(({ standards, ...f }) => ({ ...f, count: standards.length })) };
+    return { frameworks: schoolFrameworks(ctx.db, ctx.school, app.cfg).map(({ standards, ...f }) => ({ ...f, count: standards.length })) };
   });
   r.put('/api/admin/standards/enabled', async (ctx) => {
     const u = requireAdminTotp(ctx);
     const b = await readJson(ctx.req);
-    const known = new Set(schoolFrameworks(ctx.db, ctx.school).map((f) => f.key));
+    const all = schoolFrameworks(ctx.db, ctx.school, app.cfg);
+    const known = new Set(all.map((f) => f.key));
     const off = [...new Set((Array.isArray(b.off) ? b.off : []).map(String))].filter((k) => known.has(k));
-    ctx.db.run('UPDATE schools SET standards_off = ? WHERE id = ?', JSON.stringify(off), u.school_id);
+    // 1.44.0: a framework for another country that the admin keeps on is stored as "+key"
+    const country = countryCode(app.cfg, ctx.school);
+    const on = all.filter((f) => f.country && f.country !== country && !off.includes(f.key)).map((f) => '+' + f.key);
+    ctx.db.run('UPDATE schools SET standards_off = ? WHERE id = ?', JSON.stringify([...off, ...on]), u.school_id);
     return { off };
   });
   // CSV with columns code, text (required), strand, band. Replaces that framework's list.
@@ -252,7 +259,7 @@ export function register(r, app) {
   // no names – so leaders can see where a cycle needs support without watching individuals.
   r.get('/api/admin/competences', (ctx) => {
     const u = requireAdminTotp(ctx);
-    const fws = schoolFrameworks(ctx.db, ctx.school).filter((f) => f.enabled);
+    const fws = schoolFrameworks(ctx.db, ctx.school, app.cfg).filter((f) => f.enabled);
     const fw = fws.find((f) => f.key === ctx.query.framework) || fws.find((f) => f.key === 'lu-pe26') || fws[0];
     const classes = ctx.db.all('SELECT id, name, year_group FROM classes WHERE school_id = ? AND archived = 0 ORDER BY name', u.school_id);
     if (!fw) return { frameworks: [], classes, rows: [] };

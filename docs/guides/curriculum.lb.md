@@ -1,4 +1,4 @@
-<!-- translated from curriculum.md, sha256 993965d46d13 -->
+<!-- translated from curriculum.md, sha256 946465ca21a3 -->
 # Léierplang-Standarden, Notebuch an Notize fir de Bulletin
 
 D’Enseignanten kënnen Léierplang-Standarde mat enger Aufgab verbannen, all Kand domat bewäerten an alles an engem **Notebuch** gesinn, zesumme mat Quizzen, Rechtschreiwung, Eemol-Eens, Tippen a Lëtzebuergesch-Übungen. D’Säit **Notize fir de Bulletin** setzt alles fir ee Kand zesummen, fäerdeg fir an e Bulletin ze kopéieren.
@@ -40,6 +40,7 @@ Déi agebaut Aussoe si **kuerz Resuméen op Englesch, Franséisch, Däitsch a L�
 | **Lëtzebuerger plan d’études – Lëtzebuergesch (fréier Versioun)** | 8 Deskriptore fir Lëtzebuergesch, Zyklen 2–3: Schwätzen (*s’exprimer oralement*) a Verstoen (*comprendre l’oral*). Behalen, fir datt fréier Bewäertunge liesbar bleiwen; schalt se aus, wann Dir se net méi braucht. | [script.lu](https://www.script.lu/) | Just Resuméen |
 | **National Curriculum (England)** | Informatik Key Stages 1 an 2 (13), Mathé: Multiplikatioun an Divisioun fir d’Years 2, 3 a 4 (3), Sproochen Key Stage 2 (12) | [gov.uk](https://www.gov.uk/government/collections/national-curriculum) | Open Government Licence v3.0 |
 | **CSTA K–12 Computer Science Standards** (2017) | Stufen 1A (5–7 Joer, 18 Standarden) an 1B (8–11 Joer, 21 Standarden) | [csteachers.org](https://csteachers.org/k12standards/) | CC BY-NC-SA 4.0 |
+| **Gambia – Learning Achievement Targets, Lower Basic** (1.44.0) | 20 Elementer: all Haaptfach vun de Grades 1–6 – Englesch, Mathematik an Integrated Studies an de Grades 1–4; Englesch, Mathematik, Naturwëssenschaften a Social and Environmental Studies an de Grades 5–6 | [edugambia.gm](https://www.edugambia.gm/) (Ministère fir d’Basis- a Secondaire-Educatioun) | Nëmme Grades a Fächer |
 
 D’Admins kënnen all Referenz ënner **Administrateur vun der Schoul → Léierplang** ausschalten.
 
@@ -66,6 +67,14 @@ Wat dran ass:
 - **Zyklen 2–4**: déi siwe fächeriwwergräifend Themen (Gesondheet a Wuelbefannen, affektiv a sexuell Erzéiung, nohalteg Entwécklung, Medien/Digitales/KI, Wirtschaft a Suen, Kultur an Patrimoine, demokratesch Biergerschaft a Mënscherechter).
 
 D’Codë goufe fir Dyson-Nestbox erfonnt: `C` + Zyklus, e Beräich (`LB`, `DE`, `FR`, `MA`, `SC`, `AR`, `SP`, `VS`) an en Ënnerberäich. Et ginn nëmmen déi offiziell Nimm vun de Beräicher benotzt. D’Deskriptoren selwer (*l’élève est capable de…*) stinn op [plandetudes.lu](https://plandetudes.lu/) – der Plattform, déi de Ministère fir d’Enseignanten opbaut – a ginn net an Dyson-Nestbox kopéiert. Brauch Är Schoul déi detailléiert Deskriptoren, importéiert se als eege Referenz (hei drënner).
+
+## Gambia: Léierziler vun der Lower Basic {#the-gambia-lower-basic-learning-achievement-targets}
+
+*Nei an 1.44.0.* De Ministère fir d’Basis- a Secondaire-Educatioun (MoBSE) publizéiert fir all Grade vun der Lower Basic **Learning Achievement Targets (LATs)**: Hefter, déi Fach fir Fach an Trimester fir Trimester opzielen, wat d’Kanner wësse a kënne sollen. Dyson-Nestbox enthält d’**Grades an d’Haaptfächer** vun dëser Referenz – een Element pro Fach a Grade, zum Beispill `G4-EN` (Englesch, Grade 4) –, fir datt Dir Aufgabe mat hinne verbanne an op der Skala mat 4 Stufe bewäerte kënnt.
+
+- Si ass **standardméisseg un fir Schoulen, deenen hiert Land Gambia ass** (Administratioun → Astellungen → Schoul), a fir déi aner aus; all Schoul kann se ënner **Administrateur vun der Schoul → Léierplang** uschalten.
+- **D’Léierziler selwer sinn net dobäi.** D’Hefter op edugambia.gm ginn keng Lizenz un, dofir iwwerhëlt Dyson-Nestbox hire Wuertlaut net. Fir eenzel Léierziler ze bewäerten, tippt déi, déi Dir braucht, aus dem Exemplar vun Ärer Schoul an e CSV-Fichier an importéiert en (kuckt ënnen), mat Coden ewéi `G4-EN-T1-01` an der Grade an der Kolonn `band`.
+- De MoBSE preparéiert en neie kompetenzorientéierte Programm. Soubal en definitiv publizéiert ass, kann en op déi selwecht Manéier derbäikommen; bis dohin sinn d’LATs déi publizéiert Ziler vum Ministère.
 
 ## Aner Referenzen importéieren (ISTE, de komplette plan d’études, eegen Ziler)
 

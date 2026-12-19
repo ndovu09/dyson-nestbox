@@ -579,3 +579,10 @@ Almost all of it happens in the browser (`web/js/offline-rules.js` holds the rul
 Results of practice that could not be sent go to the same addresses as before, later: `POST /api/times/attempt`, `POST /api/spelling/:id/attempt`, `POST /api/phonics/attempts`.
 
 In the browser: pages are kept in Cache storage `nestbox-kept-pages` (one person's, wiped at sign-out), books in `nestbox-kept-books`, waiting results in `localStorage` under `nb_later`, the data counter under `nb_data_used`, the choices under `nb_low_data` and `nb_keep_offline`. The service worker (`web/sw.js`) still never answers `/api` or `/files` from a cache.
+
+## Content languages and The Gambia's curriculum (1.44.0)
+
+- `PUT /api/admin/settings { contentLangs: ['en', 'mnk', 'wo'] }` (admins): the languages of the school's own content, from `web/js/contentlangs.js` (`en fr de lb pt it dyo mnk mfv fuc srr snk wo`). An empty or unknown list changes nothing. `GET /api/admin/settings` returns `settings.contentLangs` and `contentLangChoices`; `GET /api/me` returns `school.contentLangs` (default `['en','fr','de','lb']`).
+- Task `instructions` and `ican`, spelling lists (`lang`), reading passages (`lang`) and books (`lang`) accept the school's content languages. A task keeps a language it already has even if the school drops it.
+- `GET /api/books/african?lang=` returns `lang`, `langs` (the school's content languages that have stories, with `count`) and per book `lang` and `otherLangs`; `POST /api/books/african/import { id, lang }` (`lang_not_used` when the school does not use that language). Books in another language have `source_ref` `<id>-<lang>`.
+- Framework `gm-lat` (The Gambia – Lower Basic LATs, `country: 'GM'`): on by default only when the school's country is GM. `PUT /api/admin/standards/enabled { off }` stores a framework for another country that is left on as `+gm-lat` in `standards_off`.
