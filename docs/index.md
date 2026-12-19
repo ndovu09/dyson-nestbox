@@ -31,6 +31,7 @@ Everything about how Dyson-Nestbox works, for the version running on this server
 - [Configuration (including email)](install/configuration.md) · [Updating](install/updating.md) · [Backups](install/backups.md) · [Uninstalling](install/uninstall.md)
 - **[A Dyson-Roost badge for your server](admin/server-badge.md)** (1.37.0): one switch, and what it publishes.
 - **[Parents without an email address](admin/parents-without-email.md)** (1.39.0): a sign-in name and a printed sign-in letter.
+- **[African Storybook books](guides/african-storybook.md)** (1.43.0): 227 English picture books written and illustrated in Africa, for every school, with a picture on every page.
 - **[Low data and offline](guides/low-data.md)** (1.42.0): low-data mode, the data counter, pages and books kept on a device for reading without a connection, results sent later.
 - **[QR codes](guides/qr.md)** (1.41.0): links, Wi-Fi, contacts and e-mail as QR codes, many at once from a list, sticker sheets and thermal labels.
 - **[Risk assessments](guides/risks.md)** (1.40.0): written by staff, approved through your own chain, read from a QR label, renewed before they run out.

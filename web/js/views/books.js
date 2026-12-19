@@ -272,15 +272,17 @@ const NOTE = () => ({
 });
 
 export async function libraryPage(main) {
-  const tab = query().tab === 'starter' ? 'starter' : 'ours';
+  const tab = ['starter', 'african'].includes(query().tab) ? query().tab : 'ours';
   const classId = query().class || '';
-  const [{ books }, cat] = await Promise.all([get('/api/books'), tab === 'starter' ? get('/api/books/catalogue') : Promise.resolve(null)]);
+  const [{ books }, cat] = await Promise.all([get('/api/books'), tab === 'starter' ? get('/api/books/catalogue') : tab === 'african' ? get('/api/books/african') : Promise.resolve(null)]);
   main.append(h('div', { class: 'row between wrap' }, h('h1', null, '📚 ', t('Books')),
     h('div', { class: 'row wrap' }, howLink('guides/teacher.md#reading-books-books'), h('button', { class: 'btn primary', type: 'button', onclick: newBookDialog }, '＋ ', t('Make a book')))),
   h('div', { class: 'tabs', role: 'tablist' },
     h('a', { class: 'tab' + (tab === 'ours' ? ' on' : ''), role: 'tab', 'aria-selected': String(tab === 'ours'), href: `#/books-library?class=${classId}` }, t('Our books'), ' ', h('span', { class: 'badge' }, String(books.length))),
-    h('a', { class: 'tab' + (tab === 'starter' ? ' on' : ''), role: 'tab', 'aria-selected': String(tab === 'starter'), href: `#/books-library?tab=starter&class=${classId}` }, t('Starter list'))));
+    h('a', { class: 'tab' + (tab === 'starter' ? ' on' : ''), role: 'tab', 'aria-selected': String(tab === 'starter'), href: `#/books-library?tab=starter&class=${classId}` }, t('Starter list')),
+    h('a', { class: 'tab' + (tab === 'african' ? ' on' : ''), role: 'tab', 'aria-selected': String(tab === 'african'), href: `#/books-library?tab=african&class=${classId}` }, '🌍 ', t('African Storybook'))));
   if (tab === 'ours') ourBooks(main, books, classId);
+  else if (tab === 'african') africanList(main, cat, classId);
   else starterList(main, cat, classId);
   // While a book is being brought in, look again every few seconds.
   if (books.some((b) => b.status === 'importing')) {
@@ -366,6 +368,46 @@ function starterRow(e, demo, classId) {
       e.bookId ? h('a', { class: 'btn small', href: `#/book-edit/${e.bookId}` }, e.bookStatus === 'failed' ? '⚠️ ' : '✅ ', t('In our books'))
         : !e.free ? h('span', { class: 'badge' }, t('Free to use from {date}', { date: fmtDate(e.freeFrom) }))
           : [add, h('button', { class: 'linklike small', type: 'button', disabled: demo || null, onclick: () => zipDialog(e) }, t('Upload the file instead'))]));
+}
+
+// ---- African Storybook (1.43.0): picture books by African writers and illustrators, for every school ----------------
+const LEVEL = () => ({ 1: t('Level 1 · First words'), 2: t('Level 2 · First sentences'), 3: t('Level 3 · First paragraphs'), 4: t('Level 4 · Longer paragraphs') });
+function africanList(main, cat, classId) {
+  main.append(h('p', { class: 'small muted' }, t('Picture books written and illustrated in Africa, from the African Storybook (africanstorybook.org), an initiative of Saide. They are free to use in every country under the Creative Commons Attribution licence: the names of the people who made each book go with it. Every page has its picture. Your server fetches a book only when you add it, and checks every file first.')));
+  if (cat.demo) main.append(h('p', { class: 'notice' }, t('Books cannot be brought in in the demo.')));
+  const level = h('select', { 'aria-label': t('Reading level') }, h('option', { value: '' }, t('All levels')), Object.entries(LEVEL()).map(([k, v]) => h('option', { value: k }, v)));
+  const q = h('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search') });
+  const list = h('div', { class: 'stack' });
+  const draw = () => {
+    const s = q.value.trim().toLowerCase();
+    const shown = cat.books.filter((e) => (!level.value || String(e.level) === level.value) && (!s || `${e.title} ${e.text} ${e.pictures}`.toLowerCase().includes(s)));
+    list.replaceChildren(...[1, 2, 3, 4].map((lv) => {
+      const items = shown.filter((e) => e.level === lv);
+      return items.length ? h('section', { class: 'stack small-gap' }, h('h2', null, LEVEL()[lv], ' ', h('span', { class: 'small muted' }, `(${items.length})`)),
+        h('div', { class: 'stack small-gap' }, items.map((e) => africanRow(e, cat.demo, classId)))) : null;
+    }).filter(Boolean));
+    if (!shown.length) list.append(h('div', { class: 'empty' }, t('No book matches.')));
+  };
+  for (const el of [level, q]) el.addEventListener('input', draw);
+  main.append(h('div', { class: 'row wrap filters' }, q, level), list);
+  draw();
+}
+
+function africanRow(e, demo, classId) {
+  const add = h('button', { class: 'btn small primary', type: 'button', disabled: demo || null }, '＋ ', t('Add to our books'));
+  add.addEventListener('click', busy(add, async () => {
+    const r = await post('/api/books/african/import', { id: e.id });
+    toast(t('Bringing in “{title}”… it will be ready to check in a minute.', { title: e.title }));
+    go(`/book-edit/${r.book.id}?class=${classId}`);
+  }));
+  const who = [e.text && t('Text: {names}', { names: e.text }), e.pictures && t('Pictures: {names}', { names: e.pictures }), e.translation && t('Translation: {names}', { names: e.translation })].filter(Boolean).join(' · ');
+  return h('div', { class: 'card row between wrap starter-row' },
+    h('div', { class: 'stack small-gap grow' },
+      h('strong', { lang: 'en' }, e.title),
+      who ? h('span', { class: 'small muted' }, who) : null,
+      h('span', { class: 'small' }, '🖼 ', t('{n} pages, each with its picture', { n: e.pages }), ' · ', AGE_LABEL()[e.age])),
+    h('div', { class: 'row wrap' },
+      e.bookId ? h('a', { class: 'btn small', href: `#/book-edit/${e.bookId}` }, e.bookStatus === 'failed' ? '⚠️ ' : e.bookStatus === 'importing' ? '⏳ ' : '✅ ', t('In our books')) : add));
 }
 
 // 1.20.0: the starter-books file is not on this server yet. The admin downloads it from Codeberg (once) or
@@ -490,6 +532,8 @@ export async function bookEdit(main, { id }) {
     b.status === 'published' ? h('button', { class: 'btn', type: 'button', onclick: () => giveDialog(b, query().class) }, '🎒 ', t('Give to a class')) : null,
     d.pages.length ? h('a', { class: 'btn ghost', href: `#/book-read/${id}` }, '👀 ', t('Read it as a pupil')) : null,
     b.canEdit && b.source !== 'builtin' ? deleteButton(b) : null));
+  if (b.status === 'review' && b.source === 'asb') main.append(h('p', { class: 'notice' }, '🔎 ', t('Brought in from the African Storybook. Look through the pages, then let pupils read it. Keep the credits: the licence asks for the names of the people who made the book.')));
+  if (b.status === 'failed' && b.source === 'asb') main.append(h('p', { class: 'notice' }, '⚠️ ', errorText({ code: b.importError }), ' ', h('a', { href: '#/books-library?tab=african' }, t('Try again from the African Storybook list'))));
   if (b.status === 'review' && b.source === 'gutenberg') main.append(h('p', { class: 'notice' }, '🔎 ', t('Brought in from the starter list. Look through the pages – especially any the word check marks – then let pupils read it.')));
   if (b.flagged) main.append(h('div', { class: 'card row between wrap flag-summary' },
     h('p', null, '🚩 ', t('The word check found words to look at on {n} pages. Read each one: change the words, delete the page, or keep it as it is.', { n: b.flagged }), ' ', howLink('guides/teacher.md#the-word-check')),

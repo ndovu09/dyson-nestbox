@@ -253,6 +253,8 @@ Feature key `books` (403 `feature_off` when switched off).
 | PUT | `/api/books/:id/order` | `{ pageIds }` |
 | POST | `/api/books/:id/publish` | `{ checked? }` (409 `book_flagged` with `flagged`), `{ publish: false }` hides it |
 | PUT | `/api/books/:id/classes` | `{ classIds, on }` |
+| GET | `/api/books/african` | Staff (1.43.0): the African Storybook list (`id`, `title`, `text`, `pictures`, `translation`, `adaptation`, `level` 1–4, `age`, `pages`, `words`, `bookId`, `bookStatus`) |
+| POST | `/api/books/african/import` | Staff (1.43.0): `{ id }`; the server fetches the story and its pictures from `raw.githubusercontent.com` at the commits in `server/books/african-storybook.json`, checks each file's SHA-256, puts one picture on every page (the first is the cover) and leaves the book in `review` (`asb_not_in_list`, `book_already_imported`; a failed book has `importError` `asb_unreachable`, `asb_changed` or `asb_picture_missing`). Books have `source: 'asb'` and `asb` = the story number |
 | GET | `/api/books/progress?classId=` | Staff: books of the class and each pupil's `progress[bookId]` (`page`, `furthest`, `pages`, `finished`, dates) |
 | GET | `/api/bookshelf` · `/api/bookshelf/:id` | Pupil: books given to their classes; one book with `pages` and the saved `page` |
 | PUT | `/api/bookshelf/:id/progress` | Pupil: `{ page }` (0-based); the last page marks the book finished |

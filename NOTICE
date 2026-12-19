@@ -50,6 +50,14 @@ languages; they are not the official text.
 - ISTE Standards are NOT included. Schools may import them under ISTE's own
   permitted educational use agreement.
 
+African Storybook books (1.43.0)
+- server/books/african-storybook.json lists English stories of the African Storybook
+  (africanstorybook.org), an initiative of Saide, licensed CC BY 4.0, with the names of their
+  writers, illustrators, translators and adapters. The stories themselves are not part of this
+  repository: a school's server fetches one when staff add it, from the copies kept by the Global
+  African Storybook Project (github.com/global-asp/asp-source and github.com/global-asp/asp-imagebank),
+  and shows the credits with it. No affiliation with Saide or the Global African Storybook Project.
+
 Bundled practice apps
 - web/apps/type: Dyson-Fereday Typing v6.2 by James Dyson / Dyson-Fereday Education,
   included by its author under the EUPL-1.2 like the rest of the project (1.33.0). Level texts are excerpts from public-domain books

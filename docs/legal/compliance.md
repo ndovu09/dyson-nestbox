@@ -118,6 +118,7 @@ Personal data leaves the school's server only to its host and its e-mail provide
 | YouTube and Vimeo players | Only when a child presses play on a checked video | The device's IP address | US | EU–US Data Privacy Framework |
 | lod.lu | When the Luxembourgish practice app plays a recording | The device's IP address | Luxembourg | – |
 | Book catalogues (Open Library, BnF, DNB, Google Books) | When a librarian looks up an ISBN | Only the ISBN, from the server | EU/US | No personal data |
+| GitHub (files of the African Storybook, 1.43.0) | When a teacher adds an African Storybook book | Nothing but the request for a story’s files, from the server | US | No personal data |
 | Codeberg | Update check by the server | The server's IP address | EU | No personal data |
 
 The EU–US Data Privacy Framework is valid: the EU General Court upheld it on 3 September 2025 (case T-553/23), and an appeal is pending at the Court of Justice (case C-703/25 P). If it falls, a school switches off push notifications and YouTube/Vimeo videos in **Admin → Features** and removes Google/Microsoft sign-in in School settings, and no data goes to the US.

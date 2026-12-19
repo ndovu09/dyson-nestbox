@@ -220,7 +220,7 @@ How to read the tables: **MUST** is required by the Standard, **SHOULD** is reco
 
 | | Requirement | Notes and links |
 | --- | --- | --- |
-| 🟡 | MUST: all functionality has automated tests | The server has 293 tests that cover 97 % of its lines, and one test calls every route with bad input. The screens in the browser have no automated tests: they are walked through by a script and by hand at each full check ([security reviews](security/reviews.md)). |
+| 🟡 | MUST: all functionality has automated tests | The server has 297 tests that cover 97 % of its lines, and one test calls every route with bad input. The screens in the browser have no automated tests: they are walked through by a script and by hand at each full check ([security reviews](security/reviews.md)). |
 | ✅ | MUST: contributions pass all tests before they are admitted | Codeberg runs the tests on every pull request, and a pull request is merged only when they pass. |
 | ✅ | MUST: guidelines on how to structure contributions | [CONTRIBUTING.md](../CONTRIBUTING.md), *Pull requests*. |
 | ❌ | MUST: active contributors who can review | One maintainer today: see criterion 7. |

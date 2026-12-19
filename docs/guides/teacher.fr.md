@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 734e1d0ebea3 -->
+<!-- translated from teacher.md, sha256 503874fe8b4c -->
 # Guide pour les enseignants
 
 ## Lancer votre classe
@@ -206,6 +206,7 @@ Les élèves ont une **étagère** de livres à lire seuls, page par page, à l�
 **D’où viennent les livres** – ouvrez **📚 Livres** dans le menu :
 
 - **Liste de départ** (les 80 livres avec leurs dates : [reading-books.fr.md](reading-books.fr.md)) : 80 livres pour enfants libres de droits en France et au Luxembourg – 20 en anglais pour chacune des tranches 5–6, 7–8 et 9–10 ans (beaucoup d’albums illustrés, comme les contes de Beatrix Potter et de L. Leslie Brooke), plus 10 en français et 10 en allemand. Toutes les personnes qui les ont écrits, illustrés ou traduits sont mortes il y a plus de 70 ans. Ils ont été choisis pour des enfants ; les livres aux idées dépassées sur les personnes (par exemple *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) ne sont pas dans la liste, et quelques chapitres sont écartés de certains livres. Appuyez sur **＋ Ajouter à nos livres** et le livre arrive depuis le fichier des livres de départ sur le serveur de votre école, images comprises (1.20.0 : l’administrateur télécharge ce fichier une fois ; d’ici là, la liste le signale). Pour un seul livre, vous pouvez aussi appuyer sur **Téléverser le fichier à la place** : téléchargez vous-même le fichier « HTML (zip) » du livre sur gutenberg.org et déposez-le (jusqu’à 40 Mo). Un livre dont l’illustrateur est encore protégé (ou pas nommé) arrive en texte seulement. Un livre (*The Aesop for Children*) devient libre le 1er janvier 2027 et peut être ajouté à partir de cette date.
+- **🌍 African Storybook** (1.43.0, [Livres de l’African Storybook](african-storybook.fr.md)) : 227 albums en anglais écrits et illustrés en Afrique, par niveau de lecture, libres d’utilisation dans tous les pays (CC BY). Chaque page a son image ; les crédits figurent à la dernière page.
 - **Captain Sharko's Motley Flock** de James Dyson est fourni avec Dyson-Nestbox, avec ses propres images.
 - **Vos propres livres** : **＋ Créer un livre**, puis ajoutez des pages – des mots, une image (votre propre dessin ou photo, ou une image que vous avez le droit d’utiliser), ou les deux. Une ligne vide commence un nouveau paragraphe ; une ligne qui commence par `# ` est un titre. Déplacez les pages vers le haut ou le bas, ajoutez une page après une autre, ou supprimez-en une. Seule la personne qui a créé un livre, ou un administrateur, peut le modifier.
 

@@ -118,6 +118,7 @@ Les données personnelles ne quittent le serveur de l’école que vers son héb
 | Lecteurs YouTube et Vimeo | Seulement quand un enfant lance une vidéo vérifiée | L’adresse IP de l’appareil | États-Unis | Cadre de protection des données UE–États-Unis |
 | lod.lu | Quand l’application de luxembourgeois joue un enregistrement | L’adresse IP de l’appareil | Luxembourg | – |
 | Catalogues de livres (Open Library, BnF, DNB, Google Books) | Quand un bibliothécaire cherche un ISBN | Seulement l’ISBN, depuis le serveur | UE/États-Unis | Aucune donnée personnelle |
+| GitHub (fichiers de l’African Storybook, 1.43.0) | Quand un enseignant ajoute un livre de l’African Storybook | Rien d’autre que la demande des fichiers d’une histoire, depuis le serveur | États-Unis | Aucune donnée personnelle |
 | Codeberg | Vérification des mises à jour par le serveur | L’adresse IP du serveur | UE | Aucune donnée personnelle |
 
 Le cadre de protection des données UE–États-Unis est valable : le Tribunal de l’UE l’a confirmé le 3 septembre 2025 (affaire T-553/23), et un pourvoi est en cours devant la Cour de justice (affaire C-703/25 P). S’il tombe, l’école désactive les notifications et les vidéos YouTube/Vimeo dans **Administration → Fonctions** et retire la connexion Google/Microsoft dans les Paramètres de l’école : plus aucune donnée ne part aux États-Unis.

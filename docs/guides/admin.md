@@ -224,6 +224,8 @@ Teachers can teach a class online from the class page (**📡 Live lessons**), f
 
 **1.40.0:** **⚠️ Risk assessments** ([risk assessments](risks.md)). Staff write them; you set the **approval chain** under **Risk assessments → ⚙ Approval chain** (it starts as Safety officer → Head teacher, and an admin approves a step until you name people). You can also import the files of the earlier risk assessment tool there, and allow approved assessments to be read without signing in, for QR labels on machines.
 
+**1.43.0:** **🌍 African Storybook** ([African Storybook books](african-storybook.md)): staff can add 227 English picture books from the African Storybook under **📚 Books**, for any country. The school's server fetches each book from GitHub when it is added (only the request for the story's files, no personal data) and checks every file; the pictures are then stored on your server. **Admin → Features → 📚 Reading books** switches books off as before.
+
 **1.42.0:** **📶 Low data and offline** ([Low data and offline](low-data.md)). **Admin → Settings → School → Low-data mode on every device** makes pictures and videos load only when they are tapped, on every device of the school; each person can choose otherwise for their own device. Parents and staff can keep the pages they open on their own device to read them without a connection, and readers can keep books from public collections; **Admin → Features → 📴 Reading without a connection** switches that off. Nothing of this is stored on the server.
 
 **1.41.0:** **🔳 QR codes** ([QR codes](qr.md)) for staff: links, Wi-Fi, contacts and e-mail, many codes from a list, A4 sticker sheets and thermal labels. It runs on the device and stores nothing; **Admin → Features** switches it off.
