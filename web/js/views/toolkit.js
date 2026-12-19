@@ -3,7 +3,7 @@
 // noise meter only measures loudness (it records nothing).
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, state, toast, query } from '../core.js';
+import { h, t, get, state, toast, query, featureOn } from '../core.js';
 
 const TOOLS = () => [['timer', '⏱', t('Timer')], ['noise', '🔊', t('Noise meter')], ['picker', '🎯', t('Name picker')], ['groups', '👥', t('Group maker')], ['maths', '🥝', t('Maths tools')], ['data', '📊', t('Data tools')]];
 let cleanup = null;
@@ -22,7 +22,8 @@ export async function toolkitPage(main) {
   main.append(
     h('div', { class: 'row between wrap' }, h('h1', null, '🧰 ', t('Classroom toolkit')), h('div', { class: 'row wrap' }, classes.length > 1 ? pickClass : null, full)),
     h('p', { class: 'small muted' }, t('For the board or a tablet. Nothing here is saved or sent; the noise meter only measures how loud it is and records nothing.')),
-    h('nav', { class: 'tabs', 'aria-label': t('Tools') }, TOOLS().map(([k, icon, label]) => h('a', { class: 'tab' + (k === tool ? ' on' : ''), href: `#/toolkit?class=${classId}&tool=${k}`, 'aria-current': k === tool ? 'page' : null }, icon, ' ', label))),
+    h('nav', { class: 'tabs', 'aria-label': t('Tools') }, TOOLS().map(([k, icon, label]) => h('a', { class: 'tab' + (k === tool ? ' on' : ''), href: `#/toolkit?class=${classId}&tool=${k}`, 'aria-current': k === tool ? 'page' : null }, icon, ' ', label)),
+      featureOn('qr') ? h('a', { class: 'tab', href: '#/qr' }, '🔳 ', t('QR codes')) : null), // 1.41.0: the QR code maker has its own page
     stage);
   const run = { timer: timerTool, noise: noiseTool, picker: pickerTool, groups: groupTool, maths: mathsTool, data: dataTool }[tool] || timerTool;
   cleanup = run(stage, pupils);

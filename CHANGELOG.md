@@ -4,6 +4,38 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.41.0] – 2026-12-19
+
+**A QR code maker for staff, with many codes from a list and A4 sticker sheets.** It brings the school's separate QR tool into Dyson-Nestbox, and its engine now makes every QR code in the app.
+
+### Added
+- **🔳 QR codes** (staff menu, and a link in the Classroom toolkit; **Admin → Features** switches it off). Four kinds of code: a link or text, Wi-Fi, a contact card and an e-mail. Every code is made on the device: nothing typed is sent anywhere, and no outside service is used.
+- **Many codes at once.** Paste a list, one line for each code, as `label ; text`, or fill the list from a class (first names and initials) or from Rooms. A pattern such as `https://example.org/rooms/{n}` gives each line its own content. Up to 500 codes.
+- **A4 sticker sheets.** Five common sheets (65, 24, 21, 14 and 8 per sheet), plain paper to cut out, or your own sheet in millimetres. Start part-way down a used sheet, print a test page of outlines first, and move the print by fractions of a millimetre if your printer is off. One code can also fill a sheet.
+- **Thermal label printers:** a pure black-and-white picture at 203 or 300 dpi, each module a whole number of printer dots, with the printing size written into the file. A label too dense to scan is refused.
+- **Downloads** as SVG (vector) and PNG; colours and a centre logo; error correction L, M, Q or H, set automatically to H with a logo.
+- **Checks before you print:** a missing `https://` (with one press to add it), colours too pale or inverted, content too long. Where the browser can read codes, the finished code is read back on the device.
+
+### Changed
+- **One QR engine for the whole app.** The new engine handles versions 1 to 40 and all four correction levels (the old one stopped at version 10, level M, 213 bytes). Class codes, letters to parents, sign-in letters and risk-assessment labels are drawn exactly as before: the tests compare them module for module.
+- The limit on risk-assessment labels with very long links is gone.
+
+### Security
+- No new server requests: the maker runs in the browser, and the site's rule against outside resources is unchanged. The page warns that anyone can scan a printed code and that a Wi-Fi code lets anyone join that network.
+- A logo is redrawn on the device before use, which drops the metadata of the original file.
+
+### Tests
+- `tests/qr.test.js` (new): the codes the app already printed are unchanged; every version and level has the right size, capacity, finder patterns and format information; Wi-Fi, contact and e-mail texts; lists; colour checks; thermal labels; sticker sheets that fit A4 to within 0.05 mm.
+- Outside the test suite, 46 codes covering all four levels and versions 1 to 40 were read back exactly with the zxing-cpp decoder, and a printed sheet of 25 codes was read back from its PDF.
+
+### Documentation
+- [QR codes](docs/guides/qr.md) (new guide, in English, French, German and Luxembourgish).
+- NOTICE and `LICENSES/MIT.txt`: the encoder follows the structure of Project Nayuki's QR Code generator library (MIT).
+
+### Not in this release
+- The dot and rounded patterns of the earlier QR tool: square modules scan most reliably, so only those are offered.
+- A file of many codes in one download (ZIP). Many codes are printed as sheets.
+
 ## [1.40.0] – 2026-12-19
 
 **Risk assessments inside Dyson-Nestbox, with an approval chain each school sets itself.** They replace the separate risk assessment tool: same ratings, and its saved files can be imported.

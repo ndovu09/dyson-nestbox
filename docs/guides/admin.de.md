@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 0a0e032c46fd -->
+<!-- translated from admin.md, sha256 1a77e8cac085 -->
 # Anleitung für Schul-Admins
 
 Sie betreuen das Dyson-Nestbox Ihrer Schule: Personen, Klassen, Einstellungen und das Schuljahresende. Admins können alle Daten der Schule sehen, deshalb muss Ihr Konto die **Zwei-Schritt-Anmeldung** nutzen. Seit Version 1.28.2 kann ein Admin, der sie nicht eingeschaltet hat, nichts anderes tun, bis er es getan hat, und Admin-Sitzungen enden nach 2 Stunden ohne Nutzung.
@@ -224,6 +224,8 @@ Lehrkräfte können eine Klasse von der Klassenseite aus online unterrichten (**
 **1.27.0** (Verwaltung → Funktionen, alles standardmäßig an): **⚽ AGs** ([AGs](clubs.de.md)); **🧩 Förderpläne** – besonders schutzwürdige Daten: verschlüsselt, nur das Personal des Kindes, **Verantwortliche für Förderpläne** und Admins, jedes Öffnen protokolliert, mit der Familie nur bewusst geteilt ([Förderpläne](plans.de.md)); **⭐ Lob** in den eigenen Worten der Schule (unten im Reiter Lob einer Klasse einzustellen) und **🪑 Sitzpläne** ([Sitzpläne und Lob](seating-praise.de.md)); **🔧 Mängel** an Räumen und Ausstattung, mit **Hausmeistern**, die unter Räume → Verwalten bestimmt werden; **🎓 Fortbildungen und Regelungen** mit **Verantwortlichen für Fortbildungen** und wöchentlichen Erinnerungen ([Fortbildungen](training.de.md)). Verantwortliche für Fortbildungen und Förderpläne bestimmen Sie unter **🎓 Fortbildungen → Verwalten → Verantwortliche**. Bevor Sie Förderpläne nutzen, nehmen Sie sie in Ihre Datenschutzhinweise und Ihr Verarbeitungsverzeichnis auf (Vorlagen aktualisiert) und prüfen Sie die Rechtsgrundlage mit Ihrer Datenschutzbeauftragten.
 
 **1.40.0:** **⚠️ Gefährdungsbeurteilungen** ([Gefährdungsbeurteilungen](risks.de.md)). Das Personal schreibt sie; Sie legen die **Freigabekette** unter **Gefährdungsbeurteilungen → ⚙ Freigabekette** fest (sie beginnt mit Sicherheitsbeauftragte → Schulleitung, und ein Admin gibt einen Schritt frei, bis Sie Personen benennen). Dort können Sie auch die Dateien des früheren Werkzeugs importieren und erlauben, dass freigegebene Beurteilungen ohne Anmeldung gelesen werden, für QR-Etiketten an Geräten.
+
+**1.41.0:** **🔳 QR-Codes** ([QR-Codes](qr.de.md)) für das Personal: Links, WLAN, Kontakte und E-Mails, viele Codes aus einer Liste, A4-Etikettenbögen und Thermo-Etiketten. Das Werkzeug läuft auf dem Gerät und speichert nichts; **Verwaltung → Funktionen** schaltet es aus.
 
 **🚪 Räume und Ausstattung** (1.26.0, Verwaltung → Funktionen, standardmäßig an): Das Personal bucht Räume und Ausstattung; bestimmen Sie unter **🚪 Räume → Verwalten** die **Raumverwaltung**, die Räume anlegt (mit Foto, Beschreibung oder nur einem Namen), die Stunden und Schließtage der Schule festlegt, Anfragen freigibt und die **Nutzungskarte** der gefragtesten Räume, Tage und Stunden sieht. Siehe [Räume und Ausstattung](rooms.de.md).
 

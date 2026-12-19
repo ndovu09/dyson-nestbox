@@ -24,6 +24,14 @@ next to them: OpenDyslexic (Abbie Gonzalez), Comic Relief, and in web/fonts/styl
 Inter, Nunito, Fraunces, Source Sans 3 and Atkinson Hyperlegible. See docs/credits.md.
 The badge docs/badges/standard-for-public-code-commitment.svg is by the Foundation for
 Public Code, given to the public domain (CC0-1.0), and is copied unchanged (1.35.3).
+The QR code encoder in web/js/qr.js (1.41.0) follows the QR Code specification and the
+structure of the QR Code generator library by Project Nayuki
+(https://www.nayuki.io/page/qr-code-generator-library), which is under the MIT licence:
+"Copyright (c) Project Nayuki. Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction [...]". The full text is in LICENSES/MIT.txt. It is not
+a copy of that library and is not endorsed by its author. "QR Code" is a registered trademark
+of DENSO WAVE INCORPORATED.
 
 Curriculum frameworks (server/standards/builtin.js)
 The built-in statements are short summaries written for Dyson-Nestbox in four

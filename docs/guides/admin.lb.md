@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 0a0e032c46fd -->
+<!-- translated from admin.md, sha256 1a77e8cac085 -->
 # Guide fir d’Administrateure vun der Schoul
 
 Dir këmmert Iech ëm den Dyson-Nestbox vun Ärer Schoul: d’Leit, d’Klassen, d’Astellungen an d’Enn vum Schouljoer. D’Admins kënnen all Donnéeë vun der Schoul gesinn, dofir muss Äre Kont d’**Umeldung an zwee Schrëtt** benotzen. Zënter der Versioun 1.28.2 kann en Admin, deen se net ugeschalt huet, näischt anescht maachen, bis en et gemaach huet, an Admin-Sessiounen hale no 2 Stonnen ouni Notzung op.
@@ -224,6 +224,8 @@ D’Enseignante kënnen eng Klass vun der Klassesäit aus online ënnerriichten 
 **1.27.0** (Administratioun → Funktiounen, alles standardméisseg un): **⚽ Clubs** ([Clubs](clubs.lb.md)); **🧩 Léierpläng** – sensibel Donnéeën: verschlësselt, nëmmen d’Personal vum Kand, d’**Responsabel fir d’Pläng** an d’Admins, all Opmaache festgehalen, mat der Famill nëmme bewosst gedeelt ([Léierpläng](plans.lb.md)); **⭐ Lob** an deenen eegene Wierder vun der Schoul (ënnen am Tab Lob vun enger Klass anzestellen) an **🪑 Sëtzpläng** ([Sëtzpläng a Lob](seating-praise.lb.md)); **🔧 Problemer** u Säll a Material, mat **Concierge**, déi ënner Säll → Verwalte gewielt ginn; **🎓 Formatiounen a Reegelen** mat **Responsabel fir d’Formatiounen** an Erënnerungen all Woch ([Formatiounen](training.lb.md)). D’Responsabel fir d’Formatiounen an d’Pläng wielt Dir ënner **🎓 Formatiounen → Verwalten → Responsabel**. Ier Dir d’Léierpläng benotzt, setzt se an Är Informatiounen zum Dateschutz an an Äre Register vun de Veraarbechtungen (Modeller aktualiséiert), a kontrolléiert d’juristesch Basis mat Ärem Dateschutzbeoptraagten.
 
 **1.40.0:** **⚠️ Risikobewäertungen** ([Risikobewäertungen](risks.lb.md)). D’Personal schreift se; Dir leet d’**Validatiounsketten** ënner **Risikobewäertungen → ⚙ Validatiounsketten** fest (si fänkt mat Sécherheetsdelegéierten → Direktioun un, an en Admin validéiert e Schrëtt, bis Dir Persoune nennt). Do kënnt Dir och d’Fichiere vum fréieren Tool importéieren an erlaben, datt validéiert Bewäertungen ouni Umeldung gelies ginn, fir QR-Etiketten op den Apparater.
+
+**1.41.0:** **🔳 QR-Coden** ([QR-Coden](qr.lb.md)) fir d’Personal: Linken, Wi-Fi, Kontakter an E-Mailen, vill Coden aus enger Lëscht, A4-Blieder mat Etiketten an Thermo-Etiketten. D’Tool leeft um Apparat a späichert näischt; **Administratioun → Funktiounen** schalt et aus.
 
 **🚪 Säll a Material** (1.26.0, Administratioun → Funktiounen, standardméisseg un): d’Personal reservéiert Säll a Material; wielt ënner **🚪 Säll → Verwalten** d’**Saalverwalter**, déi Säll derbäisetzen (mat engem Foto, enger Beschreiwung oder just engem Numm), d’Stonnen an déi zouen Deeg vun der Schoul festleeën, d’Ufroen akzeptéieren an d’**Notzungskaart** vun de Säll, Deeg a Stonne gesinn, déi am meeschte gefrot sinn. Kuckt [Säll a Material](rooms.lb.md).
 

@@ -960,6 +960,7 @@ const FEATURE_TEXT = () => ({
   plans: ['🧩 ' + t('Learning plans'), t('Individual plans for children who need extra support. Encrypted, seen only by the child’s staff, plan leads and admins, shared with the family only on purpose.')],
   praise: ['⭐ ' + t('Praise'), t('Staff praise children in the school’s own words. Children see their own; families see what is shared. No points totals or league tables.')],
   seating: ['🪑 ' + t('Seating plans'), t('Seating plans for each class, to print or to praise from.')],
+  qr: ['🔳 ' + t('QR codes'), t('Staff make QR codes for links, Wi-Fi, contacts and e-mail, many at once from a list, and print them on sticker sheets. Made on the device: nothing is sent anywhere.')],
   risks: ['⚠️ ' + t('Risk assessments'), t('Staff write risk assessments for equipment and activities; they go through your approval chain, and everyone reads the approved ones.')],
   training: ['🎓 ' + t('Training and policies'), t('Which staff have read which policy and done which training, when it runs out, and weekly reminders.')],
   rooms: ['🚪 ' + t('Rooms and equipment'), t('Staff book rooms and equipment (with photos, repeats, approvals and limits). Room managers see a usage map of the busiest times. Children and families never see it.')],

@@ -31,6 +31,7 @@ Everything about how Dyson-Nestbox works, for the version running on this server
 - [Configuration (including email)](install/configuration.md) · [Updating](install/updating.md) · [Backups](install/backups.md) · [Uninstalling](install/uninstall.md)
 - **[A Dyson-Roost badge for your server](admin/server-badge.md)** (1.37.0): one switch, and what it publishes.
 - **[Parents without an email address](admin/parents-without-email.md)** (1.39.0): a sign-in name and a printed sign-in letter.
+- **[QR codes](guides/qr.md)** (1.41.0): links, Wi-Fi, contacts and e-mail as QR codes, many at once from a list, sticker sheets and thermal labels.
 - **[Risk assessments](guides/risks.md)** (1.40.0): written by staff, approved through your own chain, read from a QR label, renewed before they run out.
 - School data: [importing people](admin/import.md) · [iSAMS](admin/isams.md) · [staff sign-in with Google or Microsoft](admin/staff-sign-in.md)
 
