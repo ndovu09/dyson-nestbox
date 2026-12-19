@@ -139,7 +139,7 @@ export function cleanAccess(v) {
 }
 
 export const publicUser = (u) => u && ({
-  id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
+  id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, loginName: u.login_name || '', lang: u.lang, avatar: u.avatar,
   schoolId: u.school_id, totpEnabled: !!u.totp_enabled, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
   isSafeguarding: !!u.is_safeguarding, hasPassword: !!u.password_hash, isLibrarian: !!u.is_librarian || u.role === 'admin', digest: u.digest, status: u.status, yearGroup: u.year_group, access: cleanAccess(u.access),
   weeklySummary: u.weekly_summary !== 0, weeklyPicture: !!u.weekly_picture,

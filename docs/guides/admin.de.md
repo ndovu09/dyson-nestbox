@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 d8a2d0fd4847 -->
+<!-- translated from admin.md, sha256 0a0e032c46fd -->
 # Anleitung für Schul-Admins
 
 Sie betreuen das Dyson-Nestbox Ihrer Schule: Personen, Klassen, Einstellungen und das Schuljahresende. Admins können alle Daten der Schule sehen, deshalb muss Ihr Konto die **Zwei-Schritt-Anmeldung** nutzen. Seit Version 1.28.2 kann ein Admin, der sie nicht eingeschaltet hat, nichts anderes tun, bis er es getan hat, und Admin-Sitzungen enden nach 2 Stunden ohne Nutzung.
@@ -75,6 +75,7 @@ Sie können Personen einzeln hinzufügen oder importieren.
   Haken Sie **Sieht alle Klassen** an oder wählen Sie Klassen. Haken Sie **Kinderschutzbeauftragte·r** für die Person an, die Meldungen über Sorgen bekommt. Sie bekommt eine Einladung per E-Mail in ihrer Sprache, 7 Tage gültig. Ist die E-Mail noch nicht eingerichtet, wird Ihnen der Einladungslink gezeigt, damit Sie ihn selbst weitergeben.
 - **Kinder → Kind hinzufügen.** Vorname, Nachname, Klasse, Jahrgangsstufe. Das Kind bekommt automatisch drei Anmeldebilder und eine PIN. Die Eltern beantworten die [Entscheidungen der Eltern](../admin/consent.md) in der App; Sie oder die Lehrkraft können ein Papierformular eintragen. Auf der Seite des Kindes nehmen Sie das Häkchen bei **sorgeberechtigt** für einen verknüpften Elternteil weg, der es nicht ist; bei getrennten Eltern haken Sie an, wer **die Rechnungen der Schule erhält**, und **getrennt – Gespräche getrennt halten** ([getrennte Eltern](../admin/separated-parents.md), 1.22.0).
 - **Eltern → Elternteil hinzufügen.** E-Mail, Sprache und die Kinder, mit denen der Elternteil verknüpft ist. Eltern sehen immer nur ihre eigenen Kinder.
+  **Ein Elternteil ohne E-Mail-Adresse** (1.39.0): Lassen Sie E-Mail leer. Der Elternteil bekommt einen **Anmeldenamen** (zum Beispiel `awa.jallow`), und Sie drucken einen **Anmeldebrief** mit einem QR-Code und einem Code aus 16 Zeichen. Damit wählt der Elternteil sein Passwort selbst; der Code funktioniert einmal, 14 Tage lang. Übergeben Sie den Brief in einem verschlossenen Umschlag. Siehe [Eltern ohne E-Mail](../admin/parents-without-email.md).
 - **Import und iSAMS** – siehe [Import](../admin/import.md) und [iSAMS](../admin/isams.md). Sie sehen immer eine Vorschau, bevor sich etwas ändert.
 
 Kinder werden anderen mit Vornamen und Initiale gezeigt (z. B. „Mia M.“).
@@ -82,6 +83,7 @@ Kinder werden anderen mit Vornamen und Initiale gezeigt (z. B. „Mia M.“).
 **Vergessene Passwörter.**
 - Personal und Eltern können auf der Anmeldeseite **Passwort vergessen?** nutzen. Sie bekommen einen Link, der einmal und 60 Minuten lang funktioniert.
 - Sie können auch die Person unter Personal oder Eltern öffnen und auf **🔑 Link zum Zurücksetzen senden** tippen. Für jemanden, der sein Konto noch nicht eingerichtet hat, nutzen Sie stattdessen **Einladung erneut senden**.
+- **Ein Elternteil ohne E-Mail-Adresse** kann keinen Link per E-Mail bekommen. Öffnen Sie den Elternteil und tippen Sie auf **✉️ Anmeldebrief**: Sie drucken einen neuen Brief mit einem neuen Code (7 Tage gültig). Das alte Passwort gilt, bis der Elternteil ein neues wählt, und der Code eines früheren Briefs gilt nicht mehr.
 - Nach dem Zurücksetzen ist die Person auf allen anderen Geräten abgemeldet. Die Zwei-Schritt-Anmeldung bleibt eingeschaltet.
 
 **E-Mail prüfen.** **Schuleinstellungen → E-Mail** zeigt, ob die E-Mail eingerichtet ist, und lässt Sie sich selbst eine Test-E-Mail schicken. Dort stehen auch die letzten E-Mails und ob jede gesendet wurde, fehlschlug (mit Grund) oder stattdessen auf dem Server gespeichert wurde.
@@ -220,6 +222,8 @@ Lehrkräfte können eine Klasse von der Klassenseite aus online unterrichten (**
 **🖌️ Stile** (1.28.0, Verwaltung → Schuleinstellungen): Bieten Sie neben Ihren Farben Stile an – Ruhig, Kompakt, Verspielt, Heft, Klar (hoher Kontrast) und Nacht – und wählen Sie die Voreinstellung für Personal und Familien und für Kinder. Nichts ändert sich, bevor Sie wählen: Klassisch bleibt die Voreinstellung. Siehe [Stile](styles.de.md).
 
 **1.27.0** (Verwaltung → Funktionen, alles standardmäßig an): **⚽ AGs** ([AGs](clubs.de.md)); **🧩 Förderpläne** – besonders schutzwürdige Daten: verschlüsselt, nur das Personal des Kindes, **Verantwortliche für Förderpläne** und Admins, jedes Öffnen protokolliert, mit der Familie nur bewusst geteilt ([Förderpläne](plans.de.md)); **⭐ Lob** in den eigenen Worten der Schule (unten im Reiter Lob einer Klasse einzustellen) und **🪑 Sitzpläne** ([Sitzpläne und Lob](seating-praise.de.md)); **🔧 Mängel** an Räumen und Ausstattung, mit **Hausmeistern**, die unter Räume → Verwalten bestimmt werden; **🎓 Fortbildungen und Regelungen** mit **Verantwortlichen für Fortbildungen** und wöchentlichen Erinnerungen ([Fortbildungen](training.de.md)). Verantwortliche für Fortbildungen und Förderpläne bestimmen Sie unter **🎓 Fortbildungen → Verwalten → Verantwortliche**. Bevor Sie Förderpläne nutzen, nehmen Sie sie in Ihre Datenschutzhinweise und Ihr Verarbeitungsverzeichnis auf (Vorlagen aktualisiert) und prüfen Sie die Rechtsgrundlage mit Ihrer Datenschutzbeauftragten.
+
+**1.40.0:** **⚠️ Gefährdungsbeurteilungen** ([Gefährdungsbeurteilungen](risks.de.md)). Das Personal schreibt sie; Sie legen die **Freigabekette** unter **Gefährdungsbeurteilungen → ⚙ Freigabekette** fest (sie beginnt mit Sicherheitsbeauftragte → Schulleitung, und ein Admin gibt einen Schritt frei, bis Sie Personen benennen). Dort können Sie auch die Dateien des früheren Werkzeugs importieren und erlauben, dass freigegebene Beurteilungen ohne Anmeldung gelesen werden, für QR-Etiketten an Geräten.
 
 **🚪 Räume und Ausstattung** (1.26.0, Verwaltung → Funktionen, standardmäßig an): Das Personal bucht Räume und Ausstattung; bestimmen Sie unter **🚪 Räume → Verwalten** die **Raumverwaltung**, die Räume anlegt (mit Foto, Beschreibung oder nur einem Namen), die Stunden und Schließtage der Schule festlegt, Anfragen freigibt und die **Nutzungskarte** der gefragtesten Räume, Tage und Stunden sieht. Siehe [Räume und Ausstattung](rooms.de.md).
 

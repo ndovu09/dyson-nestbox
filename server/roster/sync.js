@@ -65,7 +65,7 @@ export function computePlan(app, db, school, roster, source, opts = {}) {
 
   const parents = db.all("SELECT * FROM users WHERE school_id = ? AND role = 'parent'", school.id);
   const parentByExt = new Map(parents.filter((p) => p.ext_id).map((p) => [p.ext_id, p]));
-  const parentByEmail = new Map(parents.map((p) => [String(p.email).toLowerCase(), p]));
+  const parentByEmail = new Map(parents.filter((p) => p.email).map((p) => [String(p.email).toLowerCase(), p])); // 1.39.0: a parent may have no address
   for (const c of roster.contacts) {
     const ext = extId(cfg, source, 'contact', c.key);
     const ex = parentByExt.get(ext) || parentByEmail.get(c.email);

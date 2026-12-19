@@ -67,6 +67,7 @@ import * as clubRoutes from './routes/clubs.js';
 import * as planRoutes from './routes/plans.js';
 import * as seatingRoutes from './routes/seating.js';
 import * as trainingRoutes from './routes/training.js';
+import * as riskRoutes from './routes/risks.js';
 import * as liveRoutes from './routes/live.js';
 import * as statusRoutes from './routes/status.js';
 import { consentState } from './consent.js';
@@ -217,7 +218,7 @@ export function createApp(cfg, deps = {}) {
       "SELECT 1 AS x FROM users u JOIN class_pupils a ON a.pupil_id = u.id JOIN class_pupils b ON b.class_id = a.class_id AND b.pupil_id = ? WHERE u.id = ? AND u.status = 'active' AND u.role = 'pupil'", user.id, id));
   }
 
-  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, roostRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes, booksRoutes, lendingRoutes, kioskRoutes, phonicsRoutes, coverRoutes, formsRoutes, homeReadingRoutes, translateRoutes, roomRoutes, videoRoutes, clubRoutes, planRoutes, seatingRoutes, trainingRoutes, liveRoutes, statusRoutes]) mod.register(app.router, app);
+  for (const mod of [authRoutes, adminRoutes, classRoutes, workRoutes, commsRoutes, dataRoutes, brandingRoutes, spellingRoutes, practiceRoutes, timesRoutes, standardsRoutes, libraryRoutes, exportRoutes, updateRoutes, roostRoutes, readingRoutes, consentRoutes, appNewsRoutes, bookRoutes, calendarRoutes, healthRoutes, teachingRoutes, vocabRoutes, meetingRoutes, yearbookRoutes, booksRoutes, lendingRoutes, kioskRoutes, phonicsRoutes, coverRoutes, formsRoutes, homeReadingRoutes, translateRoutes, roomRoutes, videoRoutes, clubRoutes, planRoutes, seatingRoutes, trainingRoutes, riskRoutes, liveRoutes, statusRoutes]) mod.register(app.router, app);
 
   const PUPIL_ALWAYS = ['/api/logout', '/api/class-code', '/api/home-code', '/api/demo', '/api/me'];
   const logRequests = /^(1|true)$/i.test(process.env.LOG_REQUESTS || '');

@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 8757237911d6 -->
+<!-- translated from parent.md, sha256 057c5ed040c6 -->
 # Uleedung fir Elteren an Erzéiungsberechtegt
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -14,6 +14,8 @@ An Dyson-Nestbox deelt d’Klass vun Ärem Kand hiert Léieren: Fotoen, Zeechnun
 3. Wielt uewen op der Säit Är Sprooch. D’E-Maile kommen dann och an där Sprooch.
 
 Passwuert vergiess? Wielt op der Umeldesäit **Schéckt mer amplaz e Login-Link per E-Mail**.
+
+**Keng E-Mail-Adress?** D’Schoul gëtt Iech amplaz e gedréckten **Umeldebréif** mat Ärem Umeldenumm, engem QR-Code an engem Code. Scannt de QR-Code, oder maacht d’Webadress vun der Schoul op, wielt **Ech hunn en Umeldebréif** an tippt de Code an. Wielt dann Äert Passwuert. Duerno mellt Dir Iech mat Ärem Umeldenumm an Ärem Passwuert un. Wann Dir d’Passwuert vergiesst, frot am Sekretariat vun der Schoul en neie Bréif.
 
 ## Dem Pip säi Video-Guide
 

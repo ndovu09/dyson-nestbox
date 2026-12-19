@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 d8a2d0fd4847 -->
+<!-- translated from admin.md, sha256 0a0e032c46fd -->
 # Guide fir d’Administrateure vun der Schoul
 
 Dir këmmert Iech ëm den Dyson-Nestbox vun Ärer Schoul: d’Leit, d’Klassen, d’Astellungen an d’Enn vum Schouljoer. D’Admins kënnen all Donnéeë vun der Schoul gesinn, dofir muss Äre Kont d’**Umeldung an zwee Schrëtt** benotzen. Zënter der Versioun 1.28.2 kann en Admin, deen se net ugeschalt huet, näischt anescht maachen, bis en et gemaach huet, an Admin-Sessiounen hale no 2 Stonnen ouni Notzung op.
@@ -75,6 +75,7 @@ Dir kënnt d’Leit eent fir eent derbäisetzen, oder se importéieren.
   Kräizt **Gesäit all Klassen** un oder wielt Klassen. Kräizt **Responsabel fir de Kannerschutz** fir d’Persoun un, déi d’Meldunge vu Suerge kritt. Si kritt eng Invitatioun per E-Mail an hirer Sprooch, 7 Deeg gülteg. Ass d’E-Mail nach net ageriicht, gëtt Iech den Invitatiounslink gewisen, fir en selwer weiderzeginn.
 - **Kanner → E Kand derbäisetzen.** Virnumm, Numm, Klass, Joergang. Et kritt automatesch dräi Umeldebiller an eng PIN. D’Elteren äntweren an der App op de [Choix vun den Elteren](../admin/consent.md); Dir oder den Enseignant kënnt e Pabeierformulaire androen. Op der Säit vum Kand huelt de Krop bei **huet déi elterlech Autoritéit** fir e verlinkten Elterendeel ewech, deen se net huet; fir getrennt Elteren kräizt un, wien **d’Rechnunge vun der Schoul kritt**, an **getrennt – Gespréicher getrennt halen** ([getrennt Elteren](../admin/separated-parents.md), 1.22.0).
 - **Elteren → En Elterendeel derbäisetzen.** E-Mail, Sprooch an d’Kanner, mat deenen en verlinkt ass. D’Elteren gesinn ëmmer nëmmen hir eege Kanner.
+  **En Elterendeel ouni E-Mail-Adress** (1.39.0): Loosst E-Mail eidel. Den Elterendeel kritt en **Umeldenumm** (zum Beispill `awa.jallow`), an Dir dréckt en **Umeldebréif** mat engem QR-Code an engem Code aus 16 Zeechen. Domat wielt den Elterendeel säi Passwuert selwer; de Code funktionéiert eemol, 14 Deeg laang. Gitt de Bréif an enger zouener Enveloppe of. Kuckt [Elteren ouni E-Mail](../admin/parents-without-email.md).
 - **Import an iSAMS** – kuckt [Import](../admin/import.md) an [iSAMS](../admin/isams.md). Dir gesitt ëmmer eng Virschau, ier sech eppes ännert.
 
 D’Kanner ginn deenen aneren mat Virnumm an Initial gewisen (z. B. „Mia M.“).
@@ -82,6 +83,7 @@ D’Kanner ginn deenen aneren mat Virnumm an Initial gewisen (z. B. „Mia M.“
 **Vergiess Passwierder.**
 - D’Personal an d’Elteren kënnen op der Umeldesäit **Passwuert vergiess?** benotzen. Si kréien e Link, deen eemol funktionéiert, 60 Minutte laang.
 - Dir kënnt och d’Persoun ënner Personal oder Elteren opmaachen an op **🔑 Link fir zréckzesetze schécken** drécken. Fir een, deen säi Kont nach net ageriicht huet, benotzt amplaz **Invitatioun nach eng Kéier schécken**.
+- **En Elterendeel ouni E-Mail-Adress** ka kee Link per E-Mail kréien. Maacht den Elterendeel op an dréckt op **✉️ Umeldebréif**: Dir dréckt en neie Bréif mat engem neie Code (7 Deeg gëlteg). Dat aalt Passwuert gëllt, bis den Elterendeel en neit wielt, an de Code vun engem fréiere Bréif gëllt net méi.
 - Nom Zrécksetzen ass d’Persoun op all hiren aneren Apparater ofgemellt. D’Umeldung an zwee Schrëtt bleift un.
 
 **D’E-Mail kontrolléieren.** **Astellunge vun der Schoul → E-Mail** weist, ob d’E-Mail ageriicht ass, a léisst Iech selwer eng Test-E-Mail schécken. Do stinn och déi lescht E-Mailen an ob all eenzel geschéckt gouf, feelgeschloen ass (mam Grond) oder amplaz um Server gespäichert gouf.
@@ -220,6 +222,8 @@ D’Enseignante kënnen eng Klass vun der Klassesäit aus online ënnerriichten 
 **🖌️ Stiler** (1.28.0, Administratioun → Astellunge vun der Schoul): bitt nieft Äre Faarwen Stiler un – Roueg, Kompakt, Verspillt, Heft, Kloer (héije Kontrast) an Nuecht – a wielt de Standard fir d’Personal an d’Famillen a fir d’Kanner. Näischt ännert sech, ier Dir wielt: Klassesch bleift de Standard. Kuckt [Stiler](styles.lb.md).
 
 **1.27.0** (Administratioun → Funktiounen, alles standardméisseg un): **⚽ Clubs** ([Clubs](clubs.lb.md)); **🧩 Léierpläng** – sensibel Donnéeën: verschlësselt, nëmmen d’Personal vum Kand, d’**Responsabel fir d’Pläng** an d’Admins, all Opmaache festgehalen, mat der Famill nëmme bewosst gedeelt ([Léierpläng](plans.lb.md)); **⭐ Lob** an deenen eegene Wierder vun der Schoul (ënnen am Tab Lob vun enger Klass anzestellen) an **🪑 Sëtzpläng** ([Sëtzpläng a Lob](seating-praise.lb.md)); **🔧 Problemer** u Säll a Material, mat **Concierge**, déi ënner Säll → Verwalte gewielt ginn; **🎓 Formatiounen a Reegelen** mat **Responsabel fir d’Formatiounen** an Erënnerungen all Woch ([Formatiounen](training.lb.md)). D’Responsabel fir d’Formatiounen an d’Pläng wielt Dir ënner **🎓 Formatiounen → Verwalten → Responsabel**. Ier Dir d’Léierpläng benotzt, setzt se an Är Informatiounen zum Dateschutz an an Äre Register vun de Veraarbechtungen (Modeller aktualiséiert), a kontrolléiert d’juristesch Basis mat Ärem Dateschutzbeoptraagten.
+
+**1.40.0:** **⚠️ Risikobewäertungen** ([Risikobewäertungen](risks.lb.md)). D’Personal schreift se; Dir leet d’**Validatiounsketten** ënner **Risikobewäertungen → ⚙ Validatiounsketten** fest (si fänkt mat Sécherheetsdelegéierten → Direktioun un, an en Admin validéiert e Schrëtt, bis Dir Persoune nennt). Do kënnt Dir och d’Fichiere vum fréieren Tool importéieren an erlaben, datt validéiert Bewäertungen ouni Umeldung gelies ginn, fir QR-Etiketten op den Apparater.
 
 **🚪 Säll a Material** (1.26.0, Administratioun → Funktiounen, standardméisseg un): d’Personal reservéiert Säll a Material; wielt ënner **🚪 Säll → Verwalten** d’**Saalverwalter**, déi Säll derbäisetzen (mat engem Foto, enger Beschreiwung oder just engem Numm), d’Stonnen an déi zouen Deeg vun der Schoul festleeën, d’Ufroen akzeptéieren an d’**Notzungskaart** vun de Säll, Deeg a Stonne gesinn, déi am meeschte gefrot sinn. Kuckt [Säll a Material](rooms.lb.md).
 

@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 8757237911d6 -->
+<!-- translated from parent.md, sha256 057c5ed040c6 -->
 # Guida per genitori e tutori
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md)
@@ -14,6 +14,8 @@ L’interfaccia di Dyson-Nestbox è in italiano; ciò che scrivono gli insegnant
 3. Scegli **Italiano** in alto nella pagina. Anche le email arriveranno in italiano.
 
 Hai dimenticato la password? Nella pagina di accesso scegli **Mandami invece un link di accesso per email**.
+
+**Non hai un indirizzo e-mail?** La scuola ti consegna invece una **lettera di accesso** stampata, con il tuo nome di accesso, un codice QR e un codice. Inquadra il codice QR, oppure apri l’indirizzo web della scuola, scegli **Ho una lettera di accesso** e scrivi il codice. Poi scegli la tua password. Da quel momento accedi con il tuo nome di accesso e la tua password. Se dimentichi la password, chiedi una nuova lettera alla segreteria della scuola.
 
 ## La guida video di Pip
 

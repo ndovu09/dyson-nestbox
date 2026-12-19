@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 8c988232c796 -->
+<!-- translated from teacher.md, sha256 5cbf3db35ed7 -->
 # Guide fir d’Enseignanten
 
 ## Mat der Klass ufänken
@@ -67,6 +67,8 @@ Wann Är Schoul gedréckt Bicher mat Dyson-Nestbox ausléint, kann all Member vu
 **📋 Formulairen** (1.24.0): frot d’Famillen iwwer en Ausfluch, eng Aktivitéit oder e Club; gesitt, wien geäntwert huet, erënnert déi aner, drot Pabeierziedelen an an dréckt d’Lëscht. Kuckt [Formulairen fir Ausflich an Aktivitéiten](forms.lb.md).
 
 **1.27.0:** **⚽ Clubs** mat Plazen, enger Waardelëscht an enger Presenz ([Clubs](clubs.lb.md)); **🧩 Léierpläng** fir Kanner, déi extra Ënnerstëtzung brauchen ([Léierpläng](plans.lb.md)); **🪑 Sëtzplang** a **⭐ Lob** an der Klass – ouni Punkten a Ranglëschten ([Sëtzpläng a Lob](seating-praise.lb.md)); **🔧 Problem mellen** ënner Säll; **🎓 Formatiounen** – d’Reegelen, déi Dir gelies, an d’Formatiounen, déi Dir gemaach hutt ([Formatiounen](training.lb.md)).
+
+**1.40.0:** **⚠️ Risikobewäertungen** ([Risikobewäertungen](risks.lb.md)): Schreift eng fir en Apparat oder eng Aktivitéit, schéckt se fir d’Validatioun, dréckt hiren QR-Etikett, an erneiert se, wann Dir gewuer gitt, datt se geschwënn ofleeft.
 
 **🚪 Säll** (1.26.0): reservéiert de Sportssall, de Computersall oder de Won mat den iPaden no Stonnen, eemol oder all Woch; kuckt [Säll a Material](rooms.lb.md).
 

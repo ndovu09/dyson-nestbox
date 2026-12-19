@@ -120,7 +120,7 @@ test('1.35.1: S-02 and S-03 – the password can be shown, and the sign-in page 
   assert.match(icons, /\n {2}eye: '/);
   assert.match(icons, /\n {2}eyeOff: '/);
   const pub = read('web/js/views/public.js');
-  assert.match(pub, /field\(t\('Email'\), email\), passwordField\(t\('Password'\), pw\)/, 'the sign-in form');
+  assert.match(pub, /field\(t\('Email or sign-in name'\), email\), passwordField\(t\('Password'\), pw\)/, 'the sign-in form'); // 1.39.0: parents without e-mail type a sign-in name
   assert.equal((pub.match(/passwordField\(/g) || []).length, 6, 'sign in, new password (twice), invitation (twice), first set-up');
 
   const app = read('web/js/app.js');

@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 3e43c48c1564 -->
+<!-- translated from admin.en.md, sha256 87436ed3ee54 -->
 # Dyson-Nestbox: Guide fir d’Administrateure vun der Schoul
 <!-- subtitle: D’Schoul ariichten, de Betrib sécheren an heefeg Problemer léisen -->
 
@@ -55,7 +55,7 @@
 |---|---|
 | E-Maile kommen net un | **Astellunge vun der Schoul → E-Mail**: Schéckt en Test a liest de Grond, deen ugewise gëtt. Kontrolléiert d’SMTP-Astellungen an d’SPF- an DKIM-Andréi vum Domain. |
 | En Administrateur huet den Telefon mat senger Umeldung an zwee Schrëtt verluer | En aneren Administrateur wielt ënner Personal **Umeldung an zwee Schrëtt zrécksetzen**, oder deen, deen de Server bedreift, féiert `server/cli.js reset-admin-2fa numm@schoul.lu` aus. |
-| Een huet säi Passwuert vergiess | Hien benotzt **Passwuert vergiess?** op der Umeldesäit, oder Dir wielt **Link fir zréckzesetze schécken** ënner Personal oder Elteren. |
+| Een huet säi Passwuert vergiess | Hien benotzt **Passwuert vergiess?** op der Umeldesäit, oder Dir wielt **Link fir zréckzesetze schécken** ënner Personal oder Elteren. En Elterendeel ouni E-Mail-Adress: **Umeldebréif** ënner Elteren (1.39.0). |
 | En Enseignant gesäit eng Klass net | **Admin → Personal**: Gitt him d’Klass oder kräizt **Gesäit all Klassen** un. |
 | En Elterendeel gesäit kee Kand | **Admin → Elteren**: Verlinkt den Elterendeel mam Kand a kuckt no, ob hien d’elterlech Autoritéit huet. |
 | En Update gëtt refuséiert | D’Versioun ass net ënnerschriwwen, oder de Schlëssel feelt um Server. Liest de Message vun `update.sh`; de Guide zu den Updates erkläert, wat ze maachen ass. |

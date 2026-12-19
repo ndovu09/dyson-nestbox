@@ -30,6 +30,8 @@ Everything about how Dyson-Nestbox works, for the version running on this server
 - Install: [VPS](install/vps.md) · [systemd](install/systemd.md) · [Docker](install/docker.md) · [Raspberry Pi](install/raspberry-pi.md) · [Synology](install/synology.md) · [YunoHost](install/yunohost.md) · [HTTPS on a school network](install/https-on-a-school-network.md)
 - [Configuration (including email)](install/configuration.md) · [Updating](install/updating.md) · [Backups](install/backups.md) · [Uninstalling](install/uninstall.md)
 - **[A Dyson-Roost badge for your server](admin/server-badge.md)** (1.37.0): one switch, and what it publishes.
+- **[Parents without an email address](admin/parents-without-email.md)** (1.39.0): a sign-in name and a printed sign-in letter.
+- **[Risk assessments](guides/risks.md)** (1.40.0): written by staff, approved through your own chain, read from a QR label, renewed before they run out.
 - School data: [importing people](admin/import.md) · [iSAMS](admin/isams.md) · [staff sign-in with Google or Microsoft](admin/staff-sign-in.md)
 
 ## Thanks

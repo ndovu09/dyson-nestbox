@@ -67,6 +67,8 @@ If your school lends printed books with Dyson-Nestbox, **🏫 School library** i
 
 **1.27.0:** **⚽ Clubs** with places, a waiting list and a register ([clubs](clubs.md)); **🧩 Learning plans** for children who need extra support ([learning plans](plans.md)); **🪑 Seating** and **⭐ Praise** in the class – no points or league tables ([seating and praise](seating-praise.md)); **🔧 Report a fault** in Rooms; **🎓 Training** – the policies you have read and the training you have done ([training](training.md)).
 
+**1.40.0:** **⚠️ Risk assessments** ([risk assessments](risks.md)): write one for a piece of equipment or an activity, send it for approval, print its QR label, and renew it when you are told it is about to run out.
+
 **🚪 Rooms** (1.26.0): book the hall, the computer room or the iPad trolley by period, once or every week; see [rooms and equipment](rooms.md).
 
 **🧑‍🏫 Class cover** (1.24.0): away for a day or a few weeks? **Class settings → Give cover** hands the class to a colleague or supply teacher until a date – it ends by itself. See [cover](cover.md).

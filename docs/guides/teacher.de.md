@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 8c988232c796 -->
+<!-- translated from teacher.md, sha256 5cbf3db35ed7 -->
 # Anleitung für Lehrkräfte
 
 ## Mit der Klasse beginnen
@@ -67,6 +67,8 @@ Verleiht Ihre Schule gedruckte Bücher mit Dyson-Nestbox, kann jedes Mitglied de
 **📋 Formulare** (1.24.0): Fragen Sie Familien zu einem Ausflug, einer Aktivität oder einer AG; sehen Sie, wer geantwortet hat, erinnern Sie die anderen, tragen Sie Papierzettel ein und drucken Sie die Liste. Siehe [Formulare für Ausflüge und Aktivitäten](forms.de.md).
 
 **1.27.0:** **⚽ AGs** mit Plätzen, Warteliste und Anwesenheit ([AGs](clubs.de.md)); **🧩 Förderpläne** für Kinder, die zusätzliche Unterstützung brauchen ([Förderpläne](plans.de.md)); **🪑 Sitzplan** und **⭐ Lob** in der Klasse – ohne Punkte und Ranglisten ([Sitzpläne und Lob](seating-praise.de.md)); **🔧 Mangel melden** unter Räume; **🎓 Fortbildungen** – die Regelungen, die Sie gelesen, und die Fortbildungen, die Sie gemacht haben ([Fortbildungen](training.de.md)).
+
+**1.40.0:** **⚠️ Gefährdungsbeurteilungen** ([Gefährdungsbeurteilungen](risks.de.md)): Schreiben Sie eine für ein Gerät oder eine Aktivität, senden Sie sie zur Freigabe, drucken Sie ihr QR-Etikett und erneuern Sie sie, wenn Sie den Hinweis bekommen, dass sie bald abläuft.
 
 **🚪 Räume** (1.26.0): Buchen Sie die Turnhalle, den Computerraum oder den iPad-Wagen nach Stunden, einmal oder jede Woche; siehe [Räume und Ausstattung](rooms.de.md).
 

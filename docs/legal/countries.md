@@ -53,6 +53,7 @@ The section numbers below are those of the bill on the National Assembly's site.
 - [ ] Where is the server? Data may leave The Gambia only with adequate protection (s. 37). We found no rule that data must stay in the country. Write down where the server is and why the protection is adequate, and sign [the agreement](processor-agreement.md) with whoever hosts it.
 - [ ] People have the right to see, correct and delete their data and to object (ss. 9 to 15). They complain to the Information Commission (s. 40).
 - [ ] Write the telephone numbers of your nearest police station and health centre into the school's child-protection procedure.
+- [ ] Parents without an email address (1.39.0): add them without one and print a sign-in letter. See [parents without email](../admin/parents-without-email.md).
 
 ## 4. What the setting does not do
 
@@ -60,6 +61,7 @@ The section numbers below are those of the bill on the National Assembly's site.
 - It does not change how long data is kept, or what is never stored. Those rules are the same everywhere.
 - The accessibility statement names a law only for Luxembourg. A school elsewhere publishes the statement without one.
 - The interface is in English, French, German, Luxembourgish, Portuguese and Italian. Mandinka, Wolof and Fula are not available yet.
+- Accounts without an email address are for parents in every country, not only The Gambia: see [parents without email](../admin/parents-without-email.md).
 - The United States is not in the list: it has no single data protection law or authority. Choose **Another country**.
 
 ## 5. Adding a country
