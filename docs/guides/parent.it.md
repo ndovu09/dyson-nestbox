@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 057c5ed040c6 -->
+<!-- translated from parent.md, sha256 379f290d1acd -->
 # Guida per genitori e tutori
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md)
@@ -105,6 +105,16 @@ In un giorno di neve o durante un lockdown, l’insegnante di tuo figlio può fa
 - Niente viene registrato. Immagine e suono passano direttamente tra i dispositivi, non dal server della scuola. Per favore non registrare e non fotografare nemmeno tu la lezione: altri bambini potrebbero stare presentando.
 - La scuola conserva chi ha partecipato e quando (un registro) per 90 giorni.
 - Va bene un computer, un tablet o un telefono con un browser recente. Consenti fotocamera e microfono quando il browser lo chiede.
+
+## Con pochi dati o senza connessione (1.42.0)
+
+In **Impostazioni → 📶 Dati e offline** puoi:
+
+- attivare la **modalità risparmio dati**: le immagini e i video si caricano solo quando li tocchi, e le foto che invii sono più piccole;
+- vedere all’incirca quanti dati Dyson-Nestbox ha usato sul tuo dispositivo;
+- attivare **Conserva su questo dispositivo le pagine che apro**: le novità, il calendario e il nido di tuo figlio si possono allora leggere senza connessione, per 7 giorni dall’ultima apertura. Messaggi e moduli non vengono mai conservati, e all’uscita tutto viene rimosso. Attivalo solo su un dispositivo che è tuo.
+
+Tuo figlio può conservare dei libri sul dispositivo (**📥 Conserva questo libro su questo dispositivo**, sotto un libro) e leggerli senza connessione. Se la connessione cade durante un esercizio di tabelline, di ortografia o di suoni e lettere, il risultato resta in attesa sul dispositivo e viene inviato più tardi. La guida completa (Low data and offline) esiste in inglese, francese, tedesco e lussemburghese: [Low data and offline](low-data.md).
 
 ## La fine dell’anno scolastico: l’Hatch pack
 

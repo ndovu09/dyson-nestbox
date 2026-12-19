@@ -6,6 +6,7 @@
 import { h, t, api, get, post, go, toast, field, busy, modal, confirmBox, fmtDate, upload, uploadTo, query, state, errorText, featureOn } from '../core.js';
 import { howLink } from './common.js';
 import { speakButton, stopSpeaking } from '../speak.js';
+import { keepBook, removeBook, isBookKept, keptBooks, keepAvailable } from '../kept.js';
 
 const BOOK_LANGS = () => ({ en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtzebuergesch', pt: 'Português', it: 'Italiano' });
 const AGE_LABEL = () => ({ '5-6': t('Ages 5–6'), '7-8': t('Ages 7–8'), '9-10': t('Ages 9–10'), '': t('Any age') });
@@ -50,8 +51,13 @@ function pageText(text, { mark = [] } = {}) {
 // ---- Pupils: my books ----------------------------------------------------------------------------
 export async function pupilShelf(main) {
   flushPending();
-  const { books } = await get('/api/bookshelf');
+  let books;
+  try { ({ books } = await get('/api/bookshelf')); } catch (e) {
+    if (e.code === 'offline' && (await keptBooks()).length) return go('/kept-books'); // 1.42.0
+    throw e;
+  }
   main.append(h('div', { class: 'row between wrap' }, h('h1', null, '📚 ', t('My books')), h('a', { class: 'btn', href: '#/words' }, '📝 ', t('My words'))));
+  keptBooks().then((kept) => { if (kept.length) main.append(h('p', { class: 'center' }, h('a', { href: '#/kept-books' }, '📥 ', t('Books kept on this device: {n}.', { n: kept.length })))); });
   if (!books.length) return main.append(h('div', { class: 'empty big-text' }, t('No books yet. Your teacher will give you some.')));
   main.append(h('div', { class: 'shelf' }, books.map((b) => h('a', { class: 'shelf-book', href: `#/books/${b.id}` },
     h('div', { class: 'shelf-cover' }, b.cover ? h('img', { src: b.cover, alt: '', loading: 'lazy' }) : h('span', { class: 'shelf-cover-text' }, b.title)),
@@ -62,8 +68,34 @@ export async function pupilShelf(main) {
 
 export async function pupilReader(main, { id }) {
   await flushPending();
-  const d = await get(`/api/bookshelf/${id}`);
+  let d;
+  try { d = await get(`/api/bookshelf/${id}`); } catch (e) {
+    // 1.42.0: no connection, but this book is kept on the device
+    if (e.code === 'offline' && (await isBookKept(id))) return go(`/kept-books/${Number(id)}`);
+    throw e;
+  }
   reader(main, d, { back: '#/books', save: true });
+  if (d.book.canKeep && featureOn('offline_reading') && keepAvailable() && !state.me?.demo) main.append(keepRow(d));
+}
+
+/** 1.42.0: "Keep this book on this device" under the book – for books from public collections only. */
+function keepRow(d) {
+  const row = h('div', { class: 'row wrap center-row kept-row' });
+  const draw = async () => {
+    const kept = await isBookKept(d.book.id);
+    const btn = h('button', { class: 'btn ghost small', type: 'button' }, kept ? '🗑 ' + t('Remove from this device') : '📥 ' + t('Keep this book on this device'));
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      if (kept) { await removeBook(d.book.id); toast(t('Removed from this device.')); return draw(); }
+      const r = await keepBook(d, (n, m) => { btn.textContent = t('Keeping the pictures… {n} of {m}', { n, m }); });
+      if (r.ok) toast(t('This book can now be read on this device without a connection, for 30 days.'));
+      else toast(r.error === 'full' ? t('This device already keeps 12 books. Remove one first.') : t('The book could not be kept on this device.'), 'error');
+      draw();
+    });
+    row.replaceChildren(btn, kept ? h('span', { class: 'small muted' }, ' ✅ ', t('Kept on this device')) : '');
+  };
+  draw();
+  return row;
 }
 
 /** Staff read a book the way pupils will see it; nothing is saved. */
@@ -101,7 +133,7 @@ function sentenceWith(text, word) {
   return (parts.find((p) => p.toLocaleLowerCase().includes(w)) || '').slice(0, 300);
 }
 
-function reader(main, d, { back, save }) {
+export function reader(main, d, { back, save, kept = false }) {
   const { book, pages } = d;
   let page = Math.max(0, Math.min(pages.length - 1, d.page || 0));
   let size = savedSize() ?? AGE_SIZE[book.age] ?? 3;
@@ -217,7 +249,8 @@ function reader(main, d, { back, save }) {
       h('div', { class: 'row reader-tools', role: 'group', 'aria-label': t('Text size') }, smaller, bigger, speakHolder,
         save ? h('button', { class: 'btn ghost', type: 'button', title: t('Add a word'), 'aria-label': t('Add a word'), onclick: addTyped }, '📝') : null)),
     h('p', { class: 'small muted reader-tip' }, '👆 ', save ? t('Tap a word you don’t know to hear it and keep it in your words.') : t('Tap a word you don’t know to hear it.')),
-    !save ? h('p', { class: 'notice small' }, '👀 ', t('This is how pupils see the book. Nothing is saved.')) : null,
+    kept ? h('p', { class: 'notice small' }, '📥 ', t('You are reading the copy kept on this device. The page you reach is not saved.'))
+      : !save ? h('p', { class: 'notice small' }, '👀 ', t('This is how pupils see the book. Nothing is saved.')) : null,
     body,
     panel,
     h('div', { class: 'reader-foot' }, prev, h('div', { class: 'reader-where' }, counter, bar), next));

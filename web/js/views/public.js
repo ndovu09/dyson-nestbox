@@ -6,6 +6,7 @@ import { h, t, api, get, post, state, go, toast, errorText, field, fieldError, p
 import { guideLink } from './guide.js';
 import { rightsText } from '../country.js';
 import { androidCard } from './android.js';
+import { keptBooks } from '../kept.js';
 
 export async function refreshMe() {
   const r = await get('/api/me');
@@ -168,6 +169,9 @@ export async function landing(main) {
     }
   }));
 
+  // 1.42.0: books kept on this device can be read without signing in and without a connection
+  const keptLink = h('p', { class: 'center kept-link hidden' });
+  keptBooks().then((list) => { if (list.length) { keptLink.append(h('a', { class: 'btn ghost', href: '#/kept-books' }, '📥 ', t('Books on this device'), ` (${list.length})`)); keptLink.classList.remove('hidden'); } });
   main.append(
     h('section', { class: 'hero' },
       info.school?.logoUrl
@@ -177,6 +181,7 @@ export async function landing(main) {
         h('p', { class: 'lead' }, t('A safe, private place for pupils to share their learning with their teachers and families.')))),
     langPicker(),
     err ? h('div', { class: 'notice error' }, errorText({ code: err })) : null,
+    keptLink,
     h('div', { class: 'grid two' },
       form,
       h('div', { class: 'stack' },

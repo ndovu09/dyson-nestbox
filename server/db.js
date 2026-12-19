@@ -1603,6 +1603,7 @@ const ADDED_COLUMNS = [
   ['users', 'login_name', 'TEXT'], // 1.39.0: the sign-in name of a parent who has no e-mail address
   ['schools', 'risk_chain', 'TEXT'], // 1.40.0: who approves risk assessments, in order (NULL = Safety officer → Head teacher, nobody named yet)
   ['schools', 'risk_public', 'INTEGER NOT NULL DEFAULT 0'], // 1.40.0: approved risk assessments can be read without signing in (QR labels on machines)
+  ['schools', 'low_data', 'INTEGER NOT NULL DEFAULT 0'], // 1.42.0: low-data mode is the default on every device of this school
   ['schools', 'staff_sign_in', "TEXT NOT NULL DEFAULT 'any'"], // 1.30.0: 'school' = staff sign in with Microsoft or Google only
   ['schools', 'country', "TEXT NOT NULL DEFAULT ''"], // 1.38.0: the school's country ('' = the server's COUNTRY setting, else Luxembourg) – server/countries.js
   ['problem_reports', 'shot_file', 'TEXT'], // 1.29.1: a screenshot the person chose to add, with their marks (files.id)

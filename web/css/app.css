@@ -693,6 +693,13 @@ fieldset > legend + * { clear: both; }
 
 /* Outbox and phone notifications (1.4.0) */
 .outbox-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 0; border-radius: 0; }
+/* 1.42.0: low data and offline */
+.kept-banner { margin: 0; border-radius: 0; text-align: center; }
+.tap-media { display: inline-flex; align-items: center; min-height: 44px; }
+.kept-row { margin: 12px 0 24px; gap: 8px; }
+.kept-list .card { align-items: center; gap: 8px; }
+.kept-book { text-decoration: none; }
+.kept-book strong { text-decoration: underline; }
 .notify-suggest { align-items: center; gap: 10px; }
 
 /* Android app page (1.5.0) */

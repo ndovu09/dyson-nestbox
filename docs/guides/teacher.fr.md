@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 1d038045958a -->
+<!-- translated from teacher.md, sha256 734e1d0ebea3 -->
 # Guide pour les enseignants
 
 ## Lancer votre classe
@@ -69,6 +69,8 @@ Si votre école prête des livres imprimés avec Dyson-Nestbox, **🏫 Biblioth�
 **1.27.0 :** **⚽ Clubs** avec places, liste d’attente et appel ([clubs](clubs.fr.md)) ; **🧩 Plans d’apprentissage** pour les enfants qui ont besoin d’un soutien supplémentaire ([plans d’apprentissage](plans.fr.md)) ; **🪑 Plan de classe** et **⭐ Félicitations** dans la classe – sans points ni classements ([plans de classe et félicitations](seating-praise.fr.md)) ; **🔧 Signaler un problème** dans Salles ; **🎓 Formations** – les règlements que vous avez lus et les formations que vous avez suivies ([formations](training.fr.md)).
 
 **1.40.0 :** **⚠️ Évaluations des risques** ([évaluations des risques](risks.fr.md)) : rédigez-en une pour un équipement ou une activité, envoyez-la pour validation, imprimez son étiquette QR, et renouvelez-la quand vous êtes prévenu qu’elle va expirer.
+
+**1.42.0 :** **📶 Peu de données et hors ligne** ([Peu de données et hors ligne](low-data.fr.md)). Sous **Paramètres → 📶 Données et hors ligne**, vous pouvez activer le mode économie de données (les images et les vidéos se chargent quand on les touche), et garder sur votre propre appareil les pages que vous ouvrez : votre tableau de bord, votre classe, les nouvelles et le calendrier peuvent alors être lus sans connexion pendant 12 heures. Les élèves peuvent garder sur un appareil des livres issus de collections publiques, et les résultats des exercices de tables de multiplication, d’orthographe et de sons et lettres sont envoyés plus tard quand la connexion tombe.
 
 **1.41.0 :** **🔳 Codes QR** ([codes QR](qr.fr.md)) : créez un code pour un lien, le Wi-Fi, un contact ou un e-mail, ou plusieurs à la fois depuis une liste (un par salle, par élève, par casier), et imprimez-les sur des feuilles d’étiquettes A4 ou une imprimante d’étiquettes. Créés sur votre appareil : rien n’est envoyé nulle part.
 

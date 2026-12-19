@@ -418,7 +418,10 @@ export async function settingsPage(main) {
       field(t('Default language'), h('select', { name: 'defaultLang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: s.defaultLang === c }, n)))),
       // 1.38.0: which country's law, authority and emergency numbers the pages name
       field(t('Country'), h('select', { name: 'country' }, (d.countries || ['LU']).map((c) => h('option', { value: c, selected: s.country === c }, countryNames()[c] || c))),
-        t('The privacy pages, the letter to parents and “Report a concern” name this country’s data protection law, its authority and its emergency numbers. Choose “Another country” if yours is not listed: no law or number is then named.'))),
+        t('The privacy pages, the letter to parents and “Report a concern” name this country’s data protection law, its authority and its emergency numbers. Choose “Another country” if yours is not listed: no law or number is then named.')),
+      // 1.42.0: for schools where data is slow or dear
+      chk('lowData', t('Low-data mode on every device, unless a person chooses otherwise')),
+      h('p', { class: 'small muted' }, t('Pictures and videos then load only when they are tapped, photos are sent smaller, and pages refresh less often. Each person can change it for their own device under Settings.'))),
     h('div', { class: 'card stack' }, h('h2', null, t('End of year and deletion')),
       field(t('Last day of the school year'), inp('yearEnd', { type: 'date' }), t('On this day, Hatch packs are sent to parents.')),
       field(t('Days parents have to download'), inp('downloadDays', { type: 'number', min: 7, max: 90 })),
@@ -960,6 +963,7 @@ const FEATURE_TEXT = () => ({
   plans: ['🧩 ' + t('Learning plans'), t('Individual plans for children who need extra support. Encrypted, seen only by the child’s staff, plan leads and admins, shared with the family only on purpose.')],
   praise: ['⭐ ' + t('Praise'), t('Staff praise children in the school’s own words. Children see their own; families see what is shared. No points totals or league tables.')],
   seating: ['🪑 ' + t('Seating plans'), t('Seating plans for each class, to print or to praise from.')],
+  offline_reading: ['📴 ' + t('Reading without a connection'), t('Parents and staff may keep the pages they open on their own device, and readers may keep books from public collections, to read them without a connection. Each person switches it on themselves; pages are removed at sign-out.')],
   qr: ['🔳 ' + t('QR codes'), t('Staff make QR codes for links, Wi-Fi, contacts and e-mail, many at once from a list, and print them on sticker sheets. Made on the device: nothing is sent anywhere.')],
   risks: ['⚠️ ' + t('Risk assessments'), t('Staff write risk assessments for equipment and activities; they go through your approval chain, and everyone reads the approved ones.')],
   training: ['🎓 ' + t('Training and policies'), t('Which staff have read which policy and done which training, when it runs out, and weekly reminders.')],

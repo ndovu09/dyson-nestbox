@@ -135,21 +135,33 @@ export function debugLog(area, ...args) {
   try { on = localStorage.getItem('nestboxDebug') || ''; } catch { return; }
   if (on === '*' || on.split(',').includes(area)) console.log(`[${area}]`, ...args);
 }
+// 1.42.0: kept.js hooks in here, so that pages a person chose to keep can be read without a connection.
+let offlineHooks = null;
+export function setOfflineHooks(hooks) { offlineHooks = hooks; }
+let sentCounter = null;
+/** lowdata.js counts what is sent (the browser counts by itself what arrives). */
+export function setSentCounter(fn) { sentCounter = fn; }
 export async function api(method, url, body) {
   const opts = { method, headers: { 'X-Nestbox': '1', Accept: 'application/json' }, credentials: 'same-origin' };
-  if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); sentCounter?.(opts.body.length); }
   let res;
   const t0 = performance.now();
-  try { res = await fetch(url, opts); } catch { debugLog('api', method, url, 'offline'); throw new ApiError(0, 'offline'); }
+  try { res = await fetch(url, opts); } catch {
+    debugLog('api', method, url, 'offline');
+    const kept = method === 'GET' && offlineHooks ? await offlineHooks.recall(url) : null;
+    if (kept) return kept;
+    throw new ApiError(0, 'offline');
+  }
   let data = {};
   try { data = await res.json(); } catch {}
   debugLog('api', method, url, res.status, `${Math.round(performance.now() - t0)} ms`, res.ok ? '' : data.error || '');
   if (!res.ok) {
-    if (res.status === 401 && data.error === 'sign_in_required' && state.me) { state.me = null; location.hash = '#/'; }
+    if (res.status === 401 && data.error === 'sign_in_required' && state.me) { state.me = null; offlineHooks?.wipe(); location.hash = '#/'; }
     // 1.28.2: this account now needs two-step sign-in (for example a new safeguarding role): show the set-up page
     if (res.status === 403 && data.error === 'two_factor_required' && state.me && !state.me.demo) { state.me.mustSetupTotp = true; state.me.twoStep = state.me.twoStep || { required: true }; if (!location.hash.startsWith('#/two-step')) location.hash = '#/two-step'; }
     throw new ApiError(res.status, data.error || 'error', data);
   }
+  if (method === 'GET' && offlineHooks) offlineHooks.keep(url, data);
   return data;
 }
 export const get = (u) => api('GET', u);
@@ -174,6 +186,7 @@ export function uploadTo(url, blob, onProgress) {
       if (x.status >= 200 && x.status < 300) resolve(d); else reject(new ApiError(x.status, d.error || 'upload_failed'));
     };
     x.onerror = () => reject(new ApiError(0, 'offline'));
+    sentCounter?.(blob?.size || 0);
     x.send(blob);
   });
 }

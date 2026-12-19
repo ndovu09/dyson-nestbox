@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 057c5ed040c6 -->
+<!-- translated from parent.md, sha256 379f290d1acd -->
 # Guide pour les parents et tuteurs
 
 [English](parent.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -104,6 +104,16 @@ Un jour de neige ou pendant un confinement, l’enseignant de votre enfant peut 
 - Rien n’est enregistré. L’image et le son passent directement entre les appareils, pas par le serveur de l’école. Merci de ne pas enregistrer ni photographier le cours non plus : d’autres enfants peuvent présenter.
 - L’école garde qui a participé et quand (une liste de présence) pendant 90 jours.
 - Un ordinateur, une tablette ou un téléphone avec un navigateur récent convient. Autorisez la caméra et le micro quand le navigateur le demande.
+
+## Avec peu de données ou sans connexion (1.42.0)
+
+Sous **Paramètres → 📶 Données et hors ligne**, vous pouvez :
+
+- activer le **mode économie de données** : les images et les vidéos ne se chargent que lorsque vous les touchez, et les photos que vous envoyez sont plus petites ;
+- voir à peu près combien de données Dyson-Nestbox a utilisées sur votre appareil ;
+- activer **Garder sur cet appareil les pages que j’ouvre** : les nouvelles, le calendrier et le nid de votre enfant peuvent alors être lus sans connexion, pendant 7 jours après leur dernière ouverture. Les messages et les formulaires ne sont jamais gardés, et la déconnexion supprime tout. N’activez ceci que sur un appareil qui est le vôtre.
+
+Votre enfant peut garder des livres sur l’appareil (**📥 Garder ce livre sur cet appareil**, sous un livre) et les lire sans connexion. Si la connexion tombe pendant un exercice de tables de multiplication, d’orthographe ou de sons et lettres, le résultat attend sur l’appareil et est envoyé plus tard. Pour en savoir plus : [Peu de données et hors ligne](low-data.fr.md).
 
 ## La fin de l’année : le Hatch pack
 

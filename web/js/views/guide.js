@@ -4,6 +4,7 @@
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, state, query } from '../core.js';
+import { lowData } from '../lowdata.js';
 
 const VIDEO_LANGS = { en: 'English', fr: 'Français', de: 'Deutsch', lb: 'Lëtzebuergesch' };
 let scripts = null;
@@ -22,7 +23,7 @@ export async function guidePage(main, { kind }) {
   const s = scripts[kind][lang];
   const other = kind === 'pupil' ? 'parent' : 'pupil';
   const video = h('video', {
-    class: 'guide-video', controls: true, preload: 'metadata', playsinline: true, lang,
+    class: 'guide-video', controls: true, preload: lowData() ? 'none' : 'metadata', playsinline: true, lang,
     poster: `/guides/${kind}-${lang}.jpg`, 'aria-label': `${s.title} (${VIDEO_LANGS[lang]})`,
   }, h('source', { src: `/guides/${kind}-${lang}.mp4`, type: 'video/mp4' }));
   main.append(

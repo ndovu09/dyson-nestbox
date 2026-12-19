@@ -20,6 +20,9 @@ import { accessForm, applyAccess } from '../access.js';
 import { issueNotice, withConsentCheck } from './consent.js';
 import { translateButton } from '../translate.js';
 import { dangerText } from '../country.js';
+import { lowData, tapToLoad, lowDataCard } from '../lowdata.js';
+import { keepAvailable, keepChoice, setKeepChoice, wipeKeptPages, removeAllKept, keptBooks } from '../kept.js';
+import { keepMinutes } from '../offline-rules.js';
 
 /** "ⓘ How this works" link to the built-in documentation of this version. */
 export const howLink = (docPath, label) => h('a', { href: guideUrl(docPath), target: '_blank', rel: 'noopener', class: 'how-link' }, 'ⓘ ', label || t('How this works'));
@@ -30,7 +33,9 @@ export const isStaffRole = (r) => ['admin', 'teacher', 'support', 'specialist'].
 export function mediaEl(f) {
   if (f.failed) return h('div', { class: 'notice small error' }, '⚠️ ', t('This recording or video could not be prepared, so it was deleted. Please add it again.')); // 1.28.2
   if (f.processing) return h('div', { class: 'notice small' }, '⏳ ', t('Getting this ready… refresh in a minute.'));
-  if (f.mime.startsWith('image/')) return h('img', { src: f.url, alt: '', loading: 'lazy', class: 'post-img' });
+  // 1.42.0: in low-data mode a picture loads when it is tapped
+  const img = () => h('img', { src: f.url, alt: '', loading: 'lazy', class: 'post-img' });
+  if (f.mime.startsWith('image/')) return lowData() ? tapToLoad('🖼 ' + t('Show the picture'), f.size, img) : img();
   if (f.mime.startsWith('audio/') || (f.mime === 'video/webm' && f.kind === 'audio')) return h('audio', { src: f.url, controls: true, preload: 'none' });
   if (f.mime.startsWith('video/')) return safeVideo(f.url);
   return h('a', { href: f.url + '?download=1', class: 'btn ghost small' }, '📄 ', f.name || t('Open file'));
@@ -39,7 +44,7 @@ export function mediaEl(f) {
 // A video player with no autoplay, no suggestions and no picture-in-picture.
 // When the video ends it offers a way back, never another video.
 export function safeVideo(url, { onBack } = {}) {
-  const v = h('video', { src: url, controls: true, preload: 'metadata', playsinline: true, disablepictureinpicture: true, disableremoteplayback: true, controlslist: 'nodownload noplaybackrate noremoteplayback', class: 'safe-video' });
+  const v = h('video', { src: url, controls: true, preload: lowData() ? 'none' : 'metadata', playsinline: true, disablepictureinpicture: true, disableremoteplayback: true, controlslist: 'nodownload noplaybackrate noremoteplayback', class: 'safe-video' });
   const end = h('div', { class: 'video-end hidden' },
     h('p', null, '🐣 ', t('Well done! That is the end of the video.')),
     h('div', { class: 'row' },
@@ -93,7 +98,9 @@ export function postCard(p, { onChange, showPupil = true, staff = false, parent 
     p.assignment ? h('div', { class: 'small task-label' }, '📝 ', p.assignment) : null,
     p.title ? h('h3', { class: 'post-title' }, p.title) : null,
     p.body ? h('p', { class: 'post-body' }, p.body) : null,
-    h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing && !f.failed ? markedPicture(f, marks) : mediaEl(f)))),
+    h('div', { class: 'post-media' }, p.files.map((f) => (f.mime.startsWith('image/') && !f.processing && !f.failed
+      ? (lowData() ? tapToLoad('🖼 ' + t('Show the picture'), f.size, () => markedPicture(f, marks)) : markedPicture(f, marks)) // 1.42.0: low data – a picture loads when it is tapped
+      : mediaEl(f)))),
     describeLine(p, { canEdit: staff || (canStar && me?.role === 'pupil') }),
     reflectionLine(p, { canChange: canStar && me?.role === 'pupil' }),
     fb,
@@ -961,6 +968,36 @@ export function reportConcern({ pupilId, postId } = {}) {
 }
 
 // ---- Settings -----------------------------------------------------------------
+// 1.42.0: low data, the data counter, and what this device keeps for times without a connection.
+function dataCard() {
+  const again = () => go('/settings?t=' + Date.now());
+  const card = h('div', { class: 'card stack' },
+    h('div', { class: 'row between wrap' }, h('h2', null, '📶 ', t('Data and offline')), state.me.user.role !== 'pupil' ? howLink('guides/low-data.md') : null), lowDataCard(again));
+  const minutes = keepMinutes(state.me);
+  if (minutes && keepAvailable()) {
+    const box = h('input', { type: 'checkbox', checked: keepChoice() });
+    box.addEventListener('change', async () => { await setKeepChoice(box.checked); toast(box.checked ? t('The pages you open from now on are kept on this device.') : t('Removed from this device.')); });
+    card.append(h('h3', null, t('Reading without a connection')),
+      h('label', { class: 'check' }, box, ' ', t('Keep the pages I open on this device, so that I can read them without a connection')),
+      h('p', { class: 'small muted' }, (minutes >= 24 * 60
+        ? t('A page can be read for {n} days after you last opened it.', { n: Math.round(minutes / 1440) })
+        : t('A page can be read for {n} hours after you last opened it.', { n: Math.round(minutes / 60) })) + ' '
+        + t('News, the calendar, your class or your child’s work and what there is to practise are kept. Messages, forms, plans and health information never are. Everything is removed when you sign out. Only switch this on on a device that is yours.')));
+  }
+  const books = h('p', { class: 'small' });
+  const clear = h('button', { class: 'btn ghost small', type: 'button' }, '🗑 ', t('Remove everything kept on this device'));
+  clear.addEventListener('click', async () => {
+    if (!(await confirmBox(t('Remove the pages and books kept on this device? Work waiting to be sent stays.'), { ok: t('Remove') }))) return;
+    await setKeepChoice(false); await removeAllKept();
+    toast(t('Removed from this device.')); again();
+  });
+  keptBooks().then((list) => {
+    if (list.length) books.append('📚 ', t('Books kept on this device: {n}.', { n: list.length }), ' ', h('a', { href: '#/kept-books' }, t('See them')));
+    if (list.length || keepChoice()) card.append(books, h('div', null, clear));
+  });
+  return card;
+}
+
 export async function settings(main) {
   const me = state.me.user;
   const lang = h('select', { 'aria-label': t('Language') }, Object.entries(UI_LANGS).map(([c, n]) => h('option', { value: c, selected: c === me.lang }, n)));
@@ -971,7 +1008,7 @@ export async function settings(main) {
   }, { pupil: me.role === 'pupil' });
   main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
     h('div', { class: 'card stack' }, h('h2', null, t('Accessibility: reading and seeing')), h('p', { class: 'small muted' }, t('Dyslexia font, easier spacing, larger text, higher contrast and less movement. Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
-    notificationsCard() || (featureOn('web_push') ? webPushCard() : null) || '', androidCard() || '');
+    notificationsCard() || (featureOn('web_push') ? webPushCard() : null) || '', androidCard() || '', dataCard());
   if (me.role !== 'pupil' && state.me.feedbackEmail) {
     // 1.10.0: ideas and feedback go to the people who develop Dyson-Nestbox (FEEDBACK_EMAIL).
     main.append(h('div', { class: 'card stack' }, h('h2', null, '💡 ', t('Ideas and feedback')),
@@ -1142,6 +1179,7 @@ export async function signOut() {
   await pushSignedOut().catch(() => {}); // 1.13.0: this browser's notifications stop too
   try { window.NestboxApp?.setUser?.(''); } catch {} // 1.15.0: the app stops capturing for this person
   await post('/api/logout').catch(() => {});
+  await wipeKeptPages(); // 1.42.0: pages kept for reading offline go with the session (kept books stay: they hold no personal data)
   state.me = null;
   try { sessionStorage.clear(); } catch {}
   go('/');

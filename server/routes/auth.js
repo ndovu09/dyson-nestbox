@@ -107,6 +107,7 @@ function schoolPublic(s, cfg) {
     featuresOff: [...featuresOff(s)], // 1.16.2
     styles: cleanStyles(s.styles), // 1.28.0
     accessibility: cleanAccessibility(s.accessibility).enabled, // 1.28.2: the school publishes an accessibility statement
+    lowData: !!s.low_data, // 1.42.0: pictures and videos load when tapped, unless the device chose otherwise
     country: countryOf(cfg, s), // 1.38.0: the law, the authority and the numbers the pages name
   };
 }

@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, toast, upload, post, modal, field } from './core.js';
+import { lowData } from './lowdata.js';
+import { photoPlan } from './offline-rules.js';
 
 export function pickFile(accept, capture) {
   return new Promise((resolve) => {
@@ -15,7 +17,8 @@ export function pickFile(accept, capture) {
   });
 }
 
-export async function imageToJpeg(file, maxSide = 1600, quality = 0.85) {
+/** A photo as a JPEG, made smaller first. 1.42.0: in low-data mode the usual size is 1024 pixels instead of 1600. */
+export async function imageToJpeg(file, maxSide = photoPlan(lowData()).maxSide, quality = photoPlan(lowData()).quality) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });

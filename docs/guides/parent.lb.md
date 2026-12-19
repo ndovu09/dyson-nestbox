@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 057c5ed040c6 -->
+<!-- translated from parent.md, sha256 379f290d1acd -->
 # Uleedung fir Elteren an Erzéiungsberechtegt
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -106,6 +106,16 @@ Un engem Schnéidag oder während engem Lockdown kann d’Léierpersoun vun Äre
 - Näischt gëtt opgeholl. Bild an Toun ginn direkt tëscht den Apparater, net iwwer de Server vun der Schoul. Huelt d’Stonn w.e.g. och selwer net op a maacht keng Fotoe vun hir: Aner Kanner kënne grad presentéieren.
 - D’Schoul behält, wien wéini deelgeholl huet (eng Presenzlëscht), 90 Deeg laang.
 - E Computer, Tablet oder Handy mat engem aktuelle Browser geet. Erlaabt Kamera a Mikro, wann de Browser freet.
+
+## Mat wéineg Daten oder ouni Verbindung (1.42.0)
+
+Ënner **Astellungen → 📶 Dateverbrauch an offline** kënnt Dir:
+
+- den **Datespuermodus** uschalten: Biller a Videoe ginn eréischt gelueden, wann Dir drop tippt, a Fotoen, déi Dir schéckt, si méi kleng;
+- gesinn, wéi vill Daten Dyson-Nestbox op Ärem Apparat ongeféier verbraucht huet;
+- **D’Säiten, déi ech opmaachen, op dësem Apparat halen** uschalten: Neiegkeeten, de Kalenner an d’Nascht vun Ärem Kand kënnen dann ouni Verbindung gelies ginn, 7 Deeg nom leschten Opmaachen. Messagen a Formulaire ginn ni gehalen, a beim Ofmelle gëtt alles ewechgeholl. Schalt dat nëmmen op engem Apparat un, deen Ären ass.
+
+Äert Kand ka Bicher um Apparat halen (**📥 Dëst Buch op dësem Apparat halen**, ënner engem Buch) an ouni Verbindung liesen. Brécht d’Verbindung beim Übe vum Eemol-Eens, vun der Rechtschreiwung oder vu Lauter a Buschtawen of, waart d’Resultat um Apparat a gëtt méi spéit geschéckt. Méi dozou: [Wéineg Daten an offline](low-data.lb.md).
 
 ## D’Enn vum Schouljoer: den Hatch-Pak
 

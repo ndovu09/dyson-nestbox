@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 1d038045958a -->
+<!-- translated from teacher.md, sha256 734e1d0ebea3 -->
 # Anleitung für Lehrkräfte
 
 ## Mit der Klasse beginnen
@@ -69,6 +69,8 @@ Verleiht Ihre Schule gedruckte Bücher mit Dyson-Nestbox, kann jedes Mitglied de
 **1.27.0:** **⚽ AGs** mit Plätzen, Warteliste und Anwesenheit ([AGs](clubs.de.md)); **🧩 Förderpläne** für Kinder, die zusätzliche Unterstützung brauchen ([Förderpläne](plans.de.md)); **🪑 Sitzplan** und **⭐ Lob** in der Klasse – ohne Punkte und Ranglisten ([Sitzpläne und Lob](seating-praise.de.md)); **🔧 Mangel melden** unter Räume; **🎓 Fortbildungen** – die Regelungen, die Sie gelesen, und die Fortbildungen, die Sie gemacht haben ([Fortbildungen](training.de.md)).
 
 **1.40.0:** **⚠️ Gefährdungsbeurteilungen** ([Gefährdungsbeurteilungen](risks.de.md)): Schreiben Sie eine für ein Gerät oder eine Aktivität, senden Sie sie zur Freigabe, drucken Sie ihr QR-Etikett und erneuern Sie sie, wenn Sie den Hinweis bekommen, dass sie bald abläuft.
+
+**1.42.0:** **📶 Wenig Daten und offline** ([Wenig Daten und offline](low-data.de.md)). Unter **Einstellungen → 📶 Datenverbrauch und offline** können Sie den Datensparmodus einschalten (Bilder und Videos werden beim Antippen geladen) und die Seiten, die Sie öffnen, auf Ihrem eigenen Gerät behalten: Ihre Übersicht, Ihre Klasse, die Neuigkeiten und der Kalender lassen sich dann 12 Stunden lang ohne Verbindung lesen. Schülerinnen und Schüler können Bücher aus öffentlichen Sammlungen auf einem Gerät behalten, und die Ergebnisse beim Üben von Einmaleins, Rechtschreibung sowie Lauten und Buchstaben werden später gesendet, wenn die Verbindung abbricht.
 
 **1.41.0:** **🔳 QR-Codes** ([QR-Codes](qr.de.md)): Erstellen Sie einen Code für einen Link, WLAN, einen Kontakt oder eine E-Mail, oder viele auf einmal aus einer Liste (einen pro Raum, pro Kind, pro Fach), und drucken Sie sie auf A4-Etikettenbögen oder mit einem Etikettendrucker. Auf Ihrem Gerät erstellt: Es wird nichts gesendet.
 

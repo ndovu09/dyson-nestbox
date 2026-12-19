@@ -564,7 +564,9 @@ export function register(r, app) {
     const b = requireReadable(ctx);
     const pages = ctx.db.all('SELECT * FROM book_pages WHERE book_id = ? ORDER BY position, id', b.id).map((p) => ({ text: p.text, image: pageImage(p), imageAlt: p.image_alt }));
     const p = ctx.db.get('SELECT * FROM book_progress WHERE pupil_id = ? AND book_id = ?', ctx.user.id, b.id);
-    return { book: { id: b.id, title: b.title, author: b.author, illustrator: b.illustrator, lang: b.lang, credits: b.credits, cover: coverOf(ctx.db, b) }, pages,
+    // 1.42.0: a book from a public collection may be kept on the device for reading offline; a book the school
+    // wrote itself may show its children, and a kept book can be read without signing in.
+    return { book: { id: b.id, title: b.title, author: b.author, illustrator: b.illustrator, lang: b.lang, age: b.age, credits: b.credits, cover: coverOf(ctx.db, b), canKeep: b.source !== 'own' }, pages,
       page: p ? Math.min(p.page, Math.max(0, pages.length - 1)) : 0, finished: !!p?.finished_at };
   });
 

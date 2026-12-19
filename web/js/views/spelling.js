@@ -6,6 +6,7 @@
 import { h, t, api, get, post, go, toast, fieldError, field, busy, modal, confirmBox, fmtDate, upload, LANGS, query, errorText, randomInt } from '../core.js';
 import { audioRecorder } from '../media.js';
 import { tryAsPupil } from './common.js';
+import { sendOrKeep } from '../kept.js';
 import { voiceFor as findVoice } from '../speak.js';
 
 /** 1.19.2: a pupil's own list of words picked while reading has a name in the reader's language. */
@@ -400,7 +401,7 @@ export async function pupilGame(main, { id, game }) {
       GAMES[game](stage, order[i], list, (ok) => { if (!reported) { reported = true; if (ok) score++; } }, () => { i++; if (i < order.length) show(); else end(); });
     };
     const end = () => {
-      post(`/api/spelling/${id}/attempt`, { mode: game, score, max: order.length }).catch(() => {});
+      sendOrKeep(`/api/spelling/${id}/attempt`, { mode: game, score, max: order.length }).catch(() => {}); // 1.42.0: kept and sent later without a connection
       counter.textContent = '';
       stage.replaceWith(resultScreen(score, order.length, play, `#/spelling/${id}`));
     };
@@ -433,7 +434,11 @@ async function runTest(main, list) {
     counter.textContent = '';
     stage.replaceChildren(h('p', { class: 'center' }, t('Marking…')));
     try {
-      const r = await post(`/api/spelling/${list.id}/attempt`, { mode: 'test', answers });
+      const r = await sendOrKeep(`/api/spelling/${list.id}/attempt`, { mode: 'test', answers });
+      if (r.kept) { // 1.42.0: the school marks the test when the answers arrive
+        return stage.replaceChildren(h('p', { class: 'notice' }, '📤 ', t('No connection: your answers are saved on this device and are sent when you are connected again. You see your result in the list then.')),
+          h('a', { class: 'btn primary', href: `#/spelling/${list.id}` }, t('Back')));
+      }
       stage.replaceWith(h('div', { class: 'stack' }, resultScreen(r.score, r.max, () => runTest(main, list), `#/spelling/${list.id}`, t('Take the test again')),
         h('div', { class: 'card stack small-gap' }, h('h2', null, t('Your answers')),
           h('ul', { class: 'plain spell-answers', lang: list.lang }, r.results.map((x) => h('li', null, x.correct ? '✅ ' : '❌ ', h('strong', null, x.word),

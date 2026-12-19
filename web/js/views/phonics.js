@@ -9,6 +9,7 @@ import { h, t, get, post, api, go, toast, field, modal, query, state, errorText,
 import { speakNow, voiceFor } from '../speak.js';
 import { standardsPicker } from './markbook.js';
 import { howLink } from './common.js';
+import { sendOrKeep } from '../kept.js';
 
 export const phonicsOn = () => featureOn('phonics');
 const LANG_OPTS = ['en', 'fr', 'de', 'lb'];
@@ -407,7 +408,7 @@ async function playGame(main, c, game, s) {
     bar.textContent = '⭐'.repeat(stars);
     stage.replaceChildren(h('div', { class: 'ph-done center' }, h('p', { class: 'ph-stars' }, '⭐'.repeat(Math.max(1, Math.round(stars / 2)))), h('p', { class: 'big-text' }, t('Well done!')),
       h('div', { class: 'row ph-nav wrap' }, h('a', { class: 'btn primary big', href: `#/phonics?lang=${c.lang}&game=${game}&t=${Date.now()}` }, '🔁 ', t('Again')), h('a', { class: 'btn ghost big', href: `#/phonics?lang=${c.lang}` }, t('Other games')))));
-    try { await post('/api/phonics/attempts', { lang: c.lang, results }); } catch { /* practice still counts for the child */ }
+    try { await sendOrKeep('/api/phonics/attempts', { lang: c.lang, results }); } catch { /* practice still counts for the child */ } // 1.42.0: kept and sent later without a connection
   }
   next();
 }

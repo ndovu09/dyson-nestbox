@@ -6,6 +6,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, state, post, upload, toast, modal, confirmBox, errorText, fmtDate } from './core.js';
 import { listDrafts, removeDraft, updateDraft } from './media.js';
+import { laterCount, flushLater, setLaterListener } from './kept.js'; // 1.42.0: results of practice wait here too
 
 const MAX_AGE = 14 * 86400000;
 let sending = false;
@@ -26,10 +27,11 @@ export function outboxBanner() { return banner; }
 export async function refreshOutbox() {
   const list = await mine();
   const failed = list.filter((d) => d.error);
-  const waiting = list.length - failed.length;
+  const later = laterCount(); // 1.42.0: times tables, spelling and phonics results that could not be sent
+  const waiting = list.length - failed.length + later;
   banner.replaceChildren();
-  banner.classList.toggle('hidden', !list.length);
-  if (!list.length) { clearInterval(timer); timer = null; return list; }
+  banner.classList.toggle('hidden', !list.length && !later);
+  if (!list.length && !later) { clearInterval(timer); timer = null; return list; }
   if (waiting) {
     const send = h('button', { class: 'btn small', type: 'button', onclick: () => flushOutbox({ loud: true }) }, t('Send now'));
     banner.append(h('span', null, '📤 ', t('Work waiting to be sent: {n}', { n: waiting })), ' ', send);
@@ -62,6 +64,7 @@ export async function flushOutbox({ loud = false } = {}) {
         await updateDraft({ ...d, error: e.code || String(e.status), triedAt: Date.now() }); // keep it, with the reason
       }
     }
+    sent += await flushLater();
   } finally {
     sending = false;
   }
@@ -90,7 +93,7 @@ async function showFailed() {
 /** Before signing out: send what we can, and say if anything has to stay on this device. */
 export async function outboxBeforeSignOut() {
   await flushOutbox();
-  const left = (await mine()).length;
+  const left = (await mine()).length + laterCount();
   if (!left) return true;
   const pupil = state.me?.user?.role === 'pupil';
   return confirmBox(pupil
@@ -100,6 +103,7 @@ export async function outboxBeforeSignOut() {
 }
 
 export function startOutbox() {
+  setLaterListener(() => refreshOutbox());
   window.addEventListener('online', () => flushOutbox());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushOutbox(); });
   window.nestboxFlushOutbox = () => flushOutbox(); // the Android app calls this when the network comes back
