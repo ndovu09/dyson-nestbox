@@ -141,3 +141,21 @@ export class RateLimiter {
   }
   sweep() { const t = Date.now(); for (const [k, v] of this.map) if (v.reset < t) this.map.delete(k); }
 }
+
+// ---- Sign-in letters (1.39.0) ------------------------------------------------------
+// A parent without e-mail gets a printed letter. Its code must be typed by hand on a phone, so it is short and
+// leaves out the characters people mix up (0 and O, 1, I and L). 16 characters of 31 = 79 bits: not guessable,
+// and the pages that take it are rate-limited.
+export const LETTER_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export function letterCode() {
+  let s = '';
+  for (let i = 0; i < 16; i++) s += LETTER_ALPHABET[secureInt(0, LETTER_ALPHABET.length)];
+  return s;
+}
+/** A token as it arrives in a link or typed from a letter ("abcd-efgh jkmn pqrs" → "ABCDEFGHJKMNPQRS"). Other tokens pass unchanged. */
+export function tokenParam(raw) {
+  const s = String(raw || '');
+  if (/^[A-Za-z0-9_-]{32}$/.test(s)) return s; // an e-mailed link
+  const c = s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return /^[2-9A-HJKMNP-Z]{16}$/.test(c) ? c : s;
+}

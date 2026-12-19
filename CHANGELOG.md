@@ -4,6 +4,67 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.40.0] – 2026-12-19
+
+**Risk assessments inside Dyson-Nestbox, with an approval chain each school sets itself.** They replace the separate risk assessment tool: same ratings, and its saved files can be imported.
+
+### Added
+- **⚠️ Risk assessments** (staff menu; **Admin → Features** switches it off). Any member of staff writes an assessment for a piece of equipment or an activity: who may use it, each hazard with its control measures, Severity × Likelihood, emergency arrangements, and when it is reviewed. A rating of 16 or more shows **STOP – do not use**.
+- **Approval chain** (**Risk assessments → Approval chain**, admins). An ordered list of steps, each with a name and the people who may approve. It starts as **Safety officer → Head teacher**; steps can be added, removed and reordered, or there can be none. At each step one of the named people approves or sends the assessment back with a comment. A step with nobody named is approved by an admin, and an author does not approve their own assessment when a colleague can.
+- **The approved version stays in force while a change is checked.** A change after approval makes a working copy that goes round the chain again.
+- **Told before it runs out.** The author and the safety officers get a notice 30 days before, 7 days before and on the day the review is due, and the list shows what is running out. **Nothing has changed: renew** gives the same text a new date and sends it round the chain.
+- **Read and understood.** Pupils, parents and staff read approved assessments and confirm with their own account, for each version. The people who look after an assessment see who has read it and can download the list. No IP address is recorded.
+- **QR label** for the equipment, made by Dyson-Nestbox's own QR code. Reading without signing in is the school's choice and is off at first.
+- **Import** of the saved files of the earlier risk assessment tool, keeping each link, its dates and its ratings.
+- Nine common workshop hazards with control measures to start from, in every language.
+
+### Tests
+- `tests/risks.test.js` (new): ratings and bands; the files of the earlier tool; who may write, change, approve, read and delete; the chain with nobody named, three steps, no steps, an author who is the only approver, and a person who has left; the three reminders and renewing; the import; reading without signing in.
+
+### Documentation
+- [Risk assessments](docs/guides/risks.md) (new guide, in English, French, German and Luxembourgish).
+- The [threat model](docs/security/threat-model.md), the API notes and **What Dyson-Nestbox stores**.
+
+### Not in this release
+- Photos of the equipment, and the earlier tool's sign-off lists, are not imported.
+- QR labels printed for the earlier tool still open the earlier tool. Print new labels here, or keep the old address until they are replaced.
+- The full QR code maker (Wi-Fi, contact, label printers) comes as its own release.
+
+## [1.39.0] – 2026-12-19
+
+**Parents without an email address: a sign-in name and a printed sign-in letter.** The second release that makes Dyson-Nestbox fit schools where not every family has email. It is for every country.
+
+### Added
+- **A parent can have an account without an email address** (**Admin → Parents → Add parent**: leave Email empty). The parent gets a **sign-in name** made from their name, such as `awa.jallow`. Staff still need an address.
+- **Sign-in letter.** The admin prints a letter, in any of the six languages, with the sign-in name, a QR code and the same code as 16 characters to type. With it the parent chooses their own password. The code works once, for 14 days.
+- **I have a sign-in letter** on the sign-in page, for parents who type the code instead of scanning it. Capital or small letters and dashes do not matter, and the code leaves out the characters people mix up (0 and O, 1, I and L).
+- **Forgotten password without email:** **✉️ Sign-in letter** on the parent's card prints a new letter with a new code (7 days). The old password works until a new one is chosen, and the code of an earlier letter stops working.
+- An admin can remove a parent's address (the parent then gets a sign-in name) or add one later (the sign-in name keeps working).
+
+### Changed
+- The sign-in field is now **Email or sign-in name**.
+- The pages that take an invitation or password code now count attempts per address, because a code can be typed.
+- **What Dyson-Nestbox stores** lists the sign-in name. No phone number is stored and no text message is sent.
+
+### Fixed
+- The files the app keeps for starting without a connection now include the country sentences (1.38.0), the server-badge card (1.37.0) and the sign-in letter. Until now they were only kept after a first visit with a connection.
+
+### Security
+- A letter code has 79 bits, is stored only as a hash, works once, expires, and is replaced when a new letter is made. The admin sees it once: it is not kept in the browser.
+- Five wrong passwords lock an account for 15 minutes, with a sign-in name as with an address.
+- The [threat model](docs/security/threat-model.md) has a new line for a letter that falls into the wrong hands.
+
+### Tests
+- `tests/parentnoemail.test.js` (new): the code and how typed codes are tidied; a first sign-in with a letter; signing in with the name; a forgotten password; a second letter replaces the first; removing and adding an address.
+
+### Documentation
+- [Parents without an email address](docs/admin/parents-without-email.md) (new).
+- Admin guides and parent guides in every language, the printable admin guides, the API notes and the [country page](docs/legal/countries.md).
+
+### Not in this release
+- Import and iSAMS still match parents by email address: add parents without email by hand.
+- Parents without email get no emails. They see messages when they sign in.
+
 ## [1.38.0] – 2026-12-19
 
 **A country setting: each school names its own country's data protection law, authority and emergency numbers.** The first of four releases that make Dyson-Nestbox fit schools in The Gambia as well as in Luxembourg. Contains 1.37.1, which had not been merged.

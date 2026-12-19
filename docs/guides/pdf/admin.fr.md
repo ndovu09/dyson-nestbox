@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 3e43c48c1564 -->
+<!-- translated from admin.en.md, sha256 87436ed3ee54 -->
 # Dyson-Nestbox : guide pour les administrateurs de l’école
 <!-- subtitle: Mettre l’école en place, la faire fonctionner, et résoudre les problèmes courants -->
 
@@ -55,7 +55,7 @@
 |---|---|
 | Les e-mails n’arrivent pas | **Paramètres de l’école → E-mail** : envoyez un test et lisez la raison affichée. Vérifiez les réglages SMTP et les enregistrements SPF et DKIM du domaine. |
 | Un administrateur a perdu le téléphone de sa connexion en deux étapes | Un autre administrateur choisit **Réinitialiser la connexion en deux étapes** dans Personnel, ou l’exploitant du serveur lance `server/cli.js reset-admin-2fa nom@ecole.lu`. |
-| Quelqu’un a oublié son mot de passe | Il utilise **Mot de passe oublié ?** sur la page de connexion, ou vous choisissez **Envoyer un lien de réinitialisation** dans Personnel ou Parents. |
+| Quelqu’un a oublié son mot de passe | Il utilise **Mot de passe oublié ?** sur la page de connexion, ou vous choisissez **Envoyer un lien de réinitialisation** dans Personnel ou Parents. Un parent sans adresse e-mail : **Lettre de connexion** dans Parents (1.39.0). |
 | Un enseignant ne voit pas une classe | **Admin → Personnel** : donnez-lui la classe, ou cochez **Voit toutes les classes**. |
 | Un parent ne voit aucun enfant | **Admin → Parents** : liez le parent à l’enfant, et vérifiez qu’il exerce l’autorité parentale. |
 | Une mise à jour est refusée | La version n’est pas signée, ou la clé manque sur le serveur. Lisez le message de `update.sh` ; le guide des mises à jour explique quoi faire. |

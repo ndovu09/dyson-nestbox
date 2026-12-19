@@ -129,7 +129,8 @@ export async function landing(main) {
     return;
   }
   const form = h('form', { class: 'card stack', autocomplete: 'on' });
-  const email = h('input', { name: 'email', type: 'email', required: true, autocomplete: 'username', inputmode: 'email' });
+  // 1.39.0: a parent without e-mail types the sign-in name from their letter here, so this is no longer an e-mail-only field
+  const email = h('input', { name: 'email', type: 'text', required: true, autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: false, maxlength: 200 });
   const pw = h('input', { name: 'password', type: 'password', required: true, autocomplete: 'current-password' });
   const totp = h('input', { name: 'totp', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7 });
   const totpField = field(t('6-digit code'), totp);
@@ -138,10 +139,11 @@ export async function landing(main) {
   const schoolField = field(t('School'), schoolSel);
   schoolField.classList.add('hidden');
   const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Sign in'));
-  form.append(h('h2', null, t('Staff and parents')), field(t('Email'), email), passwordField(t('Password'), pw), totpField, schoolField, btn,
+  form.append(h('h2', null, t('Staff and parents')), field(t('Email or sign-in name'), email), passwordField(t('Password'), pw), totpField, schoolField, btn,
     h('div', { class: 'row wrap between login-links' },
-      h('button', { class: 'linklike', type: 'button', onclick: () => resetDialog(email.value) }, t('Forgot your password?')),
-      h('button', { class: 'linklike', type: 'button', onclick: () => magicLinkDialog(email.value) }, t('Email me a sign-in link instead'))));
+      h('button', { class: 'linklike', type: 'button', onclick: () => resetDialog(asEmail(email.value)) }, t('Forgot your password?')),
+      h('button', { class: 'linklike', type: 'button', onclick: () => magicLinkDialog(asEmail(email.value)) }, t('Email me a sign-in link instead')),
+      h('a', { href: '#/letter' }, t('I have a sign-in letter')))); // 1.39.0
   if (info.oidc?.google || info.oidc?.microsoft) {
     const slug = info.school?.slug ? `?school=${encodeURIComponent(info.school.slug)}` : '';
     // 1.30.0: at a school where staff must use the school's account, say so plainly
@@ -208,11 +210,15 @@ function demoButton(role) {
   return b;
 }
 
+// 1.39.0: what was typed is passed on to the e-mail dialogs only when it is an address, not a sign-in name
+const asEmail = (v) => (String(v || '').includes('@') ? v : '');
+const noEmailNote = () => h('p', { class: 'small muted' }, t('No email address? Ask the school office for a new sign-in letter.'));
+
 function magicLinkDialog(prefill) {
   import('../core.js').then(({ modal }) => {
     const email = h('input', { type: 'email', required: true, value: prefill || '', autocomplete: 'email' });
     const btn = h('button', { class: 'btn primary', type: 'submit' }, t('Send link'));
-    const f = h('form', { class: 'stack' }, h('p', null, t('We will email you a link that signs you in. It works once, for 15 minutes.')), field(t('Email'), email), btn);
+    const f = h('form', { class: 'stack' }, h('p', null, t('We will email you a link that signs you in. It works once, for 15 minutes.')), field(t('Email'), email), btn, noEmailNote());
     const close = modal(t('Sign in by email'), f);
     f.addEventListener('submit', busy(btn, async () => {
       await post('/api/magic-link', { email: email.value });
@@ -226,7 +232,7 @@ function resetDialog(prefill) {
   import('../core.js').then(({ modal }) => {
     const email = h('input', { type: 'email', required: true, value: prefill || '', autocomplete: 'email' });
     const btn = h('button', { class: 'btn primary', type: 'submit' }, t('Send reset link'));
-    const f = h('form', { class: 'stack' }, h('p', null, t('We will email you a link to choose a new password. It works once, for 60 minutes.')), field(t('Email'), email), btn);
+    const f = h('form', { class: 'stack' }, h('p', null, t('We will email you a link to choose a new password. It works once, for 60 minutes.')), field(t('Email'), email), btn, noEmailNote());
     const close = modal(t('Reset your password'), f);
     f.addEventListener('submit', busy(btn, async () => {
       await post('/api/password-reset', { email: email.value });
@@ -246,7 +252,7 @@ export async function resetPassword(main, { token }) {
   const pw2 = h('input', { type: 'password', minlength: 10, required: true, autocomplete: 'new-password' });
   const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Save new password'));
   const f = h('form', { class: 'card stack narrow' },
-    h('h1', null, t('Choose a new password')), h('p', { class: 'muted' }, info.email),
+    h('h1', null, t('Choose a new password')), info.email ? h('p', { class: 'muted' }, info.email) : signInName(info.loginName),
     passwordField(t('New password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), passwordField(t('Type it again'), pw2), btn);
   f.addEventListener('submit', busy(btn, async () => {
     if (pw.value !== pw2.value) { fieldError(pw2, t('The two passwords are different.')); return; }
@@ -257,6 +263,35 @@ export async function resetPassword(main, { token }) {
     go('/');
   }));
   main.append(f);
+}
+
+/** 1.39.0: shown to a parent without e-mail while they choose their password: the name they will sign in with. */
+function signInName(name) {
+  return h('div', { class: 'notice stack' },
+    h('p', null, t('Your sign-in name is:'), ' ', h('strong', { class: 'sign-in-name' }, name)),
+    h('p', { class: 'small' }, t('You type it, with your password, each time you sign in. It is also on your letter.')));
+}
+
+/** 1.39.0: "I have a sign-in letter" – the code from the letter, typed by hand instead of scanning the QR code.
+ *  The same code opens a new account (an invitation) or lets an existing one choose a new password. */
+export async function letterCode(main) {
+  const code = h('input', { name: 'code', required: true, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, maxlength: 24, placeholder: 'XXXX-XXXX-XXXX-XXXX', class: 'letter-code-input' });
+  const btn = h('button', { class: 'btn primary big', type: 'submit' }, t('Continue'));
+  const f = h('form', { class: 'card stack narrow' },
+    h('h1', null, t('I have a sign-in letter')),
+    h('p', null, t('Type the code from your letter. Capital or small letters and the dashes do not matter.')),
+    field(t('Code from the letter'), code), btn,
+    h('p', { class: 'small muted' }, t('No letter, or the code no longer works? Ask the school office for a new one.')),
+    h('a', { href: '#/login' }, t('Back to sign in')));
+  f.addEventListener('submit', busy(btn, async () => {
+    const c = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.length !== 16) { fieldError(code, t('The code has 16 letters and numbers.')); return; }
+    try { await get(`/api/invite/${c}`); return go(`/invite/${c}`); } catch (e) { if (e.code === 'too_many_attempts') throw e; }
+    try { await get(`/api/password-reset/${c}`); return go(`/reset/${c}`); } catch (e) { if (e.code === 'too_many_attempts') throw e; }
+    fieldError(code, t('That code is not right, or it has already been used. Check it, or ask the school office for a new letter.'));
+  }));
+  main.append(langPicker(), f);
+  code.focus();
 }
 
 export async function magic(main, { token }) {
@@ -294,7 +329,7 @@ export async function invite(main, { token }) {
   const f = h('form', { class: 'card stack narrow' },
     h('h1', null, t('Welcome, {name}!', { name: info.firstName })),
     h('p', null, t('You have been invited to Dyson-Nestbox at {school}.', { school: info.school })),
-    h('p', { class: 'muted' }, info.email),
+    info.email || !info.loginName ? h('p', { class: 'muted' }, info.email) : signInName(info.loginName),
     field(t('Language'), lang), passwordField(t('Choose a password'), pw, t('At least 10 characters. A short sentence is easy to remember.')), passwordField(t('Type it again'), pw2), btn,
     h('p', { class: 'small muted' }, h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores'))));
   f.addEventListener('submit', busy(btn, async () => {
@@ -486,6 +521,7 @@ const STORE_TEXT = () => ({
   praise: t('Praise'), praise_why: t('So children (and, if the teacher shares it, families) see what they did well. There are no totals or rankings.'), praise_kept: t('One year.'),
   seating: t('Seating plans'), seating_why: t('So teachers can plan where children sit.'), seating_kept: t('Until a teacher deletes it, or the class is deleted.'),
   faults: t('Fault reports'), faults_why: t('So broken rooms and equipment get fixed, and are not booked meanwhile.'), faults_kept: t('One year after the fault was closed.'),
+  risks: t('Risk assessments'), risks_why: t('So that equipment and activities are used safely: what the hazards are, what is done about them, who approved the assessment and who has read it.'), risks_kept: t('Until the school deletes the assessment. Who has read it is deleted with the assessment or with the person’s account.'),
   training: t('Staff training and policies'), training_why: t('So the school knows which staff have read its policies and done their training (for example child protection and first aid).'), training_kept: t('While the member of staff works at the school; deleted with their account.'),
   rooms: t('Rooms and equipment'), rooms_why: t('So staff can share rooms and equipment fairly and the school can see which are needed most. Children and families never see it.'), rooms_kept: t('One year after the day of the booking.'),
   class_videos: t('Class videos'), class_videos_why: t('So teachers can show children a video without other videos, comments or anything a teacher has not watched. When a child plays a YouTube or Vimeo video, their device connects to that site.'), class_videos_kept: t('Until a member of staff deletes the video.'),

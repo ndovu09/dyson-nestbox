@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 8757237911d6 -->
+<!-- translated from parent.md, sha256 057c5ed040c6 -->
 # Guide pour les parents et tuteurs
 
 [English](parent.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -12,6 +12,8 @@ Dyson-Nestbox est l’endroit où la classe de votre enfant partage ses apprenti
 3. Choisissez votre langue en haut de la page. Les e-mails arriveront aussi dans cette langue.
 
 Mot de passe oublié ? Sur la page de connexion, choisissez **M’envoyer plutôt un lien de connexion par e-mail**.
+
+**Pas d’adresse e-mail ?** L’école vous remet à la place une **lettre de connexion** imprimée, avec votre nom de connexion, un code QR et un code. Scannez le code QR, ou ouvrez l’adresse web de l’école, choisissez **J’ai une lettre de connexion** et saisissez le code. Choisissez ensuite votre mot de passe. Par la suite, vous vous connectez avec votre nom de connexion et votre mot de passe. Si vous oubliez le mot de passe, demandez une nouvelle lettre au secrétariat de l’école.
 
 ## Le guide vidéo de Pip
 

@@ -8,7 +8,7 @@ import { fail, readJson, sendFileRange } from '../http.js';
 import { requireUser, requireAdmin, STAFF, SCHOOL_ACCOUNTS, IT, pupilName, fullName, twoStepRequired, twoStepReason } from '../perms.js';
 import { hashPicture, encryptText, decryptText, randomToken, hashSecret, openText, secureInt } from '../security.js';
 import { compose, tr } from '../mail.js';
-import { sendInvite, sendPasswordReset, randomPictures, pictureKey, PICTURES, AVATARS, parseFrontInfo } from './auth.js';
+import { sendInvite, sendPasswordReset, loginNameFor, LETTER_DAYS, randomPictures, pictureKey, PICTURES, AVATARS, parseFrontInfo } from './auth.js';
 import { startLeaving, erasePupil, eraseUser } from '../lifecycle.js';
 import { now, addDays } from '../db.js';
 import { fromCsv, fromIsamsBatch, fetchIsams, fetchOneRoster, fromOneRoster } from '../roster/sources.js';
@@ -46,9 +46,16 @@ export function resetPupilSecrets(cfg, db, pupilId, mode = 'picture') {
   return { pictures: pics };
 }
 
+/** 1.39.0: what the admin's page needs to print a sign-in letter for an account without e-mail: the sign-in name,
+ *  the code (the end of the link), and the last day it works. Null for accounts that have an address. */
+function letterFor(user, link, kind) {
+  if (!link || user.email || !user.login_name) return null;
+  return { kind, loginName: user.login_name, code: link.split('/').pop(), link, firstName: user.first_name, lang: user.lang, validUntil: addDays(now(), LETTER_DAYS[kind]).slice(0, 10) };
+}
+
 function userRow(db, u) {
   const base = {
-    id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, lang: u.lang, avatar: u.avatar,
+    id: u.id, role: u.role, firstName: u.first_name, lastName: u.last_name, email: u.email, loginName: u.login_name || '', lang: u.lang, avatar: u.avatar,
     status: u.status, paused: !!u.paused, yearGroup: u.year_group, allClasses: !!u.all_classes, canMessageParents: !!u.can_message_parents,
     isSafeguarding: !!u.is_safeguarding, isLibrarian: !!u.is_librarian, deleteAfter: u.delete_after, lastLogin: u.last_login,
     totpEnabled: !!u.totp_enabled, fromRoster: !!u.ext_id, locked: !!(u.locked_until && Date.parse(u.locked_until) > Date.now()),
@@ -135,7 +142,9 @@ export function register(r, app) {
     if (![...SCHOOL_ACCOUNTS, 'parent', 'pupil'].includes(role)) fail(400, 'bad_role'); // 1.30.0: 'it' = IT admin
     if (!b.firstName) fail(400, 'missing_fields');
     const email = b.email ? String(b.email).trim().toLowerCase() : null;
-    if (role !== 'pupil' && !emailOk(email)) fail(400, 'email_required');
+    // 1.39.0: a parent may have no e-mail address: they get a sign-in name and a printed letter. Staff always need one.
+    const noEmail = role === 'parent' && !email;
+    if (role !== 'pupil' && !noEmail && !emailOk(email)) fail(400, 'email_required');
     if (email && ctx.db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND email = ?', u.school_id, email)) fail(409, 'email_in_use');
     const lang = LANGS.includes(b.lang) ? b.lang : ctx.school.default_lang;
     let id; let secrets = null;
@@ -152,6 +161,7 @@ export function register(r, app) {
         id = ctx.db.insert("INSERT INTO users(school_id, role, first_name, last_name, email, lang, status, all_classes, can_message_parents, is_safeguarding, is_librarian) VALUES (?,?,?,?,?,?,'invited',?,?,?,?)",
           u.school_id, role, String(b.firstName).slice(0, 60), String(b.lastName || '').slice(0, 60), email, lang,
           role === IT ? 0 : !!b.allClasses, role === IT ? 0 : b.canMessageParents !== false, role === IT ? 0 : !!b.isSafeguarding, role === IT ? 0 : !!b.isLibrarian);
+        if (noEmail) ctx.db.run('UPDATE users SET login_name = ? WHERE id = ?', loginNameFor(ctx.db, u.school_id, b.firstName, b.lastName), id);
         if (role === 'admin' && b.itContact) ctx.db.run('UPDATE users SET it_contact = 1 WHERE id = ?', id);
         if (STAFF.includes(role)) setLinks(ctx.db, 'class_staff', 'user_id', id, b.classIds, u.school_id);
         if (role === 'parent') for (const pid of b.childIds || []) {
@@ -167,7 +177,7 @@ export function register(r, app) {
       if (!cfg.smtp || !created.email) inviteLink = `${cfg.baseUrl}/#/invite/${token}`;
     }
     app.audit(ctx, 'user_created', `${role}:${id}`);
-    return { user: userRow(ctx.db, created), secrets, inviteLink, emailed: !!(cfg.smtp && created.email && inviteLink === null && role !== 'pupil' && b.invite !== false && !ctx.demo) };
+    return { user: userRow(ctx.db, created), secrets, inviteLink, letter: letterFor(created, inviteLink, 'invite'), emailed: !!(cfg.smtp && created.email && inviteLink === null && role !== 'pupil' && b.invite !== false && !ctx.demo) };
   });
 
   r.patch('/api/admin/users/:id', async (ctx) => {
@@ -181,9 +191,14 @@ export function register(r, app) {
     if (b.lang && LANGS.includes(b.lang)) set('lang', b.lang);
     if (b.email !== undefined && t.role !== 'pupil') {
       const e = String(b.email).trim().toLowerCase();
-      if (!emailOk(e)) fail(400, 'email_required');
-      if (ctx.db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND email = ? AND id != ?', u.school_id, e, t.id)) fail(409, 'email_in_use');
-      set('email', e);
+      if (!e && t.role === 'parent') {
+        // 1.39.0: the address is taken away → the parent signs in with a sign-in name from now on
+        if (t.email) { set('email', null); if (!t.login_name) set('login_name', loginNameFor(ctx.db, u.school_id, b.firstName ?? t.first_name, b.lastName ?? t.last_name)); app.audit(ctx, 'email_removed', t.id); }
+      } else {
+        if (!emailOk(e)) fail(400, 'email_required');
+        if (ctx.db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND email = ? AND id != ?', u.school_id, e, t.id)) fail(409, 'email_in_use');
+        set('email', e);
+      }
     }
     if (t.role === 'pupil') {
       if (b.yearGroup !== undefined) set('year_group', String(b.yearGroup).slice(0, 20));
@@ -262,12 +277,13 @@ export function register(r, app) {
     if (t.status === 'invited' || !t.password_hash) {
       const token = await sendInvite(app, ctx.db, t, ctx.school);
       app.audit(ctx, 'invite_sent', t.id);
-      return { ok: true, kind: 'invite', emailed: !!(cfg.smtp && t.email), link: `${cfg.baseUrl}/#/invite/${token}` };
+      const link = `${cfg.baseUrl}/#/invite/${token}`;
+      return { ok: true, kind: 'invite', emailed: !!(cfg.smtp && t.email), link, letter: letterFor(t, link, 'invite') };
     }
     if (!['active', 'leaving'].includes(t.status)) fail(400, 'account_closed');
     const link = await sendPasswordReset(app, ctx.db, t, ctx.school.name, { byAdmin: true });
     app.audit(ctx, 'password_reset_sent', t.id);
-    return { ok: true, kind: 'reset', emailed: !!(cfg.smtp && t.email), link };
+    return { ok: true, kind: 'reset', emailed: !!(cfg.smtp && t.email), link, letter: letterFor(t, link, 'reset') };
   }, { noDemo: true });
 
   // Sends a test email to the signed-in admin and reports exactly what happened.

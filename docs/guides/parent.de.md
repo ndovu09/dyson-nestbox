@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 8757237911d6 -->
+<!-- translated from parent.md, sha256 057c5ed040c6 -->
 # Anleitung für Eltern und Erziehungsberechtigte
 
 [English](parent.md) · [Français](parent.fr.md) · [Lëtzebuergesch](parent.lb.md) · [Português](parent.pt.md) · [Italiano](parent.it.md)
@@ -12,6 +12,8 @@ In Dyson-Nestbox teilt die Klasse Ihres Kindes ihr Lernen: Fotos, Zeichnungen, A
 3. Wählen Sie oben auf der Seite Ihre Sprache. E-Mails kommen dann auch in dieser Sprache.
 
 Passwort vergessen? Wählen Sie auf der Anmeldeseite **Stattdessen einen Anmeldelink per E-Mail senden**.
+
+**Keine E-Mail-Adresse?** Die Schule gibt Ihnen stattdessen einen gedruckten **Anmeldebrief** mit Ihrem Anmeldenamen, einem QR-Code und einem Code. Scannen Sie den QR-Code, oder öffnen Sie die Webadresse der Schule, wählen Sie **Ich habe einen Anmeldebrief** und geben Sie den Code ein. Wählen Sie dann Ihr Passwort. Danach melden Sie sich mit Ihrem Anmeldenamen und Ihrem Passwort an. Wenn Sie das Passwort vergessen, bitten Sie das Schulsekretariat um einen neuen Brief.
 
 ## Pips Video-Rundgang
 

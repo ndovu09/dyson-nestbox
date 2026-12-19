@@ -8,7 +8,7 @@ import { publicBadges } from '../badges.js';
 import { fail, readJson, sendJson, setCookie } from '../http.js';
 import {
   hashSecret, verifySecret, hashPicture, passwordProblem, sha256, randomToken, newTotpSecret, totpStep,
-  encryptText, decryptText, secureInt,
+  encryptText, decryptText, secureInt, letterCode, tokenParam,
 } from '../security.js';
 import { now, addMinutes, addDays, STORES, NEVER_STORED } from '../db.js';
 import { publicUser, pupilName, requireUser, isStaff, staffClassIds, pupilClassIds, childIds, cleanAccess, accessibleClass, twoStepRequired, twoStepReason, sessionIsTwoStep, mustUseSchoolSignIn } from '../perms.js';
@@ -38,10 +38,26 @@ export function randomPictures() {
   return out;
 }
 
+/** 1.39.0: how long the code on a printed sign-in letter works. A letter travels in a school bag, so longer than an e-mailed link. */
+export const LETTER_DAYS = { invite: 14, reset: 7 };
+
+/** 1.39.0: a sign-in name for a parent without e-mail: "awa.jallow", then "awa.jallow2"… Unique in the school,
+ *  plain letters and digits so that it can be typed on any phone. */
+export function loginNameFor(db, schoolId, firstName, lastName) {
+  const plain = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  let base = [plain(firstName), plain(lastName)].filter(Boolean).join('.').slice(0, 30);
+  if (base.length < 3) base = 'parent' + (base ? '.' + base : '');
+  const taken = (n) => !!db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND login_name = ?', schoolId, n);
+  if (!taken(base)) return base;
+  for (let i = 2; i < 100; i++) if (!taken(base + i)) return base + i;
+  for (;;) { const n = base + secureInt(100, 100000); if (!taken(n)) return n; }
+}
+
 export async function sendInvite(app, db, user, school) {
-  const token = randomToken(24);
+  // 1.39.0: no e-mail address → the link is printed on a letter, with a code short enough to type
+  const token = user.email ? randomToken(24) : letterCode();
   db.run('DELETE FROM tokens WHERE user_id = ? AND kind = ?', user.id, 'invite');
-  db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), user.id, 'invite', addDays(now(), 7));
+  db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), user.id, 'invite', addDays(now(), user.email ? 7 : LETTER_DAYS.invite));
   if (user.email) {
     const mail = compose({
       lang: user.lang, school: school.name, name: user.first_name,
@@ -56,9 +72,9 @@ export async function sendInvite(app, db, user, school) {
 
 /** Emails a one-time link (60 minutes) to choose a new password. byAdmin changes the wording. */
 export async function sendPasswordReset(app, db, user, schoolName, { byAdmin = false } = {}) {
-  const token = randomToken(24);
+  const token = user.email ? randomToken(24) : letterCode(); // 1.39.0: a printed letter for an account without e-mail
   db.run("DELETE FROM tokens WHERE user_id = ? AND kind = 'reset'", user.id);
-  db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), user.id, 'reset', addMinutes(now(), 60));
+  db.run('INSERT INTO tokens(id, user_id, kind, expires_at) VALUES (?,?,?,?)', sha256(token), user.id, 'reset', user.email ? addMinutes(now(), 60) : addDays(now(), LETTER_DAYS.reset));
   const url = `${app.cfg.baseUrl}/#/reset/${token}`;
   if (user.email) {
     const mail = compose({
@@ -241,7 +257,9 @@ export function register(r, app) {
     if (!app.limiter.hit('login:' + ctx.ip, 20, 10 * 60000)) fail(429, 'too_many_attempts');
     const email = String(b.email || '').trim().toLowerCase();
     if (!email || !b.password) fail(400, 'missing_fields');
-    let candidates = app.db.all("SELECT u.*, s.slug, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.email = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role != 'pupil'", email);
+    // 1.39.0: a parent without e-mail signs in with the sign-in name from their letter (no "@" in it)
+    const column = email.includes('@') ? 'u.email' : 'u.login_name';
+    let candidates = app.db.all(`SELECT u.*, s.slug, s.name AS school_name FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE ${column} = ? AND u.status IN ('active','leaving') AND u.paused = 0 AND u.role != 'pupil'`, email);
     if (b.school) candidates = candidates.filter((c) => c.slug === b.school);
     if (!candidates.length) { verifySecret(b.password, DUMMY_HASH); fail(401, 'wrong_email_or_password'); }
     const ok = [];
@@ -446,15 +464,16 @@ export function register(r, app) {
     return { ok: true };
   }, { noDemo: true });
   const resetToken = (token) => {
-    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'reset' AND used = 0", sha256(token || ''));
+    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'reset' AND used = 0", sha256(tokenParam(token)));
     if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'link_expired');
     const u = app.db.get("SELECT * FROM users WHERE id = ? AND status IN ('active','leaving') AND paused = 0", t.user_id);
     if (!u) fail(404, 'link_expired');
     return { t, u };
   };
   r.get('/api/password-reset/:token', (ctx) => {
+    if (!app.limiter.hit('token:' + ctx.ip, 40, 15 * 60000)) fail(429, 'too_many_attempts'); // 1.39.0: codes can be typed, so guesses are counted
     const { u } = resetToken(ctx.params.token);
-    return { firstName: u.first_name, email: u.email, lang: u.lang };
+    return { firstName: u.first_name, email: u.email, loginName: u.login_name || '', lang: u.lang };
   }, { noDemo: true });
   r.post('/api/password-reset/:token', async (ctx) => {
     if (!app.limiter.hit('reset-use:' + ctx.ip, 20, 15 * 60000)) fail(429, 'too_many_attempts');
@@ -473,16 +492,18 @@ export function register(r, app) {
 
   // ---- Invitations -----------------------------------------------------------
   r.get('/api/invite/:token', (ctx) => {
-    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'invite' AND used = 0", sha256(ctx.params.token));
+    if (!app.limiter.hit('token:' + ctx.ip, 40, 15 * 60000)) fail(429, 'too_many_attempts'); // 1.39.0
+    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'invite' AND used = 0", sha256(tokenParam(ctx.params.token)));
     if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'invite_expired');
     const u = app.db.get('SELECT u.*, s.name AS school_name, s.slug, s.staff_sign_in, s.google_domain, s.microsoft_tenant FROM users u JOIN schools s ON s.id = u.school_id WHERE u.id = ?', t.user_id);
-    const out = { firstName: u.first_name, email: u.email, role: u.role, school: u.school_name, lang: u.lang };
+    const out = { firstName: u.first_name, email: u.email, loginName: u.login_name || '', role: u.role, school: u.school_name, lang: u.lang };
     // 1.30.0: staff of a school that uses Microsoft or Google sign-in start there instead of choosing a password
     if (mustUseSchoolSignIn(u, u)) out.schoolSignIn = { slug: u.slug, google: !!cfg.oidc.google && !!u.google_domain, microsoft: !!cfg.oidc.microsoft && !!u.microsoft_tenant };
     return out;
   }, { noDemo: true });
   r.post('/api/invite/:token', async (ctx) => {
-    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'invite' AND used = 0", sha256(ctx.params.token));
+    if (!app.limiter.hit('token-use:' + ctx.ip, 20, 15 * 60000)) fail(429, 'too_many_attempts'); // 1.39.0
+    const t = app.db.get("SELECT * FROM tokens WHERE id = ? AND kind = 'invite' AND used = 0", sha256(tokenParam(ctx.params.token)));
     if (!t || Date.parse(t.expires_at) < Date.now()) fail(404, 'invite_expired');
     const b = await readJson(ctx.req);
     const invited = app.db.get('SELECT u.*, s.staff_sign_in FROM users u JOIN schools s ON s.id = u.school_id WHERE u.id = ?', t.user_id);

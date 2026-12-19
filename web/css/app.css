@@ -720,6 +720,30 @@ code.break { word-break: break-all; }
   .letter section { break-inside: avoid; }
   .letter h3 { break-after: avoid; }
 }
+/* Risk assessments (1.40.0) */
+.risk-doc { background: var(--paper, #fff); border-radius: var(--radius, 12px); padding: 16px; }
+.risk-title { margin: 2px 0 6px; }
+.risk-doc h3 { margin: 12px 0 4px; }
+.risk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; margin: 0; }
+.risk-item dt { font-size: .8rem; font-weight: 700; color: var(--muted); }
+.risk-item dd { margin: 0; overflow-wrap: anywhere; }
+.risk-hazards { padding-left: 1.2em; display: grid; gap: 8px; }
+.risk-hazards > li.card { padding: 10px 12px; }
+.risk-hazards ul { margin: 4px 0; padding-left: 1.2em; }
+.risk-chain { padding-left: 1.2em; }
+.risk-chain li.current { font-weight: 650; }
+.risk-label { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.risk-label p { margin: 2px 0; }
+@media print {
+  .risk-doc { padding: 0; }
+  .risk-hazards > li.card { break-inside: avoid; box-shadow: none; border: 1px solid #999; }
+  body.print-risk-label main, body.print-risk-label header, body.print-risk-label footer, body.print-risk-label nav { display: none !important; }
+}
+/* Sign-in letter for a parent without e-mail (1.39.0) */
+.signin-big { font-size: 1.5rem; font-weight: 700; letter-spacing: .04em; font-family: ui-monospace, Menlo, Consolas, monospace; margin: 6px 0; overflow-wrap: anywhere; }
+.signin-code { border: 2px dashed #B8743F; border-radius: 8px; padding: 8px 12px; display: inline-block; }
+.sign-in-name { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15em; overflow-wrap: anywhere; }
+.letter-code-input { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
 /* Store buttons (1.6.0) */
 .store-btn { white-space: nowrap; }
 

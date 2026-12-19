@@ -14,7 +14,7 @@ const STORE_KEY = 'nb_parent_letter';
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; } };
 const keep = (v) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); } catch { /* storage off: nothing to keep */ } };
 
-function longDate(iso, lang) {
+export function longDate(iso, lang) {
   if (!iso) return '';
   const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
   // Many browsers have no Luxembourgish month names, so these are built in.

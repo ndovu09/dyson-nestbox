@@ -45,6 +45,7 @@ export const FEATURES = [
   { key: 'capture', group: 'staff' },
   { key: 'seating', group: 'staff' }, // 1.27.0: seating plans
   { key: 'training', group: 'staff' }, // 1.27.0: staff training and policies
+  { key: 'risks', group: 'staff' }, // 1.40.0: risk assessments with an approval chain
   { key: 'rooms', group: 'staff' }, // 1.26.0: booking rooms and equipment, and the usage map
   { key: 'yearbook', group: 'staff' }, // 1.18.0: full-quality copies for the school yearbook, and the parents' choice for it
 ];
@@ -92,6 +93,7 @@ const RULES = [
   ['praise', '*', /^\/api\/(praise|admin\/praise-values)(\/|$)/],
   ['seating', '*', /^\/api\/classes\/\d+\/seating(\/|$)/],
   ['training', '*', /^\/api\/(training|training-leads)(\/|$)/],
+  ['risks', '*', /^\/api\/(risks|risk-settings)(\/|$)/],
 ];
 
 /** The switched-off feature a request needs, or null. */

@@ -26,12 +26,12 @@ The browser app and the future Android app use the same JSON API. It is not a pu
 
 | Method | Path | Body / notes |
 |---|---|---|
-| POST | `/api/login` | `{ email, password, totp?, schoolId?, client? }` → may answer `totp_required` or `choose_school` |
+| POST | `/api/login` | `{ email, password, totp?, schoolId?, client? }` → may answer `totp_required` or `choose_school`. 1.39.0: `email` may be the sign-in name of a parent without email (no `@` in it) |
 | POST | `/api/logout` | |
 | POST | `/api/magic-link` · `/api/magic-link/redeem` | Email sign-in link (15 min, single use) |
 | POST | `/api/password-reset` | `{ email }` – always the same answer, whether or not the address is known; sends a link (1 hour, single use). Not for staff who must use the school's Microsoft or Google account |
 | GET/POST | `/api/password-reset/:token` | GET: `{ firstName, email, lang }` for the page; POST `{ password }` sets the new password and ends the person's other sessions. Two-step sign-in still applies afterwards |
-| GET/POST | `/api/invite/:token` | Accept an invitation, set password |
+| GET/POST | `/api/invite/:token` | Accept an invitation, set password. 1.39.0: the token may be the 16-character code of a printed sign-in letter, typed in any case with or without dashes; `GET` also returns `loginName`. The same holds for `/api/password-reset/:token` |
 | GET | `/api/class-code/:token` | Class name and pupils (first name + initial, avatar) |
 | POST | `/api/class-code/:token/login` | `{ pupilId, pictures: [i,j,k] }` or `{ pupilId, pin }` |
 | POST | `/api/class-code/:token/partner` | Signed-in pupil only. Adds a classmate working on the same tablet: `{ pupilId, pictures }` or `{ pupilId, pin }`. Up to 3 partners (`group_full`). Returns `{ partners }`. Work added afterwards is copied into each partner’s nest (`copies` in the `POST /api/posts` reply) and linked by a group key; `group` on a post is a list of names for staff and pupils and `true` for parents. |
@@ -354,7 +354,7 @@ A station is a computer with an `nb_kiosk` cookie (HttpOnly, SameSite=Strict; th
 `GET /api/admin/competences?framework=` – counts per standard and class of pupils' latest level (no names). `PUT /api/admin/settings` also takes `featuresOff: ['messages', 'app:type', …]` (1.16.2; unknown keys are dropped; `GET` returns `features: { off, list, apps }`, and `/api/me` gives `school.featuresOff`; a switched-off feature answers `403 { error: 'feature_off', feature }`), `breakMinutes` and `frontInfo: { enabled, title: { en… }, text: { en… } }`.
 
 
-`GET /api/admin/overview` · `GET/POST /api/admin/users` · `PATCH/DELETE /api/admin/users/:id` · `POST /api/admin/users/:id/invite|unlock|reset-2fa|leave|pause` (1.35.3: `pause` signs the person out at once and refuses sign-in until `POST /api/cover/resume/:userId`; nothing is deleted; not for oneself) · `GET/POST /api/admin/classes` · `PATCH/DELETE /api/admin/classes/:id` · `GET/PUT /api/admin/settings` · `GET /api/admin/audit` · `GET /api/admin/concerns` · `PATCH /api/admin/concerns/:id` · `GET /api/admin/email-log` (1.35.2: only the admin's own school's messages) · `POST /api/admin/email-test` (a test message to the admin's own address) · `POST /api/admin/import/preview|apply` · `GET/PUT /api/admin/roster` · `GET /api/admin/data` · `POST /api/admin/year-end/run` · `GET /api/admin/packs/:id/download` · `GET /api/admin/export/:pupilId` · `POST /api/admin/backup`
+`GET /api/admin/overview` · `GET/POST /api/admin/users` · `PATCH/DELETE /api/admin/users/:id` · `POST /api/admin/users/:id/invite|unlock|reset-2fa|leave|pause` (1.39.0: `POST /api/admin/users` accepts a parent without `email` and answers with `user.loginName` and `letter: { kind, loginName, code, link, firstName, lang, validUntil }`; `invite` answers with the same `letter` for an account without email; `PATCH` with `email: ""` removes a parent's address) (1.35.3: `pause` signs the person out at once and refuses sign-in until `POST /api/cover/resume/:userId`; nothing is deleted; not for oneself) · `GET/POST /api/admin/classes` · `PATCH/DELETE /api/admin/classes/:id` · `GET/PUT /api/admin/settings` · `GET /api/admin/audit` · `GET /api/admin/concerns` · `PATCH /api/admin/concerns/:id` · `GET /api/admin/email-log` (1.35.2: only the admin's own school's messages) · `POST /api/admin/email-test` (a test message to the admin's own address) · `POST /api/admin/import/preview|apply` · `GET/PUT /api/admin/roster` · `GET /api/admin/data` · `POST /api/admin/year-end/run` · `GET /api/admin/packs/:id/download` · `GET /api/admin/export/:pupilId` · `POST /api/admin/backup`
 
 ## Logo and colours (admin)
 
@@ -543,4 +543,23 @@ Staff of the class plan and run lessons; pupils of the class join. Needs `MEETIN
 | Method | Path | |
 |---|---|---|
 | GET | `/api/admin/status` | Admin (two-step sign-in) or platform: `{ now: { cpu, proc, mem, memTotal, procMem, diskFree, diskTotal, rx, tx, loop, people, live, calls }, minutes: [one point a minute, 24 h], sizes: { database, files, backups }, status: { cpu, memory, disk, loop: { value, level: ok\|warn\|bad\|unknown } }, limits, school: { signedIn: { role: n }, liveLessons } }`. `?since=<ms>` returns only newer minutes. Numbers only. |
+
+## Risk assessments (1.40.0)
+
+Feature key `risks`. Staff = admin, teacher, support, specialist. "Editors" of an assessment are its author, the safety officers (people in a chain step with `notify`) and admins.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/risks` | Everyone signed in. Readers get approved assessments; editors and the approvers of the waiting step also get drafts. `{ items, canCreate, canManage, safety, today }` |
+| POST | `/api/risks` | Staff. The text of a new draft → `{ id }` |
+| GET | `/api/risks/:id` | By number or by link id. Readers: `approved` only. Editors and approvers also: `draft`, `problems`, `chain`, `history`, `acks` |
+| PUT | `/api/risks/:id` | Editors. Saves the working copy; an approved assessment becomes a draft and its approved text stays in force. `409 in_review` while it waits |
+| POST | `/api/risks/:id/submit` · `withdraw` · `renew` · `archive` · `restore` | Editors. `submit` answers `400 not_complete` with `problems` when something is missing |
+| POST | `/api/risks/:id/approve` · `return` | The approvers of the waiting step. `return` needs `{ note }` |
+| DELETE | `/api/risks/:id` | Admins; the author for a draft that was never approved |
+| POST | `/api/risks/:id/read` | Everyone signed in: "I have read this version" |
+| GET | `/api/risks/:id/readers` | Editors. `?format=csv` downloads the list |
+| GET/PUT | `/api/risk-settings` | Admins. `{ chain: [{ key, title, userIds, notify }], publicRead }` |
+| POST | `/api/risks/import` | Admins and safety officers. `{ docs: [...], as: 'approved' | 'draft' }` – the saved files of the earlier /risks tool |
+| GET | `/api/public/risks/:pid` | No sign-in. Only when the school has switched reading without signing in on; the approved text only |
 

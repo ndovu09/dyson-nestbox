@@ -12,6 +12,8 @@ Dyson-Nestbox is where your child’s class shares their learning: photos, drawi
 
 Lost your password? On the sign-in page choose **Email me a sign-in link instead**.
 
+**No email address?** The school gives you a printed **sign-in letter** instead. It has your sign-in name, a QR code and a code. Scan the QR code, or open the school’s web address, choose **I have a sign-in letter** and type the code. Then choose your password. Afterwards you sign in with your sign-in name and your password. If you forget the password, ask the school office for a new letter.
+
 ## Pip’s video guide
 
 Pip the quail shows you around Dyson-Nestbox in a 2½-minute video, in English, French, German or Luxembourgish: open **Pip’s guide for parents** on the sign-in page or at the bottom of any page. There is a guide for your child too (**Pip’s guide for pupils**). The videos play from the school’s own server and have no sound – the words are on screen and written out below.

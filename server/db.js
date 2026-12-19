@@ -1404,6 +1404,44 @@ CREATE TABLE IF NOT EXISTS training_records (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS training_records_user ON training_records(user_id, item_id);
+
+-- 1.40.0: risk assessments with an approval chain (server/routes/risks.js). data = the working text;
+-- approved = the text as last approved, which is what readers see.
+CREATE TABLE IF NOT EXISTS risk_assessments (
+  id INTEGER PRIMARY KEY,
+  school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  public_id TEXT NOT NULL,
+  data TEXT NOT NULL DEFAULT '{}',
+  approved TEXT,
+  approved_at TEXT,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','review','approved','archived')),
+  step INTEGER NOT NULL DEFAULT 0,
+  chain TEXT NOT NULL DEFAULT '[]',
+  version INTEGER NOT NULL DEFAULT 1,
+  reminded TEXT NOT NULL DEFAULT '',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS risk_assessments_link ON risk_assessments(school_id, public_id);
+CREATE TABLE IF NOT EXISTS risk_events (
+  id INTEGER PRIMARY KEY,
+  assessment_id INTEGER NOT NULL REFERENCES risk_assessments(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  kind TEXT NOT NULL,
+  step INTEGER,
+  note TEXT NOT NULL DEFAULT '',
+  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS risk_events_of ON risk_events(assessment_id);
+CREATE TABLE IF NOT EXISTS risk_acks (
+  id INTEGER PRIMARY KEY,
+  assessment_id INTEGER NOT NULL REFERENCES risk_assessments(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  version INTEGER NOT NULL,
+  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (assessment_id, user_id, version)
+);
 `;
 
 // A plain-language description of everything Dyson-Nestbox stores, used by the
@@ -1423,7 +1461,7 @@ export const STORES = [
   { item: 'web_push', fields: ['the push address of this browser (from Apple, Google, Mozilla or Microsoft)', 'when the last notification was sent'], why: 'web_push_why', kept: 'web_push_kept' },
   { item: 'consent', fields: ['each parent’s answers', 'parent account or paper form', 'date', 'who recorded a paper form'], why: 'consent_why', kept: 'kept_with_pupil' },
   { item: 'reading_settings', fields: ['easier font', 'larger text', 'higher contrast', 'less movement', 'read aloud automatically'], why: 'reading_settings_why', kept: 'kept_with_account' },
-  { item: 'parents', fields: ['first_name', 'last_name', 'email', 'language', 'linked children', 'Friday summary choices'], why: 'parents_why', kept: 'kept_with_last_child' },
+  { item: 'parents', fields: ['first_name', 'last_name', 'email', 'sign-in name (if no email)', 'language', 'linked children', 'Friday summary choices'], why: 'parents_why', kept: 'kept_with_last_child' },
   { item: 'staff', fields: ['first_name', 'last_name', 'email', 'role', 'classes', 'two-step sign-in key (encrypted)'], why: 'staff_why', kept: 'kept_staff_grace' },
   { item: 'messages', fields: ['messages', 'announcements', 'a read-only copy for staff who passed a conversation on (up to then)'], why: 'messages_why', kept: 'kept_message_retention' },
   { item: 'live_lessons', fields: ['lesson title, class, times and who ran it', 'which pupils joined, and when they first joined and were last seen'], why: 'live_why', kept: 'live_kept' }, // 1.29.0 – no picture or sound is ever stored
@@ -1444,6 +1482,7 @@ export const STORES = [
   { item: 'praise', fields: ['who was praised, for what (the school’s words), a short note, by whom, when', 'whether the family may see it'], why: 'praise_why', kept: 'praise_kept' }, // 1.27.0
   { item: 'seating', fields: ['seating plans: which child sits where'], why: 'seating_why', kept: 'seating_kept' }, // 1.27.0
   { item: 'faults', fields: ['fault reports on rooms and equipment: what, a photo, who reported it, who fixes it, notes'], why: 'faults_why', kept: 'faults_kept' }, // 1.27.0
+  { item: 'risks', fields: ['risk assessments written by staff', 'who approved each step and when', 'who confirmed they have read one, and when'], why: 'risks_why', kept: 'risks_kept' }, // 1.40.0
   { item: 'training', fields: ['policies and training staff must do', 'when each member of staff read or did them, and a certificate if they added one'], why: 'training_why', kept: 'training_kept' }, // 1.27.0
   { item: 'class_videos', fields: ['the video file, or a YouTube or Vimeo link with its title and a copy of its picture', 'the part shown, subject, notes for staff, questions', 'who ticked that they watched it all, and when'], why: 'class_videos_why', kept: 'class_videos_kept' }, // 1.26.0
   { item: 'translations', fields: ['texts someone asked to translate and the translation (from the school’s own translation service)'], why: 'translations_why', kept: 'translations_kept' }, // 1.24.0
@@ -1561,6 +1600,9 @@ const ADDED_COLUMNS = [
   ['schools', 'accessibility', "TEXT NOT NULL DEFAULT ''"], // 1.28.2: the school's accessibility statement (law of 28 May 2019)
   ['files', 'failed', 'INTEGER NOT NULL DEFAULT 0'], // 1.28.2: processing failed; the upload was deleted
   ['users', 'it_contact', 'INTEGER NOT NULL DEFAULT 0'], // 1.30.0: an admin who also gets the technical messages
+  ['users', 'login_name', 'TEXT'], // 1.39.0: the sign-in name of a parent who has no e-mail address
+  ['schools', 'risk_chain', 'TEXT'], // 1.40.0: who approves risk assessments, in order (NULL = Safety officer → Head teacher, nobody named yet)
+  ['schools', 'risk_public', 'INTEGER NOT NULL DEFAULT 0'], // 1.40.0: approved risk assessments can be read without signing in (QR labels on machines)
   ['schools', 'staff_sign_in', "TEXT NOT NULL DEFAULT 'any'"], // 1.30.0: 'school' = staff sign in with Microsoft or Google only
   ['schools', 'country', "TEXT NOT NULL DEFAULT ''"], // 1.38.0: the school's country ('' = the server's COUNTRY setting, else Luxembourg) – server/countries.js
   ['problem_reports', 'shot_file', 'TEXT'], // 1.29.1: a screenshot the person chose to add, with their marks (files.id)
@@ -1617,6 +1659,8 @@ function migrate(raw) {
     const cols = raw.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
     if (!cols.includes(column)) raw.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
   }
+  // 1.39.0: a sign-in name is unique in its school (made here: the column does not exist yet when the tables are created)
+  raw.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_login_name ON users(school_id, login_name) WHERE login_name IS NOT NULL');
   // 1.2.0: the old "photos may be shared" tick box becomes a recorded answer from the school, so
   // nothing that was allowed before is lost. Whether the child may use Dyson-Nestbox is asked afresh.
   if (!raw.prepare("SELECT 1 AS x FROM meta WHERE key = 'consent_import_1_2'").get()) {

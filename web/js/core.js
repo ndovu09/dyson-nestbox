@@ -285,7 +285,7 @@ export function errorText(e) {
     logo_bad_type: t('Please use a PNG, JPEG or WebP image.'),
     bad_colour: t('Please choose a valid colour.'),
     background_too_dark: t('The background colour must be light so that text stays easy to read.'),
-    wrong_email_or_password: t('That email or password is not right.'),
+    wrong_email_or_password: t('That email or sign-in name, or the password, is not right.'), // 1.39.0: parents without e-mail have a sign-in name
     totp_required: t('Enter the 6-digit code from your authenticator app.'),
     wrong_totp: t('That code is not right. Try the newest code.'),
     too_many_attempts: t('Too many tries. Please wait a few minutes.'),
@@ -343,6 +343,13 @@ export function errorText(e) {
     class_twice: t('A class is in the plan twice.'),
     missing_fields: t('Please fill in the missing fields.'),
     title_needed: t('Please give a title.'),
+    // 1.40.0: risk assessments
+    in_review: t('This risk assessment is waiting for approval. Take it back first to change it.'),
+    not_complete: t('This risk assessment is not complete yet.'),
+    note_needed: t('Please write what should be changed.'),
+    not_in_review: t('This risk assessment is no longer waiting for approval.'),
+    not_a_draft: t('This risk assessment has already been sent.'),
+    not_approved: t('Only an approved risk assessment can be renewed.'),
     goal_needed: t('Please give a number of books.'),
     no_pupils: t('Please choose at least one class or child.'),
     answer_needed: t('Please answer the questions marked with *.'),

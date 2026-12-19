@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 3e43c48c1564 -->
+<!-- translated from admin.en.md, sha256 87436ed3ee54 -->
 # Dyson-Nestbox: Anleitung für Schul-Admins
 <!-- subtitle: Die Schule einrichten, den Betrieb sichern und häufige Probleme lösen -->
 
@@ -55,7 +55,7 @@
 |---|---|
 | E-Mails kommen nicht an | **Schuleinstellungen → E-Mail**: Schicken Sie eine Test-E-Mail und lesen Sie den angezeigten Grund. Prüfen Sie die SMTP-Einstellungen und die SPF- und DKIM-Einträge der Domain. |
 | Ein Admin hat das Telefon mit seiner Zwei-Schritt-Anmeldung verloren | Ein anderer Admin wählt unter Personal **Zwei-Schritt-Anmeldung zurücksetzen**, oder der Serverbetreiber führt `server/cli.js reset-admin-2fa name@schule.lu` aus. |
-| Jemand hat sein Passwort vergessen | Er nutzt **Passwort vergessen?** auf der Anmeldeseite, oder Sie wählen **Link zum Zurücksetzen senden** unter Personal oder Eltern. |
+| Jemand hat sein Passwort vergessen | Er nutzt **Passwort vergessen?** auf der Anmeldeseite, oder Sie wählen **Link zum Zurücksetzen senden** unter Personal oder Eltern. Ein Elternteil ohne E-Mail-Adresse: **Anmeldebrief** unter Eltern (1.39.0). |
 | Eine Lehrkraft sieht eine Klasse nicht | **Admin → Personal**: Geben Sie ihr die Klasse oder kreuzen Sie **Sieht alle Klassen** an. |
 | Ein Elternteil sieht kein Kind | **Admin → Eltern**: Verknüpfen Sie den Elternteil mit dem Kind und prüfen Sie, ob er das Sorgerecht hat. |
 | Ein Update wird abgelehnt | Die Version ist nicht signiert, oder der Schlüssel fehlt auf dem Server. Lesen Sie die Meldung von `update.sh`; die Anleitung zu Updates erklärt, was zu tun ist. |

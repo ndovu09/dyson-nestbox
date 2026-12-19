@@ -74,6 +74,7 @@ You can add people one by one, or import them.
   Tick **Can see all classes** or choose classes. Tick **Safeguarding lead** for the person who receives concern reports. They get an email invitation in their language, valid 7 days. If email is not set up yet, you are shown the invitation link to pass on yourself.
 - **Pupils → Add pupil.** First name, last name, class, year group. They automatically get three sign-in pictures and a PIN. Parents answer the [parents’ choices](../admin/consent.md) in the app; you or the teacher can record a paper form. On the pupil’s page, untick **holds parental responsibility** for a linked parent who does not have it; for separated parents tick who **gets the school’s bills** and **separated – keep meetings apart** ([separated parents](../admin/separated-parents.md), 1.22.0).
 - **Parents → Add parent.** Email, language, and the children they are linked to. Parents only ever see their own children.
+  **A parent without an email address** (1.39.0): leave Email empty. The parent gets a **sign-in name** (for example `awa.jallow`) and you print a **sign-in letter** with a QR code and a 16-character code. With it the parent chooses their own password; the code works once, for 14 days. Hand the letter over in a closed envelope. See [parents without email](../admin/parents-without-email.md).
 - **Import and iSAMS** — see [import](../admin/import.md) and [iSAMS](../admin/isams.md). You always see a preview before anything changes.
 
 Pupils are shown to other people as first name and initial (e.g. “Mia M.”).
@@ -81,6 +82,7 @@ Pupils are shown to other people as first name and initial (e.g. “Mia M.”).
 **Forgotten passwords.**
 - Staff and parents can use **Forgot your password?** on the sign-in page. They get a link that works once, for 60 minutes.
 - You can also open the person under Staff or Parents and press **🔑 Send password reset link**. For someone who has not set up their account yet, use **Send invitation again** instead.
+- **A parent without an email address** cannot get a link by email. Open the parent and press **✉️ Sign-in letter**: you print a new letter with a new code (valid 7 days). The old password works until the parent chooses a new one, and a code from an earlier letter stops working.
 - After a reset, the person is signed out on all other devices. Two-step sign-in stays on.
 
 **Checking email.** **School settings → Email** shows whether email is set up and lets you send yourself a test email. It also lists recent emails and whether each one was sent, failed (with the reason) or was saved on the server instead.
@@ -219,6 +221,8 @@ Teachers can teach a class online from the class page (**📡 Live lessons**), f
 **🖌️ Styles** (1.28.0, Admin → School settings): offer styles besides your colours – Calm, Compact, Playful, Notebook, Clear (high contrast) and Night – and choose the default for staff and families and for pupils. Nothing changes until you choose: Classic stays the default. See [styles](styles.md).
 
 **1.27.0** (Admin → Features, all on by default): **⚽ Clubs** ([clubs](clubs.md)); **🧩 Learning plans** – sensitive data: encrypted, only the child's staff, **plan leads** and admins, every opening logged, shared with the family only on purpose ([learning plans](plans.md)); **⭐ Praise** in the school's own words (set them at the bottom of a class's Praise tab) and **🪑 Seating plans** ([seating and praise](seating-praise.md)); **🔧 faults** on rooms and equipment, with **caretakers** chosen under Rooms → Manage; **🎓 Training and policies** with **training leads** and weekly reminders ([training](training.md)). Choose training leads and plan leads under **🎓 Training → Manage → Leads**. Before using learning plans, add them to your privacy notice and record of processing (templates updated) and check the legal basis with your DPO.
+
+**1.40.0:** **⚠️ Risk assessments** ([risk assessments](risks.md)). Staff write them; you set the **approval chain** under **Risk assessments → ⚙ Approval chain** (it starts as Safety officer → Head teacher, and an admin approves a step until you name people). You can also import the files of the earlier risk assessment tool there, and allow approved assessments to be read without signing in, for QR labels on machines.
 
 **🚪 Rooms and equipment** (1.26.0, Admin → Features, on by default): staff book rooms and equipment; choose **room managers** under **🚪 Rooms → Manage**, who add rooms (with a photo, a description or just a name), set the school's periods and closed days, approve requests and see the **usage map** of the busiest rooms, days and periods. See [rooms and equipment](rooms.md).
 

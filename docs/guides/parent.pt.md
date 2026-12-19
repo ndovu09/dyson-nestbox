@@ -1,4 +1,4 @@
-<!-- translated from parent.md, sha256 8757237911d6 -->
+<!-- translated from parent.md, sha256 057c5ed040c6 -->
 # Guia para pais e encarregados de educação
 
 [English](parent.md) · [Français](parent.fr.md) · [Deutsch](parent.de.md) · [Lëtzebuergesch](parent.lb.md) · [Italiano](parent.it.md)
@@ -12,6 +12,8 @@ O Dyson-Nestbox é o lugar onde a turma do seu filho partilha a sua aprendizagem
 3. Escolha a sua língua no topo da página (por exemplo **Português**). Os e-mails também chegam nessa língua.
 
 Esqueceu-se da palavra-passe? Na página de entrada escolha **Enviar-me antes uma ligação de entrada por e-mail**.
+
+**Não tem endereço de e-mail?** A escola entrega-lhe em vez disso uma **carta de acesso** impressa, com o seu nome de acesso, um código QR e um código. Leia o código QR, ou abra o endereço web da escola, escolha **Tenho uma carta de acesso** e escreva o código. Depois escolha a sua palavra-passe. A partir daí, inicia sessão com o seu nome de acesso e a sua palavra-passe. Se se esquecer da palavra-passe, peça uma nova carta à secretaria da escola.
 
 ## O guia em vídeo da Pip
 

@@ -6,6 +6,7 @@ import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } fr
 import { refreshMe, publicInfo, linkifiedText } from './public.js';
 import { howLink, yearbookConfirm } from './common.js';
 import { countryNames } from '../country.js';
+import { openSignInLetter } from './signinletter.js';
 import { qrSvg } from '../qr.js';
 import { pupilConsentModal } from './consent.js';
 import { adminAppCard } from './android.js';
@@ -82,10 +83,10 @@ export async function people(main, { role }) {
   const className = (id) => classes.find((c) => c.id === id)?.name || '';
   const paint = () => {
     const q = search.value.toLowerCase();
-    list.replaceChildren(...users.filter((u) => `${u.firstName} ${u.lastName} ${u.email || ''}`.toLowerCase().includes(q)).map((u) => h('button', { class: 'list-item', type: 'button', onclick: () => editUser(u, classes, reload) },
+    list.replaceChildren(...users.filter((u) => `${u.firstName} ${u.lastName} ${u.email || u.loginName || ''}`.toLowerCase().includes(q)).map((u) => h('button', { class: 'list-item', type: 'button', onclick: () => editUser(u, classes, reload) },
       h('span', { class: 'avatar' }, u.role === 'pupil' ? u.avatar : u.role === 'parent' ? '👪' : '🧑‍🏫'),
       h('div', { class: 'grow' }, h('strong', null, `${u.firstName} ${u.lastName}`),
-        h('div', { class: 'small muted' }, u.role !== 'pupil' && u.role !== 'parent' ? ROLES()[u.role] + ' · ' : '', u.email || '', u.classIds ? ' ' + u.classIds.map(className).join(', ') : '', u.children ? ' ' + u.children.map((c) => c.name).join(', ') : '')),
+        h('div', { class: 'small muted' }, u.role !== 'pupil' && u.role !== 'parent' ? ROLES()[u.role] + ' · ' : '', u.email || u.loginName || '', u.classIds ? ' ' + u.classIds.map(className).join(', ') : '', u.children ? ' ' + u.children.map((c) => c.name).join(', ') : '')),
       h('div', { class: 'row small-gap' },
         u.status !== 'active' ? h('span', { class: 'tag' }, { invited: t('Invited'), leaving: t('Leaving'), left: t('Left') }[u.status]) : null,
         u.fromRoster ? h('span', { class: 'tag', title: t('From iSAMS or import') }, '⇅') : null,
@@ -121,16 +122,18 @@ async function addUser(group, classes, users, reload) {
     f.append(field(t('Year group'), h('input', { name: 'yearGroup', maxlength: 20 })), h('div', { class: 'field' }, h('label', null, t('Classes')), classPicker(classes)));
   } else {
     const kids = (await get('/api/admin/users?role=pupil')).users;
-    f.append(field(t('Email'), h('input', { name: 'email', type: 'email', required: true })), field(t('Language'), langSel),
+    // 1.39.0: a parent may have no e-mail address – they get a sign-in name and a printed letter instead of an invitation
+    f.append(field(t('Email'), h('input', { name: 'email', type: 'email' }), t('Leave empty if the parent has no email address. You then print a sign-in letter for them.')), field(t('Language'), langSel),
       h('div', { class: 'field' }, h('label', null, t('Children')), h('div', { class: 'row wrap scroll-box' }, kids.map((k) => h('label', { class: 'chip' }, h('input', { type: 'checkbox', name: 'childIds', value: k.id }), ' ', k.avatar, ' ', k.firstName, ' ', k.lastName.slice(0, 1), '.')))));
   }
-  f.append(group !== 'pupil' ? h('p', { class: 'small muted' }, t('They will get an email invitation in their language.')) : null, btn);
+  f.append(group === 'staff' ? h('p', { class: 'small muted' }, t('They will get an email invitation in their language.')) : group === 'parent' ? h('p', { class: 'small muted' }, t('With an email address, they get an invitation in their language.')) : null, btn);
   const close = modal(group === 'staff' ? t('Add staff') : group === 'pupil' ? t('Add pupil') : t('Add parent'), f);
   f.addEventListener('submit', busy(btn, async () => {
     const d = formData(f);
     const body = { ...d, role: group === 'staff' ? d.role : group, classIds: pickedClasses(f), childIds: [...f.querySelectorAll('input[name=childIds]:checked')].map((x) => Number(x.value)) };
     const r = await post('/api/admin/users', body);
     close();
+    if (r.letter) return openSignInLetter(r.letter); // 1.39.0: no e-mail address → straight to the letter to print (the list is reloaded when the admin comes back)
     if (r.secrets?.pictures) toast(t('Pupil added. Their pictures are {p}', { p: r.secrets.pictures.map((i) => PICS[i]).join(' ') }));
     else if (r.inviteLink) showLink(t('Account created'), t('Email is not set up, so no invitation was sent. Give this link to {name} (it works for 7 days):', { name: body.firstName }), r.inviteLink);
     else toast(r.emailed ? t('Added. An invitation email has been sent.') : t('Added.'));
@@ -198,7 +201,8 @@ function editUser(u, classes, reload) {
     chips, addChild);
   const save = h('button', { class: 'btn primary', type: 'submit' }, t('Save'));
   f.append(field(t('First name'), h('input', { name: 'firstName', value: u.firstName, required: true })), field(t('Last name'), h('input', { name: 'lastName', value: u.lastName })));
-  if (u.role !== 'pupil') f.append(field(t('Email'), h('input', { name: 'email', type: 'email', value: u.email || '' })));
+  if (u.role !== 'pupil') f.append(field(t('Email'), h('input', { name: 'email', type: 'email', value: u.email || '' }), u.role === 'parent' ? t('Leave empty if the parent has no email address. You then print a sign-in letter for them.') : undefined));
+  if (u.loginName) f.append(h('p', { class: 'small' }, t('Sign-in name:'), ' ', h('strong', { class: 'sign-in-name' }, u.loginName), u.email ? null : [' · ', t('No email address: this parent gets no emails. They see messages when they sign in.')])); // 1.39.0
   if (u.role === 'it') {
     // 1.30.0: an IT admin has no classes and none of the staff rights
     f.append(field(t('Role'), h('select', { name: 'role' }, ['it', 'teacher', 'support', 'specialist', 'admin'].map((r) => h('option', { value: r, selected: u.role === r }, ROLES()[r]))), itRoleHint()), ownChildren);
@@ -238,13 +242,18 @@ function editUser(u, classes, reload) {
   const actions = h('div', { class: 'row wrap' });
   const act = (label, fn, cls = 'ghost') => { const b = h('button', { class: 'btn small ' + cls, type: 'button' }, label); b.addEventListener('click', busy(b, fn)); actions.append(b); };
   const linkResult = (r) => {
+    if (r.letter) { close(); return openSignInLetter(r.letter); } // 1.39.0
     if (r.emailed) toast(r.kind === 'reset' ? t('Password reset email sent.') : t('Invitation sent.'));
     else showLink(r.kind === 'reset' ? t('Password reset link') : t('Invitation link'), r.kind === 'reset'
       ? t('Email is not set up or this account has no address, so nothing was sent. Give this link to {name} (it works once, for 60 minutes):', { name: u.firstName })
       : t('Email is not set up or this account has no address, so nothing was sent. Give this link to {name} (it works for 7 days):', { name: u.firstName }), r.link);
   };
-  if (u.role !== 'pupil' && u.status === 'invited') act('✉️ ' + t('Send invitation again'), async () => linkResult(await post(`/api/admin/users/${u.id}/invite`)));
-  if (u.role !== 'pupil' && ['active', 'leaving'].includes(u.status)) act('🔑 ' + t('Send password reset link'), async () => {
+  // 1.39.0: an account without e-mail gets a printed letter for both: a first sign-in, and a forgotten password
+  if (u.role === 'parent' && !u.email && ['invited', 'active', 'leaving'].includes(u.status)) act('✉️ ' + t('Sign-in letter'), async () => {
+    if (u.status === 'invited' || await confirmBox(t('Make a letter with a code that lets {name} choose a new password? Their current password keeps working until they change it. A code from an earlier letter stops working.', { name: u.firstName }), { ok: t('Make the letter') })) linkResult(await post(`/api/admin/users/${u.id}/invite`));
+  });
+  else if (u.role !== 'pupil' && u.status === 'invited') act('✉️ ' + t('Send invitation again'), async () => linkResult(await post(`/api/admin/users/${u.id}/invite`)));
+  if (u.role !== 'pupil' && u.email && ['active', 'leaving'].includes(u.status)) act('🔑 ' + t('Send password reset link'), async () => {
     if (await confirmBox(t('Send {name} an email with a link to choose a new password? Their current password keeps working until they change it.', { name: u.firstName }), { ok: t('Send') })) linkResult(await post(`/api/admin/users/${u.id}/invite`));
   });
   if (u.role !== 'pupil' && u.totpEnabled) act('🔐 ' + t('Reset two-step sign-in'), async () => { if (await confirmBox(t('They will need to set up two-step sign-in again.'))) { await post(`/api/admin/users/${u.id}/reset-2fa`); toast(t('Done.')); } });
@@ -951,6 +960,7 @@ const FEATURE_TEXT = () => ({
   plans: ['🧩 ' + t('Learning plans'), t('Individual plans for children who need extra support. Encrypted, seen only by the child’s staff, plan leads and admins, shared with the family only on purpose.')],
   praise: ['⭐ ' + t('Praise'), t('Staff praise children in the school’s own words. Children see their own; families see what is shared. No points totals or league tables.')],
   seating: ['🪑 ' + t('Seating plans'), t('Seating plans for each class, to print or to praise from.')],
+  risks: ['⚠️ ' + t('Risk assessments'), t('Staff write risk assessments for equipment and activities; they go through your approval chain, and everyone reads the approved ones.')],
   training: ['🎓 ' + t('Training and policies'), t('Which staff have read which policy and done which training, when it runs out, and weekly reminders.')],
   rooms: ['🚪 ' + t('Rooms and equipment'), t('Staff book rooms and equipment (with photos, repeats, approvals and limits). Room managers see a usage map of the busiest times. Children and families never see it.')],
   yearbook: ['📚 ' + t('School yearbook'), t('Full-quality photos and videos for the yearbook, only for children whose families agreed. When this is off, families are not asked.')],

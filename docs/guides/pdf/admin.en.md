@@ -54,7 +54,7 @@
 |---|---|
 | Emails do not arrive | **School settings → Email**: send a test and read the reason shown. Check the SMTP settings and the domain’s SPF and DKIM records. |
 | An admin lost the phone with their two-step sign-in | Another admin chooses **Reset two-step sign-in** in Staff, or the server operator runs `server/cli.js reset-admin-2fa name@school.lu`. |
-| Someone forgot their password | They use **Forgot your password?** on the sign-in page, or you choose **Send password reset link** in Staff or Parents. |
+| Someone forgot their password | They use **Forgot your password?** on the sign-in page, or you choose **Send password reset link** in Staff or Parents. A parent without an email address: **Sign-in letter** in Parents (1.39.0). |
 | A teacher cannot see a class | **Admin → Staff**: give them the class, or tick **Can see all classes**. |
 | A parent sees no child | **Admin → Parents**: link the parent to the child, and check that they hold parental responsibility. |
 | An update is refused | The release is not signed, or the key is missing on the server. Read the message from `update.sh`; the updating guide explains what to do. |

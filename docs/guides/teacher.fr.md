@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 8c988232c796 -->
+<!-- translated from teacher.md, sha256 5cbf3db35ed7 -->
 # Guide pour les enseignants
 
 ## Lancer votre classe
@@ -67,6 +67,8 @@ Si votre école prête des livres imprimés avec Dyson-Nestbox, **🏫 Biblioth�
 **📋 Formulaires** (1.24.0) : interrogez les familles au sujet d’une sortie, d’une activité ou d’un club ; voyez qui a répondu, relancez les autres, enregistrez les coupons papier et imprimez la liste. Voir [formulaires de sorties et d’activités](forms.fr.md).
 
 **1.27.0 :** **⚽ Clubs** avec places, liste d’attente et appel ([clubs](clubs.fr.md)) ; **🧩 Plans d’apprentissage** pour les enfants qui ont besoin d’un soutien supplémentaire ([plans d’apprentissage](plans.fr.md)) ; **🪑 Plan de classe** et **⭐ Félicitations** dans la classe – sans points ni classements ([plans de classe et félicitations](seating-praise.fr.md)) ; **🔧 Signaler un problème** dans Salles ; **🎓 Formations** – les règlements que vous avez lus et les formations que vous avez suivies ([formations](training.fr.md)).
+
+**1.40.0 :** **⚠️ Évaluations des risques** ([évaluations des risques](risks.fr.md)) : rédigez-en une pour un équipement ou une activité, envoyez-la pour validation, imprimez son étiquette QR, et renouvelez-la quand vous êtes prévenu qu’elle va expirer.
 
 **🚪 Salles** (1.26.0) : réservez la salle polyvalente, la salle informatique ou le chariot d’iPad par période, une fois ou chaque semaine ; voir [salles et matériel](rooms.fr.md).
 
