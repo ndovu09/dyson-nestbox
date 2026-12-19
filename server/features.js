@@ -46,6 +46,7 @@ export const FEATURES = [
   { key: 'seating', group: 'staff' }, // 1.27.0: seating plans
   { key: 'training', group: 'staff' }, // 1.27.0: staff training and policies
   { key: 'risks', group: 'staff' }, // 1.40.0: risk assessments with an approval chain
+  { key: 'qr', group: 'staff' }, // 1.41.0: the QR code maker (made in the browser: there are no server requests to refuse)
   { key: 'rooms', group: 'staff' }, // 1.26.0: booking rooms and equipment, and the usage map
   { key: 'yearbook', group: 'staff' }, // 1.18.0: full-quality copies for the school yearbook, and the parents' choice for it
 ];

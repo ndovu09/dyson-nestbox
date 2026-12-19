@@ -224,6 +224,8 @@ Teachers can teach a class online from the class page (**📡 Live lessons**), f
 
 **1.40.0:** **⚠️ Risk assessments** ([risk assessments](risks.md)). Staff write them; you set the **approval chain** under **Risk assessments → ⚙ Approval chain** (it starts as Safety officer → Head teacher, and an admin approves a step until you name people). You can also import the files of the earlier risk assessment tool there, and allow approved assessments to be read without signing in, for QR labels on machines.
 
+**1.41.0:** **🔳 QR codes** ([QR codes](qr.md)) for staff: links, Wi-Fi, contacts and e-mail, many codes from a list, A4 sticker sheets and thermal labels. It runs on the device and stores nothing; **Admin → Features** switches it off.
+
 **🚪 Rooms and equipment** (1.26.0, Admin → Features, on by default): staff book rooms and equipment; choose **room managers** under **🚪 Rooms → Manage**, who add rooms (with a photo, a description or just a name), set the school's periods and closed days, approve requests and see the **usage map** of the busiest rooms, days and periods. See [rooms and equipment](rooms.md).
 
 **🎬 Safe videos** (1.26.0): YouTube and Vimeo links are checked by the server and play only the chosen part; every video needs a member of staff's "I watched it all" tick before children see it (videos already shared before 1.26.0 count as ticked by the person who added them). The page may only frame youtube-nocookie.com and player.vimeo.com. See the teacher guide.
