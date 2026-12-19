@@ -4,6 +4,36 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.43.0] – 2026-12-19
+
+**African Storybook books in English, for every school.** 227 picture books written and illustrated in Africa, from the African Storybook (an initiative of Saide), free to use in every country under CC BY 4.0. Guide: `docs/guides/african-storybook.md` (English, French, German, Luxembourgish).
+
+### Added
+- **📚 Books → 🌍 African Storybook**, for every school whatever its Country setting. Stories are grouped by the African Storybook's reading levels (1 First words, 2 First sentences, 3 First paragraphs, 4 Longer paragraphs), estimated from the words per page, with a search by title, writer or illustrator.
+- **＋ Add to our books** fetches the story and its pictures and leaves the book **🔎 To check**, like books from the starter list. Then publish it and give it to a class.
+- **A picture on every page.** Only stories whose pictures go on the right pages are listed: the image bank has the cover and one picture per page, and often a repeated back cover, which is dropped. 89 stories whose pictures could not be matched for certain are left out. If any picture cannot be fetched or stored, nothing is added.
+- **Credits on the last page:** writer, illustrator, translator or adapter, the African Storybook and Saide, the licence with its address, the source and the change made (lines joined again).
+- African Storybook books can be kept on a device for reading offline (1.42.0), like other books from public collections.
+- `tools/books/african_storybook_list.py` builds the list from the Global African Storybook Project's two repositories at fixed commits, so it can be rebuilt and checked.
+
+### Security
+- **Every file is checked.** The list holds the SHA-256 of each story file and each picture; a file that does not match is refused and nothing of the book is kept (pictures already stored are removed again).
+- Requests go to one host only (`raw.githubusercontent.com`), at two fixed commits, with file names checked against a pattern; a list entry that does not look right is dropped when the server starts.
+- The pictures are stored on the school's server: pupils' devices never contact GitHub. The server sends GitHub nothing but the request for a story's files (added to the record of processing and the compliance tables in four languages).
+
+### Tests
+- `tests/african-books.test.js` (new, 4 tests): the list that ships (227 stories, all CC BY 4.0, one picture per page plus the cover, fixed commits, addresses), a list that does not look right, reading a story file and the credits, and bringing a book in for a Gambian school: a good book, a picture that does not match (nothing kept, stored pictures removed), no connection then a second try, a text file that does not match, who may do it, and books switched off.
+- Outside the test suite: five stories were checked by eye, picture against text, page by page (0001, 0004, 0008, 0059, 0117).
+
+### Documentation
+- New guide in four languages; notes in the teacher and admin guides (four languages); the record of processing, the compliance tables (four languages), the threat model, `docs/developers/api.md` and NOTICE.
+
+### Not in this release
+- **Stories marked non-commercial (CC BY-NC, 48) and CC BY-NC-SA (3)** are left out, because Dyson-Nestbox may be run as a paid service.
+- **Stories in other languages**, including French and African languages: with the content languages of a school (next release).
+- **Schools without internet** cannot add these books; there is no file to upload yet.
+- The reading level is an estimate from words per page, not the level the African Storybook gave each book.
+
 ## [1.42.0] – 2026-12-19
 
 **Low data and offline.** For schools and families where the connection is slow, dear or often missing: Dyson-Nestbox can use less data, some pages and books can be read without a connection, and more work is sent later instead of being lost. Guide: `docs/guides/low-data.md` (English, French, German, Luxembourgish).

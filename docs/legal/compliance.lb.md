@@ -118,6 +118,7 @@ Perséinlech Donnéeë verloossen de Server vun der Schoul nëmmen a Richtung vu
 | YouTube- a Vimeo-Player | Nëmmen, wann e Kand e gepréifte Video ofspillt | D’IP-Adress vum Apparat | USA | Dateschutzkader EU–USA |
 | lod.lu | Wann d’Lëtzebuergesch-App eng Opnam ofspillt | D’IP-Adress vum Apparat | Lëtzebuerg | – |
 | Bicherkatalogen (Open Library, BnF, DNB, Google Books) | Wann e Bibliothekar eng ISBN sicht | Nëmmen d’ISBN, vum Server aus | EU/USA | Keng perséinlech Donnéeën |
+| GitHub (Fichiere vum African Storybook, 1.43.0) | Wann en Enseignant e Buch vum African Storybook derbäisetzt | Nëmmen d’Ufro no de Fichiere vun enger Geschicht, vum Server aus | USA | Keng perséinlech Donnéeën |
 | Codeberg | Server kuckt no Updates | D’IP-Adress vum Server | EU | Keng perséinlech Donnéeën |
 
 De Dateschutzkader EU–USA ass gëlteg: d’Geriicht vun der EU huet en den 3. September 2025 confirméiert (Affär T-553/23), an e Recours läit beim Geriichtshaff (Affär C-703/25 P). Wann e fält, schalt d’Schoul Push-Notifikatiounen a YouTube-/Vimeo-Videoen ënner **Administratioun → Funktiounen** aus an hëlt d’Umeldung mat Google/Microsoft an den Astellunge vun der Schoul ewech – da ginn keng Donnéeë méi an d’USA.

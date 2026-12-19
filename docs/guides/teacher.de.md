@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 734e1d0ebea3 -->
+<!-- translated from teacher.md, sha256 503874fe8b4c -->
 # Anleitung für Lehrkräfte
 
 ## Mit der Klasse beginnen
@@ -206,6 +206,7 @@ Die Kinder bekommen ein **Bücherregal** mit Büchern zum Selberlesen, Seite fü
 **Woher die Bücher kommen** – öffnen Sie **📚 Bücher** im Menü:
 
 - **Startliste** (alle 80 Bücher mit ihren Jahreszahlen: [reading-books.de.md](reading-books.de.md)): 80 Kinderbücher, die in Frankreich und Luxemburg frei genutzt werden dürfen – je 20 auf Englisch für 5–6, 7–8 und 9–10 Jahre (viele Bilderbücher, etwa die Geschichten von Beatrix Potter und L. Leslie Brooke), dazu 10 auf Französisch und 10 auf Deutsch. Alle, die sie geschrieben, illustriert oder übersetzt haben, sind vor mehr als 70 Jahren gestorben. Sie wurden für Kinder ausgewählt; Bücher mit überholten Vorstellungen über Menschen (zum Beispiel *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) stehen nicht auf der Liste, und aus einigen Büchern wurden einzelne Kapitel weggelassen. Tippen Sie auf **＋ Zu unseren Büchern**, und das Buch kommt aus der Startbuch-Datei auf dem Server Ihrer Schule, mit allen Bildern (1.20.0: Der Admin lädt diese Datei einmal herunter; bis dahin sagt die Liste das). Für ein einzelnes Buch können Sie auch **Stattdessen die Datei hochladen** nutzen: Laden Sie die Datei „HTML (zip)“ des Buchs selbst von gutenberg.org herunter und laden Sie sie hoch (bis 40 MB). Ein Buch, dessen Illustrator noch geschützt (oder nicht genannt) ist, kommt nur als Text. Ein Buch (*The Aesop for Children*) wird am 1. Januar 2027 frei und kann ab dann hinzugefügt werden.
+- **🌍 African Storybook** (1.43.0, [Bücher des African Storybook](african-storybook.de.md)): 227 Bilderbücher auf Englisch, in Afrika geschrieben und illustriert, nach Lesestufe, in jedem Land frei nutzbar (CC BY). Jede Seite hat ihr Bild; die Namensangaben stehen auf der letzten Seite.
 - **Captain Sharko's Motley Flock** von James Dyson gehört zu Dyson-Nestbox, mit eigenen Bildern.
 - **Ihre eigenen Bücher**: **＋ Ein Buch machen**, dann Seiten hinzufügen – Wörter, ein Bild (Ihre eigene Zeichnung oder Ihr Foto oder ein Bild, das Sie nutzen dürfen) oder beides. Eine Leerzeile beginnt einen neuen Absatz; eine Zeile, die mit `# ` beginnt, ist eine Überschrift. Verschieben Sie Seiten nach oben und unten, fügen Sie eine Seite nach einer anderen ein oder löschen Sie eine. Nur wer ein Buch gemacht hat, oder ein Admin, kann es ändern.
 

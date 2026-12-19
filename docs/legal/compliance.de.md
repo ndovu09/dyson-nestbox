@@ -118,6 +118,7 @@ Personenbezogene Daten verlassen den Server der Schule nur zu ihrem Betreiber un
 | YouTube- und Vimeo-Player | Nur wenn ein Kind ein geprüftes Video abspielt | Die IP-Adresse des Geräts | USA | EU-US-Datenschutzrahmen |
 | lod.lu | Wenn die Luxemburgisch-App eine Aufnahme abspielt | Die IP-Adresse des Geräts | Luxemburg | – |
 | Buchkataloge (Open Library, BnF, DNB, Google Books) | Wenn eine Bibliothekarin oder ein Bibliothekar eine ISBN sucht | Nur die ISBN, vom Server | EU/USA | Keine personenbezogenen Daten |
+| GitHub (Dateien des African Storybook, 1.43.0) | Wenn eine Lehrkraft ein Buch des African Storybook hinzufügt | Nur die Anfrage nach den Dateien einer Geschichte, vom Server | USA | Keine personenbezogenen Daten |
 | Codeberg | Update-Prüfung durch den Server | Die IP-Adresse des Servers | EU | Keine personenbezogenen Daten |
 
 Der EU-US-Datenschutzrahmen ist gültig: Das Gericht der EU hat ihn am 3. September 2025 bestätigt (Rechtssache T-553/23), ein Rechtsmittel ist beim Gerichtshof anhängig (Rechtssache C-703/25 P). Fällt er, schaltet die Schule Push-Benachrichtigungen und YouTube-/Vimeo-Videos unter **Verwaltung → Funktionen** aus und entfernt die Anmeldung mit Google/Microsoft in den Schuleinstellungen – dann gehen keine Daten mehr in die USA.

@@ -18,6 +18,7 @@ import * as G from '../books/gutenberg.js';
 import { hasFfmpeg, runFfmpeg, sniff } from '../files.js';
 import { fileURLToPath } from 'node:url';
 import { fetchOut } from '../fetchout.js';
+import { ASB, ASB_HOSTS, textUrl, imageUrl, sha256 as sha256Of, pagesFrom, creditsOf, ageOf } from '../books/asb.js';
 import { packInfo, bookFromPack, installPack, bodyToFile, downloadToFile, PUBLISHED, packPath, expectedSha256 } from '../books/pack.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -171,7 +172,7 @@ export function register(r, app) {
     const classes = db.all('SELECT class_id FROM book_classes WHERE book_id = ?', b.id).map((x) => x.class_id).filter((id) => accessibleClass(db, u, id));
     const author = b.created_by ? db.get('SELECT first_name, last_name FROM users WHERE id = ?', b.created_by) : null;
     return {
-      id: b.id, title: b.title, author: b.author, illustrator: b.illustrator, lang: b.lang, age: b.age, source: b.source, ebook: b.source === 'gutenberg' ? Number(b.source_ref) : null,
+      id: b.id, title: b.title, author: b.author, illustrator: b.illustrator, lang: b.lang, age: b.age, source: b.source, ebook: b.source === 'gutenberg' ? Number(b.source_ref) : null, asb: b.source === 'asb' ? b.source_ref : null,
       status: b.status, importError: b.import_error, pages: counts.pages, flagged: counts.flagged || 0, cover: coverOf(db, b), credits: b.credits,
       canEdit: canEdit(u, b), mine: b.created_by === u.id, madeBy: author ? fullName(author) : null, classIds: classes, createdAt: b.created_at, updatedAt: b.updated_at, publishedAt: b.published_at,
     };
@@ -206,6 +207,18 @@ export function register(r, app) {
       books: CATALOGUE.map((e) => ({ ebook: e.ebook, title: e.title, lang: e.lang, age: e.age, people: e.people, pictures: e.pictures, drop: e.drop || [], notes: e.notes || [],
         freeFrom: freeFrom(e), free: isFree(e), bookId: have.get(e.ebook)?.id || null, bookStatus: have.get(e.ebook)?.status || null })),
       demo: !!ctx.demo, pack: app.starterPack(), packAdmin: u.role === 'admin',
+    };
+  });
+
+  // 1.43.0: African Storybook books in English – for every school, whatever its country.
+  app.asbList ||= ASB; // tests put a list of their own here
+  r.get('/api/books/african', (ctx) => {
+    const u = requireStaff(ctx);
+    const have = new Map(ctx.db.all("SELECT id, source_ref, status FROM books WHERE school_id = ? AND source = 'asb'", u.school_id).map((b) => [b.source_ref, b]));
+    return {
+      books: app.asbList.books.map((e) => ({ id: e.id, title: e.title, text: e.text, pictures: e.pictures, translation: e.translation, adaptation: e.adaptation, level: e.level, age: ageOf(e.level),
+        pages: e.pages, words: e.words, bookId: have.get(e.id)?.id || null, bookStatus: have.get(e.id)?.status || null })),
+      demo: !!ctx.demo,
     };
   });
 
@@ -388,6 +401,63 @@ export function register(r, app) {
     enqueue(() => importBook(job, id, entry, zip).finally(() => zip.close()));
     return { book: bookOut(ctx.db, ctx.user, ctx.db.get('SELECT * FROM books WHERE id = ?', id)) };
   }, { noDemo: true });
+
+  // ---- African Storybook (1.43.0) -------------------------------------------------------------------
+  r.post('/api/books/african/import', async (ctx) => {
+    const u = requireStaff(ctx);
+    const x = await readJson(ctx.req);
+    const entry = app.asbList.books.find((e) => e.id === String(x.id ?? ''));
+    if (!entry) fail(404, 'asb_not_in_list');
+    const old = ctx.db.get("SELECT * FROM books WHERE school_id = ? AND source = 'asb' AND source_ref = ?", u.school_id, entry.id);
+    if (old && old.status !== 'failed') fail(409, 'book_already_imported', { bookId: old.id });
+    if (old) ctx.db.run('DELETE FROM books WHERE id = ?', old.id);
+    const id = ctx.db.insert(`INSERT INTO books(school_id, title, author, illustrator, lang, age, source, source_ref, credits, status, created_by)
+      VALUES (?,?,?,?, 'en', ?, 'asb', ?, ?, 'importing', ?)`, u.school_id, entry.title, entry.text, entry.pictures, ageOf(entry.level), entry.id, creditsOf(entry), u.id);
+    app.audit(ctx, 'book_import_started', `${id} asb ${entry.id}`);
+    const job = { db: ctx.db, user: ctx.user, demo: ctx.demo };
+    enqueue(() => importAsb(job, id, entry));
+    return { book: bookOut(ctx.db, u, ctx.db.get('SELECT * FROM books WHERE id = ?', id)) };
+  }, { noDemo: true });
+
+  /** Fetches one story and its pictures, keeps them only if every file matches the list, and puts one picture on every page. */
+  async function importAsb(job, bookId, entry) {
+    const { db } = job;
+    const list = app.asbList;
+    const failWith = (code) => db.run("UPDATE books SET status = 'failed', import_error = ?, updated_at = ? WHERE id = ?", String(code).slice(0, 60), nowIso(), bookId);
+    const fetchChecked = async (url, want, maxBytes) => {
+      let buf;
+      try { buf = await app.fetchUrl(url, maxBytes, ASB_HOSTS); } catch { throw Object.assign(new Error('asb_unreachable'), { code: 'asb_unreachable' }); }
+      if (!Buffer.isBuffer(buf) || sha256Of(buf) !== want) throw Object.assign(new Error('asb_changed'), { code: 'asb_changed' });
+      return buf;
+    };
+    const saved = [];
+    try {
+      const md = (await fetchChecked(textUrl(list, entry), entry.sha256, 512 * 1024)).toString('utf8');
+      const pages = pagesFrom(md);
+      if (pages.length !== entry.pages || !pages.every((p) => p)) return failWith('asb_changed');
+      // The cover is the first picture; page n has picture n + 1. Every page must get its picture, or nothing is kept.
+      for (const [file, want] of entry.images) {
+        if (!db.get('SELECT 1 AS x FROM books WHERE id = ?', bookId)) throw Object.assign(new Error('gone'), { code: 'gone' });
+        const buf = await fetchChecked(imageUrl(list, entry, file), want, 3 * 1024 * 1024);
+        const id = await saveBookImage(job, buf, `${entry.id}-${file}`);
+        if (!id) throw Object.assign(new Error('asb_picture_missing'), { code: 'asb_picture_missing' });
+        saved.push(id);
+      }
+      if (!db.get('SELECT 1 AS x FROM books WHERE id = ?', bookId)) throw Object.assign(new Error('gone'), { code: 'gone' });
+      db.tx(() => {
+        pages.forEach((text, i) => db.run('INSERT INTO book_pages(book_id, position, text, image_file, image_alt, flags) VALUES (?,?,?,?,?,?)',
+          bookId, i, clip(text, MAX_TEXT), saved[i + 1], '', JSON.stringify(checkText(text, 'en'))));
+        db.run("UPDATE books SET status = 'review', import_error = NULL, cover_file = ?, updated_at = ? WHERE id = ?", saved[0], nowIso(), bookId);
+      });
+    } catch (e) {
+      // Pictures already stored for a story that could not be finished are removed again.
+      for (const id of saved) {
+        const f = db.get('SELECT * FROM files WHERE id = ?', id);
+        if (f) { app.files.removePaths([f.path]); db.run('DELETE FROM files WHERE id = ?', id); }
+      }
+      if (e.code !== 'gone') failWith(e.code || 'asb_unreachable');
+    }
+  }
 
   // ---- The starter-books file (1.20.0) ---------------------------------------------------------------
   r.post('/api/books/pack/download', (ctx) => {

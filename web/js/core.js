@@ -285,6 +285,10 @@ export function errorText(e) {
     book_bad_zip: t('That is not a Project Gutenberg “HTML (zip)” file.'),
     import_wrong_book: t('Project Gutenberg sent a different book under this number. Nothing was added.'),
     import_failed_network: t('Your server could not reach Project Gutenberg. Upload the book’s file instead.'),
+    asb_not_in_list: t('This book is not on the African Storybook list.'),
+    asb_unreachable: t('Your server could not reach GitHub, where the African Storybook books are kept. Try again later.'), // 1.43.0
+    asb_changed: t('A file of this book is not the one Dyson-Nestbox checked, so nothing was added. Tell the people who develop Dyson-Nestbox.'),
+    asb_picture_missing: t('A picture of this book could not be stored, so nothing was added: every page must have its picture.'),
     import_not_found: t('Project Gutenberg does not have this book any more.'),
     import_no_text: t('No story was found in this book’s file.'),
     import_too_large: t('This book’s file is too big.'),
