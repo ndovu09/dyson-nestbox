@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 c281f743822e -->
+<!-- translated from admin.md, sha256 d8a2d0fd4847 -->
 # Guide pour les administrateurs de l’école
 
 Vous vous occupez du Dyson-Nestbox de votre école : les personnes, les classes, les paramètres et la fin de l’année. Les administrateurs peuvent voir toutes les données de l’école : votre compte doit donc utiliser la **connexion en deux étapes**. Depuis la version 1.28.2, un administrateur qui ne l’a pas activée ne peut rien faire d’autre tant qu’il ne l’a pas fait, et les sessions d’administration se terminent après 2 heures sans utilisation.
@@ -22,6 +22,7 @@ Vous vous occupez du Dyson-Nestbox de votre école : les personnes, les classes,
 |---|---|
 | Nom de l’école, Géré par, E-mail de contact | « Géré par » est montré aux familles avant qu’elles se connectent, pour qu’elles sachent qui est responsable de leurs données. |
 | Langue par défaut | Utilisée pour les nouveaux comptes sans langue. Chacun peut changer sa propre langue. |
+| Pays | (1.38.0) Luxembourg, France, Allemagne, Royaume-Uni, Gambie ou « Un autre pays ». Les pages de confidentialité, la lettre aux parents et **Signaler une inquiétude** nomment la loi sur la protection des données, l’autorité et les numéros d’urgence de ce pays. Voir [le pays de votre école](../legal/countries.md#francais). |
 | Lien vers la notice d’information sur la vie privée | Lien vers votre notice publiée (modèle dans `docs/legal/`). |
 | Dernier jour de l’année scolaire | Ce jour-là, les paquets Hatch sont préparés et envoyés aux parents. |
 | Jours pour télécharger / Téléchargements permis par lien | Par défaut 30 jours et 10 téléchargements. Après la date limite, tout est supprimé. |

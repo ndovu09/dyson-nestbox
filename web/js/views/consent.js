@@ -4,6 +4,10 @@
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, get, post, api, state, go, toast, modal, field, busy, fmtDate, confirmBox, errorText } from '../core.js';
+import { countryOf } from '../country.js';
+
+// 1.38.0: Luxembourg's Civil Code is quoted only to families of schools in Luxembourg
+const lu = () => countryOf().parents === 'lu';
 
 export const ITEM_TEXT = (item, name) => ({
   account: {
@@ -114,7 +118,7 @@ export async function parentChoices(main, { id }) {
   main.append(cards,
     h('div', { class: 'card stack small-gap' },
       h('p', { class: 'small' }, '• ', t('No answer counts as no.')),
-      h('p', { class: 'small' }, '• ', t('If parents give different answers, the school treats it as no until you agree. Under Luxembourg law (Civil Code, art. 372-1) parents who share parental authority decide together.')),
+      h('p', { class: 'small' }, '• ', t('If parents give different answers, the school treats it as no until you agree.'), lu() ? ' ' + t('Under Luxembourg law (Civil Code, art. 372-1) parents who share parental authority decide together.') : ''),
       h('p', { class: 'small' }, '• ', t('{name}’s own wishes count too: teachers will not take or share a photo if {name} does not want them to.', { name })),
       h('p', { class: 'small' }, '• ', t('You can ask the school for a copy of everything, or for it to be corrected or deleted.'))),
     h('div', { class: 'row end' }, save));
@@ -212,7 +216,7 @@ export async function adminConsent(main, { nav, needs2fa }) {
         h('td', { class: 'center' }, c.waiting ? h('strong', null, c.waiting) : '0'), d.items.map((i) => h('td', { class: 'center' }, `${c.counts[i]} / ${c.total}`))))))),
     h('div', { class: 'card stack small-gap' }, h('h2', null, t('How the answers are combined')),
       h('p', { class: 'small' }, '• ', t('No answer counts as no.')),
-      h('p', { class: 'small' }, '• ', t('A no from any parent with parental responsibility wins. If parents disagree, the answer is no until they agree or a court decides (Civil Code, art. 372-1).')),
+      h('p', { class: 'small' }, '• ', t('A no from any parent with parental responsibility wins. If parents disagree, the answer is no until they agree or a court decides.'), lu() ? ' ' + t('(Luxembourg Civil Code, art. 372-1)') : ''),
       h('p', { class: 'small' }, '• ', t('Using Dyson-Nestbox, photos and voice in the child’s own nest: one parent’s yes is enough (an everyday act of parental authority).')),
       h('p', { class: 'small' }, '• ', t('Photos seen by other families: every parent with parental responsibility must agree, or a paper form signed by all of them.')),
       h('p', { class: 'small' }, '• ', t('Mark parents who do not hold parental responsibility on the pupil’s page in Pupils; their answers are then not counted.')),

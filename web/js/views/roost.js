@@ -57,9 +57,13 @@ export function roostCard() {
     const L = roostLevels();
     const r = d.result;
     const level = r?.tier && L[r.tier]
-      ? h('p', null, h('a', { class: 'oss-badge', href: d.page, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'oss-name' }, d.host), h('span', { class: 'oss-value ' + L[r.tier][1] }, L[r.tier][0])),
+      ? h('p', null, h('a', { class: 'oss-badge', href: d.page, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'oss-name' }, t('Dyson-Roost: this server')), h('span', { class: 'oss-value ' + L[r.tier][1] }, L[r.tier][0])),
         r.checkedAt ? h('span', { class: 'small muted' }, ' ', t('Checked {date}', { date: fmtDate(r.checkedAt) }), r.nextCheck ? ' · ' + t('Next check {date}', { date: fmtDate(r.nextCheck) }) : '') : null)
       : h('p', { class: 'muted' }, d.known === false ? t('Dyson-Roost does not know this server yet. Choose “Check again”.') : t('The first check is running. Look again in a few minutes.'));
+    // 1.37.1: the project's result, which every school shares and the sign-in page shows beside the server's
+    const pr = d.project;
+    const code = pr && L[pr.tier] ? h('p', null, h('a', { class: 'oss-badge', href: pr.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'oss-name' }, t('Dyson-Roost: the code')), h('span', { class: 'oss-value ' + L[pr.tier][1] }, `${L[pr.tier][0]} · ${pr.score} / 100`)),
+      h('span', { class: 'small muted' }, ' ', t('The same for every school. Your sign-in page shows both.'))) : null;
     const again = h('button', { class: 'btn ghost', type: 'button' }, '🔄 ', t('Check again'));
     again.addEventListener('click', busy(again, async () => { try { const x = await post('/api/admin/roost/check'); draw(x, x.outcome); } catch (e) { toast(errorText(e), 'error'); } }));
     const fresh = h('button', { class: 'btn ghost', type: 'button' }, t('New private link'));
@@ -69,8 +73,8 @@ export function roostCard() {
     }));
     const off = h('button', { class: 'btn ghost', type: 'button' }, t('Turn off'));
     off.addEventListener('click', busy(off, change({ on: false }, t('Dyson-Roost then removes this server and its results at its next check. Turn it off?'))));
-    const code = `<a href="${d.page}"><img src="${d.badge}" alt="Dyson-Roost: ${d.host}"></a>`;
-    box.replaceChildren(title, ...about, level,
+    const snippet = `<a href="${d.page}"><img src="${d.badge}" alt="Dyson-Roost: ${d.host}"></a>`;
+    box.replaceChildren(title, ...about, level, code,
       msg ? h('p', { class: 'notice' + (msg[1] === 'error' ? ' error' : '') }, msg[0]) : null,
       ...warn,
       h('h3', null, t('Your private link')),
@@ -78,7 +82,7 @@ export function roostCard() {
       d.privateLink ? copyBox(t('Your private link'), d.privateLink) : null,
       h('h3', null, t('Badge for your website')),
       h('p', { class: 'small' }, t('Paste this code where the badge should appear. It shows the level only. Visitors’ browsers then fetch the picture from Dyson-Roost.')),
-      copyBox(t('Badge for your website'), code, 3),
+      copyBox(t('Badge for your website'), snippet, 3),
       pages, listedRow,
       h('div', { class: 'row wrap' }, again, fresh, off));
   };

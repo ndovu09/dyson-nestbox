@@ -8,6 +8,7 @@ import { h, t, get, state, UI_LANGS as LANGS, featureOn } from '../core.js';
 import { adminNav, needs2fa } from './admin.js';
 import { LETTER, fill } from '../letter-text.js';
 import { qrSvg } from '../qr.js';
+import { letterAuthority } from '../country.js';
 
 const STORE_KEY = 'nb_parent_letter';
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; } };
@@ -49,6 +50,7 @@ export async function letterPage(main) {
       hosting: opts.hosting.trim() ? fill(L.hostingIn, { hosting: opts.hosting.trim() }) : '',
       backup: pub.backupDays ?? 30, yearEnd: longDate(s.yearEnd, opts.lang), days: s.downloadDays ?? 30, msg: s.messageRetentionDays ?? 365,
       contact: s.contactEmail || L.rightsNoContact,
+      authority: letterAuthority(null, L.rightsRegional), // 1.38.0: the authority of the school's country
     };
     const para = (txt) => h('p', null, fill(txt, v));
     const section = (title, ...body) => h('section', null, h('h3', null, title), ...body);

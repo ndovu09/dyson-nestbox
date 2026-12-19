@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 ec17af2b88ae -->
+<!-- translated from admin.en.md, sha256 3e43c48c1564 -->
 # Dyson-Nestbox: Guide fir d’Administrateure vun der Schoul
 <!-- subtitle: D’Schoul ariichten, de Betrib sécheren an heefeg Problemer léisen -->
 
@@ -7,7 +7,7 @@
 ## 1. Den éischten Dag
 
 1. Mellt Iech un a wielt an den **Astellungen** **Umeldung an zwee Schrëtt aschalten**. D’Admin-Säiten verlaangen dat.
-2. **Admin → Astellunge vun der Schoul**: Numm, „Bedriwwe vun“, Kontakt-E-Mail, Standardsprooch, Link op d’Dateschutzerklärung, leschte Schouldag, wéi laang Saache behale ginn, an d’Schoulnetzer, an deenen d’QR-Codë vun de Klasse funktionéieren.
+2. **Admin → Astellunge vun der Schoul**: Numm, „Bedriwwe vun“, Kontakt-E-Mail, Standardsprooch, Land, Link op d’Dateschutzerklärung, leschte Schouldag, wéi laang Saache behale ginn, an d’Schoulnetzer, an deenen d’QR-Codë vun de Klasse funktionéieren.
 3. **Admin → Funktiounen**: Schalt aus, wat Är Schoul net benotzt. Et gëtt näischt geläscht.
 4. **Admin → Personal**: Setzt d’Personal mat senger Roll derbäi. Kräizt **Responsabel fir de Kannerschutz** a **Bibliothekär** bei de richtege Persounen un. Wielt d’Roll **IT-Administrateur** fir déi Persoun, déi sech ëm Dyson-Nestbox këmmert: si gesäit nëmmen Zoustand a Serverstatus, an nëmme si kritt Problemmeldungen a Serverwarnungen.
 5. Setzt **Kanner** an **Elteren** een nom aneren derbäi, oder mat **Import an iSAMS** (CSV, iSAMS, OneRoster). Dir gesitt ëmmer fir d’éischt eng Virschau.

@@ -19,6 +19,7 @@ import { speakButton } from '../speak.js';
 import { accessForm, applyAccess } from '../access.js';
 import { issueNotice, withConsentCheck } from './consent.js';
 import { translateButton } from '../translate.js';
+import { dangerText } from '../country.js';
 
 /** "ⓘ How this works" link to the built-in documentation of this version. */
 export const howLink = (docPath, label) => h('a', { href: guideUrl(docPath), target: '_blank', rel: 'noopener', class: 'how-link' }, 'ⓘ ', label || t('How this works'));
@@ -950,7 +951,7 @@ export function reportConcern({ pupilId, postId } = {}) {
   const body = h('textarea', { rows: 5, required: true, maxlength: 5000 });
   const send = h('button', { class: 'btn primary', type: 'button' }, t('Send to the safeguarding lead'));
   const close = modal(t('Report a concern'), [
-    h('p', null, t('Your report goes straight to the school’s safeguarding lead. If a child is in immediate danger, call 112.')),
+    h('p', null, t('Your report goes straight to the school’s safeguarding lead.'), ' ', dangerText()),
     field(t('What happened?'), body), send]);
   send.addEventListener('click', busy(send, async () => {
     if (!body.value.trim()) return;

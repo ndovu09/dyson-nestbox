@@ -21,6 +21,7 @@ You look after your school’s Dyson-Nestbox: people, classes, settings and the 
 |---|---|
 | School name, Run by, Contact email | “Run by” is shown to families before they sign in, so they know who is responsible for their data. |
 | Default language | Used for new accounts without a language. Everyone can change their own language. |
+| Country | (1.38.0) Luxembourg, France, Germany, United Kingdom, The Gambia or “Another country”. The privacy pages, the letter to parents and **Report a concern** name this country’s data protection law, its authority and its emergency numbers. See [the country of your school](../legal/countries.md). |
 | Privacy notice link | Link to your published privacy notice (template in `docs/legal/`). |
 | Last day of the school year | On this day Hatch packs are made and sent to parents. |
 | Days parents have to download / Downloads allowed per link | Default 30 days and 10 downloads. After the deadline everything is deleted. |

@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 c281f743822e -->
+<!-- translated from admin.md, sha256 d8a2d0fd4847 -->
 # Guide fir d’Administrateure vun der Schoul
 
 Dir këmmert Iech ëm den Dyson-Nestbox vun Ärer Schoul: d’Leit, d’Klassen, d’Astellungen an d’Enn vum Schouljoer. D’Admins kënnen all Donnéeë vun der Schoul gesinn, dofir muss Äre Kont d’**Umeldung an zwee Schrëtt** benotzen. Zënter der Versioun 1.28.2 kann en Admin, deen se net ugeschalt huet, näischt anescht maachen, bis en et gemaach huet, an Admin-Sessiounen hale no 2 Stonnen ouni Notzung op.
@@ -22,6 +22,7 @@ Dir këmmert Iech ëm den Dyson-Nestbox vun Ärer Schoul: d’Leit, d’Klassen,
 |---|---|
 | Numm vun der Schoul, Bedriwwe vun, Kontakt-E-Mail | „Bedriwwe vun“ gëtt de Famillen gewisen, ier se sech umellen, sou datt se wëssen, wien fir hir Donnéeë verantwortlech ass. |
 | Standardsprooch | Fir nei Konten ouni Sprooch. Jiddereen kann seng eege Sprooch änneren. |
+| Land | (1.38.0) Lëtzebuerg, Frankräich, Däitschland, Vereenegt Kinnekräich, Gambia oder „En anert Land“. D’Dateschutzsäiten, de Bréif un d’Elteren an **Eng Suerg mellen** nennen d’Dateschutzgesetz, d’Autoritéit an d’Noutruffnummere vun dësem Land. Kuckt [d’Land vun Ärer Schoul](../legal/countries.md#letzebuergesch). |
 | Link op d’Informatiounen zum Dateschutz | Link op Är publizéiert Informatiounen (Modell an `docs/legal/`). |
 | Leschten Dag vum Schouljoer | Un deem Dag ginn d’Hatch-Päck gemaach an un d’Elteren geschéckt. |
 | Deeg fir erofzelueden / Downloads pro Link | Standard 30 Deeg an 10 Downloads. No der Frist gëtt alles geläscht. |

@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 ec17af2b88ae -->
+<!-- translated from admin.en.md, sha256 3e43c48c1564 -->
 # Dyson-Nestbox : guide pour les administrateurs de l’école
 <!-- subtitle: Mettre l’école en place, la faire fonctionner, et résoudre les problèmes courants -->
 
@@ -7,7 +7,7 @@
 ## 1. Le premier jour
 
 1. Connectez-vous et, dans **Paramètres**, choisissez **Activer la connexion en deux étapes**. Les pages d’administration l’exigent.
-2. **Admin → Paramètres de l’école** : nom, « Géré par », e-mail de contact, langue par défaut, lien vers la notice de confidentialité, dernier jour de l’année scolaire, durées de conservation, et réseaux de l’école où les codes QR de classe fonctionnent.
+2. **Admin → Paramètres de l’école** : nom, « Géré par », e-mail de contact, langue par défaut, pays, lien vers la notice de confidentialité, dernier jour de l’année scolaire, durées de conservation, et réseaux de l’école où les codes QR de classe fonctionnent.
 3. **Admin → Fonctions** : désactivez ce que votre école n’utilise pas. Rien n’est supprimé.
 4. **Admin → Personnel** : ajoutez le personnel avec son rôle. Cochez **Responsable de la protection de l’enfance** et **Bibliothécaire** pour les bonnes personnes. Choisissez le rôle **Administrateur informatique** pour la personne qui s’occupe de Dyson-Nestbox : elle ne voit que État et État du serveur, et elle seule reçoit les signalements de problèmes et les alertes du serveur.
 5. Ajoutez les **élèves** et les **parents** un par un, ou avec **Importation et iSAMS** (CSV, iSAMS, OneRoster). Vous voyez toujours un aperçu d’abord.

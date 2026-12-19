@@ -25,7 +25,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { Db } from '../server/db.js';
 import { PRESETS, checkTheme, themeVars, contrast } from '../web/js/theme.js';
 import { checkItem, masteryLevels, rankFor } from '../server/routes/times.js';
-import { cmpVersion, changesSince } from '../server/routes/updates.js';
+import { cmpVersion, changesSince, whyFailed } from '../server/routes/updates.js';
 
 let app, server, base, dataDir;
 const SETUP = 'setup-secret-123';
@@ -952,6 +952,53 @@ test('assessment export: iSAMS layout with SchoolID, filters, preview, Excel and
   assert.equal((await teacher.post('/api/export/marks', { classIds: [999999], format: 'preview' })).status, 404);
   assert.equal((await parent.post('/api/export/marks', { classIds: [classId], format: 'preview' })).status, 403);
   await teacher.del(`/api/assignments/${made.id}`);
+});
+
+test('1.37.1: updates – when the code host cannot be asked, the page says why and what it last knew', async () => {
+  const now = Date.parse('2026-12-18T21:00:00Z');
+  assert.deepEqual(whyFailed({ http: 429, retryAfter: '600' }, now), { code: 429, reason: 'rate_limited', retryAt: '2026-12-18T21:10:00.000Z' });
+  assert.deepEqual(whyFailed({ http: 429, retryAfter: 'Fri, 18 Dec 2026 22:00:00 GMT' }, now), { code: 429, reason: 'rate_limited', retryAt: '2026-12-18T22:00:00.000Z' });
+  assert.deepEqual(whyFailed({ http: 429, retryAfter: '99999999' }, now), { code: 429, reason: 'rate_limited' }, 'a silly wait is not shown');
+  assert.deepEqual(whyFailed({ http: 503 }), { code: 503, reason: 'host_error' });
+  assert.deepEqual(whyFailed({ http: 404 }), { code: 404, reason: 'not_found' });
+  assert.deepEqual(whyFailed({ http: 403 }), { code: 403, reason: 'refused' });
+  assert.deepEqual(whyFailed(Object.assign(new Error('x'), { name: 'TimeoutError' })), { reason: 'timeout' });
+  assert.deepEqual(whyFailed(new SyntaxError('Unexpected token <')), { reason: 'bad_answer' });
+  assert.deepEqual(whyFailed(new TypeError('fetch failed')), { reason: 'unreachable' });
+
+  const realFetch = globalThis.fetch;
+  let answer = () => new Response(JSON.stringify([{ name: 'v99.0.0' }]), { status: 200 });
+  globalThis.fetch = async (url, o) => {
+    if (String(url).startsWith('https://forge.example/api/v1/repos/school/nestbox/tags')) return answer();
+    if (String(url).includes('/raw/tag/')) return new Response('## [99.0.0] – 2027\n- New\n', { status: 200 });
+    return realFetch(url, o);
+  };
+  const old = app.cfg.updateRepo;
+  try {
+    app.cfg.updateRepo = 'https://forge.example/school/nestbox';
+    const good = (await admin.get('/api/admin/updates?refresh=1')).data;
+    assert.deepEqual([good.error, good.reason, good.lastSeen], [null, null, null]);
+    // Too many requests: said, with the time to try again, and the release seen before is still named.
+    answer = () => new Response('Too Many Requests', { status: 429, headers: { 'Retry-After': '900' } });
+    const limited = (await admin.get('/api/admin/updates?refresh=1')).data;
+    assert.deepEqual([limited.error, limited.reason, limited.code, limited.host], ['check_failed', 'rate_limited', 429, 'forge.example']);
+    assert.ok(Date.parse(limited.retryAt) > Date.now() + 800000);
+    assert.deepEqual(limited.newer, [], 'nothing is offered for installing while the code host cannot confirm it');
+    assert.deepEqual([limited.lastSeen.latest, limited.lastSeen.newer], ['v99.0.0', true]);
+    assert.equal((await admin.post('/api/admin/updates/install', { tag: 'v99.0.0' })).status, 400);
+    // No connection, an error page instead of a list, a server error.
+    answer = () => { throw new TypeError('fetch failed'); };
+    assert.equal((await admin.get('/api/admin/updates?refresh=1')).data.reason, 'unreachable');
+    answer = () => new Response('<html>busy</html>', { status: 200 });
+    assert.equal((await admin.get('/api/admin/updates?refresh=1')).data.reason, 'bad_answer');
+    answer = () => new Response('', { status: 502 });
+    const down = (await admin.get('/api/admin/updates?refresh=1')).data;
+    assert.deepEqual([down.reason, down.code, down.retryAt], ['host_error', 502, null]);
+    // It answers again: the reason is gone.
+    answer = () => new Response(JSON.stringify([{ name: 'v99.0.0' }]), { status: 200 });
+    const back = (await admin.get('/api/admin/updates?refresh=1')).data;
+    assert.deepEqual([back.error, back.reason, back.newer], [null, null, ['v99.0.0']]);
+  } finally { globalThis.fetch = realFetch; app.cfg.updateRepo = old; }
 });
 
 test('updates: admins see new releases and can ask the server to install one', async () => {

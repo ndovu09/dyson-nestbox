@@ -38,7 +38,7 @@ Nothing from the school's data is sent: no name of a pupil, a parent or a member
 | --- | --- |
 | Anyone who opens your server's page on Dyson-Roost, or the badge | The level, the date of the check, and which software it is |
 | Whoever has the private link | Every result and the list of what to improve |
-| Visitors of your sign-in page | A line **This server** with the level, on the **Security checks** card |
+| Visitors of your sign-in page | Both Dyson-Roost results on the **Security checks** card (1.37.1): **the code**, which is the project's result and the same for every school, and **this server**, which is yours |
 | Dyson-Roost's public list of servers | Your server only if you tick **Show this server in Dyson-Roost's public list** |
 
 **New private link** makes a new key; the old link stops working when Dyson-Roost next reads the file.

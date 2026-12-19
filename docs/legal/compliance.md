@@ -6,6 +6,8 @@
 
 ## Summary
 
+> **A school outside the European Union** (1.38.0): this page is about the GDPR. Choose your country under **Admin → School settings → Country** and read [the country of your school](countries.md), which has a checklist for The Gambia.
+
 Dyson-Nestbox is built to let a school meet the General Data Protection Regulation (GDPR) and Luxembourg law, but the software cannot make a school compliant on its own. The school is the controller: it decides which features to use, why, and for how long, and it must complete and publish its own documents.
 
 This document explains, article by article, how Dyson-Nestbox supports each duty, and lists exactly what each school and each host must do. It is written for head teachers, data protection officers (DPOs), school admins and whoever runs the server.

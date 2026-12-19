@@ -5,6 +5,7 @@ import { h, t, api, get, post, state, go, toast, field, formData, busy, modal, c
 import { PRESETS, DEFAULT_THEME, checkTheme, themeVars, applyTheme, normHex } from '../theme.js';
 import { refreshMe, publicInfo, linkifiedText } from './public.js';
 import { howLink, yearbookConfirm } from './common.js';
+import { countryNames } from '../country.js';
 import { qrSvg } from '../qr.js';
 import { pupilConsentModal } from './consent.js';
 import { adminAppCard } from './android.js';
@@ -405,7 +406,10 @@ export async function settingsPage(main) {
     h('div', { class: 'card stack' }, h('h2', null, t('School')),
       field(t('School name'), inp('name', { required: true })), field(t('Run by (shown to families before they connect)'), inp('operator')),
       field(t('Privacy notice link'), inp('privacyUrl', { type: 'url' })), field(t('Contact email for data questions'), inp('contactEmail', { type: 'email' })),
-      field(t('Default language'), h('select', { name: 'defaultLang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: s.defaultLang === c }, n))))),
+      field(t('Default language'), h('select', { name: 'defaultLang' }, Object.entries(LANGS).map(([c, n]) => h('option', { value: c, selected: s.defaultLang === c }, n)))),
+      // 1.38.0: which country's law, authority and emergency numbers the pages name
+      field(t('Country'), h('select', { name: 'country' }, (d.countries || ['LU']).map((c) => h('option', { value: c, selected: s.country === c }, countryNames()[c] || c))),
+        t('The privacy pages, the letter to parents and “Report a concern” name this country’s data protection law, its authority and its emergency numbers. Choose “Another country” if yours is not listed: no law or number is then named.'))),
     h('div', { class: 'card stack' }, h('h2', null, t('End of year and deletion')),
       field(t('Last day of the school year'), inp('yearEnd', { type: 'date' }), t('On this day, Hatch packs are sent to parents.')),
       field(t('Days parents have to download'), inp('downloadDays', { type: 'number', min: 7, max: 90 })),
@@ -432,6 +436,7 @@ export async function settingsPage(main) {
   f.addEventListener('submit', busy(save, async () => {
     const v = formData(f);
     await api('PUT', '/api/admin/settings', v);
+    await refreshMe().catch(() => {}); // 1.38.0: the country applies at once
     toast(t('Saved.'));
   }));
   main.append(twoStepCard(d.twoStep), staffSignInCard(d.staffSignIn), brandingCard(d), stylesCard(d), frontInfoCard(d.frontInfo), legalCard(d.legal), accessibilityCard(d.accessibility), f, emailCard());

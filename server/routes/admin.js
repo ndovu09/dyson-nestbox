@@ -2,6 +2,7 @@
 // roster sync, audit log, concerns, and schools (online multi-school version).
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
+import { COUNTRY_CODES, countryCode } from '../countries.js';
 import { FEATURES, featuresOff, isFeatureKey } from '../features.js';
 import { fail, readJson, sendFileRange } from '../http.js';
 import { requireUser, requireAdmin, STAFF, SCHOOL_ACCOUNTS, IT, pupilName, fullName, twoStepRequired, twoStepReason } from '../perms.js';
@@ -377,12 +378,13 @@ export function register(r, app) {
     quiet_start: 'time', quiet_end: 'time', quiet_weekends: 'bool', message_retention_days: [30, 730], staff_grace_days: [0, 90],
     google_domain: 'text', microsoft_tenant: 'text', class_code_networks: 'text', link_domains: 'text', pupil_idle_minutes: [5, 120],
     break_minutes: [0, 90], consent_required: 'bool',
+    country: 'country', // 1.38.0: which country's law, authority and emergency numbers the pages name
   };
   const camel = (s) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase());
   r.get('/api/admin/settings', (ctx) => {
     admin(ctx);
     const s = ctx.db.get('SELECT * FROM schools WHERE id = ?', ctx.user.school_id);
-    return { settings: Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), legal: { own: cleanLegal(s.legal), server: ctx.app.cfg.legal || {} }, twoStep: twoStepInfo(ctx.db, s), staffSignIn: staffSignInInfo(ctx.db, s), accessibility: cleanAccessibility(s.accessibility), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
+    return { settings: { ...Object.fromEntries(Object.keys(SETTINGS).map((k) => [camel(k), s[k]])), country: countryCode(cfg, s) }, countries: COUNTRY_CODES, yearState: s.year_state, theme: parseTheme(s.theme), styles: cleanStyles(s.styles), legal: { own: cleanLegal(s.legal), server: ctx.app.cfg.legal || {} }, twoStep: twoStepInfo(ctx.db, s), staffSignIn: staffSignInInfo(ctx.db, s), accessibility: cleanAccessibility(s.accessibility), logoUrl: logoUrl(s), frontInfo: parseFrontInfo(s.front_info),
       // 1.16.2: features the admin can switch on and off, with the practice apps installed on this server
       features: { off: [...featuresOff(s)], list: FEATURES, apps: [...(app.practiceApps?.values() || [])].map((x) => ({ key: 'app:' + x.id, name: x.name, icon: x.icon })) } };
   });
@@ -426,6 +428,7 @@ export function register(r, app) {
       let val;
       if (type === 'text') val = String(v).trim().slice(0, 300);
       else if (type === 'lang') { if (!LANGS.includes(v)) continue; val = v; }
+      else if (type === 'country') { if (!COUNTRY_CODES.includes(v)) continue; val = v; }
       else if (type === 'bool') val = v ? 1 : 0;
       else if (type === 'time') { if (!/^\d{2}:\d{2}$/.test(v)) continue; val = v; }
       else if (type === 'date') { if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) continue; val = v || null; }

@@ -6,6 +6,8 @@
 
 ## Resumé
 
+> **Eng Schoul baussent der Europäescher Unioun** (1.38.0): Dës Säit geet iwwer d’DSGVO. Wielt Äert Land ënner **Administratioun → Astellunge vun der Schoul → Land** a liest [d’Land vun Ärer Schoul](countries.md#letzebuergesch) mat enger Checklëscht fir Gambia.
+
 Dyson-Nestbox ass sou gebaut, datt eng Schoul d’Dateschutz-Grondveruerdnung (DSGVO) an d’lëtzebuergescht Recht respektéiere kann – mee d’Software eleng mécht eng Schoul net konform. D’Schoul ass de Responsabelen: si decidéiert, wéi eng Funktiounen se benotzt, firwat a wéi laang, a si muss hir eege Dokumenter opstellen a publizéieren.
 
 Dëst Dokument erkläert Artikel fir Artikel, wéi Dyson-Nestbox bei all Flicht hëlleft, a weist genee, wat all Schoul an all Bedreiwer maache muss. Et riicht sech un d’Schoulleedung, d’Dateschutzbeoptragten (DSB), d’Administrateure vun der Schoul an un déi Persoun, déi de Server bedreift.

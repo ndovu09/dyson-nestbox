@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 import { h, t, api, get, post, state, go, toast, errorText, field, fieldError, passwordField, formData, busy, UI_LANGS, setLang, query, fmtDate } from '../core.js';
 import { guideLink } from './guide.js';
+import { rightsText } from '../country.js';
 import { androidCard } from './android.js';
 
 export async function refreshMe() {
@@ -93,9 +94,11 @@ function securityChecksCard(badges) {
       re ? pill(re.url, 'REUSE', re.compliant ? t('compliant') : t('not yet compliant'), re.compliant ? 'bp-passing' : 'bp-progress') : null),
     // On a school's own server the result is about the project, not about that server: say so (everywhere but the project's own site).
     ro && ROOST[ro.tier] ? h('p', null, t('Dyson-Roost is the project’s own weekly check of the Dyson-Nestbox code and of the project’s website, dyson-nestbox.fr. The same people make both, so it is not an independent check.'), st || location.hostname === 'dyson-nestbox.fr' ? '' : ' ' + t('It does not test this school’s server.')) : null,
-    ro && ROOST[ro.tier] ? h('div', { class: 'row wrap' }, pill(ro.url, 'Dyson-Roost', `${ROOST[ro.tier][0]} · ${ro.score} / 100`, ROOST[ro.tier][1])) : null,
     st && ROOST[st.tier] ? h('p', null, t('This server is checked by Dyson-Roost too, from outside, every week: its HTTPS and security settings, its privacy and legal notices, and whether Dyson-Nestbox is up to date.')) : null,
-    st && ROOST[st.tier] ? h('div', { class: 'row wrap' }, pill(st.url, t('This server'), ROOST[st.tier][0], ROOST[st.tier][1])) : null,
+    // 1.37.1: both Dyson-Roost results side by side: the project's (the code every school shares) and this server's own
+    (ro && ROOST[ro.tier]) || (st && ROOST[st.tier]) ? h('div', { class: 'row wrap' },
+      ro && ROOST[ro.tier] ? pill(ro.url, t('Dyson-Roost: the code'), `${ROOST[ro.tier][0]} · ${ro.score} / 100`, ROOST[ro.tier][1]) : null,
+      st && ROOST[st.tier] ? pill(st.url, t('Dyson-Roost: this server'), ROOST[st.tier][0], ROOST[st.tier][1]) : null) : null,
     h('p', { class: 'muted small' }, checked ? t('Checked {date}', { date: fmtDate(checked) }) + (outside ? ' · ' : '') : '', outside ? t('The results open on the OpenSSF and REUSE websites.') : ''));
 }
 
@@ -537,7 +540,7 @@ export async function privacy(main) {
       h('li', null, h('a', { href: '/docs/transparency.md', target: '_blank', rel: 'noopener' }, t('How to check all of this yourself'))),
       d.sourceUrl ? h('li', null, h('a', { href: d.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, t('Source code (EUPL-1.2)')), d.version ? ' · ' + t('Version {v}', { v: d.version }) : '') : null),
     h('h2', null, t('Your rights')),
-    h('p', null, t('You can ask the school for a copy of your data, to correct it or to delete it (GDPR articles 15 to 21). In Luxembourg, you can also contact the CNPD (cnpd.public.lu).')));
+    h('p', null, rightsText(d.country))); // 1.38.0: the law and the authority of the school's country
 }
 
 /** 1.16.1: the legal notice of this installation (Directive 2000/31/EC art. 5: Luxembourg law of 14 August 2000, French LCEN art. 1-1); 1.28.1: the school's own details where its admin gave them. */
@@ -574,10 +577,13 @@ export async function accessibilityStatement(main) {
     none: t('This website is not yet compliant with the European standard EN 301 549 V3.2.1. The problems are listed below.'),
   }[A.status];
   const langs = Object.keys(A.issues || {});
+  const lu = (A.country || 'LU') === 'LU';
   const lang = A.issues?.[state.lang] ? state.lang : langs[0];
   main.append(h('div', { class: 'card stack' },
     h('h1', null, '♿ ', t('Accessibility statement')),
-    h('p', null, t('{school} is committed to making its Dyson-Nestbox website and app accessible, in accordance with the Luxembourg law of 28 May 2019 on the accessibility of websites and mobile applications of public sector bodies.', { school: A.school })),
+    // 1.38.0: Luxembourg's law and its enforcement procedure are named only for schools in Luxembourg
+    h('p', null, lu ? t('{school} is committed to making its Dyson-Nestbox website and app accessible, in accordance with the Luxembourg law of 28 May 2019 on the accessibility of websites and mobile applications of public sector bodies.', { school: A.school })
+      : t('{school} is committed to making its Dyson-Nestbox website and app accessible.', { school: A.school })),
     h('p', { class: 'small muted' }, t('This statement applies to {url}.', { url: A.baseUrl })),
     h('h2', null, t('Compliance status')), h('p', null, status),
     A.status !== 'full' ? [h('h2', null, t('Content that is not accessible')),
@@ -591,8 +597,8 @@ export async function accessibilityStatement(main) {
       A.reviewed ? ' ' + t('It was last reviewed on {date}.', { date: fmtDate(A.reviewed, { day: 'numeric', month: 'long', year: 'numeric' }) }) : ''),
     h('h2', null, t('Feedback and contact')),
     h('p', null, t('If you find an accessibility problem, or need information in another format, write to us:'), ' ', h('a', { href: 'mailto:' + A.contact }, A.contact)),
-    h('h2', null, t('Enforcement procedure')),
-    h('p', null, t('If you have not had a satisfactory answer, you can contact the Service information et presse (SIP), which monitors digital accessibility in Luxembourg, or the Ombudsman of the Grand Duchy of Luxembourg.'), ' ',
+    lu ? h('h2', null, t('Enforcement procedure')) : null,
+    !lu ? null : h('p', null, t('If you have not had a satisfactory answer, you can contact the Service information et presse (SIP), which monitors digital accessibility in Luxembourg, or the Ombudsman of the Grand Duchy of Luxembourg.'), ' ',
       h('a', { href: 'https://accessibilite.public.lu/', target: '_blank', rel: 'noopener noreferrer' }, 'accessibilite.public.lu'), ' · ',
       h('a', { href: 'https://www.ombudsman.lu/', target: '_blank', rel: 'noopener noreferrer' }, 'ombudsman.lu'))));
 }

@@ -88,10 +88,11 @@ export function parseScorecard(json) {
 }
 
 /** Asks the four services; keeps the previous answer for any that fails. Returns what is stored now. */
-export async function refreshBadges(app) {
+export async function refreshBadges(app, only = null) {
   const stored = readBadges(app.db) || {};
   const next = { ...stored };
   for (const [name, parse] of [['bestPractices', parseBestPractices], ['scorecard', parseScorecard], ['reuse', parseReuse], ['roost', parseRoost]]) {
+    if (only && !only.includes(name)) continue; // 1.37.1: a server with its own Dyson-Roost badge asks for the project's result too
     try {
       const buf = await fetchOut(SOURCES[name].url, { hosts: SOURCES[name].hosts, maxBytes: 512 * 1024, timeoutMs: 20000, accept: 'application/json' });
       const parsed = parse(JSON.parse(buf.toString('utf8')));
@@ -112,9 +113,11 @@ export function readBadges(db) {
 /** What /api/public/school adds for the sign-in page, or null when switched off or nothing is known yet. */
 export function publicBadges(cfg, db) {
   const site = publicSite(cfg, db); // 1.37.0: this server's own Dyson-Roost level, when its admin switched that on
-  if (!cfg.projectBadges) return site ? { bestPractices: null, baseline: null, scorecard: null, reuse: null, roost: null, site } : null;
   const b = readBadges(db);
   const roost = b?.roost && Date.parse(b.roost.expires) > Date.now() ? b.roost : null; // 1.36.0: a result that ran out is not shown
+  // 1.37.1: a server with its own badge shows both Dyson-Roost results, the project's and its own, also when the
+  // other project results are switched off.
+  if (!cfg.projectBadges) return site ? { bestPractices: null, baseline: null, scorecard: null, reuse: null, roost: roost ? { tier: roost.tier, score: roost.score, checked: roost.checked, url: LINKS.roost } : null, site } : null;
   if (!b?.bestPractices && !b?.scorecard && !b?.reuse && !roost && !site) return null;
   const base = b?.bestPractices?.baseline;
   return {

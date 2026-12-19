@@ -20,6 +20,24 @@ export const cmpVersion = (a, b) => {
   return 0;
 };
 
+/** 1.37.1: why the code host could not be asked for the releases, in a few fixed words the page can explain.
+ *  rate_limited (429, with the time to try again when the host gives one), host_error (5xx), not_found (404),
+ *  refused (other answers), timeout (no answer in 8 seconds), unreachable (no connection), bad_answer (not a list). */
+export function whyFailed(e, now = Date.now()) {
+  if (e?.http) {
+    const code = Number(e.http);
+    const out = { code, reason: code === 429 ? 'rate_limited' : code >= 500 ? 'host_error' : code === 404 ? 'not_found' : 'refused' };
+    const ra = String(e.retryAfter ?? '').trim();
+    const secs = /^\d{1,6}$/.test(ra) ? Number(ra) : ra && !Number.isNaN(Date.parse(ra)) ? Math.round((Date.parse(ra) - now) / 1000) : 0;
+    if (code === 429 && secs > 0 && secs <= 86400) out.retryAt = new Date(now + secs * 1000).toISOString();
+    return out;
+  }
+  if (e?.reason) return { reason: e.reason };
+  if (e?.name === 'TimeoutError' || e?.name === 'AbortError') return { reason: 'timeout' };
+  if (e instanceof SyntaxError) return { reason: 'bad_answer' };
+  return { reason: 'unreachable' };
+}
+
 /** Sections of CHANGELOG.md for versions newer than `current`. */
 export function changesSince(md, current) {
   const out = [];
@@ -40,6 +58,7 @@ export function register(r, app) {
   const statusFile = { toString: () => pick('update-status.json') };
   const logFile = { toString: () => pick('update.log') };
   let cache = null;
+  let lastGood = null; // 1.37.1: the releases seen the last time the code host answered
 
   // Single school: its admins (with two-step sign-in). Several schools: the platform owner only.
   const requireUpdater = (ctx) => {
@@ -65,16 +84,21 @@ export function register(r, app) {
     const raw = (tag) => (u.hostname === 'github.com' ? `https://raw.githubusercontent.com/${owner}/${repo}/${tag}/CHANGELOG.md` : `${u.origin}/${owner}/${repo}/raw/tag/${tag}/CHANGELOG.md`);
     try {
       const res = await fetch(api, { signal: AbortSignal.timeout(8000), headers: { Accept: 'application/json', 'User-Agent': 'dyson-nestbox' } });
-      if (!res.ok) throw new Error('http ' + res.status);
-      const tags = (await res.json()).map((x) => x.name).filter((n) => TAG.test(n)).sort((a, b) => cmpVersion(b, a));
+      if (!res.ok) throw Object.assign(new Error('http ' + res.status), { http: res.status, retryAfter: res.headers.get('retry-after') });
+      const list = await res.json();
+      if (!Array.isArray(list)) throw Object.assign(new Error('not a list'), { reason: 'bad_answer' });
+      const tags = list.map((x) => x?.name).filter((n) => TAG.test(n)).sort((a, b) => cmpVersion(b, a));
       let changes = '';
       if (tags[0] && cmpVersion(tags[0], cfg.version) > 0) {
         const c = await fetch(raw(tags[0]), { signal: AbortSignal.timeout(8000) }).catch(() => null);
         if (c?.ok) changes = changesSince(await c.text(), cfg.version);
       }
       cache = { at: Date.now(), tags, changes };
+      lastGood = tags.length ? { tags, at: cache.at } : null;
     } catch (e) {
-      cache = { at: Date.now(), tags: [], error: 'check_failed' };
+      // 1.37.1: say why, so "try again later" is not the only thing an admin has to go on. The releases last seen
+      // stay on the page (marked as such); nothing is installed from them unless the code host confirms the tag.
+      cache = { at: Date.now(), tags: [], error: 'check_failed', ...whyFailed(e), host: new URL(api).hostname, lastGood };
     }
     return cache;
   }
@@ -87,6 +111,9 @@ export function register(r, app) {
     return {
       current: cfg.version, mode: cfg.webUpdates ? 'web' : 'manual', repo: cfg.updateRepo, latest: rel.tags[0] || null,
       newer, changes: rel.changes || '', checkedAt: new Date(rel.at).toISOString(), error: rel.error || null, status: readStatus(),
+      // 1.37.1: why the check failed, and what was known the last time it worked
+      reason: rel.reason || null, code: rel.code || null, host: rel.host || null, retryAt: rel.retryAt || null,
+      lastSeen: rel.lastGood ? { latest: rel.lastGood.tags[0], newer: cmpVersion(rel.lastGood.tags[0], cfg.version) > 0, at: new Date(rel.lastGood.at).toISOString() } : null,
     };
   });
 
