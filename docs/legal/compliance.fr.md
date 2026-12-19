@@ -6,6 +6,8 @@
 
 ## Résumé
 
+> **Une école hors de l’Union européenne** (1.38.0) : cette page traite du RGPD. Choisissez votre pays sous **Administration → Paramètres de l’école → Pays** et lisez [le pays de votre école](countries.md#francais), qui contient une liste de contrôle pour la Gambie.
+
 Dyson-Nestbox est conçu pour permettre à une école de respecter le règlement général sur la protection des données (RGPD) et le droit luxembourgeois, mais le logiciel ne peut pas rendre une école conforme à lui seul. L’école est responsable du traitement : elle décide quelles fonctions utiliser, pourquoi et pour combien de temps, et elle doit établir et publier ses propres documents.
 
 Ce document explique, article par article, comment Dyson-Nestbox aide à remplir chaque obligation, et énumère précisément ce que chaque école et chaque hébergeur doivent faire. Il s’adresse aux directions d’école, aux délégués à la protection des données (DPD), aux administrateurs de l’école et à la personne qui gère le serveur.

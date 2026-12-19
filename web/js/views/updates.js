@@ -9,6 +9,21 @@ const STATE = () => ({
   done: ['✅', t('Installed.')], failed: ['⚠️', t('The update did not work. The previous version was put back.')], refused: ['⛔', t('The server refused this update.')],
 });
 
+// 1.37.1: why the releases could not be checked, in words an admin can act on.
+function why(d) {
+  const host = d.host || t('the code host');
+  const again = d.retryAt ? t('Try again after {time}.', { time: fmtTime(d.retryAt) }) : t('Try again in an hour.');
+  return ({
+    rate_limited: t('{host} is answering “too many requests” to this server (error 429).', { host }) + ' ' + again,
+    host_error: t('{host} has a problem at the moment (error {code}). Try again later.', { host, code: d.code }),
+    not_found: t('The project was not found on {host} (error 404). Check UPDATE_REPO.', { host }),
+    refused: t('{host} refused the question (error {code}).', { host, code: d.code }),
+    timeout: t('{host} did not answer within 8 seconds. Try again later.', { host }),
+    unreachable: t('This server could not connect to {host}. Check its internet connection.', { host }),
+    bad_answer: t('{host} sent an answer this page could not read. Try again later.', { host }),
+  })[d.reason] || t('Could not reach the project’s releases. Try again later.');
+}
+
 export async function updatesPage(main, { nav, needs2fa }) {
   if (nav) main.append(h('h1', null, t('School admin')), nav('updates'));
   else main.append(h('h1', null, t('Updates')));
@@ -30,7 +45,8 @@ export async function updatesPage(main, { nav, needs2fa }) {
     box.replaceChildren(
       h('div', { class: 'card stack' }, h('h2', null, '🔄 ', t('Updates')),
         h('p', null, t('Installed version: {v}', { v: 'v' + d.current })),
-        d.error ? h('p', { class: 'notice error' }, d.error === 'no_update_repo' ? t('No project address is set, so updates cannot be checked. Set UPDATE_REPO (or homepage in package.json).') : t('Could not reach the project’s releases. Try again later.')) : null,
+        d.error ? h('p', { class: 'notice error' }, d.error === 'no_update_repo' ? t('No project address is set, so updates cannot be checked. Set UPDATE_REPO (or homepage in package.json).') : why(d)) : null,
+        d.error && d.lastSeen ? h('p', { class: 'small' }, t('Last time it answered ({time}), the newest release was {v}.', { time: fmtTime(d.lastSeen.at), v: d.lastSeen.latest }), ' ', t('Updating on the server itself still works: see the update guide.')) : null,
         !d.error && !d.newer.length ? h('p', { class: 'good' }, '✅ ', t('You have the newest version.')) : null,
         d.newer.length ? h('p', null, h('strong', null, t('New version available: {v}', { v: d.newer[0] }))) : null,
         h('p', { class: 'small muted' }, t('Checked {time}', { time: fmtTime(d.checkedAt) }), d.repo ? [' · ', h('a', { href: d.repo + '/releases', target: '_blank', rel: 'noopener' }, t('All releases'))] : null),

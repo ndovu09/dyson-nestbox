@@ -99,6 +99,8 @@ test('1.37.0: off by default; one switch publishes the consent file and tells Dy
     s.t.answer = (method, p) => {
       if (method === 'POST' && p === '/api/sites') { fileWhenAsked = readState(s.app.db).on; return { status: 202, body: { queued: true } }; }
       if (method === 'GET' && p === '/api/sites/nestbox.ecole-a.lu') return { status: 200, body: { public: { tier: 'silver', checkedAt: new Date().toISOString(), expires: new Date(Date.now() + 30 * 86400000).toISOString(), project: 'codeberg.org/ndovu09/dyson-nestbox' }, site: { hasKey: true, checking: false, nextCheck: new Date(Date.now() + 6 * 86400000).toISOString() } } };
+      // 1.37.1: the project's own result is asked for too, so the sign-in page can show both
+      if (method === 'GET' && p === '/api/projects/codeberg.org/ndovu09/dyson-nestbox') return { status: 200, body: { project: { key: 'codeberg.org/ndovu09/dyson-nestbox', tier: 'working', score: 92, checkedAt: new Date().toISOString(), expires: new Date(Date.now() + 30 * 86400000).toISOString() }, report: {}, history: [] } };
       return { status: 404, body: {} };
     };
     const on = await s.call(s.admin, 'POST', '/api/admin/roost', { on: true });
@@ -132,6 +134,12 @@ test('1.37.0: off by default; one switch publishes the consent file and tells Dy
     // The sign-in page shows this server's own level, also when the project's results are switched off.
     assert.equal(s.app.cfg.projectBadges, false);
     assert.deepEqual(publicBadges(s.app.cfg, s.app.db).site.tier, 'silver');
+    // 1.37.1: and beside it the project's result (the code every school shares): both Dyson-Roost badges.
+    const both = (await s.call(null, 'GET', '/api/public/school')).json.badges;
+    assert.deepEqual([both.roost.tier, both.roost.score, both.site.tier], ['working', 92, 'silver']);
+    assert.equal(both.roost.url, `${ROOST_ORIGIN}/r/codeberg.org/ndovu09/dyson-nestbox`);
+    assert.equal(both.scorecard, null, 'the other project results stay off');
+    assert.deepEqual([on.json.project.tier, on.json.project.score], ['working', 92], 'the admin card shows it too');
     assert.equal((await s.call(null, 'GET', '/api/public/school')).json.badges.site.url, `${ROOST_ORIGIN}/s/nestbox.ecole-a.lu`);
 
     // In the public list only when chosen; a new private link changes the fingerprint.

@@ -59,6 +59,18 @@ Settings:
 - `UPDATE_REPO` (default: `homepage` in package.json) is the project checked for releases.
 - `WEB_UPDATES=true` is set by the script. To turn the feature off, run `systemctl disable --now nestbox-update.path` and set `WEB_UPDATES=false`.
 
+**When the Updates page cannot check for releases (1.37.1).** To fill the page, the server asks the code host (Codeberg, unless `UPDATE_REPO` says otherwise) for the list of release tags and waits 8 seconds. When that fails, the page says why:
+
+| The page says | What it means | What to do |
+| --- | --- | --- |
+| … is answering "too many requests" to this server (error 429) | The code host limits how often one address may ask. Another program on the same server that asks the same host counts too. | Wait until the time shown, or an hour. Do not press **Check again** repeatedly. |
+| … has a problem at the moment (error 5xx) | The code host itself is in trouble. | Try again later. |
+| … did not answer within 8 seconds | The code host is slow, or the way to it is. | Try again later. |
+| This server could not connect to … | No internet connection from the server, or its DNS does not work. | On the server: `curl -I https://codeberg.org`. |
+| The project was not found … (error 404) | `UPDATE_REPO` points to a project that does not exist. | Correct `UPDATE_REPO` and restart. |
+
+The page also names the newest release it saw the last time the host answered. Updating on the server itself, with `deploy/update.sh`, does not use this page.
+
 ## Signed releases (1.16.1)
 
 Every server release tag (`v1.16.1` and later) is signed with a maintainer's SSH signing key (1.30.1: each maintainer has their own), and a published release tag is never changed. Your server can check this before installing anything, so even someone who took over the project's Codeberg account could not push code onto your server.

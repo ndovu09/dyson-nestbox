@@ -143,6 +143,8 @@ export function loadConfig(overrides = {}) {
     proxyHops: Math.max(1, Math.min(5, int(env.TRUSTED_PROXY_HOPS, 1))),
     secret: Buffer.from(crypto.createHash('sha256').update(String(secret)).digest()),
     multiSchool: bool(overrides.multiSchool ?? env.MULTI_SCHOOL, false),
+    // 1.38.0: the country of the schools on this server unless a school chooses its own (server/countries.js): LU, FR, DE, GB, GM or XX
+    country: String(overrides.country ?? env.COUNTRY ?? '').trim().toUpperCase(),
     demoEnabled: bool(overrides.demoEnabled ?? env.DEMO_ENABLED, true),
     // 1.32.0: the project's OpenSSF results on the sign-in page; the server asks bestpractices.dev and api.scorecard.dev
     // (1.35.0: and api.reuse.software) once a day (server/badges.js). Off by default: a school's server contacts nobody new unless it is switched on.

@@ -1,4 +1,4 @@
-<!-- translated from admin.en.md, sha256 ec17af2b88ae -->
+<!-- translated from admin.en.md, sha256 3e43c48c1564 -->
 # Dyson-Nestbox: Anleitung für Schul-Admins
 <!-- subtitle: Die Schule einrichten, den Betrieb sichern und häufige Probleme lösen -->
 
@@ -7,7 +7,7 @@
 ## 1. Der erste Tag
 
 1. Melden Sie sich an und wählen Sie in **Einstellungen** **Zwei-Schritt-Anmeldung einschalten**. Die Admin-Seiten verlangen das.
-2. **Admin → Schuleinstellungen**: Name, „Betrieben von“, Kontakt-E-Mail, Standardsprache, Link zur Datenschutzerklärung, letzter Schultag, Aufbewahrungsfristen und die Schulnetze, in denen Klassen-QR-Codes funktionieren.
+2. **Admin → Schuleinstellungen**: Name, „Betrieben von“, Kontakt-E-Mail, Standardsprache, Land, Link zur Datenschutzerklärung, letzter Schultag, Aufbewahrungsfristen und die Schulnetze, in denen Klassen-QR-Codes funktionieren.
 3. **Admin → Funktionen**: Schalten Sie aus, was Ihre Schule nicht nutzt. Es wird nichts gelöscht.
 4. **Admin → Personal**: Fügen Sie das Personal mit seiner Rolle hinzu. Kreuzen Sie **Kinderschutzbeauftragte(r)** und **Bibliothekar/in** bei den richtigen Personen an. Wählen Sie die Rolle **IT-Administrator** für die Person, die Dyson-Nestbox betreut: Sie sieht nur Zustand und Serverstatus, und nur sie erhält Problemmeldungen und Serverwarnungen.
 5. Fügen Sie **Kinder** und **Eltern** einzeln hinzu oder mit **Import und iSAMS** (CSV, iSAMS, OneRoster). Sie sehen immer zuerst eine Vorschau.

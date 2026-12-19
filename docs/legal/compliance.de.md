@@ -6,6 +6,8 @@
 
 ## Zusammenfassung
 
+> **Eine Schule außerhalb der Europäischen Union** (1.38.0): Diese Seite behandelt die DSGVO. Wählen Sie Ihr Land unter **Verwaltung → Schuleinstellungen → Land** und lesen Sie [das Land Ihrer Schule](countries.md#deutsch) mit einer Checkliste für Gambia.
+
 Dyson-Nestbox ist so gebaut, dass eine Schule die Datenschutz-Grundverordnung (DSGVO) und das luxemburgische Recht einhalten kann – aber die Software allein macht eine Schule nicht konform. Die Schule ist die Verantwortliche: Sie entscheidet, welche Funktionen sie nutzt, wozu und wie lange, und sie muss ihre eigenen Unterlagen erstellen und veröffentlichen.
 
 Dieses Dokument erklärt Artikel für Artikel, wie Dyson-Nestbox jede Pflicht unterstützt, und listet genau auf, was jede Schule und jeder Betreiber tun muss. Es richtet sich an Schulleitungen, Datenschutzbeauftragte (DSB), Schul-Admins und an die Person, die den Server betreibt.

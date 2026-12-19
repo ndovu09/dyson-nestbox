@@ -11,6 +11,7 @@
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
 import { legalFor } from './legal.js';
+import { countryOf } from './countries.js';
 
 export const PAGE_LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it'];
 const T = {
@@ -34,7 +35,7 @@ const T = {
     "controller": "{operator} is the controller of the personal data in this service.",
     "contact": "Contact: {email}",
     "h_basis": "Why the data may be used",
-    "basis": "The legal basis for each use (GDPR Art. 6) is set out in the school’s own privacy notice.",
+    "basis": "The legal basis for each use{ref} is set out in the school’s own privacy notice.",
     "basis_link": "Read the school’s privacy notice",
     "basis_ask": "Ask the school for it.",
     "consent": "Photos, videos and voice recordings of a child are used only with the parents’ consent. Parents can withdraw it at any time in Dyson-Nestbox.",
@@ -46,9 +47,17 @@ const T = {
     "kept_log": "The activity log is deleted after 12 months.",
     "kept_backups": "Encrypted backups are kept for {n} days.",
     "kept_more": "The full list, item by item:",
-    "rights": "You have the right of access to your data, to rectification and to erasure, and the other rights in GDPR articles 15 to 21. Write to the school.",
-    "complain": "You can also complain to the data protection supervisory authority: in Luxembourg the CNPD (cnpd.public.lu), in France the CNIL (cnil.fr).",
-    "open_app": "Open Dyson-Nestbox"
+    "rights": "You have the right of access to your data, to rectification and to erasure{more}. Write to the school.",
+    "complain": "You can also complain to the data protection supervisory authority{who}.",
+    "open_app": "Open Dyson-Nestbox",
+    "gdpr": "GDPR",
+    "ref_art": " ({law} Art. {n})",
+    "more_art": ", and the other rights in {law} articles 15 to 21",
+    "who_named": ": {name}",
+    "who_regional": " of your federal state",
+    "who_country": " of your country",
+    "ref_law": " ({law})",
+    "more_law": ", and the other rights that the {law} gives you"
   },
   "fr": {
     "legal": "Mentions légales",
@@ -70,7 +79,7 @@ const T = {
     "controller": "{operator} est le responsable du traitement des données personnelles de ce service.",
     "contact": "Contact : {email}",
     "h_basis": "Pourquoi les données peuvent être utilisées",
-    "basis": "La base légale de chaque utilisation (RGPD art. 6) figure dans l’avis de confidentialité de l’école.",
+    "basis": "La base légale de chaque utilisation{ref} figure dans l’avis de confidentialité de l’école.",
     "basis_link": "Lire l’avis de confidentialité de l’école",
     "basis_ask": "Demandez-le à l’école.",
     "consent": "Les photos, les vidéos et les enregistrements de la voix d’un enfant ne sont utilisés qu’avec le consentement des parents. Les parents peuvent le retirer à tout moment dans Dyson-Nestbox.",
@@ -82,9 +91,17 @@ const T = {
     "kept_log": "Le journal d’activité est supprimé après 12 mois.",
     "kept_backups": "Les sauvegardes chiffrées sont conservées {n} jours.",
     "kept_more": "La liste complète, élément par élément :",
-    "rights": "Vous avez le droit d’accès à vos données, le droit de rectification et le droit à l’effacement, ainsi que les autres droits des articles 15 à 21 du RGPD. Écrivez à l’école.",
-    "complain": "Vous pouvez aussi introduire une réclamation auprès de l’autorité de contrôle : au Luxembourg la CNPD (cnpd.public.lu), en France la CNIL (cnil.fr).",
-    "open_app": "Ouvrir Dyson-Nestbox"
+    "rights": "Vous avez le droit d’accès à vos données, le droit de rectification et le droit à l’effacement{more}. Écrivez à l’école.",
+    "complain": "Vous pouvez aussi introduire une réclamation auprès de l’autorité de contrôle de la protection des données{who}.",
+    "open_app": "Ouvrir Dyson-Nestbox",
+    "gdpr": "RGPD",
+    "ref_art": " ({law} art. {n})",
+    "more_art": ", ainsi que les autres droits des articles 15 à 21 du {law}",
+    "who_named": " : {name}",
+    "who_regional": " de votre Land",
+    "who_country": " de votre pays",
+    "ref_law": " ({law})",
+    "more_law": ", ainsi que les autres droits que vous donne la loi ({law})"
   },
   "de": {
     "legal": "Impressum",
@@ -106,7 +123,7 @@ const T = {
     "controller": "{operator} ist der Verantwortliche für die personenbezogenen Daten in diesem Dienst.",
     "contact": "Kontakt: {email}",
     "h_basis": "Warum die Daten verwendet werden dürfen",
-    "basis": "Die Rechtsgrundlage für jede Verwendung (DSGVO Art. 6) steht im Datenschutzhinweis der Schule.",
+    "basis": "Die Rechtsgrundlage für jede Verwendung{ref} steht im Datenschutzhinweis der Schule.",
     "basis_link": "Den Datenschutzhinweis der Schule lesen",
     "basis_ask": "Fragen Sie die Schule danach.",
     "consent": "Fotos, Videos und Stimmaufnahmen eines Kindes werden nur mit Einwilligung der Eltern verwendet. Die Eltern können sie jederzeit in Dyson-Nestbox widerrufen.",
@@ -118,9 +135,17 @@ const T = {
     "kept_log": "Das Aktivitätsprotokoll wird nach 12 Monaten gelöscht.",
     "kept_backups": "Verschlüsselte Sicherungen werden {n} Tage aufbewahrt.",
     "kept_more": "Die vollständige Liste, Eintrag für Eintrag:",
-    "rights": "Sie haben das Recht auf Auskunft über Ihre Daten, auf Berichtigung und auf Löschung sowie die weiteren Rechte nach den Artikeln 15 bis 21 DSGVO. Schreiben Sie an die Schule.",
-    "complain": "Sie können sich auch bei der Aufsichtsbehörde für den Datenschutz beschweren: in Luxemburg bei der CNPD (cnpd.public.lu), in Frankreich bei der CNIL (cnil.fr).",
-    "open_app": "Dyson-Nestbox öffnen"
+    "rights": "Sie haben das Recht auf Auskunft über Ihre Daten, auf Berichtigung und auf Löschung{more}. Schreiben Sie an die Schule.",
+    "complain": "Sie können auch eine Beschwerde einreichen bei der Aufsichtsbehörde für den Datenschutz{who}.",
+    "open_app": "Dyson-Nestbox öffnen",
+    "gdpr": "DSGVO",
+    "ref_art": " ({law} Art. {n})",
+    "more_art": " sowie die weiteren Rechte nach den Artikeln 15 bis 21 {law}",
+    "who_named": ": {name}",
+    "who_regional": " Ihres Bundeslandes",
+    "who_country": " Ihres Landes",
+    "ref_law": " ({law})",
+    "more_law": " sowie die weiteren Rechte nach dem Gesetz ({law})"
   },
   "lb": {
     "legal": "Impressum",
@@ -142,7 +167,7 @@ const T = {
     "controller": "{operator} ass de Responsabele fir d’Veraarbechtung vun de perséinlechen Donnéeën an dësem Service.",
     "contact": "Kontakt: {email}",
     "h_basis": "Firwat d’Donnéeë benotzt dierfe ginn",
-    "basis": "D’Rechtsgrondlag fir all Notzung (RGPD Art. 6) steet an der Dateschutzerklärung vun der Schoul.",
+    "basis": "D’Rechtsgrondlag fir all Notzung{ref} steet an der Dateschutzerklärung vun der Schoul.",
     "basis_link": "D’Dateschutzerklärung vun der Schoul liesen",
     "basis_ask": "Frot d’Schoul dono.",
     "consent": "Fotoen, Videoen a Stëmmopname vun engem Kand ginn nëmme mam Accord vun den Eltere benotzt. D’Eltere kënnen en zu all Moment an Dyson-Nestbox zeréckzéien.",
@@ -154,9 +179,17 @@ const T = {
     "kept_log": "Den Aktivitéitsprotokoll gëtt no 12 Méint geläscht.",
     "kept_backups": "Verschlësselt Sécherunge gi {n} Deeg gehalen.",
     "kept_more": "Déi ganz Lëscht, Element fir Element:",
-    "rights": "Dir hutt d’Recht op Zougang zu Ären Donnéeën, op Berichtegung an op Läschung, an déi aner Rechter aus den Artikelen 15 bis 21 vum RGPD. Schreift der Schoul.",
-    "complain": "Dir kënnt Iech och bei der Kontrollautoritéit fir den Dateschutz beschwéieren: zu Lëtzebuerg bei der CNPD (cnpd.public.lu), a Frankräich bei der CNIL (cnil.fr).",
-    "open_app": "Dyson-Nestbox opmaachen"
+    "rights": "Dir hutt d’Recht op Zougang zu Ären Donnéeën, op Berichtegung an op Läschung{more}. Schreift der Schoul.",
+    "complain": "Dir kënnt och eng Plainte maachen bei der Kontrollautoritéit fir den Dateschutz{who}.",
+    "open_app": "Dyson-Nestbox opmaachen",
+    "gdpr": "RGPD",
+    "ref_art": " ({law} Art. {n})",
+    "more_art": ", an déi aner Rechter aus den Artikelen 15 bis 21 vum {law}",
+    "who_named": ": {name}",
+    "who_regional": " vun Ärem Bundesland",
+    "who_country": " vun Ärem Land",
+    "ref_law": " ({law})",
+    "more_law": ", an déi aner Rechter aus dem Gesetz ({law})"
   },
   "pt": {
     "legal": "Informação legal",
@@ -178,7 +211,7 @@ const T = {
     "controller": "{operator} é o responsável pelo tratamento dos dados pessoais deste serviço.",
     "contact": "Contacto: {email}",
     "h_basis": "Porque é que os dados podem ser utilizados",
-    "basis": "A base legal de cada utilização (RGPD art. 6) consta do aviso de privacidade da escola.",
+    "basis": "A base legal de cada utilização{ref} consta do aviso de privacidade da escola.",
     "basis_link": "Ler o aviso de privacidade da escola",
     "basis_ask": "Peça-o à escola.",
     "consent": "As fotografias, os vídeos e as gravações da voz de uma criança só são utilizados com o consentimento dos pais. Os pais podem retirá-lo a qualquer momento no Dyson-Nestbox.",
@@ -190,9 +223,17 @@ const T = {
     "kept_log": "O registo de atividade é eliminado após 12 meses.",
     "kept_backups": "As cópias de segurança cifradas são guardadas durante {n} dias.",
     "kept_more": "A lista completa, elemento a elemento:",
-    "rights": "Tem o direito de acesso aos seus dados, de retificação e de apagamento, e os outros direitos dos artigos 15 a 21 do RGPD. Escreva à escola.",
-    "complain": "Pode também apresentar reclamação à autoridade de controlo: no Luxemburgo a CNPD (cnpd.public.lu), em França a CNIL (cnil.fr).",
-    "open_app": "Abrir o Dyson-Nestbox"
+    "rights": "Tem o direito de acesso aos seus dados, de retificação e de apagamento{more}. Escreva à escola.",
+    "complain": "Pode também apresentar reclamação à autoridade de controlo da proteção de dados{who}.",
+    "open_app": "Abrir o Dyson-Nestbox",
+    "gdpr": "RGPD",
+    "ref_art": " ({law} art. {n})",
+    "more_art": ", e os outros direitos dos artigos 15 a 21 do {law}",
+    "who_named": ": {name}",
+    "who_regional": " do seu estado federado",
+    "who_country": " do seu país",
+    "ref_law": " ({law})",
+    "more_law": ", e os outros direitos previstos na lei ({law})"
   },
   "it": {
     "legal": "Note legali",
@@ -214,7 +255,7 @@ const T = {
     "controller": "{operator} è il titolare del trattamento dei dati personali di questo servizio.",
     "contact": "Contatto: {email}",
     "h_basis": "Perché i dati possono essere usati",
-    "basis": "La base giuridica di ogni uso (GDPR art. 6) è indicata nell’informativa sulla privacy della scuola.",
+    "basis": "La base giuridica di ogni uso{ref} è indicata nell’informativa sulla privacy della scuola.",
     "basis_link": "Leggi l’informativa sulla privacy della scuola",
     "basis_ask": "Chiedila alla scuola.",
     "consent": "Le foto, i video e le registrazioni della voce di un bambino sono usati solo con il consenso dei genitori. I genitori possono ritirarlo in qualsiasi momento in Dyson-Nestbox.",
@@ -226,9 +267,17 @@ const T = {
     "kept_log": "Il registro delle attività viene cancellato dopo 12 mesi.",
     "kept_backups": "I backup cifrati sono conservati per {n} giorni.",
     "kept_more": "L’elenco completo, elemento per elemento:",
-    "rights": "Hai il diritto di accesso ai tuoi dati, di rettifica e di cancellazione, e gli altri diritti degli articoli da 15 a 21 del GDPR. Scrivi alla scuola.",
-    "complain": "Puoi anche presentare reclamo all’autorità di controllo: in Lussemburgo la CNPD (cnpd.public.lu), in Francia la CNIL (cnil.fr).",
-    "open_app": "Apri Dyson-Nestbox"
+    "rights": "Hai il diritto di accesso ai tuoi dati, di rettifica e di cancellazione{more}. Scrivi alla scuola.",
+    "complain": "Puoi anche presentare reclamo all’autorità di controllo per la protezione dei dati{who}.",
+    "open_app": "Apri Dyson-Nestbox",
+    "gdpr": "GDPR",
+    "ref_art": " ({law} art. {n})",
+    "more_art": ", e gli altri diritti degli articoli da 15 a 21 del {law}",
+    "who_named": ": {name}",
+    "who_regional": " del tuo Land",
+    "who_country": " del tuo paese",
+    "ref_law": " ({law})",
+    "more_law": ", e gli altri diritti previsti dalla legge ({law})"
   }
 };
 
@@ -261,6 +310,20 @@ ${body}
 `;
 }
 
+/** 1.38.0: the three sentences that depend on the school's country (server/countries.js): where the law names the
+ *  legal basis, which rights it gives, and who to complain to. Nothing is named for "another country". */
+export function countryWords(L, c) {
+  const law = c.law.gdpr && c.law.name === 'GDPR' ? L.gdpr : c.law.name;
+  const put = (t, vars) => t.replace(/\{(\w+)\}/g, (_, k) => esc(vars[k] ?? ''));
+  // The GDPR's article numbers are the same wherever it applies. Another law is named without section numbers:
+  // the page must not quote a number that a later amendment has moved.
+  const ref = c.law.gdpr ? put(L.ref_art, { law, n: 6 }) : law ? put(L.ref_law, { law }) : '';
+  const more = c.law.gdpr ? put(L.more_art, { law }) : law ? put(L.more_law, { law }) : '';
+  const a = c.authority || {};
+  const who = a.name ? put(L.who_named, { name: a.site ? `${a.name} (${a.site})` : a.name }) : a.regional ? esc(L.who_regional) : esc(L.who_country);
+  return { basis: esc(L.basis).replace('{ref}', ref), rights: esc(L.rights).replace('{more}', more), complain: esc(L.complain).replace('{who}', who) };
+}
+
 /** /privacy: the short privacy notice of one school, as a page any reader or checker can read. */
 export function privacyPage(cfg, school, lang, extra = '') {
   const L = T[lang] || T.en;
@@ -269,12 +332,13 @@ export function privacyPage(cfg, school, lang, extra = '') {
   const mail = safeMail(school?.contact_email);
   const notice = safeUrl(school?.privacy_url);
   const li = (s) => `<li>${s}</li>`;
+  const W = countryWords(L, countryOf(cfg, school));
   const body = `<h1>${esc(L.title)}</h1>
 <p class="lead">${fill(L.lead, { school: name })}</p>
 <h2>${esc(L.h_controller)}</h2>
 <p>${fill(L.controller, { operator })}${mail ? ' ' + L.contact.replace('{email}', `<a href="mailto:${esc(mail)}">${esc(mail)}</a>`) : ''}</p>
 <h2>${esc(L.h_basis)}</h2>
-<p>${esc(L.basis)} ${notice ? `<a href="${esc(notice)}" rel="noopener noreferrer">${esc(L.basis_link)}</a>` : esc(L.basis_ask)}</p>
+<p>${W.basis} ${notice ? `<a href="${esc(notice)}" rel="noopener noreferrer">${esc(L.basis_link)}</a>` : esc(L.basis_ask)}</p>
 <p>${esc(L.consent)}</p>
 <h2>${esc(L.h_kept)}</h2>
 <p>${esc(L.kept_intro)}</p>
@@ -283,8 +347,8 @@ ${[fill(L.kept_messages, { n: school?.message_retention_days ?? 365 }), fill(L.k
 </ul>
 <p>${esc(L.kept_more)} <a href="/#/privacy">${esc(L.stores)}</a></p>
 <h2>${esc(L.h_rights)}</h2>
-<p>${esc(L.rights)}</p>
-<p>${esc(L.complain)}</p>
+<p>${W.rights}</p>
+<p>${W.complain}</p>
 <h2>${esc(L.h_tracking)}</h2>
 <p>${esc(L.tracking)}</p>`;
   return page(lang, L.title, body, { href: `/legal?lang=${lang}`, label: L.legal }, extra);

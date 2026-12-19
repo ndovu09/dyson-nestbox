@@ -2,6 +2,7 @@
 // pupil class QR codes with picture passwords, home codes, demo sessions, public info.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
+import { countryOf } from '../countries.js';
 import { securityTxt } from '../securitytxt.js';
 import { publicBadges } from '../badges.js';
 import { fail, readJson, sendJson, setCookie } from '../http.js';
@@ -78,7 +79,7 @@ export function parseFrontInfo(json) {
   return { enabled: !!o.enabled, title: pick(o.title, 120), text: pick(o.text, 3000) };
 }
 
-function schoolPublic(s) {
+function schoolPublic(s, cfg) {
   if (!s) return s;
   const front = parseFrontInfo(s.front_info);
   return {
@@ -90,6 +91,7 @@ function schoolPublic(s) {
     featuresOff: [...featuresOff(s)], // 1.16.2
     styles: cleanStyles(s.styles), // 1.28.0
     accessibility: cleanAccessibility(s.accessibility).enabled, // 1.28.2: the school publishes an accessibility statement
+    country: countryOf(cfg, s), // 1.38.0: the law, the authority and the numbers the pages name
   };
 }
 
@@ -109,7 +111,7 @@ export function partnersOut(db, ids) {
 
 export async function meInfo(ctx) {
   const { db, user } = ctx;
-  const out = { user: publicUser(user), school: schoolPublic(ctx.school), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '', legal: !!legalFor(ctx.app.cfg, ctx.school).hostName };
+  const out = { user: publicUser(user), school: schoolPublic(ctx.school, ctx.app.cfg), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '', legal: !!legalFor(ctx.app.cfg, ctx.school).hostName };
   if (user.role === 'parent') {
     out.children = childIds(db, user.id).map((id) => {
       const p = db.get('SELECT * FROM users WHERE id = ?', id);
@@ -666,7 +668,7 @@ export function register(r, app) {
     const s = publicSchoolFor(ctx, ctx.query.slug);
     const A = cleanAccessibility(s?.accessibility);
     if (!s || !A.enabled) fail(404, 'not_found');
-    return { ...A, school: s.name, operator: s.operator || '', baseUrl: cfg.baseUrl };
+    return { ...A, school: s.name, operator: s.operator || '', baseUrl: cfg.baseUrl, country: countryOf(cfg, s).code };
   });
   r.get('/.well-known/security.txt', (ctx) => {
     // 1.34.1: the contact is checked and Expires is fixed by the release (server/securitytxt.js).
@@ -682,12 +684,13 @@ export function register(r, app) {
       externalMedia: [...(app.practiceApps?.values() || [])].filter((a) => a.allowMedia.length).map((a) => ({ name: a.name, sites: a.allowMedia.map((o) => o.replace(/^https:\/\//, '')) })),
       school: s && { name: s.name, operator: s.operator, contact: s.contact_email, privacyUrl: s.privacy_url, downloadDays: s.download_days, messageDays: s.message_retention_days, staffGraceDays: s.staff_grace_days, yearEnd: s.year_end },
       backupDays: cfg.backupDays, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '',
+      country: countryOf(cfg, s), // 1.38.0
     };
   });
   r.get('/api/public/school', (ctx) => {
     const s = ctx.query.slug ? app.db.get('SELECT * FROM schools WHERE slug = ?', ctx.query.slug)
       : (!cfg.multiSchool ? app.db.get('SELECT * FROM schools ORDER BY id LIMIT 1') : null);
-    return { school: schoolPublic(s), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, staffSignIn: s?.staff_sign_in === 'school' ? 'school' : 'any', demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!legalFor(cfg, s).hostName, badges: publicBadges(cfg, app.db) };
+    return { school: schoolPublic(s, cfg), docsUrl: cfg.docsUrl, donateUrl: cfg.donateUrl, feedbackEmail: cfg.feedbackEmail, androidApp: cfg.androidApp, version: cfg.version, sourceUrl: cfg.updateRepo || cfg.docsUrl || '', oidc: { google: !!cfg.oidc.google && !!s?.google_domain, microsoft: !!cfg.oidc.microsoft && !!s?.microsoft_tenant }, staffSignIn: s?.staff_sign_in === 'school' ? 'school' : 'any', demo: !!app.demos, multiSchool: cfg.multiSchool, legal: !!legalFor(cfg, s).hostName, badges: publicBadges(cfg, app.db) };
   });
 
   oidc.register(r, app);

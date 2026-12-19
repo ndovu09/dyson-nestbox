@@ -6,6 +6,7 @@ import { fail, readJson, sendJson } from '../http.js';
 import { requireUser } from '../perms.js';
 import { consentFile, setSwitch, renewKey, register as tellRoost, refreshSite, recheck, adminView, siteHost } from '../roostsite.js';
 import { privacyPage, legalPage, noLegalPage, pageLang } from '../publicpages.js';
+import { refreshBadges, publicBadges } from '../badges.js';
 
 export function register(r, app) {
   const { cfg } = app;
@@ -43,7 +44,9 @@ export function register(r, app) {
     if (!ctx.demo && u.role === 'admin' && !u.totp_enabled) fail(403, 'two_factor_required');
     return u;
   };
-  const view = (ctx) => (ctx.demo ? { available: false, demo: true, host: siteHost(cfg) } : adminView(app));
+  // 1.37.1: with the project's own Dyson-Roost result, which the sign-in page shows beside the server's
+  const view = (ctx) => (ctx.demo ? { available: false, demo: true, host: siteHost(cfg) } : { ...adminView(app), project: readProject() });
+  const readProject = () => publicBadges({ ...cfg, projectBadges: true }, app.db)?.roost || null;
 
   r.get('/api/admin/roost', async (ctx) => {
     owner(ctx);
@@ -60,6 +63,7 @@ export function register(r, app) {
     app.audit(ctx, b.on ? 'roost_site_on' : 'roost_site_off', `user:${u.id}`);
     const outcome = b.on ? await tellRoost(app) : 'off';
     if (b.on && ['queued', 'known'].includes(outcome)) await refreshSite(app);
+    if (b.on) await refreshBadges(app, ['roost']);
     return { ...view(ctx), outcome };
   }, { noDemo: true });
   r.post('/api/admin/roost/key', (ctx) => {
@@ -73,6 +77,7 @@ export function register(r, app) {
     let outcome = await tellRoost(app); // also covers a server Dyson-Roost has forgotten
     if (outcome === 'known') outcome = await recheck(app);
     await refreshSite(app);
+    await refreshBadges(app, ['roost']);
     return { ...view(ctx), outcome };
   }, { noDemo: true });
 }

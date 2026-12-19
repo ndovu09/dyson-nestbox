@@ -17,6 +17,7 @@
 |---|---|---|
 | **[GDPR compliance](compliance.md)** ([FR](compliance.fr.md), [DE](compliance.de.md), [LB](compliance.lb.md)) | **Start here.** How Dyson-Nestbox meets each GDPR duty, article by article, and checklists of what each school and each host must do | Art. 5–49 |
 | [Privacy notice](privacy-notice.md) ([FR](privacy-notice.fr.md), [DE](privacy-notice.de.md), [LB](privacy-notice.lb.md), [PT](privacy-notice.pt.md)) | Tell families and staff what happens to their data | Art. 12–14 |
+| **[The country of your school](countries.md)** | (1.38.0, EN, FR, DE, LB) Which law, authority and telephone numbers Dyson-Nestbox names for Luxembourg, France, Germany, the United Kingdom and The Gambia, the source of each fact, and a checklist for a school in The Gambia | – |
 | **[Content and safeguarding policy](content-policy.md)** | What must never be on a Dyson-Nestbox server, what the software does before anyone sees something, and what the school, the host and the project do when illegal or inappropriate content appears (EN, FR, DE, LB), with the hotlines and helplines for Luxembourg, France, Germany and the United Kingdom | – |
 | [Terms of use](terms.md) | Short terms for the app and website (EN, FR, DE, LB): school rules first, kind and lawful use, no warranty (EUPL). Linked from Google Play | – |
 | [Deleting your account and data](delete-your-data.md) | For families and staff (EN, FR, DE, LB): how to ask for deletion, what is deleted and what is kept for how long. Linked from Google Play | Art. 17 |

@@ -1562,6 +1562,7 @@ const ADDED_COLUMNS = [
   ['files', 'failed', 'INTEGER NOT NULL DEFAULT 0'], // 1.28.2: processing failed; the upload was deleted
   ['users', 'it_contact', 'INTEGER NOT NULL DEFAULT 0'], // 1.30.0: an admin who also gets the technical messages
   ['schools', 'staff_sign_in', "TEXT NOT NULL DEFAULT 'any'"], // 1.30.0: 'school' = staff sign in with Microsoft or Google only
+  ['schools', 'country', "TEXT NOT NULL DEFAULT ''"], // 1.38.0: the school's country ('' = the server's COUNTRY setting, else Luxembourg) – server/countries.js
   ['problem_reports', 'shot_file', 'TEXT'], // 1.29.1: a screenshot the person chose to add, with their marks (files.id)
   ['concerns', 'closed_at', 'TEXT'], // 1.28.2: deletion counts 90 days from closing, not from the report
 ];

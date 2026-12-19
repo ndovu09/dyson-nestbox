@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 c281f743822e -->
+<!-- translated from admin.md, sha256 d8a2d0fd4847 -->
 # Anleitung für Schul-Admins
 
 Sie betreuen das Dyson-Nestbox Ihrer Schule: Personen, Klassen, Einstellungen und das Schuljahresende. Admins können alle Daten der Schule sehen, deshalb muss Ihr Konto die **Zwei-Schritt-Anmeldung** nutzen. Seit Version 1.28.2 kann ein Admin, der sie nicht eingeschaltet hat, nichts anderes tun, bis er es getan hat, und Admin-Sitzungen enden nach 2 Stunden ohne Nutzung.
@@ -22,6 +22,7 @@ Sie betreuen das Dyson-Nestbox Ihrer Schule: Personen, Klassen, Einstellungen un
 |---|---|
 | Name der Schule, Betrieben von, Kontakt-E-Mail | „Betrieben von“ wird Familien vor der Anmeldung gezeigt, damit sie wissen, wer für ihre Daten verantwortlich ist. |
 | Standardsprache | Für neue Konten ohne Sprache. Alle können ihre eigene Sprache ändern. |
+| Land | (1.38.0) Luxemburg, Frankreich, Deutschland, Vereinigtes Königreich, Gambia oder „Ein anderes Land“. Die Datenschutzseiten, der Elternbrief und **Eine Sorge melden** nennen das Datenschutzgesetz, die Behörde und die Notrufnummern dieses Landes. Siehe [das Land Ihrer Schule](../legal/countries.md#deutsch). |
 | Link zu den Datenschutzhinweisen | Link zu Ihren veröffentlichten Datenschutzhinweisen (Vorlage in `docs/legal/`). |
 | Letzter Tag des Schuljahres | An diesem Tag werden die Hatch-Pakete erstellt und an die Eltern geschickt. |
 | Tage zum Herunterladen / Downloads pro Link | Standard 30 Tage und 10 Downloads. Nach der Frist wird alles gelöscht. |

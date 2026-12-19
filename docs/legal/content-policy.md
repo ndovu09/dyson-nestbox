@@ -73,6 +73,8 @@ These hotlines are for what is on the public internet. For anything inside a sch
 
 **Help for children and families in Luxembourg:** Kanner-Jugendtelefon 116 111; BEE SECURE Helpline 8002 1234.
 
+**Other countries:** the numbers for France, Germany, the United Kingdom and The Gambia are in [the country of your school](countries.md). Since 1.38.0 **Report a concern** shows the numbers of the country chosen in the school settings.
+
 ## 6. What the host does
 
 Whoever runs the server for a school acts on the school's instructions. The host does not look into pupils' files unless the school or the police ask in writing, keeps what may be evidence, removes content when the school asks, and gives data to the authorities only on a lawful request, telling the school unless the law forbids it.
@@ -159,6 +161,8 @@ Chaque école peut ajouter ses propres règles.
 Ces services concernent ce qui se trouve sur l’internet public. Pour tout ce qui se trouve dans le Dyson-Nestbox d’une école, c’est à la police qu’il faut s’adresser.
 
 **Aide pour les enfants et les familles au Luxembourg :** Kanner-Jugendtelefon 116 111 ; BEE SECURE Helpline 8002 1234.
+
+**Autres pays :** les numéros pour la France, l’Allemagne, le Royaume-Uni et la Gambie sont dans [le pays de votre école](countries.md#francais). Depuis la version 1.38.0, **Signaler une inquiétude** affiche les numéros du pays choisi dans les paramètres de l’école.
 
 ### 6. Ce que fait l’hébergeur
 
@@ -247,6 +251,8 @@ Diese Meldestellen sind für das öffentliche Internet da. Für alles, was im Dy
 
 **Hilfe für Kinder und Familien in Luxemburg:** Kanner-Jugendtelefon 116 111; BEE SECURE Helpline 8002 1234.
 
+**Andere Länder:** Die Nummern für Frankreich, Deutschland, das Vereinigte Königreich und Gambia stehen in [das Land Ihrer Schule](countries.md#deutsch). Seit Version 1.38.0 zeigt **Eine Sorge melden** die Nummern des Landes, das in den Schuleinstellungen gewählt ist.
+
 ### 6. Was der Betreiber tut
 
 Wer den Server für eine Schule betreibt, handelt auf Weisung der Schule. Der Betreiber sieht nicht in die Dateien der Kinder, außer die Schule oder die Polizei verlangt es schriftlich, bewahrt auf, was ein Beweis sein kann, entfernt Inhalte, wenn die Schule es verlangt, und gibt Daten nur auf rechtmäßige Anfrage an Behörden und informiert die Schule, sofern das Gesetz es nicht verbietet.
@@ -333,6 +339,8 @@ All Schoul kann hir eege Reegelen derbäisetzen.
 Dës Meldestelle si fir den ëffentlechen Internet do. Fir alles, wat am Dyson-Nestbox vun enger Schoul läit, ass d’Police déi richteg Adress.
 
 **Hëllef fir Kanner a Familljen zu Lëtzebuerg:** Kanner-Jugendtelefon 116 111; BEE SECURE Helpline 8002 1234.
+
+**Aner Länner:** D’Nummere fir Frankräich, Däitschland, d’Vereenegt Kinnekräich a Gambia stinn an [d’Land vun Ärer Schoul](countries.md#letzebuergesch). Zënter der Versioun 1.38.0 weist **Eng Suerg mellen** d’Nummere vum Land, dat an den Astellunge vun der Schoul gewielt ass.
 
 ### 6. Wat de Bedreiwer mécht
 

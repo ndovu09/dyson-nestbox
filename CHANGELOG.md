@@ -4,6 +4,51 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.38.0] – 2026-12-19
+
+**A country setting: each school names its own country's data protection law, authority and emergency numbers.** The first of four releases that make Dyson-Nestbox fit schools in The Gambia as well as in Luxembourg. Contains 1.37.1, which had not been merged.
+
+### Added
+- **Country** (**Admin → School settings**): Luxembourg, France, Germany, United Kingdom, The Gambia, or "Another country". A school that changes nothing stays on Luxembourg, and its pages read as before.
+- **The privacy pages name the school's own law and authority.** `/privacy` and **What Dyson-Nestbox stores** named the GDPR and the CNPD on every server. They now name the GDPR and the CNPD for Luxembourg, the CNIL for France, the authority of the federal state for Germany, the UK GDPR and the ICO for the United Kingdom, and the Personal Data Protection and Privacy Act and the Information Commission for The Gambia. "Another country" names no law and says "the authority of your country".
+- **Report a concern shows the right number.** It said "call 112" everywhere. It now gives the country's number (117 in The Gambia, 999 in the United Kingdom) and the children's helpline (Child Helpline Gambia 199, Kanner-Jugendtelefon 116 111, Allô enfance en danger 119, Nummer gegen Kummer 116 111, Childline 0800 1111). "Another country" says "call the emergency services".
+- **The letter to parents** names the authority of the school's country.
+- `COUNTRY` in the server settings: the default for the schools of a server until a school chooses its own.
+
+### Changed
+- The two references to Luxembourg's Civil Code on the consent pages, and the Luxembourg law and enforcement procedure in the accessibility statement, are shown only to schools in Luxembourg.
+- The Gambian law is named without section numbers: the numbering of the Act as published may differ from the bill.
+
+### Tests
+- `tests/countries.test.js` (new): every profile is complete; the privacy page in six languages for each country; a Gambian school is not told about EU law; Dyson-Roost finds what it looks for on the page for every country; the setting, the server default and an unknown code.
+
+### Documentation
+- [The country of your school](docs/legal/countries.md) (new, in English, French, German and Luxembourgish): what the setting changes, the source of every fact, a checklist for a school in The Gambia, and what the setting does not do.
+- Admin guides, [configuration](docs/install/configuration.md), the [content and safeguarding policy](docs/legal/content-policy.md) and the GDPR compliance pages point to it.
+
+### Not in this release
+- The legal templates in `docs/legal/` are still written for the GDPR.
+- Dyson-Roost still marks every server against EU law. Its country profiles come separately.
+- Accounts for parents without e-mail, a low-data mode with offline saving, and content languages with the Gambian curriculum and African Storybook books follow in 1.39.0, 1.40.0 and 1.41.0.
+
+## [1.37.1] – 2026-12-18
+
+**Admin → Updates says why it could not check for releases, and the sign-in page shows both Dyson-Roost results.**
+
+### Fixed
+- **"Could not reach the project's releases. Try again later." gave no reason.** The page now says what happened when the server asked the code host for the list of releases: the host answered "too many requests" (error 429, with the time to try again when the host gives one), the host has a problem (a 5xx error), the project was not found (404), the host did not answer within 8 seconds, the server could not connect at all, or the answer was not a list. It names the host, for example codeberg.org.
+- When a check fails, the page also says which release was the newest **the last time the host answered**, and that updating on the server itself still works. Nothing can be installed from that remembered list: the Install button still needs the code host to confirm the release.
+
+### Changed
+- **Both Dyson-Roost results on the sign-in page.** A server with its own badge now shows the two side by side on the **Security checks** card: **Dyson-Roost: the code** (the project's result, shared by every school, with its score) and **Dyson-Roost: this server** (the school's own level). Until now the project's result appeared only with `PROJECT_BADGES=true`; a server with its own badge asks for it as well, once a day and when the switch is turned on. The card on **Admin → Updates** shows both too.
+
+### Tests
+- `tests/api.test.js`: each reason, the time to try again, the remembered release, and that it cannot be installed while the host does not answer.
+- `tests/roostsite.test.js`: with the switch on, the sign-in page gets both results, and the other project results stay off.
+
+### Documentation
+- [Updating](docs/install/updating.md): what each message on the Updates page means and what to do.
+
 ## [1.37.0] – 2026-12-18
 
 **A Dyson-Roost badge for each school's own server, with one switch.** Contains 1.36.0, which had not been merged.
