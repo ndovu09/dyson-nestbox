@@ -74,6 +74,7 @@ Every change goes in through a pull request – nobody pushes to `main`. How the
 - One topic per pull request, small enough to review in one sitting. Describe what and why.
 - Start from the latest `main` and keep your branch up to date with it (`git fetch origin && git rebase origin/main`).
 - `npm test` and `npm run i18n -- --strict` must pass; Codeberg runs both on every pull request and a red result blocks the merge. Every interface text must be in all the languages (English, French, German, Luxembourgish, Portuguese and Italian); `npm run i18n -- --write` adds new texts in English for you to translate.
+- 1.46.0: Codeberg also runs the security checks on every pull request (`.forgejo/workflows/security.yml`): the dependency check (`node scripts/check-dependencies.mjs`; `--offline` skips the online part) and Semgrep. A dependency with a licence not on the list, a new Semgrep finding of severity ERROR or WARNING, or a known malicious package or HIGH or CRITICAL vulnerability blocks the merge; the rules and deadlines are in [docs/security/policies.md](docs/security/policies.md).
 - Add your changelog lines under `## [Unreleased]` in `CHANGELOG.md`. Only release pull requests change the version.
 - Someone other than the author approves the pull request before it is merged.
 - By contributing you agree that your work is licensed under the EUPL-1.2. Sign off every commit (`git commit -s`) – see below.

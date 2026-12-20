@@ -1,0 +1,78 @@
+# Security checks on Codeberg for every pull request (1.46.0), so a problem is stopped before it reaches main –
+# the rules are in docs/security/policies.md:
+#
+#   dependencies  scripts/check-dependencies.mjs: no server dependencies; the fuzzer's npm packages come from the
+#                 npm registry with hashes and allowed licences; the Android libraries' licences are reviewed; no
+#                 package is known to be malicious or to have a HIGH or CRITICAL vulnerability (OSV), unless
+#                 docs/security/vex.json says why it does not affect us. Also weekly, for new advisories.
+#   code-scan     Semgrep, with the same rules as on the GitHub mirror: a pull request fails on NEW findings of
+#                 severity ERROR or WARNING (findings that were already on main are triaged, not blocking).
+#
+# The deeper scans (CodeQL, Trivy on the container image, Gitleaks over the whole history, fuzzing, OWASP ZAP) run
+# on the GitHub mirror; scripts/tag-release.sh checks them before every release (scripts/mirror-checks.mjs).
+#
+# Once both jobs have passed on a pull request, require them in Settings → Branches → the rule for main →
+# "Enable status check": add "Security / dependencies (pull_request)" and "Security / code-scan (pull_request)"
+# next to the tests (docs/developers/working-together.md). Keep them light: Codeberg's runners are shared.
+# SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
+# SPDX-License-Identifier: EUPL-1.2
+name: Security
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * 2' # Tuesdays 04:23 UTC: new advisories about packages that have not changed
+jobs:
+  dependencies:
+    runs-on: codeberg-small
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      # Only package names and versions are sent to OSV (api.osv.dev). Exit 2 = OSV could not be asked: re-run.
+      - name: Dependencies (licences, hashes, malicious packages, known vulnerabilities)
+        run: node scripts/check-dependencies.mjs
+
+  code-scan:
+    if: github.event_name == 'pull_request'
+    runs-on: codeberg-small
+    timeout-minutes: 15
+    # Semgrep's own image, pinned by digest (1.186.0). It has git but no Node.js, so the code is fetched with git
+    # rather than actions/checkout.
+    container:
+      image: semgrep/semgrep:1.186.0@sha256:6e1b04340e60e910fbb4ddbf3c857ab0918f064417ad5ac530014ccb3cf8c8f1
+    defaults:
+      run:
+        shell: sh
+    steps:
+      - name: Fetch the pull request and its target
+        env:
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          case "$BASE$HEAD" in *[!0-9a-f]*) echo "Unexpected commit ids"; exit 1 ;; esac
+          case "$NUMBER" in ''|*[!0-9]*) echo "Unexpected pull request number"; exit 1 ;; esac
+          case "$BASE_REF" in ''|*[!A-Za-z0-9._/-]*) echo "Unexpected target branch"; exit 1 ;; esac
+          git init -q src && cd src
+          git config --global --add safe.directory "$PWD"
+          # Branch names, not commit ids: every forge serves those (the base commit is in the target's history).
+          git fetch -q --no-tags "$SERVER/$REPO.git" "refs/heads/$BASE_REF:refs/remotes/target" "refs/pull/$NUMBER/head:refs/remotes/pr"
+          git cat-file -e "$BASE^{commit}" && git cat-file -e "$HEAD^{commit}"
+          git checkout -q "$HEAD"
+      - name: Semgrep – new findings of severity ERROR or WARNING fail the pull request
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        working-directory: src
+        run: |
+          # The same rules as .github/workflows/security.yml (regex_dos: see docs/security/threat-model.md).
+          semgrep scan --config p/javascript --config p/nodejsscan --config p/owasp-top-ten --config p/secrets \
+            --exclude-rule ajinabraham.njsscan.dos.regex_dos.regex_dos \
+            --severity ERROR --severity WARNING --metrics=off \
+            --baseline-commit "$BASE" --error server web scripts deploy

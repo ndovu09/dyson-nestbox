@@ -47,6 +47,10 @@ This policy covers the open-source project. Schools and hosting providers runnin
 
 Security fixes are made for the latest minor release. Operators should update promptly — see [docs/install/updating.md](docs/install/updating.md).
 
+**When a version stops getting security fixes (1.46.0):** as soon as the next minor release is published (for example, 1.45.x gets none once 1.46.0 is out). Fixes are never back-ported to older releases; the update to the latest one keeps the data and settings. The Android and iPhone apps follow the same rule: only the latest app version is fixed. There is no planned end date for the project as a whole; if that ever changes, it is announced here and in the changelog at least six months ahead.
+
+How the project handles its own secrets, its dependencies and the findings of its security scanners, with deadlines: [docs/security/policies.md](docs/security/policies.md).
+
 ## For operators: if something goes wrong
 
 A personal-data breach must normally be reported to the supervisory authority within 72 hours (GDPR Art. 33). In Luxembourg that is the **CNPD** (cnpd.public.lu). See [docs/legal/breach-procedure.md](docs/legal/breach-procedure.md).

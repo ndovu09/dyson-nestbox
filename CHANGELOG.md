@@ -4,6 +4,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.46.0] – 2026-12-20
+
+**Security policies, a VEX document, SBOMs, and dependency and code-scan checks that block a pull request** – the OpenSSF Baseline Level 3 requirements, apart from a second reviewer (which needs a second maintainer). Nothing changes for schools: no database change, no new app version.
+
+### Added
+- **`docs/security/policies.md`**: how the project stores, accesses and rotates its secrets and what happens when one may be exposed; the allowed licences for dependencies; thresholds and deadlines for dependency findings (malicious and HIGH/CRITICAL block, MEDIUM within 30 days, LOW within 90) and for code-scan findings; how a finding may be dismissed.
+- **`scripts/check-dependencies.mjs`**: no server dependencies; the fuzzer's npm packages only from the npm registry, with sha512 hashes and allowed licences; the Android libraries' licences reviewed; and every package and version asked about at OSV (osv.dev, which includes the OpenSSF malicious-packages list). Runs on every pull request on Codeberg, weekly, and before every release.
+- **`.forgejo/workflows/security.yml`** on Codeberg: the dependency check, and Semgrep with the mirror's rules – a pull request fails on new findings of severity ERROR or WARNING. Require both in the rule for `main` once they have passed once (`docs/developers/working-together.md`).
+- **`docs/security/vex.json`** (OpenVEX): where vulnerabilities that do not affect Dyson-Nestbox are recorded; the dependency check reads it. No statements yet.
+- **SBOMs** (CycloneDX 1.5, `scripts/sbom.mjs`): `dyson-nestbox-X.Y.Z.cdx.json` with every server release (Codeberg and GitHub, in `SHA256SUMS` and the SLSA provenance), and `dyson-nestbox-app-X.Y.Z.cdx.json` with every Android app release (`android/release.sh`, from Gradle's dependency report; also in the CI build).
+- **`scripts/tag-release.sh`** runs the dependency check and checks the GitHub mirror's Trivy and Gitleaks results (and that Semgrep and CodeQL did not fail) on the commit before it signs the tag (`scripts/mirror-checks.mjs`; `--skip-mirror-check` if GitHub is down), and attaches the SBOM.
+- `SECURITY.md` says when a version stops getting security fixes; `GOVERNANCE.md` says how a person is reviewed before getting more access; `.gitignore` keeps key files out; `docs/security/baseline.md` has the Level 3 answers.
+
 ## [1.45.0] – 2026-12-20
 
 **Updates from the GitHub mirror when Codeberg cannot be reached.** Codeberg stays the project's home. When it does not answer – it is down, or it answers "too many requests" to your server – the Updates page and `deploy/update.sh` take the release tags from the project's GitHub mirror instead. Only releases signed by a trusted key are installed, as before, and never a tag that differs from one the server already has.

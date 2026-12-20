@@ -83,7 +83,7 @@ When `main` has something worth releasing:
 2. Update it in `package.json` (`"version"`) and `web/sw.js` (`VERSION`), so phones and tablets pick up the new app files.
 3. Add a section at the top of `CHANGELOG.md`: what was added, changed and fixed, and any data-protection impact.
    Since 1.34.3: if you added a file that cannot carry SPDX lines from someone else (a font, a picture, a licence), add it to `REUSE.toml` and run `pipx run reuse lint` (or `reuse lint`); it must end with *Congratulations*. Pictures, JSON and Markdown of the project's own are covered already.
-4. Since 1.30.1: put steps 1–3 in a release pull request (branch `release/X.Y.Z`). When it is merged, `scripts/tag-release.sh` does this step and step 5: it checks the version and the changelog, waits for Codeberg's tests to have passed on that commit of `main`, signs and pushes the tag and makes the Codeberg release. By hand, it is (1.16.1):
+4. Since 1.30.1: put steps 1–3 in a release pull request (branch `release/X.Y.Z`). When it is merged, `scripts/tag-release.sh` does this step and step 5: it checks the version and the changelog, waits for Codeberg's tests to have passed on that commit of `main`, signs and pushes the tag and makes the Codeberg release. 1.46.0: before signing it also runs the dependency check (`scripts/check-dependencies.mjs`) and checks that the GitHub mirror's container and secret scans passed on that commit (`scripts/mirror-checks.mjs`; the mirror needs a few minutes after the merge), and it attaches the SBOM (`dyson-nestbox-X.Y.Z.cdx.json`) to the release – see [security policies](../security/policies.md). By hand, it is (1.16.1):
 
    ```bash
    git commit -s -am "Release 0.3.0"
@@ -141,7 +141,7 @@ node scripts/codeberg-release.mjs starter-books-2026-12 --attach tools/books/out
 
 The script uses `CODEBERG_TOKEN` or the token git keeps in `~/.git-credentials` (never printed), refuses a `v…` release whose tag is not on Codeberg yet (so the tag stays your signed one), and refuses if `docs/pdf` holds guides of another version. It also sets the repository topics. The GitHub mirror copies commits and tags, not releases.
 
-**On GitHub (1.34.0), by itself:** when the tag reaches the mirror, `.github/workflows/release.yml` makes a GitHub release with the source archive of the tag, its SHA-256 and a SLSA provenance file (`….intoto.jsonl`) that records which workflow built the archive from which commit. Nothing to do; check under GitHub → Releases a few minutes after the tag. Its notes point to the Codeberg release, which stays the one servers use. If the workflow fails, the Codeberg release and the servers are not affected: re-run it from Actions → Release.
+**On GitHub (1.34.0), by itself:** when the tag reaches the mirror, `.github/workflows/release.yml` makes a GitHub release with the source archive of the tag, the SBOM (1.46.0), their SHA-256 and a SLSA provenance file (`….intoto.jsonl`) that records which workflow built the archive from which commit. Nothing to do; check under GitHub → Releases a few minutes after the tag. Its notes point to the Codeberg release, which stays the one servers use. If the workflow fails, the Codeberg release and the servers are not affected: re-run it from Actions → Release.
 
 ## 4. Update servers
 

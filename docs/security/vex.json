@@ -1,0 +1,11 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://codeberg.org/ndovu09/dyson-nestbox/src/branch/main/docs/security/vex.json",
+  "author": "The Dyson-Nestbox maintainers <j.dyson@orange.fr>",
+  "role": "Project maintainers",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "last_updated": "2026-12-20T00:00:00Z",
+  "version": 1,
+  "tooling": "Written by hand and read by scripts/check-dependencies.mjs; see docs/security/policies.md, \"Vulnerabilities that do not affect us (VEX)\".",
+  "statements": []
+}

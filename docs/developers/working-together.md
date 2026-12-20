@@ -27,7 +27,7 @@ Both of you: two-factor sign-in on Codeberg (and on the GitHub mirror, where bot
 2. **Protect `main`.** **Settings → Branches → Add new rule**, for the branch `main`:
    - turn off pushing to the branch (so changes only arrive through pull requests);
    - require **1 approval**, and let new commits dismiss earlier approvals – so James's changes are approved by Alek and Alek's by James;
-   - turn on the **status check** and enter the pattern `Tests / *`, so a red test run blocks the merge;
+   - turn on the **status check** and enter the pattern `Tests / *`, so a red test run blocks the merge; 1.46.0: once the new security checks have passed on a pull request, add `Security / *` too (dependency check and Semgrep, `.forgejo/workflows/security.yml`, [policies](../security/policies.md));
    - block merging when the pull request is **out of date** with `main`.
    The exact wording of these options depends on the Forgejo version Codeberg runs. Administrators may be able to override the rule: keep that for emergencies, and say so on the pull request.
 3. **Protect release tags.** **Settings → Tags**: add the pattern `v*` and choose **James and Alek**. Nobody else can create or move a `v…` tag, even by mistake.

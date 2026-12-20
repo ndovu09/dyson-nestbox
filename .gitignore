@@ -19,3 +19,10 @@ __pycache__/
 fuzz/node_modules/
 fuzz/corpus/
 fuzz/findings/
+
+# 1.46.0: key files never belong in the repository (docs/security/policies.md, "Secrets and credentials")
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem

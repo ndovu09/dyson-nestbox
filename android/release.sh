@@ -77,6 +77,16 @@ cp app/build/outputs/apk/release/app-release.apk "$OUT"
 AAB="dist/dyson-nestbox-app-$VERSION.aab"   # for Google Play only
 cp app/build/outputs/bundle/release/app-release.aab "$AAB"
 
+# 4b. 1.46.0: the SBOM (CycloneDX) – every library in the release build, from Gradle's own dependency report
+# (nothing is added to the app's build). It goes on the Codeberg release next to the APK (docs/security/policies.md).
+SBOM="dist/dyson-nestbox-app-$VERSION.cdx.json"
+if command -v node >/dev/null; then
+  ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > "dist/dependencies-$VERSION.txt"
+  SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) node ../scripts/sbom.mjs android "$VERSION" "dist/dependencies-$VERSION.txt" > "$SBOM"
+else
+  echo "Stop: Node.js is needed for the SBOM (scripts/sbom.mjs). Install it, then run this again." >&2; exit 1
+fi
+
 # 5. Show what to publish, and check the signature is the official one.
 echo
 echo "APK:      $(pwd)/$OUT"
@@ -89,7 +99,8 @@ if [ -n "$signer" ]; then
   else echo "          ✗ NOT the official key – do not publish this APK" >&2; exit 1; fi
 fi
 echo
-echo "Next: attach $OUT to the Codeberg release for tag $TAG, titled \"Android app $VERSION\" (keep the file name)."
+echo "SBOM:     $(pwd)/$SBOM"
+echo "Next: attach $OUT and $SBOM to the Codeberg release for tag $TAG, titled \"Android app $VERSION\" (keep the file names)."
 echo "Google Play: upload $(pwd)/$AAB in Play Console (docs/developers/google-play.md)."
 
 # 1.34.0: the "What's new" text for Play Console, from the store change notes, ready to paste (one block per language).

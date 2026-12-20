@@ -8,6 +8,8 @@
 # check) can verify the archive. Check one by hand with slsa-verifier:
 #   slsa-verifier verify-artifact dyson-nestbox-X.Y.Z.tar.gz --provenance-path dyson-nestbox-X.Y.Z.tar.gz.intoto.jsonl \
 #     --source-uri github.com/ndovu09/dyson-nestbox --source-tag vX.Y.Z
+# 1.46.0: the SBOM (dyson-nestbox-X.Y.Z.cdx.json, scripts/sbom.mjs) is attached too, in SHA256SUMS and in the same
+# provenance file (check it with the same command, naming the .cdx.json).
 #
 # The SLSA generator is referenced by its release tag, not a commit: it checks its own version that way and refuses
 # to run from a commit. Its releases are made by the OpenSSF; Dependabot proposes new ones.
@@ -29,6 +31,7 @@ jobs:
       contents: write # create the release and attach the archive
     outputs:
       hashes: ${{ steps.archive.outputs.hashes }}
+      provenance: ${{ steps.archive.outputs.provenance }}
     env:
       TAG: ${{ github.ref_name }}
     steps:
@@ -42,20 +45,24 @@ jobs:
           v="${TAG#v}"
           # gzip -n: no file name or time inside, so the same tag always gives the same bytes on one runner image.
           git archive --format=tar --prefix="dyson-nestbox-$v/" "$GITHUB_SHA" | gzip -n -9 > "dyson-nestbox-$v.tar.gz"
-          sha256sum "dyson-nestbox-$v.tar.gz" | tee SHA256SUMS
+          # 1.46.0: the SBOM (CycloneDX) – the same file scripts/tag-release.sh attaches on Codeberg.
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct "$GITHUB_SHA") node scripts/sbom.mjs server "$v" > "dyson-nestbox-$v.cdx.json"
+          sha256sum "dyson-nestbox-$v.tar.gz" "dyson-nestbox-$v.cdx.json" | tee SHA256SUMS
           echo "hashes=$(base64 -w0 < SHA256SUMS)" >> "$GITHUB_OUTPUT"
+          # One provenance file for both (1.46.0); keep the archive's name so the slsa-verifier command stays the same.
+          echo "provenance=dyson-nestbox-$v.tar.gz.intoto.jsonl" >> "$GITHUB_OUTPUT"
       - name: Make the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="${TAG#v}"
-          notes="Source archive of the signed tag $TAG, with SLSA provenance (*.intoto.jsonl) made by this repository's release workflow.
+          notes="Source archive of the signed tag $TAG and its SBOM (CycloneDX, *.cdx.json), with SLSA provenance (*.intoto.jsonl) made by this repository's release workflow.
 
           Servers install releases from the signed tag on Codeberg, the project's home: https://codeberg.org/ndovu09/dyson-nestbox/releases/tag/$TAG (with the printable guides and the changelog). This GitHub repository is a mirror."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then # a re-run: replace the files
-            gh release upload "$TAG" "dyson-nestbox-$v.tar.gz" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" "dyson-nestbox-$v.tar.gz" "dyson-nestbox-$v.cdx.json" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" "dyson-nestbox-$v.tar.gz" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag \
+            gh release create "$TAG" "dyson-nestbox-$v.tar.gz" "dyson-nestbox-$v.cdx.json" SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag \
               --title "Dyson-Nestbox $v" --notes "$notes"
           fi
 
@@ -69,4 +76,5 @@ jobs:
     uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
     with:
       base64-subjects: ${{ needs.release.outputs.hashes }}
+      provenance-name: ${{ needs.release.outputs.provenance }}
       upload-assets: true
