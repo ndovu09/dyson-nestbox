@@ -10,6 +10,8 @@
 # is the one published in SECURITY.md – so every server checks signatures, also those set up before 1.16.1.
 # (For your own fork without signed tags: ALLOW_UNSIGNED=1.) Published release tags are never changed: if one was
 # moved on the code host, the update stops.
+# 1.45.0: when the project's repository cannot be reached, the release tags come from its mirror instead
+# (deploy/fetch-releases.sh, UPDATE_FALLBACK_REPO); the same signature check applies.
 #
 # SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
@@ -52,15 +54,22 @@ cli backup
 echo "2/4  Fetching updates…"
 ERR=$(mktemp); VER=$(mktemp)
 trap 'rm -f "$ERR" "$VER"' EXIT
-git fetch --quiet origin main
 # Only server release tags (vX.Y.Z), and never a tag that changed after it was published.
-if ! git fetch --quiet origin 'refs/tags/v*:refs/tags/v*' 2>"$ERR"; then
-  if grep -q 'would clobber' "$ERR"; then
-    echo "Stop: a release tag was changed on the code host after it was published:"; grep 'would clobber' "$ERR"
-    echo "Published releases must never change. Ask the project (or, if you moved it yourself, see docs/install/updating.md)."
-    exit 1
+# 1.45.0: deploy/fetch-releases.sh asks the project's repository and, only if it cannot be reached, its mirror
+# (UPDATE_FALLBACK_REPO); a tag from the mirror must still pass the signature check below. (Before 1.45.0 an
+# unreachable Codeberg stopped this script here.) web-update.sh has fetched already and says so with FETCHED=1.
+if [ "${FETCHED:-0}" != 1 ]; then
+  if [ -f "$APP_DIR/deploy/fetch-releases.sh" ]; then
+    RC=0; export APP_DIR ENV_FILE; sh "$APP_DIR/deploy/fetch-releases.sh" || RC=$?
+    [ "$RC" -ne 2 ] || exit 1
+  elif ! git fetch origin 'refs/tags/v*:refs/tags/v*' 2>"$ERR"; then
+    if grep -q 'would clobber' "$ERR"; then
+      echo "Stop: a release tag was changed on the code host after it was published:"; grep 'would clobber' "$ERR"
+      echo "Published releases must never change. Ask the project (or, if you moved it yourself, see docs/install/updating.md)."
+      exit 1
+    fi
+    cat "$ERR"
   fi
-  cat "$ERR"
 fi
 OLD=$(git rev-parse HEAD)
 TARGET=${1:-$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)}

@@ -4,7 +4,8 @@
 // unit running as root (deploy/nestbox-update.path) notices the file and runs
 // deploy/web-update.sh, which only accepts a newer release tag from the project's own
 // repository and then runs deploy/update.sh (backup → install → restart → check → roll back
-// on failure). Progress is written to /var/lib/dyson-nestbox-update/update-status.json (1.16.1: a folder
+// on failure). 1.45.0: when the project's host cannot be reached, its mirror (UPDATE_FALLBACK_REPO) is asked
+// instead; deploy/fetch-releases.sh does the same for the git copy. Progress is written to /var/lib/dyson-nestbox-update/update-status.json (1.16.1: a folder
 // only root can change; before 1.16.1 it was DATA_DIR) and releases must be signed (see deploy/update.sh).
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
@@ -75,30 +76,50 @@ export function register(r, app) {
     return status ? { ...status, log } : null;
   };
 
-  async function releases() {
-    if (cache && Date.now() - cache.at < 10 * 60000) return cache;
-    if (!cfg.updateRepo) return { at: Date.now(), tags: [], error: 'no_update_repo' };
-    const u = new URL(cfg.updateRepo);
+  // Asks one code host (a Forgejo/Gitea project such as Codeberg, or GitHub) for its release tags and, when there is
+  // a newer one, what is new in it. Throws with the fields whyFailed() reads.
+  async function ask(repoUrl) {
+    const u = new URL(repoUrl);
     const [, owner, repo] = u.pathname.split('/');
     const api = u.hostname === 'github.com' ? `https://api.github.com/repos/${owner}/${repo}/tags?per_page=50` : `${u.origin}/api/v1/repos/${owner}/${repo}/tags?limit=50`;
     const raw = (tag) => (u.hostname === 'github.com' ? `https://raw.githubusercontent.com/${owner}/${repo}/${tag}/CHANGELOG.md` : `${u.origin}/${owner}/${repo}/raw/tag/${tag}/CHANGELOG.md`);
+    const res = await fetch(api, { signal: AbortSignal.timeout(8000), headers: { Accept: 'application/json', 'User-Agent': 'dyson-nestbox' } });
+    if (!res.ok) throw Object.assign(new Error('http ' + res.status), { http: res.status, retryAfter: res.headers.get('retry-after') });
+    const list = await res.json();
+    if (!Array.isArray(list)) throw Object.assign(new Error('not a list'), { reason: 'bad_answer' });
+    const tags = list.map((x) => x?.name).filter((n) => TAG.test(n)).sort((a, b) => cmpVersion(b, a));
+    let changes = '';
+    if (tags[0] && cmpVersion(tags[0], cfg.version) > 0) {
+      const c = await fetch(raw(tags[0]), { signal: AbortSignal.timeout(8000) }).catch(() => null);
+      if (c?.ok) changes = changesSince(await c.text(), cfg.version);
+    }
+    return { tags, changes, host: u.hostname };
+  }
+  const apiHost = (repoUrl) => (new URL(repoUrl).hostname === 'github.com' ? 'api.github.com' : new URL(repoUrl).hostname);
+
+  async function releases() {
+    if (cache && Date.now() - cache.at < 10 * 60000) return cache;
+    if (!cfg.updateRepo) return { at: Date.now(), tags: [], error: 'no_update_repo' };
     try {
-      const res = await fetch(api, { signal: AbortSignal.timeout(8000), headers: { Accept: 'application/json', 'User-Agent': 'dyson-nestbox' } });
-      if (!res.ok) throw Object.assign(new Error('http ' + res.status), { http: res.status, retryAfter: res.headers.get('retry-after') });
-      const list = await res.json();
-      if (!Array.isArray(list)) throw Object.assign(new Error('not a list'), { reason: 'bad_answer' });
-      const tags = list.map((x) => x?.name).filter((n) => TAG.test(n)).sort((a, b) => cmpVersion(b, a));
-      let changes = '';
-      if (tags[0] && cmpVersion(tags[0], cfg.version) > 0) {
-        const c = await fetch(raw(tags[0]), { signal: AbortSignal.timeout(8000) }).catch(() => null);
-        if (c?.ok) changes = changesSince(await c.text(), cfg.version);
-      }
-      cache = { at: Date.now(), tags, changes };
-      lastGood = tags.length ? { tags, at: cache.at } : null;
+      cache = { at: Date.now(), ...(await ask(cfg.updateRepo)) };
+      lastGood = cache.tags.length ? { tags: cache.tags, at: cache.at } : null;
     } catch (e) {
       // 1.37.1: say why, so "try again later" is not the only thing an admin has to go on. The releases last seen
       // stay on the page (marked as such); nothing is installed from them unless the code host confirms the tag.
-      cache = { at: Date.now(), tags: [], error: 'check_failed', ...whyFailed(e), host: new URL(api).hostname, lastGood };
+      const primary = { ...whyFailed(e), host: apiHost(cfg.updateRepo) };
+      // 1.45.0: then ask the mirror, if there is one. Its list is only a list: the server installs a tag only after
+      // deploy/update.sh has checked its signature, and refuses a tag that differs from one it already has.
+      if (cfg.updateFallbackRepo) {
+        try {
+          cache = { at: Date.now(), ...(await ask(cfg.updateFallbackRepo)), mirror: true, primary };
+          lastGood = cache.tags.length ? { tags: cache.tags, at: cache.at } : lastGood;
+          return cache;
+        } catch (e2) {
+          cache = { at: Date.now(), tags: [], error: 'check_failed', ...primary, lastGood, mirrorFailed: { ...whyFailed(e2), host: new URL(cfg.updateFallbackRepo).hostname } };
+          return cache;
+        }
+      }
+      cache = { at: Date.now(), tags: [], error: 'check_failed', ...primary, lastGood };
     }
     return cache;
   }
@@ -114,6 +135,8 @@ export function register(r, app) {
       // 1.37.1: why the check failed, and what was known the last time it worked
       reason: rel.reason || null, code: rel.code || null, host: rel.host || null, retryAt: rel.retryAt || null,
       lastSeen: rel.lastGood ? { latest: rel.lastGood.tags[0], newer: cmpVersion(rel.lastGood.tags[0], cfg.version) > 0, at: new Date(rel.lastGood.at).toISOString() } : null,
+      // 1.45.0: the mirror asked when the project's own host could not be (UPDATE_FALLBACK_REPO), and whether it was used
+      fallbackRepo: cfg.updateFallbackRepo || null, source: rel.host || null, mirror: !!rel.mirror, primary: rel.primary || null, mirrorFailed: rel.mirrorFailed || null,
     };
   });
 

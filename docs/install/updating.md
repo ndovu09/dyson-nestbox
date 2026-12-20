@@ -12,6 +12,42 @@ The script backs up the database, fetches the newest release, restarts Dyson-Nes
 
 To install a particular release: `sudo /opt/dyson-nestbox/deploy/update.sh v0.2.0`.
 
+### When Codeberg cannot be reached: the GitHub mirror (1.45.0)
+
+The project's repository is on Codeberg, and every push is copied to its mirror on GitHub (`https://github.com/ndovu09/dyson-nestbox`). If Codeberg does not answer – it is down, or it answers "too many requests" (error 429) to your server – `update.sh` and the Updates page ask the mirror instead (`deploy/fetch-releases.sh`). The output says which one was used:
+
+```text
+     codeberg.org could not be reached: fatal: unable to access 'https://codeberg.org/ndovu09/dyson-nestbox/': The requested URL returned error: 429
+     New from the mirror: v1.45.0
+     Releases from: github.com (mirror, because codeberg.org could not be reached)
+     Signature checked: Good "git" signature for j.dyson@orange.fr
+```
+
+The mirror is trusted no more than Codeberg:
+
+- **Only signed releases.** A tag from the mirror is installed only if it is signed by a key in `/etc/dyson-nestbox/allowed_signers`, exactly as from Codeberg. Someone who took over the mirror could not put code on your server.
+- **Never a changed tag.** A release tag your server already has is never replaced. If the mirror shows one with other contents, the update stops with *the mirror … has release tags that differ* and takes nothing from it – not even new tags. Tell the project (see `SECURITY.md`).
+- **Only when needed.** The mirror is asked only when Codeberg cannot be. A mirror can lag a few minutes behind; then the newest release may not be there yet, and you get the one before.
+- Only `https://` addresses, git never asks for a password, and nothing but release tags (`vX.Y.Z`) is kept from the mirror.
+
+**Settings** (in `/etc/dyson-nestbox.env`):
+
+| Setting | Meaning |
+| --- | --- |
+| *(not set)* | The GitHub mirror, if the server's copy comes from the official Codeberg project; for any other origin (your own fork), no mirror. |
+| `UPDATE_FALLBACK_REPO=https://host/owner/project` | Your own mirror (a Forgejo, Gitea or GitHub project). It must hold the same signed tags. |
+| `UPDATE_FALLBACK_REPO=` | No mirror: Codeberg only, as before 1.45.0. |
+
+Restart Dyson-Nestbox after changing it (`systemctl restart nestbox`), so the Updates page uses it too.
+
+**Before 1.45.0**, an unreachable Codeberg stopped `update.sh` at *Fetching updates…*. To update such a server while Codeberg refuses it, fetch the release from the mirror by hand once; the signature is checked as usual:
+
+```sh
+cd /opt/dyson-nestbox
+sudo git fetch https://github.com/ndovu09/dyson-nestbox.git tag v1.45.0
+sudo deploy/update.sh v1.45.0
+```
+
 ### Switching from a zip install to git (once)
 
 If you installed from a zip file, `/opt/dyson-nestbox` is not a git copy yet. Switch it over once — your data is not touched:
@@ -57,6 +93,7 @@ After that, **Admin → Updates** shows the installed version, any newer release
 
 Settings:
 - `UPDATE_REPO` (default: `homepage` in package.json) is the project checked for releases.
+- `UPDATE_FALLBACK_REPO` (1.45.0) is the mirror asked when `UPDATE_REPO` cannot be (see *When Codeberg cannot be reached* above). When the page shows releases from the mirror, it says so and why; the web update then fetches from the mirror too, and its log and the **Last update** card name the host used.
 - `WEB_UPDATES=true` is set by the script. To turn the feature off, run `systemctl disable --now nestbox-update.path` and set `WEB_UPDATES=false`.
 
 **When the Updates page cannot check for releases (1.37.1).** To fill the page, the server asks the code host (Codeberg, unless `UPDATE_REPO` says otherwise) for the list of release tags and waits 8 seconds. When that fails, the page says why:
@@ -69,7 +106,7 @@ Settings:
 | This server could not connect to … | No internet connection from the server, or its DNS does not work. | On the server: `curl -I https://codeberg.org`. |
 | The project was not found … (error 404) | `UPDATE_REPO` points to a project that does not exist. | Correct `UPDATE_REPO` and restart. |
 
-The page also names the newest release it saw the last time the host answered. Updating on the server itself, with `deploy/update.sh`, does not use this page.
+Since 1.45.0 the page then asks the mirror (`UPDATE_FALLBACK_REPO`) and, if it answers, shows its releases with a note saying why. Only when both fail does the page show the error, with the mirror's reason underneath. The page also names the newest release it saw the last time the host answered. Updating on the server itself, with `deploy/update.sh`, does not use this page.
 
 ## Signed releases (1.16.1)
 

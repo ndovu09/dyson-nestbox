@@ -977,9 +977,10 @@ test('1.37.1: updates – when the code host cannot be asked, the page says why 
     if (String(url).includes('/raw/tag/')) return new Response('## [99.0.0] – 2027\n- New\n', { status: 200 });
     return realFetch(url, o);
   };
-  const old = app.cfg.updateRepo;
+  const old = app.cfg.updateRepo, oldMirror = app.cfg.updateFallbackRepo;
   try {
     app.cfg.updateRepo = 'https://forge.example/school/nestbox';
+    app.cfg.updateFallbackRepo = ''; // 1.45.0: no mirror here (see the 1.45.0 test)
     const good = (await admin.get('/api/admin/updates?refresh=1')).data;
     assert.deepEqual([good.error, good.reason, good.lastSeen], [null, null, null]);
     // Too many requests: said, with the time to try again, and the release seen before is still named.
@@ -1002,7 +1003,76 @@ test('1.37.1: updates – when the code host cannot be asked, the page says why 
     answer = () => new Response(JSON.stringify([{ name: 'v99.0.0' }]), { status: 200 });
     const back = (await admin.get('/api/admin/updates?refresh=1')).data;
     assert.deepEqual([back.error, back.reason, back.newer], [null, null, ['v99.0.0']]);
-  } finally { globalThis.fetch = realFetch; app.cfg.updateRepo = old; }
+  } finally { globalThis.fetch = realFetch; app.cfg.updateRepo = old; app.cfg.updateFallbackRepo = oldMirror; }
+});
+
+test('1.45.0: updates – when the project cannot be asked, its mirror is', async () => {
+  // Defaults: the official project gets its GitHub mirror; a fork none; UPDATE_FALLBACK_REPO= turns it off.
+  const env0 = { ...process.env };
+  try {
+    delete process.env.UPDATE_FALLBACK_REPO; delete process.env.UPDATE_REPO;
+    const c = (o) => loadConfig({ dataDir, baseUrl: 'http://localhost', jobsEnabled: false, ...o });
+    assert.equal(c({}).updateRepo, 'https://codeberg.org/ndovu09/dyson-nestbox');
+    assert.equal(c({}).updateFallbackRepo, 'https://github.com/ndovu09/dyson-nestbox');
+    assert.equal(c({ updateRepo: 'https://forge.example/school/nestbox' }).updateFallbackRepo, '', 'a fork names its own mirror');
+    assert.equal(c({ updateFallbackRepo: '' }).updateFallbackRepo, '');
+    assert.equal(c({ updateFallbackRepo: 'https://mirror.example/school/nestbox/' }).updateFallbackRepo, 'https://mirror.example/school/nestbox');
+    for (const bad of ['http://mirror.example/a/b', 'https://mirror.example/a', 'ext::sh -c id', 'https://codeberg.org/ndovu09/dyson-nestbox', 'https://mirror.example/a/b?x=1']) assert.equal(c({ updateFallbackRepo: bad }).updateFallbackRepo, '', bad);
+    process.env.UPDATE_FALLBACK_REPO = '';
+    assert.equal(c({}).updateFallbackRepo, '', 'set empty in the settings file');
+  } finally { process.env = env0; }
+
+  const realFetch = globalThis.fetch;
+  let primary = () => new Response('Too Many Requests', { status: 429, headers: { 'Retry-After': '600' } });
+  let mirror = () => new Response(JSON.stringify([{ name: 'v99.1.0' }, { name: 'v0.1.0' }, { name: 'latest' }]), { status: 200 });
+  const asked = [];
+  globalThis.fetch = async (url, o) => {
+    const u = String(url);
+    if (u.startsWith('https://forge.example/api/v1/repos/school/nestbox/tags')) { asked.push('forge'); return primary(); }
+    if (u.startsWith('https://api.github.com/repos/school/nestbox-mirror/tags?per_page=50')) { asked.push('github'); return mirror(); }
+    if (u === 'https://raw.githubusercontent.com/school/nestbox-mirror/v99.1.0/CHANGELOG.md') return new Response('## [99.1.0] – 2027\n- From the mirror\n', { status: 200 });
+    return realFetch(url, o);
+  };
+  const old = { repo: app.cfg.updateRepo, fb: app.cfg.updateFallbackRepo, web: app.cfg.webUpdates };
+  try {
+    app.cfg.updateRepo = 'https://forge.example/school/nestbox';
+    app.cfg.updateFallbackRepo = 'https://github.com/school/nestbox-mirror';
+    app.cfg.webUpdates = true;
+    // Codeberg says "too many requests": the mirror's releases are shown, and the page says why.
+    const d = (await admin.get('/api/admin/updates?refresh=1')).data;
+    assert.deepEqual(asked, ['forge', 'github']);
+    assert.deepEqual([d.error, d.mirror, d.source, d.fallbackRepo], [null, true, 'github.com', 'https://github.com/school/nestbox-mirror']);
+    assert.deepEqual([d.primary.reason, d.primary.code, d.primary.host], ['rate_limited', 429, 'forge.example']);
+    assert.deepEqual(d.newer, ['v99.1.0']);
+    assert.match(d.changes, /From the mirror/);
+    // A release the mirror lists can be asked for; the server still checks its signature before installing it.
+    const ok = await admin.post('/api/admin/updates/install', { tag: 'v99.1.0' });
+    assert.equal(ok.status, 200, JSON.stringify(ok.data));
+    assert.equal(fs.readFileSync(path.join(app.cfg.dataDir, 'update-request'), 'utf8'), 'v99.1.0\n');
+    fs.rmSync(path.join(app.cfg.dataDir, 'update-request'));
+    // Both down: the project's reason is shown, and the mirror's too.
+    mirror = () => new Response('', { status: 503 });
+    const both = (await admin.get('/api/admin/updates?refresh=1')).data;
+    assert.deepEqual([both.error, both.reason, both.mirror], ['check_failed', 'rate_limited', false]);
+    assert.deepEqual([both.mirrorFailed.reason, both.mirrorFailed.host], ['host_error', 'github.com']);
+    assert.equal(both.lastSeen.latest, 'v99.1.0', 'what the mirror said last time is remembered like any answer');
+    assert.equal((await admin.post('/api/admin/updates/install', { tag: 'v99.1.0' })).data.error, 'bad_release');
+    // The project answers again: the mirror is not asked.
+    primary = () => new Response(JSON.stringify([{ name: 'v99.2.0' }]), { status: 200 });
+    asked.length = 0;
+    const back = (await admin.get('/api/admin/updates?refresh=1')).data;
+    assert.deepEqual(asked, ['forge']);
+    assert.deepEqual([back.mirror, back.source, back.primary, back.newer], [false, 'forge.example', null, ['v99.2.0']]);
+    // No mirror: as before 1.45.0.
+    app.cfg.updateFallbackRepo = '';
+    primary = () => { throw new TypeError('fetch failed'); };
+    const none = (await admin.get('/api/admin/updates?refresh=1')).data;
+    assert.deepEqual([none.reason, none.mirrorFailed, none.fallbackRepo], ['unreachable', null, null]);
+  } finally {
+    globalThis.fetch = realFetch;
+    Object.assign(app.cfg, { updateRepo: old.repo, updateFallbackRepo: old.fb, webUpdates: old.web });
+    fs.rmSync(path.join(app.cfg.dataDir, 'update-request'), { force: true });
+  }
 });
 
 test('updates: admins see new releases and can ask the server to install one', async () => {
@@ -1015,9 +1085,10 @@ test('updates: admins see new releases and can ask the server to install one', a
     if (String(url).includes('/raw/tag/v99.0.0/CHANGELOG.md')) return new Response('## [99.0.0] – 2027\n- Everything new\n', { status: 200 });
     return realFetch(url, o);
   };
-  const old = { repo: app.cfg.updateRepo, web: app.cfg.webUpdates };
+  const old = { repo: app.cfg.updateRepo, web: app.cfg.webUpdates, fb: app.cfg.updateFallbackRepo };
   try {
     app.cfg.updateRepo = 'https://forge.example/school/nestbox';
+    app.cfg.updateFallbackRepo = '';
     assert.equal((await teacher.get('/api/admin/updates')).status, 403);
     const d = await admin.get('/api/admin/updates?refresh=1');
     assert.deepEqual(d.data.newer, ['v99.0.0']);
@@ -1033,7 +1104,7 @@ test('updates: admins see new releases and can ask the server to install one', a
     assert.equal((await admin.post('/api/admin/updates/install', { tag: 'v99.0.0' })).data.error, 'update_running');
   } finally {
     globalThis.fetch = realFetch;
-    Object.assign(app.cfg, { updateRepo: old.repo, webUpdates: old.web });
+    Object.assign(app.cfg, { updateRepo: old.repo, webUpdates: old.web, updateFallbackRepo: old.fb });
     fs.rmSync(path.join(dataDir, 'update-request'), { force: true });
   }
 });
