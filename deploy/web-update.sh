@@ -8,6 +8,8 @@
 # 1.16.1: progress and the log are written to a folder that only root can change
 # (/var/lib/dyson-nestbox-update), never into the app's own data folder, and the request file
 # is only read if it is an ordinary file.
+# 1.45.0: releases come from the project's repository or, when it cannot be reached, its mirror
+# (deploy/fetch-releases.sh); the status file says which host was used ("via", "mirror").
 # SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -u
@@ -26,8 +28,9 @@ if [ -L "$REQ" ] || [ ! -f "$REQ" ]; then rm -f "$REQ"; exit 1; fi
 TAG=$(head -c 32 "$REQ" | tr -cd 'v0-9.')
 rm -f "$REQ"
 
+VIA=''; MIRROR=false
 status() {
-  printf '{"state":"%s","tag":"%s","from":"%s","at":"%s"}\n' "$1" "$TAG" "${CURRENT:-}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$STATUS.tmp"
+  printf '{"state":"%s","tag":"%s","from":"%s","at":"%s","via":"%s","mirror":%s}\n' "$1" "$TAG" "${CURRENT:-}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$VIA" "$MIRROR" > "$STATUS.tmp"
   chmod 644 "$STATUS.tmp" && mv "$STATUS.tmp" "$STATUS"
 }
 say() { echo "$1" > "$LOG"; chmod 644 "$LOG"; }
@@ -45,15 +48,22 @@ if [ ! -f /etc/dyson-nestbox/allowed_signers ]; then
   status refused; say "Updates from the admin page need signed releases: /etc/dyson-nestbox/allowed_signers is missing. See docs/install/updating.md (Signed releases), or update over SSH."; exit 1
 fi
 cd "$APP_DIR" || exit 1
-git fetch --quiet origin 'refs/tags/v*:refs/tags/v*' 2>/dev/null
+# 1.45.0: from the project's repository or, if it cannot be reached, its mirror (see deploy/fetch-releases.sh).
+export APP_DIR ENV_FILE
+RC=0; FETCH=$(sh "$APP_DIR/deploy/fetch-releases.sh" 2>&1) || RC=$?
+FROM=$(printf '%s\n' "$FETCH" | grep -m 1 'Releases from:' || true)
+VIA=$(printf '%s\n' "$FROM" | sed -E 's/.*Releases from: ([^ ]*).*/\1/' | tr -cd 'A-Za-z0-9.-' | cut -c1-100)
+case "$FROM" in *'(mirror'*) MIRROR=true ;; esac
+if [ "$RC" -eq 2 ]; then status refused; say "$FETCH"; exit 1; fi
 if ! git rev-parse --verify --quiet "refs/tags/$TAG" >/dev/null; then
-  status refused; say "Release $TAG was not found in the project's repository."; exit 1
+  status refused; say "$FETCH
+Release $TAG was not found in the project's repository or its mirror."; exit 1
 fi
 
 status running
 # Run a copy, because the update replaces the scripts in this folder.
 RUN=$(mktemp)
 cp "$APP_DIR/deploy/update.sh" "$RUN"
-if APP_DIR="$APP_DIR" ENV_FILE="$ENV_FILE" REQUIRE_SIGNED=1 sh "$RUN" "$TAG" > "$LOG" 2>&1; then status done; else status failed; fi
+if { printf '%s\n' "$FETCH"; REQUIRE_SIGNED=1 FETCHED=1 sh "$RUN" "$TAG"; } > "$LOG" 2>&1; then status 'done'; else status failed; fi
 rm -f "$RUN"
 chmod 644 "$LOG"

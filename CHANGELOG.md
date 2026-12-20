@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.45.0] – 2026-12-20
+
+**Updates from the GitHub mirror when Codeberg cannot be reached.** Codeberg stays the project's home. When it does not answer – it is down, or it answers "too many requests" to your server – the Updates page and `deploy/update.sh` take the release tags from the project's GitHub mirror instead. Only releases signed by a trusted key are installed, as before, and never a tag that differs from one the server already has.
+
+### Added
+- **`deploy/fetch-releases.sh`**, used by `update.sh` and `web-update.sh`: release tags from the project's repository (origin) and, only if it cannot be reached, from the mirror. A tag from the mirror is only added, never replaces one, and is checked for its signature like any other; if the mirror has a release tag that differs from the server's, it stops and takes nothing. Only `https://` addresses, no password prompts, only `vX.Y.Z` tags. The output says which host was used.
+- **`UPDATE_FALLBACK_REPO`**: the mirror. Not set: the GitHub mirror for the official Codeberg project, none for a fork. Empty: Codeberg only.
+- **Admin → Updates** asks the mirror when Codeberg cannot be asked, shows its releases with a note saying why and that the signature is checked as always, names the mirror under the list, and shows the mirror's reason too when both fail. The **Last update** card says which host the release came from. 6 new strings in French, German, Luxembourgish, Portuguese and Italian.
+- Threat model: a changed or hijacked update mirror. Guide: *When Codeberg cannot be reached* in `docs/install/updating.md`, with the commands for servers still before 1.45.0.
+
+### Fixed
+- `update.sh` stopped at *Fetching updates…* when Codeberg could not be reached, because the fetch of `main` failed the script; it now goes on (with the mirror, or with the releases the server already has).
+- A release tag moved on the code host was refused by git but not reported: with `--quiet`, git does not print *would clobber*, so the "a release tag was changed" stop never showed and the update went on with the tags already on the server. The tag fetch is no longer quiet, and the stop works (tested).
+
 ## [1.44.0] – 2026-12-19
 
 **Content languages per school, and The Gambia's curriculum.** Each school chooses the languages of its own content, including the seven languages of The Gambia's Learning in Language Policy, and Gambian schools get the grades and core subjects of the Ministry of Basic and Secondary Education's Lower Basic Learning Achievement Targets.

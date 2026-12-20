@@ -7,6 +7,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 // The official Android app in Obtainium, with its release filters and signing-key check (see docs/developers/android-app.md).
+// 1.45.0: the project's own repository and its push mirror (see UPDATE_FALLBACK_REPO).
+export const OFFICIAL_REPO = 'https://codeberg.org/ndovu09/dyson-nestbox';
+export const OFFICIAL_MIRROR = 'https://github.com/ndovu09/dyson-nestbox';
 const DEFAULT_OBTAINIUM = 'https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22fr.dysonnestbox.app%22%2C%22url%22%3A%22https%3A%2F%2Fcodeberg.org%2Fndovu09%2Fdyson-nestbox%22%2C%22author%22%3A%22James%20Dyson%22%2C%22name%22%3A%22Dyson-Nestbox%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22includeDrafts%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22Android%20app%5C%22%2C%5C%22invertReleaseTitlesFilter%5C%22%3Afalse%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22invertReleaseNotesFilter%5C%22%3Afalse%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22dyson-nestbox-app%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Afalse%2C%5C%22minimumUpdateAgeDays%5C%22%3A%5C%22%5C%22%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22detectionDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22appName%5C%22%3A%5C%22Dyson-Nestbox%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22James%20Dyson%5C%22%2C%5C%22installerMode%5C%22%3A%5C%22%5C%22%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22allowedSigningCertHashes%5C%22%3A%5C%22d02ed66a22d3d5f1be40dafac99f67ef8630417c6490da7b3c20ff9b9a16c5a4%5C%22%2C%5C%22about%5C%22%3A%5C%22%5C%22%2C%5C%22updateHealthStaleRelease%5C%22%3A%5C%22%5C%22%2C%5C%22updateHealthStaleVersion%5C%22%3A%5C%22%5C%22%2C%5C%22updateHealthFailedChecks%5C%22%3A%5C%2220%5C%22%2C%5C%22updateHealthArchived%5C%22%3A%5C%22%5C%22%2C%5C%22updateHealthFilteredReleases%5C%22%3A%5C%22%5C%22%7D%22%2C%22overrideSource%22%3Anull%7D';
 
 const env = process.env;
@@ -61,6 +64,14 @@ export function loadConfig(overrides = {}) {
   // UPDATE_REPO: the Codeberg (Forgejo/Gitea) or GitHub project to check for new releases.
   let updateRepo = overrides.updateRepo ?? env.UPDATE_REPO ?? pkg.homepage ?? '';
   if (!/^https:\/\/(codeberg\.org|github\.com|[\w.-]+)\/[\w.-]+\/[\w.-]+\/?$/.test(updateRepo) || /YOUR-ORG/.test(updateRepo)) updateRepo = '';
+  updateRepo = updateRepo.replace(/\/$/, '');
+  // 1.45.0: UPDATE_FALLBACK_REPO: a mirror asked only when UPDATE_REPO cannot be reached. Not set: the project's GitHub
+  // mirror when UPDATE_REPO is the official Codeberg project, otherwise none. Set it empty to use UPDATE_REPO only.
+  // The mirror cannot bring in code of its own: deploy/update.sh installs only tags signed by a trusted key, and
+  // never a tag that differs from one this server already has.
+  let updateFallbackRepo = overrides.updateFallbackRepo ?? env.UPDATE_FALLBACK_REPO ?? (updateRepo === OFFICIAL_REPO ? OFFICIAL_MIRROR : '');
+  updateFallbackRepo = String(updateFallbackRepo).replace(/\/$/, '');
+  if (!/^https:\/\/[\w.-]+\/[\w.-]+\/[\w.-]+$/.test(updateFallbackRepo) || /YOUR-ORG/.test(updateFallbackRepo) || updateFallbackRepo === updateRepo) updateFallbackRepo = '';
 
   // DONATE_URL: the "Support this project" link (an https address); set DONATE_URL= (empty) to hide it.
   // It is a plain link: no payment script is loaded and nothing is sent to anyone until someone clicks.
@@ -128,7 +139,8 @@ export function loadConfig(overrides = {}) {
     pushHosts: String(overrides.pushHosts ?? env.PUSH_HOSTS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^[a-z0-9.-]+$/.test(s)),
     webPush: (overrides.webPush ?? env.WEB_PUSH ?? 'true') !== 'false' && (overrides.webPush ?? env.WEB_PUSH) !== false,
     webUpdates: bool(overrides.webUpdates ?? env.WEB_UPDATES, false),
-    updateRepo: updateRepo.replace(/\/$/, ''),
+    updateRepo,
+    updateFallbackRepo, // 1.45.0
     version: pkg.version || '0.0.0',
     releaseDate,
     docsUrl,
