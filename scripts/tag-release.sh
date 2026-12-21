@@ -40,6 +40,10 @@ git fetch -q --prune origin --tags
 git switch -q main
 git merge -q --ff-only origin/main || { echo "Stop: this copy's main and Codeberg have gone different ways (git log origin/main..main)."; exit 1; }
 version=$(node -p "require('./package.json').version")
+# 1.47.0: only in a Dyson-Nestbox copy. On 20 December 2026 a Dyson-Roost tag (v0.4.1) was made in this repository
+# by mistake; a tag made here always says "Dyson-Nestbox <version>" and always matches package.json.
+name=$(node -p "require('./package.json').name")
+[ "$name" = "dyson-nestbox" ] || { echo "Stop: this is not a Dyson-Nestbox copy (package.json says \"$name\"). Tag other projects in their own folder."; exit 1; }
 tag="v$version"
 if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
   # 1.30.2: main still holds the version that is already released – almost always a release pull request not merged yet.

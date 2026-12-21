@@ -27,7 +27,7 @@ A school that changes nothing stays on Luxembourg. The person who runs the serve
 | France `FR` | GDPR | CNIL (cnil.fr) | 112 | 17 | Allô enfance en danger 119 | Point de Contact |
 | Germany `DE` | GDPR | the authority of the school's federal state | 112 | 110 | Nummer gegen Kummer 116 111 | jugendschutz.net |
 | United Kingdom `GB` | UK GDPR | ICO (ico.org.uk) | 999 | 101 | Childline 0800 1111 | Internet Watch Foundation |
-| The Gambia `GM` | Personal Data Protection and Privacy Act | Information Commission | 117 | 117 | Child Helpline Gambia 199 | INHOPE |
+| The Gambia `GM` | Personal Data Protection and Privacy Act | Information Commission | no single number (1.47.0): police 117, ambulance 116, fire 118, and the nearest police station and health centre | 117 | Child Helpline Gambia 199 | INHOPE |
 | Another country `XX` | none named | "of your country" | "the emergency services" | – | – | INHOPE |
 
 Sources, read on 19 December 2026:

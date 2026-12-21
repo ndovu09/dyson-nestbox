@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 8b7917b58312 -->
+<!-- translated from admin.md, sha256 27415e9dfa79 -->
 # Guide fir d’Administrateure vun der Schoul
 
 Dir këmmert Iech ëm den Dyson-Nestbox vun Ärer Schoul: d’Leit, d’Klassen, d’Astellungen an d’Enn vum Schouljoer. D’Admins kënnen all Donnéeë vun der Schoul gesinn, dofir muss Äre Kont d’**Umeldung an zwee Schrëtt** benotzen. Zënter der Versioun 1.28.2 kann en Admin, deen se net ugeschalt huet, näischt anescht maachen, bis en et gemaach huet, an Admin-Sessiounen hale no 2 Stonnen ouni Notzung op.
@@ -75,7 +75,7 @@ Dir kënnt d’Leit eent fir eent derbäisetzen, oder se importéieren.
   Kräizt **Gesäit all Klassen** un oder wielt Klassen. Kräizt **Responsabel fir de Kannerschutz** fir d’Persoun un, déi d’Meldunge vu Suerge kritt. Si kritt eng Invitatioun per E-Mail an hirer Sprooch, 7 Deeg gülteg. Ass d’E-Mail nach net ageriicht, gëtt Iech den Invitatiounslink gewisen, fir en selwer weiderzeginn.
 - **Kanner → E Kand derbäisetzen.** Virnumm, Numm, Klass, Joergang. Et kritt automatesch dräi Umeldebiller an eng PIN. D’Elteren äntweren an der App op de [Choix vun den Elteren](../admin/consent.md); Dir oder den Enseignant kënnt e Pabeierformulaire androen. Op der Säit vum Kand huelt de Krop bei **huet déi elterlech Autoritéit** fir e verlinkten Elterendeel ewech, deen se net huet; fir getrennt Elteren kräizt un, wien **d’Rechnunge vun der Schoul kritt**, an **getrennt – Gespréicher getrennt halen** ([getrennt Elteren](../admin/separated-parents.md), 1.22.0).
 - **Elteren → En Elterendeel derbäisetzen.** E-Mail, Sprooch an d’Kanner, mat deenen en verlinkt ass. D’Elteren gesinn ëmmer nëmmen hir eege Kanner.
-  **En Elterendeel ouni E-Mail-Adress** (1.39.0): Loosst E-Mail eidel. Den Elterendeel kritt en **Umeldenumm** (zum Beispill `awa.jallow`), an Dir dréckt en **Umeldebréif** mat engem QR-Code an engem Code aus 16 Zeechen. Domat wielt den Elterendeel säi Passwuert selwer; de Code funktionéiert eemol, 14 Deeg laang. Gitt de Bréif an enger zouener Enveloppe of. Kuckt [Elteren ouni E-Mail](../admin/parents-without-email.md).
+  **En Elterendeel ouni E-Mail-Adress** (1.39.0): Loosst E-Mail eidel. Den Elterendeel kritt en **Umeldenumm** (zum Beispill `awa.jallow.k7m`; 1.47.0: déi dräi zoufälleg Zeechen um Enn verhënneren, datt een en erroden kann), an Dir dréckt en **Umeldebréif** mat engem QR-Code an engem Code aus 16 Zeechen. Domat wielt den Elterendeel säi Passwuert selwer; de Code funktionéiert eemol, 14 Deeg laang. Gitt de Bréif an enger zouener Enveloppe of. Kuckt [Elteren ouni E-Mail](../admin/parents-without-email.md).
 - **Import an iSAMS** – kuckt [Import](../admin/import.md) an [iSAMS](../admin/isams.md). Dir gesitt ëmmer eng Virschau, ier sech eppes ännert.
 
 D’Kanner ginn deenen aneren mat Virnumm an Initial gewisen (z. B. „Mia M.“).

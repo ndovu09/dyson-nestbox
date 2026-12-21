@@ -303,7 +303,8 @@ export function register(r, app) {
 
   r.post('/api/admin/users/:id/unlock', (ctx) => {
     const u = admin(ctx);
-    ctx.db.run('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    const r = ctx.db.run('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ? AND school_id = ?', Number(ctx.params.id), u.school_id);
+    if (r.changes) app.limiter.clear(`login-pair:${Number(ctx.params.id)}:`); // 1.47.0: also the addresses that are waiting
     return { ok: true };
   });
 

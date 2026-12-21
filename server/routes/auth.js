@@ -42,16 +42,20 @@ export function randomPictures() {
 /** 1.39.0: how long the code on a printed sign-in letter works. A letter travels in a school bag, so longer than an e-mailed link. */
 export const LETTER_DAYS = { invite: 14, reset: 7 };
 
-/** 1.39.0: a sign-in name for a parent without e-mail: "awa.jallow", then "awa.jallow2"… Unique in the school,
- *  plain letters and digits so that it can be typed on any phone. */
+/** 1.39.0: a sign-in name for a parent without e-mail. Unique in the school, plain letters and digits so that it can
+ *  be typed on any phone. 1.47.0: with three random characters at the end ("awa.jallow.k7m"), so that nobody who
+ *  knows the parent's name can guess it and keep the account locked with wrong passwords (weekly review of 21 December
+ *  2026). The characters leave out those that look alike (0/o, 1/l/i). Names given before 1.47.0 stay as they are. */
+export const LOGIN_SUFFIX = 'abcdefghjkmnpqrstuvwxyz23456789';
 export function loginNameFor(db, schoolId, firstName, lastName) {
   const plain = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   let base = [plain(firstName), plain(lastName)].filter(Boolean).join('.').slice(0, 30);
   if (base.length < 3) base = 'parent' + (base ? '.' + base : '');
   const taken = (n) => !!db.get('SELECT 1 AS x FROM users WHERE school_id = ? AND login_name = ?', schoolId, n);
-  if (!taken(base)) return base;
-  for (let i = 2; i < 100; i++) if (!taken(base + i)) return base + i;
-  for (;;) { const n = base + secureInt(100, 100000); if (!taken(n)) return n; }
+  for (;;) {
+    const n = base + '.' + Array.from({ length: 3 }, () => LOGIN_SUFFIX[secureInt(0, LOGIN_SUFFIX.length)]).join('');
+    if (!taken(n)) return n;
+  }
 }
 
 export async function sendInvite(app, db, user, school) {
@@ -113,6 +117,15 @@ function schoolPublic(s, cfg) {
     country: countryOf(cfg, s), // 1.38.0: the law, the authority and the numbers the pages name
   };
 }
+
+// 1.47.0: wrong passwords are counted per account AND network address. Five from one address lock that address out of
+// that account for 15 minutes; the account as a whole is locked only after 20 wrong passwords in a row from anywhere.
+// Before, five wrong passwords from anyone locked the account for everyone, so a person who knew a parent's sign-in
+// name could keep that parent out (weekly review of 21 December 2026). The count per address is kept in memory.
+export const PAIR_FAILURES = 5;
+export const ACCOUNT_FAILURES = 20;
+export const LOCK_MINUTES = 15;
+export const pairKey = (userId, ip) => `login-pair:${userId}:${ip}`;
 
 function checkLock(user) {
   if (user.locked_until && Date.parse(user.locked_until) > Date.now()) fail(429, 'account_locked', { until: user.locked_until });
@@ -269,12 +282,15 @@ export function register(r, app) {
     let locked = null;
     for (const c of candidates) {
       const right = !!c.password_hash && verifySecret(b.password, c.password_hash);
+      const pair = pairKey(c.id, ctx.ip);
       // 1.28.2: a locked account says so only to someone who knows its password; anyone else gets the usual answer
-      if (c.locked_until && Date.parse(c.locked_until) > Date.now()) { if (right) locked = c; continue; }
+      if (c.locked_until && Date.parse(c.locked_until) > Date.now()) { if (right) locked = c.locked_until; continue; }
+      // 1.47.0: this address has typed five wrong passwords for this account – it waits; other addresses are not affected
+      if (app.limiter.blocked(pair, PAIR_FAILURES)) { if (right) locked = app.limiter.until(pair); continue; }
       if (right) ok.push(c);
-      else recordFailure(app.db, c, 5, 15);
+      else { app.limiter.hit(pair, PAIR_FAILURES, LOCK_MINUTES * 60000); recordFailure(app.db, c, ACCOUNT_FAILURES, LOCK_MINUTES); }
     }
-    if (!ok.length && locked) fail(429, 'account_locked', { until: locked.locked_until });
+    if (!ok.length && locked) fail(429, 'account_locked', { until: locked });
     if (!ok.length) fail(401, 'wrong_email_or_password');
     if (ok.length > 1) fail(409, 'choose_school', { schools: ok.map((c) => ({ slug: c.slug, name: c.school_name })) });
     const user = ok[0];
@@ -485,6 +501,7 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const prob = passwordProblem(b.password); if (prob) fail(400, prob);
     app.db.run('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL WHERE id = ?', hashSecret(b.password), u.id);
+    app.limiter.clear(pairKey(u.id, '')); // 1.47.0: a new password ends the waiting of every address
     app.db.run('UPDATE tokens SET used = 1 WHERE id = ?', t.id);
     app.db.run('DELETE FROM sessions WHERE user_id = ?', u.id); // sign out everywhere else
     app.db.run('INSERT INTO audit(school_id, actor_id, action, target) VALUES (?,?,?,?)', u.school_id, u.id, 'password_reset', String(u.id));

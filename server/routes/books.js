@@ -521,8 +521,11 @@ export function register(r, app) {
   async function importBook(job, bookId, entry, zip) {
     const { db } = job;
     const failWith = (code) => db.run("UPDATE books SET status = 'failed', import_error = ?, updated_at = ? WHERE id = ?", String(code).slice(0, 60), nowIso(), bookId);
+    // 1.47.0: a book from the starter pack is unpacked off the main thread (ZipOnDisk.getAsync); an uploaded ZIP is
+    // already unpacked in memory (a Map).
+    const read = (name) => (zip.files.getAsync ? zip.files.getAsync(name) : zip.files.get(name));
     try {
-      const raw = zip.files.get(zip.html.name);
+      const raw = await read(zip.html.name);
       if (!raw) return failWith('book_bad_zip');
       const html = G.decodeHtml(raw);
       const meta = G.readMeta(html);
@@ -539,7 +542,7 @@ export function register(r, app) {
           if (!db.get('SELECT 1 AS x FROM books WHERE id = ?', bookId)) return; // deleted meanwhile
           let buf = null;
           try {
-            const name = G.zipPath(zip.html.dir, src); buf = name ? zip.files.get(name) : null;
+            const name = G.zipPath(zip.html.dir, src); buf = name ? await read(name) : null;
           } catch { buf = null; }
           if (!buf) continue;
           total += buf.length;

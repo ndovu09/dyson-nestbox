@@ -17,7 +17,8 @@
 
 /** law.gdpr: the GDPR's article numbers apply (EU, and the UK GDPR keeps them). Another law is named
  *  without section numbers (they are in docs/legal/countries.md, with their source). authority: who people complain to. emergency: the number to call when a
- *  child is in danger now. police: the police's own number where it differs. helpline: free help for children.
+ *  child is in danger now ('' where there is no single one: then services gives police, ambulance and fire, 1.47.0).
+ *  police: the police's own number where it differs. helpline: free help for children.
  *  hotline: where illegal content met on the public internet is reported. parents: 'lu' adds Luxembourg's rule
  *  that parents decide together. accessibility: 'lu' = the statement follows Luxembourg's law of 28 May 2019. */
 export const COUNTRIES = Object.freeze({
@@ -53,7 +54,9 @@ export const COUNTRIES = Object.freeze({
   GM: {
     law: { name: 'Personal Data Protection and Privacy Act of The Gambia', gdpr: false },
     authority: { name: 'Information Commission' },
-    emergency: '117', police: '117',
+    // 1.47.0 (weekly review of 21 December 2026): no single emergency number – police, ambulance and fire each have
+    // their own, and they do not work everywhere, so the page gives all three and points to the nearest station.
+    emergency: '', police: '117', services: { police: '117', ambulance: '116', fire: '118' },
     helpline: { name: 'Child Helpline Gambia', number: '199' },
     hotline: { name: 'INHOPE', url: 'https://www.inhope.org/what-we-do/how-to-report' },
   },

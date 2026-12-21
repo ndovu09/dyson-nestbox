@@ -17,6 +17,8 @@ own server holds its own secrets; [hardening](hardening.md) says how to keep the
 - Never in the repository, an issue, a pull request, a chat or an e-mail. `.gitignore` keeps `.env` files, the data
   folder (with `secret.key`) and key files (`*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.pem`) out, and Gitleaks scans
   the whole history on every push (`.github/workflows/security.yml`).
+- One key, one purpose (1.47.0): the Dyson-Nestbox release key signs only Dyson-Nestbox release tags and commits.
+  Other projects (Dyson-Roost) have their own key, which is never added to `deploy/allowed_signers`.
 - Signing keys stay on the maintainer's own computer, protected by a passphrase, with an offline backup; they are
   never copied to a server or shared between maintainers. The Android keystore may also be kept as an encrypted GitHub
   Actions secret, so that either maintainer can build ([GOVERNANCE.md](../../GOVERNANCE.md)).

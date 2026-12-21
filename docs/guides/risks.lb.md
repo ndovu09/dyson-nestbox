@@ -1,4 +1,4 @@
-<!-- translated from risks.md, sha256 472ac59ed350 -->
+<!-- translated from risks.md, sha256 7cb82785ce96 -->
 # Risikobewäertungen {#risk-assessments}
 
 *Nei an der Versioun 1.40.0.* D’Personal schreift eng Risikobewäertung fir en Apparat oder eng Aktivitéit. Si leeft duerch d’**Validatiounsketten** vun Ärer Schoul, zum Beispill Sécherheetsdelegéierten → Direktioun. All Mënsch liest déi validéiert Versioun, zum Beispill iwwer en QR-Etikett um Apparat, a confirméiert, datt en se gelies huet. Ier eng Bewäertung ofleeft, ginn hiren Auteur an de Sécherheetsdelegéierte gewuer, fir se z’änneren an ze erneieren.
@@ -56,7 +56,7 @@ Den Auteur an d’Sécherheetsdelegéiert kréien en Hiweis **30 Deeg virdrun, 7
 - Fir all Schrëtt: säin Numm, d’Persounen, déi validéieren däerfen (eng geet duer), an ob si **Sécherheetsdelegéiert** sinn. Sécherheetsdelegéiert gi gewuer, wann eng Bewäertung geschwënn ofleeft, a kënnen all Bewäertung änneren an erneieren.
 - Schrëtt derbäisetzen, ewechhuelen an ëmsortéieren. Ouni Schrëtt gëllt eng Bewäertung, soubal hiren Auteur se schéckt.
 - Bewäertungen, déi scho geschéckt sinn, behalen d’Ketten, mat där se geschéckt goufen.
-- **Liesen ouni Umeldung** ass am Ufank aus. Ugeschalt liest all Persoun, déi en Etikett scannt, de validéierten Text. Brouillonen, de Verlaf an d’Lëscht vun de Lieser ginn ni gewisen.
+- **Liesen ouni Umeldung** ass am Ufank aus. Ugeschalt liest all Persoun, déi en Etikett scannt, de validéierten Text. Brouillonen, de Verlaf an d’Lëscht vun de Lieser ginn ni gewisen. De validéierten Text enthält déi **responsabel Persoun** esou, wéi Dir se agedroen hutt: Eng Funktioun („Responsabel fir d’Naturwëssenschaften“) geet duer; zënter 1.47.0 gëtt dëst Feld net méi mat Ärem Numm ausgefëllt.
 - **Importéieren** iwwerhëlt déi gespäichert Fichieren (.json) vum fréieren Tool fir Risikobewäertungen. All eenzel behält hire Link, hir Datumer an hir Bewäertungen. Déi fréier Ënnerschrëftelëschte ginn net importéiert.
 - **Administratioun → Funktiounen** schalt d’Risikobewäertungen aus. Näischt gëtt geläscht.
 

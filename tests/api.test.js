@@ -2922,6 +2922,17 @@ test('1.19.0: reading books – starter list import, word check, own books, book
   assert.deepEqual([up.status, up.data.pack.installed, up.data.pack.books], [200, true, [14838, 14407]]);
   fs.unlinkSync(packFile);
   assert.equal((await teacher.get('/api/books/pack')).data.pack.version, 'test');
+  // 1.47.0: the importer unpacks a book's files off the main thread; the result is the same as the old way
+  {
+    const { ZipOnDisk, packPath } = await import('../server/books/pack.js');
+    const z = new ZipOnDisk(packPath(app.cfg));
+    try {
+      const names = [...z.keys()];
+      assert.ok(names.length > 1);
+      for (const n of names.slice(0, 5)) assert.deepEqual(await z.getAsync(n), z.get(n), n);
+      assert.equal(await z.getAsync('no/such/file'), undefined);
+    } finally { z.close(); }
+  }
 
   // Import: the story and its pictures, without the licence, the contents list, outside or tiny pictures
   const started = (await teacher.post('/api/books/import', { ebook: 14838 })).data.book;

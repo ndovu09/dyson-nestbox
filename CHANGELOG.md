@@ -4,6 +4,23 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.47.0] – 2026-12-21
+
+**Fixes from the weekly review of 21 December 2026** – all of its findings were Low. No database change, no new app version.
+
+### Security
+- **The updater installs only a Dyson-Nestbox release, and never an older one by accident.** A signed Dyson-Roost tag (`v0.4.1`) had been pushed to this repository by mistake on 20 December; it pointed at the 1.45.0 code, and `update.sh v0.4.1` would have installed it. `deploy/update.sh` now refuses a tag whose `package.json` version is not the tag's name, and a tag that is not newer than the running version unless `--downgrade` is given (`deploy/check-release.sh`). `scripts/tag-release.sh` refuses to run outside a Dyson-Nestbox copy, and the GitHub release workflow fails on a tag that is not a Dyson-Nestbox release. The stray tag is deleted by hand (see `docs/developers/releasing.md`); it was never a release, so no published release moves.
+- **A wrong password no longer locks an account for everyone.** Five wrong passwords from one network address make that address wait 15 minutes for that account; the account as a whole locks only after 20 wrong passwords in a row from anywhere. Before, anyone who knew a sign-in name could keep its owner locked out. An admin's **Unlock** and a new password end the waiting too.
+- **Sign-in names for parents without e-mail end in three random characters** (`awa.jallow.k7m`), so they cannot be guessed from the parent's name. Names given before 1.47.0 stay as they are.
+- Dependabot's updates applied: the Node.js 24 Alpine base image (new digest) and the CodeQL action 4.39.7.
+
+### Changed
+- **Risk assessments: "Responsible member of staff" is no longer filled in with the author's name.** The box is shown to anyone who scans the label when the school allows reading without signing in; it now starts empty, suggests a role ("e.g. Head of Science") and says that it can be public. Assessments already written keep what they say: check the ones on public labels.
+- **The Gambia: no single emergency number.** "Report a concern" showed "call 117", which is the police. It now gives police 117, ambulance 116 and fire 118, and says that these numbers do not work everywhere and that the school can give the number of the nearest police station and health centre. Have a Gambian partner confirm the country profile before a pilot.
+- The books of the starter pack are unpacked off the main thread when a book is imported, so other requests are not held up.
+- ROADMAP: the Best Practices goal is now the gold badge and OpenSSF Baseline level 3 (silver was reached on 13 December, Baseline levels 1 and 2 on 20 December).
+- **Note on tags:** 1.35.1, 1.35.3, 1.36.0, 1.37.1 and 1.39.0 have no tag of their own; they shipped inside the signed tags v1.35.2, v1.35.4, v1.37.0, v1.38.0 and v1.40.0. Published tags are not moved.
+
 ## [1.46.0] – 2026-12-20
 
 **Security policies, a VEX document, SBOMs, and dependency and code-scan checks that block a pull request** – the OpenSSF Baseline Level 3 requirements, apart from a second reviewer (which needs a second maintainer). Nothing changes for schools: no database change, no new app version.
@@ -166,7 +183,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [1.40.0] – 2026-12-19
 
-**Risk assessments inside Dyson-Nestbox, with an approval chain each school sets itself.** They replace the separate risk assessment tool: same ratings, and its saved files can be imported.
+**Risk assessments inside Dyson-Nestbox, with an approval chain each school sets itself.** They replace the separate risk assessment tool: same ratings, and its saved files can be imported. Contains 1.39.0, which has no tag of its own (note added in 1.47.0).
 
 ### Added
 - **⚠️ Risk assessments** (staff menu; **Admin → Features** switches it off). Any member of staff writes an assessment for a piece of equipment or an activity: who may use it, each hazard with its control measures, Severity × Likelihood, emergency arrangements, and when it is reviewed. A rating of 16 or more shows **STOP – do not use**.
@@ -250,7 +267,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Not in this release
 - The legal templates in `docs/legal/` are still written for the GDPR.
 - Dyson-Roost still marks every server against EU law. Its country profiles come separately.
-- Accounts for parents without e-mail, a low-data mode with offline saving, and content languages with the Gambian curriculum and African Storybook books follow in 1.39.0, 1.40.0 and 1.41.0.
+- Accounts for parents without e-mail, a low-data mode with offline saving, and content languages with the Gambian curriculum and African Storybook books follow in 1.39.0, 1.40.0 and 1.41.0. (Correction, 1.47.0: they came in 1.39.0, 1.42.0 and 1.44.0, with the African Storybook books in 1.43.0; 1.40.0 and 1.41.0 brought risk assessments and the QR code maker.)
 
 ## [1.37.1] – 2026-12-18
 

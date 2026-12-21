@@ -1,4 +1,4 @@
-<!-- translated from risks.md, sha256 472ac59ed350 -->
+<!-- translated from risks.md, sha256 7cb82785ce96 -->
 # Évaluations des risques {#risk-assessments}
 
 *Nouveau dans la version 1.40.0.* Le personnel rédige une évaluation des risques pour un équipement ou une activité. Elle passe par le **circuit de validation** de votre école, par exemple Délégué à la sécurité → Directeur / directrice. Tout le monde lit la version validée, par exemple depuis une étiquette QR sur la machine, et confirme l’avoir lue. Avant qu’une évaluation n’expire, son auteur et le délégué à la sécurité sont prévenus, pour la modifier et la renouveler.
@@ -56,7 +56,7 @@ L’auteur et les délégués à la sécurité reçoivent un avis **30 jours ava
 - Pour chaque étape : son nom, les personnes qui peuvent valider (l’une d’elles suffit), et si elles sont **déléguées à la sécurité**. Les délégués à la sécurité sont prévenus quand une évaluation va expirer, et peuvent modifier et renouveler chaque évaluation.
 - Ajoutez, retirez et réordonnez les étapes. Sans étape, une évaluation entre en vigueur dès que son auteur l’envoie.
 - Les évaluations déjà envoyées gardent le circuit avec lequel elles ont été envoyées.
-- **La lecture sans connexion** est désactivée au départ. Activée, toute personne qui scanne une étiquette lit le texte validé. Les brouillons, l’historique et la liste des lecteurs ne sont jamais montrés.
+- **La lecture sans connexion** est désactivée au départ. Activée, toute personne qui scanne une étiquette lit le texte validé. Les brouillons, l’historique et la liste des lecteurs ne sont jamais montrés. Le texte validé contient le **membre du personnel responsable** tel que vous l’avez écrit : une fonction (« Responsable des sciences ») suffit ; depuis la version 1.47.0, ce champ n’est plus rempli avec votre nom.
 - **Importer** reprend les fichiers enregistrés (.json) de l’ancien outil d’évaluation des risques. Chacun garde son lien, ses dates et ses cotations. Les anciennes listes de signatures ne sont pas importées.
 - **Administration → Fonctions** désactive les évaluations des risques. Rien n’est supprimé.
 

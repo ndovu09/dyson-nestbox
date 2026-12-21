@@ -11,7 +11,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+
+const inflateRaw = promisify(zlib.inflateRaw);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** Where the published file is (and its SHA-256 once the maintainer has filled it in). */
@@ -49,7 +52,8 @@ export class ZipOnDisk {
   }
   has(name) { return this.entries.has(name); }
   keys() { return this.entries.keys(); }
-  get(name) {
+  /** The packed bytes of an entry and how it is packed, or undefined. */
+  raw(name) {
     const e = this.entries.get(name);
     if (!e || e.usize > this.maxEntry || e.csize > this.maxEntry) return undefined;
     const head = Buffer.alloc(30);
@@ -57,8 +61,22 @@ export class ZipOnDisk {
     if (head.readUInt32LE(0) !== 0x04034b50) return undefined;
     const data = Buffer.alloc(e.csize);
     fs.readSync(this.fd, data, 0, e.csize, e.off + 30 + head.readUInt16LE(26) + head.readUInt16LE(28));
-    if (e.method === 0) return data;
-    if (e.method === 8) return zlib.inflateRawSync(data, { maxOutputLength: Math.max(e.usize, 1) + 1024 });
+    return { data, method: e.method, max: Math.max(e.usize, 1) + 1024 };
+  }
+  get(name) {
+    const r = this.raw(name);
+    if (!r) return undefined;
+    if (r.method === 0) return r.data;
+    if (r.method === 8) return zlib.inflateRawSync(r.data, { maxOutputLength: r.max });
+    return undefined;
+  }
+  /** 1.47.0: the same, unpacking off the main thread, so importing a book does not hold up other requests
+   *  (the small manifest is still read with get). */
+  async getAsync(name) {
+    const r = this.raw(name);
+    if (!r) return undefined;
+    if (r.method === 0) return r.data;
+    if (r.method === 8) return inflateRaw(r.data, { maxOutputLength: r.max });
     return undefined;
   }
   close() { try { fs.closeSync(this.fd); } catch {} }

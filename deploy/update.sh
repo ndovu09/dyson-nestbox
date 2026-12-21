@@ -4,6 +4,7 @@
 #
 #   sudo /opt/dyson-nestbox/deploy/update.sh          # newest release (tag); leave out sudo if you are root
 #   sudo /opt/dyson-nestbox/deploy/update.sh v0.2.0   # a specific release
+#   sudo /opt/dyson-nestbox/deploy/update.sh v1.45.0 --downgrade   # an older release, on purpose (1.47.0)
 #
 # 1.16.1: releases are signed; only a release tag signed by a key in /etc/dyson-nestbox/allowed_signers is installed.
 # 1.20.0: if that file is missing, the project's key is installed there first – after checking that its fingerprint
@@ -12,10 +13,22 @@
 # moved on the code host, the update stops.
 # 1.45.0: when the project's repository cannot be reached, the release tags come from its mirror instead
 # (deploy/fetch-releases.sh, UPDATE_FALLBACK_REPO); the same signature check applies.
+# 1.47.0: a release is installed only if the version in its package.json matches its tag name, and never an older
+# version than the one running (or the same version with other code) unless --downgrade is given. A signed tag of
+# another project, or one pushed to the wrong repository by mistake, is refused that way.
 #
 # SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 # SPDX-License-Identifier: EUPL-1.2
 set -eu
+
+ARG_TARGET=''; DOWNGRADE=0
+for a in "$@"; do
+  case "$a" in
+    --downgrade) DOWNGRADE=1 ;;
+    -*) echo "Unknown option: $a"; exit 1 ;;
+    *) [ -z "$ARG_TARGET" ] || { echo "Only one release at a time."; exit 1; }; ARG_TARGET=$a ;;
+  esac
+done
 
 APP_DIR=${APP_DIR:-/opt/dyson-nestbox}
 ENV_FILE=${ENV_FILE:-/etc/dyson-nestbox.env}
@@ -72,7 +85,7 @@ if [ "${FETCHED:-0}" != 1 ]; then
   fi
 fi
 OLD=$(git rev-parse HEAD)
-TARGET=${1:-$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)}
+TARGET=${ARG_TARGET:-$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)}
 [ -n "$TARGET" ] || { echo "No release found."; exit 1; }
 case "$TARGET" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "Not a release name: $TARGET"; exit 1 ;; esac
 if [ ! -f "$SIGNERS" ] && [ "${ALLOW_UNSIGNED:-0}" != 1 ]; then
@@ -123,6 +136,10 @@ fi
 if [ "$(git rev-parse "$TARGET^{commit}")" = "$OLD" ]; then
   echo "Already up to date ($TARGET)."
   exit 0
+fi
+# 1.47.0: the tag must be a Dyson-Nestbox release of that version, and not older than what runs now.
+if [ -f "$APP_DIR/deploy/check-release.sh" ]; then
+  sh "$APP_DIR/deploy/check-release.sh" "$TARGET" "$OLD" "$DOWNGRADE" || exit 1
 fi
 git -c advice.detachedHead=false checkout --quiet "$TARGET"
 

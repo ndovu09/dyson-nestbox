@@ -1,4 +1,4 @@
-<!-- translated from risks.md, sha256 472ac59ed350 -->
+<!-- translated from risks.md, sha256 7cb82785ce96 -->
 # Gefährdungsbeurteilungen {#risk-assessments}
 
 *Neu in Version 1.40.0.* Das Personal schreibt eine Gefährdungsbeurteilung für ein Gerät oder eine Aktivität. Sie durchläuft die **Freigabekette** Ihrer Schule, zum Beispiel Sicherheitsbeauftragte → Schulleitung. Alle lesen die freigegebene Fassung, zum Beispiel über ein QR-Etikett am Gerät, und bestätigen, dass sie sie gelesen haben. Bevor eine Beurteilung abläuft, werden die Verfasserin oder der Verfasser und die Sicherheitsbeauftragten benachrichtigt, damit sie sie ändern und erneuern.
@@ -56,7 +56,7 @@ Die Verfasserin oder der Verfasser und die Sicherheitsbeauftragten bekommen eine
 - Für jeden Schritt: sein Name, die Personen, die freigeben dürfen (eine genügt), und ob sie **Sicherheitsbeauftragte** sind. Sicherheitsbeauftragte werden benachrichtigt, wenn eine Beurteilung bald abläuft, und können jede Beurteilung ändern und erneuern.
 - Schritte hinzufügen, entfernen und umordnen. Ohne Schritte gilt eine Beurteilung, sobald sie gesendet wird.
 - Bereits gesendete Beurteilungen behalten die Kette, mit der sie gesendet wurden.
-- **Lesen ohne Anmeldung** ist zunächst aus. Eingeschaltet liest jede Person, die ein Etikett scannt, den freigegebenen Text. Entwürfe, der Verlauf und die Liste der Leserinnen und Leser werden nie gezeigt.
+- **Lesen ohne Anmeldung** ist zunächst aus. Eingeschaltet liest jede Person, die ein Etikett scannt, den freigegebenen Text. Entwürfe, der Verlauf und die Liste der Leserinnen und Leser werden nie gezeigt. Der freigegebene Text enthält die **verantwortliche Person** so, wie Sie sie eingetragen haben: Eine Funktion („Fachleitung Naturwissenschaften“) genügt; seit 1.47.0 wird dieses Feld nicht mehr mit Ihrem Namen vorbelegt.
 - **Importieren** übernimmt die gespeicherten Dateien (.json) des früheren Werkzeugs für Gefährdungsbeurteilungen. Jede behält ihren Link, ihre Daten und ihre Bewertungen. Die früheren Unterschriftenlisten werden nicht importiert.
 - **Verwaltung → Funktionen** schaltet Gefährdungsbeurteilungen aus. Es wird nichts gelöscht.
 

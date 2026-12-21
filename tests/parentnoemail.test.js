@@ -36,7 +36,7 @@ async function start() {
   app.db.run("UPDATE users SET totp_enabled = 1, totp_secret = 'JBSWY3DPEHPK3PXP' WHERE id = ?", adminId);
   const token = randomToken(32);
   app.db.run("INSERT INTO sessions(id, user_id, kind, expires_at, idle_minutes, two_step) VALUES (?,?,'full',?,600,1)", sha256(token), adminId, new Date(Date.now() + 86400000).toISOString());
-  return { app, call, admin: token, stop: () => { server.close(); app.db.close(); } };
+  return { app, call, base, admin: token, stop: () => { server.close(); app.db.close(); } };
 }
 const dashed = (code) => code.toLowerCase().replace(/(.{4})(?=.)/g, '$1-');
 const daysLeft = (iso) => (Date.parse(iso) - Date.now()) / 86400000;
@@ -67,10 +67,12 @@ test('1.39.0: a parent without e-mail gets a sign-in name and a letter, chooses 
     const made = await s.call(s.admin, 'POST', '/api/admin/users', { role: 'parent', firstName: 'Awa', lastName: 'Jallow', lang: 'en', childIds: [kid.id] });
     assert.equal(made.status, 200, made.text);
     assert.equal(made.json.user.email, null);
-    assert.equal(made.json.user.loginName, 'awa.jallow');
+    // 1.47.0: three random characters at the end, so the name cannot be guessed from the parent's name
+    const awa = made.json.user.loginName;
+    assert.match(awa, /^awa\.jallow\.[a-hj-km-np-z2-9]{3}$/);
     assert.equal(made.json.emailed, false);
     const letter = made.json.letter;
-    assert.deepEqual([letter.kind, letter.loginName, letter.firstName], ['invite', 'awa.jallow', 'Awa']);
+    assert.deepEqual([letter.kind, letter.loginName, letter.firstName], ['invite', awa, 'Awa']);
     assert.match(letter.code, /^[2-9A-HJKMNP-Z]{16}$/);
     assert.equal(letter.link, `https://nestbox.school-a.example/#/invite/${letter.code}`);
     const tok = s.app.db.get("SELECT * FROM tokens WHERE user_id = ? AND kind = 'invite'", made.json.user.id);
@@ -80,10 +82,16 @@ test('1.39.0: a parent without e-mail gets a sign-in name and a letter, chooses 
     assert.equal(tok.id, sha256(letter.code));
 
     // a second parent of the same name, and names with accents or apostrophes
-    assert.equal((await s.call(s.admin, 'POST', '/api/admin/users', { role: 'parent', firstName: 'Awa', lastName: 'Jallow' })).json.user.loginName, 'awa.jallow2');
-    assert.equal((await s.call(s.admin, 'POST', '/api/admin/users', { role: 'parent', firstName: 'Aïssatou', lastName: 'N’Diaye-Sène' })).json.user.loginName, 'aissatou.ndiayesene');
-    assert.equal(loginNameFor(s.app.db, 1, '李', ''), 'parent', 'a name with no Latin letters still gets a name that can be typed');
-    assert.equal(loginNameFor(s.app.db, 1, 'Al', ''), 'parent.al');
+    const awa2 = (await s.call(s.admin, 'POST', '/api/admin/users', { role: 'parent', firstName: 'Awa', lastName: 'Jallow' })).json.user.loginName;
+    assert.match(awa2, /^awa\.jallow\.[a-hj-km-np-z2-9]{3}$/);
+    assert.notEqual(awa2, awa);
+    assert.match((await s.call(s.admin, 'POST', '/api/admin/users', { role: 'parent', firstName: 'Aïssatou', lastName: 'N’Diaye-Sène' })).json.user.loginName, /^aissatou\.ndiayesene\.[a-hj-km-np-z2-9]{3}$/);
+    assert.match(loginNameFor(s.app.db, 1, '李', ''), /^parent\.[a-hj-km-np-z2-9]{3}$/, 'a name with no Latin letters still gets a name that can be typed');
+    assert.match(loginNameFor(s.app.db, 1, 'Al', ''), /^parent\.al\.[a-hj-km-np-z2-9]{3}$/);
+    // nothing that looks alike (0/o, 1/l/i), and different every time
+    const many = new Set(Array.from({ length: 200 }, () => loginNameFor(s.app.db, 1, 'Awa', 'Jallow')));
+    assert.ok(many.size > 190);
+    for (const n of many) assert.doesNotMatch(n.slice(-3), /[01ilo]/);
     // a parent with an address is as before: no sign-in name, an invitation
     const withMail = await s.call(s.admin, 'POST', '/api/admin/users', { role: 'parent', firstName: 'Ben', lastName: 'Mail', email: 'ben@example.org' });
     assert.deepEqual([withMail.json.user.loginName, withMail.json.letter], ['', null]);
@@ -92,26 +100,45 @@ test('1.39.0: a parent without e-mail gets a sign-in name and a letter, chooses 
     // the parent types the code in small letters with dashes
     const info = await s.call(null, 'GET', `/api/invite/${dashed(letter.code)}`);
     assert.equal(info.status, 200, info.text);
-    assert.deepEqual([info.json.firstName, info.json.loginName, info.json.email, info.json.role], ['Awa', 'awa.jallow', null, 'parent']);
+    assert.deepEqual([info.json.firstName, info.json.loginName, info.json.email, info.json.role], ['Awa', awa, null, 'parent']);
     assert.equal((await s.call(null, 'GET', '/api/invite/ABCDEFGHJKMNPQRS')).status, 404, 'a wrong code');
     assert.equal((await s.call(null, 'POST', `/api/invite/${letter.code}`, { password: 'short' })).json.error, 'password_too_short');
     const joined = await s.call(null, 'POST', `/api/invite/${dashed(letter.code)}`, { password: 'a sentence I remember' });
     assert.equal(joined.status, 200, joined.text);
     assert.ok(joined.cookie, 'signed in at once');
-    assert.equal((await s.call(joined.cookie, 'GET', '/api/me')).json.user.loginName, 'awa.jallow');
+    assert.equal((await s.call(joined.cookie, 'GET', '/api/me')).json.user.loginName, awa);
     assert.equal((await s.call(null, 'GET', `/api/invite/${letter.code}`)).status, 404, 'the code works once');
 
     // signing in: the name instead of an address, capital letters or not
-    const again = await s.call(null, 'POST', '/api/login', { email: ' Awa.Jallow ', password: 'a sentence I remember' });
+    const again = await s.call(null, 'POST', '/api/login', { email: ` ${awa.toUpperCase()} `, password: 'a sentence I remember' });
     assert.equal(again.status, 200, again.text);
     assert.equal((await s.call(again.cookie, 'GET', '/api/me')).json.user.firstName, 'Awa');
-    assert.equal((await s.call(null, 'POST', '/api/login', { email: 'awa.jallow', password: 'not the password' })).json.error, 'wrong_email_or_password');
+    assert.equal((await s.call(null, 'POST', '/api/login', { email: awa, password: 'not the password' })).json.error, 'wrong_email_or_password');
     assert.equal((await s.call(null, 'POST', '/api/login', { email: 'nobody.here', password: 'a sentence I remember' })).json.error, 'wrong_email_or_password');
+    // 1.47.0: the name without its random end is not enough
+    assert.equal((await s.call(null, 'POST', '/api/login', { email: 'awa.jallow', password: 'a sentence I remember' })).json.error, 'wrong_email_or_password');
     // the admin still signs in with an address, and an address is never looked up as a sign-in name
     assert.equal((await s.call(null, 'POST', '/api/login', { email: 'ada@school-a.example', password: 'long enough password' })).json.error, 'totp_required');
-    // five wrong passwords lock the account, as for everybody
-    for (let i = 0; i < 4; i++) await s.call(null, 'POST', '/api/login', { email: 'awa.jallow', password: 'wrong ' + i });
-    assert.equal((await s.call(null, 'POST', '/api/login', { email: 'awa.jallow', password: 'a sentence I remember' })).json.error, 'account_locked');
+    // five wrong passwords make this address wait, as for everybody …
+    for (let i = 0; i < 4; i++) await s.call(null, 'POST', '/api/login', { email: awa, password: 'wrong ' + i });
+    const waiting = await s.call(null, 'POST', '/api/login', { email: awa, password: 'a sentence I remember' });
+    assert.equal(waiting.json.error, 'account_locked');
+    assert.ok(Date.parse(waiting.json.until) > Date.now() && Date.parse(waiting.json.until) < Date.now() + 15.1 * 60000, 'about 15 minutes');
+    assert.equal((await s.call(null, 'POST', '/api/login', { email: awa, password: 'still wrong' })).json.error, 'wrong_email_or_password', 'a locked account says so only to someone who knows the password');
+    // … 1.47.0: but only this address. The parent, at home on another address, still signs in.
+    s.app.cfg.trustProxy = true;
+    const from = (ip, password) => fetch(s.base + '/api/login', { method: 'POST', headers: { 'X-Nestbox': '1', 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: JSON.stringify({ email: awa, password }) }).then(async (r) => ({ status: r.status, json: await r.json() }));
+    assert.equal((await from('203.0.113.7', 'a sentence I remember')).status, 200, 'someone else\'s wrong guesses do not lock the parent out');
+    assert.equal(s.app.db.get('SELECT locked_until FROM users WHERE login_name = ?', awa).locked_until, null);
+    // The account as a whole locks after 20 wrong passwords in a row, wherever they come from (4 addresses × 5).
+    for (let a = 1; a <= 4; a++) for (let i = 0; i < 5; i++) assert.equal((await from(`198.51.100.${a}`, 'guess ' + i)).json.error, 'wrong_email_or_password');
+    assert.ok(Date.parse(s.app.db.get('SELECT locked_until FROM users WHERE login_name = ?', awa).locked_until) > Date.now());
+    assert.equal((await from('203.0.113.7', 'a sentence I remember')).json.error, 'account_locked', 'now everyone waits');
+    // The admin unlocks: the account and the addresses that were waiting.
+    const awaId = s.app.db.get('SELECT id FROM users WHERE login_name = ?', awa).id;
+    assert.equal((await s.call(s.admin, 'POST', `/api/admin/users/${awaId}/unlock`)).status, 200);
+    assert.equal((await from('198.51.100.1', 'a sentence I remember')).status, 200);
+    s.app.cfg.trustProxy = false;
   } finally { s.stop(); }
 });
 
@@ -119,36 +146,37 @@ test('1.39.0: a forgotten password – no e-mail can be sent, the office prints 
   const s = await start();
   try {
     const made = (await s.call(s.admin, 'POST', '/api/admin/users', { role: 'parent', firstName: 'Musa', lastName: 'Ceesay' })).json;
+    const musa = made.user.loginName;
     await s.call(null, 'POST', `/api/invite/${made.letter.code}`, { password: 'my first password' });
     const id = made.user.id;
 
     // asking for an e-mailed link with a sign-in name does nothing, and says the same as always
-    assert.deepEqual((await s.call(null, 'POST', '/api/password-reset', { email: 'musa.ceesay' })).json, { ok: true });
-    assert.deepEqual((await s.call(null, 'POST', '/api/magic-link', { email: 'musa.ceesay' })).json, { ok: true });
+    assert.deepEqual((await s.call(null, 'POST', '/api/password-reset', { email: musa })).json, { ok: true });
+    assert.deepEqual((await s.call(null, 'POST', '/api/magic-link', { email: musa })).json, { ok: true });
     assert.equal(s.app.db.get("SELECT COUNT(*) AS n FROM tokens WHERE user_id = ? AND used = 0", id).n, 0);
 
     const first = (await s.call(s.admin, 'POST', `/api/admin/users/${id}/invite`)).json;
-    assert.deepEqual([first.kind, first.emailed, first.letter.kind, first.letter.loginName], ['reset', false, 'reset', 'musa.ceesay']);
+    assert.deepEqual([first.kind, first.emailed, first.letter.kind, first.letter.loginName], ['reset', false, 'reset', musa]);
     assert.equal(first.letter.link, `https://nestbox.school-a.example/#/reset/${first.letter.code}`);
     const tok = s.app.db.get("SELECT * FROM tokens WHERE user_id = ? AND kind = 'reset'", id);
     assert.ok(daysLeft(tok.expires_at) > 6.9 && daysLeft(tok.expires_at) < 7.1);
     assert.equal(s.app.db.get("SELECT COUNT(*) AS n FROM audit WHERE action = 'password_reset_sent'").n, 1);
     // until the parent chooses a new one, the old password works
-    assert.equal((await s.call(null, 'POST', '/api/login', { email: 'musa.ceesay', password: 'my first password' })).status, 200);
+    assert.equal((await s.call(null, 'POST', '/api/login', { email: musa, password: 'my first password' })).status, 200);
 
     // a second letter: the first code stops working
     const second = (await s.call(s.admin, 'POST', `/api/admin/users/${id}/invite`)).json;
     assert.notEqual(second.letter.code, first.letter.code);
     assert.equal((await s.call(null, 'GET', `/api/password-reset/${first.letter.code}`)).status, 404);
     const info = await s.call(null, 'GET', `/api/password-reset/${dashed(second.letter.code)}`);
-    assert.deepEqual([info.status, info.json.loginName, info.json.email], [200, 'musa.ceesay', null]);
-    const session = (await s.call(null, 'POST', '/api/login', { email: 'musa.ceesay', password: 'my first password' })).cookie;
+    assert.deepEqual([info.status, info.json.loginName, info.json.email], [200, musa, null]);
+    const session = (await s.call(null, 'POST', '/api/login', { email: musa, password: 'my first password' })).cookie;
     const done = await s.call(null, 'POST', `/api/password-reset/${dashed(second.letter.code)}`, { password: 'my second password' });
     assert.equal(done.status, 200, done.text);
     assert.equal((await s.call(session, 'GET', '/api/me')).json.user, null, 'signed out everywhere else');
     assert.equal((await s.call(null, 'POST', `/api/password-reset/${second.letter.code}`, { password: 'a third password!' })).status, 404, 'once only');
-    assert.equal((await s.call(null, 'POST', '/api/login', { email: 'musa.ceesay', password: 'my first password' })).status, 401);
-    assert.equal((await s.call(null, 'POST', '/api/login', { email: 'musa.ceesay', password: 'my second password' })).status, 200);
+    assert.equal((await s.call(null, 'POST', '/api/login', { email: musa, password: 'my first password' })).status, 401);
+    assert.equal((await s.call(null, 'POST', '/api/login', { email: musa, password: 'my second password' })).status, 200);
 
     // a paused account cannot use a letter
     const third = (await s.call(s.admin, 'POST', `/api/admin/users/${id}/invite`)).json;
@@ -168,10 +196,12 @@ test('1.39.0: an address can be taken away or added later; the sign-in name stay
 
     assert.equal((await s.call(s.admin, 'PATCH', `/api/admin/users/${p.user.id}`, { email: '' })).status, 200);
     let row = s.app.db.get('SELECT email, login_name FROM users WHERE id = ?', p.user.id);
-    assert.deepEqual([row.email, row.login_name], [null, 'fatou.bah']);
+    const fatou = row.login_name;
+    assert.equal(row.email, null);
+    assert.match(fatou, /^fatou\.bah\.[a-hj-km-np-z2-9]{3}$/);
     assert.equal(s.app.db.get("SELECT COUNT(*) AS n FROM audit WHERE action = 'email_removed'").n, 1);
     assert.equal((await s.call(null, 'POST', '/api/login', { email: 'fatou@example.org', password: 'fatou has a password' })).status, 401, 'the old address no longer signs in');
-    assert.equal((await s.call(null, 'POST', '/api/login', { email: 'fatou.bah', password: 'fatou has a password' })).status, 200);
+    assert.equal((await s.call(null, 'POST', '/api/login', { email: fatou, password: 'fatou has a password' })).status, 200);
     // saving the card again with the empty field changes nothing
     assert.equal((await s.call(s.admin, 'PATCH', `/api/admin/users/${p.user.id}`, { email: '', firstName: 'Fatou' })).status, 200);
     assert.equal(s.app.db.get("SELECT COUNT(*) AS n FROM audit WHERE action = 'email_removed'").n, 1);
@@ -179,12 +209,12 @@ test('1.39.0: an address can be taken away or added later; the sign-in name stay
     // an address later: both work, and e-mailed links are used again instead of letters
     assert.equal((await s.call(s.admin, 'PATCH', `/api/admin/users/${p.user.id}`, { email: 'fatou.new@example.org' })).status, 200);
     assert.equal((await s.call(null, 'POST', '/api/login', { email: 'fatou.new@example.org', password: 'fatou has a password' })).status, 200);
-    assert.equal((await s.call(null, 'POST', '/api/login', { email: 'fatou.bah', password: 'fatou has a password' })).status, 200);
+    assert.equal((await s.call(null, 'POST', '/api/login', { email: fatou, password: 'fatou has a password' })).status, 200);
     const reset = (await s.call(s.admin, 'POST', `/api/admin/users/${p.user.id}/invite`)).json;
     assert.deepEqual([reset.kind, reset.letter], ['reset', null]);
     assert.equal(reset.link.split('/').pop().length, 32);
     // the list of people shows the name
     const list = (await s.call(s.admin, 'GET', '/api/admin/users?role=parent')).json.users;
-    assert.equal(list.find((u) => u.id === p.user.id).loginName, 'fatou.bah');
+    assert.equal(list.find((u) => u.id === p.user.id).loginName, fatou);
   } finally { s.stop(); }
 });

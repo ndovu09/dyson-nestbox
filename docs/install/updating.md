@@ -12,6 +12,8 @@ The script backs up the database, fetches the newest release, restarts Dyson-Nes
 
 To install a particular release: `sudo /opt/dyson-nestbox/deploy/update.sh v0.2.0`.
 
+**Going back to an older release (1.47.0).** `update.sh` installs only a release that is newer than the one running. For an older one it stops with *is not newer than the version running now*; to go back on purpose, add `--downgrade`: `sudo /opt/dyson-nestbox/deploy/update.sh v1.46.0 --downgrade`. Take a backup first: an older version may not understand what a newer one has added to the database. It also stops with *is not a Dyson-Nestbox release* when the version inside the tag is not the tag's name – a tag of another project, or one pushed to the repository by mistake; tell the project if you see it.
+
 ### When Codeberg cannot be reached: the GitHub mirror (1.45.0)
 
 The project's repository is on Codeberg, and every push is copied to its mirror on GitHub (`https://github.com/ndovu09/dyson-nestbox`). If Codeberg does not answer – it is down, or it answers "too many requests" (error 429) to your server – `update.sh` and the Updates page ask the mirror instead (`deploy/fetch-releases.sh`). The output says which one was used:

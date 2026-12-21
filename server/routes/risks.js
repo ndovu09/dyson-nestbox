@@ -237,7 +237,8 @@ export function register(r, app) {
     const b = await readJson(ctx.req);
     const doc = cleanDoc(b);
     if (!doc.title) fail(400, 'title_needed');
-    if (!doc.responsible) doc.responsible = fullName(u);
+    // 1.47.0: no longer filled with the author's name – this field is shown on the public page of a QR label when the
+    // school lets people read without signing in, so the person writing it chooses what goes there (a role is enough).
     const id = ctx.db.insert("INSERT INTO risk_assessments(school_id, public_id, data, status, created_by) VALUES (?,?,?,'draft',?)", u.school_id, newPublicId(ctx.db, u.school_id), JSON.stringify(doc), u.id);
     event(ctx, { id }, 'created');
     app.audit(ctx, 'risk_created', id);
@@ -437,7 +438,8 @@ export function register(r, app) {
   });
 
   /** For the QR label on a machine: the approved text without signing in, when the school has allowed it. No history,
-   *  no list of readers, and the author's name is not given. */
+   *  no list of readers, and the name of the person who wrote it is not given. The "responsible" field is shown as the
+   *  school wrote it (1.47.0: it is no longer filled in with the author's name, and the form says it is public). */
   r.get('/api/public/risks/:pid', (ctx) => {
     if (!app.limiter.hit('risk-public:' + ctx.ip, 120, 10 * 60000)) fail(429, 'too_many_attempts');
     const db = ctx.db || app.db;

@@ -120,6 +120,17 @@ When `main` has something worth releasing:
 
 5. On Codeberg: **Releases → New release**, choose the tag, paste the changelog section. For security fixes, say so clearly at the top.
 
+### A tag pushed here by mistake (1.47.0)
+
+Published **releases** never move. A tag that was never a Dyson-Nestbox release – another project's tag made in this folder, as `v0.4.1` ("Dyson-Roost 0.4.1") was on 20 December 2026 – is different: delete it, on the laptop and on Codeberg; the push mirror then removes it on GitHub.
+
+```bash
+git tag -d v0.4.1
+git push origin :refs/tags/v0.4.1     # or Codeberg → Tags → delete, if the v* tag rule refuses the push
+```
+
+Three things now stop such a tag doing harm: `scripts/tag-release.sh` runs only in a Dyson-Nestbox copy and names the tag after `package.json`; `deploy/update.sh` installs a tag only if the `package.json` inside it has the tag's version, and never an older version without `--downgrade`; and each project signs with **its own key** – the Dyson-Nestbox release key signs nothing but Dyson-Nestbox releases ([policies](../security/policies.md)).
+
 ## 3a. The starter books (1.20.0, only when the starter list changes)
 
 Schools' servers never fetch books from gutenberg.org: they download one file with the 80 starter books from a Codeberg release. Build it on your laptop – since 1.25.0 it asks a **Project Gutenberg mirror** (by default Project Gutenberg's own `https://gutenberg.pglaf.org`; another one from [MIRRORS.ALL](https://www.gutenberg.org/MIRRORS.ALL) with `--mirror URL`) for one ZIP per book, with a pause of 2.5 seconds between requests, and keeps them in `tools/books/out/cache` so a second run asks for nothing again. It refuses `www.gutenberg.org` itself: Project Gutenberg's [robot policy](https://www.gutenberg.org/policy/robot_access.html) allows automated access only through its harvest address, mirrors or the catalogue files. (The 2026-12 pack was built from www.gutenberg.org web paths before this was corrected; the next pack comes from a mirror.)

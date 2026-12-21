@@ -213,7 +213,7 @@ export async function edit(main, { id }) {
   const d = id ? await get(`/api/risks/${id}`) : null;
   if (d && (!d.canEdit || d.status === 'review' || d.status === 'archived')) return go(`/risks/${id}`);
   const today = new Date().toISOString().slice(0, 10);
-  const doc = d?.draft || { title: '', location: '', responsible: `${state.me.user.firstName} ${state.me.user.lastName}`.trim(), competence: '', use: 'adults', ageSupervised: '', ageIndependent: '', shutoff: '', spills: '', firstAid: '', notes: '', assessedOn: today, cycle: '1y', reviewOn: '', hazards: [] };
+  const doc = d?.draft || { title: '', location: '', responsible: '', competence: '', use: 'adults', ageSupervised: '', ageIndependent: '', shutoff: '', spills: '', firstAid: '', notes: '', assessedOn: today, cycle: '1y', reviewOn: '', hazards: [] };
   const inp = (key, attrs = {}) => { const el = h('input', { value: doc[key] || '', maxlength: 200, ...attrs }); el.addEventListener('input', () => { doc[key] = el.value; }); return el; };
   const area = (key, rows, attrs = {}) => { const el = h('textarea', { rows, ...attrs }, doc[key] || ''); el.addEventListener('input', () => { doc[key] = el.value; }); return el; };
   const sel = (key, options, onchange) => { const el = h('select', null, options.map(([v, l]) => h('option', { value: v, selected: doc[key] === v }, l))); el.addEventListener('change', () => { doc[key] = el.value; onchange?.(); }); return el; };
@@ -276,7 +276,9 @@ export async function edit(main, { id }) {
     h('form', { class: 'stack', onsubmit: (e) => e.preventDefault() },
       h('section', { class: 'card stack' }, h('h2', null, t('Equipment and responsibility')),
         field(t('Equipment name'), inp('title', { placeholder: t('e.g. 3D printer'), required: true })), field(t('Location / room'), inp('location')),
-        field(t('Responsible member of staff'), inp('responsible')), field(t('Staff competency required'), inp('competence', { maxlength: 500 }))),
+        // 1.47.0: not filled in with your name – it can be public (QR label, reading without signing in)
+        field(t('Responsible member of staff'), inp('responsible', { placeholder: t('e.g. Head of Science') }),
+          t('Shown to anyone who scans the label if the school lets people read without signing in. A role is enough.')), field(t('Staff competency required'), inp('competence', { maxlength: 500 }))),
       h('section', { class: 'card stack' }, whoBox),
       h('section', { class: 'card stack' }, h('h2', null, t('Hazards and control measures')),
         h('p', { class: 'small muted' }, t('Rate each hazard with its control measures in place: Severity (A) × Likelihood (B) = Risk rating (C). A rating of 16 or more means the equipment must not be used.')),

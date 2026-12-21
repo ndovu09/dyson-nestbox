@@ -53,7 +53,8 @@ test('1.38.0: every country profile is complete, and nothing is guessed for "ano
     const c = COUNTRIES[code];
     assert.ok(c.law.name, code + ' names its law');
     assert.ok(c.authority.name || c.authority.regional, code + ' names its authority or says it is regional');
-    assert.match(c.emergency, /^\d{3}$/, code + ' emergency number');
+    if (c.emergency) assert.match(c.emergency, /^\d{3}$/, code + ' emergency number');
+    else assert.ok(['police', 'ambulance', 'fire'].every((k) => /^\d{3}$/.test(c.services?.[k])), code + ' police, ambulance and fire numbers (1.47.0)');
     assert.match(c.police, /^\d{2,3}$/, code + ' police number');
     assert.ok(c.helpline.name && /^[\d ]{3,}$/.test(c.helpline.number), code + ' children’s helpline');
     assert.match(c.hotline.url, /^https:\/\//, code + ' hotline for illegal content');
@@ -62,7 +63,8 @@ test('1.38.0: every country profile is complete, and nothing is guessed for "ano
   assert.deepEqual([x.law.name, x.authority.name, x.emergency, x.police, x.helpline], ['', undefined, '', '', null]);
   // The Gambia: its own Act and authority, and its own numbers (docs/legal/countries.md has the sources)
   assert.equal(COUNTRIES.GM.authority.name, 'Information Commission');
-  assert.deepEqual([COUNTRIES.GM.emergency, COUNTRIES.GM.helpline.number, COUNTRIES.GM.law.gdpr], ['117', '199', false]);
+  // 1.47.0: no single emergency number in The Gambia (weekly review of 21 December 2026)
+  assert.deepEqual([COUNTRIES.GM.emergency, COUNTRIES.GM.services, COUNTRIES.GM.helpline.number, COUNTRIES.GM.law.gdpr], ['', { police: '117', ambulance: '116', fire: '118' }, '199', false]);
   // a school's own choice, else the server's, else Luxembourg; an unknown code is never used
   assert.equal(countryCode({}, {}), 'LU');
   assert.equal(countryCode({ country: 'GM' }, { country: '' }), 'GM');
@@ -113,7 +115,7 @@ test('1.38.0: Luxembourg unless the school or the server says otherwise; the adm
     assert.equal((await s.call(s.admin, 'PUT', '/api/admin/settings', { country: 'GM' })).status, 200);
     me = await s.call(s.admin, 'GET', '/api/me');
     const c = me.json.school.country;
-    assert.deepEqual([c.code, c.emergency, c.helpline.number, c.authority.name, c.law.gdpr, c.parents], ['GM', '117', '199', 'Information Commission', false, undefined]);
+    assert.deepEqual([c.code, c.emergency, c.services.ambulance, c.helpline.number, c.authority.name, c.law.gdpr, c.parents], ['GM', '', '116', '199', 'Information Commission', false, undefined]);
     const page = (await s.call(null, 'GET', '/privacy?lang=en')).text;
     assert.match(page, /Information Commission/);
     assert.doesNotMatch(page, /CNPD|GDPR/);

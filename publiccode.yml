@@ -7,8 +7,8 @@ publiccodeYmlVersion: "0.4"
 name: Dyson-Nestbox
 url: "https://codeberg.org/ndovu09/dyson-nestbox"
 landingURL: "https://dyson-nestbox.fr"
-softwareVersion: 1.46.0
-releaseDate: "2026-12-20"
+softwareVersion: 1.47.0
+releaseDate: "2026-12-21"
 logo: web/icons/logo.svg
 platforms:
   - web

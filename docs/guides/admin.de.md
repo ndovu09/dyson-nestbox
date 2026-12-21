@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 8b7917b58312 -->
+<!-- translated from admin.md, sha256 27415e9dfa79 -->
 # Anleitung für Schul-Admins
 
 Sie betreuen das Dyson-Nestbox Ihrer Schule: Personen, Klassen, Einstellungen und das Schuljahresende. Admins können alle Daten der Schule sehen, deshalb muss Ihr Konto die **Zwei-Schritt-Anmeldung** nutzen. Seit Version 1.28.2 kann ein Admin, der sie nicht eingeschaltet hat, nichts anderes tun, bis er es getan hat, und Admin-Sitzungen enden nach 2 Stunden ohne Nutzung.
@@ -75,7 +75,7 @@ Sie können Personen einzeln hinzufügen oder importieren.
   Haken Sie **Sieht alle Klassen** an oder wählen Sie Klassen. Haken Sie **Kinderschutzbeauftragte·r** für die Person an, die Meldungen über Sorgen bekommt. Sie bekommt eine Einladung per E-Mail in ihrer Sprache, 7 Tage gültig. Ist die E-Mail noch nicht eingerichtet, wird Ihnen der Einladungslink gezeigt, damit Sie ihn selbst weitergeben.
 - **Kinder → Kind hinzufügen.** Vorname, Nachname, Klasse, Jahrgangsstufe. Das Kind bekommt automatisch drei Anmeldebilder und eine PIN. Die Eltern beantworten die [Entscheidungen der Eltern](../admin/consent.md) in der App; Sie oder die Lehrkraft können ein Papierformular eintragen. Auf der Seite des Kindes nehmen Sie das Häkchen bei **sorgeberechtigt** für einen verknüpften Elternteil weg, der es nicht ist; bei getrennten Eltern haken Sie an, wer **die Rechnungen der Schule erhält**, und **getrennt – Gespräche getrennt halten** ([getrennte Eltern](../admin/separated-parents.md), 1.22.0).
 - **Eltern → Elternteil hinzufügen.** E-Mail, Sprache und die Kinder, mit denen der Elternteil verknüpft ist. Eltern sehen immer nur ihre eigenen Kinder.
-  **Ein Elternteil ohne E-Mail-Adresse** (1.39.0): Lassen Sie E-Mail leer. Der Elternteil bekommt einen **Anmeldenamen** (zum Beispiel `awa.jallow`), und Sie drucken einen **Anmeldebrief** mit einem QR-Code und einem Code aus 16 Zeichen. Damit wählt der Elternteil sein Passwort selbst; der Code funktioniert einmal, 14 Tage lang. Übergeben Sie den Brief in einem verschlossenen Umschlag. Siehe [Eltern ohne E-Mail](../admin/parents-without-email.md).
+  **Ein Elternteil ohne E-Mail-Adresse** (1.39.0): Lassen Sie E-Mail leer. Der Elternteil bekommt einen **Anmeldenamen** (zum Beispiel `awa.jallow.k7m`; 1.47.0: die drei zufälligen Zeichen am Ende verhindern, dass jemand ihn errät), und Sie drucken einen **Anmeldebrief** mit einem QR-Code und einem Code aus 16 Zeichen. Damit wählt der Elternteil sein Passwort selbst; der Code funktioniert einmal, 14 Tage lang. Übergeben Sie den Brief in einem verschlossenen Umschlag. Siehe [Eltern ohne E-Mail](../admin/parents-without-email.md).
 - **Import und iSAMS** – siehe [Import](../admin/import.md) und [iSAMS](../admin/isams.md). Sie sehen immer eine Vorschau, bevor sich etwas ändert.
 
 Kinder werden anderen mit Vornamen und Initiale gezeigt (z. B. „Mia M.“).

@@ -1,4 +1,4 @@
-<!-- translated from admin.md, sha256 8b7917b58312 -->
+<!-- translated from admin.md, sha256 27415e9dfa79 -->
 # Guide pour les administrateurs de l’école
 
 Vous vous occupez du Dyson-Nestbox de votre école : les personnes, les classes, les paramètres et la fin de l’année. Les administrateurs peuvent voir toutes les données de l’école : votre compte doit donc utiliser la **connexion en deux étapes**. Depuis la version 1.28.2, un administrateur qui ne l’a pas activée ne peut rien faire d’autre tant qu’il ne l’a pas fait, et les sessions d’administration se terminent après 2 heures sans utilisation.
@@ -75,7 +75,7 @@ Vous pouvez ajouter les personnes une par une, ou les importer.
   Cochez **Voit toutes les classes** ou choisissez des classes. Cochez **Responsable de la protection de l’enfance** pour la personne qui reçoit les signalements d’inquiétude. Elle reçoit une invitation par e-mail dans sa langue, valable 7 jours. Si l’e-mail n’est pas encore configuré, le lien d’invitation vous est montré pour que vous le transmettiez vous-même.
 - **Élèves → Ajouter un élève.** Prénom, nom, classe, année. Il reçoit automatiquement trois images de connexion et un code PIN. Les parents répondent aux [choix des parents](../admin/consent.md) dans l’application ; vous ou l’enseignant pouvez enregistrer un formulaire papier. Sur la page de l’élève, décochez **exerce l’autorité parentale** pour un parent lié qui ne l’exerce pas ; pour des parents séparés, cochez qui **reçoit les factures de l’école** et **séparés – rendez-vous séparés** ([parents séparés](../admin/separated-parents.md), 1.22.0).
 - **Parents → Ajouter un parent.** E-mail, langue, et les enfants auxquels il est lié. Les parents ne voient jamais que leurs propres enfants.
-  **Un parent sans adresse e-mail** (1.39.0) : laissez E-mail vide. Le parent reçoit un **nom de connexion** (par exemple `awa.jallow`) et vous imprimez une **lettre de connexion** avec un code QR et un code de 16 caractères. Avec elle, le parent choisit lui-même son mot de passe ; le code fonctionne une fois, pendant 14 jours. Remettez la lettre sous enveloppe fermée. Voir [parents sans e-mail](../admin/parents-without-email.md).
+  **Un parent sans adresse e-mail** (1.39.0) : laissez E-mail vide. Le parent reçoit un **nom de connexion** (par exemple `awa.jallow.k7m` ; 1.47.0 : les trois caractères aléatoires à la fin empêchent de le deviner) et vous imprimez une **lettre de connexion** avec un code QR et un code de 16 caractères. Avec elle, le parent choisit lui-même son mot de passe ; le code fonctionne une fois, pendant 14 jours. Remettez la lettre sous enveloppe fermée. Voir [parents sans e-mail](../admin/parents-without-email.md).
 - **Importation et iSAMS** – voir [importation](../admin/import.md) et [iSAMS](../admin/isams.md). Vous voyez toujours un aperçu avant que quoi que ce soit change.
 
 Les élèves sont montrés aux autres avec leur prénom et une initiale (par ex. « Mia M. »).

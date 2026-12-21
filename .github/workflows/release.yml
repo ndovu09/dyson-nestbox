@@ -43,6 +43,9 @@ jobs:
         run: |
           case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "Not a release tag: $TAG"; exit 1 ;; esac
           v="${TAG#v}"
+          # 1.47.0: only a Dyson-Nestbox release (the tag of another project pushed here by mistake fails, visibly).
+          pv=$(node -p "require('./package.json').version")
+          if [ "$pv" != "$v" ]; then echo "::error::$TAG is not a Dyson-Nestbox release: package.json says $pv. Delete the tag (docs/developers/releasing.md)."; exit 1; fi
           # gzip -n: no file name or time inside, so the same tag always gives the same bytes on one runner image.
           git archive --format=tar --prefix="dyson-nestbox-$v/" "$GITHUB_SHA" | gzip -n -9 > "dyson-nestbox-$v.tar.gz"
           # 1.46.0: the SBOM (CycloneDX) – the same file scripts/tag-release.sh attaches on Codeberg.

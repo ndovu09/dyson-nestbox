@@ -34,7 +34,11 @@ export function rightsText(country) {
 /** Who to call when a child is in danger now, and the children's helpline where the profile has one. */
 export function dangerText(country) {
   const c = countryOf(country);
-  const call = c.emergency ? t('If a child is in immediate danger, call {number}.', { number: c.emergency }) : t('If a child is in immediate danger, call the emergency services.');
+  // 1.47.0: a country without one emergency number (The Gambia) gives police, ambulance and fire, and the reminder
+  // that these numbers do not reach everywhere.
+  const call = c.emergency ? t('If a child is in immediate danger, call {number}.', { number: c.emergency })
+    : c.services ? t('If a child is in immediate danger, call the police on {police} or an ambulance on {ambulance} (fire: {fire}). These numbers do not work everywhere: the school can give you the number of the nearest police station and health centre.', c.services)
+      : t('If a child is in immediate danger, call the emergency services.');
   return c.helpline ? call + ' ' + t('Children can also call {name}: {number}.', { name: c.helpline.name, number: c.helpline.number }) : call;
 }
 

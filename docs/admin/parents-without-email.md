@@ -7,7 +7,7 @@ Not every parent has an email address. Since 1.39.0 a parent can have a Dyson-Ne
 ## How it works
 
 1. **Admin → Parents → Add parent.** Fill in the name, the language and the children. Leave **Email** empty.
-2. Dyson-Nestbox makes a **sign-in name** from the parent's name, for example `awa.jallow`. A second Awa Jallow at the same school becomes `awa.jallow2`. The name has only plain letters, digits and a dot, so that it can be typed on any phone.
+2. Dyson-Nestbox makes a **sign-in name** from the parent's name and three random characters, for example `awa.jallow.k7m`. The name has only plain letters, digits and dots, so that it can be typed on any phone; the random end leaves out characters that look alike (0 and o, 1, l and i). Since 1.47.0 the random end means nobody can guess a parent's sign-in name from their name and lock the account with wrong passwords. Names given before 1.47.0 (such as `awa.jallow`) stay as they are.
 3. The **sign-in letter** opens. Choose its language and print it. It shows the sign-in name, a QR code, and the same code as 16 characters in four groups, for example `D6WV-PEZH-ENHE-H428`.
 4. Give the letter to the parent **in a closed envelope**, or hand it over yourself.
 5. The parent scans the QR code, or opens the school's address, chooses **I have a sign-in letter** and types the code. They choose a password of at least 10 characters and are signed in.
@@ -38,7 +38,7 @@ The code is a key: whoever has it can choose the password of that account. Treat
 - The code is shown **once**, on the letter page. It is not kept in the browser, and the server keeps only a fingerprint (hash) of it. If you leave the page before printing, make a new letter.
 - If a letter is lost, make a new one at once. The lost code then no longer works.
 - The code leaves out characters that are easy to mix up (0 and O, 1, I and L). Capital or small letters and the dashes do not matter when typing.
-- Typing wrong codes is limited, and five wrong passwords lock the account for 15 minutes, as for every account.
+- Typing wrong codes is limited, and wrong passwords are limited as for every account: five from one network address make that address wait 15 minutes, and 20 in a row from anywhere lock the account for 15 minutes (1.47.0). **Unlock** on the person's line under Admin → People ends the waiting.
 
 ## What a parent without email does not get
 

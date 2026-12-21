@@ -4,7 +4,7 @@ What the project plans for the next twelve months, roughly in order. It is revie
 
 ## Next 12 months (December 2026 – December 2027)
 
-- **Project:** a second maintainer with full access to every account (see [GOVERNANCE.md](GOVERNANCE.md#if-a-maintainer-is-not-available)), the repositories moved to Codeberg and GitHub organisations, and the OpenSSF Best Practices silver badge.
+- **Project:** a second maintainer with full access to every account (see [GOVERNANCE.md](GOVERNANCE.md#if-a-maintainer-is-not-available)), the repositories moved to Codeberg and GitHub organisations, and the OpenSSF Best Practices **gold** badge with OpenSSF Baseline level 3 (silver was reached on 13 December 2026 and Baseline levels 1 and 2 on 20 December; gold and level 3 both wait for the second maintainer's reviews).
 - **Android app build:** move off the build settings and APIs that Android Gradle Plugin 9 marks as deprecated (`android.newDsl=false`, `kotlinOptions`, the legacy variant API) before Android Gradle Plugin 10 removes them.
 - After 1.27.0: clubs in the families' calendar link and a club linked to a room booking; learning plans in the Hatch pack when shared with the family, and an export for a transfer to another school; seating plans from the MIS timetable; certificates expiring reminders for training leads.
 - Rooms: import the timetable's periods and rooms from the MIS or a CSV; vehicles (the minibus) as equipment with a driver check.

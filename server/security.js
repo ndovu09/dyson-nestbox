@@ -139,6 +139,9 @@ export class RateLimiter {
     const e = this.map.get(key);
     return !!e && e.reset >= Date.now() && e.count >= limit;
   }
+  // 1.47.0: when a key's window ends (ISO time), or null; and forgetting every key that starts with a prefix.
+  until(key) { const e = this.map.get(key); return e && e.reset >= Date.now() ? new Date(e.reset).toISOString() : null; }
+  clear(prefix) { for (const k of this.map.keys()) if (k.startsWith(prefix)) this.map.delete(k); }
   sweep() { const t = Date.now(); for (const [k, v] of this.map) if (v.reset < t) this.map.delete(k); }
 }
 

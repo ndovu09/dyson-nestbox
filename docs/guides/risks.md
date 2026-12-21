@@ -55,7 +55,7 @@ The author and the safety officers get a notice **30 days before, 7 days before 
 - For each step: its name, the people who may approve (any one of them), and whether they are **safety officers**. Safety officers are told when an assessment is about to run out, and can change and renew every assessment.
 - Add, remove and reorder steps. With no steps, an assessment is in force as soon as its author sends it.
 - Assessments already sent keep the chain they were sent with.
-- **Reading without signing in** is off at first. Switched on, anyone who scans a label reads the approved text. Drafts, the history and the list of readers are never shown.
+- **Reading without signing in** is off at first. Switched on, anyone who scans a label reads the approved text. Drafts, the history and the list of readers are never shown. The approved text includes the **responsible member of staff** as you wrote it, so a role (“Head of Science”) is enough there; since 1.47.0 that box is no longer filled in with your name.
 - **Import** takes the saved files (.json) of the earlier risk assessment tool. Each keeps its link, dates and ratings. The earlier sign-off lists are not imported.
 - **Admin → Features** switches risk assessments off. Nothing is deleted.
 
