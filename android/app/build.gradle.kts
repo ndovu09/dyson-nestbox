@@ -73,7 +73,7 @@ kotlin {
 tasks.matching { it.name.contains("ArtProfile") }.configureEach { enabled = false }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
@@ -81,14 +81,14 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
-    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("androidx.browser:browser:1.8.0")              // Custom Tabs for "open in the browser"
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("androidx.browser:browser:1.10.0")              // Custom Tabs for "open in the browser"
     implementation("io.coil-kt:coil-compose:2.7.0")               // school logos
     implementation("com.journeyapps:zxing-android-embedded:4.3.0") // QR codes, without Google services
-    implementation("androidx.work:work-runtime-ktx:2.10.0")       // the half-hourly "anything new?" check
+    implementation("androidx.work:work-runtime-ktx:2.12.0")       // the half-hourly "anything new?" check
 
     // Only for the in-app test on an emulator (1.9.0); never included in the app itself.
     androidTestImplementation("androidx.test:runner:1.6.2")
