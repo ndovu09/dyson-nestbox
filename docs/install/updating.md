@@ -108,7 +108,7 @@ Settings:
 | This server could not connect to … | No internet connection from the server, or its DNS does not work. | On the server: `curl -I https://codeberg.org`. |
 | The project was not found … (error 404) | `UPDATE_REPO` points to a project that does not exist. | Correct `UPDATE_REPO` and restart. |
 
-Since 1.45.0 the page then asks the mirror (`UPDATE_FALLBACK_REPO`) and, if it answers, shows its releases with a note saying why. Only when both fail does the page show the error, with the mirror's reason underneath. The page also names the newest release it saw the last time the host answered. Updating on the server itself, with `deploy/update.sh`, does not use this page.
+Since 1.45.0 the page then asks the mirror (`UPDATE_FALLBACK_REPO`) and, if it answers, shows its releases with a note saying why. Only when both fail does the page show the error, with the mirror's reason underneath. The page also names the newest release it saw the last time the host answered. 1.48.0: if **Last update** says *This version is already installed*, the server was asked twice for the same release (a second press of Install, or an update over SSH at the same moment); nothing is wrong. Updating on the server itself, with `deploy/update.sh`, does not use this page.
 
 ## Signed releases (1.16.1)
 

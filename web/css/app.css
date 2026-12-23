@@ -85,6 +85,8 @@ footer.foot { text-align: center; color: var(--muted); font-size: .85rem; paddin
 .btn:disabled, .btn.busy { opacity: .6; cursor: progress; }
 .icon-btn { background: none; border: 0; font-size: 1.2rem; cursor: pointer; padding: 6px 8px; border-radius: 8px; min-width: 40px; min-height: 40px; color: inherit; }
 .icon-btn:disabled { opacity: .3; }
+/* 1.48.0: links in an "empty" note ("Set a new task") were 20 px high – at least 24 px to tap (WCAG 2.5.8) */
+.empty a { display: inline-block; min-height: 24px; padding: 2px 0; line-height: 20px; }
 .linklike { background: none; border: 0; color: var(--wood-dark); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px; min-width: 24px; min-height: 24px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--paper); font: inherit; cursor: pointer; color: inherit; }
 .chip.on { border-color: var(--wood); background: var(--cream-2); font-weight: 600; }

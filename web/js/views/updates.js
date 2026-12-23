@@ -7,6 +7,7 @@ import { roostCard } from './roost.js'; // 1.37.0
 const STATE = () => ({
   queued: ['⏳', t('Waiting to start…')], running: ['⚙️', t('Installing… the site restarts in a moment.')],
   done: ['✅', t('Installed.')], failed: ['⚠️', t('The update did not work. The previous version was put back.')], refused: ['⛔', t('The server refused this update.')],
+    current: ['✅', t('This version is already installed.')], // 1.48.0: asked twice – not an error
 });
 
 // 1.37.1: why the releases could not be checked, in words an admin can act on.

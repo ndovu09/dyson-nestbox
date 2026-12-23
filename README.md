@@ -184,4 +184,6 @@ Copyright © 2026 the Dyson-Nestbox contributors.
 
 Licensed under the [European Union Public Licence v. 1.2](LICENSE) (EUPL-1.2). You may use, change and share it, including for a hosted service; if you distribute a changed version, or offer it to others as a service, you must share your changes under the EUPL or a compatible licence.
 
+One exception (1.48.0): the pictures of the built-in book *Captain Sharko's Motley Flock* (`web/books/captain-sharko/*.webp`) are © James Dyson, all rights reserved; they may be distributed unchanged with Dyson-Nestbox and read in it, nothing more ([licence text](LICENSES/LicenseRef-CaptainSharko-Pictures.txt), [credits](docs/credits.md)). The book's text is under the EUPL-1.2.
+
 “Dyson-Nestbox” is used here as the project name; see [NOTICE](NOTICE).

@@ -1,4 +1,4 @@
-<!-- translated from teacher.md, sha256 7ae4c485051e -->
+<!-- translated from teacher.md, sha256 3885664f4428 -->
 # Guide fir d’Enseignanten
 
 ## Mat der Klass ufänken
@@ -209,7 +209,7 @@ D’Kanner kréien e **Bicherregal** mat Bicher fir eleng ze liesen, Säit fir S
 
 - **Startlëscht** (all 80 Bicher mat hire Joren: [reading-books.lb.md](reading-books.lb.md)): 80 Kannerbicher, déi a Frankräich a Lëtzebuerg fräi benotzt kënne ginn – 20 op Englesch fir all Alter 5–6, 7–8 an 9–10 Joer (vill Billerbicher, ewéi d’Geschichte vum Beatrix Potter an dem L. Leslie Brooke), plus 10 op Franséisch an 10 op Däitsch. Jiddereen, deen se geschriwwen, illustréiert oder iwwersat huet, ass viru méi wéi 70 Joer gestuerwen. Si goufe fir Kanner erausgesicht; Bicher mat alen Virstellungen iwwer Leit (zum Beispill *Struwwelpeter*, *Little Black Sambo*, *Doctor Dolittle*, *Peter Pan*) sinn net op der Lëscht, an aus e puer Bicher goufen e puer Kapitelen ewechgelooss. Dréckt op **＋ Bei eis Bicher setzen**, an d’Buch kënnt aus dem Fichier mat de Startbicher um Server vun Ärer Schoul, mat alle Biller (1.20.0: den Admin luet dee Fichier eemol erof; bis dohi seet d’Lëscht et). Fir een eenzelt Buch kënnt Dir och op **Amplaz d’Datei eroplueden** drécken: luet de Fichier „HTML (zip)“ vum Buch selwer vu gutenberg.org erof a luet en erop (bis 40 MB). E Buch, deem säin Illustrateur nach geschützt (oder net genannt) ass, kënnt just als Text. Ee Buch (*The Aesop for Children*) gëtt den 1. Januar 2027 fräi a ka vun do un derbäigesat ginn.
 - **🌍 African Storybook** (1.43.0, [Bicher vum African Storybook](african-storybook.lb.md)): 227 Billerbicher op Englesch, an Afrika geschriwwen an illustréiert, no Liesstuf, an all Land fräi ze benotzen (CC BY). All Säit huet hiert Bild; d’Nimm vun den Auteure stinn op der leschter Säit.
-- **Captain Sharko's Motley Flock** vum James Dyson kënnt mat Dyson-Nestbox, mat sengen eegene Biller.
+- **Captain Sharko's Motley Flock** vum James Dyson kënnt mat Dyson-Nestbox, mat sengen eegene Biller (1.48.0: d’Biller an den iwwerschaffte Text vum gedréckte Buch; d’Biller däerfen hei gelies, awer net soss anzwousch kopéiert ginn).
 - **Är eege Bicher**: **＋ E Buch maachen**, duerno Säiten derbäisetzen – Wierder, e Bild (Är eege Zeechnung oder Äre Foto, oder e Bild, dat Dir benotzen däerft), oder béides. Eng eidel Zeil fänkt en neien Abschnitt un; eng Zeil, déi mat `# ` ufänkt, ass eng Iwwerschrëft. Réckelt Säiten erop an erof, setzt eng Säit no enger anerer derbäi, oder läscht eng. Nëmmen deen, deen e Buch gemaach huet, oder en Admin, kann et änneren.
 
 ### D’Wuertkontroll {#the-word-check}

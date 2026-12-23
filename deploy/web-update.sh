@@ -41,7 +41,11 @@ case "$TAG" in
 esac
 CURRENT="v$(node -p "require('$APP_DIR/package.json').version" 2>/dev/null)"
 NEWEST=$(printf '%s\n%s\n' "$CURRENT" "$TAG" | sort -V | tail -1)
-if [ "$TAG" = "$CURRENT" ] || [ "$NEWEST" != "$TAG" ]; then
+# 1.48.0: asked twice (a second press of Install, or an update over SSH at the same moment): not an error.
+if [ "$TAG" = "$CURRENT" ]; then
+  status current; say "$TAG is already installed. Nothing was changed."; exit 0
+fi
+if [ "$NEWEST" != "$TAG" ]; then
   status refused; say "Only newer releases can be installed from the admin page ($CURRENT → $TAG)."; exit 1
 fi
 if [ ! -f /etc/dyson-nestbox/allowed_signers ]; then
