@@ -4,6 +4,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.49.1] – 2026-12-29
+
+**A stored file cut short at one particular place was not noticed** – found by the nightly fuzz run of 28 December. No database change, no new app version; files already stored are read exactly as before.
+
+### Security
+- **Encrypted files (uploads, Hatch packs, backups' copies): a cut 1 to 16 bytes into a 64 KiB chunk went unnoticed.** Stored files are encrypted in chunks, each with its own check, and the last chunk is marked as the last so that a shortened file is refused. If a file was cut so that only 1 to 16 bytes of a chunk were left, those bytes were too few to hold that chunk's check, the length was worked out as ending in the chunk before, and reading the whole file returned the first part without an error. `openStored()` now refuses such a file (`damaged_file`), whatever part is asked for. Reach: someone, or a fault, that can write in the server's data folder could shorten a stored file at one of those places (16 in every 65,552 bytes) without the server noticing – a shortened photo, document or video, and a backup check that passed. Nothing could be read, changed or added that way: every byte that was returned was still checked. Severity: low.
+- A new test cuts files of five sizes at every byte around each chunk's start and end; the fuzz test that found it (seed 1161578101) passes again.
+
 ## [1.49.0] – 2026-12-29
 
 **Fixes from the weekly review of 28 December 2026.** A test that depended on the calendar, and the rights in the built-in book. No database change, no new app version.

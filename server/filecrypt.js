@@ -101,6 +101,11 @@ export function openStored(key, filePath) {
   const n = Math.max(1, Math.ceil((total - HEAD) / (CHUNK + TAG)));
   const size = total - HEAD - TAG * n;
   if (size < 0) throw new Error('damaged_file');
+  // 1.49.1 (found by the nightly fuzz run): a file is never written with an empty last chunk after a full one. One
+  // that looks like that was cut 1 to 16 bytes into a chunk: the bytes left are too few to hold that chunk's tag, the
+  // size worked out above ends inside the chunk before, and reading the whole file would never look at them. Refuse
+  // it here, whatever part is asked for.
+  if (n > 1 && size <= (n - 1) * CHUNK) throw new Error('damaged_file');
   const prefix = Buffer.alloc(8);
   { const fd = fs.openSync(filePath, 'r'); try { fs.readSync(fd, prefix, 0, 8, MAGIC.length); } finally { fs.closeSync(fd); } }
   const chunkAt = (fd, i) => {

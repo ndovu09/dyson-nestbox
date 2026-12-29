@@ -298,6 +298,30 @@ test('fuzz: encrypted files fail loudly when a byte is changed or the file is cu
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('1.49.1: a stored file cut at any point is refused, also 1 to 16 bytes into a chunk (found by fuzzing)', () => {
+  const key = crypto.randomBytes(32);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nb-cut-'));
+  const file = path.join(dir, 'f');
+  const CHUNK = 65536, HEAD = 12, TAG = 16;
+  try {
+    for (const len of [CHUNK, CHUNK + 1, 2 * CHUNK, 2 * CHUNK + 5, 3 * CHUNK]) {
+      const plain = crypto.randomBytes(len);
+      const sealed = encryptBuffer(key, plain);
+      fs.writeFileSync(file, sealed);
+      assert.ok(openStored(key, file).readAll().equals(plain), 'round trip of ' + len);
+      // every cut near a chunk's start and end, where the arithmetic is delicate
+      const cuts = new Set();
+      for (let k = 0; HEAD + k * (CHUNK + TAG) < sealed.length; k++) for (let d = -2; d <= TAG + 2; d++) cuts.add(HEAD + k * (CHUNK + TAG) + d);
+      for (let d = 1; d <= TAG + 2; d++) cuts.add(sealed.length - d);
+      for (const cut of cuts) {
+        if (cut < 4 || cut >= sealed.length) continue;
+        fs.writeFileSync(file, sealed.subarray(0, cut));
+        assert.throws(() => openStored(key, file).readAll(), undefined, `a ${len}-byte file cut to ${cut} of ${sealed.length} bytes was not noticed`);
+      }
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('1.30.2: AES-GCM never accepts a shortened authentication tag (sealed values and stored files)', async () => {
   const sec = await import('../server/security.js');
   const master = crypto.randomBytes(32);
