@@ -4,6 +4,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.49.0] – 2026-12-29
+
+**Fixes from the weekly review of 28 December 2026.** A test that depended on the calendar, and the rights in the built-in book. No database change, no new app version.
+
+### Fixed
+- **A test failed from 26 December 2026 on** and would have stopped the next release from being tagged: "weekly spelling" made a list with a test on 4 December 2026, and pupils see a list only until three weeks after its test. The test now makes its dates from today. The whole suite was then run as if on 31 December 2026, 20 January, 29 March and 15 July 2027 and 29 February 2028: nothing else depends on the date (three backup tests fail under a shifted clock only because the files they write carry the real time).
+- **Legal notice, a host without a phone number:** some hosting companies give no phone number in their own legal notice. `LEGAL_HOST_PHONE` (and a school's own host under Admin → School settings → Legal notice) may now hold what the host does give – for example its registration number and contact page – and the ☎ sign is shown only before something that reads as a phone number. See [Legal notice and contacts](docs/install/complete-guide.md).
+- **Release guide:** a tag pushed by mistake is deleted from the laptop (not from the server's copy), and the guide now says how to check the GitHub mirror and what to do if the tag is still there.
+
+### Changed
+- **Captain Sharko's Motley Flock – the story's text is now all rights reserved, like its pictures** (book version 4). One licence text for the whole folder, `LICENSES/LicenseRef-CaptainSharko.txt`, replaces `LicenseRef-CaptainSharko-Pictures.txt`: the book may be distributed unchanged with Dyson-Nestbox and read, read aloud and used in lessons by a school that uses it; nothing more. **The versions of the text published in 1.19.0 to 1.48.0 were shared under the EUPL-1.2 and stay under it** – a licence that has been given is not withdrawn; the change applies to the text from this release on.
+- **The drawings' author is named.** Henry Dyson-Fereday is named as the author of the drawings and sketches the pictures are made from (licence text, `REUSE.toml`, credits, the book's last page), and the notice claims rights "to the extent that the law protects them": parts of a picture made by a machine without a person's creative choices may not be protected in every country.
+- **The book's last page** says that the story is also published as a printed book – as plain words, with no link and no shop name in the pupils' reader.
+- **`publiccode.yml`:** the licence is now `EUPL-1.2 AND LicenseRef-CaptainSharko`, as the README and `REUSE.toml` already said.
+
 ## [1.48.0] – 2026-12-23
 
 **Captain Sharko's Motley Flock, as in the printed book.** The built-in book gets the revised text and the new pictures. No database change (schools' copies of the book update themselves; classes and pupils' places are kept), no new app version.

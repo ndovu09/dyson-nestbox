@@ -358,6 +358,9 @@ ${[fill(L.kept_messages, { n: school?.message_retention_days ?? 365 }), fill(L.k
 export function legalPage(cfg, school, lang, extra = '') {
   const L = T[lang] || T.en;
   const N = legalFor(cfg, school);
+  // 1.49.0: some hosts publish no phone number (their legal notice gives a registration number and a contact page):
+  // the phone sign is shown only before something that reads as a phone number.
+  const hostContact = (v) => (v ? (/^[+(\d][\d\s().\/-]*$/.test(v) ? '☎ ' + v : v) : '');
   if (!N.hostName) return null;
   const mail = safeMail(N.email || school?.contact_email);
   const row = (label, ...v) => (v.some(Boolean) ? `<p><strong>${esc(label)}</strong><br>${v.filter(Boolean).map(esc).join('<br>')}</p>` : '');
@@ -365,7 +368,7 @@ export function legalPage(cfg, school, lang, extra = '') {
 <p class="small muted">${esc(cfg.baseUrl)}</p>
 ${N.publisher ? row(L.publisher, N.publisher, N.address, N.phone ? '☎ ' + N.phone : '') + row(L.director, N.director) : `<p>${esc(L.anonymous)}</p>`}
 ${mail ? `<p><strong>${esc(L.contact_label)}</strong><br><a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : ''}
-${row(L.host, N.hostName, N.hostAddress, N.hostPhone ? '☎ ' + N.hostPhone : '')}
+${row(L.host, N.hostName, N.hostAddress, hostContact(N.hostPhone))}
 ${school?.operator ? row(L.school, school.name, school.operator !== school.name ? school.operator : '') : ''}
 <p class="small">${esc(L.software)}</p>`;
   return page(lang, L.legal, body, { href: `/privacy?lang=${lang}`, label: L.title }, extra);

@@ -122,11 +122,12 @@ When `main` has something worth releasing:
 
 ### A tag pushed here by mistake (1.47.0)
 
-Published **releases** never move. A tag that was never a Dyson-Nestbox release – another project's tag made in this folder, as `v0.4.1` ("Dyson-Roost 0.4.1") was on 20 December 2026 – is different: delete it, on the laptop and on Codeberg; the push mirror then removes it on GitHub.
+Published **releases** never move. A tag that was never a Dyson-Nestbox release – another project's tag made in this folder, as `v0.4.1` ("Dyson-Roost 0.4.1") was on 20 December 2026 – is different: delete it, **on the laptop** (the server's copy in `/opt/dyson-nestbox` cannot push) and so on Codeberg. The push mirror should then remove it on GitHub at its next sync; check, and if it is still listed there, delete it on GitHub too (the repository's **Tags** page → the tag → **Delete tag**).
 
 ```bash
 git tag -d v0.4.1
 git push origin :refs/tags/v0.4.1     # or Codeberg → Tags → delete, if the v* tag rule refuses the push
+git ls-remote --tags https://github.com/ndovu09/dyson-nestbox.git | grep v0.4.1 || echo "gone from the mirror"
 ```
 
 Three things now stop such a tag doing harm: `scripts/tag-release.sh` runs only in a Dyson-Nestbox copy and names the tag after `package.json`; `deploy/update.sh` installs a tag only if the `package.json` inside it has the tag's version, and never an older version without `--downgrade`; and each project signs with **its own key** – the Dyson-Nestbox release key signs nothing but Dyson-Nestbox releases ([policies](../security/policies.md)).

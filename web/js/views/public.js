@@ -598,7 +598,7 @@ export async function legalNotice(main) {
       : row(t('Publisher'), L.publisher, L.address, L.phone ? '☎ ' + L.phone : ''),
     L.anonymous ? null : row(t('Director of publication'), L.director),
     L.contact ? row(t('Contact'), h('a', { href: 'mailto:' + L.contact }, L.contact)) : null,
-    row(t('Host'), L.hostName, L.hostAddress, L.hostPhone ? '☎ ' + L.hostPhone : ''),
+    row(t('Host'), L.hostName, L.hostAddress, L.hostPhone ? (/^[+(\d][\d\s().\/-]*$/.test(L.hostPhone) ? '☎ ' + L.hostPhone : L.hostPhone) : ''),
     L.operator ? row(t('School and data controller'), L.school, L.operator !== L.school ? L.operator : '') : null,
     h('p', { class: 'small' }, t('Software: Dyson-Nestbox, free software under the European Union Public Licence (EUPL-1.2).'), ' ',
       h('a', { href: '#/privacy' }, t('What Dyson-Nestbox stores')), ' · ', h('a', { href: '/docs/legal/terms.md', target: '_blank', rel: 'noopener' }, t('Terms of use')))));

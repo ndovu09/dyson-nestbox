@@ -7,8 +7,8 @@ publiccodeYmlVersion: "0.4"
 name: Dyson-Nestbox
 url: "https://codeberg.org/ndovu09/dyson-nestbox"
 landingURL: "https://dyson-nestbox.fr"
-softwareVersion: 1.48.0
-releaseDate: "2026-12-23"
+softwareVersion: 1.49.0
+releaseDate: "2026-12-29"
 logo: web/icons/logo.svg
 platforms:
   - web
@@ -139,7 +139,7 @@ description:
       - Interface a sechs Sproochen
 
 legal:
-  license: EUPL-1.2
+  license: EUPL-1.2 AND LicenseRef-CaptainSharko
   mainCopyrightOwner: James Dyson
   repoOwner: James Dyson
 

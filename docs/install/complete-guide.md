@@ -287,7 +287,7 @@ Check that your provider's firewall (step 1) allows the same ports (and TCP 5349
 
 In France and Luxembourg a public website must say who publishes it and who hosts it. Fill in the `LEGAL_…` lines in `/etc/dyson-nestbox.env`:
 
-- `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_HOST_PHONE`: your hosting company (from its own legal notice).
+- `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_HOST_PHONE`: your hosting company (from its own legal notice). If the host's legal notice gives no phone number, put what it does give in `LEGAL_HOST_PHONE` – for example its company registration number and contact page (60 characters at most); the page then shows it without the ☎ sign (1.49.0). Do not copy a number from another website.
 - A **school** or organisation: its name, registered address, phone, `LEGAL_PUBLICATION_DIRECTOR` and `LEGAL_CONTACT_EMAIL`.
 - A **person**: name, home address and phone – or leave the publisher lines empty to publish anonymously (allowed for non-professional publishers whose identity the host knows).
 
