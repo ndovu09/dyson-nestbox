@@ -143,7 +143,7 @@ export function partnersOut(db, ids) {
 
 export async function meInfo(ctx) {
   const { db, user } = ctx;
-  const out = { user: publicUser(user), school: schoolPublic(ctx.school, ctx.app.cfg), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '', legal: !!legalFor(ctx.app.cfg, ctx.school).hostName };
+  const out = { user: publicUser(user), school: schoolPublic(ctx.school, ctx.app.cfg), demo: !!ctx.demo, sessionKind: ctx.sessionKind || 'full', docsUrl: ctx.app.cfg.docsUrl, donateUrl: ctx.app.cfg.donateUrl, feedbackEmail: ctx.app.cfg.feedbackEmail, feedbackBox: !!ctx.app.cfg.feedbackToken, androidApp: ctx.app.cfg.androidApp, androidLatest: ctx.app.cfg.androidLatest, version: ctx.app.cfg.version, sourceUrl: ctx.app.cfg.updateRepo || ctx.app.cfg.docsUrl || '', legal: !!legalFor(ctx.app.cfg, ctx.school).hostName };
   if (user.role === 'parent') {
     out.children = childIds(db, user.id).map((id) => {
       const p = db.get('SELECT * FROM users WHERE id = ?', id);
@@ -720,7 +720,7 @@ export function register(r, app) {
   r.get('/api/public/stores', (ctx) => {
     const s = publicSchoolFor(ctx, ctx.query.school);
     return {
-      stores: STORES, never: NEVER_STORED,
+      stores: STORES.filter((x) => x.item !== 'ideas' || cfg.feedbackToken), never: NEVER_STORED, // 1.50.0: ideas only where they are saved
       // Practice apps whose sound comes straight from another site (the pupil's device contacts it).
       externalMedia: [...(app.practiceApps?.values() || [])].filter((a) => a.allowMedia.length).map((a) => ({ name: a.name, sites: a.allowMedia.map((o) => o.replace(/^https:\/\//, '')) })),
       school: s && { name: s.name, operator: s.operator, contact: s.contact_email, privacyUrl: s.privacy_url, downloadDays: s.download_days, messageDays: s.message_retention_days, staffGraceDays: s.staff_grace_days, yearEnd: s.year_end },

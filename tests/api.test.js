@@ -700,6 +700,65 @@ test('spelling answers: accents count, capitals only when the teacher says so', 
   assert.ok(spellingMatch('Äddi', 'Äddi'), 'decomposed accents are the same letter');
 });
 
+test('1.50.0: ideas and feedback are saved without a name, only on a server with the export token, and read only with it', async () => {
+  const read = (headers, q = '', method = 'GET') => fetch(base + '/api/ideas/export' + q, { method, headers });
+  // without the token (every other server): nothing is saved and nothing can be read
+  assert.equal((await admin.get('/api/me')).data.feedbackBox, false);
+  assert.equal((await admin.post('/api/ideas', { body: 'A good idea' })).status, 404);
+  assert.equal((await read({ 'x-nestbox-feedback-token': 'x'.repeat(40) })).status, 404);
+  assert.equal(loadConfig({ feedbackToken: 'too-short' }).feedbackToken, '', 'a short token is refused');
+  assert.equal(loadConfig({ feedbackToken: 'a'.repeat(40) }).feedbackToken, 'a'.repeat(40));
+
+  const token = 'T0ken_for-tests-0123456789abcdefghijklmnop';
+  app.cfg.feedbackToken = token;
+  try {
+    assert.equal((await teacher.get('/api/me')).data.feedbackBox, true);
+    const pupil = new Client();
+    const cards = await teacher.get(`/api/classes/${classId}/cards`);
+    app.limiter.map.clear();
+    assert.equal((await pupil.post(`/api/class-code/${classToken}/login`, { pupilId: otherPupilId, pictures: cards.data.cards.find((c) => c.id === otherPupilId).pictures })).status, 200);
+    assert.equal((await pupil.post('/api/ideas', { body: 'More stickers please' })).status, 403, 'never from pupils');
+    assert.equal((await teacher.post('/api/ideas', { body: ' ' })).status, 400);
+    const sent = await teacher.post('/api/ideas', { kind: 'problem', body: '  The mark book is slow\r\non my phone\u0007  ', lang: 'fr', page: '#/class/12/markbook?x=Mia', name: 'Mrs Example', email: 'a@b.lu' });
+    assert.equal(sent.status, 200);
+    assert.equal((await parent.post('/api/ideas', { kind: 'nonsense', body: 'I like the Friday summary', lang: 'xx', page: 'javascript:alert(1)' })).status, 200);
+
+    // what is kept: the words and five plain facts – no person, no school, no address
+    const rows = app.db.all('SELECT * FROM ideas ORDER BY id');
+    assert.deepEqual(Object.keys(rows[0]).sort(), ['body', 'created_at', 'demo', 'id', 'kind', 'lang', 'page', 'role', 'version']);
+    assert.deepEqual([rows[0].kind, rows[0].body, rows[0].role, rows[0].lang, rows[0].page], ['problem', 'The mark book is slow\non my phone', 'teacher', 'fr', '#/class/:id/markbook']);
+    assert.deepEqual([rows[1].kind, rows[1].role, rows[1].lang, rows[1].page], ['idea', 'parent', '', '']);
+    assert.doesNotMatch(JSON.stringify(rows), /Example|a@b\.lu|Mia/);
+
+    // reading: only with the token, in its own header; never with a sign-in, never in the address
+    assert.equal((await read({})).status, 403);
+    assert.equal((await read({ 'x-nestbox-feedback-token': token + 'x' })).status, 403);
+    assert.equal((await read({ authorization: 'Bearer ' + token })).status, 403);
+    assert.equal((await read({}, '?token=' + token)).status, 403);
+    assert.equal((await admin.get('/api/ideas/export')).status, 403, 'an admin of a school cannot read them');
+    const ok = await read({ 'x-nestbox-feedback-token': token });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('cache-control'), 'no-store');
+    const out = await ok.json();
+    assert.equal(out.count, 2);
+    assert.deepEqual(Object.keys(out.ideas[0]).sort(), ['day', 'demo', 'id', 'kind', 'lang', 'page', 'role', 'text', 'version']);
+    assert.match(out.ideas[0].day, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(out.ideas[1].text, 'I like the Friday summary');
+    assert.equal((await (await read({ 'x-nestbox-feedback-token': token }, '?since=2999-01-01')).json()).count, 0);
+    assert.equal((await read({ 'x-nestbox-feedback-token': token, 'x-nestbox': '1' }, '', 'DELETE')).status, 404, 'the token only reads');
+
+    // five a day for one person
+    for (let n = 0; n < 4; n++) assert.equal((await teacher.post('/api/ideas', { body: 'Idea number ' + n })).status, 200);
+    assert.equal((await teacher.post('/api/ideas', { body: 'One too many' })).status, 429);
+
+    // deleted after a year
+    app.db.run("UPDATE ideas SET created_at = '2020-01-01T00:00:00.000Z' WHERE id = ?", rows[0].id);
+    sweep(app);
+    assert.equal(app.db.get('SELECT COUNT(*) AS n FROM ideas WHERE id = ?', rows[0].id).n, 0);
+    assert.equal(app.db.get('SELECT COUNT(*) AS n FROM ideas').n, 5);
+  } finally { app.cfg.feedbackToken = ''; app.db.run('DELETE FROM ideas'); }
+});
+
 test('weekly spelling: teacher sets words, pupil plays and takes the test, marked on the server', async () => {
   // Dates come from today: pupils see a list only until three weeks after its test (a fixed date made this test fail from 26 December 2026).
   const daysFromNow = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);

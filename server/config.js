@@ -81,6 +81,12 @@ export function loadConfig(overrides = {}) {
   // project's developer by default, so the app can be improved). FEEDBACK_EMAIL= (empty) hides it.
   let feedbackEmail = String(overrides.feedbackEmail ?? env.FEEDBACK_EMAIL ?? 'j.dyson@orange.fr').trim();
   if (!/^[^\s@"'<>,;]+@[^\s@"'<>,;]+\.[a-z]{2,}$/i.test(feedbackEmail)) feedbackEmail = '';
+  // 1.50.0: FEEDBACK_EXPORT_TOKEN turns "Ideas and feedback" into a form that is saved on this server, without
+  // the sender's name, and lets the holder of the token read the saved ideas (GET /api/ideas/export). It is meant
+  // for the server of the people who develop Dyson-Nestbox. Empty (the default): nothing is saved, and the form
+  // opens the person's own email program as before. At least 32 letters, digits, "-" or "_".
+  let feedbackToken = String(overrides.feedbackToken ?? env.FEEDBACK_EXPORT_TOKEN ?? '').trim();
+  if (!/^[A-Za-z0-9_-]{32,200}$/.test(feedbackToken)) feedbackToken = '';
 
   // ANDROID_APP_OBTAINIUM_URL / ANDROID_APP_DOWNLOAD_URL: where families get the Android app (the "Android app" page).
   // Defaults: the official app through Obtainium (automatic updates) and its Codeberg releases. Set both empty to hide the page.
@@ -110,6 +116,7 @@ export function loadConfig(overrides = {}) {
     })(),
     donateUrl,
     feedbackEmail,
+    feedbackToken,
     // 1.14.0: video meetings. STUN/TURN servers help two browsers find each other; without them video calls only
     // work when teacher and family are on the same network, so the video option stays hidden. No third-party
     // server is used by default: see deploy/setup-turn.sh to run your own (coturn).

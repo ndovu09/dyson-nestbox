@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.50.0] – 2027-01-02
+
+**Ideas and feedback can be saved on the project's own server, and read by the weekly review.** Nothing changes for a school's own server. One new table, empty at first; no new app version.
+
+### Added
+- **💡 Ideas and feedback as a saved form – only on a server that asks for it.** Until now the form opened the person's own email program, and nothing was kept. On a server with the new setting `FEEDBACK_EXPORT_TOKEN` (meant for the project's own site, dyson-nestbox.fr; a school leaves it empty) the form has a **Send** button and the message is saved on that server.
+- **What is saved:** the words, what they are about, the sender's role (for example *teacher*), the language, the page as a pattern without numbers, and the version. **No name, no email address, no school, no account** – so a message cannot be answered or found again. Never offered to pupils. Five a day for one person. Deleted after 12 months.
+- **Said before anything is sent:** the form lists what is saved and who reads it, including that an AI assistant (Claude, by Anthropic) reads the new messages once a week and sorts them into a list for the developer, who decides what is done. The same is on **What Dyson-Nestbox stores** on such a server.
+- **Reading them:** `GET /api/ideas/export` with the token in the header `X-Nestbox-Feedback-Token`. The token only reads; it is never accepted in the address or as a sign-in. On the server: `deploy/nestbox-cli.sh ideas` lists them and `ideas delete N` deletes one.
+- **For the weekly review:** `deploy/github/nestbox-feedback.yml`, a job for a **private** GitHub repository that fetches the ideas with the token (held only as a GitHub secret) and prints them to its log. How to set it up: [Ideas and feedback](docs/developers/feedback.md).
+
+### Changed
+- Documents: transparency, configuration, retention (365 days), the impact assessment (risk 48: a message that names a person is read outside the school) and the API list.
+
 ## [1.49.1] – 2026-12-29
 
 **A stored file cut short at one particular place was not noticed** – found by the nightly fuzz run of 28 December. No database change, no new app version; files already stored are read exactly as before.

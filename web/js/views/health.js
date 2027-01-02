@@ -1,7 +1,7 @@
 // School health (admin) and "Report a problem" (everyone except pupils) – 1.9.0.
 // SPDX-FileCopyrightText: 2026 The Dyson-Nestbox contributors
 // SPDX-License-Identifier: EUPL-1.2
-import { h, t, get, post, api, state, toast, fieldError, modal, field, busy, confirmBox, fmtTime, inApp, appCan, recentErrors, upload } from '../core.js';
+import { h, t, get, post, api, state, toast, fieldError, errorText, modal, field, busy, confirmBox, fmtTime, inApp, appCan, recentErrors, upload } from '../core.js';
 import { screenshotPart } from '../screenshot.js';
 import { adminNav, needs2fa } from './admin.js';
 
@@ -169,7 +169,42 @@ export function feedbackDetails() {
   };
 }
 
+// 1.50.0: on a server that saves ideas (FEEDBACK_EXPORT_TOKEN, the developers' own server) a signed-in adult gets a
+// form instead: the words are saved on the server without a name, an address or a school.
+export const feedbackBox = () => !!state.me?.feedbackBox && !!state.me?.user && state.me.user.role !== 'pupil' && state.me.user.role !== 'platform';
+
+function sendIdea() {
+  const kinds = [['idea', '💡 ' + t('An idea or suggestion')], ['problem', '🐞 ' + t('Something does not work')], ['like', '❤️ ' + t('Something I like')], ['other', '✉️ ' + t('Something else')]];
+  const kind = h('select', null, kinds.map(([v, l]) => h('option', { value: v }, l)));
+  const text = h('textarea', { rows: 6, maxlength: 1200, required: true, placeholder: t('What would make Dyson-Nestbox better for you, your class or your family?') });
+  const d = feedbackDetails();
+  const send = h('button', { class: 'btn primary', type: 'submit' }, '💡 ', t('Send'));
+  const form = h('form', { class: 'stack' },
+    h('p', null, t('Help make Dyson-Nestbox better. Your message goes to the people who develop it, not to your school.')),
+    field(t('What is it about?'), kind), field(t('Your message'), text),
+    h('p', { class: 'small muted' }, t('Please do not write names or anything private. For a problem at your school, use “Report a problem”.')),
+    h('details', null, h('summary', { class: 'small' }, t('What is saved, and who reads it')),
+      h('ul', { class: 'small' },
+        h('li', null, t('Saved on this server: your words, what they are about, your role ({role}), the language, the page you were on ({page}) and the version. Not your name, your email address or your school.', { role: d.role, page: d.page || '/' })),
+        h('li', null, t('Once a week an AI assistant (Claude, by Anthropic) reads the new messages and sorts them into a list for the developer, who decides what is done. Nothing is decided by the AI.')),
+        h('li', null, t('Messages are deleted after 12 months. Because no name is saved, a message cannot be found again to answer it or to take it back.')))),
+    h('div', { class: 'row end wrap' }, send));
+  const close = modal(t('Ideas and feedback'), [form]);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = text.value.trim();
+    if (body.length < 3) return fieldError(text, t('Write your message first.'));
+    send.disabled = true;
+    try {
+      await api('POST', '/api/ideas', { kind: kind.value, body, page: d.page, lang: state.lang });
+      close();
+      toast(t('Thank you! Your message was saved.'));
+    } catch (err) { send.disabled = false; toast(errorText(err), 'error'); }
+  });
+}
+
 export function sendFeedback() {
+  if (feedbackBox()) return sendIdea();
   const to = feedbackEmail();
   if (!to) return;
   const kinds = [['idea', '💡 ' + t('An idea or suggestion')], ['problem', '🐞 ' + t('Something does not work')], ['like', '❤️ ' + t('Something I like')], ['other', '✉️ ' + t('Something else')]];

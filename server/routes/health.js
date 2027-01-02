@@ -15,6 +15,7 @@ import { latestDbBackup, restoreTest } from '../backup.js';
 import { isEncryptedFile } from '../filecrypt.js';
 import { hasFfmpeg, titleFont } from '../files.js';
 import { securityContact } from '../securitytxt.js';
+import { safeEqual, sha256 } from '../security.js';
 
 const json = (s) => { try { return JSON.parse(s || 'null'); } catch { return null; } };
 const started = new Date().toISOString();
@@ -145,6 +146,45 @@ export function register(r, app) {
     }
     return { id };
   });
+  // ---- 1.50.0: ideas and feedback saved on the server ------------------------------------------------------
+  // Only on a server with FEEDBACK_EXPORT_TOKEN (the developers' own). Saved in the server's own database even in
+  // the demo, and without anything that says who wrote it: no account, no school, no address. The page is kept
+  // as a pattern ("#/class/:id"), never with the numbers or codes that point to a class or a person.
+  const IDEA_KINDS = ['idea', 'problem', 'like', 'other'];
+  const LANGS = ['en', 'fr', 'de', 'lb', 'pt', 'it'];
+  const cleanPage = (v) => {
+    const s = String(v || '').slice(0, 200).split('?')[0].replace(/\/\d+/g, '/:id').replace(/\/[A-Za-z0-9_-]{16,}/g, '/:code');
+    return /^#?\/[A-Za-z0-9/:_-]{0,80}$/.test(s) ? s : '';
+  };
+  r.post('/api/ideas', async (ctx) => {
+    const u = requireUser(ctx, ['parent', 'teacher', 'support', 'specialist', 'admin', 'it']);
+    if (!app.cfg.feedbackToken) fail(404, 'not_found');
+    const b = await readJson(ctx.req);
+    const body = String(b.body || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, 1200);
+    if (body.length < 3) fail(400, 'missing_fields');
+    // five a day for one person, and a ceiling for the whole server, so that the box cannot be filled by a script
+    const who = ctx.demo ? 'demo:' + ctx.ip : 'user:' + u.id;
+    if (!app.limiter.hit('idea:' + who, 5, 86400000) || !app.limiter.hit('idea:all', 300, 86400000)) fail(429, 'too_many_requests');
+    const kind = IDEA_KINDS.includes(b.kind) ? b.kind : 'idea';
+    const lang = LANGS.includes(b.lang) ? b.lang : '';
+    app.db.insert('INSERT INTO ideas(kind, body, role, lang, page, version, demo) VALUES (?,?,?,?,?,?,?)',
+      kind, body, u.role, lang, cleanPage(b.page), app.cfg.version, ctx.demo ? 1 : 0);
+    return { ok: true };
+  });
+  // Read by the developers' weekly review, with the token and nothing else: no session, no cookie. Read-only.
+  // The token travels in its own header so that it is never taken for a sign-in, and never in the address.
+  r.get('/api/ideas/export', (ctx) => {
+    if (!app.cfg.feedbackToken) fail(404, 'not_found');
+    if (!app.limiter.hit('ideas-export:' + ctx.ip, 20, 3600000)) fail(429, 'too_many_requests');
+    const got = String(ctx.req.headers['x-nestbox-feedback-token'] || '');
+    if (!got || !safeEqual(sha256(got), sha256(app.cfg.feedbackToken))) fail(403, 'forbidden');
+    const since = /^\d{4}-\d{2}-\d{2}$/.test(ctx.query.since || '') ? ctx.query.since : '0000-00-00';
+    const rows = app.db.all('SELECT id, kind, body, role, lang, page, version, demo, created_at FROM ideas WHERE created_at >= ? ORDER BY id LIMIT 500', since);
+    ctx.res.setHeader('Cache-Control', 'no-store');
+    return { version: app.cfg.version, since: since === '0000-00-00' ? null : since, count: rows.length,
+      ideas: rows.map((x) => ({ id: x.id, day: x.created_at.slice(0, 10), kind: x.kind, role: x.role, lang: x.lang, page: x.page, version: x.version, demo: !!x.demo, text: x.body })) };
+  });
+
   r.get('/api/admin/problems', (ctx) => {
     const u = adminOnly(ctx);
     const rows = ctx.db.all(`SELECT p.*, x.first_name, x.last_name, x.role, x.email FROM problem_reports p LEFT JOIN users x ON x.id = p.user_id

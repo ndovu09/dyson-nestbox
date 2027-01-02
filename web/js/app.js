@@ -443,7 +443,7 @@ function frame() {
     state.me?.legal || state.publicInfo?.legal ? [h('a', { href: '#/legal' }, '⚖️ ', t('Legal notice')), ' · '] : null,
     state.me?.school?.accessibility || state.publicInfo?.school?.accessibility ? [h('a', { href: '#/accessibility' }, '♿ ', t('Accessibility statement')), ' · '] : null,
     r && r !== 'pupil' && !state.me?.demo ? [h('a', { href: '#/report', onclick: (e) => { e.preventDefault(); health.reportProblem(); } }, '🐞 ', t('Report a problem')), ' · '] : null,
-    health.feedbackEmail() ? [h('a', { href: '#/feedback', onclick: (e) => { e.preventDefault(); health.sendFeedback(); } }, '💡 ', t('Ideas and feedback')), ' · '] : null,
+    health.feedbackEmail() || health.feedbackBox() ? [h('a', { href: '#/feedback', onclick: (e) => { e.preventDefault(); health.sendFeedback(); } }, '💡 ', t('Ideas and feedback')), ' · '] : null,
     source ? [h('a', { href: source, target: '_blank', rel: 'noopener noreferrer' }, t('Source code')), ' · '] : null, 'EUPL-1.2',
     // A quiet link to support the project, only on the public pages (never for pupils or inside the app).
     !r && !inApp && state.publicInfo?.donateUrl && !/^\/(c|h)\//.test(currentPath()) ? [' · ', h('a', { href: state.publicInfo.donateUrl, target: '_blank', rel: 'noopener noreferrer', class: 'donate-link' }, '♥ ', t('Support this project'))] : null);

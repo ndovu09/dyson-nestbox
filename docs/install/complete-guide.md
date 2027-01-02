@@ -146,6 +146,7 @@ MAIL_FROM="Dyson-Nestbox <nestbox@myschool.lu>"
 SECURITY_CONTACT=mailto:it@myschool.lu
 # Ideas and feedback go to the project's developer by default; set your own address or leave empty to hide
 # FEEDBACK_EMAIL=
+# FEEDBACK_EXPORT_TOKEN is only for the server of the people who develop Dyson-Nestbox: leave it out
 
 # Legal notice page (step 10)
 # LEGAL_HOST_NAME=

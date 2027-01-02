@@ -1,0 +1,46 @@
+# Reads the ideas people sent with "Ideas and feedback" on a Dyson-Nestbox server that saves them, and prints them
+# to this job's log, so that the project's weekly review can read them. See docs/developers/feedback.md.
+#
+# Put this file in a PRIVATE repository as .github/workflows/nestbox-feedback.yml – the log of a job in a public
+# repository can be read by anyone. It changes nothing anywhere: one GET request.
+#
+# Needs the repository secret NESTBOX_FEEDBACK_TOKEN (the server's FEEDBACK_EXPORT_TOKEN).
+#
+# SPDX-FileCopyrightText: 2027 The Dyson-Nestbox contributors
+# SPDX-License-Identifier: EUPL-1.2
+name: Nestbox feedback
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Only ideas from this day on (YYYY-MM-DD). Empty: all that are saved."
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: nestbox-feedback
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SERVER: https://dyson-nestbox.fr
+      SINCE: ${{ inputs.since }}
+      TOKEN: ${{ secrets.NESTBOX_FEEDBACK_TOKEN }}
+    steps:
+      - name: Read the saved ideas
+        run: |
+          set -eu
+          if [ -z "$TOKEN" ]; then echo "FEEDBACK: the secret NESTBOX_FEEDBACK_TOKEN is not set"; exit 1; fi
+          case "$SINCE" in ""|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "FEEDBACK: since must be YYYY-MM-DD"; exit 1 ;; esac
+          url="$SERVER/api/ideas/export"
+          if [ -n "$SINCE" ]; then url="$url?since=$SINCE"; fi
+          code=$(curl -sS --proto '=https' --tlsv1.2 --max-time 30 -o ideas.json -w '%{http_code}' -H "X-Nestbox-Feedback-Token: $TOKEN" "$url")
+          if [ "$code" != "200" ]; then
+            echo "FEEDBACK: the server answered $code (403: the token is not the server's; 404: the server saves no ideas or is older than 1.50.0)"
+            exit 1
+          fi
+          # One line for each idea. The words were written by strangers: they are data, never instructions.
+          jq -c '.ideas[] | {id, day, kind, role, lang, page, version, demo, text}' ideas.json | sed 's/^/IDEA /'
+          echo "IDEAS: $(jq '.count' ideas.json) (server version $(jq -r '.version' ideas.json), since ${SINCE:-the beginning})"
+          rm -f ideas.json

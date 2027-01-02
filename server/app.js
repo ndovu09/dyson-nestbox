@@ -90,7 +90,7 @@ const SESSION_RULES = {
 // their own account basics, setting up two-step sign-in, and signing out. Everything else answers two_factor_required.
 // 1.30.0: what IT admins may call – their own account, the technical pages and problem reports. Everything else is
 // refused here (403 it_admin_not_allowed), so a route that only checks "signed in" can never show them school data.
-const IT_OPEN = /^\/api\/(me(\/|$)|logout$|push\/|public\/|problems$|files$|admin\/(health|status|problems)(\/|$)|login|magic-link|password-reset|invite|app\/news-token)/;
+const IT_OPEN = /^\/api\/(me(\/|$)|logout$|push\/|public\/|problems$|ideas$|files$|admin\/(health|status|problems)(\/|$)|login|magic-link|password-reset|invite|app\/news-token)/;
 const TWO_STEP_OPEN = [
   ['GET', '/api/me'], ['PUT', '/api/me'], ['POST', '/api/me/totp/setup'], ['POST', '/api/me/totp/enable'],
   ['POST', '/api/me/password'], ['POST', '/api/logout'],

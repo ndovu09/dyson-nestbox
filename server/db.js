@@ -928,6 +928,19 @@ CREATE TABLE IF NOT EXISTS vocab_attempts (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS vocab_attempts_pupil ON vocab_attempts(pupil_id, list_key);
+-- 1.50.0: ideas and feedback for the people who develop Dyson-Nestbox, saved only when FEEDBACK_EXPORT_TOKEN is set.
+-- On purpose there is no school and no person here: only the words, and what is needed to understand them.
+CREATE TABLE IF NOT EXISTS ideas (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL DEFAULT 'idea' CHECK (kind IN ('idea','problem','like','other')),
+  body TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT '',
+  page TEXT NOT NULL DEFAULT '',
+  version TEXT NOT NULL DEFAULT '',
+  demo INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
 CREATE TABLE IF NOT EXISTS problem_reports (
   id INTEGER PRIMARY KEY,
   school_id INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
@@ -1470,6 +1483,7 @@ export const STORES = [
   { item: 'calendar', fields: ['events', 'replies (yes, no, maybe, how many people)', 'volunteer sign-ups', 'booked parent meetings (with the language and note a family chose, and colleagues invited to a video call)', 'waiting lists for parent meetings', 'the teacher’s notes after a meeting (private) and the summary sent to the family'], why: 'calendar_why', kept: 'calendar_kept' },
   { item: 'comment_bank', fields: ['saved feedback comments of each teacher'], why: 'comment_bank_why', kept: 'comment_bank_kept' },
   { item: 'seen_by', fields: ['which family has opened which news item'], why: 'seen_by_why', kept: 'kept_message_retention' },
+  { item: 'ideas', fields: ['your words', 'what it is about, your role (for example teacher or parent), the language, the page you were on and the version', 'never your name, your email address or your school'], why: 'ideas_why', kept: 'ideas_kept' }, // 1.50.0, only on a server that saves ideas
   { item: 'problem_reports', fields: ['what went wrong (your words)', 'version, page, screen size, browser, language, recent error messages', 'a screenshot, only if you chose to add one, with your marks (1.29.1)'], why: 'problem_reports_why', kept: 'problem_reports_kept' },
   { item: 'vocab', fields: ['each answer in the French practice app: word, skill, right or wrong, kind of mistake', 'spoken answers (recordings) until the teacher has listened', 'word lists and recordings made by teachers'], why: 'vocab_why', kept: 'kept_until_pack_expiry' },
   { item: 'library', fields: ['books borrowed from the school library: which book, when lent, due and brought back', 'library card number', 'reviews of books (stars, words, approved or not)', 'which members of staff are librarians'], why: 'library_why', kept: 'library_kept' }, // 1.20.0

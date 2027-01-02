@@ -24,6 +24,8 @@ const help = `Dyson-Nestbox command-line tools
   sweep                      Run the deletion clean-up now
   reset-admin-2fa EMAIL      Turn off two-factor sign-in for an admin who lost their phone
   stats                      Show counts of schools, people and files
+  ideas                      List the saved "Ideas and feedback" (only on a server with FEEDBACK_EXPORT_TOKEN)
+  ideas delete N             Delete idea number N, for example one that names a person
   schools                    List the schools on this server: number, name, web address, run by
   school-address ADDRESS [N] Change a school's web address (only the server operator can; admins
                              change the name in Admin → School settings). N = the school's number
@@ -61,6 +63,17 @@ switch (cmd) {
     const r = app.db.run("UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE email = ? AND role IN ('admin','platform')", String(args[0] || '').toLowerCase());
     console.log(r.changes ? 'Two-factor sign-in turned off. The user must set it up again at next sign-in.' : 'No admin with that email.');
     app.db.run('INSERT INTO audit(action, target) VALUES (?,?)', 'cli_reset_2fa', args[0] || '');
+    break;
+  }
+  case 'ideas': { // 1.50.0
+    if (args[0] === 'delete') {
+      const r = app.db.run('DELETE FROM ideas WHERE id = ?', Number(args[1]));
+      console.log(r.changes ? 'Deleted idea ' + Number(args[1]) + '.' : 'No idea with that number.');
+      break;
+    }
+    const rows = app.db.all('SELECT id, created_at, kind, role, lang, page, version, body FROM ideas ORDER BY id');
+    for (const x of rows) console.log(`#${x.id}  ${x.created_at.slice(0, 10)}  ${x.kind}  ${x.role}  ${x.lang || '-'}  ${x.page || '-'}  ${x.version}\n    ${x.body.replace(/\n/g, '\n    ')}\n`);
+    console.log(rows.length + ' saved.' + (cfg.feedbackToken ? '' : ' This server has no FEEDBACK_EXPORT_TOKEN: the form opens the email program and saves nothing.'));
     break;
   }
   case 'stats': {

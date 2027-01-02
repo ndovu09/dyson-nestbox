@@ -1009,10 +1009,13 @@ export async function settings(main) {
   main.append(h('h1', null, t('Settings')), h('div', { class: 'card stack' }, h('h2', null, t('Language')), lang),
     h('div', { class: 'card stack' }, h('h2', null, t('Accessibility: reading and seeing')), h('p', { class: 'small muted' }, t('Dyslexia font, easier spacing, larger text, higher contrast and less movement. Saved with your account, so they work on every device.'), ' ', howLink('guides/accessibility.md')), reading),
     notificationsCard() || (featureOn('web_push') ? webPushCard() : null) || '', androidCard() || '', dataCard());
-  if (me.role !== 'pupil' && state.me.feedbackEmail) {
+  if (me.role !== 'pupil' && (state.me.feedbackEmail || state.me.feedbackBox)) {
     // 1.10.0: ideas and feedback go to the people who develop Dyson-Nestbox (FEEDBACK_EMAIL).
+    // 1.50.0: on a server that saves ideas (FEEDBACK_EXPORT_TOKEN) the form sends them to the server, without a name.
     main.append(h('div', { class: 'card stack' }, h('h2', null, '💡 ', t('Ideas and feedback')),
-      h('p', { class: 'small muted' }, t('Tell the people who develop Dyson-Nestbox what would make it better. It opens your own email program; you see everything before you send it.')),
+      h('p', { class: 'small muted' }, state.me.feedbackBox
+        ? t('Tell the people who develop Dyson-Nestbox what would make it better. Your message is saved without your name.')
+        : t('Tell the people who develop Dyson-Nestbox what would make it better. It opens your own email program; you see everything before you send it.')),
       h('div', null, h('button', { class: 'btn', type: 'button', onclick: () => import('./health.js').then((m) => m.sendFeedback()) }, '✉️ ', t('Send an idea or feedback')))));
   }
   if (me.role !== 'pupil') {
